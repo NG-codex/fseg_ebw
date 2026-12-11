@@ -2,4 +2,6 @@
 
 # Routes de l'API (générées depuis apps/api/src/**/*.controller.ts)
 
-Aucun contrôleur pour l'instant.
+| Méthode | Route | Droits | Fichier |
+| --- | --- | --- | --- |
+| GET | `/api/v1/sante` | public (sans connexion) | apps/api/src/sante/sante.controller.ts |

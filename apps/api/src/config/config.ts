@@ -1,0 +1,53 @@
+// Configuration de l'API, lue dans l'environnement et validée au démarrage (dossier § 3.10) : l'API refuse de
+// démarrer si une variable obligatoire manque ou si une valeur est incohérente. Le .env de la racine (écrit par
+// deploiement/postgresql/installer.sh --dev) est chargé en développement ; une variable déjà définie prime.
+import { existsSync } from 'node:fs';
+import { isAbsolute, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { z } from '@fseg/contrats';
+
+export const RACINE = fileURLToPath(new URL('../../../../', import.meta.url));
+
+const resoudreFichier = (f: string | undefined) => (f ? (isAbsolute(f) ? f : join(RACINE, f)) : undefined);
+
+const ConfigSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    PORT: z.coerce.number().int().positive().default(3000),
+    // Connexion de l'application : rôle fseg_app (sans UPDATE ni DELETE sur le journal, C9, C10).
+    DATABASE_URL_APP: z.string().min(1),
+    // Durée d'inactivité au bout de laquelle la session de connexion expire (É-01 : 30 minutes).
+    DUREE_INACTIVITE_MINUTES: z.coerce.number().int().positive().default(30),
+    LANGUE_PAR_DEFAUT: z.enum(['FR', 'EN']).default('FR'),
+    // Journaux techniques (partie 96, P9, décision du 11/12/2026) : `complet` = corps des requêtes en entier
+    // (développement et tests, données fictives) ; `masque` = valeurs sensibles masquées (production).
+    LOG_PAYLOAD: z.enum(['complet', 'masque']).optional(),
+    LOG_NIVEAU: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+    // Fichier journal tournant quotidien, en développement seulement (production : journald).
+    LOG_FICHIER: z.string().optional(),
+  })
+  .transform((c) => ({
+    ...c,
+    LOG_PAYLOAD: c.LOG_PAYLOAD ?? (c.NODE_ENV === 'production' ? 'masque' : 'complet'),
+    // Fichier journal : par défaut logs/api.<n>.log à la racine du dépôt en développement ; chemin relatif = depuis la racine.
+    LOG_FICHIER: resoudreFichier(c.LOG_FICHIER ?? (c.NODE_ENV === 'development' ? 'logs/api' : undefined)),
+  }))
+  .refine((c) => !(c.NODE_ENV === 'production' && c.LOG_PAYLOAD === 'complet'), {
+    message:
+      'LOG_PAYLOAD=complet est interdit en production : les journaux ne contiennent jamais de note, de nom ni de matricule réels (partie 96, P9).',
+    path: ['LOG_PAYLOAD'],
+  });
+
+export type Config = z.infer<typeof ConfigSchema>;
+
+export function chargerConfig(env: NodeJS.ProcessEnv = process.env): Config {
+  if (env === process.env && existsSync(`${RACINE}.env`)) process.loadEnvFile(`${RACINE}.env`);
+  const resultat = ConfigSchema.safeParse(env);
+  if (!resultat.success) {
+    const details = resultat.error.issues.map((i) => `  - ${i.path.join('.')} : ${i.message}`).join('\n');
+    throw new Error(`Configuration de l'API invalide :\n${details}`);
+  }
+  return resultat.data;
+}
+
+export const CONFIG = Symbol('CONFIG');

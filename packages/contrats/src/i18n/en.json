@@ -12,6 +12,22 @@
       "tranchesOrdre": "Statistical bands must start at 0 and increase.",
       "droitsIncoherents": "The semester 1 threshold cannot exceed the semester 2 threshold, nor can that exceed the total fees.",
       "bordereauIncoherent": "The pre-registration slip amount must equal the pre-registration fee plus the medical fee."
+    },
+    "api": {
+      "VALIDATION": "Some of the information entered is not valid. Correct the highlighted fields.",
+      "NON_AUTHENTIFIE": "Your session has expired or you are not signed in. Please sign in again.",
+      "IDENTIFIANTS_INVALIDES": "Incorrect username or password.",
+      "COMPTE_INACTIF": "This account is deactivated. Please contact the administrator.",
+      "DROIT_INSUFFISANT": "You are not allowed to perform this action.",
+      "INTROUVABLE": "The requested item cannot be found. It may have been removed.",
+      "VERSION_PERIMEE": "This data was changed by another user. Reload to see the current version.",
+      "ETAT_INVALIDE": "This action is not possible in the item's current state.",
+      "ETAT_SESSION_INVALIDE": "This action is not possible in the exam session's current state.",
+      "DOUBLON": "This value already exists. It must be unique.",
+      "REGLE_METIER": "This operation does not comply with the management rules.",
+      "TROP_DE_TENTATIVES": "Too many attempts. Wait a few minutes before trying again.",
+      "TROP_VOLUMINEUX": "The file or data sent is too large.",
+      "ERREUR_INTERNE": "An unexpected error occurred. Give this reference to the administrator: {{correlation}}."
     }
   }
 }

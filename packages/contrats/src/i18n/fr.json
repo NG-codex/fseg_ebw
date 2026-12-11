@@ -12,6 +12,22 @@
       "tranchesOrdre": "Les tranches statistiques doivent commencer à 0 et être croissantes.",
       "droitsIncoherents": "Le seuil du semestre 1 ne peut pas dépasser celui du semestre 2, ni celui-ci le total des droits.",
       "bordereauIncoherent": "Le montant du bordereau de préinscription doit être égal à la somme des frais de préinscription et des frais médicaux."
+    },
+    "api": {
+      "VALIDATION": "Certaines informations saisies ne sont pas valides. Corrigez les champs signalés.",
+      "NON_AUTHENTIFIE": "Votre session a expiré ou vous n'êtes pas connecté. Reconnectez-vous.",
+      "IDENTIFIANTS_INVALIDES": "Identifiant ou mot de passe incorrect.",
+      "COMPTE_INACTIF": "Ce compte est désactivé. Adressez-vous à l'administrateur.",
+      "DROIT_INSUFFISANT": "Vous n'avez pas le droit d'effectuer cette action.",
+      "INTROUVABLE": "L'élément demandé est introuvable. Il a peut-être été retiré.",
+      "VERSION_PERIMEE": "Cette donnée a été modifiée par un autre utilisateur. Rechargez pour voir la version actuelle.",
+      "ETAT_INVALIDE": "Cette action n'est pas possible dans l'état actuel de l'élément.",
+      "ETAT_SESSION_INVALIDE": "Cette action n'est pas possible dans l'état actuel de la session d'examen.",
+      "DOUBLON": "Cette valeur existe déjà. Elle doit être unique.",
+      "REGLE_METIER": "Cette opération n'est pas conforme aux règles de gestion.",
+      "TROP_DE_TENTATIVES": "Trop de tentatives. Patientez quelques minutes avant de réessayer.",
+      "TROP_VOLUMINEUX": "Le fichier ou les données envoyés sont trop volumineux.",
+      "ERREUR_INTERNE": "Une erreur inattendue s'est produite. Communiquez cette référence à l'administrateur : {{correlation}}."
     }
   }
 }

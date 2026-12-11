@@ -1,11 +1,14 @@
 import 'reflect-metadata';
-import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module.js';
+import { creerApplication } from './application.js';
+import { chargerConfig } from './config/config.js';
 
-async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule);
-  app.setGlobalPrefix('api/v1');
-  await app.listen(Number(process.env.PORT ?? 3000));
+async function demarrer(): Promise<void> {
+  const config = chargerConfig(); // configuration invalide : l'API refuse de démarrer, avec la liste des erreurs
+  const app = await creerApplication(config);
+  await app.listen(config.PORT);
 }
 
-void bootstrap();
+demarrer().catch((erreur: unknown) => {
+  console.error(erreur instanceof Error ? erreur.message : erreur);
+  process.exit(1);
+});

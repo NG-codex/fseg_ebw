@@ -65,6 +65,9 @@ export function routesApi() {
         const re = /@(Get|Post|Patch|Put|Delete)\(\s*(?:['"`]([^'"`]*)['"`])?\s*\)([\s\S]*?)(?=@(?:Get|Post|Patch|Put|Delete)\(|$)/g;
         for (const r of s.matchAll(re)) {
           const droits = [...r[3].matchAll(/@Droit\(\s*['"`](F-[\w]+)['"`]\s*,\s*['"`](E|V|L)['"`]/g)].map((d) => `${d[1]} (${d[2]})`);
+          // Routes sans fonction F-xx : @Public() (sans connexion) et @Connecte() (tout compte connecté).
+          if (/@Public\(\)/.test(r[3])) droits.push('public (sans connexion)');
+          if (/@Connecte\(\)/.test(r[3])) droits.push('connecté (tout profil)');
           routes.push({ methode: r[1].toUpperCase(), chemin: `/api/v1/${[base, r[2]].filter(Boolean).join('/')}`.replace(/\/+/g, '/'),
             droits: droits.join(', ') || '**AUCUN @Droit**', fichier: relative(RACINE, p) });
         }

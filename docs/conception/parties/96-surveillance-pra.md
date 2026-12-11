@@ -10,7 +10,14 @@
 | `route`, `methode`, `statut`, `duree_ms` | Requête et réponse |
 | `code` | Code d'erreur stable le cas échéant |
 
-Aucune note, aucun nom, aucun matricule, aucun mot de passe n'est écrit dans les journaux techniques. Conservation : 90 jours (rotation journald), puis effacement.
+Chaque ligne porte aussi le corps de la requête (`requete.corps`) et, en cas d'erreur, son code, son champ et le détail des valeurs refusées (`erreur`) ; une erreur interne y joint sa pile (`erreur_technique`), retrouvée par la corrélation affichée à l'utilisateur. Le contenu suit le paramètre `LOG_PAYLOAD` (décision du 11/12/2026, DA-27) :
+
+| Mode | Usage | Secrets (mots de passe, jetons, secret TOTP) | Notes, noms, matricules, identité |
+| --- | --- | --- | --- |
+| `masque` | Production et recette sur données réelles (valeur par défaut si `NODE_ENV=production`) | Masqués | Masqués (`[MASQUÉ]`) |
+| `complet` | Développement et tests, données fictives (valeur par défaut hors production) | Masqués | En clair |
+
+L'API refuse de démarrer avec `LOG_PAYLOAD=complet` en production. Ainsi, en production, aucune note, aucun nom, aucun matricule, aucun mot de passe n'est écrit dans les journaux techniques : un en-tête de copie (anonymat et matricule) et une note (anonymat et note) ne peuvent jamais y être rapprochés (invariant 3). La liste des champs masqués est unique (`apps/api/src/commun/journalisation.ts`) ; un test échoue si un champ d'identité ou de note du modèle de données n'y figure pas. En développement, les journaux s'affichent lisiblement dans le terminal (pino-pretty) et sont aussi écrits dans `logs/api.<n>.log` à la racine du dépôt (rotation quotidienne, 14 fichiers, ignorés par Git). Conservation en production : 90 jours (rotation journald), puis effacement.
 
 **Point de santé** : `GET /api/v1/sante` répond sans authentification `{ statut, base, stockage, traduction, version }` ; il sert au redémarrage automatique des conteneurs et au tableau de bord de l'administrateur.
 

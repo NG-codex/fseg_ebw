@@ -42,6 +42,18 @@
     },
     "motif": {
       "tropCourt": "The reason must be at least 10 characters long."
+    },
+    "moratoire": {
+      "reference": "The decision reference must be 3 to 40 characters long.",
+      "semestres": "Choose at least one semester.",
+      "montant": "The amount must be greater than 0.",
+      "echeance": "The due date must be after the decision date.",
+      "dateFuture": "The decision date cannot be in the future.",
+      "referenceExistante": "This reference is already recorded for this student."
+    },
+    "autorisations": {
+      "sansJeuRegles": "No validated rule set for this year: the thresholds are not defined.",
+      "sansAnnee": "No academic year is open."
     }
   }
 }

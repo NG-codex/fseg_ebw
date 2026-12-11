@@ -671,11 +671,17 @@ erDiagram
 | montantDiffere | INTEGER |  | non |  | FCFA |
 | semestres | INTEGER |  | oui |  | semestres couverts : [1], [2] ou [1, 2] |
 | motif | TEXT |  | non |  | Motif saisi par l'utilisateur (obligatoire pour une correction ou une annulation) |
-| statut | énumération StatutMoratoire |  | oui | ACTIF | État de la ligne ; valeurs : ACTIF, REGULARISE, EXPIRE, ANNULE |
+| statut | énumération StatutMoratoire |  | oui | ACTIF | État de la ligne ; valeurs : ACTIF, REGULARISE, EXPIRE, ANNULE, REFUSE |
 | saisiParId | TEXT |  | oui |  | GS |
 | valideParId | TEXT |  | non |  | RF : obligatoire avant effet |
 | valideLe | TIMESTAMP |  | non |  | Date de la validation |
+| motifStatut | TEXT |  | non |  |  |
+| statutParId | TEXT |  | non |  |  |
+| statutLe | TIMESTAMP |  | non |  |  |
+| version | INTEGER |  | oui | 1 | invariant 10 : 409 VERSION_PERIMEE sur une version périmée |
 | creeLe | TIMESTAMP |  | oui | date et heure courantes | Date et heure de création |
+
+**Contraintes d'unicité** : unicité (inscriptionId, referenceDecision).
 
 **Relations** : appartient à **Inscription** (plusieurs Moratoire pour un Inscription) par la clé étrangère `inscriptionId`.
 
@@ -1289,7 +1295,7 @@ erDiagram
 | OrigineAcquis | CALCUL, HISTORIQUE |
 | OrigineEtudiant | PREINSCRIPTION, IMPORT, SECOURS |
 | ModeTd | PRESENCE_ET_CC, CC_SEUL |
-| StatutMoratoire | ACTIF, REGULARISE, EXPIRE, ANNULE |
+| StatutMoratoire | ACTIF, REGULARISE, EXPIRE, ANNULE, REFUSE |
 | StatutRattachement | RATTACHEE, MATRICULE_INCONNU |
 | MotifRetenue | NON_PAYE, MORATOIRE |
 | NaturePaiement | DROITS_UNIVERSITAIRES, FRAIS_MEDICAUX |

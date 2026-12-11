@@ -169,6 +169,7 @@ enum StatutMoratoire {
   REGULARISE // droits payés : les résultats retenus sont libérés (RG-30)
   EXPIRE // échéance dépassée sans paiement
   ANNULE
+  REFUSE // refusé par le responsable de la faculté à la validation : n'a jamais eu d'effet
 
   @@map("statut_moratoire")
 }
@@ -1188,8 +1189,15 @@ model Moratoire {
   saisiParId        String          @map("saisi_par_id") // GS
   valideParId       String?         @map("valide_par_id") // RF : obligatoire avant effet
   valideLe          DateTime?       @map("valide_le")
+  // Refus, annulation, expiration : motif, auteur et date du dernier changement de statut (É-25).
+  motifStatut       String?         @map("motif_statut")
+  statutParId       String?         @map("statut_par_id")
+  statutLe          DateTime?       @map("statut_le")
+  version           Int             @default(1) // invariant 10 : 409 VERSION_PERIMEE sur une version périmée
   creeLe            DateTime        @default(now()) @map("cree_le")
 
+  // Une décision du Doyen peut viser plusieurs étudiants, mais une seule fois chacun.
+  @@unique([inscriptionId, referenceDecision])
   @@map("moratoire")
 }
 

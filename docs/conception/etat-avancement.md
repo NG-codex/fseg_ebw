@@ -23,7 +23,7 @@ Mis à jour par le développeur à la fin de chaque tâche du plan d'incréments
 | I1-07b | À faire | | |
 | I1-07c | À faire | | |
 | I1-08 | À faire | | |
-| I1-09 | À faire | | |
+| I1-09 | En cours | 11/12/2026 | Faits : autorisations (É-08) et moratoires (É-25, onglet Moratoires) ; restent l'inscription et l'enregistrement des reçus (É-07), l'export Excel et la pièce jointe du moratoire. Voir le journal du 11/12/2026 |
 | I1-10 | À faire | | |
 | I1-11 | À faire | | |
 | I1-12 | À faire | | |

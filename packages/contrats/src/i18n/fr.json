@@ -42,6 +42,18 @@
     },
     "motif": {
       "tropCourt": "Le motif doit contenir au moins 10 caractères."
+    },
+    "moratoire": {
+      "reference": "La référence de la décision doit contenir de 3 à 40 caractères.",
+      "semestres": "Choisissez au moins un semestre.",
+      "montant": "Le montant doit être supérieur à 0.",
+      "echeance": "L'échéance doit suivre la date de décision.",
+      "dateFuture": "La date de décision ne peut pas être dans le futur.",
+      "referenceExistante": "Cette référence est déjà enregistrée pour cet étudiant."
+    },
+    "autorisations": {
+      "sansJeuRegles": "Aucun jeu de règles validé pour cette année : les seuils ne sont pas définis.",
+      "sansAnnee": "Aucune année académique ouverte."
     }
   }
 }

@@ -99,11 +99,12 @@ jobs:
     env:
       PGUSER: postgres
       PGPASSWORD: postgres
-      PORT_SERVICE: ${{ job.services.postgres.ports['5432'] }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/preparer
       - name: Base de test (rôles, bases et variables identiques au poste)
+        env:
+          PORT_SERVICE: ${{ job.services.postgres.ports['5432'] }}   # contexte « job » : étapes seulement
         run: bash scripts/ci/preparer-base-test.sh
       - name: Migrations
         run: pnpm run --if-present db:deploy
@@ -170,11 +171,12 @@ jobs:
     env:
       PGUSER: postgres
       PGPASSWORD: postgres
-      PORT_SERVICE: ${{ job.services.postgres.ports['5432'] }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/preparer
       - name: Base de test
+        env:
+          PORT_SERVICE: ${{ job.services.postgres.ports['5432'] }}   # contexte « job » : étapes seulement
         run: bash scripts/ci/preparer-base-test.sh
       - name: Migrations et jeu fictif
         run: |

@@ -83,5 +83,6 @@ export class InscriptionsController {
   imports: [ParametrageModule],
   controllers: [InscriptionsController],
   providers: [AutorisationsService, MoratoiresService],
+  exports: [AutorisationsService],
 })
 export class InscriptionsModule {}

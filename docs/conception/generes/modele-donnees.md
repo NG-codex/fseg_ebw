@@ -474,6 +474,12 @@ erDiagram
 | telephone | TEXT |  | non |  |  |
 | email | TEXT |  | non |  |  |
 | photoChemin | TEXT |  | non |  |  |
+| adresse | TEXT |  | non |  |  |
+| personneAPrevenir | TEXT |  | non |  |  |
+| telephonePrevenir | TEXT |  | non |  |  |
+| motifSecours | TEXT |  | non |  |  |
+| secoursValideParId | TEXT |  | non |  |  |
+| secoursValideLe | TIMESTAMP |  | non |  |  |
 | origine | énumération OrigineEtudiant |  | oui | PREINSCRIPTION | valeurs : PREINSCRIPTION, IMPORT, SECOURS |
 | confirmeParImport | BOOLEAN |  | oui | true | false pour une saisie de secours non encore confirmée (F-08 bis) |
 | version | INTEGER |  | oui | 1 | +1 à chaque correction d'identité validée (RG-35) |

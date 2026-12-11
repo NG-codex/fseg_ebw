@@ -27,7 +27,9 @@ export function fichiersModifies(base) {
   // Nouveaux dossiers de module API (ex. apps/api/src/acquis/…) : signalés comme structurants.
   for (const f of [...fichiers]) {
     const m = f.match(/^(apps\/api\/src\/[^/]+\/)/);
-    if (m && !git(`git ls-tree -d HEAD ${m[1]}`).trim()) fichiers.push(m[1]);
+    // Sans la barre finale : `git ls-tree -d HEAD dossier/` liste les sous-dossiers du dossier, et un module sans
+    // sous-dossier passait pour nouveau ; `dossier` (sans barre) désigne le dossier lui-même.
+    if (m && !git(`git ls-tree -d HEAD ${m[1].replace(/\/$/, '')}`).trim()) fichiers.push(m[1]);
   }
   return fichiers.filter((f) => !IGNORES.some((r) => r.test(f)));
 }

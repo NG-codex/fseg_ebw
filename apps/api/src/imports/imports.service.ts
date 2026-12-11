@@ -357,7 +357,7 @@ export class ImportsService {
           data: { ...Object.fromEntries(appliquees.map((d) => [d.champ, d.nouvelle])), confirmeParImport: true }, // É-05 critère 5
         });
         await this.audit.ecrire(tx, {
-          action: 'ETUDIANT_MIS_A_JOUR',
+          action: avant.confirmeParImport ? 'ETUDIANT_MIS_A_JOUR' : 'ETUDIANT_SECOURS_CONFIRME', // É-06 critère 5
           objet: 'Etudiant',
           objetId: etudiantId,
           ancienneValeur: {

@@ -31,7 +31,16 @@ describe('journaux techniques : masquage (partie 96, P9 ; décision du 11/12/202
 
   // Garde-fou : un champ d'identité ou de note ajouté au modèle sans être ajouté à la liste fait échouer ce test.
   it('couvre tous les champs d’identité et de notes du modèle de données', () => {
-    const techniques = new Set(['id', 'version', 'creeLe', 'modifieLe', 'origine', 'confirmeParImport', 'bloque']);
+    const techniques = new Set([
+      'id',
+      'version',
+      'creeLe',
+      'modifieLe',
+      'origine',
+      'confirmeParImport',
+      'bloque',
+      'secoursValideLe',
+    ]);
     const identite = (champs: Record<string, string>, autres: string[] = []) =>
       Object.keys(champs).filter((c) => !techniques.has(c) && !autres.includes(c) && !c.endsWith('Id'));
     const attendus = [

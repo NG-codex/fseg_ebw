@@ -84,6 +84,13 @@
         "moratoireASaisir": "Moratoire signalé (« {{valeur}} ») : à enregistrer dans l'écran des moratoires avec la décision du Doyen.",
         "identiteACorriger": "L'identité diffère de celle enregistrée : elle n'est pas modifiée par l'import ; faites une correction d'identité."
       }
+    },
+    "etudiant": {
+      "telephone": "Numéro de téléphone invalide (exemple : +237 6 91 22 48 15).",
+      "email": "Adresse de courriel invalide.",
+      "matriculeFormat": "Le matricule doit avoir la forme 26EM0001A.",
+      "matriculeExistant": "Le matricule {{matricule}} existe déjà.",
+      "formationFermee": "Cette formation n'appartient pas à une année ouverte."
     }
   },
   "imports": {

@@ -84,6 +84,13 @@
         "moratoireASaisir": "Moratorium noted (“{{valeur}}”): record it in the moratoria screen with the Dean's decision.",
         "identiteACorriger": "The identity differs from the recorded one: the import does not change it; make an identity correction."
       }
+    },
+    "etudiant": {
+      "telephone": "Invalid telephone number (example: +237 6 91 22 48 15).",
+      "email": "Invalid email address.",
+      "matriculeFormat": "The student ID must look like 26EM0001A.",
+      "matriculeExistant": "Student ID {{matricule}} already exists.",
+      "formationFermee": "This programme does not belong to an open year."
     }
   },
   "imports": {

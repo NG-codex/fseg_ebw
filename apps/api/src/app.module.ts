@@ -7,6 +7,7 @@ import { CONFIG, type Config } from './config/config.js';
 import { AuditModule } from './audit/audit.service.js';
 import { JournalController } from './audit/journal.controller.js';
 import { AuthModule } from './auth/auth.module.js';
+import { EtudiantsModule } from './etudiants/etudiants.module.js';
 import { ImportsModule } from './imports/imports.module.js';
 import { InscriptionsModule } from './inscriptions/inscriptions.module.js';
 import { ParametrageModule } from './parametrage/annees.service.js';
@@ -36,6 +37,7 @@ export class AppModule {
         ParametrageModule,
         InscriptionsModule,
         ImportsModule,
+        EtudiantsModule,
       ],
       controllers: [JournalController],
     };

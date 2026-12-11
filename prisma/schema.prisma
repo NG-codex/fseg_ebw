@@ -634,6 +634,14 @@ model Etudiant {
   telephone         String?
   email             String?
   photoChemin       String?                 @map("photo_chemin")
+  // Coordonnées (É-06, onglet Coordonnées, F-08) : modifiables par la scolarité, hors identité.
+  adresse           String?         @map("adresse")
+  personneAPrevenir String?         @map("personne_a_prevenir")
+  telephonePrevenir String?         @map("telephone_prevenir")
+  // Saisie de secours (F-08 bis) : motif, puis validation par le responsable des examens.
+  motifSecours      String?         @map("motif_secours")
+  secoursValideParId String?        @map("secours_valide_par_id")
+  secoursValideLe   DateTime?       @map("secours_valide_le")
   origine           OrigineEtudiant         @default(PREINSCRIPTION)
   confirmeParImport Boolean                 @default(true) @map("confirme_par_import") // false pour une saisie de secours non encore confirmée (F-08 bis)
   version           Int                     @default(1) // +1 à chaque correction d'identité validée (RG-35)

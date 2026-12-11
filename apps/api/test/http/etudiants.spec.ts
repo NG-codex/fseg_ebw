@@ -1,0 +1,204 @@
+// É-06 liste et fiche étudiant (I1-08) : critères 1 à 4 et 8, coordonnées, saisie de secours.
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import request from 'supertest';
+import type { LigneEtudiant } from '@fseg/contrats';
+import type { PrismaClient } from '../../src/generated/prisma/client.js';
+import { semer } from '../../src/seed/semer.js';
+import { RACINE } from '../base/connexions.js';
+import { demarrerApplicationTest } from './application-test.js';
+import { clientAdmin, connecter, preparerCompte } from './comptes-test.js';
+
+let app: NestExpressApplication;
+let db: PrismaClient;
+const cookies: Record<string, string> = {};
+const http = () => request(app.getHttpServer());
+
+beforeAll(async () => {
+  db = clientAdmin();
+  await semer(db, { racine: RACINE, motDePasse: 'Test-Semis-2026' });
+  app = await demarrerApplicationTest({ CONNEXIONS_PAR_MINUTE_ET_IP: '10000' });
+  for (const p of ['GS', 'OSE', 'OSN', 'RE', 'ENS']) {
+    await preparerCompte(db, `test.etu.${p.toLowerCase()}`, { profils: [p] });
+    cookies[p] = await connecter(app, `test.etu.${p.toLowerCase()}`);
+  }
+}, 120_000);
+afterAll(async () => {
+  await app.close();
+  await db.$disconnect();
+});
+
+const lister = (profil: string, requete: string) =>
+  http().get(`/api/v1/etudiants?${requete}`).set('Cookie', cookies[profil]!);
+
+describe('É-06 étudiants (I1-08)', () => {
+  it('critère 1 : recherche sans tenir compte des accents ni de la casse', async () => {
+    const r = await lister('GS', 'q=mbarga&taille=200').expect(200);
+    expect(r.body.total).toBeGreaterThan(0);
+    expect(r.body.elements.every((e: LigneEtudiant) => `${e.noms} ${e.prenoms}`.toUpperCase().includes('MBARGA'))).toBe(
+      true,
+    );
+    // Un nom et un prénom accentués, retrouvés par une recherche sans accents.
+    await db.etudiant.upsert({
+      where: { matricule: '24EM9990C' },
+      update: {},
+      create: {
+        matricule: '24EM9990C',
+        noms: 'MBÉLÉ',
+        prenoms: 'Cédric',
+        dateNaissance: new Date('2002-03-04'),
+        lieuNaissance: 'Ebolowa',
+        sexe: 'M',
+        nationalite: 'Camerounaise',
+        origine: 'IMPORT',
+      },
+    });
+    const accents = await lister('GS', 'q=mbele%20cedric&taille=200').expect(200);
+    expect(accents.body.elements.map((e: LigneEtudiant) => e.matricule)).toEqual(['24EM9990C']);
+  });
+
+  it('liste paginée, âge calculé, formation et situation de paiement (GS)', async () => {
+    const r = await lister('GS', 'taille=5&tri=matricule:asc&niveau=L1').expect(200);
+    expect(r.body).toMatchObject({ page: 1, taille: 5 });
+    expect(r.body.elements).toHaveLength(5);
+    expect(r.body.total).toBeGreaterThanOrEqual(40);
+    const e = r.body.elements[0] as LigneEtudiant;
+    expect(e.age).toBeGreaterThan(15);
+    expect(e.inscription).toMatchObject({ niveau: 'L1' });
+    expect(e.paiement).toMatchObject({ total: 50000 });
+  });
+
+  it('critère 2 : l’opérateur des en-têtes ne voit ni paiements ni notes', async () => {
+    const id = (await lister('OSE', 'matricule=26EM0001A').expect(200)).body.elements[0].id as string;
+    expect((await lister('OSE', 'matricule=26EM0001A')).body.elements[0].paiement).toBeNull();
+    const ose = await http().get(`/api/v1/etudiants/${id}`).set('Cookie', cookies.OSE!).expect(200);
+    expect(ose.body).toMatchObject({ paiements: null, resultats: null, autorisation: null });
+    const gs = await http().get(`/api/v1/etudiants/${id}`).set('Cookie', cookies.GS!).expect(200);
+    expect(gs.body.paiements.length).toBeGreaterThan(0);
+    expect(gs.body.autorisation.semestre1).toMatchObject({ autorise: true });
+  });
+
+  it('critère 3 : l’enseignant ne voit que les étudiants de ses matières (sinon : liste vide, fiche introuvable)', async () => {
+    const autre = (await lister('GS', 'matricule=26EM0001A').expect(200)).body.elements[0].id as string;
+    const u = await db.utilisateur.findUniqueOrThrow({ where: { identifiant: 'test.etu.ens' } });
+    await db.affectationEnseignement.deleteMany({ where: { enseignant: { utilisateurId: u.id } } });
+    expect((await lister('ENS', 'taille=200').expect(200)).body.total).toBe(0);
+    await http().get(`/api/v1/etudiants/${autre}`).set('Cookie', cookies.ENS!).expect(404);
+
+    const enseignant = await db.enseignant.upsert({
+      where: { code: 'TEST-ENS-ETU' },
+      update: { utilisateurId: u.id },
+      create: { code: 'TEST-ENS-ETU', nom: 'TEST', prenoms: 'Enseignant', utilisateurId: u.id },
+    });
+    const matiere = await db.matiere.findFirstOrThrow({
+      where: {
+        ue: { formation: { niveau: { code: 'L3' }, specialite: { code: 'CCA' }, annee: { statut: 'OUVERTE' } } },
+      },
+    });
+    await db.affectationEnseignement.create({
+      data: {
+        matiereId: matiere.id,
+        enseignantId: enseignant.id,
+        role: 'RESPONSABLE',
+        dateDebut: new Date('2026-10-01'),
+        statut: 'VALIDEE',
+        creeParId: u.id,
+      },
+    });
+    const vus = (await lister('ENS', 'taille=200').expect(200)).body.elements as LigneEtudiant[];
+    expect(vus.length).toBeGreaterThan(0);
+    expect(vus.every((e) => e.inscription?.niveau === 'L3' && e.inscription?.specialite === 'CCA')).toBe(true);
+    await http().get(`/api/v1/etudiants/${autre}`).set('Cookie', cookies.ENS!).expect(404);
+  });
+
+  it('critère 4 : coordonnées modifiables (version vérifiée, journal), identité et matricule jamais', async () => {
+    const id = (await lister('GS', 'matricule=26EM0002A').expect(200)).body.elements[0].id as string;
+    const fiche = await http().get(`/api/v1/etudiants/${id}`).set('Cookie', cookies.GS!).expect(200);
+    const refus = await http()
+      .patch(`/api/v1/etudiants/${id}`)
+      .set('Cookie', cookies.GS!)
+      .send({ noms: 'AUTRE', version: fiche.body.version })
+      .expect(400);
+    expect(refus.body.code).toBe('VALIDATION');
+    await http()
+      .patch(`/api/v1/etudiants/${id}`)
+      .set('Cookie', cookies.GS!)
+      .send({ telephone: '12345', version: fiche.body.version })
+      .expect(400);
+
+    const ok = await http()
+      .patch(`/api/v1/etudiants/${id}`)
+      .set('Cookie', cookies.GS!)
+      .send({ telephone: '6 91 22 48 15', adresse: 'Quartier Nko’ovos, Ebolowa', version: fiche.body.version })
+      .expect(200);
+    expect(ok.body.coordonnees).toMatchObject({ telephone: '+237691224815', adresse: 'Quartier Nko’ovos, Ebolowa' });
+    expect(ok.body.version).toBe(fiche.body.version + 1);
+    expect(ok.body.identite.noms).toBe(fiche.body.identite.noms);
+    // Version périmée : 409.
+    expect(
+      (
+        await http()
+          .patch(`/api/v1/etudiants/${id}`)
+          .set('Cookie', cookies.GS!)
+          .send({ adresse: 'Ailleurs', version: fiche.body.version })
+          .expect(409)
+      ).body.code,
+    ).toBe('VERSION_PERIMEE');
+    expect(
+      await db.journalAudit.count({ where: { objetId: id, action: 'ETUDIANT_COORDONNEES_MODIFIEES' } }),
+    ).toBeGreaterThan(0);
+  });
+
+  it('critère 8 : l’opérateur de saisie des notes n’a accès ni à la liste ni aux fiches', async () => {
+    await lister('OSN', '').expect(403);
+  });
+
+  it('saisie de secours (F-08 bis) : contrôles, badge, validation par le responsable des examens', async () => {
+    const formation = await db.formation.findFirstOrThrow({
+      where: { niveau: { code: 'L2' }, annee: { statut: 'OUVERTE' } },
+    });
+    const matricule = `25EM${String(Date.now() % 10000).padStart(4, '0')}B`;
+    const saisie = {
+      matricule,
+      noms: 'Ndzana',
+      prenoms: 'Rose',
+      sexe: 'F',
+      dateNaissance: '2005-06-01',
+      lieuNaissance: 'Ebolowa',
+      nationalite: 'Camerounaise',
+      formationId: formation.id,
+      motif: 'Absent du fichier de reprise du 12/10/2026',
+    };
+    await http()
+      .post('/api/v1/etudiants/secours')
+      .set('Cookie', cookies.GS!)
+      .send({ ...saisie, matricule: 'ABC' })
+      .expect(400);
+    await http()
+      .post('/api/v1/etudiants/secours')
+      .set('Cookie', cookies.GS!)
+      .send({ ...saisie, motif: 'court' })
+      .expect(400);
+    const cree = await http().post('/api/v1/etudiants/secours').set('Cookie', cookies.GS!).send(saisie).expect(201);
+    expect(cree.body).toMatchObject({
+      matricule,
+      origine: 'SECOURS',
+      secoursNonConfirme: true,
+      identite: { noms: 'NDZANA' },
+    });
+    expect(
+      (await http().post('/api/v1/etudiants/secours').set('Cookie', cookies.GS!).send(saisie).expect(422)).body.champ,
+    ).toBe('matricule');
+    expect(
+      (await lister('GS', 'secours=true&taille=200')).body.elements.some(
+        (e: LigneEtudiant) => e.matricule === matricule,
+      ),
+    ).toBe(true);
+
+    await http().post(`/api/v1/etudiants/${cree.body.id}/valider-secours`).set('Cookie', cookies.GS!).expect(403);
+    const valide = await http()
+      .post(`/api/v1/etudiants/${cree.body.id}/valider-secours`)
+      .set('Cookie', cookies.RE!)
+      .expect(200);
+    expect(valide.body.secours.valideLe).toBeTruthy();
+  });
+});

@@ -1,0 +1,328 @@
+// Référentiel étudiants (É-06, I1-08) : recherche, fiche, coordonnées (F-08), saisie de secours (F-08 bis).
+// Ce que chacun voit dépend de ses droits : paiements avec F-14, notes et résultats avec F-60 ; l'enseignant ne
+// voit que les étudiants inscrits dans une formation où il a une affectation validée en cours (périmètre « matieres »).
+// L'identité n'est jamais modifiée ici (invariant 13, RG-35) ; le matricule jamais.
+import { Injectable } from '@nestjs/common';
+import type { CoordonneesEtudiant, EtudiantsRequete, LigneEtudiant, SaisieSecours } from '@fseg/contrats';
+import type { Prisma } from '../generated/prisma/client.js';
+import { AuditService } from '../audit/audit.service.js';
+import { contexteCourant } from '../commun/contexte.js';
+import { erreurs } from '../commun/erreurs.js';
+import { HabilitationsService } from '../comptes/habilitations.service.js';
+import { AutorisationsService } from '../inscriptions/autorisations.service.js';
+import { AnneesService } from '../parametrage/annees.service.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+
+// F-10 : âge en années révolues à la date du jour.
+export function age(dateNaissance: Date, maintenant = new Date()): number {
+  let a = maintenant.getUTCFullYear() - dateNaissance.getUTCFullYear();
+  const avant =
+    maintenant.getUTCMonth() < dateNaissance.getUTCMonth() ||
+    (maintenant.getUTCMonth() === dateNaissance.getUTCMonth() && maintenant.getUTCDate() < dateNaissance.getUTCDate());
+  if (avant) a -= 1;
+  return a;
+}
+
+const COORDONNEES = ['telephone', 'email', 'adresse', 'personneAPrevenir', 'telephonePrevenir'] as const;
+
+@Injectable()
+export class EtudiantsService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+    private readonly annees: AnneesService,
+    private readonly habilitations: HabilitationsService,
+    private readonly autorisations: AutorisationsService,
+  ) {}
+
+  private profils(): string[] {
+    return contexteCourant()?.profils ?? [];
+  }
+
+  // Périmètre de l'enseignant (F-09, perimetre ENS : matieres) : formations de l'année contenant une matière où il a
+  // une affectation VALIDEE en cours (RG-40). null = aucune restriction.
+  private async formationsPermises(anneeId: string): Promise<string[] | null> {
+    const perimetres = this.habilitations.perimetres(this.profils(), 'F-09', 'L');
+    if (perimetres === null) return null;
+    if (!perimetres.has('matieres')) return [];
+    const utilisateurId = contexteCourant()!.utilisateurId!;
+    const formations = await this.prisma.client.formation.findMany({
+      where: {
+        anneeId,
+        ues: {
+          some: {
+            matieres: {
+              some: { affectations: { some: { statut: 'VALIDEE', dateFin: null, enseignant: { utilisateurId } } } },
+            },
+          },
+        },
+      },
+      select: { id: true },
+    });
+    return formations.map((f) => f.id);
+  }
+
+  async lister(
+    r: EtudiantsRequete,
+  ): Promise<{ elements: LigneEtudiant[]; total: number; page: number; taille: number }> {
+    const annee = await this.annees.anneeOuOuverte(r.annee);
+    const permises = await this.formationsPermises(annee.id);
+    const voitPaiements = this.habilitations.autorise(this.profils(), 'F-14', 'L');
+
+    // Recherche sans accents ni casse (É-06 critère 1) : extension unaccent de PostgreSQL.
+    let idsRecherche: string[] | undefined;
+    if (r.q) {
+      const motif = `%${r.q.replace(/[%_\\]/g, (c) => `\\${c}`)}%`;
+      const lignes = await this.prisma.client.$queryRaw<{ id: string }[]>`
+        SELECT id FROM etudiant
+        WHERE unaccent(lower(matricule || ' ' || noms || ' ' || prenoms || ' ' || prenoms || ' ' || noms)) LIKE unaccent(lower(${motif}))`;
+      idsRecherche = lignes.map((l) => l.id);
+    }
+    const formation: Prisma.FormationWhereInput = {
+      anneeId: annee.id,
+      ...(r.niveau ? { niveau: { code: r.niveau } } : {}),
+      ...(r.specialite ? (r.specialite === '-' ? { specialiteId: null } : { specialite: { code: r.specialite } }) : {}),
+      ...(permises ? { id: { in: permises } } : {}),
+    };
+    const filtreInscription = r.niveau || r.specialite || r.statut || permises;
+    const where: Prisma.EtudiantWhereInput = {
+      ...(idsRecherche ? { id: { in: idsRecherche } } : {}),
+      ...(r.matricule ? { matricule: r.matricule } : {}),
+      ...(r.sexe ? { sexe: r.sexe } : {}),
+      ...(r.nationalite ? { nationalite: { equals: r.nationalite, mode: 'insensitive' } } : {}),
+      ...(r.secours === 'true'
+        ? { confirmeParImport: false }
+        : r.secours === 'false'
+          ? { confirmeParImport: true }
+          : {}),
+      ...(filtreInscription
+        ? { inscriptions: { some: { formation, ...(r.statut ? { statut: r.statut } : {}) } } }
+        : {}),
+    };
+    const [champ, sens] = r.tri.split(':') as ['matricule' | 'noms', 'asc' | 'desc'];
+    const [total, etudiants] = await Promise.all([
+      this.prisma.client.etudiant.count({ where }),
+      this.prisma.client.etudiant.findMany({
+        where,
+        orderBy: champ === 'noms' ? [{ noms: sens }, { prenoms: sens }] : [{ matricule: sens }],
+        skip: (r.page - 1) * r.taille,
+        take: r.taille,
+        include: {
+          inscriptions: {
+            where: { anneeLibelle: annee.libelle },
+            include: {
+              formation: { include: { niveau: true, filiere: true, specialite: true } },
+              paiements: voitPaiements,
+            },
+          },
+        },
+      }),
+    ]);
+    const jeu = voitPaiements ? await this.annees.jeuReglesEnVigueur(annee.id) : null;
+    return {
+      elements: etudiants.map((e) => {
+        const i = e.inscriptions[0];
+        const paye =
+          i?.paiements
+            ?.filter((p) => p.statut === 'VALIDE' && p.nature === 'DROITS_UNIVERSITAIRES')
+            .reduce((s, p) => s + p.montant, 0) ?? 0;
+        return {
+          id: e.id,
+          matricule: e.matricule,
+          noms: e.noms,
+          prenoms: e.prenoms,
+          dateNaissance: e.dateNaissance.toISOString().slice(0, 10),
+          age: age(e.dateNaissance),
+          sexe: e.sexe as 'M' | 'F',
+          inscription: i
+            ? {
+                id: i.id,
+                formation: `${i.formation.niveau.code} ${i.formation.specialite?.code ?? i.formation.filiere.code}`,
+                niveau: i.formation.niveau.code,
+                specialite: i.formation.specialite?.code ?? null,
+                statut: i.statut,
+              }
+            : null,
+          secoursNonConfirme: !e.confirmeParImport,
+          paiement: voitPaiements && i && jeu ? { paye, total: jeu.parametres.droitsUniversitaires.total } : null,
+        };
+      }),
+      total,
+      page: r.page,
+      taille: r.taille,
+    };
+  }
+
+  // Fiche (É-06) : identité, coordonnées, inscriptions ; paiements et autorisations avec F-14.
+  async fiche(id: string) {
+    const e = await this.prisma.client.etudiant.findUnique({
+      where: { id },
+      include: {
+        inscriptions: {
+          include: {
+            formation: { include: { annee: true, niveau: true, filiere: true, specialite: true } },
+            paiements: true,
+          },
+          orderBy: { date: 'desc' },
+        },
+      },
+    });
+    if (!e) throw erreurs.introuvable({ objet: 'Etudiant' });
+    // Hors du périmètre de l'enseignant : 404 (on ne révèle pas l'existence de l'étudiant).
+    const annee = await this.annees.anneeOuOuverte();
+    const permises = await this.formationsPermises(annee.id);
+    if (permises && !e.inscriptions.some((i) => permises.includes(i.formationId)))
+      throw erreurs.introuvable({ objet: 'Etudiant' });
+
+    const voitPaiements = this.habilitations.autorise(this.profils(), 'F-14', 'L');
+    const voitNotes = this.habilitations.autorise(this.profils(), 'F-60', 'L');
+    const courante = e.inscriptions.find((i) => i.anneeLibelle === annee.libelle);
+    let autorisation: { semestre1: unknown; semestre2: unknown } | null = null;
+    if (voitPaiements && courante) {
+      const [s1, s2] = await Promise.all(
+        ([1, 2] as const).map((semestre) =>
+          this.autorisations
+            .lister({ semestre, formation: courante.formationId })
+            .then((r) => r.elements.find((l) => l.inscriptionId === courante.id) ?? null),
+        ),
+      );
+      autorisation = { semestre1: s1, semestre2: s2 };
+    }
+    return {
+      id: e.id,
+      matricule: e.matricule,
+      version: e.version,
+      origine: e.origine,
+      identite: {
+        noms: e.noms,
+        prenoms: e.prenoms,
+        dateNaissance: e.dateNaissance.toISOString().slice(0, 10),
+        age: age(e.dateNaissance),
+        lieuNaissance: e.lieuNaissance,
+        sexe: e.sexe,
+        nationalite: e.nationalite,
+        region: e.region,
+        departement: e.departement,
+        natureBac: e.natureBac,
+        anneeBac: e.anneeBac,
+        mentionBac: e.mentionBac,
+      },
+      coordonnees: {
+        telephone: e.telephone,
+        email: e.email,
+        adresse: e.adresse,
+        personneAPrevenir: e.personneAPrevenir,
+        telephonePrevenir: e.telephonePrevenir,
+      },
+      secours:
+        e.origine === 'SECOURS'
+          ? {
+              motif: e.motifSecours,
+              confirmeParImport: e.confirmeParImport,
+              valideLe: e.secoursValideLe?.toISOString() ?? null,
+            }
+          : null,
+      secoursNonConfirme: !e.confirmeParImport,
+      inscriptions: e.inscriptions.map((i) => ({
+        id: i.id,
+        annee: i.anneeLibelle,
+        formation: `${i.formation.niveau.code} ${i.formation.specialite?.code ?? i.formation.filiere.code}`,
+        statut: i.statut,
+        date: i.date.toISOString(),
+        fraisAnnee: voitPaiements ? i.fraisMedicaux : undefined,
+      })),
+      paiements: voitPaiements
+        ? e.inscriptions.flatMap((i) =>
+            i.paiements.map((p) => ({
+              id: p.id,
+              annee: i.anneeLibelle,
+              tranche: p.tranche,
+              nature: p.nature,
+              montant: p.montant,
+              numeroRecu: p.numeroRecu,
+              banque: p.banque,
+              datePaiement: p.datePaiement.toISOString().slice(0, 10),
+              statut: p.statut,
+            })),
+          )
+        : null,
+      autorisation,
+      // Notes et résultats : arrivent avec la session d'examen (incrément 2) ; visibles avec F-60.
+      resultats: voitNotes ? [] : null,
+    };
+  }
+
+  // Coordonnées (F-08) : version vérifiée (invariant 10), ancienne et nouvelle valeur au journal.
+  async modifierCoordonnees(id: string, d: CoordonneesEtudiant) {
+    await this.prisma.client.$transaction(async (tx) => {
+      const avant = await tx.etudiant.findUnique({ where: { id } });
+      if (!avant) throw erreurs.introuvable({ objet: 'Etudiant' });
+      const changes = Object.fromEntries(
+        COORDONNEES.filter((c) => d[c] !== undefined && d[c] !== avant[c]).map((c) => [c, d[c] ?? null]),
+      );
+      const n = await tx.etudiant.updateMany({
+        where: { id, version: d.version },
+        data: { ...changes, version: { increment: 1 } },
+      });
+      if (n.count === 0) throw erreurs.versionPerimee();
+      if (Object.keys(changes).length) {
+        await this.audit.ecrire(tx, {
+          action: 'ETUDIANT_COORDONNEES_MODIFIEES',
+          objet: 'Etudiant',
+          objetId: id,
+          ancienneValeur: Object.fromEntries(
+            Object.keys(changes).map((c) => [c, avant[c as (typeof COORDONNEES)[number]]]),
+          ),
+          nouvelleValeur: changes,
+        });
+      }
+    });
+    return this.fiche(id);
+  }
+
+  // Saisie de secours (F-08 bis E) : origine SECOURS, non confirmée par un import, en attente de validation RE.
+  async saisirSecours(d: SaisieSecours) {
+    const formation = await this.prisma.client.formation.findUnique({
+      where: { id: d.formationId },
+      include: { annee: true },
+    });
+    if (!formation || formation.annee.statut !== 'OUVERTE')
+      throw erreurs.regleMetier('erreurs.etudiant.formationFermee', undefined, 'formationId');
+    if (await this.prisma.client.etudiant.findUnique({ where: { matricule: d.matricule } })) {
+      throw erreurs.regleMetier('erreurs.etudiant.matriculeExistant', { matricule: d.matricule }, 'matricule');
+    }
+    const { formationId, motif, ...identite } = d;
+    const id = await this.prisma.client.$transaction(async (tx) => {
+      const e = await tx.etudiant.create({
+        data: { ...identite, origine: 'SECOURS', confirmeParImport: false, motifSecours: motif },
+      });
+      const i = await tx.inscription.create({
+        data: { etudiantId: e.id, formationId, anneeLibelle: formation.annee.libelle },
+      });
+      await this.audit.ecrire(tx, {
+        action: 'ETUDIANT_SECOURS_SAISI',
+        objet: 'Etudiant',
+        objetId: e.id,
+        nouvelleValeur: { matricule: e.matricule, inscriptionId: i.id, formationId },
+        motif,
+      });
+      return e.id;
+    });
+    return this.fiche(id);
+  }
+
+  // Validation d'une saisie de secours (F-08 bis V, responsable des examens).
+  async validerSecours(id: string) {
+    await this.prisma.client.$transaction(async (tx) => {
+      const e = await tx.etudiant.findUnique({ where: { id } });
+      if (!e) throw erreurs.introuvable({ objet: 'Etudiant' });
+      if (e.origine !== 'SECOURS' || e.secoursValideParId) throw erreurs.etatInvalide({ origine: e.origine });
+      await tx.etudiant.update({
+        where: { id },
+        data: { secoursValideParId: contexteCourant()!.utilisateurId!, secoursValideLe: new Date() },
+      });
+      await this.audit.ecrire(tx, { action: 'ETUDIANT_SECOURS_VALIDE', objet: 'Etudiant', objetId: id });
+    });
+    return this.fiche(id);
+  }
+}

@@ -50,6 +50,10 @@ export const CHAMPS_SENSIBLES = new Set([
   'mentionBac',
   'diplomeAcces',
   'photoChemin',
+  'adresse',
+  'personneAPrevenir',
+  'telephonePrevenir',
+  'motifSecours',
   'ancienneValeur',
   'nouvelleValeur',
   // notes (NoteTd, NoteExamen, Resultat, DecisionJury, Requete, Acquis, LigneProgramme)

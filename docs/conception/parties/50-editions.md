@@ -1,0 +1,192 @@
+## Gabarits des éditions
+
+Les gabarits reproduisent la mise en page des documents réels remis par la FSEG le 1er décembre 2026 (PV des notes, PV semestriel et annuel de synthèse, liste des admis, fiche de délibération, statistiques annuelles des crédits). Chaque gabarit est un fichier HTML de `gabarits/`, rendu en PDF A4 par Chromium. L'en-tête vient de la version en vigueur d'`Etablissement` (É-21) ; aucun texte d'en-tête n'est écrit dans un gabarit.
+
+**Langue des éditions** : les libellés fixes des gabarits (titres, colonnes, mentions, cartouche) viennent des catalogues de traduction ; aucun n'est écrit dans le gabarit. Chaque type de document est édité soit en français, soit en anglais, soit en bilingue (libellé français / libellé anglais), selon un paramètre par type validé par la FSEG (Q59). L'en-tête est déjà bilingue (`lignesEnteteFr` à gauche, `lignesEnteteEn` à droite). Les intitulés d'UE et de matières s'impriment dans la langue du document, ou en français s'il n'existe pas d'intitulé anglais (Q60) ; les noms, motifs et observations ne sont jamais traduits. Les exemples ci-dessous décrivent les modèles français fournis par la FSEG.
+
+**Éléments communs à tous les PV**
+
+| Élément | Contenu | Source |
+| --- | --- | --- |
+| En-tête | **Modèle des documents de préinscription de la FSEG** (quitus, 08/12/2026), qui remplace celui du 07/12/2026. Trois colonnes : à gauche « RÉPUBLIQUE DU CAMEROUN », « Paix – Travail – Patrie » (italique), un court filet, « UNIVERSITÉ D'EBOLOWA » (plus grand), un court filet, « FACULTÉ DES SCIENCES ÉCONOMIQUES ET DE GESTION » ; au centre, **le logo de l'université et celui de la faculté côte à côte**, séparés d'un filet vertical ; à droite « REPUBLIC OF CAMEROON », « Peace – Work – Fatherland », « THE UNIVERSITY OF EBOLOWA », « FACULTY OF ECONOMICS AND MANAGEMENT » (italique). Police à empattements. Sous un filet, une ligne centrée « BP 118 Ebolowa \| Tél. … \| Email : … » (téléphone et adresse électronique de la faculté, paramètres). Plus de ligne du ministère. Noir et blanc sur les documents officiels |
+| Titre | Intitulé du document, centré, en capitales | Type de document |
+| Cartouche | Cycle, spécialité, niveau, semestre, session, année académique, matière ou UE selon le document | Formation, session |
+| Date d'édition | « Edition du : JJ/MM/AAAA », en haut à droite | Date du serveur |
+| Pied de page | Lignes communes (adresse, contacts), mention propre au type de document, éléments automatiques (pagination « Page x/y », date d'édition, référence du calcul, version de l'en-tête) selon le paramétrage ; aucun texte de pied écrit dans un gabarit | `Etablissement` (version en vigueur) |
+| Signatures | Selon le type de document (`Etablissement.signataires`), décision de la FSEG du 07/12/2026 : le PV des notes d'une matière ne porte **aucune** zone de signature ni de date ; les PV semestriel et annuel portent la seule zone « Les membres du jury », sans Vice-Doyen ni cachet ; le PV récapitulatif du cycle garde « Les membres du jury » et « Le Vice-Doyen chargé de la scolarité », avec le cachet (à confirmer) | `Etablissement.signataires`, affectations (RG-40) |
+| Mention de statut | Filigrane « PROVISOIRE » tant que la session n'est pas délibérée | État de la session |
+
+### Famille des PV : un seul gabarit, un cartouche qui s'adapte au contexte
+
+Les documents de résultats sont des **procès-verbaux** qui découlent les uns des autres : les PV des notes des matières alimentent le PV semestriel ; les deux PV semestriels alimentent le PV annuel, qui porte la décision ; les PV annuels alimentent le PV récapitulatif du cycle. Le PV annuel et le PV du cycle alimentent à leur tour les **documents du jury de synthèse** (listes des admis, voir plus bas), qui ne sont pas des PV. Ils partagent donc **un seul gabarit** (`gabarits/pv.html`) :
+
+1. **Bloc institutionnel** identique pour tous (en-tête paramétré, É-21).
+2. **Titre** déduit du niveau du PV : « PROCÈS-VERBAL DES NOTES », « … SEMESTRIEL DE SYNTHÈSE DES RÉSULTATS », « … ANNUEL DE SYNTHÈSE DES RÉSULTATS », « … RÉCAPITULATIF DU CYCLE DE LICENCE ».
+3. **Cartouche contextuel**, construit à partir des données, jamais saisi : chaque PV affiche les éléments de son niveau et de tous les niveaux au-dessus, et aucun élément d'un niveau inférieur.
+4. **Référence hiérarchique** qui montre la filiation : « PV 2026-2027 / L1-SEG / S2 / MAT1402 / SN » pour une matière, « PV 2026-2027 / L1-SEG / S2 / SYNTHÈSE » pour le semestre, « PV 2026-2027 / L1-SEG / ANNUEL », « PV 2024-2027 / LICENCE-AED / CYCLE ».
+5. **Ligne « Établi à partir de »** sous le cartouche, sauf pour le PV des notes : par exemple « 6 PV des notes du semestre 2 (session normale et rattrapage) ; délibération du 20/03/2027 ».
+6. **Signatures et pied de page** selon le type (paramétrés, É-21).
+
+| PV | Titre | Cartouche | Établi à partir de | Signatures | Format |
+| --- | --- | --- | --- | --- | --- |
+| Des notes (matière) | PROCÈS-VERBAL DES NOTES | Année, cycle, niveau, spécialité, semestre, session ; UE (rappel) ; matière, crédits, pondération, rang dans l'UE ; enseignant responsable | Notes de TD et d'examen | Aucune | Portrait |
+| Semestriel | … SEMESTRIEL DE SYNTHÈSE DES RÉSULTATS | Année, cycle, niveau, spécialité, semestre ; « après rattrapage et délibération » ; légende des UE et matières | PV des notes du semestre ; délibération | Membres du jury | Paysage |
+| Annuel | … ANNUEL DE SYNTHÈSE DES RÉSULTATS | Année, cycle, niveau, spécialité ; « semestres 1 et 2 » | Deux PV semestriels | Membres du jury | Paysage |
+| Récapitulatif du cycle | … RÉCAPITULATIF DU CYCLE | Cycle, spécialité, promotion sortante, crédits requis | PV annuels de chaque année du cycle (ou reprise) | Membres du jury ; Vice-Doyen | Paysage |
+
+Un PV ne s'édite en définitif que si les PV dont il découle sont définitifs (statut et date rappelés dans la ligne « Établi à partir de ») ; sinon il porte le filigrane « PROVISOIRE ».
+
+### Documents du jury de synthèse (RG-44)
+
+Les listes des admis ne sont pas des PV : elles émanent du **jury de synthèse**, qui siège à une date propre, après la session d'examen. Modèle transmis le 03/12/2026 (liste de diplomation d'un autre établissement, structure retenue) :
+
+- **En-tête du jury**, sous le bloc institutionnel paramétré, centré, en capitales grasses, sur quatre lignes : « JURY DE SYNTHÈSE DE LICENCE ACADÉMIQUE L3 » ; « EN DATE DU 17 SEPTEMBRE 2026 » ; « SESSION D'EXAMEN DU 31 JUILLET 2026 » ; nature de la liste (rien pour la liste initiale ; « LISTE ADDITIVE APRÈS REQUÊTES » ; « LISTE ADDITIVE APRÈS RÉGULARISATION » ; « LISTE RECTIFICATIVE »).
+- **Cartouche**, en petit : filière, spécialité, grade, niveau, semestre (« tous »), année académique.
+- **Formule de déclaration**, paramétrable par portée (É-21), par exemple : « Les étudiants dont les noms suivent, classés par ordre de mérite, sont déclarés définitivement admis au terme de leur formation de Licence, session d'examen du 31 juillet 2026. Il s'agit de : ».
+- **Tableau** : N°, noms et prénoms, matricule, % CAP (crédits capitalisés / crédits requis), moyenne /20, mention. La moyenne pondérée sur 4 et la cote du modèle ne sont pas reprises (décision du 03/12/2026).
+- **Signatures** : « Les membres du jury » (une zone) et « Le Président du jury », avec le cachet.
+- **Référence** : « Jury 2026-2027 / LICENCE-L3-AED / liste n° 2 (additive) ».
+
+Les PV de la liste des admis décrits en G4 sont remplacés par ces documents du jury (portée niveau ou cycle), à confirmer avec la FSEG (Q73).
+
+![Maquette — liste du jury de synthèse, liste additive après requêtes](../images/editions/liste-jury.png)
+
+### G1. PV des notes par matière (« PROCÈS VERBAL DES NOTES »)
+
+Document observé : Licence 1, matière IDR1403 « Introduction au droit », semestre 2, session de rattrapage, année 2025/2026, format portrait (photographie du 01/12/2026). **Format retenu : portrait** (décision du 07/12/2026).
+
+**Redoublants et dettes (RG-47)** : les redoublants du niveau figurent dans le tableau principal, avec le badge « R » après le nom ; les étudiants inscrits au niveau supérieur qui doivent cette matière figurent après le tableau principal, dans une section « Étudiants en dette inscrits au niveau supérieur » (même colonnes, niveau d'inscription indiqué) ; ils ne comptent pas dans les statistiques de la matière en pied de PV.
+
+| Colonne | Contenu | Règle |
+| --- | --- | --- |
+| N° | Rang dans la liste (ordre alphabétique) | — |
+| Matricule | Matricule de l'étudiant | — |
+| Nom et Prénoms | Identité | — |
+| Ano | Numéro d'anonymat de la copie | RG-07 (après levée) |
+| EE /20 | Note d'examen (délibérée si décision NOTE_EXAMEN) | RG-13 |
+| TD /20 | Note de TD | RG-01 |
+| Moy /20 | Note finale de la matière | RG-02 |
+| Crédit | Crédits de la matière | Maquette |
+| Déc | Décision : VA (validée), NV (non validée), AB (absent) | RG-05, RG-06 |
+| Cote | Cote de la moyenne de la matière (A+ à F) | RG-27 |
+| Mention | Mention de la grille (Excellent à Échec) | RG-27 |
+
+Cartouche : cycle, spécialité, niveau, semestre, session, année académique, UE de rattachement (code et intitulé), code et intitulé de la matière, crédit, rang de la matière dans l'UE (« matière 2 sur 2 »), enseignant responsable (RG-40). **Un PV par matière** : chaque UE contenant au moins une matière, l'édition demandée pour une UE produit un PV par matière de l'UE, chacun commençant sur une nouvelle page avec sa propre pagination. **Aucune zone de signature ni de date** (décision du 07/12/2026, qui remplace la signature de l'enseignant responsable retenue le 03/12/2026) ; le nom de l'enseignant responsable reste dans le cartouche (affectation en cours à la date de la session, RG-40).
+
+![Maquette — PV des notes d'une matière, édition définitive](../images/editions/PV-notes-matiere.png)
+
+![Maquette — PV des notes d'une matière, édition provisoire (filigrane)](../images/editions/PV-notes-matiere-provisoire.png)
+
+### G2. PV semestriel de synthèse des résultats
+
+Document observé : Master, spécialité Ingénierie économique et financière internationale, niveau 2, semestre 3, 2025/2026, paysage, deux pages.
+
+Le PV semestriel d'un niveau ne contient que les étudiants inscrits à ce niveau (redoublants compris) ; les résultats de dettes obtenus par des étudiants du niveau supérieur apparaissent sur le PV semestriel de leur niveau d'inscription, dans une colonne « Dettes du niveau inférieur » (RG-47).
+
+- **Légende en tête** : pour chaque UE, code, intitulé et crédits, puis la liste de ses matières (code, intitulé, crédits).
+- **Tableau** : N°, Matricule, Nom et Prénoms ; puis, pour chaque UE, une colonne par matière (note finale) et une colonne « Cred » (crédits acquis dans l'UE, RG-05) ; enfin **« Moy » (moyenne du semestre, pondérée par les crédits : Σ crédits de l'UE × moyenne de l'UE / Σ crédits, algorithme A3 ; ajoutée le 07/12/2026)**, **« Cote » (cote de la moyenne du semestre, RG-27, 08/12/2026)**, « T.C » (total des crédits du semestre) et « % » (pourcentage des crédits du semestre validés : T.C / crédits du semestre × 100). **Pas de décision** sur ce PV : la décision se prend sur le PV annuel (G3).
+- **Statistiques** sous le tableau : effectif, répartition par pourcentage de crédits validés (100 %, de 80 à 99 %, de 50 à 79 %, moins de 50 %).
+- Les UE sont regroupées sous un bandeau portant leur code.
+- Signatures : la seule zone « Les membres du jury » (sans ligne par membre), ni Vice-Doyen ni cachet (décision du 07/12/2026).
+
+![Maquette — PV semestriel de synthèse des résultats](../images/editions/PV-semestriel.png)
+
+### G3. PV annuel de synthèse des résultats
+
+Document observé : Licence, Sciences économiques et gestion, niveau LIC2, 2025/2026. PV des **deux semestres**, établi après le rattrapage et la délibération du second semestre ; **c'est sur ce PV que figure la décision de fin d'année**. Colonnes : N°, Matricule, Noms et prénoms ; pour chaque semestre, moyenne, crédits validés et pourcentage ; puis moyenne annuelle, **cote** (RG-27), crédits annuels (sur 60), pourcentage annuel, mention de la grille, **décision** (admis, admis avec matières dues, redouble ; libellés et règle à confirmer, Q7 et Q17-bis). Statistiques : effectif par décision. Signatures : la seule zone « Les membres du jury », ni Vice-Doyen ni cachet (décision du 07/12/2026).
+
+![Maquette — PV annuel de synthèse des résultats, avec la décision](../images/editions/PV-annuel.png)
+
+### G4. PV de la liste des admis : par niveau et par cycle
+
+Deux portées, mêmes règles d'exclusion des résultats retenus :
+
+- **Par niveau** (fin d'année) : N°, Matricule, Noms et prénoms, moyenne annuelle, crédits annuels, mention ; tri par ordre de mérite ou alphabétique ; totaux par mention.
+- **Par cycle** (diplômés, modèle observé ci-dessous) : colonnes du modèle, plus la **mention du cycle** et la mention de chaque année.
+
+Cote et mention attribuées selon la **grille de notation et d'appréciation** (RG-27) : Excellent [18 ; 20], Très bien [16 ; 18[, Bien [14 ; 16[, Assez-bien [12 ; 14[, Passable [10 ; 12[, Insuffisant [7 ; 10[, Échec [0 ; 7[.
+
+Document observé (portée cycle) : spécialité Analyse économique et décentralisation, niveau 3, 2025/2026.
+
+| Colonne | Contenu |
+| --- | --- |
+| N°, Matricule, Noms et Prénoms | Identité |
+| Date de naissance, Lieu de naissance | Identité |
+| Total crédit | Crédits cumulés du cycle (180 pour la licence) |
+| Moyenne générale | Moyenne du cycle |
+| Moy LIC1, Crédit LIC1, Année Aca LIC1 | Résultat de la 1re année |
+| Moy LIC2, Crédit LIC2, Année Aca LIC2 | Résultat de la 2e année |
+| Moy LIC3, Crédit LIC3, Année Aca LIC3 | Résultat de la 3e année |
+
+Règle RG-38. Les années d'obtention viennent des acquis (RG-26) ; pour les années antérieures à l'application, de la reprise des données (Partie « Reprise »). Les étudiants dont les résultats sont retenus (RG-30) n'y figurent pas.
+
+### G9. PV récapitulatif du cycle
+
+Établi en fin de cycle (Licence 3, Master 2) pour tous les étudiants de la dernière année. Colonnes : N°, Matricule, Noms et prénoms ; pour chaque année du cycle (L1, L2, L3 ou M1, M2), moyenne, crédits validés et année académique d'obtention ; puis total des crédits du cycle (sur 180 ou 120), pourcentage, moyenne du cycle (moyenne des moyennes annuelles pondérée par les crédits), **cote** et mention du cycle (RG-27), décision (diplômé ou non). Les années antérieures à l'application viennent de la reprise des données. Signatures : « Les membres du jury » (une seule zone) et « Le Vice-Doyen chargé de la scolarité », avec le cachet.
+
+![Maquette — PV récapitulatif du cycle](../images/editions/PV-cycle.png)
+
+### G10. Relevé de notes
+
+Document individuel, portrait ; **modèle validé par la FSEG le 07/12/2026**. En-tête paramétré, numéro de relevé, identité de l'étudiant (matricule, nom, date et lieu de naissance, cycle, niveau, spécialité), puis pour chaque semestre le tableau des UE et de leurs matières (crédits, note /20, **session : « N » si la note a été obtenue en session normale, « R » en session de rattrapage**, **date : mois et année de cette session**, au format MM/AAAA, résultat, crédits acquis) ; pour une matière acquise une année antérieure, la session et la date sont celles de l'acquis (RG-26) ; la moyenne de chaque UE, la moyenne et les crédits du semestre ; enfin la moyenne annuelle, les crédits acquis et la décision du jury reprise du PV annuel (G3). **Grille de notation (08/12/2026, RG-27)** : sous chaque UE, sa moyenne, sa **cote** et ses **points** ; sous chaque semestre, la moyenne, les crédits et la **moyenne pondérée sur 4** ; dans le bilan de l'année, la moyenne annuelle, sa cote, la moyenne pondérée sur 4, la **mention bilingue** (par exemple « PASSABLE / AVERAGE »), les crédits et la décision. La grille (note, cote, points, mentions) est rappelée en bas du relevé. Visas et signature (demande de la FSEG du 08/12/2026, qui remplace celle du 07/12/2026) : **en haut**, de part et d'autre du titre, deux cadres pour les **griffes** — à gauche celle du **chef du service des diplômes**, à droite celle du **directeur des affaires académiques** ; **en bas**, la **seule signature du Doyen** (« Ebolowa, le … », « Le Doyen / The Dean »), avec le cachet ; plus aucun visa en bas. Pied de page paramétré. Le relevé de SYGETU fourni le 06/12/2026 imprimait déjà la cote et les points de chaque UE et une moyenne sur 4 : ils sont repris, selon la grille officielle.
+
+![Maquette — relevé de notes](../images/editions/releve-notes.png)
+
+### G10 bis. Profil académique
+
+Document individuel, portrait, qui récapitule tout le parcours de l'étudiant (E-17). Modèle de SYGETU fourni le 06/12/2026 : identité (matricule, noms et prénoms, date et lieu de naissance), puis une ligne par matière, classée par code : code, intitulé, moyenne, spécialité, niveau, session (N ou R), année académique. **Demande de la FSEG (A1)** : regrouper les matières **par UE (module)**, pour que l'étudiant lise facilement son profil. Présentation retenue : par niveau, puis par UE (code, intitulé, moyenne de l'UE, crédits acquis), avec dessous les matières de l'UE (code, intitulé, moyenne, crédits, session N ou R, année) ; une matière reprise apparaît à chaque année où elle a été composée, la dernière note faisant foi ; les matières d'un ancien code (changement de maquette) restent sous leur UE d'origine. Pied : total des crédits acquis par niveau et sur le cycle. Signatures : comme le relevé de notes (à confirmer).
+
+### G11. Fiche de report des notes pré-imprimée (phase 3)
+
+Document de travail remis à l'enseignant avec ses copies corrigées (RG-49, DA-23) ; portrait, noir sur blanc. En-tête paramétré ; titre « FICHE DE REPORT DES NOTES » ; code et intitulé de la matière, niveau, semestre, session, date de l'épreuve ; **code QR** qui identifie l'épreuve et la page ; tableau de deux colonnes répétées : numéro d'anonymat **imprimé** (tous les numéros de la plage de l'épreuve saisie dans É-10, dans l'ordre ; la fiche est une feuille A4 imprimée sur l'imprimante du service, pas une copie) et une rangée de cases pour la note (« _ _ , _ _ ») ; consigne en tête : « Écrire un chiffre par case, à l'encre noire ; laisser la ligne vide pour une copie absente » ; pied : nombre de copies, zone « Nom et signature de l'enseignant », date. Aucun nom d'étudiant. La fiche remplie est numérisée et lue (É-29), puis archivée avec les notes qu'elle a servi à saisir.
+
+### G5. Fiche de délibération note d'examen
+
+Document observé : Licence 2, matière CGE2402 « Comptabilité générale II », 43 étudiants.
+
+| Colonne | Contenu |
+| --- | --- |
+| Tranche | De [18 - 20[ à [0 - 2[, pas de 2 points |
+| Effectif | Nombre de notes d'examen dans la tranche |
+| % effectif | Effectif / total |
+| Effectif cumulé | Cumul depuis la tranche la plus haute |
+| % effectif cumulé | Cumul en pourcentage |
+
+Pied : « Effectif : n ». Une zone libre est laissée sous le tableau : le jury y inscrit sa décision (« 08 ≤ x < 10 ⇒ ramener à 10/20 »), qui est ensuite saisie dans l'écran É-15 (décision NOTE_EXAMEN).
+
+### G6. Statistiques annuelles des crédits
+
+Document observé : Licence 1, Sciences économiques et gestion, 2025/2026, 302 étudiants.
+
+Tranches de crédits : [60 - 60], [55 - 60[, [50 - 55[, [45 - 50[, [43 - 45[, [40 - 43[, [35 - 40[, [30 - 35[, [25 - 30[, [20 - 25[, [15 - 20[, [00 - 15[ ; mêmes colonnes que G5. La décision annuelle du jury (« [45 - 50[ ramener à 60 ») est saisie en décision CREDITS_ANNUELS.
+
+### G7. Fiche de préinscription
+
+Contenu : en-tête, photo, numéro de dossier, matricule attribué, identité, diplôme d'accès (diplôme, année), téléphone, niveau et spécialité demandés, liste des pièces reçues avec leur conformité, référence du reçu bancaire (banque, numéro de bordereau, date, montant), date et visa de l'agent. Une copie pour le candidat, une pour le dossier.
+
+### G8. Listes de travail
+
+| Liste | Colonnes |
+| --- | --- |
+| Liste des préinscrits (format du registre actuel) | N°, Matricule, Noms et prénoms, Date et lieu de naissance, Âge, Sexe, Nationalité, Région et département d'origine, Diplôme, Année, Téléphone, D.U1 et reçu, D.U2 et reçu, Total D.U, Spécialité, Observations |
+| Liste de contrôle des associations (confidentielle) | Ano, Matricule, Noms et prénoms ; mention « CONFIDENTIEL — Responsable des examens » ; pointée contre les en-têtes (RG-31). Modèle actuel de la faculté conservé ; seul l'en-tête change (07/12/2026) |
+| Liste de contrôle des notes | Ano, Note ; pointée contre la fiche de report (RG-31). Modèle actuel de la faculté conservé ; seul l'en-tête change (07/12/2026) |
+| Résultats retenus | Matricule, Noms et prénoms, Formation, Motif, Montant dû ; « USAGE INTERNE » |
+
+### Règles de mise en page
+
+- **Noir sur blanc** : tous les documents imprimés sont en noir et blanc ; aucun aplat de couleur ni de gris ; titres et en-têtes de colonnes en gras, encadrés de filets noirs ; logo imprimé en noir et blanc.
+- A4 ; paysage pour les PV de synthèse à colonnes multiples (G2, G3, G9), portrait pour le PV des notes d'une matière (G1), le relevé et les listes.
+- Police sans empattement, 8 à 9 points dans les tableaux ; ligne d'en-tête du tableau répétée sur chaque page.
+- Notes à deux décimales, virgule décimale ; cellules vides pour les notes absentes, « AB » pour les absents.
+- Aucune coupure de ligne d'étudiant entre deux pages.
+- Chaque PDF définitif est archivé avec son empreinte SHA-256 et la version d'en-tête utilisée.
+
+### G-ENS. Répartition des enseignements
+
+Document interne produit depuis les affectations (RG-40), par niveau ou par département : pour chaque matière, code, intitulé, crédits, responsable, co-intervenants, chargés de TD (groupe), volume horaire, effectif ; total par enseignant. Mention « PROVISOIRE » tant qu'une affectation n'est pas validée. Export Excel.
+
+### Bloc d'en-tête commun
+
+Un seul composant de gabarit (`gabarits/_entete.html`) dessine l'en-tête de tous les documents à partir de la version en vigueur d'`Etablissement` : disposition (texte · logo · texte par défaut), lignes françaises et anglaises, logo central et, s'il est renseigné, second logo **à sa droite**, séparé d'un filet vertical (`logoCentreSecondChemin` : modèle des documents de préinscription de la FSEG, 08/12/2026, logo de l'université à gauche et de la faculté à droite), ligne de coordonnées sous l'en-tête (adresse, téléphone, courriel), sigles. La colonne française est toujours à gauche et l'anglaise à droite, quelle que soit la langue de saisie et la langue du document. Les colonnes ont la même largeur ; une ligne trop longue passe à la ligne sans être coupée ; la police diminue jusqu'à 7 pt au plus pour tenir dans 8 lignes.
+

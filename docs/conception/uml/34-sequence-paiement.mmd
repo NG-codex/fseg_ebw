@@ -1,0 +1,19 @@
+%% titre: Séquence — enregistrement d'un reçu et levée d'une retenue
+%% legende: Un reçu ne sert qu'une fois (unicité banque + numéro). Un paiement qui solde les droits lève les retenues de l'année concernée, y compris un arriéré (RG-30, RG-42).
+sequenceDiagram
+  autonumber
+  actor GS as Gestionnaire de scolarité
+  participant API as API (inscriptions)
+  participant DB as PostgreSQL
+  GS->>API: POST /inscriptions/{id}/paiements (banque, n°, date, montant, année d'imputation)
+  API->>DB: Unicité (banque, n° de reçu)
+  alt reçu déjà enregistré
+    API-->>GS: 409 « Ce numéro de reçu est déjà enregistré… »
+  else
+    API->>DB: Paiement VALIDE + journal
+    API->>DB: Recalcul de l'autorisation à composer
+    opt droits soldés et résultats retenus
+      API->>DB: Retenue levée (RETENUE_LEVEE)
+    end
+    API-->>GS: Situation financière à jour
+  end

@@ -1,0 +1,19 @@
+%% titre: États d'une tâche différée et d'un lot d'import
+%% legende: Une tâche échoue définitivement après trois tentatives ; un lot d'import ne s'applique qu'une fois, en une seule transaction.
+stateDiagram-v2
+  state "Tâche différée" as T {
+    [*] --> EN_ATTENTE
+    EN_ATTENTE --> EN_COURS : prise par le travailleur
+    EN_COURS --> TERMINEE
+    EN_COURS --> EN_ATTENTE : échec, tentative < 3
+    EN_COURS --> ECHOUEE : 3e échec
+    EN_ATTENTE --> ANNULEE : annulation
+    TERMINEE --> [*]
+    ECHOUEE --> [*]
+  }
+  state "Lot d'import" as L {
+    [*] --> ANALYSE : dépôt, rapport et aperçu
+    ANALYSE --> VALIDE : application réussie
+    ANALYSE --> ABANDONNE : abandon ou nouveau dépôt
+    VALIDE --> [*]
+  }

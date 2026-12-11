@@ -1,0 +1,71 @@
+%% titre: Diagramme de classes — évaluations, calcul et délibération
+%% legende: Une note d'examen est rattachée à une copie (anonymat), jamais directement à l'étudiant (RG-07). Une copie peut rester non rattachée (matricule inconnu, RG-39). Les résultats ne sont produits que par le moteur de calcul ; les décisions du jury en sont des entrées (RG-13). Chaque association est portée en base par une clé étrangère du côté « plusieurs » (par exemple Matiere.ueId → Ue.id) : le détail des colonnes, des clés primaires et des clés étrangères est au Livre 7.
+classDiagram
+  direction TB
+  class Session {
+    semestre
+    type : TypeSession
+    etat : EtatSession
+    referenceElementsDeliberation
+  }
+  class Epreuve {
+    date
+    associationsPointees
+    notesPointees
+    referenceFicheReport
+  }
+  class Copie {
+    numeroAnonymat
+    matriculeSaisi
+    rattachement : StatutRattachement
+    composeSansAutorisation
+    annulee
+  }
+  class NoteExamen {
+    note : Decimal
+    presence : StatutPresence
+    version
+    motif
+  }
+  class NoteTd {
+    presence
+    controleContinu
+    version
+    validee
+  }
+  class ExecutionCalcul {
+    date
+    empreinteEntrees
+  }
+  class Resultat {
+    niveau : NiveauResultat
+    noteCalculee
+    noteDeliberee
+    statut : StatutResultat
+    creditsAcquis
+  }
+  class DecisionJury {
+    type : TypeDecision
+    portee : PorteeDecision
+    borneInferieure
+    borneSuperieure
+    valeurAttribuee
+  }
+  class Requete {
+    motif
+    statut : StatutRequete
+    nouvelleNote
+  }
+  Session "1" --> "*" Epreuve
+  Epreuve "*" --> "1" Matiere
+  Epreuve "1" *-- "*" Copie
+  Copie "*" --> "0..1" Inscription : rattachée à
+  Copie "1" --> "*" NoteExamen : versions
+  Inscription "1" --> "*" NoteTd
+  Session "1" --> "*" ExecutionCalcul
+  ExecutionCalcul "1" --> "*" Resultat
+  Resultat "*" --> "1" Inscription
+  Session "1" --> "*" DecisionJury
+  Session "1" --> "*" Requete
+  ExecutionCalcul ..> DecisionJury : applique
+  ExecutionCalcul ..> JeuRegles : lit

@@ -1,0 +1,45 @@
+' titre: Cas d'utilisation — secrétaire du jury (SJ)
+' legende: Écran É-15. Fiche détaillée : UC-06. Le PV définitif est ensuite produit par le responsable des examens. Les décisions sont collectives (bornes par matière, crédits annuels) ; les décisions individuelles sont désactivées (Q8). Le président du jury signe sur papier.
+@startuml
+skinparam shadowing false
+skinparam dpi 170
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam actorStyle stick
+skinparam packageStyle rectangle
+skinparam ActorBorderColor #1A1A1A
+skinparam ActorBackgroundColor #FFFFFF
+skinparam UsecaseBackgroundColor #FFFFFF
+skinparam UsecaseBorderColor #1A1A1A
+skinparam RectangleBorderColor #1A1A1A
+skinparam PackageBorderColor #777777
+skinparam NoteBackgroundColor #F4F4F4
+skinparam NoteBorderColor #999999
+skinparam ArrowColor #1A1A1A
+left to right direction
+actor "Secrétaire\ndu jury" as SJ
+actor "Président\ndu jury\n(sur papier)" as PJ
+rectangle "Séance du jury" {
+  usecase "Ouvrir la séance : résultats\net fiches de délibération" as J1
+  usecase "Consulter les statistiques\npar tranches de notes (F-46)" as J2
+  usecase "Saisir une décision collective\npar matière (F-34)" as J3
+  usecase "Saisir une décision\nsur les crédits annuels" as J4
+  usecase "Voir l'effet de la décision\n(étudiants concernés, taux)" as J5
+  usecase "Annuler une décision\navant le PV définitif (motif)" as J6
+  usecase "Déposer les éléments\nde délibération signés" as J7
+  usecase "Marquer la session délibérée" as J8
+  usecase "Consulter PV, résultats,\nparcours, retenues\n(F-30, F-33, F-60, F-62)" as J9
+}
+J1 -- SJ
+J2 -- SJ
+SJ -- J3
+SJ -- J4
+SJ -- J6
+SJ -- J8
+J9 -- SJ
+J3 .> J5 : <<include>>
+J4 .> J5 : <<include>>
+J8 .> J7 : <<include>>
+PJ -- J7
+J8 ..> RE : PV définitif par
+@enduml

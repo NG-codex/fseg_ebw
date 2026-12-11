@@ -1,0 +1,11 @@
+%% titre: États — dossier de préinscription
+%% legende: Un dossier validé crée la fiche étudiant et le matricule ; un dossier rejeté garde son motif (RG-33 à RG-36).
+stateDiagram-v2
+  [*] --> BROUILLON
+  BROUILLON --> SOUMIS : soumettre
+  SOUMIS --> INCOMPLET : pièce manquante (motif)
+  INCOMPLET --> SOUMIS : pièce ajoutée
+  SOUMIS --> VALIDE : valider, matricule attribué
+  SOUMIS --> REJETE : rejeter (motif)
+  VALIDE --> [*]
+  REJETE --> [*]

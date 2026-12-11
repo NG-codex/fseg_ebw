@@ -1,0 +1,67 @@
+# É-17 Centre des éditions
+
+- **Route** : `/editions`
+- **Profils** : selon le document (voir tableau)
+- **Fonctions** : F-41 (PV), F-42 (documents étudiant), F-43 (listes), F-44 (PDF et Excel), F-36 (PV définitif)
+- **Objectif** : produire tous les documents en un seul endroit, avec en-tête et cartouche automatiques.
+
+## Disposition
+- Gauche : catalogue des documents groupés (Procès-verbaux, Documents étudiant, Listes, Statistiques), filtré par droits.
+- Centre : formulaire de paramètres du document choisi (année, session, formation, UE, matière, étudiant…), case « Édition définitive » (PV et relevés seulement, RE).
+- Droite : aperçu de la première page (PDF) avant téléchargement.
+- Bas : « Mes dernières éditions » (date, document, paramètres, lien de téléchargement).
+- En haut à droite : champ « Vérifier un document » : on saisit la référence imprimée en pied de page d'un document définitif ; l'écran affiche le type, les paramètres, la date d'édition, l'auteur et l'empreinte du PDF archivé, et permet de rouvrir ce PDF pour le comparer au papier présenté (menace M-06).
+
+## Catalogue
+| Document | Type | Profil qui édite | Paramètres | Formats |
+| --- | --- | --- | --- | --- |
+| Liste des étudiants | LISTE_ETUDIANTS | GS | année, niveau, filière | PDF, Excel |
+| Liste des paiements | LISTE_PAIEMENTS | GS | année, niveau, filière, période, banque | PDF, Excel |
+| Autorisés à composer | LISTE_AUTORISES | GS | semestre, niveau, filière | PDF, Excel |
+| Notes de TD | NOTES_TD | OSE | matière | PDF |
+| Liste d'anonymats | LISTE_ANONYMATS | RE | épreuve | PDF (confidentiel) |
+| Liste de notes par anonymat | LISTE_NOTES_ANONYMAT | OSN | épreuve | PDF |
+| Résultats par matière | RESULTATS_MATIERE | RE | session, matière | PDF, Excel |
+| Admis au rattrapage | ADMIS_RATTRAPAGE | RE, GS | session, formation | PDF, Excel |
+| PV par UE | PV_UE | RE | session, UE | PDF |
+| PV récapitulatif | PV_RECAPITULATIF | RE | session, formation | PDF, Excel |
+| PV de synthèse semestrielle | PV_SYNTHESE_SEMESTRIELLE | RE | semestre, formation | PDF, Excel |
+| PV de synthèse générale | PV_SYNTHESE_GENERALE | RE | année, formation | PDF, Excel |
+| Liste des admis | LISTE_ADMIS | RE, GS | année, formation | PDF, Excel |
+| Liste des redoublants | LISTE_REDOUBLANTS | RE, GS | année, niveau, matière | PDF, Excel |
+| Liste des dettes | LISTE_DETTES | GS, RE | année, niveau, filière | PDF, Excel |
+| Programme d'un étudiant | PROGRAMME_ETUDIANT | GS | étudiant, année | PDF |
+| Résultats retenus (« étudiants à ne pas afficher ») | LISTE_RESULTATS_RETENUS | RE, GS | session | PDF, Excel (USAGE INTERNE) |
+| Moratoires | LISTE_MORATOIRES | GS | année, statut | PDF, Excel |
+| Fiche de préinscription | FICHE_PREINSCRIPTION | GS | dossier | PDF |
+| Dossiers de préinscription | LISTE_DOSSIERS_PREINSCRIPTION | GS | campagne, statut, niveau, filière | PDF, Excel |
+| Étudiants préinscrits | LISTE_PREINSCRITS | GS ; RF, RE en lecture | campagne, niveau, spécialité, sexe, état d'inscription | PDF, Excel |
+| Classement par ordre de mérite | CLASSEMENT | RE | session ou année, formation | PDF, Excel |
+| Relevé de notes | RELEVE_NOTES | GS | étudiant, année | PDF |
+| Profil académique | PROFIL_ACADEMIQUE | GS | étudiant | PDF |
+| Liste des matières | LISTE_MATIERES | GS | année, formation, semestre | PDF, Excel |
+| Grille des modules | GRILLE_MODULES | GS | année, formation | PDF |
+| Tableaux statistiques | STATISTIQUES | GS, RE | voir É-18 | PDF, Excel |
+
+## Règles d'édition
+- En-tête : bloc commun alimenté par la version en vigueur d'`Etablissement` (jamais dans le gabarit).
+- Cartouche des PV et résultats : année, semestre, session, cycle, niveau, filière, UE (code, intitulé, crédits), matières (code, intitulé, coefficient), enseignants, statut PROVISOIRE/DÉFINITIF, date du jury, effectifs et taux de réussite, date d'édition, référence d'exécution de calcul, version d'en-tête, « Page x sur y », zones de signature selon `Etablissement.signataires`.
+- Matières reprises et dettes : sur le PV du niveau de la matière, mention `redoublement.mentionPv` après le nom (RG-23) ; ligne de légende en bas du PV (« (R) : matière reprise »).
+- Bas de chaque PV : répartition des notes par tranches et indicateurs (RG-28) ; colonne « Grade » (lettre, RG-27) seulement si le barème est défini.
+- Documents **publiés** (résultats affichés, relevés, liste des admis affichée, classement) : les étudiants à résultats retenus sont exclus (RG-30) ; une ligne de bas de page indique « n résultats non publiés ». Le PV du jury les contient.
+- PROVISOIRE : filigrane « PROVISOIRE » en diagonale.
+- DÉFINITIF : seulement si la session est DELIBEREE, PUBLIEE ou VERROUILLEE ; enregistré dans `DocumentEdite` avec empreinte SHA-256 ; une réédition crée un nouveau document, l'ancien reste archivé.
+- Documents longs (> 20 pages) générés en tâche de fond avec barre d'avancement ; notification à la fin.
+
+## Critères d'acceptation
+1. Changer le logo dans É-21 → la prochaine édition porte le nouveau logo ; un PV définitif archivé avant garde l'ancien.
+2. Un PV par UE porte tous les éléments du cartouche, contrôlés sur le jeu de recette.
+3. Un profil ne voit dans le catalogue que les documents qu'il peut éditer.
+4. Édition définitive refusée sur une session CALCULEE (sauf SN S1 publiée).
+5. PV récapitulatif d'un niveau de 500 étudiants généré en moins d'une minute.
+6. Un étudiant à résultats retenus est absent du relevé et de la liste des admis affichée, présent sur le PV du jury et sur LISTE_RESULTATS_RETENUS.
+7. Le pied d'un PV par UE comporte la répartition par tranches dont les effectifs totalisent les présents.
+8. Le lancement d'une édition propose la langue (français, anglais ou bilingue selon le type, Q59) ; le même PV édité en français puis en anglais a les mêmes données, seuls les libellés changent.
+9. Les listes classées par ordre de mérite proposent l'ordre décroissant (par défaut) ou croissant ; les ex aequo partagent le rang et sont triés par ordre alphabétique (E30).
+10. Une matière recomposée en rattrapage porte « (R) » sur la liste des résultats, le relevé de notes et le profil académique (E28).
+11. La vérification d'une référence de document définitif retrouve le PDF archivé et son empreinte ; une référence inconnue affiche « Aucun document édité sous cette référence. » ; chaque vérification est journalisée.

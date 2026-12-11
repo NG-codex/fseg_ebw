@@ -1,0 +1,41 @@
+# É-11 Grille de saisie des notes par anonymat
+
+- **Route** : `/sessions/:sessionId/epreuves/:epreuveId/notes`
+- **Profils** : OSN — opérateur de saisie des notes (E) ; OSE n'a aucun accès à cet écran ; RE (L via É-12)
+- **Fonctions** : F-23, F-24
+- **Objectif** : saisir vite et sans erreur les notes d'examen, sans jamais voir l'identité des étudiants.
+
+## Disposition
+- `BandeauContexte` : matière, UE, niveau, filière, session, semestre ; `BadgeEtatSession` (doit être SAISIE).
+- Compteurs en haut : « 128 copies · 91 notées · 37 sans note » ; filtre « Sans note uniquement ».
+- `GrilleSaisie` à 3 colonnes : **N° d'anonymat** (trié croissant, lecture) | **Note /20** | **Présence** (Présent par défaut ; « Absent » vide la note et la désactive).
+- Champ « Aller au n° » pour saisir dans l'ordre du paquet de copies.
+- Bouton vert « Imprimer la liste de contrôle » (F-24 : n° d'anonymat + note, pour comparaison avec les copies).
+- **Aucun nom, aucun matricule, nulle part.**
+
+## Champs et validations
+- Note : décimal 0–20, 2 décimales max (virgule ou point) ; vide = non saisie.
+- Absent : note vide obligatoire.
+- Double saisie de contrôle (option de l'écran, cochée par défaut pour les notes < 10 ou ≥ 18) : la note doit être tapée deux fois ; en cas de différence, la cellule reste en erreur.
+
+## Actions
+| Action | Condition | Effet |
+| --- | --- | --- |
+| Saisir | session SAISIE, pas de note | version 1 |
+| Corriger | session SAISIE, note existante | nouvelle version + `ChampMotif` |
+| Imprimer la liste de contrôle | — | PDF LISTE_NOTES_ANONYMAT |
+
+Épreuve marquée contrôlée (`Epreuve.notesValidees`) ou session en CONTROLEE ou au-delà → grille en lecture seule, message « La saisie est close. Les corrections passent par le responsable des examens. ».
+
+## Critères d'acceptation
+1. La réponse de l'API pour cet écran ne contient aucun champ identifiant l'étudiant (test d'API sur la forme de la réponse).
+2. 21 → refus « La note doit être comprise entre 0 et 20. ».
+3. « Absent » coché → note vidée et non modifiable ; décoché → note à saisir.
+4. Avec la double saisie activée, 7,5 puis 7 → erreur « Les deux saisies diffèrent. ».
+5. 100 notes saisies au clavier sans souris ; enregistrement automatique visible.
+6. « Terminer la saisie » de l'épreuve ouvre l'impression de la liste anonymats – notes (E-06), à pointer contre la fiche de report ; la saisie n'est close qu'après génération du PDF (RG-53).
+
+Critère supplémentaire : un utilisateur titulaire du profil OSE reçoit 403 sur cet écran et sur `PUT /copies/{id}/note`, même par l'URL ; l'attribution simultanée des profils OSE et OSN à une même personne est refusée (É-20).
+
+## Phase 3 (Q78)
+En complément de la saisie manuelle, qui reste le mode normal et inchangé : mode « Lecture » (**phase 3**, absent du POC) : dépôt des fiches de report pré-imprimées (G11) numérisées, notes proposées à vérifier à côté des cases lues, confirmation, puis enregistrement par la saisie habituelle (É-29, F-75, RG-49). Les images d'en-têtes ne sont jamais accessibles depuis cet écran. Le mode manuel reste toujours disponible.

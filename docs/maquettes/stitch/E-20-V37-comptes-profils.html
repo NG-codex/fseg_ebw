@@ -1,0 +1,728 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comptes — Gestion académique – FSEG</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1A4A2E',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#143B24',
+        'primary-container': '#E9F2EC',
+        'on-primary-container': '#1A4A2E',
+        'action': '#1A4A2E',
+        'on-action': '#FFFFFF',
+        'action-hover': '#143B24',
+        'surface': '#F7F7F7',
+        'on-surface': '#1A1A1A',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#1A1A1A',
+        'surface-login': '#F7F7F7',
+        'surface-muted': '#EFEFEF',
+        'on-surface-muted': '#595959',
+        'ink-secondary': '#595959',
+        'nav-text': '#DCE8E0',
+        'nav-active-bg': '#25633E',
+        'on-nav-active': '#FFFFFF',
+        'gold-accent': '#C9A227',
+        'border-hairline': '#E0E2E0',
+        'border-subtle': '#EDEDEC',
+        'success': '#1A4A2E',
+        'success-bg': '#E9F2EC',
+        'on-success-bg': '#1A4A2E',
+        'success-border': '#7EA68C',
+        'warning-bg': '#FBF6E6',
+        'on-warning-bg': '#6E560B',
+        'warning-border': '#C9A227',
+        'info': '#1A4A2E',
+        'info-bg': '#E9F2EC',
+        'on-info-bg': '#1A4A2E',
+        'info-border': '#7EA68C',
+        'danger': '#A33A2B',
+        'on-danger': '#FFFFFF',
+        'danger-bg': '#FBECE9',
+        'on-danger-bg': '#7D281C',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+        'login-card': '420px',
+      },
+      fontFamily: {
+        'display': ['"Public Sans"', 'sans-serif'],
+        'headline': ['"Public Sans"', 'sans-serif'],
+        'title': ['"Public Sans"', 'sans-serif'],
+        'body': ['"Public Sans"', 'sans-serif'],
+        'label': ['"Public Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Menu latéral gauche vert forêt (240 px = w-60) -->
+    <aside class="w-60 shrink-0 min-h-[1024px] bg-primary text-on-primary flex flex-col border-r border-primary-hover" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="h-16 px-4 flex items-center gap-3 border-b border-primary-hover shrink-0">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCPXyxHm0HTBVmWgGFY6Pe8meZwWeACTcikpfo4CAyljtL1mubkm7zChaPD7ZfGyDtJGSrishmCpeMAR9AjJs45GbQrN17NjBiX5C9tXLLG4u74QXLaAI9JRfoAIwTEN9xrQete0DbAPu9WNaZlw5PSMWGddIFvg1gdhD4VknoXFAI2pxAbQ_bbFUl1bCP2y4EYgF-gPW1f364P8RtWGrSRGpyPW2K3miwRHthnMo3Xp4bFmsrWYUjA9Q5x" alt="Logo de l&#39;Université d&#39;Ebolowa" class="w-10 h-10 shrink-0 rounded-full object-contain bg-white">
+        <div class="min-w-0">
+          <p class="font-title text-title-md text-on-primary leading-tight">FSEG</p>
+          <p class="font-label text-label-sm text-nav-text truncate">Université d&#39;Ebolowa</p>
+        </div>
+      </div>
+
+      <nav aria-label="Navigation principale" class="flex-1 px-2.5 py-3 flex flex-col gap-0.5">
+        <a href="#tableau-de-bord" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="body-md">Tableau de bord</span>
+        </a>
+        <a href="#preinscription" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">assignment_ind</span>
+          <span data-design-text-token="body-md">Préinscription</span>
+        </a>
+        <a href="#etudiants" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">group</span>
+          <span data-design-text-token="body-md">Étudiants</span>
+        </a>
+        <a href="#inscriptions-paiements" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">receipt_long</span>
+          <span data-design-text-token="body-md">Inscriptions et paiements</span>
+        </a>
+        <a href="#parcours" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">school</span>
+          <span data-design-text-token="body-md">Parcours</span>
+        </a>
+
+        <div class="flex flex-col gap-0.5">
+          <a href="#evaluations" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">grading</span>
+            <span data-design-text-token="body-md">Évaluations</span>
+          </a>
+          <div class="ml-5 pl-2.5 border-l border-primary-hover flex flex-col gap-0.5">
+            <a href="#notes-td" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Notes de TD</a>
+            <a href="#entetes-copies" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">En-têtes de copies</a>
+            <a href="#saisie-notes" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Saisie des notes</a>
+            <a href="#controle-levee-anonymat" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Contrôle et levée d&#39;anonymat</a>
+          </div>
+        </div>
+
+        <a href="#sessions-jury" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">event_note</span>
+          <span data-design-text-token="body-md">Sessions et jury</span>
+        </a>
+        <a href="#resultats" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">fact_check</span>
+          <span data-design-text-token="body-md">Résultats</span>
+        </a>
+        <a href="#requetes" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">inbox</span>
+          <span data-design-text-token="body-md">Requêtes</span>
+        </a>
+        <a href="#editions" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">print</span>
+          <span data-design-text-token="body-md">Éditions</span>
+        </a>
+        <a href="#statistiques" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">bar_chart</span>
+          <span data-design-text-token="body-md">Statistiques</span>
+        </a>
+
+        <div class="flex flex-col gap-0.5">
+          <a href="#parametrage" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">settings</span>
+            <span data-design-text-token="body-md">Paramétrage</span>
+          </a>
+          <div class="ml-5 pl-2.5 border-l border-primary-hover flex flex-col gap-0.5">
+            <a href="#etablissement" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Établissement</a>
+            <a href="#annees-maquettes" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Années et maquettes</a>
+            <a href="#regles" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Règles</a>
+            <a href="#enseignants-salles" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Enseignants et salles</a>
+            <a href="#parametrage-excel" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Paramétrage par fichier Excel</a>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-0.5">
+          <a href="#administration" class="flex items-center gap-2.5 rounded px-3 py-1.5 bg-primary-hover text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">admin_panel_settings</span>
+            <span data-design-text-token="label-lg">Administration</span>
+          </a>
+          <div class="ml-5 pl-2.5 border-l border-primary-hover flex flex-col gap-0.5">
+            <a href="#comptes" aria-current="page" class="rounded px-2 py-1 bg-nav-active-bg text-on-nav-active border-l-2 border-gold-accent font-label text-label-sm transition-colors duration-state-change ease-state-change">Comptes</a>
+            <a href="#journal" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Journal</a>
+          </div>
+        </div>
+      </nav>
+
+      <div class="px-4 py-3 border-t border-primary-hover shrink-0">
+        <p class="font-label text-label-sm text-nav-text">Service des Examens · FSEG</p>
+      </div>
+    </aside>
+
+    <!-- Colonne principale -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- En-tête blanc (64 px = h-16) -->
+      <header class="h-16 shrink-0 bg-surface-card border-b border-border-hairline px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <span class="font-title text-title-md text-primary" data-design-text-token="title-md">Gestion académique – FSEG</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center gap-2">
+            <label for="annee-academique" class="sr-only">Année académique</label>
+            <select id="annee-academique" name="annee-academique" class="rounded border border-border-hairline bg-surface-card py-1.5 pl-3 pr-8 font-label text-label-lg text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+              <option value="2026-2027" selected>Année 2026-2027</option>
+              <option value="2025-2026">Année 2025-2026</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-1.5 rounded border border-border-hairline bg-surface px-2.5 py-1" role="group" aria-label="Sélecteur de langue">
+            <button type="button" aria-pressed="true" class="font-label text-label-sm text-on-surface border-b-2 border-success pb-0.5">FR</button>
+            <span class="text-ink-secondary font-body text-body-sm" aria-hidden="true">|</span>
+            <button type="button" aria-pressed="false" class="font-label text-label-sm text-ink-secondary hover:text-on-surface pb-0.5">EN</button>
+          </div>
+
+          <div class="h-6 w-px bg-border-hairline" aria-hidden="true"></div>
+
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-sm">
+              <span data-design-text-token="label-sm">MN</span>
+            </div>
+            <div class="leading-tight">
+              <p class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">M. Ndongo</p>
+              <p class="font-label text-label-sm text-ink-secondary" data-design-text-token="label-sm">Responsable des examens</p>
+            </div>
+          </div>
+
+          <!-- COMPONENT: button-destructive -->
+          <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="inline-flex items-center justify-center gap-1.5 rounded border border-danger bg-surface-card px-3 py-1.5 font-label text-label-lg text-danger transition-colors duration-state-change ease-state-change hover:bg-danger-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+            <span data-design-text-token="label-lg">Se déconnecter</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Zone principale -->
+      <main class="flex-1 p-page-margin flex flex-col gap-gutter-md">
+
+        <!-- Titre, fil d'Ariane et bouton Nouveau compte -->
+        <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+          <div class="flex flex-col gap-1">
+            <nav aria-label="Fil d&#39;Ariane" class="flex items-center gap-1.5 font-body text-body-sm text-ink-secondary">
+              <a href="#accueil" class="hover:text-primary hover:underline">Accueil</a>
+              <span aria-hidden="true">/</span>
+              <a href="#parametrage" class="hover:text-primary hover:underline">Paramétrage</a>
+              <span aria-hidden="true">/</span>
+              <span class="text-on-surface font-medium" aria-current="page">Comptes</span>
+            </nav>
+            <h1 class="font-headline text-headline-lg text-primary" data-design-text-token="headline-lg">Comptes</h1>
+          </div>
+
+          <button type="button" class="inline-flex items-center justify-center gap-1.5 rounded bg-primary px-4 py-2 font-label text-label-lg text-on-primary transition-colors duration-state-change ease-state-change hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info focus-visible:ring-offset-2 whitespace-nowrap">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">person_add</span>
+            <span data-design-text-token="label-lg">Nouveau compte</span>
+          </button>
+        </div>
+
+        <!-- Grille principale : Tableau des comptes (7 cols) + Fenêtre Affecter un profil (5 cols) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-start">
+
+          <!-- Tableau des comptes (7 cols) -->
+          <section aria-label="Liste des comptes utilisateurs" class="lg:col-span-7 rounded border border-border-hairline bg-surface-card overflow-hidden">
+            <div class="px-4 py-3 border-b border-border-hairline bg-surface flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Comptes utilisateurs</h2>
+              <span id="comptes-count" class="font-body text-body-sm text-ink-secondary tabular-nums">6 comptes · 4 actifs</span>
+            </div>
+
+            <!-- Filtre de statut au-dessus du tableau -->
+            <div class="px-4 py-2.5 border-b border-border-subtle bg-surface-card flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtre de statut des comptes">
+              <span class="font-label text-label-sm text-ink-secondary mr-1">Statut :</span>
+              <button type="button" data-filter="tous" aria-pressed="true" class="filter-btn rounded-md border border-primary bg-primary-container px-2.5 py-1 font-label text-label-sm text-on-primary-container">Tous</button>
+              <button type="button" data-filter="actif" aria-pressed="false" class="filter-btn rounded-md border border-border-hairline bg-surface-card px-2.5 py-1 font-label text-label-sm text-ink-secondary hover:bg-surface">Actifs</button>
+              <button type="button" data-filter="desactive" aria-pressed="false" class="filter-btn rounded-md border border-border-hairline bg-surface-card px-2.5 py-1 font-label text-label-sm text-ink-secondary hover:bg-surface">Désactivés</button>
+              <button type="button" data-filter="bloque" aria-pressed="false" class="filter-btn rounded-md border border-border-hairline bg-surface-card px-2.5 py-1 font-label text-label-sm text-ink-secondary hover:bg-surface">Bloqués</button>
+              <button type="button" data-filter="supprime" aria-pressed="false" class="filter-btn rounded-md border border-border-hairline bg-surface-card px-2.5 py-1 font-label text-label-sm text-ink-secondary hover:bg-surface">Supprimés</button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse text-left text-xs">
+                <thead>
+                  <tr class="border-b border-border-hairline bg-surface">
+                    <th scope="col" class="pl-3 pr-1.5 py-2.5 font-label text-label-sm text-primary whitespace-nowrap">Identifiant</th>
+                    <th scope="col" class="px-1.5 py-2.5 font-label text-label-sm text-primary whitespace-nowrap">Nom</th>
+                    <th scope="col" class="px-1.5 py-2.5 font-label text-label-sm text-primary whitespace-nowrap">Profils</th>
+                    <th scope="col" class="px-1.5 py-2.5 font-label text-label-sm text-primary whitespace-nowrap">Périmètre</th>
+                    <th scope="col" class="px-1.5 py-2.5 font-label text-label-sm text-primary whitespace-nowrap">Dernier accès</th>
+                    <th scope="col" class="pl-1.5 pr-3 py-2.5 font-label text-label-sm text-primary text-right whitespace-nowrap">État</th>
+                  </tr>
+                </thead>
+                <tbody id="comptes-tbody" class="divide-y divide-border-subtle font-body text-body-sm text-on-surface tabular-nums">
+                  <!-- Ligne sélectionnée -->
+                  <tr data-status="actif" data-user="jc.mbarga" class="compte-row bg-info-bg/70 cursor-pointer">
+                    <td class="pl-3 pr-1.5 py-2.5 font-label text-label-sm text-primary whitespace-nowrap">jc.mbarga</td>
+                    <td class="px-1.5 py-2.5 font-label text-label-sm text-on-surface">MBARGA Jean-Claude</td>
+                    <td class="px-1.5 py-2.5">
+                      <span class="inline-flex items-center rounded-md border border-info-border bg-info-bg px-2 py-0.5 font-label text-label-sm text-on-info-bg">Opérateur de saisie</span>
+                    </td>
+                    <td class="px-1.5 py-2.5 text-ink-secondary">L1–L2 · SEG</td>
+                    <td class="px-1.5 py-2.5 whitespace-nowrap">03/12 09:14</td>
+                    <td class="pl-1.5 pr-3 py-2.5 text-right whitespace-nowrap">
+                      <span class="inline-flex items-center rounded-md border border-success-border bg-success-bg px-2 py-0.5 font-label text-label-sm text-on-success-bg">Actif</span>
+                    </td>
+                  </tr>
+
+                  <tr data-status="actif" data-user="m.ndongo" class="compte-row odd:bg-surface-card even:bg-surface hover:bg-info-bg/50 cursor-pointer">
+                    <td class="pl-3 pr-1.5 py-2.5 font-label text-label-sm text-primary whitespace-nowrap">m.ndongo</td>
+                    <td class="px-1.5 py-2.5 font-label text-label-sm text-on-surface">NDONGO Marc</td>
+                    <td class="px-1.5 py-2.5">
+                      <span class="inline-flex items-center rounded-md border border-success-border bg-success-bg px-2 py-0.5 font-label text-label-sm text-on-success-bg">Administrateur</span>
+                    </td>
+                    <td class="px-1.5 py-2.5 text-ink-secondary">Tous niveaux</td>
+                    <td class="px-1.5 py-2.5 whitespace-nowrap">03/12 14:32</td>
+                    <td class="pl-1.5 pr-3 py-2.5 text-right whitespace-nowrap">
+                      <span class="inline-flex items-center rounded-md border border-success-border bg-success-bg px-2 py-0.5 font-label text-label-sm text-on-success-bg">Actif</span>
+                    </td>
+                  </tr>
+
+                  <tr data-status="actif" data-user="p.essomba" class="compte-row odd:bg-surface-card even:bg-surface hover:bg-info-bg/50 cursor-pointer">
+                    <td class="pl-3 pr-1.5 py-2.5 font-label text-label-sm text-primary whitespace-nowrap">p.essomba</td>
+                    <td class="px-1.5 py-2.5 font-label text-label-sm text-on-surface">Dr ESSOMBA Paul</td>
+                    <td class="px-1.5 py-2.5">
+                      <div class="flex flex-wrap gap-1">
+                        <span class="inline-flex items-center rounded-md border border-border-hairline bg-surface px-2 py-0.5 font-label text-label-sm text-on-surface">Enseignant</span>
+                        <span class="inline-flex items-center rounded-md border border-warning-border bg-warning-bg px-2 py-0.5 font-label text-label-sm text-on-warning-bg">Président jury</span>
+                      </div>
+                    </td>
+                    <td class="px-1.5 py-2.5 text-ink-secondary">L1 · MAE1406</td>
+                    <td class="px-1.5 py-2.5 whitespace-nowrap">02/12 17:05</td>
+                    <td class="pl-1.5 pr-3 py-2.5 text-right whitespace-nowrap">
+                      <span class="inline-flex items-center rounded-md border border-success-border bg-success-bg px-2 py-0.5 font-label text-label-sm text-on-success-bg">Actif</span>
+                    </td>
+                  </tr>
+
+                  <tr data-status="actif" data-user="s.mbarga" class="compte-row odd:bg-surface-card even:bg-surface hover:bg-info-bg/50 cursor-pointer">
+                    <td class="pl-3 pr-1.5 py-2.5 font-label text-label-sm text-primary whitespace-nowrap">s.mbarga</td>
+                    <td class="px-1.5 py-2.5 font-label text-label-sm text-on-surface">MBARGA Clarisse</td>
+                    <td class="px-1.5 py-2.5">
+                      <span class="inline-flex items-center rounded-md border border-border-hairline bg-surface px-2 py-0.5 font-label text-label-sm text-on-surface">Scolarité</span>
+                    </td>
+                    <td class="px-1.5 py-2.5 text-ink-secondary">L1–L3 · Toutes</td>
+                    <td class="px-1.5 py-2.5 whitespace-nowrap">03/12 11:48</td>
+                    <td class="pl-1.5 pr-3 py-2.5 text-right whitespace-nowrap">
+                      <span class="inline-flex items-center rounded-md border border-success-border bg-success-bg px-2 py-0.5 font-label text-label-sm text-on-success-bg">Actif</span>
+                    </td>
+                  </tr>
+
+                  <tr data-status="desactive" data-user="a.bekolo" class="compte-row odd:bg-surface-card even:bg-surface hover:bg-info-bg/50 cursor-pointer">
+                    <td class="pl-3 pr-1.5 py-2.5 font-label text-label-sm text-primary whitespace-nowrap">a.bekolo</td>
+                    <td class="px-1.5 py-2.5 font-label text-label-sm text-on-surface">BEKOLO Alain</td>
+                    <td class="px-1.5 py-2.5">
+                      <span class="inline-flex items-center rounded-md border border-info-border bg-info-bg px-2 py-0.5 font-label text-label-sm text-on-info-bg">Opérateur de saisie</span>
+                    </td>
+                    <td class="px-1.5 py-2.5 text-ink-secondary">L3 · CPT1404</td>
+                    <td class="px-1.5 py-2.5 whitespace-nowrap">18/11 16:20</td>
+                    <td class="pl-1.5 pr-3 py-2.5 text-right whitespace-nowrap">
+                      <span class="inline-flex items-center rounded-md border border-border-hairline bg-surface-muted px-2 py-0.5 font-label text-label-sm text-on-surface-muted">Désactivé</span>
+                    </td>
+                  </tr>
+
+                  <tr data-status="bloque" data-user="r.fokam" class="compte-row odd:bg-surface-card even:bg-surface hover:bg-info-bg/50 cursor-pointer">
+                    <td class="pl-3 pr-1.5 py-2.5 font-label text-label-sm text-primary whitespace-nowrap">r.fokam</td>
+                    <td class="px-1.5 py-2.5 font-label text-label-sm text-on-surface">FOKAM Rodrigue</td>
+                    <td class="px-1.5 py-2.5">
+                      <span class="inline-flex items-center rounded-md border border-border-hairline bg-surface px-2 py-0.5 font-label text-label-sm text-on-surface">Enseignant</span>
+                    </td>
+                    <td class="px-1.5 py-2.5 text-ink-secondary">M1 · ECO2401</td>
+                    <td class="px-1.5 py-2.5 whitespace-nowrap">03/12 10:15</td>
+                    <td class="pl-1.5 pr-3 py-2.5 text-right">
+                      <span class="inline-flex items-center rounded-md border border-warning-border bg-warning-bg px-2 py-0.5 font-label text-label-sm text-on-warning-bg">Bloqué jusqu&#39;à 10:45</span>
+                    </td>
+                  </tr>
+
+                  <tr data-status="supprime" data-user="e.mvondo" class="compte-row hidden odd:bg-surface-card even:bg-surface hover:bg-info-bg/50 cursor-pointer">
+                    <td class="pl-3 pr-1.5 py-2.5 font-label text-label-sm text-primary whitespace-nowrap">e.mvondo</td>
+                    <td class="px-1.5 py-2.5 font-label text-label-sm text-on-surface">MVONDO Élisabeth</td>
+                    <td class="px-1.5 py-2.5">
+                      <span class="inline-flex items-center rounded-md border border-border-hairline bg-surface px-2 py-0.5 font-label text-label-sm text-on-surface">Scolarité</span>
+                    </td>
+                    <td class="px-1.5 py-2.5 text-ink-secondary">L1 · Toutes</td>
+                    <td class="px-1.5 py-2.5 whitespace-nowrap">04/09 15:10</td>
+                    <td class="pl-1.5 pr-3 py-2.5 text-right whitespace-nowrap">
+                      <span class="inline-flex items-center rounded-md border border-danger bg-danger-bg px-2 py-0.5 font-label text-label-sm text-on-danger-bg">Supprimé</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Fenêtre « Affecter un profil » + actions sur le compte (5 cols) -->
+          <section aria-label="Affecter un profil" class="lg:col-span-5 rounded border border-border-hairline bg-surface-card overflow-hidden flex flex-col">
+            <div class="px-4 py-3 border-b border-border-hairline bg-surface flex items-center justify-between gap-2">
+              <div>
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Affecter un profil</h2>
+                <p class="font-body text-body-sm text-ink-secondary">j.tamo · TAMO Jean-Claude</p>
+              </div>
+              <span class="inline-flex items-center rounded-md border border-success-border bg-success-bg px-2 py-0.5 font-label text-label-sm text-on-success-bg whitespace-nowrap shrink-0">Actif</span>
+            </div>
+
+            <div class="p-4 flex flex-col gap-4">
+              <!-- Liste des profils -->
+              <fieldset class="flex flex-col gap-2">
+                <legend class="font-label text-label-sm text-on-surface pb-1">Profils attribués</legend>
+
+                <label class="flex items-center gap-2.5 rounded border border-info-border bg-info-bg/40 px-3 py-2 cursor-pointer">
+                  <input id="prof-operateur" type="checkbox" checked class="rounded border-border-hairline text-primary focus:ring-info">
+                  <span class="font-label text-label-sm text-on-surface">Opérateur de saisie</span>
+                </label>
+
+                <label class="flex items-center gap-2.5 rounded border border-danger bg-danger-bg/50 px-3 py-2 cursor-pointer">
+                  <input id="prof-responsable" type="checkbox" checked class="rounded border-border-hairline text-primary focus:ring-info">
+                  <span class="font-label text-label-sm text-on-surface">Responsable des examens</span>
+                </label>
+
+                <label class="flex items-center gap-2.5 rounded border border-border-hairline bg-surface px-3 py-2 cursor-pointer">
+                  <input id="prof-enseignant" type="checkbox" class="rounded border-border-hairline text-primary focus:ring-info">
+                  <span class="font-body text-body-sm text-on-surface">Enseignant</span>
+                </label>
+
+                <label class="flex items-center gap-2.5 rounded border border-border-hairline bg-surface px-3 py-2 cursor-pointer">
+                  <input id="prof-scolarite" type="checkbox" class="rounded border-border-hairline text-primary focus:ring-info">
+                  <span class="font-body text-body-sm text-on-surface">Agent de scolarité</span>
+                </label>
+
+                <label class="flex items-center gap-2.5 rounded border border-border-hairline bg-surface px-3 py-2 cursor-pointer">
+                  <input id="prof-jury" type="checkbox" class="rounded border-border-hairline text-primary focus:ring-info">
+                  <span class="font-body text-body-sm text-on-surface">Président de jury</span>
+                </label>
+              </fieldset>
+
+              <!-- Message bloquant si incompatibilité -->
+              <div id="incompat-alert" role="alert" class="rounded border border-danger bg-danger-bg px-3 py-2.5 flex items-start gap-2 text-on-danger-bg">
+                <span class="material-symbols-outlined text-title-md shrink-0 mt-0.5" aria-hidden="true">block</span>
+                <p class="font-label text-label-sm">Cet utilisateur est opérateur de saisie : il ne peut pas être aussi responsable des examens.</p>
+              </div>
+
+              <!-- Périmètre (niveaux, matières) -->
+              <div class="grid grid-cols-2 gap-3">
+                <div class="flex flex-col gap-1">
+                  <label for="perimetre-niveaux" class="font-label text-label-sm text-on-surface">Niveaux</label>
+                  <select id="perimetre-niveaux" class="w-full rounded border border-border-hairline bg-surface-card py-1.5 px-2.5 font-body text-body-sm text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                    <option selected>L1 – L2 SEG</option>
+                    <option>L1 – L3 Toutes</option>
+                    <option>Tous niveaux</option>
+                  </select>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <label for="perimetre-matieres" class="font-label text-label-sm text-on-surface">Matières</label>
+                  <select id="perimetre-matieres" class="w-full rounded border border-border-hairline bg-surface-card py-1.5 px-2.5 font-body text-body-sm text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                    <option selected>MAE1406, ECO2401</option>
+                    <option>Toutes les matières</option>
+                    <option>CPT1404</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Validation de l'affectation -->
+              <div class="flex justify-end">
+                <button id="btn-save-profils" type="button" disabled class="inline-flex items-center justify-center rounded bg-surface-muted px-4 py-2 font-label text-label-lg text-on-surface-muted cursor-not-allowed">
+                  <span data-design-text-token="label-lg">Enregistrer les profils</span>
+                </button>
+              </div>
+
+              <!-- Actions sur le compte : Réinitialiser le mot de passe, Bloquer -->
+              <div class="pt-3 border-t border-border-subtle flex flex-wrap items-center justify-between gap-2">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-label text-label-sm text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface whitespace-nowrap">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">lock_reset</span>
+                  <span>Réinitialiser le mot de passe</span>
+                </button>
+
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 rounded border border-danger bg-surface-card px-3 py-1.5 font-label text-label-sm text-danger transition-colors duration-state-change ease-state-change hover:bg-danger-bg whitespace-nowrap">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">person_off</span>
+                  <span>Bloquer</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Fenêtre modale de détail (800 px) par-dessus la liste assombrie -->
+  <div id="modal-detail-compte" class="hidden fixed inset-0 z-40 bg-on-surface/50 flex items-center justify-center p-6" role="dialog" aria-modal="true" aria-labelledby="modal-detail-title">
+    <div class="w-full max-w-[800px] rounded border border-border-hairline bg-surface-card flex flex-col">
+      <!-- En-tête modale -->
+      <div class="px-5 py-4 border-b border-border-hairline bg-surface flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <h2 id="modal-detail-title" class="font-title text-title-md text-primary">Compte jc.mbarga</h2>
+          <span id="modal-detail-badge" class="inline-flex items-center rounded-md border border-success-border bg-success-bg px-2.5 py-0.5 font-label text-label-sm text-on-success-bg">Actif</span>
+        </div>
+        <button type="button" id="close-detail-modal" aria-label="Fermer la fenêtre" class="rounded p-1 text-ink-secondary hover:bg-surface-muted hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- Onglets : Informations et profils / Historique du compte -->
+      <div class="px-5 border-b border-border-hairline bg-surface-card flex items-center gap-4" role="tablist">
+        <button type="button" id="tab-btn-info" role="tab" aria-selected="true" class="py-2.5 font-label text-label-sm text-primary border-b-2 border-gold-accent">Informations et profils</button>
+        <button type="button" id="tab-btn-hist" role="tab" aria-selected="false" class="py-2.5 font-body text-body-sm text-ink-secondary hover:text-primary border-b-2 border-transparent">Historique du compte</button>
+      </div>
+
+      <!-- Contenu onglet 1 : Informations et profils -->
+      <div id="tab-panel-info" class="p-5 flex flex-col gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded border border-border-subtle bg-surface p-3.5 flex flex-col gap-2">
+            <h3 class="font-label text-label-sm text-primary uppercase tracking-wide">Identité</h3>
+            <dl class="grid grid-cols-2 gap-y-1.5 gap-x-2 font-body text-body-sm">
+              <dt class="text-ink-secondary">Identifiant</dt><dd id="det-id" class="font-label text-on-surface">jc.mbarga</dd>
+              <dt class="text-ink-secondary">Nom complet</dt><dd id="det-nom" class="text-on-surface">MBARGA Jean-Claude</dd>
+              <dt class="text-ink-secondary">Courriel</dt><dd id="det-mail" class="text-on-surface">jc.mbarga@univ-ebolowa.cm</dd>
+              <dt class="text-ink-secondary">Téléphone</dt><dd id="det-tel" class="text-on-surface tabular-nums">+237 699 41 22 08</dd>
+              <dt class="text-ink-secondary">Langue</dt><dd class="text-on-surface">FR</dd>
+              <dt class="text-ink-secondary">Enseignant associé</dt><dd id="det-ens" class="text-ink-secondary">Aucun</dd>
+            </dl>
+          </div>
+
+          <div class="rounded border border-border-subtle bg-surface p-3.5 flex flex-col gap-2">
+            <h3 class="font-label text-label-sm text-primary uppercase tracking-wide">Sécurité et connexion</h3>
+            <dl class="grid grid-cols-2 gap-y-1.5 gap-x-2 font-body text-body-sm">
+              <dt class="text-ink-secondary">Dernière connexion</dt><dd id="det-conn" class="text-on-surface tabular-nums">03/12/2026 09:14</dd>
+              <dt class="text-ink-secondary">Double authentification</dt>
+              <dd id="det-2fa"><span class="inline-flex items-center rounded-md border border-success-border bg-success-bg px-2 py-0.5 font-label text-label-sm text-on-success-bg">Activée</span></dd>
+            </dl>
+          </div>
+        </div>
+
+        <div class="rounded border border-border-subtle bg-surface p-3.5 flex flex-col gap-2">
+          <h3 class="font-label text-label-sm text-primary uppercase tracking-wide">Profils attribués</h3>
+          <div class="divide-y divide-border-subtle font-body text-body-sm">
+            <div class="py-1.5 flex flex-wrap items-center justify-between gap-2">
+              <span class="font-label text-on-surface">Opérateur de saisie des en-têtes</span>
+              <span class="text-ink-secondary tabular-nums">Du 01/10/2026 au 30/09/2027 · Périmètre : L1–L2 · SEG</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contenu onglet 2 : Historique du compte -->
+      <div id="tab-panel-hist" class="hidden p-5">
+        <table class="w-full border-collapse text-left font-body text-body-sm tabular-nums">
+          <thead>
+            <tr class="border-b border-border-hairline bg-surface">
+              <th class="px-2.5 py-2 font-label text-label-sm text-primary">Date</th>
+              <th class="px-2.5 py-2 font-label text-label-sm text-primary">Événement</th>
+              <th class="px-2.5 py-2 font-label text-label-sm text-primary">Auteur</th>
+              <th class="px-2.5 py-2 font-label text-label-sm text-primary">Motif</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border-subtle">
+            <tr><td class="px-2.5 py-2 whitespace-nowrap">14/11/2026 11:20</td><td class="px-2.5 py-2">Réinitialisation du mot de passe</td><td class="px-2.5 py-2">m.ndongo</td><td class="px-2.5 py-2 text-ink-secondary">Demande de l&#39;agent après changement de poste</td></tr>
+            <tr><td class="px-2.5 py-2 whitespace-nowrap">02/10/2026 09:05</td><td class="px-2.5 py-2">Validation du Doyen</td><td class="px-2.5 py-2">doyen.fseg</td><td class="px-2.5 py-2 text-ink-secondary">Affectation session 2026-2027</td></tr>
+            <tr><td class="px-2.5 py-2 whitespace-nowrap">01/10/2026 14:40</td><td class="px-2.5 py-2">Attribution du profil Opérateur de saisie</td><td class="px-2.5 py-2">m.ndongo</td><td class="px-2.5 py-2 text-ink-secondary">Ouverture campagne S1</td></tr>
+            <tr><td class="px-2.5 py-2 whitespace-nowrap">01/10/2026 14:35</td><td class="px-2.5 py-2">Création du compte</td><td class="px-2.5 py-2">m.ndongo</td><td class="px-2.5 py-2 text-ink-secondary">Prise de service Scolarité / Examens</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pied de la fenêtre modale (boutons selon statut) -->
+      <div id="modal-detail-footer" class="px-5 py-3.5 border-t border-border-hairline bg-surface flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" class="rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-label text-label-sm text-on-surface hover:bg-surface-muted">Modifier</button>
+          <button type="button" class="rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-label text-label-sm text-on-surface hover:bg-surface-muted">Réinitialiser le mot de passe</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-desactiver-compte" class="rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-label text-label-sm text-on-surface hover:bg-surface-muted">Désactiver</button>
+          <button type="button" id="btn-supprimer-compte" class="rounded bg-danger px-3.5 py-1.5 font-label text-label-sm text-on-danger hover:opacity-90">Supprimer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fenêtre de confirmation de suppression -->
+  <div id="modal-confirm-delete" class="hidden fixed inset-0 z-50 bg-on-surface/60 flex items-center justify-center p-6" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="w-full max-w-[520px] rounded border border-border-hairline bg-surface-card flex flex-col">
+      <div class="px-5 py-3.5 border-b border-border-hairline bg-surface flex items-center justify-between">
+        <h2 id="delete-modal-title" class="font-title text-title-md text-danger">Supprimer le compte jc.mbarga</h2>
+        <button type="button" id="close-delete-modal" aria-label="Fermer" class="rounded p-1 text-ink-secondary hover:bg-surface-muted">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="p-5 flex flex-col gap-3.5">
+        <div class="rounded border border-danger bg-danger-bg px-3.5 py-2.5 font-body text-body-sm text-on-danger-bg">
+          Ce compte a déjà servi (412 opérations au journal) : il sera marqué supprimé, sans retour possible. Son nom reste visible dans le journal et sur les documents qu&#39;il a signés ; son courriel et son téléphone seront effacés.
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="delete-motif" class="font-label text-label-sm text-on-surface">Motif *</label>
+          <input id="delete-motif" type="text" placeholder="Ex. Départ définitif de l&#39;établissement" class="w-full rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-body text-body-sm text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="delete-confirm-id" class="font-label text-label-sm text-on-surface">Ressaisissez l&#39;identifiant pour confirmer *</label>
+          <input id="delete-confirm-id" type="text" placeholder="jc.mbarga" class="w-full rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-body text-body-sm text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+        </div>
+      </div>
+      <div class="px-5 py-3.5 border-t border-border-hairline bg-surface flex items-center justify-between">
+        <button type="button" id="cancel-delete-modal" class="rounded border border-border-hairline bg-surface-card px-3.5 py-1.5 font-label text-label-sm text-on-surface hover:bg-surface-muted">Annuler</button>
+        <button type="button" id="confirm-delete-btn" disabled class="rounded border border-border-hairline bg-surface-muted px-4 py-1.5 font-label text-label-sm text-on-surface-muted cursor-not-allowed">Supprimer définitivement</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const op = document.getElementById('prof-operateur');
+      const resp = document.getElementById('prof-responsable');
+      const alertBox = document.getElementById('incompat-alert');
+      const saveBtn = document.getElementById('btn-save-profils');
+
+      function updateIncompat() {
+        if (!op || !resp || !alertBox || !saveBtn) return;
+        const conflict = op.checked && resp.checked;
+        if (conflict) {
+          alertBox.classList.remove('hidden');
+          saveBtn.disabled = true;
+          saveBtn.className = 'inline-flex items-center justify-center rounded bg-surface-muted px-4 py-2 font-label text-label-lg text-on-surface-muted cursor-not-allowed';
+        } else {
+          alertBox.classList.add('hidden');
+          saveBtn.disabled = false;
+          saveBtn.className = 'inline-flex items-center justify-center rounded bg-action px-4 py-2 font-label text-label-lg text-on-action transition-colors duration-state-change ease-state-change hover:bg-action-hover';
+        }
+      }
+      if (op) op.addEventListener('change', updateIncompat);
+      if (resp) resp.addEventListener('change', updateIncompat);
+
+      // Filtre de statut (les comptes supprimés n'apparaissent qu'avec le filtre Supprimés)
+      const filterBtns = document.querySelectorAll('.filter-btn');
+      const rows = document.querySelectorAll('.compte-row');
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const target = btn.getAttribute('data-filter');
+          filterBtns.forEach(function (b) {
+            b.setAttribute('aria-pressed', 'false');
+            b.className = 'filter-btn rounded-md border border-border-hairline bg-surface-card px-2.5 py-1 font-label text-label-sm text-ink-secondary hover:bg-surface';
+          });
+          btn.setAttribute('aria-pressed', 'true');
+          btn.className = 'filter-btn rounded-md border border-primary bg-primary-container px-2.5 py-1 font-label text-label-sm text-on-primary-container';
+          rows.forEach(function (r) {
+            const st = r.getAttribute('data-status');
+            if (target === 'tous') {
+              r.classList.toggle('hidden', st === 'supprime');
+            } else {
+              r.classList.toggle('hidden', st !== target);
+            }
+          });
+        });
+      });
+
+      // Modale détail au clic sur une ligne
+      const detailModal = document.getElementById('modal-detail-compte');
+      const closeDetail = document.getElementById('close-detail-modal');
+      const tabInfo = document.getElementById('tab-btn-info');
+      const tabHist = document.getElementById('tab-btn-hist');
+      const panelInfo = document.getElementById('tab-panel-info');
+      const panelHist = document.getElementById('tab-panel-hist');
+
+      rows.forEach(function (r) {
+        r.addEventListener('click', function () {
+          if (detailModal) detailModal.classList.remove('hidden');
+        });
+      });
+      if (closeDetail) closeDetail.addEventListener('click', function () { detailModal.classList.add('hidden'); });
+
+      if (tabInfo && tabHist) {
+        tabInfo.addEventListener('click', function () {
+          tabInfo.className = 'py-2.5 font-label text-label-sm text-primary border-b-2 border-gold-accent';
+          tabHist.className = 'py-2.5 font-body text-body-sm text-ink-secondary hover:text-primary border-b-2 border-transparent';
+          panelInfo.classList.remove('hidden');
+          panelHist.classList.add('hidden');
+        });
+        tabHist.addEventListener('click', function () {
+          tabHist.className = 'py-2.5 font-label text-label-sm text-primary border-b-2 border-gold-accent';
+          tabInfo.className = 'py-2.5 font-body text-body-sm text-ink-secondary hover:text-primary border-b-2 border-transparent';
+          panelHist.classList.remove('hidden');
+          panelInfo.classList.add('hidden');
+        });
+      }
+
+      // Modale confirmation suppression
+      const delModal = document.getElementById('modal-confirm-delete');
+      const openDel = document.getElementById('btn-supprimer-compte');
+      const closeDel = document.getElementById('close-delete-modal');
+      const cancelDel = document.getElementById('cancel-delete-modal');
+      const confirmInput = document.getElementById('delete-confirm-id');
+      const confirmBtn = document.getElementById('confirm-delete-btn');
+
+      if (openDel) openDel.addEventListener('click', function () { delModal.classList.remove('hidden'); });
+      if (closeDel) closeDel.addEventListener('click', function () { delModal.classList.add('hidden'); });
+      if (cancelDel) cancelDel.addEventListener('click', function () { delModal.classList.add('hidden'); });
+      if (confirmInput && confirmBtn) {
+        confirmInput.addEventListener('input', function () {
+          const ok = confirmInput.value.trim() === 'jc.mbarga';
+          confirmBtn.disabled = !ok;
+          confirmBtn.className = ok
+            ? 'rounded bg-danger px-4 py-1.5 font-label text-label-sm text-on-danger hover:opacity-90'
+            : 'rounded bg-danger px-4 py-1.5 font-label text-label-sm text-on-danger opacity-50 cursor-not-allowed';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

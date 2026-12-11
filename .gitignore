@@ -1,0 +1,17 @@
+# Jetons et secrets : ne jamais versionner
+ghp*
+*.token
+.env
+.env.*
+
+# Dépendances
+node_modules/
+
+# Exports générés de la documentation (pnpm docs:dossier, pnpm docs:analyse)
+docs/conception/export/
+
+# Sorties de construction et de tests (paquets, paquet de livraison, couverture, Playwright)
+dist/
+coverage/
+playwright-report/
+test-results/

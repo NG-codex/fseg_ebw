@@ -1,0 +1,89 @@
+# É-27 Paramétrage par modèle Excel
+
+- **Route** : `/parametrage/fichier` ; historique des imports de paramétrage `/parametrage/fichier/historique`
+- **Profils** : GS (E), ADM (E, feuille « Comptes » seulement), RE et RF (L : télécharger le modèle rempli, consulter l'historique ; ils valident ensuite, sur les écrans habituels, ce que l'import a proposé)
+- **Fonctions** : F-71 ; chaque feuille applique aussi la fonction de l'écran qu'elle remplace : F-01, F-02, F-03, F-05, F-49, F-50, F-52, F-53, F-57, F-66, F-67
+- **Règles** : RG-45 ; et, feuille par feuille, celles des écrans remplacés (RG-02, RG-05, RG-32, RG-40, RG-41)
+- **Objectif** : permettre de faire **tout le paramétrage d'une année** dans un seul classeur Excel produit par l'application, de le faire remplir ou relire hors de l'application (par la scolarité, un chef de département), puis de le recharger, avec le même niveau de contrôle que la saisie écran par écran.
+
+## Principe
+
+1. L'application **génère** le classeur : vide (première installation, nouvelle année) ou **pré-rempli** avec le paramétrage actuel de l'année choisie.
+2. L'utilisateur le remplit ou le corrige dans Excel ou LibreOffice Calc, sans changer la structure.
+3. Il le **recharge** : l'application analyse tout, sans rien écrire, et présente ce qui sera créé, modifié, désactivé ou rejeté, feuille par feuille.
+4. Il **valide** : tout est appliqué en une seule transaction, ou rien. Les éléments soumis à validation (règles, en-tête, affectations, année, profils RE et SJ) passent à l'état « proposé », exactement comme s'ils avaient été saisis à l'écran ; ils attendent la validation de RE ou de RF sur leurs écrans habituels.
+
+## Contenu du classeur
+
+Chaque feuille a une ligne de titre protégée, des colonnes obligatoires sur fond jaune pâle, des listes déroulantes (fond vert pâle) alimentées par une feuille cachée « Listes », des colonnes calculées en lecture seule (fond gris) et une colonne « Contrôle » qui affiche « OK » ou le problème détecté par une formule (somme des pondérations, crédits de l'UE…). Les lignes sont identifiées par leur **code**, jamais par un identifiant technique. Une colonne « Actif » (O/N) permet de désactiver un élément : **aucune suppression** n'est possible par fichier.
+
+| Feuille | Contenu (une ligne par…) | Clé | Écran remplacé | Validation ensuite |
+| --- | --- | --- | --- | --- |
+| Lisez-moi | Mode d'emploi, légende des couleurs, année, version du modèle, date de génération, empreinte | — | — | — |
+| Établissement | Paramètre (nom de l'université, de la faculté, sigle, lignes d'en-tête dans la langue de saisie, adresse, boîte postale, téléphone, courriel, mentions de pied de page par type de document) ; la traduction est proposée par l'application (RG-41) | Nom du paramètre | É-21 (V04) | RF |
+| Signataires | Type de document, zone de signature, qualité, nom | Type + zone | É-21 (V05) | RF |
+| Année | Libellé, dates de début et de fin, dates des semestres | Libellé | É-03 | RF |
+| Cycles, Niveaux, Filières, Spécialités | Code, libellé, rattachement (cycle, filière), ordre, niveau d'ouverture de la spécialité, actif | Code | É-03 | — |
+| Formations | Niveau, filière, spécialité | Niveau + filière + spécialité | É-03 | — |
+| UE | Formation, code, intitulé, intitulé anglais, semestre ; crédits calculés (somme des matières) | Formation + code | É-03 | — |
+| Matières | Code de l'UE, code, intitulé, intitulé anglais, crédits, % examen, % TD, % TPE, mode des TD ; contrôle « somme = 100 » | UE + code | É-03 | — |
+| Règles | Un paramètre du jeu de règles par ligne : libellé clair, valeur, unité, valeurs permises, valeur par défaut, règle concernée (seuils de validation, arrondi, droits des semestres 1 et 2, délai des requêtes, tranches statistiques, mention du rattrapage…) | Nom du paramètre | É-04 | RE |
+| Enseignants | Identifiant, nom, prénoms, grade, département, téléphone, courriel, actif | Identifiant | É-19 (V10) | — |
+| Affectations | Code de la matière, identifiant de l'enseignant, rôle (responsable, co-intervenant, chargé de TD), groupe de TD, date de début | Matière + enseignant + rôle + groupe | É-19 (V43) | RF |
+| Salles | Code, nom, capacité | Code | É-19 | — |
+| Campagne | Niveaux ouverts, dates, montant des frais, pièces exigées, format du matricule | Année | É-23 (V12) | RF (ouverture) |
+| Comptes | Identifiant, nom, prénoms, courriel, téléphone, profils (codes séparés par des virgules), dates de validité ; **jamais de mot de passe** | Identifiant | É-20 (V37) | RF (profils RE, SJ) |
+
+## Disposition
+
+1. **Générer le modèle** (carte en haut) : année académique ; contenu « Vide » ou « Pré-rempli avec le paramétrage actuel » ; cases à cocher des feuilles à inclure (toutes par défaut) ; langue des libellés de colonnes (FR ou EN) ; bouton « Télécharger le modèle (.xlsx) ».
+2. **Charger un modèle rempli** (assistant en trois étapes, comme É-05) :
+   1. **Dépôt** : glisser-déposer du fichier (.xlsx, 10 Mo au plus).
+   2. **Analyse** : bandeau de synthèse « 14 feuilles · 312 lignes · 41 créations · 18 modifications · 3 désactivations · 250 inchangées · 6 erreurs » ; un onglet par feuille avec des filtres (Créations, Modifications, Désactivations, Erreurs, Inchangées) ; pour une modification, l'ancienne et la nouvelle valeur côte à côte ; pour une erreur, la feuille, la ligne, la colonne et le motif ; une feuille ignorée faute de droit est signalée en gris. Bouton « Télécharger le rapport » (le classeur d'origine avec une colonne « Résultat de l'analyse » ajoutée sur chaque feuille).
+   3. **Validation** : récapitulatif ; liste des validations qui seront demandées (« Jeu de règles : validation par le responsable des examens », « En-tête : validation par le responsable de la faculté ») ; case « J'ai vérifié l'analyse » ; bouton « Appliquer le paramétrage » (actif seulement s'il n'y a aucune erreur).
+3. **Historique** : date, auteur, fichier, année, résultat, nombre de lignes appliquées, lien vers le rapport.
+
+## Contrôles (à l'analyse, aucune écriture)
+
+- Le fichier vient bien de l'application : feuille « Lisez-moi » présente, version du modèle reconnue, structure des feuilles et des colonnes inchangée ; sinon : « Ce fichier n'a pas la structure du modèle de paramétrage. Téléchargez un modèle neuf depuis cet écran. »
+- L'année du fichier existe et n'est pas clôturée.
+- Chaque code est unique dans sa feuille ; chaque référence (cycle d'un niveau, UE d'une matière, enseignant d'une affectation, profil d'un compte) existe dans le fichier ou dans la base.
+- Matières : % examen + % TD + % TPE = 100 (RG-02) ; crédits > 0 ; une UE a au moins une matière ; crédits de l'UE = somme des crédits de ses matières (RG-05).
+- Règles : chaque valeur est contrôlée par le schéma du jeu de règles (types, bornes, valeurs permises) ; une valeur hors liste est refusée avec la liste des valeurs permises.
+- Affectations : un seul responsable en cours par matière (RG-40).
+- Comptes : profils incompatibles refusés (OSE + OSN, etc.) ; profils sous condition signalés.
+- **Garde-fous de l'année en cours (RG-45)** : dès qu'une note est saisie dans un semestre, les crédits, les pondérations et le rattachement des UE et matières de ce semestre ne peuvent plus changer par fichier (seuls les intitulés et la traduction anglaise restent modifiables) ; un jeu de règles déjà figé ne se modifie pas : les nouvelles valeurs créent une nouvelle version du jeu de règles, soumise à validation, qui ne s'applique qu'aux calculs suivants.
+- Une cellule vide dans une colonne facultative signifie « pas de changement », jamais « effacer ».
+
+## Actions
+
+| Action | Effet |
+| --- | --- |
+| Télécharger le modèle | `GET /api/v1/parametrage/modele?annee=&contenu=VIDE|ACTUEL&feuilles=&langue=` → classeur .xlsx généré (ExcelJS) ; journal `MODELE_PARAMETRAGE_GENERE` |
+| Analyser | `POST /api/v1/imports` (type `PARAMETRAGE`) → `LotImport` ANALYSE avec le rapport par feuille |
+| Télécharger le rapport | `GET /api/v1/imports/{id}/rapport` → le classeur avec la colonne « Résultat de l'analyse » |
+| Appliquer | `POST /api/v1/imports/{id}/executer` → une transaction, dans l'ordre des dépendances (établissement, année, cycles, niveaux, filières, spécialités, formations, UE, matières, règles, enseignants, salles, affectations, campagne, comptes) ; journal `PARAMETRAGE_IMPORTE` avec, pour chaque élément, l'ancienne et la nouvelle valeur ; validations demandées créées ; en cas d'erreur, rien n'est écrit |
+| Abandonner | Lot ABANDONNE |
+
+## Messages
+
+- « Feuille Matières, ligne 14 : les pondérations font 90 % (70 + 20 + 0) ; elles doivent faire 100 %. »
+- « Feuille UE, ligne 6 : l'UE APE1402 déclare 6 crédits, ses matières en totalisent 5. »
+- « Feuille Affectations, ligne 22 : la matière POE1401 a déjà un responsable en cours (NGONO Paul). »
+- « Feuille Matières, ligne 9 : des notes sont déjà saisies au semestre 1 ; les crédits de ECO1101 ne peuvent plus changer. »
+- « Feuille Comptes : ignorée, votre profil ne permet pas de gérer les comptes. »
+
+Les codes et intitulés de ces messages sont des exemples.
+
+## Critères d'acceptation
+
+1. Un modèle généré « vide » puis rechargé sans modification produit « 0 création, 0 modification » et aucune erreur.
+2. Un modèle « pré-rempli » rechargé sans modification produit « 0 modification » ; une seule cellule modifiée produit exactement une modification, avec l'ancienne et la nouvelle valeur.
+3. Un fichier contenant une seule erreur ne permet pas d'appliquer ; rien n'est écrit en base.
+4. Après application, le jeu de règles importé est à l'état « proposé » et ne sert à aucun calcul avant la validation de RE ; l'en-tête et les affectations attendent la validation de RF.
+5. Un fichier dont on a supprimé ou renommé une colonne est refusé à l'analyse.
+6. Une ligne supprimée du fichier ne supprime rien en base ; « Actif = N » désactive l'élément.
+7. Un import fait par GS ignore la feuille « Comptes » et le signale ; un import fait par ADM n'applique que la feuille « Comptes ».
+8. Les comptes créés par fichier n'ont pas de mot de passe utilisable : ADM génère un mot de passe provisoire depuis É-20, changé à la première connexion.
+9. Les crédits et pondérations d'une matière d'un semestre où des notes existent sont refusés à la modification par fichier.
+10. Le classeur s'ouvre sans alerte dans Excel 2016 et suivants et dans LibreOffice Calc 7 et suivants ; les listes déroulantes y fonctionnent.

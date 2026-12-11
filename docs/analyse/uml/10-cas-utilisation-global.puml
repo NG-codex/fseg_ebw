@@ -1,0 +1,74 @@
+' titre: Cas d'utilisation — vue d'ensemble
+' legende: Tous les profils sont des utilisateurs authentifiés : chaque cas d'utilisation inclut « S'authentifier » (détail : figure suivante). Le président du jury et la commission de contrôle n'ont pas de compte : ils agissent sur papier. Le détail de chaque profil suit, un diagramme par profil.
+@startuml
+skinparam shadowing false
+skinparam dpi 170
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam actorStyle stick
+skinparam packageStyle rectangle
+skinparam ActorBorderColor #1A1A1A
+skinparam ActorBackgroundColor #FFFFFF
+skinparam UsecaseBackgroundColor #FFFFFF
+skinparam UsecaseBorderColor #1A1A1A
+skinparam RectangleBorderColor #1A1A1A
+skinparam PackageBorderColor #777777
+skinparam NoteBackgroundColor #F4F4F4
+skinparam NoteBorderColor #999999
+skinparam ArrowColor #1A1A1A
+left to right direction
+actor "Utilisateur" as U
+actor "Administrateur" as ADM
+actor "Gestionnaire\nde scolarité" as GS
+actor "Opérateur des\nen-têtes (OSE)" as OSE
+actor "Opérateur des\nnotes (OSN)" as OSN
+actor "Responsable\ndes examens" as RE
+actor "Secrétaire\ndu jury" as SJ
+actor "Enseignant" as ENS
+actor "Responsable\nde la faculté" as RF
+ADM -up-|> U
+GS -up-|> U
+OSE -up-|> U
+OSN -up-|> U
+RE -up-|> U
+SJ -up-|> U
+ENS -up-|> U
+RF -up-|> U
+rectangle "Application de gestion académique de la FSEG" {
+  usecase "S'authentifier" as AUTH
+  usecase "Consulter son tableau de bord\net changer de langue" as TB
+  usecase "Gérer les comptes, les profils,\nles sauvegardes et le journal" as C1
+  usecase "Paramétrer l'année, les maquettes,\nles règles, l'en-tête, les enseignants" as C2
+  usecase "Préinscrire et attribuer\nle matricule" as C3
+  usecase "Inscrire, encaisser, accorder\nun moratoire, gérer les programmes" as C4
+  usecase "Saisir les notes de TD\net les en-têtes de copies" as C5
+  usecase "Saisir les notes d'examen\npar anonymat" as C6
+  usecase "Contrôler, lever l'anonymat,\ncalculer, publier, verrouiller" as C7
+  usecase "Délibérer après rattrapage" as C8
+  usecase "Traiter les requêtes" as C9
+  usecase "Éditer PV, relevés, listes\net documents du jury" as C10
+  usecase "Consulter les résultats et\neffectifs de ses matières" as C11
+  usecase "Valider les opérations sensibles,\npiloter la faculté" as C12
+}
+U -- AUTH
+U -- TB
+TB .> AUTH : <<include>>
+ADM -- C1
+GS -- C2
+GS -- C3
+GS -- C4
+GS -- C10
+OSE -- C5
+OSN -- C6
+RE -- C7
+RE -- C9
+RE -- C10
+SJ -- C8
+ENS -- C11
+RF -- C12
+note right of AUTH
+  Préalable à tous les cas
+  d'utilisation : aucun écran
+  n'est accessible sans session.
+end note
+@enduml

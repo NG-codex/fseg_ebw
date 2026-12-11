@@ -1,0 +1,22 @@
+%% titre: Séquence — traitement d'une requête et recalcul
+%% legende: Une requête fondée crée une nouvelle version de la note (motif = référence de la requête) puis relance le calcul de la session ; les documents déjà édités qui changent sont signalés « remplacés » (RG-15).
+sequenceDiagram
+  autonumber
+  actor GS as Gestionnaire de scolarité
+  actor RE as Responsable des examens
+  participant API as API (requetes, sessions, editions)
+  participant B as PostgreSQL
+  GS->>API: POST /requetes (étudiant, matière, motif, pièce)
+  API->>B: Requete RECUE, session PUBLIEE et date limite non dépassée ?
+  API-->>GS: 201, numéro de requête
+  RE->>API: POST /requetes/{id}/traiter (fondée, nouvelle note) ou (non fondée, motif)
+  alt non fondée
+    API->>B: Requete NON_FONDEE, journal
+  else fondée
+    API->>B: NoteExamen version n+1 (motif = REQ-2026-0042), Requete FONDEE, journal
+    API->>B: TacheDifferee CALCUL_SESSION
+    Note over API,B: recalcul complet de la session (séquence de calcul)
+    API->>B: comparer avec l'exécution précédente : résultats changés
+    API->>B: DocumentEdite concernés → « remplacé par », étudiant devenu admis → liste additive après requêtes
+  end
+  API-->>RE: 200, différences (matière, UE, semestre, décision)

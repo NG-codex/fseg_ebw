@@ -1,0 +1,32 @@
+%% titre: Activité — déroulement d'un semestre d'examens
+%% legende: Processus décrit par la FSEG le 02/12/2026 : composteur, double vérification par la commission de contrôle, délibération uniquement après le rattrapage. Les trois colonnes se lisent de gauche à droite.
+flowchart LR
+  subgraph S1["1. Examen et saisie"]
+    direction TB
+    A([Début du semestre]) --> B[Listes d'autorisation à composer]
+    B --> C[Examen : anonymats tamponnés au composteur]
+    C --> D[Saisie des en-têtes : anonymat + matricule]
+    D --> E[Impression anonymats-noms]
+    E --> F{Commission : conforme ?}
+    F -- non --> D
+  end
+  subgraph S2["2. Notes et contrôle"]
+    direction TB
+    G[Saisie des notes depuis les fiches de report] --> H[Impression anonymats-notes]
+    H --> I{Commission : conforme ?}
+    I -- non --> G
+    I -- oui --> J[Levée d'anonymat et calcul]
+    J --> K{Session ?}
+    K -- normale --> L[Publication des résultats]
+    L --> M[Session de rattrapage : matières NV, retour à l'étape 1]
+  end
+  subgraph S3["3. Rattrapage et délibération"]
+    direction TB
+    N[Statistiques par intervalles, par matière] --> O[Jury : bornes par matière, éléments signés]
+    O --> P[Application des bornes par la CISI, recalcul]
+    P --> Q[Publication, retenues pour impayés]
+    Q --> R[Requêtes puis verrouillage]
+    R --> T([Fin du semestre])
+  end
+  F -- oui --> G
+  K -- rattrapage --> N

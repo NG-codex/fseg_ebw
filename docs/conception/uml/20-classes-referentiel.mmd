@@ -1,0 +1,75 @@
+%% titre: Diagramme de classes — référentiel académique et enseignants
+%% legende: Une formation est la maquette d'une année (niveau × filière × spécialité). Les crédits et la pondération EE/TD/TPE sont portés par la matière (RG-02, RG-05). Un seul responsable en cours par matière (RG-40). Chaque association est portée en base par une clé étrangère du côté « plusieurs » (par exemple Matiere.ueId → Ue.id) : le détail des colonnes, des clés primaires et des clés étrangères est au Livre 7.
+classDiagram
+  direction TB
+  class AnneeAcademique {
+    libelle : String
+    statut : StatutAnnee
+  }
+  class JeuRegles {
+    version : Int
+    parametres : Json
+    fige : Boolean
+  }
+  class Cycle {
+    code
+    libelle
+    libelleEn
+  }
+  class Niveau {
+    code
+    libelle
+    ordre : Int
+  }
+  class Filiere {
+    code
+    libelle
+  }
+  class Specialite {
+    code
+    libelle
+    actif
+  }
+  class Formation
+  class Ue {
+    code
+    intitule
+    intituleEn
+    semestre : Int
+    credits : Decimal
+  }
+  class Matiere {
+    code
+    intitule
+    intituleEn
+    credits : Decimal
+    poidsEe
+    poidsTd
+    poidsTpe
+    modeTd : ModeTd
+  }
+  class Enseignant {
+    nom
+    prenoms
+    grade
+    departement
+    actif
+  }
+  class AffectationEnseignement {
+    role : RoleEnseignant
+    groupeTd
+    dateDebut
+    dateFin
+    statut : StatutAffectation
+  }
+  AnneeAcademique "1" --> "*" JeuRegles
+  AnneeAcademique "1" --> "*" Formation
+  Cycle "1" --> "*" Niveau
+  Niveau "1" --> "*" Formation
+  Filiere "1" --> "*" Specialite
+  Filiere "1" --> "*" Formation
+  Specialite "0..1" --> "*" Formation
+  Formation "1" *-- "*" Ue
+  Ue "1" *-- "1..*" Matiere
+  Matiere "1" --> "*" AffectationEnseignement
+  Enseignant "1" --> "*" AffectationEnseignement

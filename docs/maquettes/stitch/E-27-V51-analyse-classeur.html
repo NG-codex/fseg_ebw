@@ -1,0 +1,522 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analyse du classeur de paramétrage — Gestion académique – FSEG</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1A4A2E',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#143B24',
+        'primary-container': '#E9F2EC',
+        'on-primary-container': '#1A4A2E',
+        'action': '#1A4A2E',
+        'on-action': '#FFFFFF',
+        'action-hover': '#143B24',
+        'surface': '#F7F7F7',
+        'on-surface': '#1A1A1A',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#1A1A1A',
+        'surface-login': '#F7F7F7',
+        'surface-muted': '#EFEFEF',
+        'on-surface-muted': '#595959',
+        'ink-secondary': '#595959',
+        'nav-text': '#DCE8E0',
+        'nav-active-bg': '#25633E',
+        'on-nav-active': '#FFFFFF',
+        'gold-accent': '#C9A227',
+        'border-hairline': '#E0E2E0',
+        'border-subtle': '#EDEDEC',
+        'success': '#1A4A2E',
+        'success-bg': '#E9F2EC',
+        'on-success-bg': '#1A4A2E',
+        'success-border': '#7EA68C',
+        'warning-bg': '#FBF6E6',
+        'on-warning-bg': '#6E560B',
+        'warning-border': '#C9A227',
+        'info': '#1A4A2E',
+        'info-bg': '#E9F2EC',
+        'on-info-bg': '#1A4A2E',
+        'info-border': '#7EA68C',
+        'danger': '#A33A2B',
+        'on-danger': '#FFFFFF',
+        'danger-bg': '#FBECE9',
+        'on-danger-bg': '#7D281C',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+        'login-card': '420px',
+      },
+      fontFamily: {
+        'display': ['"Public Sans"', 'sans-serif'],
+        'headline': ['"Public Sans"', 'sans-serif'],
+        'title': ['"Public Sans"', 'sans-serif'],
+        'body': ['"Public Sans"', 'sans-serif'],
+        'label': ['"Public Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Menu latéral gauche vert forêt (240 px = w-60) -->
+    <aside class="w-60 shrink-0 min-h-[1024px] bg-primary text-on-primary flex flex-col border-r border-primary-hover" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="h-16 px-4 flex items-center gap-3 border-b border-primary-hover shrink-0">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCPXyxHm0HTBVmWgGFY6Pe8meZwWeACTcikpfo4CAyljtL1mubkm7zChaPD7ZfGyDtJGSrishmCpeMAR9AjJs45GbQrN17NjBiX5C9tXLLG4u74QXLaAI9JRfoAIwTEN9xrQete0DbAPu9WNaZlw5PSMWGddIFvg1gdhD4VknoXFAI2pxAbQ_bbFUl1bCP2y4EYgF-gPW1f364P8RtWGrSRGpyPW2K3miwRHthnMo3Xp4bFmsrWYUjA9Q5x" alt="Logo de l&#39;Université d&#39;Ebolowa" class="w-10 h-10 shrink-0 rounded-full object-contain bg-white">
+        <div class="min-w-0">
+          <p class="font-title text-title-md text-on-primary leading-tight">FSEG</p>
+          <p class="font-label text-label-sm text-nav-text truncate">Université d&#39;Ebolowa</p>
+        </div>
+      </div>
+
+      <nav aria-label="Navigation principale" class="flex-1 px-2.5 py-3 flex flex-col gap-0.5">
+        <a href="#tableau-de-bord" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="body-md">Tableau de bord</span>
+        </a>
+        <a href="#preinscription" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">assignment_ind</span>
+          <span data-design-text-token="body-md">Préinscription</span>
+        </a>
+        <a href="#etudiants" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">group</span>
+          <span data-design-text-token="body-md">Étudiants</span>
+        </a>
+        <a href="#inscriptions-paiements" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">receipt_long</span>
+          <span data-design-text-token="body-md">Inscriptions et paiements</span>
+        </a>
+        <a href="#parcours" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">school</span>
+          <span data-design-text-token="body-md">Parcours</span>
+        </a>
+
+        <div class="flex flex-col gap-0.5">
+          <a href="#evaluations" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">grading</span>
+            <span data-design-text-token="body-md">Évaluations</span>
+          </a>
+          <div class="ml-5 pl-2.5 border-l border-primary-hover flex flex-col gap-0.5">
+            <a href="#notes-td" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Notes de TD</a>
+            <a href="#entetes-copies" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">En-têtes de copies</a>
+            <a href="#saisie-notes" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Saisie des notes</a>
+            <a href="#controle-levee-anonymat" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Contrôle et levée d&#39;anonymat</a>
+          </div>
+        </div>
+
+        <a href="#sessions-jury" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">event_note</span>
+          <span data-design-text-token="body-md">Sessions et jury</span>
+        </a>
+        <a href="#resultats" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">fact_check</span>
+          <span data-design-text-token="body-md">Résultats</span>
+        </a>
+        <a href="#requetes" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">inbox</span>
+          <span data-design-text-token="body-md">Requêtes</span>
+        </a>
+        <a href="#editions" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">print</span>
+          <span data-design-text-token="body-md">Éditions</span>
+        </a>
+        <a href="#statistiques" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">bar_chart</span>
+          <span data-design-text-token="body-md">Statistiques</span>
+        </a>
+
+        <div class="flex flex-col gap-0.5">
+          <a href="#parametrage" class="flex items-center gap-2.5 rounded px-3 py-1.5 bg-primary-hover text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg">Paramétrage</span>
+          </a>
+          <div class="ml-5 pl-2.5 border-l border-primary-hover flex flex-col gap-0.5">
+            <a href="#etablissement" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Établissement</a>
+            <a href="#annees-maquettes" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Années et maquettes</a>
+            <a href="#regles" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Règles</a>
+            <a href="#enseignants-salles" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Enseignants et salles</a>
+            <a href="#parametrage-excel" aria-current="page" class="rounded px-2 py-1 bg-nav-active-bg text-on-nav-active border-l-2 border-gold-accent font-label text-label-sm transition-colors duration-state-change ease-state-change">Paramétrage par fichier Excel</a>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-0.5">
+          <a href="#administration" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">admin_panel_settings</span>
+            <span data-design-text-token="body-md">Administration</span>
+          </a>
+          <div class="ml-5 pl-2.5 border-l border-primary-hover flex flex-col gap-0.5">
+            <a href="#comptes" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Comptes</a>
+            <a href="#journal" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Journal</a>
+          </div>
+        </div>
+      </nav>
+
+      <div class="px-4 py-3 border-t border-primary-hover shrink-0">
+        <p class="font-label text-label-sm text-nav-text">Service des Examens · FSEG</p>
+      </div>
+    </aside>
+
+    <!-- Colonne principale -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- En-tête blanc (64 px = h-16) -->
+      <header class="h-16 shrink-0 bg-surface-card border-b border-border-hairline px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <span class="font-title text-title-md text-primary" data-design-text-token="title-md">Gestion académique – FSEG</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center gap-2">
+            <label for="annee-academique" class="sr-only">Année académique</label>
+            <select id="annee-academique" name="annee-academique" class="rounded border border-border-hairline bg-surface-card py-1.5 pl-3 pr-8 font-label text-label-lg text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+              <option value="2026-2027" selected>Année 2026-2027</option>
+              <option value="2025-2026">Année 2025-2026</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-1.5 rounded border border-border-hairline bg-surface px-2.5 py-1" role="group" aria-label="Sélecteur de langue">
+            <button type="button" aria-pressed="true" class="font-label text-label-sm text-on-surface border-b-2 border-success pb-0.5">FR</button>
+            <span class="text-ink-secondary font-body text-body-sm" aria-hidden="true">|</span>
+            <button type="button" aria-pressed="false" class="font-label text-label-sm text-ink-secondary hover:text-on-surface pb-0.5">EN</button>
+          </div>
+
+          <div class="h-6 w-px bg-border-hairline" aria-hidden="true"></div>
+
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-sm">
+              <span data-design-text-token="label-sm">MN</span>
+            </div>
+            <div class="leading-tight">
+              <p class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">M. Ndongo</p>
+              <p class="font-label text-label-sm text-ink-secondary" data-design-text-token="label-sm">Responsable des examens</p>
+            </div>
+          </div>
+
+          <!-- COMPONENT: button-destructive -->
+          <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="inline-flex items-center justify-center gap-1.5 rounded border border-danger bg-surface-card px-3 py-1.5 font-label text-label-lg text-danger transition-colors duration-state-change ease-state-change hover:bg-danger-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+            <span data-design-text-token="label-lg">Se déconnecter</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Zone principale -->
+      <main class="flex-1 p-page-margin flex flex-col gap-gutter-md">
+
+        <!-- Titre, fil d'Ariane et assistant 3 étapes -->
+        <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+          <div class="flex flex-col gap-1">
+            <nav aria-label="Fil d&#39;Ariane" class="flex items-center gap-1.5 font-body text-body-sm text-ink-secondary">
+              <a href="#accueil" class="hover:text-primary hover:underline">Accueil</a>
+              <span aria-hidden="true">/</span>
+              <a href="#parametrage" class="hover:text-primary hover:underline">Paramétrage</a>
+              <span aria-hidden="true">/</span>
+              <span class="text-on-surface font-medium" aria-current="page">Paramétrage par fichier Excel</span>
+            </nav>
+            <h1 class="font-headline text-headline-lg text-primary" data-design-text-token="headline-lg">Paramétrage par fichier Excel</h1>
+          </div>
+
+          <!-- Assistant en trois étapes : Dépôt › Analyse › Application -->
+          <nav aria-label="Étapes du chargement" class="rounded border border-border-hairline bg-surface-card px-4 py-2 flex items-center gap-3 font-label text-label-sm">
+            <span class="inline-flex items-center gap-1.5 text-primary">
+              <span class="w-5 h-5 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center">✓</span>
+              <span>Dépôt</span>
+            </span>
+            <span class="text-ink-secondary" aria-hidden="true">›</span>
+            <span class="inline-flex items-center gap-1.5 text-primary border-b-2 border-gold-accent pb-0.5">
+              <span class="w-5 h-5 rounded-full bg-primary text-on-primary inline-flex items-center justify-center">2</span>
+              <span>Analyse</span>
+            </span>
+            <span class="text-ink-secondary" aria-hidden="true">›</span>
+            <span class="inline-flex items-center gap-1.5 text-ink-secondary">
+              <span class="w-5 h-5 rounded-full bg-surface-muted text-on-surface-muted inline-flex items-center justify-center">3</span>
+              <span>Application</span>
+            </span>
+          </nav>
+        </div>
+
+        <!-- Bandeau de synthèse -->
+        <div class="rounded border border-border-hairline bg-surface-card px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">table_view</span>
+            <p class="font-label text-label-lg text-on-surface tabular-nums">Paramétrage_2026-2027.xlsx · 14 feuilles · 312 lignes</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 tabular-nums">
+            <span class="inline-flex items-center rounded-md border border-success-border bg-success-bg px-2.5 py-0.5 font-label text-label-sm text-on-success-bg">41 créations</span>
+            <span class="inline-flex items-center rounded-md border border-warning-border bg-warning-bg px-2.5 py-0.5 font-label text-label-sm text-on-warning-bg">18 modifications</span>
+            <span class="inline-flex items-center rounded-md border border-border-hairline bg-surface-muted px-2.5 py-0.5 font-label text-label-sm text-on-surface-muted">3 désactivations</span>
+            <span class="inline-flex items-center rounded-md border border-border-hairline bg-surface px-2.5 py-0.5 font-label text-label-sm text-ink-secondary">250 inchangées</span>
+            <span class="inline-flex items-center rounded-md border border-danger bg-danger-bg px-2.5 py-0.5 font-label text-label-sm text-on-danger-bg">6 erreurs</span>
+          </div>
+        </div>
+
+        <!-- Onglets, un par feuille, chacun avec son compteur -->
+        <div role="tablist" aria-label="Feuilles du classeur" class="border-b border-border-hairline flex flex-wrap items-center gap-1">
+          <button type="button" role="tab" aria-selected="true" class="px-3 py-2.5 font-label text-label-sm text-primary border-b-2 border-primary flex items-center gap-1.5 whitespace-nowrap">
+            <span>Matières</span>
+            <span class="rounded bg-danger-bg px-1.5 py-0.5 text-on-danger-bg">4 erreurs</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="px-3 py-2.5 font-label text-label-sm text-ink-secondary hover:text-on-surface border-b-2 border-transparent flex items-center gap-1.5 whitespace-nowrap">
+            <span>UE</span>
+            <span class="rounded bg-danger-bg px-1.5 py-0.5 text-on-danger-bg">1 erreur</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="px-3 py-2.5 font-label text-label-sm text-ink-secondary hover:text-on-surface border-b-2 border-transparent flex items-center gap-1.5 whitespace-nowrap">
+            <span>Règles</span>
+            <span class="rounded bg-warning-bg px-1.5 py-0.5 text-on-warning-bg">2 modifications</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="px-3 py-2.5 font-label text-label-sm text-ink-secondary hover:text-on-surface border-b-2 border-transparent flex items-center gap-1.5 whitespace-nowrap">
+            <span>Formations</span>
+            <span class="rounded bg-danger-bg px-1.5 py-0.5 text-on-danger-bg">1 erreur</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="px-3 py-2.5 font-label text-label-sm text-ink-secondary hover:text-on-surface border-b-2 border-transparent flex items-center gap-1.5 whitespace-nowrap">
+            <span>Affectations</span>
+            <span class="rounded bg-success-bg px-1.5 py-0.5 text-on-success-bg">12 créations</span>
+          </button>
+          <span class="px-3 py-2.5 font-label text-label-sm text-ink-secondary bg-surface-muted rounded-t flex items-center gap-1.5 whitespace-nowrap">
+            <span>Comptes : ignorée – droit manquant</span>
+          </span>
+        </div>
+
+        <!-- Grille principale : Onglet Matières (9 cols) + Encadré Validations à droite (3 cols) -->
+        <div class="grid grid-cols-12 gap-gutter-md items-start">
+
+          <!-- Colonne gauche : Onglet « Matières » ouvert -->
+          <div class="col-span-9 rounded border border-border-hairline bg-surface-card overflow-hidden flex flex-col">
+            <!-- Filtres -->
+            <div class="px-4 py-3 border-b border-border-hairline bg-surface flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtres de résultat">
+                <button type="button" class="rounded bg-primary px-2.5 py-1 font-label text-label-sm text-on-primary">Toutes</button>
+                <button type="button" class="rounded border border-border-hairline bg-surface-card px-2.5 py-1 font-label text-label-sm text-on-surface hover:bg-surface-muted">Créations</button>
+                <button type="button" class="rounded border border-border-hairline bg-surface-card px-2.5 py-1 font-label text-label-sm text-on-surface hover:bg-surface-muted">Modifications</button>
+                <button type="button" class="rounded border border-border-hairline bg-surface-card px-2.5 py-1 font-label text-label-sm text-on-surface hover:bg-surface-muted">Désactivations</button>
+                <button type="button" class="rounded border border-danger bg-danger-bg px-2.5 py-1 font-label text-label-sm text-on-danger-bg">Erreurs (4)</button>
+                <button type="button" class="rounded border border-border-hairline bg-surface-card px-2.5 py-1 font-label text-label-sm text-ink-secondary hover:bg-surface-muted">Inchangées</button>
+              </div>
+            </div>
+
+            <!-- Tableau des matières -->
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse text-left">
+                <thead>
+                  <tr class="border-b border-border-hairline bg-surface">
+                    <th scope="col" class="px-2.5 py-2.5 font-label text-label-sm text-primary whitespace-nowrap">Ligne</th>
+                    <th scope="col" class="px-2 py-2.5 font-label text-label-sm text-primary whitespace-nowrap">Code UE</th>
+                    <th scope="col" class="px-2 py-2.5 font-label text-label-sm text-primary whitespace-nowrap">Code</th>
+                    <th scope="col" class="px-2 py-2.5 font-label text-label-sm text-primary">Intitulé</th>
+                    <th scope="col" class="px-2 py-2.5 font-label text-label-sm text-primary whitespace-nowrap">Crédits</th>
+                    <th scope="col" class="px-2 py-2.5 font-label text-label-sm text-primary text-right whitespace-nowrap">% exam</th>
+                    <th scope="col" class="px-2 py-2.5 font-label text-label-sm text-primary text-right whitespace-nowrap">% TD</th>
+                    <th scope="col" class="px-2 py-2.5 font-label text-label-sm text-primary text-right whitespace-nowrap">% TPE</th>
+                    <th scope="col" class="px-3 py-2.5 font-label text-label-sm text-primary">Résultat</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-border-subtle font-body text-body-sm text-on-surface tabular-nums">
+                  <!-- Erreur 1 -->
+                  <tr class="bg-danger-bg">
+                    <td class="px-2.5 py-2.5 font-label text-on-danger-bg">14</td>
+                    <td class="px-2 py-2.5">ECO101</td>
+                    <td class="px-2 py-2.5 font-label text-on-danger-bg">ECO112</td>
+                    <td class="px-2 py-2.5">Macroéconomie I</td>
+                    <td class="px-2 py-2.5">4</td>
+                    <td class="px-2 py-2.5 text-right text-on-danger-bg font-semibold">70 %</td>
+                    <td class="px-2 py-2.5 text-right text-on-danger-bg font-semibold">20 %</td>
+                    <td class="px-2 py-2.5 text-right text-on-danger-bg font-semibold">0 %</td>
+                    <td class="px-3 py-2.5">
+                      <span class="inline-flex items-center rounded bg-surface-card border border-danger px-1.5 py-0.5 font-label text-label-sm text-on-danger-bg">Erreur</span>
+                      <p class="font-label text-label-sm text-on-danger-bg mt-1 text-balance">Les pondérations font 90 % (70 + 20 + 0) ; elles doivent faire 100 %.</p>
+                    </td>
+                  </tr>
+
+                  <!-- Erreur 2 -->
+                  <tr class="bg-danger-bg">
+                    <td class="px-2.5 py-2.5 font-label text-on-danger-bg">27</td>
+                    <td class="px-2 py-2.5">MAT201</td>
+                    <td class="px-2 py-2.5 font-label text-on-danger-bg">MAT204</td>
+                    <td class="px-2 py-2.5">Analyse financière</td>
+                    <td class="px-2 py-2.5 whitespace-nowrap"><del class="text-ink-secondary">3</del> → <strong class="text-on-danger-bg">4</strong></td>
+                    <td class="px-2 py-2.5 text-right">60 %</td>
+                    <td class="px-2 py-2.5 text-right">40 %</td>
+                    <td class="px-2 py-2.5 text-right">0 %</td>
+                    <td class="px-3 py-2.5">
+                      <span class="inline-flex items-center rounded bg-surface-card border border-danger px-1.5 py-0.5 font-label text-label-sm text-on-danger-bg">Erreur</span>
+                      <p class="font-label text-label-sm text-on-danger-bg mt-1">Des notes sont déjà saisies au semestre 1 : les crédits ne peuvent plus changer.</p>
+                    </td>
+                  </tr>
+
+                  <!-- Modification -->
+                  <tr class="bg-surface-card">
+                    <td class="px-2.5 py-2.5">38</td>
+                    <td class="px-2 py-2.5">ECO202</td>
+                    <td class="px-2 py-2.5 font-label text-primary">ECO214</td>
+                    <td class="px-2 py-2.5">Économie monétaire</td>
+                    <td class="px-2 py-2.5 whitespace-nowrap">Crédits : <del class="text-ink-secondary">3</del> → <strong class="text-primary">4</strong></td>
+                    <td class="px-2 py-2.5 text-right">60 %</td>
+                    <td class="px-2 py-2.5 text-right">40 %</td>
+                    <td class="px-2 py-2.5 text-right">0 %</td>
+                    <td class="px-3 py-2.5">
+                      <span class="inline-flex items-center rounded border border-warning-border bg-warning-bg px-2 py-0.5 font-label text-label-sm text-on-warning-bg">Modification</span>
+                    </td>
+                  </tr>
+
+                  <!-- Création -->
+                  <tr class="bg-surface">
+                    <td class="px-2.5 py-2.5">52</td>
+                    <td class="px-2 py-2.5">STA301</td>
+                    <td class="px-2 py-2.5 font-label text-primary">STA305</td>
+                    <td class="px-2 py-2.5">Économétrie appliquée</td>
+                    <td class="px-2 py-2.5">5</td>
+                    <td class="px-2 py-2.5 text-right">70 %</td>
+                    <td class="px-2 py-2.5 text-right">30 %</td>
+                    <td class="px-2 py-2.5 text-right">0 %</td>
+                    <td class="px-3 py-2.5">
+                      <span class="inline-flex items-center rounded border border-success-border bg-success-bg px-2 py-0.5 font-label text-label-sm text-on-success-bg">Création</span>
+                    </td>
+                  </tr>
+
+                  <!-- Désactivation -->
+                  <tr class="bg-surface-card">
+                    <td class="px-2.5 py-2.5">64</td>
+                    <td class="px-2 py-2.5">GES104</td>
+                    <td class="px-2 py-2.5 font-label text-ink-secondary">GES109</td>
+                    <td class="px-2 py-2.5 text-ink-secondary">Archivage comptable</td>
+                    <td class="px-2 py-2.5 text-ink-secondary">2</td>
+                    <td class="px-2 py-2.5 text-right text-ink-secondary">100 %</td>
+                    <td class="px-2 py-2.5 text-right text-ink-secondary">0 %</td>
+                    <td class="px-2 py-2.5 text-right text-ink-secondary">0 %</td>
+                    <td class="px-3 py-2.5">
+                      <span class="inline-flex items-center rounded border border-border-hairline bg-surface-muted px-2 py-0.5 font-label text-label-sm text-on-surface-muted">Désactivation</span>
+                    </td>
+                  </tr>
+
+                  <!-- Inchangée -->
+                  <tr class="bg-surface">
+                    <td class="px-2.5 py-2.5">71</td>
+                    <td class="px-2 py-2.5">ECO101</td>
+                    <td class="px-2 py-2.5 font-label text-on-surface">ECO101</td>
+                    <td class="px-2 py-2.5">Microéconomie I</td>
+                    <td class="px-2 py-2.5">6</td>
+                    <td class="px-2 py-2.5 text-right">70 %</td>
+                    <td class="px-2 py-2.5 text-right">30 %</td>
+                    <td class="px-2 py-2.5 text-right">0 %</td>
+                    <td class="px-3 py-2.5 text-ink-secondary">Inchangée</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Encadré à droite : Validations qui seront demandées -->
+          <aside aria-labelledby="validations-titre" class="col-span-3 rounded border border-border-hairline bg-surface-card p-4 flex flex-col gap-3">
+            <div class="flex items-center gap-1.5 border-b border-border-hairline pb-2.5">
+              <span class="material-symbols-outlined text-title-md text-gold-accent shrink-0" aria-hidden="true">verified_user</span>
+              <h2 id="validations-titre" class="font-title text-body-sm font-semibold text-primary whitespace-nowrap" data-design-text-token="body-sm">Validations qui seront demandées</h2>
+            </div>
+
+            <ul class="flex flex-col gap-3 font-body text-body-sm">
+              <li class="rounded border border-border-subtle bg-surface p-3 flex flex-col gap-0.5">
+                <span class="font-label text-label-sm text-on-surface">Jeu de règles</span>
+                <span class="text-ink-secondary">Responsable des examens</span>
+              </li>
+              <li class="rounded border border-border-subtle bg-surface p-3 flex flex-col gap-0.5">
+                <span class="font-label text-label-sm text-on-surface">En-tête et signataires</span>
+                <span class="text-ink-secondary">Responsable de la faculté</span>
+              </li>
+              <li class="rounded border border-border-subtle bg-surface p-3 flex flex-col gap-0.5">
+                <span class="font-label text-label-sm text-on-surface">12 affectations</span>
+                <span class="text-ink-secondary">Responsable de la faculté</span>
+              </li>
+            </ul>
+          </aside>
+
+        </div>
+
+        <!-- Pied de page : actions et confirmation -->
+        <footer class="rounded border border-border-hairline bg-surface-card px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" class="inline-flex items-center gap-1.5 rounded border border-border-hairline bg-surface-card px-3.5 py-2 font-label text-label-sm text-primary hover:bg-primary-container transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+              <span>Télécharger le rapport (classeur annoté)</span>
+            </button>
+            <button type="button" class="inline-flex items-center gap-1.5 rounded border border-danger bg-surface-card px-3.5 py-2 font-label text-label-sm text-danger hover:bg-danger-bg transition-colors duration-state-change ease-state-change">
+              <span>Abandonner</span>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4">
+            <label class="inline-flex items-center gap-2 font-body text-body-sm text-on-surface cursor-pointer">
+              <input type="checkbox" class="rounded text-primary focus:ring-info">
+              <span>J&#39;ai vérifié l&#39;analyse</span>
+            </label>
+
+            <div class="flex flex-col items-end gap-1">
+              <button type="button" disabled title="Corrigez les 6 erreurs dans le fichier, puis rechargez-le." class="inline-flex items-center gap-2 rounded bg-surface-muted px-4 py-2 font-label text-label-lg text-on-surface-muted border border-border-hairline cursor-not-allowed">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+                <span>Appliquer le paramétrage</span>
+              </button>
+              <span role="tooltip" class="font-label text-label-sm text-on-danger-bg">Corrigez les 6 erreurs dans le fichier, puis rechargez-le.</span>
+            </div>
+          </div>
+        </footer>
+
+      </main>
+    </div>
+  </div>
+
+</body></html>

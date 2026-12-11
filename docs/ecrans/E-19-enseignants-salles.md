@@ -1,0 +1,35 @@
+# É-19 Enseignants et salles
+
+- **Routes** : `/referentiels/enseignants` ; `/referentiels/enseignants/affectations` ; `/referentiels/salles`
+- **Profils** : GS (E) ; RF (V des affectations) ; RE (L) ; ENS (L, sa propre fiche, ses affectations et ses effectifs)
+- **Fonctions** : F-49, F-50, F-51, F-67
+- **Objectif** : tenir les référentiels utilisés par la maquette, les épreuves et les PV.
+
+## Enseignants
+`TableauListe` : nom, prénoms, grade, département, matières de l'année, effectif total. Création et modification dans une fenêtre modale `FenetreFormulaire` taille `lg` (maquette V48, règle 9 du gabarit) : identifiant de l'enseignant* (unique, ex. ENS-0142), nom*, prénoms*, grade (liste), département (liste), téléphone, courriel, actif, compte utilisateur lié (pour le profil ENS) ; contrôle de doublon sur le nom et les prénoms. Fiche : matières par année avec rôle (responsable, co-intervenant, chargé de TD), groupe de TD et effectifs par matière (F-51).
+
+## Affectation des enseignants aux matières (F-67, RG-40)
+Deux entrées, même données :
+- **Par matière** : bandeau de sélection (année, cycle, niveau, spécialité, UE) ; tableau des matières de la maquette avec, pour chacune, le responsable, les autres intervenants, l'état (« Proposée », « Validée ») et un signal « Sans responsable » ; fenêtre modale « Affecter un enseignant » (taille `md`) : enseignant (recherche sans accents), rôle*, groupe de TD, volume horaire, date de début*. Case « Affecter aussi dans les autres spécialités qui ont cette matière » (même code).
+- **Par enseignant** : charge de l'enseignant pour l'année (matières, rôles, volume horaire, effectifs).
+
+Les actions Remplacer et Annuler ouvrent une fenêtre modale avec motif ; Refuser en lot ouvre `ConfirmationSensible`.
+
+Actions : Proposer (GS) ; Valider / Refuser (RF, en lot) ; Remplacer (GS : date de fin + motif, puis nouvelle affectation) ; Annuler (GS, motif) ; « Reprendre les affectations de l'année précédente » (GS, après duplication de la maquette, toutes proposées) ; Imprimer « Répartition des enseignements » (par département ou par niveau, PDF et Excel).
+
+## Salles
+Nom* (unique), capacité* (entier > 0). Utilisées pour planifier les épreuves (`Epreuve.salleId`).
+
+## Règles
+- Un enseignant qui a des affectations n'est jamais supprimé ; il peut être désactivé (ses affectations en cours doivent d'abord être clôturées).
+- Le nom imprimé sur un PV est celui du responsable dont l'affectation était en cours à la date de la session ; un PV déjà archivé ne change pas.
+- Une affectation n'est jamais supprimée : clôture ou annulation motivée, au journal.
+
+## Critères d'acceptation
+1. Effectif d'un enseignant = somme des inscrits des formations de ses matières pour l'année.
+2. ENS ne voit que sa fiche.
+3. Un second responsable validé en cours sur la même matière est refusé : « Cette matière a déjà un responsable (M. X, depuis le 01/10/2026). Clôturez son affectation pour le remplacer. »
+4. Après validation d'une affectation de chargé de TD, l'enseignant voit la matière dans É-09 (si `saisieTdParEnseignant`) ; après clôture, il ne la voit plus, même par l'URL (403).
+5. Affecter ECO3251 (commune à 5 spécialités de L3) avec la case cochée crée 5 affectations, une par formation.
+6. Remplacement au 15/01 : le PV de la session normale du semestre 1 (composée en décembre) porte l'ancien responsable ; celui du semestre 2 le nouveau.
+7. La maquette d'une formation dont une matière n'a pas de responsable validé est signalée dans É-03 (« 3 matières sans responsable »), sans bloquer.

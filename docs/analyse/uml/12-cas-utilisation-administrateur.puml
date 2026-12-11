@@ -1,0 +1,66 @@
+' titre: Cas d'utilisation — administrateur (ADM)
+' legende: Fonctions F-52, F-53, F-55, F-56 ; écran É-20 ; cycle de vie d'un compte (activer, désactiver, supprimer) : RG-46 ; procédures d'incident RB-01 à RB-07. L'administrateur n'a accès à aucune note ni à aucun paiement.
+@startuml
+skinparam shadowing false
+skinparam dpi 170
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam actorStyle stick
+skinparam packageStyle rectangle
+skinparam ActorBorderColor #1A1A1A
+skinparam ActorBackgroundColor #FFFFFF
+skinparam UsecaseBackgroundColor #FFFFFF
+skinparam UsecaseBorderColor #1A1A1A
+skinparam RectangleBorderColor #1A1A1A
+skinparam PackageBorderColor #777777
+skinparam NoteBackgroundColor #F4F4F4
+skinparam NoteBorderColor #999999
+skinparam ArrowColor #1A1A1A
+left to right direction
+actor "Administrateur" as ADM
+actor "Responsable\nde la faculté" as RF
+ package "Comptes" {
+  usecase "Créer un compte nominatif\n(F-52)" as C1
+  usecase "Désactiver ou réactiver\nun compte (motif)" as C2
+  usecase "Supprimer un compte\n(motif, identifiant ressaisi)" as C5
+  usecase "Effacer définitivement\n(compte jamais utilisé)" as C6
+  usecase "Marquer supprimé\n(compte déjà utilisé, irréversible)" as C7
+  usecase "Refuser : propre compte,\ndernier administrateur" as C8
+  usecase "Réinitialiser un mot de passe" as C3
+  usecase "Débloquer un compte" as C4
+  usecase "Enrôler ou révoquer un portable\nhors ligne (version 1.1)" as C9
+ }
+ package "Profils" {
+  usecase "Attribuer un profil avec\ndates de validité (F-53)" as P1
+  usecase "Retirer un profil\n(date de fin)" as P2
+  usecase "Contrôler les\nincompatibilités" as P3
+  usecase "Valider l'attribution\nde RE ou SJ, une dérogation" as P4
+ }
+ package "Journal et sauvegardes" {
+  usecase "Consulter le journal d'audit\n(F-55)" as J1
+  usecase "Vérifier le chaînage\ndu journal" as J2
+  usecase "Lancer une sauvegarde,\nvérifier la dernière (F-56)" as S1
+  usecase "Restaurer une sauvegarde" as S2
+  usecase "Exporter le journal" as J3
+ }
+C1 -- ADM
+C5 -- ADM
+C9 -- ADM
+C2 -- ADM
+C3 -- ADM
+C4 -- ADM
+ADM -- P1
+ADM -- P2
+J1 -- ADM
+J2 -- ADM
+ADM -- S1
+ADM -- S2
+P1 .> P3 : <<include>>
+C6 .> C5 : <<extend>>
+C7 .> C5 : <<extend>>
+C8 .> C5 : <<extend>>
+P4 .> P1 : <<extend>>
+J3 .> J1 : <<extend>>
+S2 .> J2 : <<include>>
+RF -- P4
+@enduml

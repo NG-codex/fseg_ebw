@@ -1,0 +1,24 @@
+%% titre: Séquence — double contrôle et levée de l'anonymat d'une épreuve
+%% legende: La levée est refusée tant que les deux pointages de la commission ne sont pas enregistrés (RG-31). Après la levée, chaque copie est rattachée à son inscription ; les copies au matricule inconnu restent dans une liste interne.
+sequenceDiagram
+  autonumber
+  actor RE as Responsable des examens
+  actor CC as Commission de contrôle
+  participant API as API (sessions, evaluations)
+  participant B as PostgreSQL
+  RE->>API: imprimer la liste anonymats-noms (F-22)
+  RE->>API: imprimer la liste anonymats-notes (F-24)
+  API-->>RE: deux PDF (jamais sur le même écran)
+  CC->>CC: pointer chaque liste contre les en-têtes et la fiche de report
+  RE->>API: enregistrer les pointages (associations, notes, référence de la fiche)
+  API->>B: Epreuve.associationsPointeesLe, notesPointeesLe, journal
+  RE->>API: POST /sessions/{id}/lever-anonymat (épreuves choisies)
+  API->>B: verrou consultatif de la session, relire l'état
+  alt un pointage manque ou des notes sont absentes
+    API-->>RE: 409 CONTROLE_MANQUANT (liste des épreuves et contrôles)
+  else contrôles complets
+    API->>B: Epreuve.anonymatLeve ← vrai, Copie → Inscription servie
+    API->>B: copies au matricule inconnu → MATRICULE_INCONNU
+    API->>B: Session.etat ← ANONYMAT_LEVE si toutes les épreuves levées, journal
+    API-->>RE: 200, rapprochement par épreuve (rattachées, inconnues)
+  end

@@ -1,0 +1,21 @@
+%% titre: Séquence — délibération après rattrapage et publication
+%% legende: La délibération n'a lieu qu'après la session de rattrapage, par bornes collectives au niveau de la matière (RG-10, RG-13). La publication crée les retenues des étudiants non en règle (RG-30).
+sequenceDiagram
+  autonumber
+  actor J as Jury (papier)
+  actor SJ as Secrétaire du jury (CISI)
+  actor RE as Responsable des examens
+  actor RF as Responsable de la faculté
+  participant API as API
+  participant M as Moteur de calcul
+  RE->>API: GET /sessions/{id}/statistiques-tranches
+  API-->>J: Fiches de délibération par matière
+  J-->>SJ: Éléments de délibération signés (« [8 - 10[ ramener à 10 »)
+  SJ->>API: POST /sessions/{id}/decisions (bornes par matière)
+  API->>M: Recalcul avec les décisions
+  M-->>API: Résultats délibérés
+  SJ->>API: POST /sessions/{id}/deliberer (référence + PDF signé)
+  RE->>API: POST /sessions/{id}/publier
+  RF-->>API: Validation de la publication
+  API->>API: Retenues pour impayés et moratoires
+  API-->>RE: Listes publiées sans les résultats retenus

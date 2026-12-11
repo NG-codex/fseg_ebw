@@ -1,0 +1,11 @@
+%% titre: États d'une épreuve
+%% legende: Chaque épreuve avance à son rythme dans la session ; la session ne passe à « anonymat levé » que lorsque toutes ses épreuves y sont.
+stateDiagram-v2
+  [*] --> Preparee : plage de numéros saisie
+  Preparee --> EnTetesSaisis : tous les en-têtes associés
+  EnTetesSaisis --> NotesSaisies : toutes les notes saisies
+  NotesSaisies --> NotesValidees : notes validées (RE)
+  NotesValidees --> Pointee : double contrôle enregistré
+  Pointee --> NotesSaisies : correction motivée
+  Pointee --> AnonymatLeve : levée (RE)
+  AnonymatLeve --> [*]

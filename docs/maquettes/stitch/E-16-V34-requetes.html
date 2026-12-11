@@ -1,0 +1,589 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Requêtes — Gestion académique – FSEG</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1A4A2E',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#143B24',
+        'primary-container': '#E9F2EC',
+        'on-primary-container': '#1A4A2E',
+        'action': '#1A4A2E',
+        'on-action': '#FFFFFF',
+        'action-hover': '#143B24',
+        'surface': '#F7F7F7',
+        'on-surface': '#1A1A1A',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#1A1A1A',
+        'surface-login': '#F7F7F7',
+        'surface-muted': '#EFEFEF',
+        'on-surface-muted': '#595959',
+        'ink-secondary': '#595959',
+        'nav-text': '#DCE8E0',
+        'nav-active-bg': '#25633E',
+        'on-nav-active': '#FFFFFF',
+        'gold-accent': '#C9A227',
+        'border-hairline': '#E0E2E0',
+        'border-subtle': '#EDEDEC',
+        'success': '#1A4A2E',
+        'success-bg': '#E9F2EC',
+        'on-success-bg': '#1A4A2E',
+        'success-border': '#7EA68C',
+        'warning-bg': '#FBF6E6',
+        'on-warning-bg': '#6E560B',
+        'warning-border': '#C9A227',
+        'info': '#1A4A2E',
+        'info-bg': '#E9F2EC',
+        'on-info-bg': '#1A4A2E',
+        'info-border': '#7EA68C',
+        'danger': '#A33A2B',
+        'on-danger': '#FFFFFF',
+        'danger-bg': '#FBECE9',
+        'on-danger-bg': '#7D281C',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+        'login-card': '420px',
+      },
+      fontFamily: {
+        'display': ['"Public Sans"', 'sans-serif'],
+        'headline': ['"Public Sans"', 'sans-serif'],
+        'title': ['"Public Sans"', 'sans-serif'],
+        'body': ['"Public Sans"', 'sans-serif'],
+        'label': ['"Public Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Menu latéral gauche vert forêt (240 px = w-60) -->
+    <aside class="w-60 shrink-0 min-h-[1024px] bg-primary text-on-primary flex flex-col border-r border-primary-hover" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="h-16 px-4 flex items-center gap-3 border-b border-primary-hover shrink-0">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCPXyxHm0HTBVmWgGFY6Pe8meZwWeACTcikpfo4CAyljtL1mubkm7zChaPD7ZfGyDtJGSrishmCpeMAR9AjJs45GbQrN17NjBiX5C9tXLLG4u74QXLaAI9JRfoAIwTEN9xrQete0DbAPu9WNaZlw5PSMWGddIFvg1gdhD4VknoXFAI2pxAbQ_bbFUl1bCP2y4EYgF-gPW1f364P8RtWGrSRGpyPW2K3miwRHthnMo3Xp4bFmsrWYUjA9Q5x" alt="Logo de l&#39;Université d&#39;Ebolowa" class="w-10 h-10 shrink-0 rounded-full object-contain bg-white">
+        <div class="min-w-0">
+          <p class="font-title text-title-md text-on-primary leading-tight">FSEG</p>
+          <p class="font-label text-label-sm text-nav-text truncate">Université d&#39;Ebolowa</p>
+        </div>
+      </div>
+
+      <nav aria-label="Navigation principale" class="flex-1 px-2.5 py-3 flex flex-col gap-0.5">
+        <a href="#tableau-de-bord" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="body-md">Tableau de bord</span>
+        </a>
+        <a href="#preinscription" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">assignment_ind</span>
+          <span data-design-text-token="body-md">Préinscription</span>
+        </a>
+        <a href="#etudiants" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">group</span>
+          <span data-design-text-token="body-md">Étudiants</span>
+        </a>
+        <a href="#inscriptions-paiements" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">receipt_long</span>
+          <span data-design-text-token="body-md">Inscriptions et paiements</span>
+        </a>
+        <a href="#parcours" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">school</span>
+          <span data-design-text-token="body-md">Parcours</span>
+        </a>
+
+        <div class="flex flex-col gap-0.5">
+          <a href="#evaluations" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">grading</span>
+            <span data-design-text-token="body-md">Évaluations</span>
+          </a>
+          <div class="ml-5 pl-2.5 border-l border-primary-hover flex flex-col gap-0.5">
+            <a href="#notes-td" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Notes de TD</a>
+            <a href="#entetes-copies" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">En-têtes de copies</a>
+            <a href="#saisie-notes" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Saisie des notes</a>
+            <a href="#controle-levee-anonymat" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Contrôle et levée d&#39;anonymat</a>
+          </div>
+        </div>
+
+        <a href="#sessions-jury" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">event_note</span>
+          <span data-design-text-token="body-md">Sessions et jury</span>
+        </a>
+        <a href="#resultats" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">fact_check</span>
+          <span data-design-text-token="body-md">Résultats</span>
+        </a>
+        <a href="#requetes" aria-current="page" class="flex items-center gap-2.5 rounded px-3 py-1.5 bg-nav-active-bg text-on-nav-active border-l-2 border-gold-accent font-label text-label-lg transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">inbox</span>
+          <span data-design-text-token="label-lg">Requêtes</span>
+        </a>
+        <a href="#editions" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">print</span>
+          <span data-design-text-token="body-md">Éditions</span>
+        </a>
+        <a href="#statistiques" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">bar_chart</span>
+          <span data-design-text-token="body-md">Statistiques</span>
+        </a>
+
+        <div class="flex flex-col gap-0.5">
+          <a href="#parametrage" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">settings</span>
+            <span data-design-text-token="body-md">Paramétrage</span>
+          </a>
+          <div class="ml-5 pl-2.5 border-l border-primary-hover flex flex-col gap-0.5">
+            <a href="#etablissement" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Établissement</a>
+            <a href="#annees-maquettes" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Années et maquettes</a>
+            <a href="#regles" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Règles</a>
+            <a href="#enseignants-salles" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Enseignants et salles</a>
+            <a href="#parametrage-excel" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Paramétrage par fichier Excel</a>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-0.5">
+          <a href="#administration" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">admin_panel_settings</span>
+            <span data-design-text-token="body-md">Administration</span>
+          </a>
+          <div class="ml-5 pl-2.5 border-l border-primary-hover flex flex-col gap-0.5">
+            <a href="#comptes" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Comptes</a>
+            <a href="#journal" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Journal</a>
+          </div>
+        </div>
+      </nav>
+
+      <div class="px-4 py-3 border-t border-primary-hover shrink-0">
+        <p class="font-label text-label-sm text-nav-text">Service des Examens · FSEG</p>
+      </div>
+    </aside>
+
+    <!-- Colonne principale -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- En-tête blanc (64 px = h-16) -->
+      <header class="h-16 shrink-0 bg-surface-card border-b border-border-hairline px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <span class="font-title text-title-md text-primary" data-design-text-token="title-md">Gestion académique – FSEG</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center gap-2">
+            <label for="annee-academique" class="sr-only">Année académique</label>
+            <select id="annee-academique" name="annee-academique" class="rounded border border-border-hairline bg-surface-card py-1.5 pl-3 pr-8 font-label text-label-lg text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+              <option value="2026-2027" selected>Année 2026-2027</option>
+              <option value="2025-2026">Année 2025-2026</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-1.5 rounded border border-border-hairline bg-surface px-2.5 py-1" role="group" aria-label="Sélecteur de langue">
+            <button type="button" aria-pressed="true" class="font-label text-label-sm text-on-surface border-b-2 border-success pb-0.5">FR</button>
+            <span class="text-ink-secondary font-body text-body-sm" aria-hidden="true">|</span>
+            <button type="button" aria-pressed="false" class="font-label text-label-sm text-ink-secondary hover:text-on-surface pb-0.5">EN</button>
+          </div>
+
+          <div class="h-6 w-px bg-border-hairline" aria-hidden="true"></div>
+
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-sm">
+              <span data-design-text-token="label-sm">MN</span>
+            </div>
+            <div class="leading-tight">
+              <p class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">M. Ndongo</p>
+              <p class="font-label text-label-sm text-ink-secondary" data-design-text-token="label-sm">Responsable des examens</p>
+            </div>
+          </div>
+
+          <!-- COMPONENT: button-destructive -->
+          <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="inline-flex items-center justify-center gap-1.5 rounded border border-danger bg-surface-card px-3 py-1.5 font-label text-label-lg text-danger transition-colors duration-state-change ease-state-change hover:bg-danger-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+            <span data-design-text-token="label-lg">Se déconnecter</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Zone principale -->
+      <main class="flex-1 p-page-margin flex flex-col gap-gutter-md">
+
+        <!-- Titre, fil d'Ariane et bouton Nouvelle requête -->
+        <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+          <div class="flex flex-col gap-1">
+            <nav aria-label="Fil d&#39;Ariane" class="flex items-center gap-1.5 font-body text-body-sm text-ink-secondary">
+              <a href="#accueil" class="hover:text-primary hover:underline">Accueil</a>
+              <span aria-hidden="true">/</span>
+              <span class="text-on-surface font-medium" aria-current="page">Requêtes</span>
+            </nav>
+            <h1 class="font-headline text-headline-lg text-primary" data-design-text-token="headline-lg">Requêtes</h1>
+          </div>
+
+          <button type="button" class="inline-flex items-center justify-center gap-1.5 rounded bg-primary px-4 py-2 font-label text-label-lg text-on-primary transition-colors duration-state-change ease-state-change hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_circle</span>
+            <span data-design-text-token="label-lg">Nouvelle requête</span>
+          </button>
+        </div>
+
+        <!-- Tableau des requêtes pleine largeur -->
+        <section aria-label="Liste des requêtes" class="rounded border border-border-hairline bg-surface-card overflow-hidden">
+          <div class="px-4 py-3 border-b border-border-hairline bg-surface flex items-center justify-between gap-2">
+            <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Requêtes déposées</h2>
+            <span class="font-body text-body-sm text-ink-secondary tabular-nums">5 requêtes · 3 à traiter</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-left">
+              <thead>
+                <tr class="border-b border-border-hairline bg-surface">
+                  <th scope="col" class="px-3 py-3 font-label text-label-sm text-primary whitespace-nowrap">N°</th>
+                  <th scope="col" class="px-2.5 py-3 font-label text-label-sm text-primary whitespace-nowrap">Date</th>
+                  <th scope="col" class="px-2.5 py-3 font-label text-label-sm text-primary whitespace-nowrap">Matricule</th>
+                  <th scope="col" class="px-2.5 py-3 font-label text-label-sm text-primary whitespace-nowrap">Nom</th>
+                  <th scope="col" class="px-2.5 py-3 font-label text-label-sm text-primary whitespace-nowrap">Session</th>
+                  <th scope="col" class="px-2.5 py-3 font-label text-label-sm text-primary whitespace-nowrap">Matière</th>
+                  <th scope="col" class="px-2.5 py-3 font-label text-label-sm text-primary">Motif (extrait)</th>
+                  <th scope="col" class="px-2.5 py-3 font-label text-label-sm text-primary whitespace-nowrap">Statut</th>
+                  <th scope="col" class="px-3 py-3 font-label text-label-sm text-primary text-right whitespace-nowrap">Délai restant</th>
+                </tr>
+              </thead>
+              <tbody id="req-tbody" class="divide-y divide-border-subtle font-body text-body-sm text-on-surface tabular-nums">
+                <!-- Ligne 1 sélectionnée -->
+                <tr data-req="REQ-041" tabindex="0" class="bg-info-bg border-l-2 border-info cursor-pointer hover:bg-info-bg transition-colors duration-state-change ease-state-change">
+                  <td class="px-3 py-3 font-label text-label-sm text-primary whitespace-nowrap">REQ-041</td>
+                  <td class="px-2.5 py-3 whitespace-nowrap">19/02/2027</td>
+                  <td class="px-2.5 py-3 whitespace-nowrap text-ink-secondary">26EM0118C</td>
+                  <td class="px-2.5 py-3 font-label text-label-sm text-on-surface whitespace-nowrap">MBARGA Solange</td>
+                  <td class="px-2.5 py-3 whitespace-nowrap">Normale S1</td>
+                  <td class="px-2.5 py-3 font-label text-label-sm whitespace-nowrap">MAE1406</td>
+                  <td class="px-2.5 py-3 text-on-surface">Copie non rattachée…</td>
+                  <td class="px-2.5 py-3 whitespace-nowrap">
+                    <span class="inline-flex items-center rounded-md border border-info-border bg-info-bg px-2 py-0.5 font-label text-label-sm text-on-info-bg">En cours</span>
+                  </td>
+                  <td class="px-3 py-3 text-right font-label text-label-sm text-on-warning-bg whitespace-nowrap">2 j</td>
+                </tr>
+
+                <tr data-req="REQ-040" tabindex="0" class="odd:bg-surface-card even:bg-surface hover:bg-info-bg/50 cursor-pointer transition-colors duration-state-change ease-state-change">
+                  <td class="px-3 py-3 font-label text-label-sm text-primary whitespace-nowrap">REQ-040</td>
+                  <td class="px-2.5 py-3 whitespace-nowrap">19/02/2027</td>
+                  <td class="px-2.5 py-3 whitespace-nowrap text-ink-secondary">25EM0215C</td>
+                  <td class="px-2.5 py-3 font-label text-label-sm text-on-surface whitespace-nowrap">EKANI Paul</td>
+                  <td class="px-2.5 py-3 whitespace-nowrap">Normale S1</td>
+                  <td class="px-2.5 py-3 font-label text-label-sm whitespace-nowrap">ECO2401</td>
+                  <td class="px-2.5 py-3 text-on-surface">Erreur de report de note TD…</td>
+                  <td class="px-2.5 py-3 whitespace-nowrap">
+                    <span class="inline-flex items-center rounded-md border border-warning-border bg-warning-bg px-2 py-0.5 font-label text-label-sm text-on-warning-bg">Reçue</span>
+                  </td>
+                  <td class="px-3 py-3 text-right whitespace-nowrap">3 j</td>
+                </tr>
+
+                <tr data-req="REQ-039" tabindex="0" class="odd:bg-surface-card even:bg-surface hover:bg-info-bg/50 cursor-pointer transition-colors duration-state-change ease-state-change">
+                  <td class="px-3 py-3 font-label text-label-sm text-primary whitespace-nowrap">REQ-039</td>
+                  <td class="px-2.5 py-3 whitespace-nowrap">18/02/2027</td>
+                  <td class="px-2.5 py-3 whitespace-nowrap text-ink-secondary">26EM0047A</td>
+                  <td class="px-2.5 py-3 font-label text-label-sm text-on-surface whitespace-nowrap">AKONO Jean-Pierre</td>
+                  <td class="px-2.5 py-3 whitespace-nowrap">Normale S1</td>
+                  <td class="px-2.5 py-3 font-label text-label-sm whitespace-nowrap">MAT1402</td>
+                  <td class="px-2.5 py-3 text-on-surface">Vérification du total…</td>
+                  <td class="px-2.5 py-3 whitespace-nowrap">
+                    <span class="inline-flex items-center rounded-md border border-success-border bg-success-bg px-2 py-0.5 font-label text-label-sm text-on-success-bg">Fondée</span>
+                  </td>
+                  <td class="px-3 py-3 text-right text-ink-secondary whitespace-nowrap">Clos</td>
+                </tr>
+
+                <tr data-req="REQ-038" tabindex="0" class="odd:bg-surface-card even:bg-surface hover:bg-info-bg/50 cursor-pointer transition-colors duration-state-change ease-state-change">
+                  <td class="px-3 py-3 font-label text-label-sm text-primary whitespace-nowrap">REQ-038</td>
+                  <td class="px-2.5 py-3 whitespace-nowrap">17/02/2027</td>
+                  <td class="px-2.5 py-3 whitespace-nowrap text-ink-secondary">25EM0104B</td>
+                  <td class="px-2.5 py-3 font-label text-label-sm text-on-surface whitespace-nowrap">ATANGANA Brigitte</td>
+                  <td class="px-2.5 py-3 whitespace-nowrap">Normale S1</td>
+                  <td class="px-2.5 py-3 font-label text-label-sm whitespace-nowrap">CPT1404</td>
+                  <td class="px-2.5 py-3 text-on-surface">Contestation du barème…</td>
+                  <td class="px-2.5 py-3 whitespace-nowrap">
+                    <span class="inline-flex items-center rounded-md border border-danger bg-danger-bg px-2 py-0.5 font-label text-label-sm text-on-danger-bg">Non fondée</span>
+                  </td>
+                  <td class="px-3 py-3 text-right text-ink-secondary whitespace-nowrap">Clos</td>
+                </tr>
+
+                <tr data-req="REQ-037" tabindex="0" class="odd:bg-surface-card even:bg-surface hover:bg-info-bg/50 cursor-pointer transition-colors duration-state-change ease-state-change">
+                  <td class="px-3 py-3 font-label text-label-sm text-primary whitespace-nowrap">REQ-037</td>
+                  <td class="px-2.5 py-3 whitespace-nowrap">16/02/2027</td>
+                  <td class="px-2.5 py-3 whitespace-nowrap text-ink-secondary">26EM0295A</td>
+                  <td class="px-2.5 py-3 font-label text-label-sm text-on-surface whitespace-nowrap">NDOUMBE Arnaud</td>
+                  <td class="px-2.5 py-3 whitespace-nowrap">Normale S1</td>
+                  <td class="px-2.5 py-3 font-label text-label-sm whitespace-nowrap">MIC1402</td>
+                  <td class="px-2.5 py-3 text-on-surface">Absence contestée en salle…</td>
+                  <td class="px-2.5 py-3 whitespace-nowrap">
+                    <span class="inline-flex items-center rounded-md border border-warning-border bg-warning-bg px-2 py-0.5 font-label text-label-sm text-on-warning-bg">Reçue</span>
+                  </td>
+                  <td class="px-3 py-3 text-right font-label text-label-sm text-danger whitespace-nowrap">1 j</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Fenêtre modale de traitement (800 px) -->
+  <div id="modal-traitement-requete" role="dialog" aria-modal="true" aria-labelledby="modal-req-title" class="fixed inset-0 z-50 flex items-center justify-center bg-on-surface/50 p-6">
+    <div class="w-full max-w-[800px] rounded bg-surface-card border border-border-hairline flex flex-col">
+
+      <!-- En-tête de la modale -->
+      <div class="px-6 py-4 border-b border-border-hairline flex items-start justify-between gap-4">
+        <div class="flex flex-col gap-1">
+          <div class="flex items-center gap-3">
+            <h2 id="modal-req-title" class="font-headline text-headline-md text-primary" data-design-text-token="headline-md">REQ-041 · MBARGA Solange</h2>
+            <span id="modal-req-status" class="inline-flex items-center rounded-md border border-info-border bg-info-bg px-2.5 py-0.5 font-label text-label-sm text-on-info-bg whitespace-nowrap">En cours</span>
+          </div>
+          <p id="modal-req-subtitle" class="font-body text-body-sm text-ink-secondary tabular-nums">26EM0118C · MAE1406 Macroéconomie · Normale S1 · Délai restant : 2 j</p>
+        </div>
+        <button id="btn-close-req-x" type="button" aria-label="Fermer la fenêtre" class="rounded p-1 text-ink-secondary hover:bg-surface-muted hover:text-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- Onglets de la modale -->
+      <div role="tablist" class="border-b border-border-hairline bg-surface px-6 flex items-center gap-6">
+        <button type="button" role="tab" aria-selected="true" data-tab="notes" class="req-tab py-3 font-label text-label-sm text-primary border-b-2 border-primary whitespace-nowrap">
+          Notes, historique et jury
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="non-rattaches" class="req-tab py-3 font-label text-label-sm text-ink-secondary hover:text-on-surface border-b-2 border-transparent whitespace-nowrap">
+          En-têtes non rattachés (2)
+        </button>
+      </div>
+
+      <!-- Corps de la modale -->
+      <div class="px-6 py-5 flex flex-col gap-5">
+
+        <!-- Onglet 1 : Notes TD et examen avec historique, anonymat, décisions du jury -->
+        <div id="req-tab-notes" role="tabpanel" class="req-panel flex flex-col gap-4">
+          <div class="grid grid-cols-4 gap-3 tabular-nums">
+            <div class="rounded border border-border-subtle bg-surface p-3">
+              <p class="font-label text-label-sm text-ink-secondary">N° d&#39;anonymat</p>
+              <p id="modal-req-anonymat" class="font-title text-title-md text-primary mt-0.5">0478</p>
+            </div>
+            <div class="rounded border border-border-subtle bg-surface p-3">
+              <p class="font-label text-label-sm text-ink-secondary">Note TD</p>
+              <p id="modal-req-td" class="font-title text-title-md text-on-surface mt-0.5">12,00 / 20</p>
+            </div>
+            <div class="rounded border border-border-subtle bg-surface p-3">
+              <p class="font-label text-label-sm text-ink-secondary">Note examen</p>
+              <p id="modal-req-exam" class="font-title text-title-md text-danger mt-0.5">— (AB)</p>
+            </div>
+            <div class="rounded border border-border-subtle bg-surface p-3">
+              <p class="font-label text-label-sm text-ink-secondary">Décisions du jury</p>
+              <p id="modal-req-jury" class="font-label text-label-sm text-on-surface mt-1">Aucune décision appliquée</p>
+            </div>
+          </div>
+
+          <div class="rounded border border-border-subtle bg-surface p-3.5 flex flex-col gap-1.5 text-body-sm">
+            <p class="font-label text-label-sm text-on-surface">Historique des notes et événements</p>
+            <p class="text-ink-secondary tabular-nums">· 14/01/2027 (10:18) : Note TD 12,00 / 20 saisie par Dr Essomba</p>
+            <p class="text-ink-secondary tabular-nums">· 19/01/2027 (16:40) : Aucune copie rattachée au matricule 26EM0118C lors de la levée d&#39;anonymat</p>
+            <p class="text-ink-secondary tabular-nums">· 19/02/2027 (09:05) : Requête REQ-041 déposée — « Copie non rattachée »</p>
+          </div>
+        </div>
+
+        <!-- Onglet 2 : En-têtes non rattachés -->
+        <div id="req-tab-non-rattaches" role="tabpanel" class="req-panel hidden flex flex-col gap-3">
+          <p class="font-body text-body-sm text-ink-secondary">
+            Copies saisies avec un matricule inconnu proche de <span class="font-label text-label-sm text-on-surface">26EM0118C</span> :
+          </p>
+
+          <div class="rounded border border-border-hairline overflow-hidden">
+            <table class="w-full border-collapse text-left">
+              <thead>
+                <tr class="border-b border-border-hairline bg-surface">
+                  <th scope="col" class="px-3 py-2 font-label text-label-sm text-primary">Anonymat</th>
+                  <th scope="col" class="px-3 py-2 font-label text-label-sm text-primary">Matricule tel qu&#39;écrit</th>
+                  <th scope="col" class="px-3 py-2 font-label text-label-sm text-primary text-right">Note</th>
+                  <th scope="col" class="px-3 py-2 font-label text-label-sm text-primary text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border-subtle font-body text-body-sm text-on-surface tabular-nums">
+                <tr class="bg-danger-bg/30">
+                  <td class="px-3 py-2.5 font-label text-primary">0586</td>
+                  <td class="px-3 py-2.5 font-label text-on-danger-bg">26EM0118G</td>
+                  <td class="px-3 py-2.5 text-right font-semibold">13,50 / 20</td>
+                  <td class="px-3 py-2.5 text-right">
+                    <button type="button" class="inline-flex items-center gap-1 rounded bg-action px-2.5 py-1 font-label text-label-sm text-on-action hover:bg-action-hover">
+                      <span class="material-symbols-outlined text-body-md" aria-hidden="true">link</span>
+                      <span>Rattacher à cet étudiant</span>
+                    </button>
+                  </td>
+                </tr>
+                <tr class="bg-surface-card">
+                  <td class="px-3 py-2.5 font-label text-primary">0612</td>
+                  <td class="px-3 py-2.5 font-label text-ink-secondary">26EM0113C</td>
+                  <td class="px-3 py-2.5 text-right font-semibold">11,00 / 20</td>
+                  <td class="px-3 py-2.5 text-right">
+                    <button type="button" class="inline-flex items-center gap-1 rounded border border-border-hairline bg-surface-card px-2.5 py-1 font-label text-label-sm text-primary hover:bg-primary-container">
+                      <span class="material-symbols-outlined text-body-md" aria-hidden="true">link</span>
+                      <span>Rattacher à cet étudiant</span>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label for="motif-rattachement" class="font-label text-label-sm text-on-surface">Motif du rattachement <span class="text-danger">*</span></label>
+            <input id="motif-rattachement" type="text" value="Erreur de lecture du dernier caractère manuscrit (C lu G sur la copie 0586)" class="rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-body text-body-sm text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+          </div>
+        </div>
+
+        <!-- Décision de traitement (Fondée / Non fondée) -->
+        <div class="rounded border border-border-hairline bg-surface p-4 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="font-label text-label-lg text-on-surface">Décision de traitement</p>
+            <div class="flex items-center gap-4" role="radiogroup" aria-label="Décision">
+              <label class="inline-flex items-center gap-1.5 font-label text-label-sm text-primary cursor-pointer">
+                <input type="radio" name="req-decision-radio" value="fondee" checked class="text-primary focus:ring-info">
+                <span>Fondée (nouvelle note + motif)</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 font-label text-label-sm text-danger cursor-pointer">
+                <input type="radio" name="req-decision-radio" value="non-fondee" class="text-danger focus:ring-danger">
+                <span>Non fondée (motif)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div id="wrap-nouvelle-note" class="flex flex-col gap-1">
+              <label for="req-nouvelle-note" class="font-label text-label-sm text-on-surface">Nouvelle note (/20) <span class="text-danger">*</span></label>
+              <input id="req-nouvelle-note" type="text" value="13,50" class="rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-label text-label-sm text-primary tabular-nums focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+            </div>
+            <div id="wrap-motif-decision" class="col-span-2 flex flex-col gap-1">
+              <label for="req-motif" class="font-label text-label-sm text-on-surface">Motif de la décision <span class="text-danger">*</span></label>
+              <input id="req-motif" type="text" value="Copie 0586 retrouvée dans les en-têtes non rattachés (26EM0118G au lieu de 26EM0118C)." class="rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-body text-body-sm text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pied de la modale -->
+      <div class="px-6 py-4 border-t border-border-hairline bg-surface flex items-center justify-between gap-3">
+        <button id="btn-close-req" type="button" class="inline-flex items-center justify-center rounded border border-border-hairline bg-surface-card px-4 py-2 font-label text-label-lg text-on-surface hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info">
+          Annuler
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" class="inline-flex items-center justify-center rounded border border-danger bg-surface-card px-4 py-2 font-label text-label-lg text-danger hover:bg-danger-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger">
+            Marquer Non fondée
+          </button>
+          <button type="button" class="inline-flex items-center justify-center rounded bg-primary px-4 py-2 font-label text-label-lg text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info focus-visible:ring-offset-2">
+            Valider (Fondée)
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var tabs = document.querySelectorAll('.req-tab');
+      var panels = document.querySelectorAll('.req-panel');
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var target = tab.getAttribute('data-tab');
+          tabs.forEach(function (t) {
+            var active = t.getAttribute('data-tab') === target;
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+            t.classList.toggle('text-primary', active);
+            t.classList.toggle('border-primary', active);
+            t.classList.toggle('text-ink-secondary', !active);
+            t.classList.toggle('border-transparent', !active);
+          });
+          panels.forEach(function (p) {
+            p.classList.toggle('hidden', p.id !== 'req-tab-' + target);
+          });
+        });
+      });
+
+      var modal = document.getElementById('modal-traitement-requete');
+      var rows = document.querySelectorAll('#req-tbody tr[data-req]');
+      rows.forEach(function (row) {
+        row.addEventListener('click', function () {
+          modal.classList.remove('hidden');
+        });
+      });
+      document.getElementById('btn-close-req').addEventListener('click', function () {
+        modal.classList.add('hidden');
+      });
+      document.getElementById('btn-close-req-x').addEventListener('click', function () {
+        modal.classList.add('hidden');
+      });
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) modal.classList.add('hidden');
+      });
+
+      var radios = document.querySelectorAll('input[name="req-decision-radio"]');
+      var noteWrap = document.getElementById('wrap-nouvelle-note');
+      var motifWrap = document.getElementById('wrap-motif-decision');
+      radios.forEach(function (r) {
+        r.addEventListener('change', function () {
+          var isFondee = r.value === 'fondee';
+          noteWrap.classList.toggle('hidden', !isFondee);
+          motifWrap.classList.toggle('col-span-2', isFondee);
+          motifWrap.classList.toggle('col-span-3', !isFondee);
+        });
+      });
+    })();
+  </script>
+</body></html>

@@ -1,0 +1,64 @@
+' titre: Cas d'utilisation — gestionnaire de scolarité (1/3) : paramétrage et enseignants
+' legende: Écrans É-03, É-04, É-05, É-19, É-21. Le gestionnaire prépare ; le responsable des examens valide les règles, le responsable de la faculté valide l'année, l'en-tête, les traductions et les affectations.
+@startuml
+skinparam shadowing false
+skinparam dpi 170
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam actorStyle stick
+skinparam packageStyle rectangle
+skinparam ActorBorderColor #1A1A1A
+skinparam ActorBackgroundColor #FFFFFF
+skinparam UsecaseBackgroundColor #FFFFFF
+skinparam UsecaseBorderColor #1A1A1A
+skinparam RectangleBorderColor #1A1A1A
+skinparam PackageBorderColor #777777
+skinparam NoteBackgroundColor #F4F4F4
+skinparam NoteBorderColor #999999
+skinparam ArrowColor #1A1A1A
+left to right direction
+actor "Gestionnaire\nde scolarité" as GS
+actor "Responsable\ndes examens" as RE
+actor "Responsable\nde la faculté" as RF
+  package "Année et maquettes" {
+    usecase "Créer l'année académique\n(F-01)" as A1
+    usecase "Clôturer l'année" as A2
+    usecase "Dupliquer la maquette\nde l'année précédente (F-04)" as M1
+    usecase "Importer une maquette\ndepuis Excel (F-06)" as M2
+    usecase "Gérer cycles, niveaux,\nfilières, spécialités (F-02)" as M3
+    usecase "Gérer UE et matières :\ncrédits, pondérations, semestre (F-03)" as M4
+    usecase "Contrôler la maquette" as M5
+  }
+  package "Règles et documents" {
+    usecase "Paramétrer le jeu de règles\n(F-05)" as R1
+    usecase "Paramétrer l'en-tête, le pied\nde page, les signataires (F-57)" as R2
+    usecase "Saisir les libellés anglais,\ncorriger les traductions (F-68)" as R3
+  }
+  package "Enseignants et salles" {
+    usecase "Gérer les enseignants (F-49)" as E1
+    usecase "Gérer les salles (F-50)" as E2
+    usecase "Affecter les enseignants\naux matières (F-67)" as E3
+    usecase "Consulter les effectifs\npar enseignant (F-51)" as E4
+  }
+  package "Validations (autres profils)" {
+    usecase "Valider le jeu de règles" as VR
+    usecase "Valider l'année et sa clôture,\nl'en-tête, les traductions,\nles affectations" as VF
+  }
+A1 -- GS
+A2 -- GS
+M1 -- GS
+M2 -- GS
+M3 -- GS
+M4 -- GS
+GS -- R1
+GS -- R2
+GS -- R3
+GS -- E1
+GS -- E2
+GS -- E3
+GS -- E4
+M4 .> M5 : <<include>>
+M2 .> M5 : <<include>>
+VR -- RE
+VF -- RF
+@enduml

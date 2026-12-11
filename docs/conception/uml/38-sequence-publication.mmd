@@ -1,0 +1,23 @@
+%% titre: Séquence — publication des résultats et rétention
+%% legende: La rétention est créée dans la même transaction que la publication (RG-30) ; aucun document publié ne montre un résultat retenu. Un paiement ultérieur lève la retenue et alimente la liste additive après régularisation.
+sequenceDiagram
+  autonumber
+  actor RE as Responsable des examens
+  actor RF as Responsable de la faculté
+  actor GS as Gestionnaire de scolarité
+  participant API as API (sessions, inscriptions)
+  participant B as PostgreSQL
+  RE->>API: POST /sessions/{id}/publier
+  API->>B: verrou consultatif, état CALCULEE (SN) ou DELIBEREE (rattrapage) ?
+  alt validation de RF requise et absente
+    API-->>RE: 409 CONTROLE_MANQUANT (validation RF)
+  else
+    API->>B: pour chaque inscription : payé < seuil ou moratoire non régularisé ?
+    API->>B: créer RetenueResultats (motif NON_PAYE ou MORATOIRE)
+    API->>B: Session.etat ← PUBLIEE, dateLimiteRequetes, journal
+    API-->>RE: 200, nombre de résultats publiés et retenus
+  end
+  Note over RF,API: RF consulte la liste confidentielle des résultats retenus (É-25)
+  GS->>API: POST /paiements (reçu de régularisation)
+  API->>B: Paiement VALIDE, payé ≥ seuil → lever les retenues actives, journal RETENUE_LEVEE
+  API-->>GS: 201, retenues levées

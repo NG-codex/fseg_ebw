@@ -1,0 +1,43 @@
+' titre: Cas d'utilisation — opérateur de saisie des notes (OSN)
+' legende: Écran É-11. L'OSN ne voit que des numéros d'anonymat : aucune identité ne lui est servie, ni à l'écran ni par l'API. Ce profil est incompatible avec l'opérateur des en-têtes (RG-39, DA-19).
+@startuml
+skinparam shadowing false
+skinparam dpi 170
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam actorStyle stick
+skinparam packageStyle rectangle
+skinparam ActorBorderColor #1A1A1A
+skinparam ActorBackgroundColor #FFFFFF
+skinparam UsecaseBackgroundColor #FFFFFF
+skinparam UsecaseBorderColor #1A1A1A
+skinparam RectangleBorderColor #1A1A1A
+skinparam PackageBorderColor #777777
+skinparam NoteBackgroundColor #F4F4F4
+skinparam NoteBorderColor #999999
+skinparam ArrowColor #1A1A1A
+left to right direction
+actor "Opérateur de saisie\ndes notes" as OSN
+rectangle "Saisie anonyme" {
+  usecase "Choisir l'épreuve\npar le code de la matière" as N0
+  usecase "Saisir une note\npar anonymat (F-23)" as N1
+  usecase "Contrôler la borne\n0 à 20" as N2
+  usecase "Déclarer la copie absente" as N3
+  usecase "Signaler une copie dont\nl'anonymat est absent de la grille" as N4
+  usecase "Imprimer la liste\nanonymats-notes (F-24)" as N5
+  usecase "Corriger une note\n(nouvelle version motivée, F-25)" as N6
+  usecase "Saisir les notes\ndu rattrapage (F-32)" as N7
+  usecase "Consulter la complétude\nde l'épreuve (F-28)" as N8
+  usecase "Lire une fiche de report\npré-imprimée numérisée,\nvérifier et confirmer (F-75, 1.1)" as N9
+}
+OSN -- N1
+OSN -- N5
+OSN -- N6
+OSN -- N7
+OSN -- N8
+N1 .> N0 : <<include>>
+N1 .> N2 : <<include>>
+N3 .> N1 : <<extend>>
+N4 .> N1 : <<extend>>
+N9 .> N1 : <<extend>>
+@enduml

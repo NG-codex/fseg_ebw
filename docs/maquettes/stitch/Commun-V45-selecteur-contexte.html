@@ -1,0 +1,455 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sélecteur de contexte (composant commun) — Gestion académique – FSEG</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1A4A2E',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#143B24',
+        'primary-container': '#E9F2EC',
+        'on-primary-container': '#1A4A2E',
+        'action': '#1A4A2E',
+        'on-action': '#FFFFFF',
+        'action-hover': '#143B24',
+        'surface': '#F7F7F7',
+        'on-surface': '#1A1A1A',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#1A1A1A',
+        'surface-login': '#F7F7F7',
+        'surface-muted': '#EFEFEF',
+        'on-surface-muted': '#595959',
+        'ink-secondary': '#595959',
+        'nav-text': '#DCE8E0',
+        'nav-active-bg': '#25633E',
+        'on-nav-active': '#FFFFFF',
+        'gold-accent': '#C9A227',
+        'border-hairline': '#E0E2E0',
+        'border-subtle': '#EDEDEC',
+        'success': '#1A4A2E',
+        'success-bg': '#E9F2EC',
+        'on-success-bg': '#1A4A2E',
+        'success-border': '#7EA68C',
+        'warning-bg': '#FBF6E6',
+        'on-warning-bg': '#6E560B',
+        'warning-border': '#C9A227',
+        'info': '#1A4A2E',
+        'info-bg': '#E9F2EC',
+        'on-info-bg': '#1A4A2E',
+        'info-border': '#7EA68C',
+        'danger': '#A33A2B',
+        'on-danger': '#FFFFFF',
+        'danger-bg': '#FBECE9',
+        'on-danger-bg': '#7D281C',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+        'login-card': '420px',
+      },
+      fontFamily: {
+        'display': ['"Public Sans"', 'sans-serif'],
+        'headline': ['"Public Sans"', 'sans-serif'],
+        'title': ['"Public Sans"', 'sans-serif'],
+        'body': ['"Public Sans"', 'sans-serif'],
+        'label': ['"Public Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Menu latéral gauche vert forêt #1A4A2E (240 px = w-60) -->
+    <aside class="w-60 shrink-0 min-h-[1024px] bg-primary text-on-primary flex flex-col border-r border-primary-hover" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="h-16 px-4 flex items-center gap-3 border-b border-primary-hover shrink-0">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrADBc0k6TGBp7XIuDyuI1k3_8CKIsisKWlfItwOzqKifcnD0VhvgJLX-iUwTe0ac7JQHnH5V5iYRDWwUB_cSrtlU8_tP-3ff1BPfSF9G71zzZAcdxeHVyua8hD0yPoUY5sWDfU-50ES-C6Dike8Jd-m2arL3yXmKTP3Ls3iJAD_mmXqyYKr3xy3NrThjcDAvdLf8K4cI9-1lPHa77QbqpoozNPgMmhWDVOI4ndrPIAgozzSy0Je7-OGcxIG" alt="Logo de l&#39;Université d&#39;Ebolowa" class="w-10 h-10 shrink-0 rounded-full object-contain bg-white">
+        <div class="min-w-0">
+          <p class="font-title text-title-md text-on-primary leading-tight">FSEG</p>
+          <p class="font-label text-label-sm text-nav-text truncate">Université d&#39;Ebolowa</p>
+        </div>
+      </div>
+
+      <nav aria-label="Navigation principale" class="flex-1 px-2.5 py-3 flex flex-col gap-0.5">
+        <a href="#tableau-de-bord" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="body-md">Tableau de bord</span>
+        </a>
+        <a href="#preinscription" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">assignment_ind</span>
+          <span data-design-text-token="body-md">Préinscription</span>
+        </a>
+        <a href="#etudiants" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">group</span>
+          <span data-design-text-token="body-md">Étudiants</span>
+        </a>
+        <a href="#inscriptions-paiements" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">receipt_long</span>
+          <span data-design-text-token="body-md">Inscriptions et paiements</span>
+        </a>
+        <a href="#parcours" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">school</span>
+          <span data-design-text-token="body-md">Parcours</span>
+        </a>
+
+        <div class="flex flex-col gap-0.5">
+          <a href="#evaluations" class="flex items-center gap-2.5 rounded px-3 py-1.5 bg-primary-hover text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">grading</span>
+            <span data-design-text-token="label-lg">Évaluations</span>
+          </a>
+          <div class="ml-5 pl-2.5 border-l border-primary-hover flex flex-col gap-0.5">
+            <a href="#notes-td" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Notes de TD</a>
+            <a href="#entetes-copies" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">En-têtes de copies</a>
+            <a href="#saisie-notes" aria-current="page" class="rounded px-2 py-1 bg-nav-active-bg text-on-nav-active border-l-2 border-gold-accent font-label text-label-sm transition-colors duration-state-change ease-state-change">Saisie des notes</a>
+            <a href="#controle-levee-anonymat" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Contrôle et levée d&#39;anonymat</a>
+          </div>
+        </div>
+
+        <a href="#sessions-jury" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">event_note</span>
+          <span data-design-text-token="body-md">Sessions et jury</span>
+        </a>
+        <a href="#resultats" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">fact_check</span>
+          <span data-design-text-token="body-md">Résultats</span>
+        </a>
+        <a href="#requetes" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">inbox</span>
+          <span data-design-text-token="body-md">Requêtes</span>
+        </a>
+        <a href="#editions" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">print</span>
+          <span data-design-text-token="body-md">Éditions</span>
+        </a>
+        <a href="#statistiques" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">bar_chart</span>
+          <span data-design-text-token="body-md">Statistiques</span>
+        </a>
+
+        <div class="flex flex-col gap-0.5">
+          <a href="#parametrage" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">settings</span>
+            <span data-design-text-token="body-md">Paramétrage</span>
+          </a>
+          <div class="ml-5 pl-2.5 border-l border-primary-hover flex flex-col gap-0.5">
+            <a href="#etablissement" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Établissement</a>
+            <a href="#annees-maquettes" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Années et maquettes</a>
+            <a href="#regles" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Règles</a>
+            <a href="#enseignants-salles" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Enseignants et salles</a>
+            <a href="#parametrage-excel" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Paramétrage par fichier Excel</a>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-0.5">
+          <a href="#administration" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">admin_panel_settings</span>
+            <span data-design-text-token="body-md">Administration</span>
+          </a>
+          <div class="ml-5 pl-2.5 border-l border-primary-hover flex flex-col gap-0.5">
+            <a href="#comptes" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Comptes</a>
+            <a href="#journal" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Journal</a>
+          </div>
+        </div>
+      </nav>
+
+      <div class="px-4 py-3 border-t border-primary-hover shrink-0">
+        <p class="font-label text-label-sm text-nav-text">Service des Examens · FSEG</p>
+      </div>
+    </aside>
+
+    <!-- Colonne principale -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- En-tête blanc (64 px = h-16) -->
+      <header class="h-16 shrink-0 bg-surface-card border-b border-border-hairline px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <span class="font-title text-title-md text-primary" data-design-text-token="title-md">Gestion académique – FSEG</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center gap-2">
+            <label for="annee-academique" class="sr-only">Année académique</label>
+            <select id="annee-academique" name="annee-academique" class="rounded border border-border-hairline bg-surface-card py-1.5 pl-3 pr-8 font-label text-label-lg text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+              <option value="2026-2027" selected>Année 2026-2027</option>
+              <option value="2025-2026">Année 2025-2026</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-1.5 rounded border border-border-hairline bg-surface px-2.5 py-1" role="group" aria-label="Sélecteur de langue">
+            <button type="button" aria-pressed="true" class="font-label text-label-sm text-on-surface border-b-2 border-gold-accent pb-0.5">FR</button>
+            <span class="text-ink-secondary font-body text-body-sm" aria-hidden="true">|</span>
+            <button type="button" aria-pressed="false" class="font-label text-label-sm text-ink-secondary hover:text-on-surface pb-0.5">EN</button>
+          </div>
+
+          <div class="h-6 w-px bg-border-hairline" aria-hidden="true"></div>
+
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-sm">
+              <span data-design-text-token="label-sm">MN</span>
+            </div>
+            <div class="leading-tight">
+              <p class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">M. Ndongo</p>
+              <p class="font-label text-label-sm text-ink-secondary" data-design-text-token="label-sm">Responsable des examens</p>
+            </div>
+          </div>
+
+          <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="inline-flex items-center justify-center gap-1.5 rounded border border-danger bg-surface-card px-3 py-1.5 font-label text-label-lg text-danger transition-colors duration-state-change ease-state-change hover:bg-danger-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2 whitespace-nowrap">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+            <span data-design-text-token="label-lg">Se déconnecter</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Zone principale -->
+      <main class="flex-1 p-page-margin flex flex-col gap-gutter-lg">
+
+        <!-- Titre -->
+        <div class="flex items-baseline justify-between gap-4">
+          <h1 class="font-headline text-headline-lg text-primary" data-design-text-token="headline-lg">Sélecteur de contexte (composant commun)</h1>
+          <span class="font-body text-body-sm text-ink-secondary">Placé sous le titre de chaque écran de travail</span>
+        </div>
+
+        <!-- ÉTAT 1 : VIDE (seul le champ de recherche, curseur dedans) -->
+        <section aria-labelledby="titre-etat-vide" class="flex flex-col gap-2">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center rounded-md border border-border-hairline bg-surface-card px-2.5 py-0.5 font-label text-label-sm text-primary">État 1</span>
+            <h2 id="titre-etat-vide" class="font-title text-title-md text-primary">Vide — Recherche initiale (curseur actif dans le champ)</h2>
+          </div>
+
+          <!-- Bande blanche pleine largeur avec bordure basse gris clair -->
+          <div class="w-full rounded border border-border-hairline bg-surface-card px-5 py-4 border-b border-b-border-hairline">
+            <div class="max-w-xl">
+              <label for="ctx-search-empty" class="sr-only">Rechercher une UE ou une matière</label>
+              <div class="relative flex items-center rounded border-2 border-primary bg-surface-card px-3.5 py-2.5">
+                <span class="material-symbols-outlined text-headline-md text-primary mr-2.5 shrink-0" aria-hidden="true">search</span>
+                <span class="inline-block w-0.5 h-5 bg-primary mr-1 shrink-0" aria-hidden="true"></span>
+                <input id="ctx-search-empty" type="text" readonly placeholder="Code UE, code matière ou intitulé… (ex. APE1402)" class="w-full border-0 p-0 bg-transparent font-body text-body-md text-on-surface placeholder:text-ink-secondary focus:ring-0 focus:outline-none">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ÉTAT 2 : REMPLI (suggestions groupées + listes compactes + fil d'Ariane + récents) -->
+        <section aria-labelledby="titre-etat-rempli" class="flex flex-col gap-2">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center rounded-md border border-success-border bg-success-bg px-2.5 py-0.5 font-label text-label-sm text-on-success-bg">État 2</span>
+            <h2 id="titre-etat-rempli" class="font-title text-title-md text-primary">Rempli — Suggestions groupées, listes compactes et fil d&#39;Ariane</h2>
+          </div>
+
+          <!-- Bande blanche pleine largeur avec bordure basse gris clair -->
+          <div class="w-full rounded border border-border-hairline bg-surface-card px-5 py-4 flex flex-col gap-4">
+
+            <!-- Ligne supérieure : grand champ de recherche à gauche + rangée de listes compactes à droite -->
+            <div class="flex flex-wrap xl:flex-nowrap items-start gap-4">
+
+              <!-- Champ de recherche + suggestions groupées ouvertes -->
+              <div class="relative w-full xl:w-96 shrink-0">
+                <label for="ctx-search-filled" class="sr-only">Rechercher une UE ou une matière</label>
+                <div class="flex items-center rounded border-2 border-primary bg-surface-card px-3 py-2">
+                  <span class="material-symbols-outlined text-title-md text-primary mr-2 shrink-0" aria-hidden="true">search</span>
+                  <input id="ctx-search-filled" type="text" value="APE1402" readonly class="w-full border-0 p-0 bg-transparent font-label text-label-lg text-on-surface focus:ring-0 focus:outline-none">
+                </div>
+
+                <!-- Liste de suggestions groupées pendant la frappe -->
+                <div class="mt-1.5 rounded border border-border-hairline bg-surface-card overflow-hidden">
+                  <div class="px-3 py-1.5 bg-surface border-b border-border-subtle font-label text-label-sm text-ink-secondary uppercase tracking-wider">UE</div>
+                  <button type="button" class="w-full text-left px-3 py-2 bg-primary-container/60 hover:bg-primary-container border-b border-border-subtle font-body text-body-sm text-on-surface flex flex-col">
+                    <span><strong class="font-bold text-primary">APE1402</strong> – Analyse des politiques économiques</span>
+                    <span class="text-ink-secondary">Licence 1 SEG · Semestre 2</span>
+                  </button>
+
+                  <div class="px-3 py-1.5 bg-surface border-b border-border-subtle font-label text-label-sm text-ink-secondary uppercase tracking-wider">Matières</div>
+                  <button type="button" class="w-full text-left px-3 py-2 hover:bg-surface font-body text-body-sm text-on-surface flex flex-col">
+                    <span>POE1401 – Analyse économique I · UE <strong class="font-bold text-primary">APE1402</strong></span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Rangée de listes déroulantes compactes déjà remplies -->
+              <div class="flex-1 min-w-0 flex flex-wrap items-start gap-2.5">
+
+                <!-- Cycle (valeur unique grisée + sélectionnée) -->
+                <div class="flex flex-col gap-1">
+                  <span class="flex items-center gap-1 font-label text-label-sm text-ink-secondary">
+                    <span>Cycle</span>
+                    <span class="material-symbols-outlined text-body-sm text-gold-accent" aria-hidden="true">bolt</span>
+                  </span>
+                  <div class="rounded border border-border-hairline bg-surface-muted px-2.5 py-1.5 font-body text-body-sm text-ink-secondary flex items-center gap-1.5">
+                    <span>Licence</span>
+                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">expand_more</span>
+                  </div>
+                </div>
+
+                <!-- Niveau -->
+                <div class="flex flex-col gap-1">
+                  <span class="flex items-center gap-1 font-label text-label-sm text-ink-secondary">
+                    <span>Niveau</span>
+                    <span class="material-symbols-outlined text-body-sm text-gold-accent" aria-hidden="true">bolt</span>
+                  </span>
+                  <div class="rounded border border-border-hairline bg-surface-card px-2.5 py-1.5 font-label text-label-sm text-on-surface flex items-center gap-1.5">
+                    <span>L1</span>
+                    <span class="material-symbols-outlined text-body-md text-ink-secondary" aria-hidden="true">expand_more</span>
+                  </div>
+                </div>
+
+                <!-- Spécialité -->
+                <div class="flex flex-col gap-1">
+                  <span class="flex items-center gap-1 font-label text-label-sm text-ink-secondary">
+                    <span>Spécialité</span>
+                    <span class="material-symbols-outlined text-body-sm text-gold-accent" aria-hidden="true">bolt</span>
+                  </span>
+                  <div class="rounded border border-border-hairline bg-surface-card px-2.5 py-1.5 font-label text-label-sm text-on-surface flex items-center gap-1.5">
+                    <span>SEG</span>
+                    <span class="material-symbols-outlined text-body-md text-ink-secondary" aria-hidden="true">expand_more</span>
+                  </div>
+                </div>
+
+                <!-- Semestre -->
+                <div class="flex flex-col gap-1">
+                  <span class="flex items-center gap-1 font-label text-label-sm text-ink-secondary">
+                    <span>Semestre</span>
+                    <span class="material-symbols-outlined text-body-sm text-gold-accent" aria-hidden="true">bolt</span>
+                  </span>
+                  <div class="rounded border border-border-hairline bg-surface-card px-2.5 py-1.5 font-label text-label-sm text-on-surface flex items-center gap-1.5 tabular-nums">
+                    <span>2</span>
+                    <span class="material-symbols-outlined text-body-md text-ink-secondary" aria-hidden="true">expand_more</span>
+                  </div>
+                </div>
+
+                <!-- UE -->
+                <div class="flex flex-col gap-1">
+                  <span class="flex items-center gap-1 font-label text-label-sm text-ink-secondary">
+                    <span>UE</span>
+                    <span class="material-symbols-outlined text-body-sm text-gold-accent" aria-hidden="true">bolt</span>
+                  </span>
+                  <div class="rounded border border-border-hairline bg-surface-card px-2.5 py-1.5 font-label text-label-sm text-on-surface flex items-center gap-1.5">
+                    <span>APE1402</span>
+                    <span class="material-symbols-outlined text-body-md text-ink-secondary" aria-hidden="true">expand_more</span>
+                  </div>
+                </div>
+
+                <!-- Matière (liste ouverte montrant les matières de cette UE et leur état à droite) -->
+                <div class="flex flex-col gap-1 min-w-64">
+                  <span class="font-label text-label-sm text-ink-secondary">Matière</span>
+                  <div class="rounded border border-primary bg-surface-card px-2.5 py-1.5 font-label text-label-sm text-primary flex items-center justify-between gap-2">
+                    <span>POE1401 – Analyse économique I</span>
+                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">expand_less</span>
+                  </div>
+                  <div class="rounded border border-border-hairline bg-surface-card overflow-hidden">
+                    <div class="px-2.5 py-2 bg-primary-container/60 border-b border-border-subtle flex items-center justify-between gap-3">
+                      <span class="font-label text-label-sm text-on-surface">POE1401 – Analyse économique I</span>
+                      <span class="font-body text-body-sm text-ink-secondary tabular-nums whitespace-nowrap">302 copies · 115 sans note</span>
+                    </div>
+                    <div class="px-2.5 py-2 flex items-center justify-between gap-3">
+                      <span class="font-body text-body-sm text-on-surface">POE1402 – Politiques budgétaires</span>
+                      <span class="inline-flex items-center rounded-md border border-success-border bg-success-bg px-2 py-0.5 font-label text-label-sm text-on-success-bg whitespace-nowrap">Saisie terminée</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Session (valeur unique grisée + sélectionnée) -->
+                <div class="flex flex-col gap-1">
+                  <span class="font-label text-label-sm text-ink-secondary">Session</span>
+                  <div class="rounded border border-border-hairline bg-surface-muted px-2.5 py-1.5 font-body text-body-sm text-ink-secondary flex items-center gap-1.5">
+                    <span>Normale</span>
+                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">expand_more</span>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Sous la bande : fil d'Ariane cliquable + badge d'état + puces Récents -->
+          <div class="flex flex-col gap-2 pt-1">
+            <div class="flex flex-wrap items-center gap-3">
+              <nav aria-label="Fil d&#39;Ariane du contexte" class="flex flex-wrap items-center gap-1.5 font-body text-body-md text-primary">
+                <a href="#licence" class="hover:underline font-medium">Licence</a>
+                <span class="text-ink-secondary" aria-hidden="true">›</span>
+                <a href="#l1" class="hover:underline font-medium">L1</a>
+                <span class="text-ink-secondary" aria-hidden="true">›</span>
+                <a href="#sega" class="hover:underline font-medium">SEG</a>
+                <span class="text-ink-secondary" aria-hidden="true">›</span>
+                <a href="#s2" class="hover:underline font-medium">Semestre 2</a>
+                <span class="text-ink-secondary" aria-hidden="true">›</span>
+                <a href="#ape1402" class="hover:underline font-medium">APE1402</a>
+                <span class="text-ink-secondary" aria-hidden="true">›</span>
+                <a href="#poe1401" class="hover:underline font-semibold">POE1401</a>
+                <span class="text-ink-secondary" aria-hidden="true">›</span>
+                <a href="#session-normale" class="hover:underline font-medium">Session normale</a>
+              </nav>
+              <span class="inline-flex items-center rounded-md border border-warning-border bg-warning-bg px-2.5 py-0.5 font-label text-label-sm text-on-warning-bg">Saisie</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-label text-label-sm text-ink-secondary">Récents :</span>
+              <button type="button" class="rounded-full border border-border-hairline bg-surface-card px-3 py-1 font-label text-label-sm text-primary hover:bg-primary-container transition-colors duration-state-change ease-state-change">POE1401 · SN S2</button>
+              <button type="button" class="rounded-full border border-border-hairline bg-surface-card px-3 py-1 font-label text-label-sm text-on-surface hover:bg-primary-container transition-colors duration-state-change ease-state-change">IDR1403 · SN S2</button>
+              <button type="button" class="rounded-full border border-border-hairline bg-surface-card px-3 py-1 font-label text-label-sm text-on-surface hover:bg-primary-container transition-colors duration-state-change ease-state-change">ECO3251 · SR S1</button>
+            </div>
+          </div>
+
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+</body></html>

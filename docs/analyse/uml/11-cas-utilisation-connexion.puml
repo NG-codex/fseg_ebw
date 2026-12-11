@@ -1,0 +1,54 @@
+' titre: Cas d'utilisation — connexion et session (tous les profils)
+' legende: Écran É-01. Tous les profils héritent de l'acteur « Utilisateur » (figure précédente). « Mot de passe oublié » ne réinitialise rien en libre-service : l'administrateur réinitialise le mot de passe (diagramme de l'administrateur). La double authentification ne s'applique qu'aux profils listés dans le paramètre d'installation (proposé : RE, RF, ADM ; Q75).
+@startuml
+skinparam shadowing false
+skinparam dpi 170
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam actorStyle stick
+skinparam packageStyle rectangle
+skinparam ActorBorderColor #1A1A1A
+skinparam ActorBackgroundColor #FFFFFF
+skinparam UsecaseBackgroundColor #FFFFFF
+skinparam UsecaseBorderColor #1A1A1A
+skinparam RectangleBorderColor #1A1A1A
+skinparam PackageBorderColor #777777
+skinparam NoteBackgroundColor #F4F4F4
+skinparam NoteBorderColor #999999
+skinparam ArrowColor #1A1A1A
+left to right direction
+actor "Utilisateur\n(tout profil)" as U
+package "Connexion (É-01)" {
+  usecase "S'authentifier" as A
+  usecase "Vérifier identifiant\net mot de passe" as A1
+  usecase "Journaliser la connexion\n(réussie ou échouée)" as A6
+  usecase "Choisir un nouveau mot de passe\n(première connexion ou réinitialisation)" as A2
+  usecase "Saisir le code de double\nauthentification (RE, RF, ADM)" as A3
+  usecase "Enrôler son téléphone\n(QR code, première fois)" as A4
+  usecase "Bloquer le compte 15 min\naprès 5 échecs" as A5
+}
+package "Session" {
+  usecase "Accéder au tableau de bord\nde son profil (É-02)" as T
+  usecase "Choisir la langue FR | EN" as L
+  usecase "Se déconnecter" as D
+  usecase "Expirer la session après\n30 min d'inactivité" as X
+  usecase "Signaler un mot de passe oublié\n(à l'administrateur)" as O
+}
+A -- U
+U -- T
+U -- L
+U -- D
+U -- O
+A .> A1 : <<include>>
+A .> A6 : <<include>>
+A2 .> A : <<extend>>
+A3 .> A : <<extend>>
+A4 .> A3 : <<extend>>
+A5 .> A : <<extend>>
+X .> T : <<extend>>
+note bottom of T
+  Chaque cas d'utilisation des profils
+  inclut « S'authentifier » :
+  aucun écran sans session valide.
+end note
+@enduml

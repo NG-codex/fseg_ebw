@@ -1,0 +1,474 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Synchronisation du guichet mobile — Gestion académique – FSEG</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1A4A2E',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#143B24',
+        'primary-container': '#E9F2EC',
+        'on-primary-container': '#1A4A2E',
+        'action': '#1A4A2E',
+        'on-action': '#FFFFFF',
+        'action-hover': '#143B24',
+        'surface': '#F7F7F7',
+        'on-surface': '#1A1A1A',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#1A1A1A',
+        'surface-login': '#F7F7F7',
+        'surface-muted': '#EFEFEF',
+        'on-surface-muted': '#595959',
+        'ink-secondary': '#595959',
+        'nav-text': '#DCE8E0',
+        'nav-active-bg': '#25633E',
+        'on-nav-active': '#FFFFFF',
+        'gold-accent': '#C9A227',
+        'border-hairline': '#E0E2E0',
+        'border-subtle': '#EDEDEC',
+        'success': '#1A4A2E',
+        'success-bg': '#E9F2EC',
+        'on-success-bg': '#1A4A2E',
+        'success-border': '#7EA68C',
+        'warning-bg': '#FBF6E6',
+        'on-warning-bg': '#6E560B',
+        'warning-border': '#C9A227',
+        'info': '#1A4A2E',
+        'info-bg': '#E9F2EC',
+        'on-info-bg': '#1A4A2E',
+        'info-border': '#7EA68C',
+        'danger': '#A33A2B',
+        'on-danger': '#FFFFFF',
+        'danger-bg': '#FBECE9',
+        'on-danger-bg': '#7D281C',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+        'login-card': '420px',
+      },
+      fontFamily: {
+        'display': ['"Public Sans"', 'sans-serif'],
+        'headline': ['"Public Sans"', 'sans-serif'],
+        'title': ['"Public Sans"', 'sans-serif'],
+        'body': ['"Public Sans"', 'sans-serif'],
+        'label': ['"Public Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Barre supérieure verte (même application de guichet mobile) -->
+    <header class="h-16 shrink-0 bg-primary text-on-primary px-gutter-lg flex items-center justify-between gap-gutter-md border-b border-primary-hover">
+      <div class="flex items-center gap-3 min-w-0">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCPXyxHm0HTBVmWgGFY6Pe8meZwWeACTcikpfo4CAyljtL1mubkm7zChaPD7ZfGyDtJGSrishmCpeMAR9AjJs45GbQrN17NjBiX5C9tXLLG4u74QXLaAI9JRfoAIwTEN9xrQete0DbAPu9WNaZlw5PSMWGddIFvg1gdhD4VknoXFAI2pxAbQ_bbFUl1bCP2y4EYgF-gPW1f364P8RtWGrSRGpyPW2K3miwRHthnMo3Xp4bFmsrWYUjA9Q5x" alt="Logo de l&#39;Université d&#39;Ebolowa" class="w-10 h-10 shrink-0 rounded-full object-contain bg-white">
+        <div class="min-w-0">
+          <h1 class="font-title text-title-md text-on-primary leading-tight" data-design-text-token="title-md">Guichet mobile · Préinscription 2026-2027</h1>
+          <p class="font-label text-label-sm text-nav-text" data-design-text-token="label-sm">Faculté des Sciences Économiques et de Gestion · Université d&#39;Ebolowa</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-md shrink-0">
+        <div class="inline-flex items-center gap-1.5 rounded border border-gold-accent bg-primary-hover px-3 py-1.5 font-label text-label-sm text-on-primary">
+          <span class="material-symbols-outlined text-title-md text-gold-accent" aria-hidden="true">location_on</span>
+          <span data-design-text-token="label-sm">Lycée de Sangmélima</span>
+        </div>
+
+        <div class="h-6 w-px bg-primary-hover" aria-hidden="true"></div>
+
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded bg-nav-active-bg text-on-nav-active flex items-center justify-center font-label text-label-sm">
+            <span data-design-text-token="label-sm">MN</span>
+          </div>
+          <div class="leading-tight">
+            <p class="font-label text-label-lg text-on-primary" data-design-text-token="label-lg">M. Ndongo</p>
+            <p class="font-label text-label-sm text-nav-text" data-design-text-token="label-sm">Agent de préinscription</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Bandeau d'état vert : Réseau de la faculté détecté -->
+    <div role="status" class="bg-success-bg border-b border-success-border px-gutter-lg py-2.5 flex items-center justify-between gap-gutter-md text-on-success-bg">
+      <div class="flex items-center gap-2.5">
+        <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">wifi</span>
+        <p class="font-label text-label-lg" data-design-text-token="label-lg">
+          Réseau de la faculté détecté · Portable HL-03 connecté au serveur FSEG
+        </p>
+      </div>
+      <span class="inline-flex items-center rounded-md border border-success-border bg-surface-card px-2.5 py-0.5 font-label text-label-sm text-on-success-bg shrink-0" data-design-text-token="label-sm">
+        Synchronisation prête
+      </span>
+    </div>
+
+    <!-- Contenu principal -->
+    <main class="flex-1 p-page-margin flex flex-col gap-section">
+
+      <!-- 1. Grande carte centrale : Synchroniser les dossiers -->
+      <section aria-labelledby="titre-sync" class="rounded border border-border-hairline bg-surface-card p-5 flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border-hairline pb-3">
+          <div>
+            <h2 id="titre-sync" class="font-headline text-headline-lg text-primary" data-design-text-token="headline-lg">Synchroniser les dossiers</h2>
+            <p class="font-body text-body-sm text-ink-secondary" data-design-text-token="body-sm">Transfert chiffré des dossiers saisis hors ligne vers la scolarité centrale.</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 rounded-md border border-success-border bg-success-bg px-3 py-1 font-label text-label-sm text-on-success-bg tabular-nums" data-design-text-token="label-sm">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">sync</span>
+            <span>Envoi 22 sur 37</span>
+          </span>
+        </div>
+
+        <div class="grid grid-cols-12 gap-gutter-lg items-start">
+          <!-- Gauche : barre de progression + liste des dossiers avec icônes d'état -->
+          <div class="col-span-5 flex flex-col gap-3">
+            <div class="rounded border border-border-hairline bg-surface p-3.5 flex flex-col gap-2">
+              <div class="flex items-center justify-between font-label text-label-lg text-on-surface tabular-nums">
+                <span>Progression de l&#39;envoi</span>
+                <span class="text-primary">Envoi 22 sur 37</span>
+              </div>
+              <div class="h-2.5 rounded-full bg-surface-card border border-border-hairline overflow-hidden">
+                <div class="h-full bg-primary w-3/5 rounded-full"></div>
+              </div>
+            </div>
+
+            <div class="rounded border border-border-hairline bg-surface-card divide-y divide-border-subtle font-body text-body-sm tabular-nums">
+              <div class="px-3 py-2 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="material-symbols-outlined text-title-md text-primary shrink-0" aria-hidden="true">check_circle</span>
+                  <span class="font-label text-label-sm text-primary">HL-03-0120</span>
+                  <span class="truncate text-on-surface">ABANDA Christelle</span>
+                </div>
+                <span class="font-label text-label-sm text-on-success-bg shrink-0">Accepté</span>
+              </div>
+              <div class="px-3 py-2 flex items-center justify-between gap-2 bg-warning-bg/50">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="material-symbols-outlined text-title-md text-gold-accent shrink-0" aria-hidden="true">warning</span>
+                  <span class="font-label text-label-sm text-on-warning-bg">HL-03-0121</span>
+                  <span class="truncate text-on-surface">AKONO Jean-Pierre</span>
+                </div>
+                <span class="font-label text-label-sm text-on-warning-bg shrink-0">En conflit</span>
+              </div>
+              <div class="px-3 py-2 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="material-symbols-outlined text-title-md text-primary shrink-0" aria-hidden="true">check_circle</span>
+                  <span class="font-label text-label-sm text-primary">HL-03-0122</span>
+                  <span class="truncate text-on-surface">ATEBA Sylvie</span>
+                </div>
+                <span class="font-label text-label-sm text-on-success-bg shrink-0">Accepté</span>
+              </div>
+              <div class="px-3 py-2 flex items-center justify-between gap-2 bg-warning-bg/50">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="material-symbols-outlined text-title-md text-gold-accent shrink-0" aria-hidden="true">warning</span>
+                  <span class="font-label text-label-sm text-on-warning-bg">HL-03-0133</span>
+                  <span class="truncate text-on-surface">BELLA Hervé</span>
+                </div>
+                <span class="font-label text-label-sm text-on-warning-bg shrink-0">En conflit</span>
+              </div>
+              <div class="px-3 py-2 flex items-center justify-between gap-2 bg-warning-bg/50">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="material-symbols-outlined text-title-md text-gold-accent shrink-0" aria-hidden="true">warning</span>
+                  <span class="font-label text-label-sm text-on-warning-bg">HL-03-0140</span>
+                  <span class="truncate text-on-surface">ESSOMBA Luc</span>
+                </div>
+                <span class="font-label text-label-sm text-on-warning-bg shrink-0">En conflit</span>
+              </div>
+              <div class="px-3 py-2 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="material-symbols-outlined text-title-md text-ink-secondary shrink-0" aria-hidden="true">schedule</span>
+                  <span class="font-label text-label-sm text-ink-secondary">HL-03-0146</span>
+                  <span class="truncate text-ink-secondary">MBARGA Jean-Paul</span>
+                </div>
+                <span class="font-label text-label-sm text-ink-secondary shrink-0">En attente</span>
+              </div>
+              <div class="px-3 py-2 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="material-symbols-outlined text-title-md text-ink-secondary shrink-0" aria-hidden="true">schedule</span>
+                  <span class="font-label text-label-sm text-ink-secondary">HL-03-0147</span>
+                  <span class="truncate text-ink-secondary">ATANGANA Marie</span>
+                </div>
+                <span class="font-label text-label-sm text-ink-secondary shrink-0">En attente</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Droite : Rapport de fin de synchronisation et tableau des conflits -->
+          <div class="col-span-7 flex flex-col gap-3">
+            <div class="rounded border border-success-border bg-success-bg px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <p class="font-label text-label-lg text-on-success-bg tabular-nums" data-design-text-token="label-lg">
+                Rapport de fin : 37 envoyés · 34 acceptés · 3 en conflit
+              </p>
+              <span class="font-body text-body-sm text-on-success-bg" data-design-text-token="body-sm">
+                Les 34 dossiers acceptés ont été effacés de ce portable.
+              </span>
+            </div>
+
+            <div class="rounded border border-border-hairline overflow-hidden">
+              <table class="w-full border-collapse text-left">
+                <thead>
+                  <tr class="border-b border-border-hairline bg-surface">
+                    <th scope="col" class="px-3 py-2 font-label text-label-sm text-primary">N° dépôt</th>
+                    <th scope="col" class="px-3 py-2 font-label text-label-sm text-primary">Conflit détecté</th>
+                    <th scope="col" class="px-3 py-2 font-label text-label-sm text-primary text-right">Suite</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-border-subtle font-body text-body-sm tabular-nums">
+                  <tr class="bg-surface-card">
+                    <td class="px-3 py-2 font-label text-label-sm text-on-warning-bg whitespace-nowrap">HL-03-0121</td>
+                    <td class="px-3 py-2 text-on-surface">Doublon possible avec le dossier PRE-2026-0458</td>
+                    <td class="px-3 py-2 text-right whitespace-nowrap text-ink-secondary">Transmis</td>
+                  </tr>
+                  <tr class="bg-surface">
+                    <td class="px-3 py-2 font-label text-label-sm text-on-warning-bg whitespace-nowrap">HL-03-0133</td>
+                    <td class="px-3 py-2 text-on-surface">Reçu bancaire déjà utilisé (Afriland 004512 le 06/12/2026)</td>
+                    <td class="px-3 py-2 text-right whitespace-nowrap text-ink-secondary">Transmis</td>
+                  </tr>
+                  <tr class="bg-surface-card">
+                    <td class="px-3 py-2 font-label text-label-sm text-on-warning-bg whitespace-nowrap">HL-03-0140</td>
+                    <td class="px-3 py-2 text-on-surface">Doublon possible avec l&#39;étudiant 25EM0331C</td>
+                    <td class="px-3 py-2 text-right whitespace-nowrap text-ink-secondary">Transmis</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <p class="rounded border border-warning-border bg-warning-bg px-3.5 py-2 font-body text-body-sm text-on-warning-bg" data-design-text-token="body-sm">
+              Ces dossiers sont transmis à la scolarité, qui les traitera ; ils ne sont pas rejetés.
+            </p>
+
+            <div class="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-2 rounded border border-border-hairline bg-surface-card px-4 py-2 font-label text-label-lg text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-muted">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">print</span>
+                <span data-design-text-token="label-lg">Imprimer le rapport</span>
+              </button>
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-2 rounded bg-action px-4 py-2 font-label text-label-lg text-on-action transition-colors duration-state-change ease-state-change hover:bg-action-hover">
+                <span data-design-text-token="label-lg">Terminer</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Deuxième carte : Paquet de retour pour le rendez-vous du 15/12/2026 -->
+      <section aria-labelledby="titre-paquet" class="rounded border border-border-hairline bg-surface-card p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-col gap-1">
+          <h2 id="titre-paquet" class="font-headline text-headline-md text-primary" data-design-text-token="headline-md">Paquet de retour pour le rendez-vous du 15/12/2026</h2>
+          <p class="font-body text-body-md text-on-surface tabular-nums" data-design-text-token="body-md">
+            <strong class="text-primary">31 fiches de préinscription prêtes</strong> (dossiers validés) · <strong class="text-on-warning-bg">3 dossiers non validés</strong>
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" class="inline-flex items-center justify-center gap-2 rounded bg-action px-4 py-2 font-label text-label-lg text-on-action transition-colors duration-state-change ease-state-change hover:bg-action-hover">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+            <span data-design-text-token="label-lg">Télécharger sur ce portable</span>
+          </button>
+          <button type="button" class="inline-flex items-center justify-center gap-2 rounded border border-border-hairline bg-surface-card px-4 py-2 font-label text-label-lg text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-muted">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">print</span>
+            <span data-design-text-token="label-lg">Imprimer les fiches et la liste de remise</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. Troisième vue (hors ligne au rendez-vous) + Miniature Administration des portables -->
+      <div class="grid grid-cols-12 gap-gutter-lg items-start">
+
+        <!-- Troisième vue : Remise des fiches (hors ligne) -->
+        <section aria-labelledby="titre-remise" class="col-span-8 rounded border border-border-hairline bg-surface-card p-5 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border-hairline pb-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 id="titre-remise" class="font-headline text-headline-md text-primary" data-design-text-token="headline-md">Remise des fiches</h2>
+                <span class="inline-flex items-center gap-1 rounded-md border border-warning-border bg-warning-bg px-2 py-0.5 font-label text-label-sm text-on-warning-bg" data-design-text-token="label-sm">
+                  <span class="material-symbols-outlined text-body-sm" aria-hidden="true">cloud_off</span>
+                  <span>Hors ligne · Rendez-vous du 15/12/2026</span>
+                </span>
+              </div>
+            </div>
+
+            <span class="inline-flex items-center rounded-md border border-success-border bg-success-bg px-3 py-1 font-label text-label-lg text-on-success-bg tabular-nums" data-design-text-token="label-lg">
+              18 remises sur 31
+            </span>
+          </div>
+
+          <!-- Recherche par numéro de dépôt ou nom -->
+          <div class="relative">
+            <label for="search-remise" class="sr-only">Rechercher par numéro de dépôt ou nom</label>
+            <span class="material-symbols-outlined text-title-md text-ink-secondary absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+            <input id="search-remise" type="search" placeholder="Rechercher par numéro de dépôt (ex. HL-03-0147) ou nom du candidat…" class="w-full rounded border border-border-hairline bg-surface-card pl-10 pr-3 py-2 font-body text-body-md text-on-surface placeholder:text-ink-secondary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+          </div>
+
+          <!-- Liste des fiches avec matricule, case Remise et heure -->
+          <div class="rounded border border-border-hairline overflow-hidden">
+            <table class="w-full border-collapse text-left">
+              <thead>
+                <tr class="border-b border-border-hairline bg-surface">
+                  <th scope="col" class="px-3 py-2 font-label text-label-sm text-primary">N° dépôt</th>
+                  <th scope="col" class="px-3 py-2 font-label text-label-sm text-primary">Candidat</th>
+                  <th scope="col" class="px-3 py-2 font-label text-label-sm text-primary">Matricule</th>
+                  <th scope="col" class="px-3 py-2 font-label text-label-sm text-primary text-center">Remise</th>
+                  <th scope="col" class="px-3 py-2 font-label text-label-sm text-primary text-right">Heure</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border-subtle font-body text-body-sm tabular-nums">
+                <tr class="bg-surface-card">
+                  <td class="px-3 py-2 font-label text-label-sm text-primary">HL-03-0147</td>
+                  <td class="px-3 py-2 font-medium text-on-surface">ATANGANA Marie</td>
+                  <td class="px-3 py-2 font-label text-label-sm text-on-surface">26EM0137A</td>
+                  <td class="px-3 py-2 text-center"><input type="checkbox" checked aria-label="Remise effectuée pour ATANGANA Marie" class="rounded border-border-hairline text-primary focus:ring-primary"></td>
+                  <td class="px-3 py-2 text-right text-ink-secondary">09:12</td>
+                </tr>
+                <tr class="bg-surface">
+                  <td class="px-3 py-2 font-label text-label-sm text-primary">HL-03-0146</td>
+                  <td class="px-3 py-2 font-medium text-on-surface">MBARGA Jean-Paul</td>
+                  <td class="px-3 py-2 font-label text-label-sm text-on-surface">26EM0138B</td>
+                  <td class="px-3 py-2 text-center"><input type="checkbox" checked aria-label="Remise effectuée pour MBARGA Jean-Paul" class="rounded border-border-hairline text-primary focus:ring-primary"></td>
+                  <td class="px-3 py-2 text-right text-ink-secondary">09:19</td>
+                </tr>
+                <tr class="bg-surface-card">
+                  <td class="px-3 py-2 font-label text-label-sm text-primary">HL-03-0144</td>
+                  <td class="px-3 py-2 font-medium text-on-surface">ESSOMBA Patrick</td>
+                  <td class="px-3 py-2 font-label text-label-sm text-on-surface">26EM0139A</td>
+                  <td class="px-3 py-2 text-center"><input type="checkbox" aria-label="Marquer la remise pour ESSOMBA Patrick" class="rounded border-border-hairline text-primary focus:ring-primary"></td>
+                  <td class="px-3 py-2 text-right text-ink-secondary">—</td>
+                </tr>
+                <tr class="bg-surface">
+                  <td class="px-3 py-2 font-label text-label-sm text-primary">HL-03-0143</td>
+                  <td class="px-3 py-2 font-medium text-on-surface">BIKOE Sandrine</td>
+                  <td class="px-3 py-2 font-label text-label-sm text-on-surface">26EM0140D</td>
+                  <td class="px-3 py-2 text-center"><input type="checkbox" checked aria-label="Remise effectuée pour BIKOE Sandrine" class="rounded border-border-hairline text-primary focus:ring-primary"></td>
+                  <td class="px-3 py-2 text-right text-ink-secondary">09:27</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Liste à part : Dossiers non validés avec motif à expliquer au candidat -->
+          <div class="rounded border border-warning-border bg-warning-bg p-3.5 flex flex-col gap-2">
+            <h3 class="font-label text-label-lg text-on-warning-bg" data-design-text-token="label-lg">Dossiers non validés (motif à expliquer au candidat)</h3>
+            <ul class="flex flex-col gap-1.5 font-body text-body-sm text-on-surface tabular-nums">
+              <li><strong class="text-on-warning-bg">HL-03-0121 · AKONO Jean-Pierre</strong> — Doublon détecté avec le dossier PRE-2026-0458 ; se présenter à la scolarité d&#39;Ebolowa.</li>
+              <li><strong class="text-on-warning-bg">HL-03-0133 · BELLA Hervé</strong> — Reçu bancaire Afriland 004512 déjà utilisé ; fournir l&#39;original du bordereau.</li>
+              <li><strong class="text-on-warning-bg">HL-03-0140 · ESSOMBA Luc</strong> — Dossier rattaché à un matricule existant (25EM0331C) ; passer par la réinscription.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Miniature dans le coin : Administration des portables -->
+        <aside aria-labelledby="titre-admin-portables" class="col-span-4 rounded border border-border-hairline bg-surface-card p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2 border-b border-border-hairline pb-2">
+            <h2 id="titre-admin-portables" class="font-title text-title-md text-primary" data-design-text-token="title-md">Administration des portables</h2>
+            <span class="font-label text-label-sm text-ink-secondary" data-design-text-token="label-sm">4 actifs</span>
+          </div>
+
+          <div class="rounded border border-border-hairline overflow-hidden">
+            <table class="w-full border-collapse text-left">
+              <thead>
+                <tr class="border-b border-border-hairline bg-surface">
+                  <th scope="col" class="px-2 py-1.5 font-label text-label-sm text-primary">Poste</th>
+                  <th scope="col" class="px-2 py-1.5 font-label text-label-sm text-primary">Agent</th>
+                  <th scope="col" class="px-2 py-1.5 font-label text-label-sm text-primary">Valable / Synchro</th>
+                  <th scope="col" class="px-2 py-1.5 font-label text-label-sm text-primary text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border-subtle font-body text-label-sm tabular-nums">
+                <tr class="bg-surface-card">
+                  <td class="px-2 py-2 font-label text-primary whitespace-nowrap">HL-01</td>
+                  <td class="px-2 py-2 text-on-surface">Mme Ekani</td>
+                  <td class="px-2 py-2 text-ink-secondary">18/12/2026<br>07/12 17:10</td>
+                  <td class="px-2 py-2 text-right">
+                    <button type="button" class="rounded border border-danger bg-surface-card px-2 py-1 font-label text-label-sm text-danger hover:bg-danger-bg">Révoquer</button>
+                  </td>
+                </tr>
+                <tr class="bg-surface">
+                  <td class="px-2 py-2 font-label text-primary whitespace-nowrap">HL-02</td>
+                  <td class="px-2 py-2 text-on-surface">M. Owona</td>
+                  <td class="px-2 py-2 text-ink-secondary">18/12/2026<br>07/12 16:45</td>
+                  <td class="px-2 py-2 text-right">
+                    <button type="button" class="rounded border border-danger bg-surface-card px-2 py-1 font-label text-label-sm text-danger hover:bg-danger-bg">Révoquer</button>
+                  </td>
+                </tr>
+                <tr class="bg-surface-card">
+                  <td class="px-2 py-2 font-label text-primary whitespace-nowrap">HL-03</td>
+                  <td class="px-2 py-2 text-on-surface">M. Ndongo</td>
+                  <td class="px-2 py-2 text-ink-secondary">18/12/2026<br>En cours</td>
+                  <td class="px-2 py-2 text-right">
+                    <button type="button" class="rounded border border-danger bg-surface-card px-2 py-1 font-label text-label-sm text-danger hover:bg-danger-bg">Révoquer</button>
+                  </td>
+                </tr>
+                <tr class="bg-surface">
+                  <td class="px-2 py-2 font-label text-primary whitespace-nowrap">HL-04</td>
+                  <td class="px-2 py-2 text-on-surface">Mme Mvogo</td>
+                  <td class="px-2 py-2 text-ink-secondary">18/12/2026<br>06/12 18:20</td>
+                  <td class="px-2 py-2 text-right">
+                    <button type="button" class="rounded border border-danger bg-surface-card px-2 py-1 font-label text-label-sm text-danger hover:bg-danger-bg">Révoquer</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </aside>
+
+      </div>
+
+    </main>
+  </div>
+
+
+</body></html>

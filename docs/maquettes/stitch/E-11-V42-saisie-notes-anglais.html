@@ -1,0 +1,474 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exam Marks Entry — Academic Management – FSEG</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1A4A2E',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#143B24',
+        'primary-container': '#E9F2EC',
+        'on-primary-container': '#1A4A2E',
+        'action': '#1A4A2E',
+        'on-action': '#FFFFFF',
+        'action-hover': '#143B24',
+        'surface': '#F7F7F7',
+        'on-surface': '#1A1A1A',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#1A1A1A',
+        'surface-login': '#F7F7F7',
+        'surface-muted': '#EFEFEF',
+        'on-surface-muted': '#595959',
+        'ink-secondary': '#595959',
+        'nav-text': '#DCE8E0',
+        'nav-active-bg': '#25633E',
+        'on-nav-active': '#FFFFFF',
+        'gold-accent': '#C9A227',
+        'border-hairline': '#E0E2E0',
+        'border-subtle': '#EDEDEC',
+        'success': '#1A4A2E',
+        'success-bg': '#E9F2EC',
+        'on-success-bg': '#1A4A2E',
+        'success-border': '#7EA68C',
+        'warning-bg': '#FBF6E6',
+        'on-warning-bg': '#6E560B',
+        'warning-border': '#C9A227',
+        'info': '#1A4A2E',
+        'info-bg': '#E9F2EC',
+        'on-info-bg': '#1A4A2E',
+        'info-border': '#7EA68C',
+        'danger': '#A33A2B',
+        'on-danger': '#FFFFFF',
+        'danger-bg': '#FBECE9',
+        'on-danger-bg': '#7D281C',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+        'login-card': '420px',
+      },
+      fontFamily: {
+        'display': ['"Public Sans"', 'sans-serif'],
+        'headline': ['"Public Sans"', 'sans-serif'],
+        'title': ['"Public Sans"', 'sans-serif'],
+        'body': ['"Public Sans"', 'sans-serif'],
+        'label': ['"Public Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left forest-green sidebar (240 px = w-60) -->
+    <aside class="w-60 shrink-0 min-h-[1024px] bg-primary text-on-primary flex flex-col border-r border-primary-hover" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="h-16 px-4 flex items-center gap-3 border-b border-primary-hover shrink-0">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCPXyxHm0HTBVmWgGFY6Pe8meZwWeACTcikpfo4CAyljtL1mubkm7zChaPD7ZfGyDtJGSrishmCpeMAR9AjJs45GbQrN17NjBiX5C9tXLLG4u74QXLaAI9JRfoAIwTEN9xrQete0DbAPu9WNaZlw5PSMWGddIFvg1gdhD4VknoXFAI2pxAbQ_bbFUl1bCP2y4EYgF-gPW1f364P8RtWGrSRGpyPW2K3miwRHthnMo3Xp4bFmsrWYUjA9Q5x" alt="The University of Ebolowa Logo" class="w-10 h-10 shrink-0 rounded-full object-contain bg-white">
+        <div class="min-w-0">
+          <p class="font-title text-title-md text-on-primary leading-tight">FSEG</p>
+          <p class="font-label text-label-sm text-nav-text truncate">University of Ebolowa</p>
+        </div>
+      </div>
+
+      <nav aria-label="Main navigation" class="flex-1 px-2.5 py-3 flex flex-col gap-0.5">
+        <a href="#dashboard" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="body-md">Dashboard</span>
+        </a>
+        <a href="#pre-registration" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">assignment_ind</span>
+          <span data-design-text-token="body-md">Pre-registration</span>
+        </a>
+        <a href="#students" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">group</span>
+          <span data-design-text-token="body-md">Students</span>
+        </a>
+        <a href="#registration-payments" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">receipt_long</span>
+          <span data-design-text-token="body-md">Registration and payments</span>
+        </a>
+        <a href="#academic-path" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">school</span>
+          <span data-design-text-token="body-md">Academic path</span>
+        </a>
+
+        <div class="flex flex-col gap-0.5">
+          <a href="#assessment" class="flex items-center gap-2.5 rounded px-3 py-1.5 bg-primary-hover text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">grading</span>
+            <span data-design-text-token="label-lg">Assessment</span>
+          </a>
+          <div class="ml-5 pl-2.5 border-l border-primary-hover flex flex-col gap-0.5">
+            <a href="#tutorial-marks" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Tutorial marks</a>
+            <a href="#script-headers" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Script headers</a>
+            <a href="#mark-entry" aria-current="page" class="rounded px-2 py-1 bg-nav-active-bg text-on-nav-active border-l-2 border-gold-accent font-label text-label-sm transition-colors duration-state-change ease-state-change">Mark entry</a>
+            <a href="#checks-deanonymisation" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Checks and de-anonymisation</a>
+          </div>
+        </div>
+
+        <a href="#sessions-board" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">event_note</span>
+          <span data-design-text-token="body-md">Sessions and board</span>
+        </a>
+        <a href="#results" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">fact_check</span>
+          <span data-design-text-token="body-md">Results</span>
+        </a>
+        <a href="#complaints" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">inbox</span>
+          <span data-design-text-token="body-md">Complaints</span>
+        </a>
+        <a href="#documents" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">print</span>
+          <span data-design-text-token="body-md">Documents</span>
+        </a>
+        <a href="#statistics" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">bar_chart</span>
+          <span data-design-text-token="body-md">Statistics</span>
+        </a>
+
+        <div class="flex flex-col gap-0.5">
+          <a href="#settings" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">settings</span>
+            <span data-design-text-token="body-md">Settings</span>
+          </a>
+          <div class="ml-5 pl-2.5 border-l border-primary-hover flex flex-col gap-0.5">
+            <a href="#institution" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Institution</a>
+            <a href="#years-curricula" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Years and curricula</a>
+            <a href="#rules" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Rules</a>
+            <a href="#lecturers-rooms" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Lecturers and rooms</a>
+            <a href="#settings-excel" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Settings by Excel file</a>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-0.5">
+          <a href="#administration" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">admin_panel_settings</span>
+            <span data-design-text-token="body-md">Administration</span>
+          </a>
+          <div class="ml-5 pl-2.5 border-l border-primary-hover flex flex-col gap-0.5">
+            <a href="#accounts" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Accounts</a>
+            <a href="#audit-log" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Audit log</a>
+          </div>
+        </div>
+      </nav>
+
+      <div class="px-4 py-3 border-t border-primary-hover shrink-0">
+        <p class="font-label text-label-sm text-nav-text">Examinations Office · FSEG</p>
+      </div>
+    </aside>
+
+    <!-- Main column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- White header (64 px = h-16) -->
+      <header class="h-16 shrink-0 bg-surface-card border-b border-border-hairline px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <span class="font-title text-title-md text-primary" data-design-text-token="title-md">Academic Management – FSEG</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center gap-2">
+            <label for="academic-year" class="sr-only">Academic year</label>
+            <select id="academic-year" name="academic-year" class="rounded border border-border-hairline bg-surface-card py-1.5 pl-3 pr-8 font-label text-label-lg text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+              <option value="2026-2027" selected>Academic year 2026-2027</option>
+              <option value="2025-2026">Academic year 2025-2026</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-1.5 rounded border border-border-hairline bg-surface px-2.5 py-1" role="group" aria-label="Language selector">
+            <button type="button" aria-pressed="false" class="font-label text-label-sm text-ink-secondary hover:text-on-surface pb-0.5">FR</button>
+            <span class="text-ink-secondary font-body text-body-sm" aria-hidden="true">|</span>
+            <button type="button" aria-pressed="true" class="font-label text-label-sm text-on-surface border-b-2 border-success pb-0.5">EN</button>
+          </div>
+
+          <div class="h-6 w-px bg-border-hairline" aria-hidden="true"></div>
+
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-sm">
+              <span data-design-text-token="label-sm">MK</span>
+            </div>
+            <div class="leading-tight">
+              <p class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Mme Kamga</p>
+              <p class="font-label text-label-sm text-ink-secondary" data-design-text-token="label-sm">Data entry operator</p>
+            </div>
+          </div>
+
+          <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="inline-flex items-center justify-center gap-1.5 rounded border border-danger bg-surface-card px-3 py-1.5 font-label text-label-lg text-danger transition-colors duration-state-change ease-state-change hover:bg-danger-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2 whitespace-nowrap">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+            <span data-design-text-token="label-lg">Sign out</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main content -->
+      <main class="flex-1 p-page-margin flex flex-col gap-gutter-md">
+
+        <!-- Title and breadcrumb -->
+        <div class="flex flex-col gap-1">
+          <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 font-body text-body-sm text-ink-secondary">
+            <a href="#home" class="hover:text-primary hover:underline">Home</a>
+            <span aria-hidden="true">/</span>
+            <a href="#sessions-board" class="hover:text-primary hover:underline">Sessions and board</a>
+            <span aria-hidden="true">/</span>
+            <span class="text-on-surface font-medium" aria-current="page">Anonymous marks entry</span>
+          </nav>
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <h1 class="font-headline text-headline-lg text-primary" data-design-text-token="headline-lg">Exam marks entry</h1>
+            <div class="flex items-center gap-gutter-sm">
+              <button type="button" class="inline-flex items-center justify-center gap-1.5 rounded border border-border-hairline bg-surface-card px-3 py-2 font-label text-label-lg text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info whitespace-nowrap">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">print</span>
+                <span data-design-text-token="label-lg">Print</span>
+              </button>
+
+              <button type="button" class="inline-flex items-center justify-center gap-1.5 rounded border border-border-hairline bg-surface-card px-3 py-2 font-label text-label-lg text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info whitespace-nowrap">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+                <span data-design-text-token="label-lg">Export Excel</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Selection banner: Cycle, Level, Specialisation, Course unit, Subject, Session (Regular), Semester (2) -->
+        <section aria-label="Exam selection" class="rounded border border-border-hairline bg-surface-card p-4">
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+            <div class="flex flex-col gap-1">
+              <label for="sel-cycle" class="font-label text-label-sm text-ink-secondary">Cycle</label>
+              <select id="sel-cycle" class="w-full rounded border border-border-hairline bg-surface-card py-1.5 px-2.5 font-body text-body-sm text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                <option selected>LIC – Licence</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="sel-level" class="font-label text-label-sm text-ink-secondary">Level</label>
+              <select id="sel-level" class="w-full rounded border border-border-hairline bg-surface-card py-1.5 px-2.5 font-body text-body-sm text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                <option selected>LIC1 – Licence 1</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="sel-spec" class="font-label text-label-sm text-ink-secondary">Specialisation</label>
+              <select id="sel-spec" class="w-full rounded border border-border-hairline bg-surface-card py-1.5 px-2.5 font-body text-body-sm text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                <option selected>SEG</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="sel-ue" class="font-label text-label-sm text-ink-secondary">Course unit</label>
+              <select id="sel-ue" class="w-full rounded border border-border-hairline bg-surface-card py-1.5 px-2.5 font-body text-body-sm text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                <option selected>APE1402</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-1 lg:col-span-1">
+              <label for="sel-subject" class="font-label text-label-sm text-ink-secondary">Subject</label>
+              <select id="sel-subject" class="w-full rounded border border-border-hairline bg-surface-card py-1.5 px-2.5 font-body text-body-sm text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                <option selected>Analyse économique I</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="sel-session" class="font-label text-label-sm text-ink-secondary">Session</label>
+              <select id="sel-session" class="w-full rounded border border-border-hairline bg-surface-card py-1.5 px-2.5 font-body text-body-sm text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                <option selected>Regular</option>
+                <option>Resit</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="sel-semester" class="font-label text-label-sm text-ink-secondary">Semester</label>
+              <select id="sel-semester" class="w-full rounded border border-border-hairline bg-surface-card py-1.5 px-2.5 font-body text-body-sm text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                <option>1</option>
+                <option selected>2</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- Counters and quick navigation -->
+        <section aria-label="Counters and filters" class="rounded border border-border-hairline bg-surface-card px-5 py-3 flex flex-wrap items-center justify-between gap-gutter-md">
+          <p class="font-label text-label-lg text-on-surface tabular-nums" data-design-text-token="label-lg">
+            302 scripts · 187 marked · 115 remaining
+          </p>
+
+          <div class="flex items-center gap-gutter-lg">
+            <label for="unmarked-only" class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+              <span class="relative inline-flex items-center">
+                <input id="unmarked-only" type="checkbox" class="sr-only peer">
+                <span class="w-9 h-5 rounded-full bg-border-hairline peer-checked:bg-info transition-colors duration-state-change ease-state-change"></span>
+                <span class="absolute left-0.5 top-0.5 w-4 h-4 rounded-full bg-surface-card border border-border-hairline transition-transform duration-state-change ease-state-change peer-checked:translate-x-4"></span>
+              </span>
+              <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Unmarked only</span>
+            </label>
+
+            <div class="h-5 w-px bg-border-hairline" aria-hidden="true"></div>
+
+            <div class="flex items-center gap-2">
+              <label for="go-to-no" class="font-body text-body-md text-ink-secondary" data-design-text-token="body-md">Go to no.</label>
+              <input id="go-to-no" type="text" placeholder="e.g. AN-0108" class="w-32 rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-body text-body-md text-on-surface placeholder:text-ink-secondary focus:border-info focus:outline-none focus:ring-1 focus:ring-info tabular-nums">
+            </div>
+          </div>
+        </section>
+
+        <!-- Editable 3-column table (no student names) -->
+        <section aria-label="Anonymous marks entry table" class="flex flex-col gap-gutter-sm">
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto rounded border border-border-hairline bg-surface-card">
+            <table class="w-full border-collapse text-left">
+              <thead class="sticky top-0 z-10">
+                <tr class="border-b border-border-hairline bg-surface">
+                  <th scope="col" class="w-1/3 px-5 py-3 font-label text-label-sm text-primary">
+                    <span data-design-text-token="label-sm">Anonymous no.</span>
+                  </th>
+                  <th scope="col" class="w-1/3 px-5 py-3 font-label text-label-sm text-primary">
+                    <span data-design-text-token="label-sm">Mark /20</span>
+                  </th>
+                  <th scope="col" class="w-1/3 px-5 py-3 font-label text-label-sm text-primary">
+                    <span data-design-text-token="label-sm">Status</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border-subtle">
+                <tr class="odd:bg-surface-card even:bg-surface hover:bg-info-bg transition-colors duration-state-change ease-state-change">
+                  <td class="px-5 py-2.5 font-label text-label-lg text-on-surface-card tabular-nums"><span data-design-text-token="label-lg">AN-0001</span></td>
+                  <td class="px-5 py-2.5"><input type="text" inputmode="decimal" value="14.50" aria-label="Mark for AN-0001" class="w-28 rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-body text-body-md text-on-surface tabular-nums focus:border-info focus:outline-none focus:ring-1 focus:ring-info"></td>
+                  <td class="px-5 py-2.5"><select aria-label="Status for AN-0001" class="w-40 rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-body text-body-md text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info"><option value="present" selected>Present</option><option value="absent">Absent</option></select></td>
+                </tr>
+                <tr class="odd:bg-surface-card even:bg-surface hover:bg-info-bg transition-colors duration-state-change ease-state-change">
+                  <td class="px-5 py-2.5 font-label text-label-lg text-on-surface-card tabular-nums"><span data-design-text-token="label-lg">AN-0002</span></td>
+                  <td class="px-5 py-2.5"><input type="text" inputmode="decimal" value="12.75" aria-label="Mark for AN-0002" class="w-28 rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-body text-body-md text-on-surface tabular-nums focus:border-info focus:outline-none focus:ring-1 focus:ring-info"></td>
+                  <td class="px-5 py-2.5"><select aria-label="Status for AN-0002" class="w-40 rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-body text-body-md text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info"><option value="present" selected>Present</option><option value="absent">Absent</option></select></td>
+                </tr>
+                <tr class="odd:bg-surface-card even:bg-surface hover:bg-info-bg transition-colors duration-state-change ease-state-change">
+                  <td class="px-5 py-2.5 font-label text-label-lg text-on-surface-card tabular-nums"><span data-design-text-token="label-lg">AN-0003</span></td>
+                  <td class="px-5 py-2.5"><input type="text" inputmode="decimal" value="09.50" aria-label="Mark for AN-0003" class="w-28 rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-body text-body-md text-on-surface tabular-nums focus:border-info focus:outline-none focus:ring-1 focus:ring-info"></td>
+                  <td class="px-5 py-2.5"><select aria-label="Status for AN-0003" class="w-40 rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-body text-body-md text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info"><option value="present" selected>Present</option><option value="absent">Absent</option></select></td>
+                </tr>
+                <!-- Row 4: Validation error (mark = 21) -->
+                <tr class="bg-danger-bg">
+                  <td class="px-5 py-2.5 font-label text-label-lg text-on-surface-card tabular-nums"><span data-design-text-token="label-lg">AN-0004</span></td>
+                  <td class="px-5 py-2.5"><input type="text" inputmode="decimal" value="21" aria-invalid="true" aria-describedby="mark-error-message" aria-label="Mark for AN-0004" class="w-28 rounded border-2 border-danger bg-surface-card px-3 py-1.5 font-label text-label-lg text-on-danger-bg tabular-nums focus:border-danger focus:outline-none focus:ring-1 focus:ring-danger"></td>
+                  <td class="px-5 py-2.5"><select aria-label="Status for AN-0004" class="w-40 rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-body text-body-md text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info"><option value="present" selected>Present</option><option value="absent">Absent</option></select></td>
+                </tr>
+                <tr class="odd:bg-surface-card even:bg-surface hover:bg-info-bg transition-colors duration-state-change ease-state-change">
+                  <td class="px-5 py-2.5 font-label text-label-lg text-on-surface-card tabular-nums"><span data-design-text-token="label-lg">AN-0005</span></td>
+                  <td class="px-5 py-2.5"><input type="text" inputmode="decimal" value="16.00" aria-label="Mark for AN-0005" class="w-28 rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-body text-body-md text-on-surface tabular-nums focus:border-info focus:outline-none focus:ring-1 focus:ring-info"></td>
+                  <td class="px-5 py-2.5"><select aria-label="Status for AN-0005" class="w-40 rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-body text-body-md text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info"><option value="present" selected>Present</option><option value="absent">Absent</option></select></td>
+                </tr>
+                <tr class="odd:bg-surface-card even:bg-surface hover:bg-info-bg transition-colors duration-state-change ease-state-change">
+                  <td class="px-5 py-2.5 font-label text-label-lg text-on-surface-card tabular-nums"><span data-design-text-token="label-lg">AN-0006</span></td>
+                  <td class="px-5 py-2.5"><input type="text" inputmode="decimal" value placeholder="—" aria-label="Mark for AN-0006" class="w-28 rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-body text-body-md text-on-surface placeholder:text-ink-secondary tabular-nums focus:border-info focus:outline-none focus:ring-1 focus:ring-info"></td>
+                  <td class="px-5 py-2.5"><select aria-label="Status for AN-0006" class="w-40 rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-body text-body-md text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info"><option value="present" selected>Present</option><option value="absent">Absent</option></select></td>
+                </tr>
+                <!-- Row 7: Absent with disabled mark -->
+                <tr class="odd:bg-surface-card even:bg-surface">
+                  <td class="px-5 py-2.5 font-label text-label-lg text-on-surface-card tabular-nums"><span data-design-text-token="label-lg">AN-0007</span></td>
+                  <td class="px-5 py-2.5"><input type="text" value="—" disabled aria-label="Disabled mark for AN-0007 (absent)" class="w-28 rounded border border-border-hairline bg-surface-muted px-3 py-1.5 font-body text-body-md text-ink-secondary cursor-not-allowed tabular-nums"></td>
+                  <td class="px-5 py-2.5"><select aria-label="Status for AN-0007" class="w-40 rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-body text-body-md text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info"><option value="present">Present</option><option value="absent" selected>Absent</option></select></td>
+                </tr>
+                <tr class="odd:bg-surface-card even:bg-surface hover:bg-info-bg transition-colors duration-state-change ease-state-change">
+                  <td class="px-5 py-2.5 font-label text-label-lg text-on-surface-card tabular-nums"><span data-design-text-token="label-lg">AN-0008</span></td>
+                  <td class="px-5 py-2.5"><input type="text" inputmode="decimal" value="11.25" aria-label="Mark for AN-0008" class="w-28 rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-body text-body-md text-on-surface tabular-nums focus:border-info focus:outline-none focus:ring-1 focus:ring-info"></td>
+                  <td class="px-5 py-2.5"><select aria-label="Status for AN-0008" class="w-40 rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-body text-body-md text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info"><option value="present" selected>Present</option><option value="absent">Absent</option></select></td>
+                </tr>
+                <tr class="odd:bg-surface-card even:bg-surface hover:bg-info-bg transition-colors duration-state-change ease-state-change">
+                  <td class="px-5 py-2.5 font-label text-label-lg text-on-surface-card tabular-nums"><span data-design-text-token="label-lg">AN-0009</span></td>
+                  <td class="px-5 py-2.5"><input type="text" inputmode="decimal" value placeholder="—" aria-label="Mark for AN-0009" class="w-28 rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-body text-body-md text-on-surface placeholder:text-ink-secondary tabular-nums focus:border-info focus:outline-none focus:ring-1 focus:ring-info"></td>
+                  <td class="px-5 py-2.5"><select aria-label="Status for AN-0009" class="w-40 rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-body text-body-md text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info"><option value="present" selected>Present</option><option value="absent">Absent</option></select></td>
+                </tr>
+                <tr class="odd:bg-surface-card even:bg-surface hover:bg-info-bg transition-colors duration-state-change ease-state-change">
+                  <td class="px-5 py-2.5 font-label text-label-lg text-on-surface-card tabular-nums"><span data-design-text-token="label-lg">AN-0010</span></td>
+                  <td class="px-5 py-2.5"><input type="text" inputmode="decimal" value="15.50" aria-label="Mark for AN-0010" class="w-28 rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-body text-body-md text-on-surface tabular-nums focus:border-info focus:outline-none focus:ring-1 focus:ring-info"></td>
+                  <td class="px-5 py-2.5"><select aria-label="Status for AN-0010" class="w-40 rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-body text-body-md text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info"><option value="present" selected>Present</option><option value="absent">Absent</option></select></td>
+                </tr>
+                <tr class="odd:bg-surface-card even:bg-surface hover:bg-info-bg transition-colors duration-state-change ease-state-change">
+                  <td class="px-5 py-2.5 font-label text-label-lg text-on-surface-card tabular-nums"><span data-design-text-token="label-lg">AN-0011</span></td>
+                  <td class="px-5 py-2.5"><input type="text" inputmode="decimal" value="08.00" aria-label="Mark for AN-0011" class="w-28 rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-body text-body-md text-on-surface tabular-nums focus:border-info focus:outline-none focus:ring-1 focus:ring-info"></td>
+                  <td class="px-5 py-2.5"><select aria-label="Status for AN-0011" class="w-40 rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-body text-body-md text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info"><option value="present" selected>Present</option><option value="absent">Absent</option></select></td>
+                </tr>
+                <tr class="odd:bg-surface-card even:bg-surface hover:bg-info-bg transition-colors duration-state-change ease-state-change">
+                  <td class="px-5 py-2.5 font-label text-label-lg text-on-surface-card tabular-nums"><span data-design-text-token="label-lg">AN-0012</span></td>
+                  <td class="px-5 py-2.5"><input type="text" inputmode="decimal" value="13.00" aria-label="Mark for AN-0012" class="w-28 rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-body text-body-md text-on-surface tabular-nums focus:border-info focus:outline-none focus:ring-1 focus:ring-info"></td>
+                  <td class="px-5 py-2.5"><select aria-label="Status for AN-0012" class="w-40 rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-body text-body-md text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info"><option value="present" selected>Present</option><option value="absent">Absent</option></select></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Error message below table + Footer action -->
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-1">
+            <p id="mark-error-message" role="alert" class="inline-flex items-center gap-2 rounded border border-danger bg-danger-bg px-3 py-1.5 font-label text-label-sm text-on-danger-bg">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">error</span>
+              <span data-design-text-token="label-sm">The mark must be between 0 and 20.</span>
+            </p>
+
+            <div class="flex items-center gap-gutter-md ml-auto">
+              <span class="font-body text-body-sm text-ink-secondary tabular-nums" data-design-text-token="body-sm">Saved at 14:32</span>
+              <button type="button" class="inline-flex items-center justify-center gap-2 rounded bg-action px-4 py-2 font-label text-label-lg text-on-action transition-colors duration-state-change ease-state-change hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info focus-visible:ring-offset-2 whitespace-nowrap">
+                <span data-design-text-token="label-lg">Save and go to next script</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

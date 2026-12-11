@@ -1,0 +1,784 @@
+# Dossier de conception — Application de gestion académique de la FSEG
+
+> **Document vivant.** Ce fichier est la version de référence du dossier de conception. Il est mis à jour dans le même commit que le code qu'il décrit (voir `GUIDE-DEVELOPPEMENT.md`, « Documentation vivante »). Chaque modification est tracée dans `journal-des-modifications.md`. Les parties générées depuis le code se trouvent dans `generes/` (`pnpm docs:generer`). La version Word et PDF se produit avec `pnpm docs:dossier`, qui assemble le **dossier de conception détaillée en 14 livres** : ce document (livre 1), la modélisation UML et les fiches de cas d'utilisation et les workflows des modules (`uml/`, `parties/20-cas-utilisation.md`, `parties/25-workflows.md`, livre 2), le référentiel académique (`docs/referentiel/`), les règles et algorithmes (`regles-de-gestion.md`, `parties/30-algorithmes.md`), les 29 fiches d'écran avec leurs maquettes (`images/ecrans/`), les éditions (`parties/50-editions.md`), les données (`parties/60-integrite.md` et dictionnaire généré), l'API (`parties/70-api.md` et routes générées), les habilitations et la sécurité (`parties/85-securite.md`), le plan de tests, la reprise (`parties/90-reprise.md`), l'exploitation (`parties/95-exploitation.md`), le plan de développement et les annexes. Chaque partie se met à jour à la source.
+
+## 0. Fiche du document
+
+Ce dossier traduit le cahier d'analyse en une solution technique : architecture, technologies, modèle de données, règles de calcul, sécurité, interfaces et exploitation. Il sert de référence pour le développement (lot 3) et sera mis à jour au fil des décisions.
+
+| Rubrique | Valeur |
+| --- | --- |
+| Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
+| Document | Dossier de conception (architecture et conception détaillée) |
+| Référence | CENADI/DEL/FSEG/DC/2026-01 |
+| Version | 0.39 – document vivant (dépôt GitHub) |
+| Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
+
+**Documents de référence**
+
+| Réf. | Document |
+| --- | --- |
+| DR1 | Note de cadrage CENADI/DEL/FSEG/NC/2026-01, version 0.4 (périmètre, versions 1.0 et 1.1, planning) |
+| DR2 | Cahier d'analyse CENADI/DEL/FSEG/CA/2026-01, version 0.23 (modules M1 à M9, fonctions F-01 à F-75, cas d'utilisation UC-01 à UC-22, règles RG-01 à RG-49, exigences ENF-01 à ENF-14, habilitations) ; il remplace le cahier des charges fonctionnel CDCF/2026-01 et la matrice des rôles MRH/2026-01 |
+| DR3 | Liste des écrans et descriptions pour le maquettage CENADI/DEL/FSEG/ECR/2026-01 |
+| DR4 | Plan d'audit technique CENADI/DEL/FSEG/PAT/2026-01 |
+| DR5 | Rapport d'audit technique et de visite CENADI/DEL/FSEG/RAT/2026-01 (visite du 27/11/2026) |
+| DR6 | Questionnaire consolidé CENADI/DEL/FSEG/QC/2026-01 (questions ouvertes) et registre des livrables CENADI/DEL/FSEG/REG/2026-01 |
+
+**Analyse préalable** : toute l'analyse (exigences fonctionnelles et non fonctionnelles, acteurs et habilitations, modules, cas d'utilisation UC-01 à UC-22, processus W-00 à W-13, modèle du domaine, règles, risques, critères d'acceptation) est réunie dans le **cahier d'analyse** (CENADI/DEL/FSEG/CA/2026-01, norme ISO/IEC/IEEE 29148), produit par `pnpm docs:analyse` depuis `docs/analyse/`. Il remplace le cahier des charges fonctionnel et la matrice des rôles. Le présent dossier décrit la solution et y renvoie, comme un dossier de conception IEEE 1016 renvoie à sa spécification des exigences.
+
+**Conformité à la norme IEEE 1016-2009** (description de la conception d'un logiciel) : le dossier couvre les points de vue de la norme comme suit.
+
+| Point de vue IEEE 1016 | Où il est traité |
+| --- | --- |
+| Contexte | Livre 1, § 1 et § 3 ; cahier d'analyse (chapitres 2 à 6 et 8) |
+| Composition | Livre 1, § 3 (modules) et § 4 (déploiement) |
+| Logique | Livre 2, diagrammes de classes |
+| Dépendances | Livre 1, § 3 ; Livre 8 (API) |
+| Information | Livre 1, § 5 ; Livre 7 (contraintes et dictionnaire) |
+| Patrons | Livre 1, § 1 (principes) et § 14 (décisions) |
+| Interfaces | Livre 5 (écrans) ; Livre 8 (API) ; Livre 6 (éditions) |
+| Structure | Livre 1, § 12 (organisation du code) |
+| Interactions | Livre 2, diagrammes de séquence |
+| Dynamique d'états | Cahier d'analyse, chapitre 12 (cycles de vie) ; Livre 1, § 7 |
+| Algorithmes | Livre 4 (règles et algorithmes du moteur) |
+| Ressources | Livre 1, § 4 (dimensionnement) ; Livre 12 (exploitation) |
+
+La traçabilité des exigences vers la conception et les tests est donnée en annexe (Livre 15, matrice générée).
+
+| Version | Date | Auteur | Objet |
+| --- | --- | --- | --- |
+| 0.1 | 18/11/2026 | J. C. BOKENGUE | Création du document |
+| 0.2 | 23/11/2026 | J. C. BOKENGUE | Redoublants, acquis et dettes (Q16 à Q21) ; profils présentés comme propositions (H7) ; passage en document vivant dans le dépôt |
+| 0.3 | 01/12/2026 | J. C. BOKENGUE | Pièces fournies par la FSEG (maquettes 2025-2026, PV, fiches de délibération, registre et reçu de préinscription) : pondération par matière, délibération par bandes, tranches statistiques. Reçu bancaire parmi les pièces de préinscription (RG-37) ; questionnaire complémentaire QV/2026-02 (Q35 à Q52). Suites de la visite du 27/11/2026 (rapport CENADI/DEL/FSEG/RAT/2026-01) : préinscription dans le périmètre, spécialités, crédits par matière et validation par UE, codification littérale, statistiques par tranches, moratoire et rétention des résultats, double contrôle des anonymats ; constats sur le serveur |
+| 0.4 | 01/12/2026 | J. C. BOKENGUE | Dossier de conception détaillée en 13 livres, assemblé depuis les sources du dépôt (référentiel, règles, écrans, éditions, données, API, habilitations, tests, reprise, exploitation) |
+| 0.5 | 02/12/2026 | J. C. BOKENGUE | Saisie des en-têtes de copies (RG-39 : non-autorisés et matricules inconnus enregistrés) ; charte graphique tirée du logo de l'université ; application bilingue français / anglais (DA-16, Q59 à Q61) ; affectation des enseignants aux matières (RG-40, DA-17) ; en-tête « français · logo · anglais » saisi dans une langue et traduit automatiquement (RG-41, DA-18) |
+| 0.6 | 02/12/2026 | J. C. BOKENGUE | Prise en compte du retour de la FSEG au questionnaire de validation (02/12/2026) : statuts V / NV / absent, délibération après rattrapage seulement, mention « (R) » = rattrapage, matières reprises dans l'année en cours, ex aequo par ordre alphabétique, anonymats au composteur, commission de contrôle ; demandes nouvelles : blocage des matricules (RG-43), arriérés (RG-42), paiements par niveau, classement croissant |
+| 0.7 | 02/12/2026 | J. C. BOKENGUE | Livre 2 « Modélisation UML » (17 diagrammes : cas d'utilisation, classes, séquences, états, activités) tenu en sources texte ; insertion automatique des maquettes d'écrans et des images déposées dans `images/` |
+| 0.8 | 02/12/2026 | J. C. BOKENGUE | Revue d'ensemble : documents de référence alignés (cahier des charges v0.2, note de cadrage v0.4, matrice v0.2) ; contradictions corrigées (É-10, É-15, matières dues) ; versions 1.0 et 1.1 ; deux opérateurs de saisie (DA-19) ; export unique par `pnpm docs:dossier` ; liste des étudiants préinscrits (É-23) |
+| 0.9 | 03/12/2026 | J. C. BOKENGUE | Éditions : un PV des notes par matière signé par l'enseignant responsable, PV semestriel avec pourcentage de crédits, PV annuel portant la décision, PV récapitulatif du cycle, documents du jury de synthèse et listes additives (RG-44), noir sur blanc, pied de page paramétré ; maquettes Stitch intégrées (45 vues) ; tableau de bord de pilotage du Doyen (É-26, F-70) ; matrice de traçabilité générée ; journal d'audit chaîné (DA-20) ; analyse des menaces et protection des données personnelles (loi n° 2024/017) ; fiches de cas d'utilisation ; procédures d'incident ; fiches détaillées des décisions ; correspondance avec IEEE 1016 |
+| 0.10 | 04/12/2026 | J. C. BOKENGUE | Workflows des modules (Livre 2) : vue d'ensemble de l'année et treize workflows (paramétrage, préinscription, inscription et paiements, programmes, notes de TD, session d'examen, délibération et publication, requêtes, fin d'année et jury de synthèse, identité et blocages, comptes, clôture de l'année, reprise), chacun avec son diagramme en couloirs ou ses renvois, et le tableau étape, profil, écran, fonction, état, condition bloquante ; diagrammes de cas d'utilisation refaits : connexion et session, puis un diagramme par profil (douze diagrammes) |
+| 0.11 | 04/12/2026 | J. C. BOKENGUE | Base de données PostgreSQL installée sur le serveur, hors conteneur (DA-21) ; légende des droits E, V, L ; référentiel du Livre 3 présenté comme exemple ; charte du système de design Stitch ; paramétrage par modèle Excel (É-27, F-71, RG-45) ; vues Stitch manquantes (comptes, enseignants, saisie de secours, paramétrage, menu latéral) ; dictionnaire des données en tables, colonnes, clés primaires et étrangères, avec un diagramme entité-association par domaine ; introduction illustrée aux règles de calcul (Livre 4, section 0) |
+| 0.39 | 11/12/2026 | Équipe de développement | Intégration continue et livraison en place (tâches I0-04 et I0-06) : dépôt GitHub et GitHub Actions, chaîne compatible Gitea Actions sans modification (DA-24) ; base PostgreSQL jetable configurée par le même SQL que les postes ; paquet de livraison sur étiquette ; § 2, § 4, § 12 (12.1 à 12.4) et procédure P4 mis à jour |
+| 0.38 | 10/12/2026 | J. C. BOKENGUE | Enseignants et affectations en phase 1 (tâche I1-06b élargie à la fiche enseignant, I3-07 réduite aux salles et effectifs) ; enseignant responsable dans le cartouche du PV des notes par matière et dans l'en-tête de la liste des notes de TD |
+| 0.37 | 10/12/2026 | J. C. BOKENGUE | RG-53 : impression de la liste en fin de saisie (état `SAISIE_TERMINEE` après génération du PDF, réimpressions journalisées) ; critères ajoutés à É-09, É-10, É-11 ; livrable de la phase 1 : PV des notes par matière |
+| 0.36 | 10/12/2026 | J. C. BOKENGUE | Maquettes des écrans mises à jour (nouvel export du 10/12/2026 : 60 écrans, menu latéral commun refait) ; 21 écrans illustrés pour la première fois (années, matière, salles, enseignant, comptes, moratoires, parcours par niveau, préinscrits, pilotage, paramétrage Excel, lecture automatique, guichet mobile) ; composants communs V00 et V45 ajoutés ; maquettes des éditions inchangées |
+| 0.35 | 10/12/2026 | J. C. BOKENGUE | Alignement sur la note de présentation des phases (validée) : versions 1.0 et 1.1 remplacées par les phases 1 à 3 et les évolutions ultérieures (parties 15, 50, 70, 82 ; écrans É-03, É-10, É-11, É-21, É-23 ; habilitations ; RG-33, RG-41, RG-48, RG-49) ; production sur un PC de la faculté pendant les phases 1 et 2, serveur dédié proposé après la mise en production ; Q22-bis close (grille appliquée telle quelle) |
+| 0.34 | 08/12/2026 | J. C. BOKENGUE | Lecture automatique (OCR et écriture manuscrite) des en-têtes de copies et des fiches de report reportée en phase 3 : saisie manuelle dans le POC et en phase 2 (82-B, É-10, É-11, É-29, RG-49) |
+| 0.33 | 08/12/2026 | J. C. BOKENGUE | Maquette É-29 V58 « Lecture des fiches de report » (épreuve ECO1101, image de la fiche et valeurs lues avec vignette, confiance et contrôle) |
+| 0.32 | 08/12/2026 | J. C. BOKENGUE | Reprise candidature par candidature ; connecteur de l'API de l'université préparé sur simulateur (82-C.3 : interface `SourceCandidatures`, correspondance des champs paramétrable, activation par paramètre) ; R-06 ; É-23 |
+| 0.31 | 08/12/2026 | J. C. BOKENGUE | RG-08, RG-09, RG-52 : frais de préinscription (nouveau) ou frais médicaux (ancien) exigés pour composer, en plus des droits universitaires, sauf moratoire ; modèle Excel d'inscription v1.3 (colonnes PRÉINSC. / F. MÉD., Reçu PI / FM, MORATOIRE) |
+| 0.30 | 08/12/2026 | J. C. BOKENGUE | En-tête des documents selon le modèle des documents de préinscription de la FSEG : logos de l'université et de la faculté côte à côte, ligne de coordonnées, sans ligne du ministère (`Etablissement.coordonneesEntete`, É-21) ; maquettes des éditions régénérées ; RG-52 précisée |
+| 0.29 | 08/12/2026 | J. C. BOKENGUE | Lecture de la fiche de préinscription de l'université (82-B.5) : couche texte du PDF et code QR, sans OCR, numéro de dossier UEB-AAAA-NNNNNN en `referenceExterne`, contrôles, champs repris et non repris ; RG-33, RG-52 (montants à clarifier) ; É-23 |
+| 0.28 | 08/12/2026 | J. C. BOKENGUE | G1 : format du document observé corrigé (portrait) ; renvoi au cahier d'analyse v0.19 |
+| 0.27 | 08/12/2026 | J. C. BOKENGUE | Relevé de notes (G10) : griffes en haut (service des diplômes à gauche, affaires académiques à droite), seule signature du Doyen en bas ; maquette régénérée |
+| 0.26 | 08/12/2026 | J. C. BOKENGUE | Grille de notation (RG-27, algorithme A3 bis, paramètre `grilleNotation`, `Resultat.points`, `mention`, `mgp`) ; éditions : cote et mention sur le PV des notes, cote sur les PV semestriel, annuel et du cycle, cotes, points, moyenne pondérée sur 4, mention bilingue et rappel de la grille sur le relevé ; maquettes régénérées |
+| 0.25 | 08/12/2026 | J. C. BOKENGUE | Frais médicaux (RG-52 ; `Paiement.nature`, `Inscription.fraisMedicaux`, paramètres `fraisPreinscription` et `fraisMedicaux` ; É-07) ; RG-37b : relevés de la banque sur demande et rapprochement ; canal FICHE_NUMERIQUE (fichier téléchargé depuis le site, sans numérisation) ; RG-31 : anonymat tamponné juste après l'épreuve |
+| 0.24 | 08/12/2026 | J. C. BOKENGUE | Préinscription : fiche numérisée et lue (canal FICHE_NUMERISEE, version 1.0), réception par l'API de l'université (canal API_UNIVERSITE, partie 82-C, `DossierPreinscription.referenceExterne`) ; RG-33, RG-37b (vérification manuelle, aucune transmission de la banque), RG-49 ; incrément R-06 |
+| 0.23 | 07/12/2026 | J. C. BOKENGUE | Reçoit du cahier d'analyse restructuré la matrice de compatibilité des profils et le mode « équipe réduite » (§ 9, partie 86) ; renvois au cahier mis à jour |
+| 0.22 | 07/12/2026 | J. C. BOKENGUE | Réponses de la FSEG du 06/12/2026 : règles RG-08, RG-09, RG-29, RG-31, RG-33 à RG-35, RG-37b, RG-38 mises à jour, RG-50 (équipe réduite) et RG-51 (fichier de notes de TD) ajoutées, barème des lettres proposé ; schéma : dossier IMPORTE et EN_COMMISSION, pièces fondamentales, certification et code QR des reçus ; habilitations : mode de séparation et profil « Agent CISI » ; éditions : relevé (visas et signature du Doyen), profil académique par UE (G10 bis) ; spécialité SEG et matricules des maquettes ; préinscription hors ligne suspendue |
+| 0.21 | 07/12/2026 | J. C. BOKENGUE | Éditions (décisions de la FSEG du 07/12/2026) : nouvel en-tête (ministère, BP, deux logos superposés possibles : `Etablissement.logoCentreSecondChemin`) ; G1 en portrait sans signature ni date ; G2 avec la moyenne du semestre ; G2 et G3 signés par les membres du jury seuls ; G10 avec la session (N ou R) et la date de chaque note ; listes de contrôle inchangées hors en-tête ; maquettes des éditions régénérées |
+| 0.20 | 05/12/2026 | J. C. BOKENGUE | Approfondissements : architecture applicative (§ 3.1 à 3.10 : composants UML, anatomie des modules et dépendances, traitement d'une écriture, transactions et verrous, catalogue des erreurs, interface web, langues, éditions PDF, tâches différées, fichiers et configuration) ; cycle de vie des sessions (§ 7.1 à 7.4 : gardes et effets de chaque transition, normale et rattrapage, recalcul après requête, données modifiables par état) ; moteur de calcul (A9 rattrapage, A10 comparaison d'exécutions, A11 quinze cas limites) ; huit diagrammes de séquence et deux d'états supplémentaires ; qualité et intégration continue (§ 12.1 à 12.5 : normes, seuils de tests, chaîne d'intégration, livraison, définition de terminé) ; exploitation (P9 surveillance, P10 performances, P11 reprise après sinistre) ; schéma : `TacheDifferee`, `DocumentEdite.remplaceParId` ; API : `/taches/{id}`, `/sante`, `/sessions/{id}/renvoyer-saisie` |
+| 0.19 | 05/12/2026 | J. C. BOKENGUE | § 4 : diagramme de déploiement UML (nœuds, environnements d'exécution, artefacts, protocoles, éléments de la version 1.1) et schéma des environnements et du chemin de livraison |
+| 0.18 | 05/12/2026 | J. C. BOKENGUE | Références alignées sur le cahier d'analyse CA/2026-01 (DR2), qui remplace le cahier des charges et la matrice des rôles |
+| 0.17 | 04/12/2026 | J. C. BOKENGUE | Analyse sortie du dossier vers le cahier d'analyse (CA/2026-01), qui remplace le cahier des charges et la matrice des rôles : cas d'utilisation, fiches UC, processus W-00 à W-13, états et activités déplacés dans `docs/analyse/` ; Livre 2 recentré sur la modélisation de conception (classes, séquences) ; plan de recette appuyé sur les 22 fiches UC |
+| 0.16 | 04/12/2026 | J. C. BOKENGUE | Nouveau logo de la FSEG : page de garde, identité visuelle (usage, pastille blanche, tailles minimales), écran de connexion, descriptions Stitch |
+| 0.15 | 04/12/2026 | J. C. BOKENGUE | Toutes les opérations CRUD (créer, consulter, modifier, supprimer) en fenêtres modales, avec le tableau des fenêtres par écran (gabarit, règle 9 ; É-04, É-06, É-16, É-20, É-23, É-24) ; lecture automatique réaffirmée comme mode supplémentaire, désactivé par défaut, la saisie manuelle restant inchangée (Livre 13 B, RG-49, É-10, É-11, É-29, DA-23) |
+| 0.14 | 04/12/2026 | J. C. BOKENGUE | Lecture des en-têtes de copies adaptée aux cahiers achetés et au composteur : plus d'en-tête à cases ; matricule lu par liste fermée des inscrits de l'épreuve, nom comme second indice, trois candidats proposés en cas de doute, gabarit du modèle de cahier ; fiche de report pré-imprimée à partir de la plage de numéros de l'épreuve (Livre 13 B.4, É-29, G11, Q78) |
+| 0.13 | 04/12/2026 | J. C. BOKENGUE | Création, modification et suppression dans des fenêtres modales (gabarit, règle 9 ; É-06, É-19, É-20) ; préinscription hors ligne : rendez-vous de retrait sur le récépissé, paquet de retour des fiches avec matricule et liste de remise, remise enregistrée (RG-48, É-28, Livre 13) |
+| 0.12 | 04/12/2026 | J. C. BOKENGUE | Cycle de vie des comptes : activer, désactiver, supprimer (RG-46) ; redoublants et dettes gérés niveau par niveau (RG-47, É-22) ; nouveau Livre 13 : préinscription hors ligne par application web progressive (DA-22, RG-48, É-28) et lecture automatique OCR et manuscrite des dossiers, en-têtes et fiches de report (DA-23, RG-49, É-29, édition G11) ; Livres 14 et 15 renumérotés |
+
+## 1. Principes d'architecture
+
+La conception repose sur sept principes, chacun dérivé d'une exigence du cahier d'analyse ou d'une contrainte du terrain.
+
+| N° | Principe | Pourquoi | Exigence liée |
+| --- | --- | --- | --- |
+| P1 | **Monolithe modulaire** : une seule application, découpée en modules métier aux frontières nettes | Une petite équipe, un seul serveur : des microservices ajouteraient de la complexité sans bénéfice | ENF-11 |
+| P2 | **Règles en données, pas en code** : barèmes, pondérations, seuils, arrondis et règles de passage sont des paramètres versionnés par année | Les réponses de la FSEG changent un réglage, pas le programme ; c'est ce qui manque à l'outil actuel | F-05, ENF-11 |
+| P3 | **Calcul pur et rejouable** : les résultats sont recalculés à partir des notes et des règles, jamais saisis à la main | Un même semestre recalculé donne toujours le même PV ; la recette compare avec des résultats réels | RG-01 à RG-17, CA-01 |
+| P4 | **Rien ne s'efface** : notes, paiements et décisions sont historisés ; une correction crée une nouvelle version motivée | Traçabilité et défense en cas de requête ou de contestation | ENF-03, ENF-04, F-54 |
+| P5 | **Sécurité par rôle côté serveur** : chaque appel est vérifié contre la matrice des habilitations, y compris les incompatibilités | L'interface peut masquer un bouton, seul le serveur protège réellement | ENF-01, ENF-02, DR3 |
+| P6 | **Local d'abord** : tout fonctionne sur le réseau local, sans dépendance à Internet ni à un service en ligne | Connexion Starlink, coupures possibles | ENF-05 |
+| P7 | **Indépendance** : technologies libres et répandues, code et documentation remis à l'administration | Mettre fin à la dépendance envers un prestataire | ENF-10 |
+| P8 | **Bilingue par construction** : aucun texte d'interface, de message ou d'édition n'est écrit dans le code ; tout passe par des catalogues français et anglais, et chaque utilisateur choisit sa langue | Le Cameroun est officiellement bilingue ; l'université accueille des étudiants et des enseignants anglophones ; l'en-tête des documents est déjà bilingue. Ajouter l'anglais après coup obligerait à reprendre chaque écran | ENF-08, DA-16 |
+
+## 2. Choix technologiques
+
+La pile proposée est entièrement libre, en TypeScript de bout en bout, et tient sur un seul serveur Linux. Ces choix sont des propositions de la DEL ; chacun est consigné dans le registre des décisions (section 14).
+
+| Couche | Choix proposé | Justification | Alternative écartée |
+| --- | --- | --- | --- |
+| Système du serveur | Ubuntu Server 24.04 LTS | Support long, documentation abondante, pilotes larges | Rocky Linux 9, si la DEL standardise sur la famille Red Hat |
+| Base de données | PostgreSQL 16 ou plus récent | Transactions fiables, contraintes d'intégrité, déclencheurs pour le journal, sauvegarde simple | MySQL : contraintes et déclencheurs moins riches |
+| Serveur d'application | Node.js LTS + NestJS (TypeScript) | Structure en modules imposée par le cadre, injection de dépendances, validation des entrées ; même langage que l'interface | Django (Python) : excellent, mais deux langages à maintenir |
+| Accès aux données | Prisma (schéma, migrations, requêtes typées) | Schéma lisible, migrations versionnées, erreurs détectées à la compilation | TypeORM : moins strict |
+| Interface | React + TypeScript, construit avec Vite | Très répandu, nombreux développeurs disponibles au Cameroun | Angular : plus lourd pour une petite équipe |
+| Composants d'interface | Mantine (formulaires, tableaux, notifications) + TanStack Table et TanStack Query | Grilles de saisie rapides, filtres, pagination, cache des données | Material UI : esthétique plus imposée |
+| Calcul décimal | decimal.js côté serveur, type NUMERIC en base | Évite les erreurs d'arrondi des nombres à virgule flottante sur les moyennes | Calcul en flottants : risque d'écart de 0,01 sur un PV |
+| Éditions PDF | Gabarits HTML + Chromium sans interface (Playwright) | Reproduit fidèlement les modèles officiels, en-têtes et tableaux ; gabarits modifiables sans développeur spécialisé | pdfmake : mise en page plus difficile à ajuster |
+| Import et export Excel | ExcelJS | Lecture et écriture des fichiers .xlsx, sans Microsoft Office | Conversion CSV seule : perd la mise en forme |
+| Serveur web | Nginx en frontal (HTTPS, fichiers statiques, limites de taille) | Éprouvé, léger | Apache |
+| Base de données | PostgreSQL 16 **installé directement sur le système du serveur** (paquets officiels PGDG, service systemd), hors de tout conteneur (DA-21) | Données sur les disques en miroir du serveur, sans dépendre du moteur de conteneurs ; réglages, sauvegardes (pg_dump, archivage des journaux de transactions) et montées de version (pg_upgrade) avec les outils standard de PostgreSQL, connus des administrateurs | Base dans un conteneur : volume Docker à protéger, arrêt de la base si le moteur Docker s'arrête ou se met à jour |
+| Déploiement de l'application | Docker Compose pour l'application seule : API (avec Chromium pour les PDF), interface web derrière Nginx, traduction locale | Installation reproductible, mise à jour et retour arrière en une commande, sans toucher à la base | Services systemd installés à la main |
+| Code source et intégration continue | GitHub (dépôt de l'équipe) + GitHub Actions ; chaîne écrite pour tourner aussi sous Gitea Actions (act_runner) sans modification (DA-24) | Disponible dès le démarrage, sans serveur à installer ; tests automatiques à chaque demande de fusion ; bascule vers une forge de l'administration possible à tout moment | Gitea + act_runner hébergés par la DEL dès le départ : serveur et runner à installer avant le premier commit ; reste la cible si l'administration l'exige (ENF-10) |
+
+**Technologies examinées et non retenues pour la version 1.0** : cache Redis (inutile à l'échelle d'une faculté : le cache en mémoire de l'API suffit pour le tableau de bord) ; file de tâches BullMQ (les éditions longues passent par une file en base) ; serveur d'identité Keycloak (comptes locaux suffisants, sans annuaire de l'université à raccorder) ; application hors ligne (le réseau local est la condition d'usage) ; déploiements progressifs sans interruption (les mises à jour se font hors des périodes sensibles, P4). Chacune pourra être réexaminée si l'application est étendue à d'autres facultés.
+
+## 3. Architecture logique
+
+L'application est un monolithe modulaire en quatre couches ; chaque requête traverse le contrôle d'habilitation avant d'atteindre un module métier, et seul le moteur de calcul produit des résultats.
+
+```mermaid
+flowchart TB
+  UI["Interface web React<br/>navigateur des postes"]
+  subgraph API["Serveur d'application NestJS"]
+    direction TB
+    GATE["Authentification + contrôle d'habilitation<br/>matrice des rôles et incompatibilités"]
+    subgraph MOD["Modules métier"]
+      PAR["Paramétrage académique"]
+      ETU["Référentiel étudiants"]
+      INS["Inscriptions et paiements"]
+      EVA["Évaluations : TD, anonymats, examens"]
+      DEL["Délibérations et requêtes"]
+      EDI["Éditions et statistiques"]
+      IMP["Imports et exports"]
+      ADM["Comptes et rôles"]
+    end
+    CALC["Moteur de calcul<br/>fonctions pures, règles versionnées"]
+    AUDIT["Journal d'audit"]
+  end
+  DB[("PostgreSQL")]
+  PDF["Chromium sans interface<br/>génération PDF"]
+  FS[("Stockage fichiers<br/>imports, PDF archivés")]
+  UI -->|HTTPS, API REST| GATE
+  GATE --> MOD
+  EVA --> CALC
+  DEL --> CALC
+  EDI --> CALC
+  MOD --> AUDIT
+  MOD --> DB
+  AUDIT --> DB
+  EDI --> PDF
+  IMP --> FS
+  EDI --> FS
+```
+
+**Rôle des modules**
+
+| Module | Responsabilité | Fonctions |
+| --- | --- | --- |
+| Paramétrage académique | Identité de l'établissement (en-tête, logos, signataires), années, cycles, niveaux, filières, UE, matières, jeux de règles | F-01 à F-06, F-57 |
+| Référentiel étudiants | Import, mise à jour, saisie de secours, consultation | F-07 à F-10 |
+| Inscriptions et paiements | Inscription annuelle, reçus, situation financière, autorisations à composer | F-11 à F-15 |
+| Évaluations | Notes de TD, anonymats, notes d'examen, contrôles, levée d'anonymat | F-16 à F-26, F-32 |
+| Moteur de calcul | Notes finales, résultats d'UE et de semestre, admis au rattrapage, application des décisions du jury | F-27 à F-31 |
+| Délibérations et requêtes | PV provisoire, décisions du jury, verrouillage, requêtes, publication | F-33 à F-40 |
+| Éditions et statistiques | PV, relevés, listes, tableaux statistiques | F-41 à F-48 |
+| Imports et exports | Lecture et contrôle des fichiers Excel, exports | F-06, F-07, F-17, F-44 |
+| Comptes et rôles | Utilisateurs, profils, périmètres, incompatibilités | F-52, F-53 |
+| Journal d'audit | Trace de toute opération sensible | F-54, F-55 |
+
+Règle de dépendance : un module n'appelle un autre module que par ses services publics, jamais par ses tables. Le moteur de calcul ne lit ni n'écrit la base : il reçoit des données et des règles, il rend des résultats, ce qui le rend testable isolément.
+
+<!-- inclure: parties/15-architecture-applicative.md -->
+
+## 4. Architecture physique et déploiement
+
+Toute l'application tient sur un serveur Linux du réseau local de la faculté ; les postes y accèdent par un navigateur, et Internet ne sert qu'aux mises à jour et à l'envoi des sauvegardes hors site.
+
+**Diagramme de déploiement (UML)** : nœuds matériels (« device »), environnements d'exécution (« executionEnvironment »), artefacts déployés et protocoles de communication. Les éléments en pointillés appartiennent à la version 1.1 proposée.
+
+```plantuml
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam nodeBackgroundColor #F7F7F7
+skinparam nodeBorderColor #1A4A2E
+skinparam artifactBackgroundColor #FFFFFF
+skinparam databaseBackgroundColor #FBF6E6
+top to bottom direction
+
+node "Poste de travail\n<<device>>\nPC de la faculté, 1366 × 768 min." as POSTE {
+  node "Navigateur\n<<executionEnvironment>>\nChrome, Firefox ou Edge récents" as NAV {
+    artifact "Interface React\n(fichiers statiques)" as UI
+  }
+}
+node "Imprimante\n<<device>>" as IMP
+
+node "Serveur de la FSEG\n<<device>>\n6 cœurs, 16 à 32 Go, 2 SSD en miroir\nIP fixe, notes.fseg.local" as SRV {
+  node "Ubuntu Server 24.04 LTS\n<<executionEnvironment>>" as OS {
+    node "Docker Compose\n<<executionEnvironment>>" as DOCKER {
+      artifact "nginx\n(HTTPS, fichiers statiques)" as NGINX
+      artifact "api\n(NestJS + Chromium pour les PDF)" as API
+      artifact "traduction\n(LibreTranslate, FR-EN)" as TRAD
+      artifact "lecture (1.1)\n(OCR et lecture manuscrite)" as LECT #line.dashed
+    }
+    database "PostgreSQL 16\n<<executionEnvironment>>\nservice systemd, hors conteneur" as PG
+    artifact "Sauvegarde\n(pg_dump quotidien,\narchivage WAL, cron)" as BK
+  }
+}
+node "Onduleur\n<<device>>\n15 min au moins" as UPS
+node "Disque externe ou NAS\n<<device>>\n2 To, chiffré" as USB
+node "Copie hors du local\n<<device>>\nsupport rangé ailleurs, hebdomadaire" as HORS
+
+node "Portable enrôlé (1.1)\n<<device>>" as PORT #line.dashed {
+  node "Navigateur (PWA hors ligne)\n<<executionEnvironment>>" as PWA #line.dashed {
+    artifact "Application de préinscription\n+ base locale chiffrée" as APWA #line.dashed
+  }
+}
+node "Scanner (1.1)\n<<device>>" as SCAN #line.dashed
+
+NAV --> NGINX : HTTPS 443\n(réseau local)
+POSTE --> IMP : impression des PDF
+NGINX --> API : HTTP interne
+API --> PG : TCP 5432\n(pont Docker, rôle fseg_app)
+API --> TRAD : HTTP interne
+API ..> LECT : HTTP interne
+BK --> PG : pg_dump
+BK --> USB : USB 3, chiffré
+USB ..> HORS : rotation hebdomadaire
+UPS --> SRV : alimentation secourue
+PWA ..> NGINX : HTTPS 443\nsynchronisation au retour
+SCAN ..> POSTE : PDF numérisés
+@enduml
+```
+
+**Vue réseau simplifiée**
+
+```mermaid
+flowchart LR
+  subgraph LAN["Réseau local de la FSEG"]
+    P1["Postes de saisie<br/>navigateur"]
+    P2["Poste du responsable<br/>des examens"]
+    PR["Imprimante"]
+    subgraph SRV["Serveur Linux Ubuntu 24.04 - disques en miroir"]
+      subgraph DC["Conteneurs Docker Compose : application seule"]
+        NG["Nginx<br/>HTTPS, fichiers statiques"]
+        APP["Application NestJS<br/>+ Chromium pour les PDF"]
+        TR["Traduction locale<br/>LibreTranslate"]
+      end
+      PG[("PostgreSQL 16<br/>installé sur le système<br/>service systemd")]
+      BK["Sauvegarde quotidienne<br/>pg_dump + archivage WAL<br/>(cron du système)"]
+    end
+    USB[("Disque externe<br/>de sauvegarde")]
+    UPS["Onduleur"]
+  end
+  NET["Internet - Starlink"]
+  P1 --> NG
+  P2 --> NG
+  P2 --> PR
+  NG --> APP
+  APP --> PG
+  APP --> TR
+  BK --> PG
+  BK --> USB
+  UPS -.alimente.-> SRV
+  SRV -.mises à jour, copie hors site.-> NET
+```
+
+**Base de données hors conteneur (DA-21)** : PostgreSQL est installé sur le système du serveur, ses données sur les disques en miroir (`/var/lib/postgresql`). Les conteneurs de l'application s'y connectent par le pont réseau Docker ; PostgreSQL n'écoute que sur `localhost` et sur l'adresse de ce pont, et `pg_hba.conf` n'accepte que les deux rôles de l'application (`fseg_admin` pour les migrations, `fseg_app` pour l'exploitation, sans UPDATE ni DELETE sur le journal). Arrêter, mettre à jour ou reconstruire les conteneurs ne touche jamais aux données.
+
+**Traduction locale** : un conteneur LibreTranslate (logiciel libre, modèles français et anglais installés une fois, environ 1 Go de mémoire) traduit les textes paramétrés sans aucun appel à Internet (RG-41). Il n'est consulté qu'après le glossaire de l'application ; s'il est arrêté, l'application continue de fonctionner et signale les textes « À traduire ».
+
+**Environnements et chemin de livraison**
+
+```mermaid
+flowchart LR
+  GIT[("Dépôt GitHub<br/>+ intégration continue<br/>(compatible Gitea, DA-24)")]
+  subgraph CEN["CENADI"]
+    DEV["Développement<br/>postes des développeurs<br/>jeu de données fictif"]
+    REC["Recette<br/>serveur ou VM du CENADI<br/>semestre réel anonymisé"]
+  end
+  subgraph FSEG["FSEG – réseau local"]
+    PROD["Production<br/>serveur de la faculté<br/>données réelles"]
+  end
+  DEV -- "commit, revue" --> GIT
+  GIT -- "images construites,<br/>tests et contrôles passés" --> REC
+  REC -- "version validée par la FSEG<br/>(PV de recette)" --> PROD
+```
+
+**Environnements**
+
+| Environnement | Lieu | Usage | Données |
+| --- | --- | --- | --- |
+| Développement | Postes des développeurs, CENADI | Programmation et tests unitaires | Jeu fictif |
+| Recette | Serveur ou machine virtuelle du CENADI | Démonstrations à la FSEG, tests sur un semestre réel anonymisé | Copie anonymisée |
+| Production | PC de la faculté distinct du poste de SYGETU (phases 1 et 2), puis serveur dédié (phase 3) | Exploitation réelle | Données réelles |
+
+**Dimensionnement du serveur dédié, proposé après la mise en production** (audit du 27/11/2026, DR5 ; à confirmer sur les mesures des phases 1 et 2) : processeur 64 bits de 6 cœurs ou plus, 16 Go de mémoire (32 Go recommandés), deux SSD de 500 Go en miroir, carte réseau 1 Gbit/s, onduleur dédié d'au moins 15 minutes d'autonomie, disque externe ou NAS de 2 To pour les sauvegardes.
+
+**Constat de l'audit** : le serveur actuel (poste de bureau HP 290 G4, 4 Go de mémoire, disque unique, Windows Server 2012 R2 sans correctifs depuis octobre 2026) héberge SYGETU et n'accueillera pas la nouvelle application. Il reste dédié à SYGETU jusqu'à la reprise des données, puis pourra servir de serveur de recette ou de sauvegarde après ajout de mémoire et passage sous Linux.
+
+**Préinscription en ligne** (phase 3) : elle se fait sur la plateforme de l'université (Q30). La faculté reprend le fichier numérique de la fiche de préinscription, téléchargé depuis le site de l'université, et le fait lire (canal FICHE_NUMERIQUE) ; plus tard, le serveur de la faculté interrogera l'API de la plateforme (canal API_UNIVERSITE, partie 82-C). Le cœur de l'application reste sur le réseau local et n'est pas exposé à Internet : c'est lui qui appelle l'université, jamais l'inverse.
+
+**Réseau** : adresse IP fixe pour le serveur, nom local (par exemple `notes.fseg.local`), certificat HTTPS délivré par une autorité interne et installé sur les postes. Aucun port du serveur n'est ouvert depuis Internet.
+
+## 5. Modèle de données
+
+Le modèle sépare trois familles : la structure académique d'une année (maquette et règles), le parcours de l'étudiant (inscription, paiements, copies, notes) et les résultats calculés. Les notes et décisions sont conservées en versions successives, jamais écrasées.
+
+```mermaid
+erDiagram
+  ANNEE_ACADEMIQUE ||--o{ FORMATION : propose
+  ANNEE_ACADEMIQUE ||--o{ JEU_REGLES : applique
+  ANNEE_ACADEMIQUE ||--o{ SESSION : organise
+  NIVEAU ||--o{ FORMATION : decline
+  FILIERE ||--o{ FORMATION : decline
+  FORMATION ||--o{ UE : comprend
+  UE ||--o{ MATIERE : regroupe
+  ETUDIANT ||--o{ INSCRIPTION : prend
+  FORMATION ||--o{ INSCRIPTION : accueille
+  INSCRIPTION ||--o{ PAIEMENT : regle
+  INSCRIPTION ||--o{ NOTE_TD : obtient
+  MATIERE ||--o{ NOTE_TD : evalue
+  MATIERE ||--o{ EPREUVE : donne_lieu
+  SESSION ||--o{ EPREUVE : planifie
+  EPREUVE ||--o{ COPIE : recoit
+  INSCRIPTION ||--o{ COPIE : depose
+  COPIE ||--o{ NOTE_EXAMEN : porte
+  INSCRIPTION ||--o{ RESULTAT : obtient
+  SESSION ||--o{ RESULTAT : produit
+  SESSION ||--o{ DECISION_JURY : arrete
+  RESULTAT }o--o| DECISION_JURY : modifie_par
+  INSCRIPTION ||--o{ REQUETE : depose
+  INSCRIPTION ||--o{ LIGNE_PROGRAMME : compose
+  MATIERE ||--o{ LIGNE_PROGRAMME : figure_dans
+  ETUDIANT ||--o{ ACQUIS : capitalise
+  FILIERE ||--o{ SPECIALITE : propose
+  SPECIALITE |o--o{ FORMATION : precise
+  CAMPAGNE_PREINSCRIPTION ||--o{ DOSSIER_PREINSCRIPTION : recoit
+  DOSSIER_PREINSCRIPTION ||--o{ PIECE_DOSSIER : contient
+  DOSSIER_PREINSCRIPTION |o--o| ETUDIANT : cree
+  ETUDIANT ||--o{ CORRECTION_IDENTITE : corrige
+  INSCRIPTION ||--o{ MORATOIRE : beneficie
+  INSCRIPTION ||--o{ RETENUE_RESULTATS : retient
+  ACQUIS |o--o{ LIGNE_PROGRAMME : dispense
+  UTILISATEUR ||--o{ AFFECTATION_ROLE : detient
+  UTILISATEUR ||--o{ JOURNAL_AUDIT : genere
+```
+
+**Dictionnaire des tables principales**
+
+| Table | Colonnes principales | Contraintes et remarques |
+| --- | --- | --- |
+| annee_academique | libellé, date de début, date de fin, statut (ouverte, clôturée) | Une seule année ouverte à la saisie |
+| jeu_regles | année, version, paramètres (barèmes, pondérations, seuils, arrondi, règles de passage) au format JSON validé, date d'effet | Figé dès la première saisie de notes ; toute modification crée une nouvelle version (P2) |
+| cycle, niveau, filiere, specialite | code, libellé, rattachements ; la spécialité (option) appartient à une filière | Codes uniques, repris de SYGETU (RG-32) |
+| formation | année, niveau, filière, spécialité éventuelle | Unique (année, niveau, filière, spécialité) : la maquette d'une année |
+| ue, matiere | UE : code, intitulé (et intitulé anglais), semestre, crédits ; matière : code, intitulé (et intitulé anglais), **crédits**, coefficient (reprise), avec TD, mode de TD (présence + CC ou CC seul) | Code unique par formation ; crédits de l'UE = somme des crédits de ses matières (RG-05) |
+| enseignant, affectation_enseignement | Enseignant : nom, prénoms, grade, département, compte ENS, actif ; affectation : matière, enseignant, rôle (responsable, co-intervenant, chargé de TD), groupe de TD, volume horaire, dates de début et de fin, statut (proposée, validée, clôturée, annulée), motif | Un seul responsable validé en cours par matière ; jamais supprimée ; fixe le périmètre du profil enseignant et le nom imprimé sur les PV (RG-40) |
+| etablissement, traduction | Établissement : versions de l'identité, langue de saisie, lignes d'en-tête françaises et anglaises avec leur origine, disposition, logos, signataires ; traduction : texte source, langue, traduction, origine (glossaire, moteur, saisie), relue | Une seule version en vigueur ; glossaire unique par (langue, texte normalisé, langue cible) (RG-41) |
+| etudiant | matricule, noms et prénoms, date et lieu de naissance, sexe, nationalité, région, département, téléphone, courriel, photo, BAC (nature, année, mention), origine (préinscription, import, secours), version | Matricule unique, jamais modifié ; identité modifiable seulement par correction validée (RG-35) |
+| campagne_preinscription | année, dates, niveaux ouverts, pièces exigées, gabarit du matricule | Une par année ; ouverture validée par le responsable de la faculté |
+| dossier_preinscription, piece_dossier | n° de dossier, canal (guichet, en ligne), identité saisie, diplôme d'accès, choix (niveau, filière, spécialité), statut, motif, doublon possible, étudiant créé ; pièces : type, fichier, empreinte, conformité ; pour le reçu bancaire : banque, n° de bordereau, date, montant (frais de préinscription, jamais rattachés aux droits universitaires) | Jamais supprimé ; validé seulement si les pièces obligatoires sont conformes (RG-33) |
+| compteur_matricule | clé (préfixe), dernier numéro | Incrémenté sous verrou dans la transaction de validation (RG-34) |
+| correction_identite | étudiant, champ, ancienne et nouvelle valeur, motif, justificatif, statut, demandeur, valideur | La validation met à jour l'étudiant ; l'historique reste ici |
+| moratoire | inscription, référence de la décision du Doyen, échéance, semestres couverts, montant différé, statut, validé par | Autorise à composer, pas à publier (RG-29) |
+| retenue_resultats | inscription, session, motif (non payé, moratoire), montant dû, levée (date, auteur, motif) | Créée à la publication ; levée au paiement ou par le responsable de la faculté (RG-30) |
+| inscription | étudiant, formation, statut (nouveau, redoublant, passage conditionnel), date, validation du programme | Unique (étudiant, année) |
+| ligne_programme | inscription, matière, type (courante, reprise, dette), dispensée, acquis justificatif, note de TD reportée, motif | Unique (inscription, matière) ; les épreuves, anonymats, calculs et PV partent du programme (RG-19) ; jamais supprimée, annulée avec motif |
+| acquis | étudiant, niveau (matière, UE), code, année d'acquisition, note retenue, note de TD, crédits, origine (calcul, historique), référence du PV, validé par | Relié à l'année en cours par le **code** de la matière ou de l'UE, stable d'une année à l'autre ; créé au verrouillage (RG-26) ou repris de l'historique et validé par le responsable des examens |
+| paiement | inscription, tranche, montant (NUMERIC), date, n° de reçu, banque, statut (valide, annulé), motif d'annulation | Unique (banque, n° de reçu) ; montant strictement positif ; jamais supprimé |
+| session | année, semestre (1 ou 2), type (normale, rattrapage), statut (voir section 7) | Unique (année, semestre, type) |
+| note_td | inscription, matière, présence et participation, contrôle continu, version, auteur, motif, validée | Bornes 0 à 8 et 0 à 12 ; la dernière version valide fait foi |
+| epreuve | matière, session, date, salle, pointage des associations et des notes (auteur, date, référence de la fiche de report) | Unique (matière, session) ; levée d'anonymat impossible sans les deux pointages (RG-31) |
+| copie | épreuve, inscription, numéro d'anonymat | Unique (épreuve, numéro) et (épreuve, inscription) ; lisible par le seul responsable des examens tant que l'anonymat n'est pas levé |
+| note_examen | copie, note ou statut (absent…), version, auteur, motif | Note de 0 à 20 ; rattachée à la copie, jamais directement à l'étudiant |
+| resultat | inscription, session, niveau d'agrégation (matière, UE, semestre, année), référence, note calculée, note délibérée, statut, crédits acquis, cote et points (RG-27), exécution de calcul | Produit uniquement par le moteur ; remplacé à chaque recalcul tant que la session n'est pas verrouillée |
+| decision_jury | session, type (collective, individuelle), portée, borne inférieure, borne supérieure, note attribuée, inscription (si individuelle), motif, date du jury, saisie par | Jamais modifiée après verrouillage ; annulée par une nouvelle décision tracée |
+| requete | inscription, matière, session, motif, statut, décision, nouvelle note, dates | Une requête fondée crée une nouvelle version de note |
+| execution_calcul | session, version du jeu de règles, date, empreinte des données d'entrée | Permet de prouver qu'un PV correspond à des données et à des règles précises |
+| utilisateur, affectation_role | identifiant, nom, mot de passe haché, actif ; profil (code texte défini dans `habilitations.yaml`), périmètre (niveau, filière, matière) | Incompatibilités vérifiées à l'affectation ; les profils sont des propositions à valider par la FSEG, qui peut en ajouter sans migration (H7) |
+| journal_audit | date, utilisateur, action, objet, identifiant, ancienne valeur, nouvelle valeur, adresse IP | Ajout seul : aucune mise à jour ni suppression, même par l'administrateur |
+| lot_import | type, fichier, auteur, date, lignes acceptées, lignes rejetées, rapport | Chaque import est rejouable et justifiable |
+| etablissement | nom de l'université, nom de la faculté, sigles, lignes d'en-tête français et anglais, logo gauche, logo droit (fichiers image), adresse, contacts, signataires par type de document (qualité, nom), version, date d'effet | Une version en vigueur ; chaque modification crée une nouvelle version ; un PV archivé référence la version d'en-tête utilisée à son édition (F-57) |
+
+## 6. Moteur de calcul et règles paramétrables
+
+Le moteur est une bibliothèque de fonctions pures : à données et règles identiques, résultat identique. C'est la pièce la plus critique du projet ; elle est développée et testée en premier, indépendamment des écrans.
+
+**Enchaînement d'un calcul de session**
+
+1. Charger le jeu de règles de l'année dans sa version en vigueur.
+2. Charger, pour chaque inscription, son **programme validé** (matières courantes, reprises, dettes, dispenses), ses acquis et les dernières versions valides des notes de TD et d'examen (RG-19 à RG-21).
+3. Calculer la note finale par matière (RG-01 à RG-04), puis le statut de la matière (RG-05, RG-06).
+4. Agréger par UE (moyenne pondérée par les crédits des matières, validation par UE avec compensation entre ses matières, RG-05), attribuer la cote et les points de l’UE (RG-27), puis agréger par semestre avec la moyenne pondérée sur 4 (RG-12, RG-27).
+5. Appliquer, s'il y en a, les décisions du jury dans l'ordre de leur saisie : décisions collectives, puis individuelles (RG-13).
+6. Déterminer les admis au rattrapage ou en fin d'année (RG-11, RG-16).
+7. Produire les statistiques par tranches de notes (RG-28).
+8. Enregistrer les résultats avec la référence de l'exécution : version des règles, date, empreinte des données d'entrée.
+
+La publication est une étape distincte du calcul : elle crée les retenues des étudiants qui n'ont pas payé ou sont sous moratoire (RG-30). Le moteur calcule tout le monde ; c'est le service de publication et d'édition qui filtre.
+
+**Exemple de jeu de règles** (seuls les barèmes de TD, la pondération et les seuils de droits viennent de l'état de besoin ; l'arrondi, la matière sans TD, l'absence, le rattrapage et la capitalisation sont des hypothèses en attente du questionnaire)
+
+```json
+{
+  "version": 1,
+  "td": { "presence_max": 8, "controle_continu_max": 12 },
+  "ponderation": "par_matiere",   // %EE / %TD / %TPE lus dans la maquette (RG-02)
+  "matiere_sans_td": "note_examen",
+  "arrondi": { "mode": "demi_superieur", "decimales": 2 },
+  "seuil_validation": { "matiere": 10, "ue": 10 },
+  "absent_examen": "non_compose",
+  "rattrapage": { "conserve_td": true, "remplace": "examen" },
+  "droits_universitaires": { "semestre_1": 25000, "semestre_2": 50000 },
+  "capitalisation": "a_confirmer",
+  "redoublement": { "conserve_acquis": "ue_et_matiere", "td_matiere_reprise": "refait", "pv_matiere_reprise": "niveau_de_la_matiere", "mention_pv": "(R)", "droits": "identiques", "redoublements_max": null },
+  "dettes": { "autorisees": null, "max_ue": null, "max_credits": null },
+  "ponderation_ue": "credits",
+  "validation": "ue_avec_compensation",
+  "grille_notation": [ { "min": 18, "cote": "A+", "points": 4.0, "mention": "EXCELLENT" }, "… 13 tranches, RG-27" ],
+  "statistiques": { "tranches": [0, 5, 8, 10, 12, 14, 16, 20] },
+  "retenue": { "seuil_publication": "droits_annuels", "pv_jury_inclut_retenus": true }
+}
+```
+
+**Règles d'implémentation**
+
+- Tous les calculs utilisent l'arithmétique décimale exacte (decimal.js) ; l'arrondi n'intervient qu'aux étapes prévues par le jeu de règles.
+- Le moteur n'accède ni à la base ni au réseau : il reçoit un objet de données et un jeu de règles, il rend des résultats et la liste des anomalies (note manquante, valeur hors barème).
+- Un calcul est refusé tant qu'il reste une note manquante sans statut justificatif (F-28).
+- Chaque règle de gestion a ses tests automatisés ; un semestre réel déjà délibéré, fourni par la FSEG, sert de test de non-régression : zéro écart exigé (CA-01).
+- Une règle nouvelle se traduit d'abord par un paramètre ; on n'écrit du code que si aucun paramètre ne peut l'exprimer.
+
+## 7. Cycle de vie d'une session d'examen
+
+Chaque session suit un cycle d'états ; une action n'est permise que dans l'état prévu, ce qui empêche par exemple de modifier une note après le verrouillage sans réouverture tracée.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Ouverte
+  Ouverte --> Saisie : anonymats attribués
+  Saisie --> Controlee : listes vérifiées
+  Controlee --> Saisie : correction nécessaire
+  Controlee --> AnonymatLeve : levée d'anonymat
+  AnonymatLeve --> Calculee : calcul sans anomalie
+  Calculee --> PVProvisoire : PV provisoire édité
+  PVProvisoire --> Deliberee : décisions du jury saisies
+  Calculee --> Publiee : session sans délibération
+  Deliberee --> Publiee : résultats publiés
+  Publiee --> Verrouillee : délai des requêtes écoulé
+  Publiee --> Publiee : requête fondée, recalcul
+  Verrouillee --> Deliberee : réouverture motivée
+  Verrouillee --> [*]
+```
+
+| État | Ce qui est permis | Qui fait passer à l'état suivant |
+| --- | --- | --- |
+| Ouverte | Saisie des en-têtes de copies (anonymat + matricule) | Opérateur de saisie des en-têtes |
+| Saisie | Saisie des notes d'examen par anonymat | Opérateur de saisie des notes |
+| Contrôlée | Vérification des listes, corrections motivées | Responsable des examens |
+| Anonymat levé | Rapprochement copie – étudiant | Responsable des examens |
+| Calculée | Consultation des résultats par matière | Système, sur demande du responsable des examens |
+| PV provisoire | Préparation de la séance du jury | Responsable des examens |
+| Délibérée | Saisie des décisions collectives et individuelles | Secrétaire du jury |
+| Publiée | Requêtes des étudiants, recalcul ciblé | Responsable des examens |
+| Verrouillée | Lecture seule ; réouverture motivée et tracée | Responsable des examens |
+
+La session normale du 1er semestre passe directement de « Calculée » à « Publiée », faute de délibération (RG-10).
+
+<!-- inclure: parties/35-cycle-de-vie.md -->
+
+## 8. API REST
+
+L'interface et le serveur communiquent uniquement par une API REST en JSON, documentée automatiquement (OpenAPI) et versionnée sous `/api/v1`.
+
+**Conventions**
+
+- Ressources au pluriel, en minuscules : `/api/v1/inscriptions/{id}/paiements`.
+- Lecture par GET, création par POST, modification par PATCH ; aucune suppression physique des notes, paiements et décisions (une annulation est un POST motivé).
+- Les actions de cycle de vie sont des sous-ressources explicites : `POST /sessions/{id}/lever-anonymat`, `/calculer`, `/publier`, `/verrouiller`, `/rouvrir`.
+- Toute écriture sensible exige un champ `motif` lorsqu'elle corrige une valeur existante.
+- Concurrence : chaque ressource modifiable porte un numéro de version ; une modification sur une version périmée est refusée (409), ce qui évite d'écraser la saisie d'un collègue.
+- Erreurs au format uniforme : code stable, message dans la langue de l'utilisateur (français ou anglais), champ concerné.
+- Listes paginées et filtrables (`?niveau=L1&filiere=GES&page=2`).
+
+**Ressources principales**
+
+| Ressource | Opérations | Profils (voir DR3) |
+| --- | --- | --- |
+| `/annees`, `/formations`, `/ues`, `/matieres`, `/regles` | Lecture, création, modification, duplication | GS ; RE valide les règles |
+| `/imports` (étudiants, notes de TD, maquette) | Dépôt du fichier, aperçu et rapport, validation | GS, OSE |
+| `/etudiants` | Lecture, recherche ; création de secours | Tous en lecture ; GS |
+| `/inscriptions`, `/inscriptions/{id}/paiements` | Inscription, enregistrement et annulation de reçus | GS ; RF valide les annulations |
+| `/inscriptions/{id}/programme`, `/etudiants/{id}/acquis` | Génération, ajout de dettes, dispenses, validation ; acquis historiques | GS ; RE valide |
+| `/preinscription/campagnes`, `/preinscription/dossiers`, `/preinscription/dossiers/{id}/pieces`, `/preinscription/dossiers/{id}/valider` | Campagne, saisie et contrôle des dossiers, pièces, validation avec attribution du matricule | GS ; le responsable de la faculté ouvre la campagne |
+| `/etudiants/{id}/corrections` | Demande et validation de correction d'identité | GS ; le responsable de la faculté valide |
+| `/inscriptions/{id}/moratoires`, `/sessions/{id}/retenues` | Moratoires ; liste et levée des résultats retenus | GS ; le responsable de la faculté valide |
+| `/sessions` et ses actions | Cycle de vie (section 7) | RE, SJ |
+| `/epreuves/{id}/copies` | Saisie des en-têtes de copies | OSE ; correspondance complète visible de RE seul |
+| `/copies/{id}/notes` | Saisie et correction des notes d'examen | OSN ; RE valide |
+| `/notes-td` | Saisie, import, validation | OSE ; RE valide |
+| `/sessions/{id}/resultats` | Lecture des résultats calculés | RE, SJ, RF ; ENS pour ses matières |
+| `/sessions/{id}/decisions` | Décisions collectives et individuelles, aperçu de l'effet | SJ |
+| `/requetes` | Enregistrement, traitement | GS, RE |
+| `/editions/{type}` | Génération PDF ou Excel d'un document | Selon le document |
+| `/statistiques` | Tableaux agrégés | GS, RE, RF |
+| `/utilisateurs`, `/roles` | Gestion des comptes et profils | ADM ; RF valide les profils sensibles |
+| `/journal` | Consultation filtrée | ADM, RF ; RE pour les examens |
+
+## 9. Sécurité et traçabilité
+
+La sécurité vise d'abord l'intégrité des notes : personne, administrateur compris, ne doit pouvoir modifier un résultat sans laisser de trace.
+
+| Domaine | Mesure |
+| --- | --- |
+| Authentification | Comptes nominatifs ; mots de passe hachés avec Argon2 ; 10 caractères minimum ; blocage temporaire après 5 échecs ; session par cookie sécurisé (HttpOnly, SameSite) expirant après 30 minutes d'inactivité |
+| Habilitations | Chaque route déclare les profils autorisés ; un garde vérifie le profil, le périmètre (niveau, filière, matière) et l'état de la session ; tests automatisés générés à partir de la matrice DR3 |
+| Incompatibilités | Vérifiées à chaque attribution de profil ; un cumul interdit est refusé, un cumul sous condition est signalé |
+| Anonymat | Les écrans et l'API de saisie ne renvoient que le numéro de copie ; la correspondance avec l'étudiant n'est servie qu'au responsable des examens |
+| Intégrité | Notes, paiements et décisions en versions successives ; contraintes en base (bornes, unicités) en plus des contrôles applicatifs |
+| Journal d'audit | Écrit dans la même transaction que l'opération ; table en ajout seul, protégée par des droits PostgreSQL qui interdisent la modification et la suppression au compte de l'application ; **chaque ligne chaînée à la précédente par une empreinte SHA-256**, vérifiée chaque nuit et ancrée hors de la base (C17, DA-20) : une modification faite directement en base devient visible |
+| Documents définitifs | Référence unique et empreinte du PDF archivé ; un document papier se vérifie par sa référence dans le centre des éditions (É-17) |
+| Double authentification | Proposée pour les profils qui valident et publient (RE, RF, ADM) : code à usage unique d'une application d'authentification (TOTP), sans Internet (Q75) |
+| Transport | HTTPS sur le réseau local avec un certificat interne ; aucun port exposé à Internet |
+| Entrées | Validation systématique des données reçues ; fichiers importés limités en taille et en type, analysés sans exécution de macros |
+| Données personnelles | Exports nominatifs réservés aux profils prévus et journalisés ; copie de recette anonymisée ; principes de la loi n° 2024/017 du 23 décembre 2024 appliqués (Livre 9, « Protection des données personnelles ») |
+| Menaces | Quinze menaces analysées et cotées (méthode STRIDE, probabilité × impact) avec leurs mesures et le risque résiduel ; plan de réponse à incident en cinq phases (Livre 9) |
+| Langue | La langue choisie par l'utilisateur n'a aucun effet sur les droits ; un message d'erreur traduit garde le même code, qui seul sert aux contrôles et au journal |
+| Comptes techniques | La base n'est accessible qu'au conteneur de l'application ; mots de passe techniques hors du code source |
+
+
+<!-- inclure: parties/86-compatibilite-profils.md -->
+
+## 10. Imports, exports et éditions
+
+**Imports en quatre temps** (étudiants, notes de TD, maquette)
+
+1. Dépôt du fichier Excel ou CSV selon un modèle téléchargeable depuis l'application ; fichier conservé dans un lot d'import.
+2. Contrôle ligne par ligne : colonnes attendues, formats, bornes, matricules connus, doublons ; aucune écriture en base à ce stade.
+3. Aperçu : lignes acceptées, lignes rejetées avec leur motif, et pour une mise à jour, les différences avec les données existantes.
+4. Validation par l'utilisateur : écriture en une seule transaction, journalisée ; en cas d'erreur, rien n'est écrit.
+
+La préinscription étant désormais gérée dans l'application (É-23), l'import d'étudiants sert à la reprise des données de SYGETU. Le format exact des fichiers de reprise et de la plateforme de TD sera fixé dès réception d'exemples (questions Q11 et Q12). L'import accepte une table de correspondance de colonnes, pour s'adapter à un fichier qui change sans modifier le code.
+
+**Éditions**
+
+- Chaque document est un gabarit HTML alimenté par les données, converti en PDF par Chromium ; l'en-tête de l'Université d'Ebolowa et de la FSEG, la pagination et les zones de signature font partie du gabarit.
+- Les gabarits reproduisent les modèles officiels fournis par la FSEG (Q15) ; ils sont stockés dans le code source et modifiables sans toucher au moteur.
+- Les documents officiels (PV définitifs, relevés) portent la référence de l'exécution de calcul et la date d'édition ; une copie du PDF est archivée à chaque édition définitive.
+- Les listes s'exportent aussi en Excel, avec en-têtes et filtres.
+- **En-tête des documents** : colonne française à gauche, logo au centre, colonne anglaise à droite (modèle de la faculté). Les lignes sont saisies dans une seule langue ; l'autre colonne est traduite automatiquement (glossaire, puis moteur local), relue et corrigeable dans É-21 (RG-41).
+- **Langue des documents** : chaque gabarit est bilingue par construction (libellés tirés des catalogues `fr.json` et `en.json`). Proposition soumise à la FSEG (Q59) : relevés de notes et attestations bilingues (libellés français et anglais côte à côte, comme l'en-tête de l'établissement) ; PV, listes et fiches de délibération édités dans la langue choisie au lancement de l'édition, français par défaut. Les intitulés d'UE et de matières viennent de la maquette ; leur intitulé anglais est proposé automatiquement à la saisie et reste corrigeable (RG-41, Q60).
+- Les grands documents (PV d'un niveau entier) sont générés en tâche de fond, avec un indicateur d'avancement, pour ne pas bloquer l'écran.
+
+**En-tête et pied de page de l'établissement** : aucun en-tête, pied de page ni logo n'est écrit dans les gabarits ; le pied de page (lignes communes, mention propre à chaque type de document, éléments automatiques) se paramètre comme l'en-tête dans É-21. Chaque gabarit appelle un bloc d'en-tête commun, alimenté par la version en vigueur de la table `etablissement` : logos, lignes d'en-tête, sigles, pied de page et signataires. Un changement de logo ou de doyen se fait donc une seule fois, dans l'écran É-21, et s'applique à tous les documents édités ensuite.
+
+**Cartouche des PV** : chaque PV et chaque liste de résultats affiche un cartouche d'identification calculé à partir des données, jamais saisi :
+
+- année académique, semestre et session (normale ou rattrapage) ;
+- cycle, niveau, filière ou spécialisation ;
+- UE (code, intitulé, crédits) et matières (code, intitulé, coefficient) ;
+- enseignant(s) responsable(s) de chaque matière ;
+- statut provisoire ou définitif, date du jury ;
+- effectifs et statistiques : inscrits, présents, admis, taux de réussite ;
+- date d'édition, référence de l'exécution de calcul, version d'en-tête, pagination « page x sur y », zones de signature.
+
+Le détail par type de PV figure dans le cahier d'analyse (chapitre 9, exigences d'édition).
+
+## 11. Interfaces utilisateur
+
+Les écrans sont conçus pour du personnel non informaticien qui saisit beaucoup : peu de clics, saisie au clavier, contrôles immédiats, et une réponse claire à la question « où en est la session ? ».
+
+**Principes d'interface**
+
+- Un tableau de bord par profil, qui montre d'abord ce qui attend une action (copies sans note, imports à valider, requêtes ouvertes).
+- Grilles de saisie au clavier : Entrée passe à la ligne suivante, contrôle du barème à la frappe, enregistrement automatique avec indicateur visible.
+- L'état de la session toujours affiché en en-tête ; les actions non permises dans cet état sont désactivées avec leur raison.
+- Toute action irréversible ou sensible (lever l'anonymat, publier, verrouiller) demande une confirmation qui rappelle ses conséquences.
+- Interface bilingue français / anglais : sélecteur FR | EN dans l'en-tête, bascule immédiate sans perte de saisie, langue mémorisée dans le compte ; tous les textes viennent de catalogues de traduction, aucun n'est écrit en dur. Couleurs sobres, contraste suffisant ; la couleur n'est jamais le seul porteur d'une information (un statut est aussi écrit).
+- Fonctionne sur un écran d'ordinateur de bureau de 1366 × 768 pixels au minimum ; pas de version mobile en version 1.
+
+**Liste des écrans**
+
+| N° | Écran | Profils | Fonctions |
+| --- | --- | --- | --- |
+| É-01 | Connexion | Tous | F-52 |
+| É-02 | Tableau de bord | Tous, contenu selon le profil | — |
+| É-03 | Maquette de l'année : formations, UE, matières | GS | F-01 à F-04, F-06 |
+| É-04 | Règles d'évaluation de l'année | GS, RE | F-05 |
+| É-05 | Assistant d'import (dépôt, aperçu, validation) | GS, OSE | F-06, F-07, F-08, F-17 |
+| É-06 | Liste et fiche étudiant | Tous selon périmètre | F-09, F-08 bis |
+| É-07 | Inscription et reçus de paiement | GS | F-11 à F-14 |
+| É-08 | Autorisations à composer | GS | F-15 |
+| É-09 | Grille de saisie des notes de TD | OSE | F-16, F-18, F-19 |
+| É-10 | Saisie des en-têtes de copies | OSE, RE | F-20 à F-22 |
+| É-11 | Grille de saisie des notes par anonymat | OSN | F-23, F-24 |
+| É-12 | Contrôle et levée d'anonymat | RE | F-25, F-26 |
+| É-13 | Suivi de session (état, anomalies, calcul) | RE | F-27, F-28, F-31 |
+| É-14 | Résultats par matière et par UE | RE, SJ, ENS, RF | F-29, F-30 |
+| É-15 | Séance du jury : PV provisoire, décisions, aperçu | SJ, RE | F-33 à F-36 |
+| É-16 | Requêtes | GS, RE | F-37 à F-39 |
+| É-17 | Centre des éditions | Selon le document | F-40 à F-44 |
+| É-18 | Statistiques | GS, RE, RF | F-45 à F-48 |
+| É-19 | Enseignants et salles | GS | F-49 à F-51 |
+| É-20 | Comptes, profils, journal | ADM, RF | F-52 à F-55 |
+| É-21 | Paramètres de l'établissement : en-tête, logos, signataires, avec aperçu d'un PV | GS ; RF valide | F-57 |
+| É-22 | Parcours, acquis et programme de l'étudiant (redoublants, dettes) | GS ; RE valide | F-58 à F-60 |
+| É-23 | Préinscription : campagne, dossiers, pièces, attribution du matricule | GS ; RF ouvre la campagne | F-63, F-64, F-66 |
+| É-24 | Corrections d'identité | GS ; RF valide | F-65 |
+| É-25 | Moratoires et résultats retenus | GS ; RF valide | F-61, F-62 |
+| É-27 | Paramétrage par modèle Excel : génération du classeur (vide ou pré-rempli), rechargement, analyse feuille par feuille, application en une transaction, validations habituelles | GS ; ADM (comptes) ; RE, RF (lecture) | F-71 |
+| É-28 | Préinscription hors ligne (guichet mobile, PWA) et synchronisation ; administration des portables (version 1.1) | GS ; ADM (portables) | F-72 |
+| É-29 | Lecture automatique des documents numérisés : dossiers, en-têtes, fiches de report, vérification et confirmation (version 1.1) | GS ; OSE ; OSN | F-73, F-74, F-75 |
+| É-26 | Tableau de bord de pilotage de la faculté : effectifs, préinscription, paiements, examens, résultats, jury, requêtes, enseignements, évolution sur cinq ans | RF | F-70 |
+
+**Maquettage**
+
+Les maquettes d'écrans sont produites avec un outil de maquettage graphique à partir des descriptions ci-dessous, puis validées avec la FSEG avant le développement. Elles servent de référence visuelle ; le code de production reste écrit avec les composants Mantine, pour garder une interface cohérente et maintenable.
+
+Identité visuelle commune à toutes les maquettes : application web de bureau, sobre et institutionnelle ; charte du système de design retenu dans Stitch, qui reprend la palette du portail officiel de l'Université d'Ebolowa (la première charte, tirée du seul logo, est abandonnée) ; logo : nouveau logo de la FSEG (`docs/conception/modele/logo-fseg.png`), sur pastille blanche sur fond vert : vert forêt #1A4A2E pour la navigation, les boutons principaux et les titres, rubrique active #25633E, or #C9A227 pour les filets d'accentuation et les onglets actifs, fond #F7F7F7 et cartes blanches, texte #1A1A1A, rouge brique #A33A2B pour les erreurs ; police Public Sans ; jetons détaillés dans le cadre commun des écrans (Livre 5) ; menu latéral gauche, en-tête rappelant l'année académique et l'état de la session, avec le sélecteur de langue FR | EN. Les maquettes sont produites en français ; une variante anglaise des écrans les plus denses (saisie, séance du jury) vérifie que les libellés anglais, souvent plus longs ou plus courts, tiennent dans la mise en page.
+
+Exemples de descriptions d'écrans :
+
+- **É-11 Saisie par anonymat** : « Écran de bureau bilingue (affiché ici en français) pour saisir des notes d'examen. En-tête : matière « Microéconomie L1 », session normale semestre 1, état « Saisie ». Tableau de 3 colonnes : numéro d'anonymat, note sur 20, statut (présent, absent). Aucun nom d'étudiant. Compteur « 142 copies, 37 sans note ». Bouton vert « Imprimer la liste de contrôle ». Style sobre, bleu marine et vert. »
+- **É-15 Séance du jury** : « Écran de bureau bilingue (affiché ici en français) pour une séance de délibération. À gauche, le PV provisoire d'un niveau (tableau des étudiants et de leurs notes par UE). À droite, un panneau « Décisions du jury » avec un formulaire : matière, borne inférieure, borne supérieure, note attribuée, et un aperçu « 12 étudiants concernés, taux de réussite 61 % → 68 % ». Liste des décisions déjà saisies. Bouton « Produire le PV définitif ». »
+- **É-05 Assistant d'import** : « Assistant en trois étapes (affiché en français) : dépôt d'un fichier Excel, aperçu avec lignes acceptées en vert et lignes rejetées avec leur motif, validation finale. Résumé : 512 lignes, 498 acceptées, 14 rejetées. »
+
+Les chiffres et intitulés des exemples servent seulement à remplir la maquette ; ce ne sont pas des données réelles.
+
+## 12. Qualité, organisation du code et intégration continue
+
+**Organisation du dépôt** (un seul dépôt GitHub, prêt à passer sur Gitea, DA-24)
+
+```text
+gestion-academique-fseg/
+  apps/
+    api/          serveur NestJS, un dossier par module métier
+    web/          interface React
+  packages/
+    calcul/       moteur de calcul, sans dépendance à la base
+    contrats/     types et schémas partagés entre api et web
+  gabarits/       gabarits HTML des éditions
+  prisma/         schéma et migrations de la base
+  deploiement/    Docker Compose (application seule), Nginx, scripts d'installation de PostgreSQL et de sauvegarde
+                  docker/<nom>.Dockerfile : une image par fichier, construite et analysée par l'intégration continue
+  docs/           documentation, registre des décisions ; versions/ : une note par version livrée
+  scripts/
+    ci/           logique de l'intégration continue et de la livraison, rejouable sur un poste
+    sql/          rôles, bases et droits PostgreSQL, communs aux postes (envsetting.sh) et à l'intégration continue
+    docs/         génération et vérification du dossier de conception
+  .github/        chaîne d'intégration continue (workflows/ci.yml), action de préparation, modèle de demande de fusion
+```
+
+**Tests**
+
+| Niveau | Cible | Outil | Exigence |
+| --- | --- | --- | --- |
+| Unitaires | Moteur de calcul, une série par règle de gestion | Vitest | Couverture complète des règles RG-01 à RG-17 |
+| Non-régression | Rejeu d'un semestre réel déjà délibéré | Vitest, jeu de données anonymisé | Zéro écart avec le PV officiel |
+| Intégration | API et base, habilitations par profil | Jest + base PostgreSQL de test | Chaque ligne de la matrice DR3 vérifiée |
+| Bout en bout | Parcours clés : import, saisie, calcul, délibération, édition | Playwright | Avant chaque livraison |
+
+**Intégration continue** : à chaque demande de fusion vers `main` et à chaque envoi sur `main`, GitHub Actions contrôle la qualité, lance les tests (moteur, contrats, interface ; API sur une base PostgreSQL jetable), vérifie la documentation de conception et construit les paquets et les images Docker ; une branche ne fusionne que si le contrôle « Intégration continue verte » est au vert et que le second développeur a approuvé. Les versions livrées sont étiquetées (`v1.0.0`, `v1.1.0`…) ; l'étiquette produit et publie le paquet de livraison avec sa note de version. La chaîne tourne sans modification sous Gitea Actions (DA-24). Détail : § 12.3 et § 12.4 ci-dessous.
+
+**Conventions** : code et commentaires en anglais pour les noms techniques, termes métier en français (`noteTd`, `deliberation`) ; formatage automatique ; revue de chaque fusion par le second développeur lorsqu'il y en a un.
+
+<!-- inclure: parties/92-qualite-ci.md -->
+
+## 13. Exploitation
+
+| Domaine | Disposition |
+| --- | --- |
+| Sauvegarde | Export complet de la base chaque nuit (pg_dump), plus une sauvegarde manuelle avant chaque délibération et chaque mise à jour ; copie sur disque externe ; conservation de 30 sauvegardes quotidiennes et de 12 mensuelles |
+| Copie hors site | Une copie chiffrée par semaine hors du local du serveur (CENADI ou support remis à la FSEG) |
+| Restauration | Procédure écrite et testée avant la mise en production, puis chaque trimestre |
+| Mise à jour | Nouvelle version de l'application déployée par Docker Compose, hors période d'examens ; retour à la version précédente possible ; migrations de base testées en recette. PostgreSQL, installé sur le système, se met à jour par apt (versions mineures) ou pg_upgrade (versions majeures), séparément |
+| Supervision | Point de santé de l'application, indicateurs et seuils d'alerte, journaux techniques sans donnée personnelle conservés 90 jours (Livre 12, P6 et P9) ; objectifs de performance et scénario de charge (P10) ; reprise après sinistre avec ses objectifs de perte et d'interruption par scénario (P11) |
+| Début d'année | Procédure documentée : création de l'année, duplication de la maquette, nouveau jeu de règles, import des étudiants |
+| Fin d'année | Clôture de l'année (lecture seule), archivage des PV définitifs |
+
+## 14. Registre des décisions et hypothèses en attente
+
+**Décisions d'architecture**
+
+| N° | Décision | Statut | Date |
+| --- | --- | --- | --- |
+| DA-01 | Monolithe modulaire plutôt que microservices | Proposée | 18/11/2026 |
+| DA-02 | Pile TypeScript : NestJS, Prisma, React, PostgreSQL | Proposée | 18/11/2026 |
+| DA-03 | Règles de calcul en paramètres versionnés par année | Proposée | 18/11/2026 |
+| DA-04 | Notes, paiements et décisions en versions successives, sans suppression | Proposée | 18/11/2026 |
+| DA-05 | Éditions PDF par gabarits HTML et Chromium | Proposée | 18/11/2026 |
+| DA-06 | Hébergement Linux sur le réseau local ; l'application en conteneurs Docker Compose, la base de données hors conteneur (DA-21) | Proposée ; serveur selon l'audit | 18/11/2026, précisée le 04/12/2026 |
+| DA-07 | Maquettes d'interface validées avec la FSEG avant le développement ; interface développée avec Mantine | Proposée | 18/11/2026 |
+| DA-08 | En-tête, logos et signataires en paramètres versionnés ; cartouche des PV calculé à partir des données | Proposée | 18/11/2026 |
+| DA-09 | Programme par inscription (`ligne_programme`) et acquis par code de matière/UE : les redoublants et les dettes passent par le même circuit que les autres étudiants | Proposée | 23/11/2026 |
+| DA-10 | Profils non figés : liste et droits lus dans `habilitations.yaml`, aucun code de profil en dur | Proposée | 23/11/2026 |
+| DA-11 | Dossier de conception vivant dans le dépôt, vérifié par l'intégration continue et par un contrôle automatique de fin de tâche | Adoptée | 23/11/2026 |
+| DA-12 | Préinscription intégrée à l'application (source de la fiche étudiant) ; saisie au guichet d'abord ; portail en ligne éventuel séparé, hors réseau local, qui dépose les dossiers par l'API | Proposée | 01/12/2026 |
+| DA-13 | Rétention des résultats matérialisée par une table (`retenue_resultats`) créée à la publication, plutôt que par un calcul à la volée : la liste « à ne pas afficher » est datée et traçable | Proposée | 01/12/2026 |
+| DA-14 | Nouvelle application sur un serveur distinct ; le serveur actuel reste dédié à SYGETU jusqu'à la reprise (DR5) | Proposée | 01/12/2026 |
+| DA-15 | Pondération EE/TD/TPE portée par chaque matière (maquette officielle), et non par un paramètre global ; délibération par bandes sur la note d'examen et sur les crédits annuels | Proposée | 01/12/2026 |
+| DA-16 | Application bilingue français / anglais : catalogues de traduction partagés entre interface, API et éditions (`packages/contrats/src/i18n`), langue mémorisée par utilisateur, intitulés anglais facultatifs dans le référentiel, codes d'erreur indépendants de la langue | Proposée | 02/12/2026 |
+| DA-17 | Affectation des enseignants par une table dédiée (matière × enseignant × rôle, datée, validée), plutôt qu'un champ « enseignant » sur la matière : plusieurs intervenants, remplacements datés, périmètre du profil enseignant et nom imprimé sur les PV tirés des affectations | Proposée | 02/12/2026 |
+| DA-18 | Textes paramétrés saisis dans une seule langue, traduits automatiquement : glossaire de l'application d'abord, moteur de traduction libre hébergé sur le serveur ensuite (LibreTranslate, sans Internet), correction humaine mémorisée ; traduction figée dans la version validée de l'établissement | Proposée | 02/12/2026 |
+| DA-19 | Deux profils d'opérateur de saisie, incompatibles : saisie nominative (en-têtes, notes de TD) et saisie anonyme (notes d'examen). La correspondance anonymat-étudiant et les notes ne sont jamais entre les mêmes mains avant la levée d'anonymat | Proposée | 02/12/2026 |
+| DA-20 | Journal d'audit chaîné : chaque ligne porte l'empreinte SHA-256 de la précédente ; vérification chaque nuit et ancrage de la dernière empreinte hors de la base ; écriture sérialisée par verrou consultatif PostgreSQL | Proposée | 03/12/2026 |
+| DA-21 | PostgreSQL installé directement sur le serveur (paquets PGDG, systemd), jamais dans un conteneur, en développement, en recette et en production ; seuls l'API, l'interface et la traduction sont en conteneurs | Proposée | 04/12/2026 |
+| DA-22 | Préinscription hors ligne par une application web progressive (même code React, chiffrement local, synchronisation idempotente) sur des portables enrôlés ; aucun matricule attribué hors ligne | Proposée (Q77) | 04/12/2026 |
+| DA-23 | Lecture automatique (OCR et lecture manuscrite) par un service local sans Internet, **en complément** de la saisie manuelle qui reste inchangée ; propositions toujours confirmées par l'agent ; fiche de report pré-imprimée à cases et code QR ; en-têtes de copies lus tels qu'ils sont (cahiers achetés, anonymat au composteur), matricule lu par liste fermée des inscrits | Proposée (Q78) | 04/12/2026 |
+| DA-24 | Code source et intégration continue sur GitHub (GitHub Actions) au lieu de Gitea + act_runner hébergés par la DEL, avec une chaîne écrite pour tourner sous Gitea Actions sans modification : logique dans `scripts/ci/`, workflow dans `.github/workflows/` (lu aussi par Gitea), aucune action ni fonction propre à GitHub, publication des versions par l'API de la forge qui exécute | Adoptée (équipe de développement) ; à confirmer par la DEL | 11/12/2026 |
+
+**Fiches détaillées des décisions structurantes**
+
+Une décision acceptée n'est pas réécrite : si elle change, une nouvelle décision la remplace et l'ancienne est marquée « Remplacée par DA-xx ». Les fiches ci-dessous donnent, pour les décisions qui engagent le plus l'avenir, le contexte, les options écartées et les inconvénients acceptés en connaissance de cause.
+
+| Décision | Contexte | Options écartées | Conséquences positives | Inconvénients acceptés | À réexaminer si |
+| --- | --- | --- | --- | --- | --- |
+| DA-01 Monolithe modulaire | Une faculté, un serveur, une petite équipe de maintenance au CENADI | Microservices (une application par domaine) ; application de bureau installée sur chaque poste | Un seul déploiement, une seule base, transactions simples entre notes, paiements et journal | Toute l'application redémarre à chaque mise à jour ; un module lent peut ralentir les autres | L'application est étendue à toutes les facultés de l'université |
+| DA-03 Règles en paramètres versionnés | Plusieurs règles restent à confirmer par la FSEG ; elles peuvent changer d'une année à l'autre | Règles écrites dans le code ; moteur de règles générique | Une réponse de la FSEG devient un changement de paramètre ; une année déjà délibérée se recalcule avec ses propres règles | Le moteur doit être testé sur chaque combinaison de paramètres utilisée ; le paramétrage demande de la rigueur (validation par RE) | Les règles deviennent communes à toute l'université (paramètres au niveau du Rectorat) |
+| DA-04 Versions successives, sans suppression | Les notes, paiements et décisions engagent la faculté et sont contestables | Modification en place avec journal seul ; historisation par événements (event sourcing) | L'historique d'une note se lit directement ; une erreur se corrige sans effacer la trace | Les tables grossissent ; chaque lecture doit prendre la version courante (vues prévues) | Le volume dépasse les capacités du serveur (non attendu pour la FSEG) |
+| DA-13 Retenues matérialisées | La liste « à ne pas afficher » doit être datée, justifiable et stable | Filtre calculé à chaque affichage | Liste traçable, levée journalisée, éditions reproductibles | Une table de plus à maintenir en cohérence avec les paiements (levée automatique à chaque paiement) | La faculté supprime la rétention des résultats |
+| DA-17 Affectations des enseignants en table dédiée | Plusieurs intervenants par matière, remplacements en cours d'année, nom imprimé sur le PV | Champ « enseignant » sur la matière | Historique des affectations ; périmètre du profil ENS ; signataire du PV des notes exact à la date de la session | Saisie d'une affectation par matière et par année (reprise d'une année sur l'autre proposée) | — |
+| DA-19 Deux opérateurs de saisie incompatibles | Le secret de l'anonymat ne tient que si la même personne ne voit pas à la fois le matricule et la note | Un seul profil d'opérateur, contrôlé a posteriori | Fraude impossible pour un opérateur seul ; séparation vérifiée par l'application | Deux personnes au minimum pendant les saisies | La FSEG ne peut affecter qu'une personne (dérogation à décider par RF, déconseillée) |
+| DA-22 Préinscription hors ligne (PWA) | Préinscriptions sur des sites sans accès au réseau de la faculté | Application de bureau (Electron) ; petit serveur sur le portable ; fiches papier ressaisies | Même écran qu'au guichet ; mise à jour automatique au retour sur le réseau ; données chiffrées ; aucun double travail | Contrôles complets seulement au retour ; durée hors ligne limitée ; portables à gérer (enrôlement, révocation) | La faculté ouvre un accès sécurisé depuis l'extérieur (portail en ligne, Q30) |
+| DA-23 Lecture automatique locale | Saisies longues et répétitives (dossiers, en-têtes, fiches de report) ; aucun envoi de données hors du serveur | Service de lecture en ligne ; saisie manuelle seule | Gain de temps ; même contrôles ; image source liée à chaque valeur | Pilote nécessaire ; scanner à acheter ; corrections à prévoir sur les matricules écrits librement sur les en-têtes, qui ne peuvent pas être redessinés | Les taux du pilote sont insuffisants : l'usage concerné reste désactivé |
+| DA-21 Base hors conteneur | Les données des notes et des paiements doivent survivre à toute opération sur les conteneurs ; l'équipe d'exploitation connaît PostgreSQL, moins Docker | Base dans un conteneur avec volume persistant ; base sur un serveur séparé | Données sur les disques en miroir, indépendantes de Docker ; sauvegarde à chaud et restauration à un instant donné (archivage WAL) ; réglage de la mémoire selon le serveur ; montées de version avec pg_upgrade | Deux modes d'installation à documenter (paquets système et conteneurs) ; la version de PostgreSQL se met à jour par apt, hors période sensible | La FSEG ou le CENADI dispose d'un serveur de bases de données dédié : la base y migre sans changement de l'application |
+| DA-24 Forge GitHub, chaîne compatible Gitea | L'équipe (plusieurs développeurs, dont un dédié à l'API) doit travailler en demandes de fusion contrôlées dès le 11/12/2026 ; le serveur Gitea de la DEL n'est pas encore en place | Attendre Gitea avant tout commit ; chaîne propre à GitHub (actions du marché, artefacts entre travaux, environnements protégés) | Travail en équipe immédiat, contrôles automatiques dès le premier commit ; même chaîne rejouable sur un poste (`scripts/ci/`) ; bascule vers Gitea par simple déplacement du dépôt | Code hébergé hors de l'administration (dépôt public à ce jour : aucune donnée réelle ni secret n'y entre, contrôle gitleaks) ; protection de `main` réservée au propriétaire du dépôt ; travaux qui se répètent (installation à chaque travail, faute d'artefacts partagés) | La DEL met Gitea en service ou exige l'hébergement interne : déplacer le dépôt (historique, étiquettes) et enregistrer un act_runner récent avec accès à Docker ; aucune modification de la chaîne |
+| DA-20 Journal chaîné | Les droits PostgreSQL ne protègent pas le journal contre un administrateur de la base | Signature de chaque ligne par une clé ; journal envoyé vers un serveur externe | Une modification faite directement en base devient visible ; aucune infrastructure de plus | Écritures du journal sérialisées (négligeable aux volumes de la FSEG) ; la vérification nocturne doit être surveillée | Un serveur de journalisation centralisé existe au CENADI |
+
+**Hypothèses en attente des réponses de la FSEG**
+
+| Sujet | Hypothèse retenue pour avancer | Question | Effet si elle change |
+| --- | --- | --- | --- |
+| Matière sans TD | Note finale = note d'examen | Q1 | Paramètre du jeu de règles |
+| Arrondi | **Confirmé le 02/12/2026** : deux décimales | Q2 | Paramètre |
+| Seuil de validation | **Confirmé le 02/12/2026** : 10/20 pour la matière et l'UE | Q3 | Paramètre |
+| Absence à l'examen | **Confirmé le 02/12/2026** : note vide (pas 0), matière non validée, à rattraper | Q4 | Paramètre |
+| Rattrapage | **Confirmé le 02/12/2026** : note de TD conservée, la note de rattrapage remplace l'examen | Q6 | Paramètre |
+| Capitalisation et passage | Non implémentées avant réponse | Q7 | Code du moteur, puis paramètres |
+| Délibération | **Confirmé le 02/12/2026** : uniquement après le rattrapage, par matière, sur les statistiques par intervalles ; éléments signés archivés | Q8, H6 | Paramètre `deliberation.sessions` |
+| Fichier des étudiants | Excel, une ligne par étudiant | Q11 | Table de correspondance de l'import |
+| Fichier des notes de TD | Excel, une feuille par matière | Q12 | Table de correspondance de l'import |
+| Acquis du redoublant | **Confirmé le 27/11/2026** : UE validées et matières validées conservées | Q16 | Paramètre `conserve_acquis` |
+| Dettes | Saisies à la main, validées par le responsable des examens ; pas de calcul automatique | Q17 | Code du moteur (avec Q7), puis paramètres |
+| TD d'une matière reprise | **Confirmé le 02/12/2026** : TD refait | Q18 | Paramètre |
+| Matières reprises et mention « (R) » | **Confirmé le 02/12/2026** : reprises dans les résultats de l'année en cours, rappel des acquis sur les PV de synthèse ; « (R) » = matière recomposée en rattrapage | Q19, Q9 | Paramètres |
+| Droits des redoublants | **Confirmé le 02/12/2026** : mêmes droits et mêmes seuils | Q20 | Paramètre |
+| Redoublements maximum | **Confirmé le 02/12/2026** : aucun | Q21 | Paramètre |
+| Profils | Les sept profils proposés | H7 | `habilitations.yaml`, sans migration |
+| Grille de notation | Grille du 08/12/2026 (13 tranches, A+ à F) ; limite de l'échec à 7 | Q22-bis | Paramètre |
+| Tranches statistiques | 0, 5, 8, 10, 12, 14, 16, 20 | Q23 | Paramètre |
+| Moratoire et seuil de publication | Validé par le responsable de la faculté ; publication quand les droits annuels sont soldés | Q24 | Paramètre |
+| Pondération des UE | Par les crédits des matières | Q25 | Paramètre |
+| TD sans présences | Mode CC seul, sur 20, par matière | Q26 | Attribut de la matière |
+| Traitements sanctionnés | Non traités | Q27 | Module à concevoir |
+| Doctorat | Hors périmètre | Q28 | Ouverture du cycle DOC |
+| Filières et spécialités | Codes de SYGETU | Q29 | Données de paramétrage |
+| Mode de préinscription | Guichet | Q30 | Portail séparé (R-06) |
+| Format du matricule | Gabarit paramétrable | Q31 | Paramètre de campagne |
+| Pièces et frais de préinscription | Liste paramétrable ; pas de frais | Q32 | Paramètre ; module de paiement si frais |
+| Ancien système de préinscription | Remplacé pour la FSEG | Q33 | Import de reprise |
+| Reçu bancaire de préinscription | Bordereau de 11 000 FCFA, pièce obligatoire, unique ; distinct des droits universitaires (confirmé) | Q47 | RG-37 |
+| Langue des documents | Relevés et attestations bilingues ; PV et listes dans la langue choisie à l'édition, français par défaut | Q59 | Paramètre par type de document |
+| Intitulés anglais des UE et matières | Proposés automatiquement à la saisie de la maquette, relus et corrigés par la scolarité | Q60, Q63 | Glossaire et données de paramétrage |
+| Affectation des enseignants | Proposée par la scolarité, validée par le responsable de la faculté ; un responsable par matière, plusieurs intervenants possibles | Q62 | `habilitations.yaml` (F-67) |
+| Processus actuel de préinscription | Circuit proposé en É-23 | Q35 à Q44, Q49 | Écran É-23 et règles RG-33 à RG-37 |
+| Blocage d'un matricule | Blocage motivé par la cellule informatique, validé par le Doyen ; inscription et documents impossibles tant qu'il dure | Q65 (A2) | RG-43, paramètres |
+| Arriérés de droits | Historique des paiements sur toutes les années, arriéré reporté et signalé, non bloquant | Q66 (A3) | RG-42, paramètre `arrieres` |
+| Classement | Ex aequo au même rang, par ordre alphabétique ; ordre croissant possible | Q10, A5 | Paramètre `classement` |
+
+Tant qu'une hypothèse n'est pas confirmée, les modules qui en dépendent sont développés mais signalés comme provisoires lors des démonstrations.

@@ -1,0 +1,155 @@
+# Habilitations — source de vérité des accès (matrice CENADI/DEL/FSEG/MRH/2026-01)
+# E = exécute (crée, saisit, importe, modifie, édite) ; V = valide (approuve, verrouille, décide) ; L = lecture seule.
+# Un profil absent d'une fonction n'y a aucun accès, même en lecture.
+# "Auto" = opération déclenchée par le système, non exposée comme route.
+# Le garde serveur considère qu'un droit V ou E inclut L.
+# Périmètre ENS « matieres » = matières où l'enseignant a une affectation VALIDEE en cours (RG-40) ; « soi » = sa propre fiche.
+#
+# IMPORTANT — Les profils ci-dessous sont des PROPOSITIONS soumises à la validation de la FSEG (questionnaire, H7).
+# La FSEG peut en modifier, en regrouper ou en ajouter. Ce fichier est la seule liste qui fait foi :
+#   - ajouter un profil = l'ajouter dans `profils` et `libelles`, puis lui donner des droits dans `fonctions` ;
+#   - aucun code ne doit tester un code de profil en dur (pas de `if (profil === 'RE')`) : tester un droit F-xx ;
+#   - toute modification de ce fichier est reportée dans docs/conception/journal-des-modifications.md.
+
+profils: [ADM, GS, OSE, OSN, RE, SJ, ENS, RF]
+
+libelles:
+  ADM: Administrateur système
+  GS: Gestionnaire de scolarité
+  OSE: Opérateur de saisie des en-têtes (saisie nominative)
+  OSN: Opérateur de saisie des notes (saisie anonyme)
+  RE: Responsable des examens
+  SJ: Secrétaire du jury
+  ENS: Enseignant
+  RF: Responsable de la faculté
+
+fonctions:
+  # ── Paramétrage académique
+  F-01: { libelle: "Gérer les années académiques", droits: { GS: E, RE: L, RF: V } }
+  F-02: { libelle: "Gérer la structure des formations", droits: { GS: E, OSE: L, OSN: L, RE: L, RF: L } }
+  F-03: { libelle: "Gérer les UE et matières", droits: { GS: E, OSE: L, OSN: L, RE: L, SJ: L, ENS: L, RF: L } }
+  F-04: { libelle: "Dupliquer une maquette", droits: { GS: E } }
+  F-05: { libelle: "Paramétrer les règles d'évaluation", droits: { GS: E, RE: V, SJ: L, RF: L } }
+  F-06: { libelle: "Importer la maquette depuis Excel", droits: { GS: E } }
+  F-57: { libelle: "Paramétrer l'identité de l'établissement", droits: { GS: E, RE: L, RF: V } }
+  F-68: { libelle: "Relire et corriger les traductions (glossaire)", droits: { GS: E, RF: V, RE: L } }
+  # ── Référentiel étudiants
+  # Préinscription (périmètre ajouté le 27/11/2026, Q30 à Q33)
+  F-63: { libelle: "Saisir et contrôler les dossiers de préinscription", droits: { GS: E, RE: L, RF: L } }
+  F-64: { libelle: "Valider un dossier et attribuer le matricule", droits: { GS: E, RF: L } }
+  F-65: { libelle: "Corriger l'identité d'un étudiant", droits: { GS: E, RF: V, RE: L } }
+  F-69: { libelle: "Bloquer ou débloquer un matricule", droits: { GS: E, RF: V, RE: L } }
+  F-66: { libelle: "Gérer la campagne de préinscription", droits: { GS: E, RF: V } }
+  F-07: { libelle: "Importer les étudiants (reprise des données)", droits: { GS: E } }
+  F-08: { libelle: "Mettre à jour les étudiants", droits: { GS: E } }
+  F-08bis: { libelle: "Saisir un étudiant manquant (secours)", droits: { GS: E, RE: V, RF: L } }
+  F-09: { libelle: "Rechercher et consulter un étudiant", droits: { GS: L, OSE: L, RE: L, SJ: L, ENS: L, RF: L }, perimetre: { ENS: matieres } }
+  # ── Parcours, acquis, redoublants et dettes (Q16 à Q21)
+  F-58: { libelle: "Gérer le programme d'une inscription (reprises, dettes, dispenses)", droits: { GS: E, RE: V, SJ: L, RF: L } }
+  F-59: { libelle: "Reprendre les acquis antérieurs (historique)", droits: { GS: E, RE: V, RF: L } }
+  F-60: { libelle: "Consulter le parcours et les acquis d'un étudiant", droits: { GS: L, RE: L, SJ: L, ENS: L, RF: L }, perimetre: { ENS: matieres } }
+  # ── Inscriptions et paiements
+  F-11: { libelle: "Inscrire un étudiant pour l'année", droits: { GS: E, RF: L } }
+  F-12: { libelle: "Enregistrer un reçu de paiement", droits: { GS: E } }
+  F-13: { libelle: "Corriger ou annuler un paiement", droits: { GS: E, RF: V } }
+  F-14: { libelle: "Consulter la situation financière", droits: { GS: L, RE: L, RF: L } }
+  F-15: { libelle: "Produire les listes d'autorisation à composer", droits: { GS: E, OSE: L, RE: L, RF: L } }
+  F-61: { libelle: "Enregistrer un moratoire accordé par le Doyen", droits: { GS: E, RF: V, RE: L } }
+  F-62: { libelle: "Suivre et lever les résultats retenus", droits: { GS: L, RE: L, SJ: L, RF: V } }
+  # ── Notes de TD
+  F-16: { libelle: "Saisir les notes de TD", droits: { OSE: E, RE: L, ENS: E }, perimetre: { ENS: matieres }, condition: { ENS: "jeuRegles.saisieTdParEnseignant = true" } }  # false depuis le retour FSEG du 02/12/2026 (Q13) : la CISI saisit les TD
+  F-17: { libelle: "Importer les notes de TD depuis Excel", droits: { OSE: E, RE: L } }
+  F-18: { libelle: "Valider les notes de TD", droits: { RE: V } }
+  F-19: { libelle: "Imprimer les notes de TD", droits: { OSE: E, RE: L, ENS: L }, perimetre: { ENS: matieres } }
+  # ── Anonymats et notes d'examen
+  F-20: { libelle: "Saisir les en-têtes de copies (anonymat + matricule)", droits: { OSE: E, RE: V } }
+  F-21: { libelle: "Générer les anonymats (non utilisé : anonymats au composteur, Q14)", droits: { RE: E } }
+  F-22: { libelle: "Imprimer les listes anonymats-noms (contrôle)", droits: { OSE: E, RE: E } }
+  F-23: { libelle: "Saisir les notes d'examen", droits: { OSN: E } }
+  F-24: { libelle: "Imprimer les listes de notes par anonymat", droits: { OSN: E, RE: L } }
+  F-25: { libelle: "Vérifier et corriger", droits: { OSE: E, OSN: E, RE: V } }
+  F-26: { libelle: "Lever l'anonymat", droits: { RE: E } }
+  # ── Calcul et résultats SN
+  F-27: { libelle: "Calculer les notes finales", droits: { RE: E, RF: L } }
+  F-28: { libelle: "Contrôler la complétude", droits: { OSE: L, OSN: L, RE: E } }
+  F-29: { libelle: "Imprimer les résultats par matière", droits: { GS: L, RE: E, SJ: L, ENS: L, RF: L }, perimetre: { ENS: matieres } }
+  F-30: { libelle: "Résultats par UE et semestre", droits: { RE: L, SJ: L, RF: L } }
+  F-31: { libelle: "Admis au rattrapage", droits: { GS: L, OSE: L, RE: L, ENS: L, RF: L }, perimetre: { ENS: matieres } }
+  # ── Rattrapage et délibération
+  F-32: { libelle: "Conduire la session de rattrapage", droits: { OSE: E, OSN: E, RE: V } }
+  F-33: { libelle: "Préparer la délibération (PV provisoire)", droits: { RE: E, SJ: L, RF: L } }
+  F-34: { libelle: "Enregistrer les décisions collectives du jury", droits: { RE: L, SJ: E, RF: L } }
+  F-35: { libelle: "Enregistrer les décisions individuelles du jury (désactivé : bornes seules, Q8)", droits: { RE: L, SJ: E, RF: L } }
+  F-36: { libelle: "Produire le PV définitif et verrouiller", droits: { RE: V, SJ: L, RF: L } }
+  # ── Requêtes et publication
+  F-37: { libelle: "Enregistrer une requête", droits: { GS: E, RE: L, RF: L } }
+  F-38: { libelle: "Traiter une requête", droits: { RE: V, RF: L } }
+  F-39: { libelle: "Suivre les requêtes", droits: { GS: L, RE: L, RF: L } }
+  F-40: { libelle: "Publier les résultats", droits: { RE: E, RF: V } }
+  # ── Éditions
+  F-41: { libelle: "Éditer les PV", droits: { GS: L, RE: E, SJ: L, RF: L } }
+  F-42: { libelle: "Éditer les documents étudiant", droits: { GS: E, RE: L, RF: L } }
+  F-43: { libelle: "Éditer les listes", droits: { GS: E, OSE: L, RE: E, ENS: L, RF: L }, perimetre: { ENS: matieres } }
+  F-44: { libelle: "Produire en PDF et Excel", droits: { GS: E, OSE: E, OSN: E, RE: E, SJ: E, ENS: L, RF: L } }
+  # ── Statistiques
+  F-45: { libelle: "Statistiques des effectifs", droits: { GS: E, RE: L, RF: L } }
+  F-46: { libelle: "Statistiques des résultats", droits: { GS: E, RE: E, SJ: L, RF: L } }
+  F-47: { libelle: "Statistiques des paiements (par niveau et globales, arriérés)", droits: { GS: E, RF: L } }
+  F-48: { libelle: "Exporter les statistiques", droits: { GS: E, RE: E, RF: L } }
+  F-70: { libelle: "Consulter le tableau de bord de pilotage de la faculté", droits: { RF: L } }
+  F-71: { libelle: "Paramétrer par modèle Excel (générer le classeur, le recharger)", droits: { GS: E, ADM: E, RE: L, RF: L } }
+  F-72: { libelle: "Préinscrire hors ligne et synchroniser (suspendue)", droits: { GS: E, RF: L } }
+  F-73: { libelle: "Lire automatiquement la fiche et le dossier d'un candidat (phase 3)", droits: { GS: E } }
+  F-74: { libelle: "Lire automatiquement les en-têtes de copies numérisés (phase 3)", droits: { OSE: E, RE: L } }
+  F-75: { libelle: "Lire automatiquement les fiches de report des notes (phase 3)", droits: { OSN: E, RE: L } }
+  # ── Référentiels
+  F-49: { libelle: "Gérer les enseignants", droits: { GS: E, RE: L, RF: L } }
+  F-50: { libelle: "Gérer les salles", droits: { GS: E, RE: L, RF: L } }
+  F-51: { libelle: "Effectifs par enseignant", droits: { GS: E, RE: L, ENS: L, RF: L }, perimetre: { ENS: soi } }
+  F-67: { libelle: "Affecter les enseignants aux matières", droits: { GS: E, RF: V, RE: L, ENS: L }, perimetre: { ENS: soi } }
+  # ── Administration
+  F-52: { libelle: "Gérer les comptes (créer, modifier, activer, désactiver, supprimer, réinitialiser le mot de passe)", droits: { ADM: E } }
+  F-53: { libelle: "Gérer les rôles", droits: { ADM: E, RF: V } }
+  F-55: { libelle: "Consulter le journal", droits: { ADM: L, RE: L, RF: L }, perimetre: { RE: examens } }
+  F-56: { libelle: "Sauvegarder et restaurer", droits: { ADM: E } }
+
+# Fonctions automatiques (pas de route) : F-10 (calcul de l'âge), F-54 (journalisation).
+
+donnees_sensibles:
+  correspondance_anonymat: [RE, OSE]       # RE : listes complètes ; OSE : seulement l'en-tête en cours de saisie (É-10)
+  notes_avant_levee_anonymat: [OSN, RE]    # sans identité ; OSE n'y a jamais accès
+  notes_origine_et_deliberees: [RE, SJ, RF]
+  exports_nominatifs: [GS, RE, RF]
+
+separation:                  # RG-50 ; mode validé par RF et journalisé
+  mode: EQUIPE_REDUITE       # STRICTE : cumuls « incompatibilites » refusés ; EQUIPE_REDUITE : permis, journalisés, signalés à RF
+  bloquant_toujours:         # contrôles maintenus quel que soit le mode
+    - meme_epreuve_en_tetes_et_notes   # RG-39 : l'auteur des en-têtes d'une épreuve n'en saisit pas les notes
+  profils_composes:
+    AGENT_CISI: [GS, OSE, OSN, RE, SJ] # attribué en une fois à la création du compte (H1)
+
+incompatibilites:            # cumul refusé à l'affectation en mode STRICTE (F-53)
+  - [ADM, GS]
+  - [ADM, OSE]
+  - [ADM, OSN]
+  - [ADM, RE]
+  - [ADM, SJ]
+  - [ADM, ENS]
+  - [ADM, RF]
+  - [OSE, OSN]               # celui qui relie anonymat et matricule ne saisit pas les notes, et inversement (RG-39)
+  - [OSE, RE]
+  - [OSN, RE]
+  - [OSN, SJ]
+  - [OSE, ENS]
+  - [OSN, ENS]
+
+sous_condition:              # cumul accepté avec motif de dérogation + signalement à ADM et RF
+  - { profils: [GS, RE], condition: "Contrôle périodique du journal par RF" }
+  - { profils: [OSE, SJ], condition: "Ne saisit aucune note ; décisions conformes aux éléments de délibération signés" }
+  - { profils: [GS, SJ], condition: "PV définitif signé par le président du jury" }
+  - { profils: [RE, SJ], condition: "Décisions contre-signées par le président du jury avant verrouillage" }
+  - { profils: [RE, ENS], condition: "Pas de validation ni de requête sur ses propres matières" }
+
+validation_affectation:      # affectation de ces profils à valider par RF
+  - RE
+  - SJ

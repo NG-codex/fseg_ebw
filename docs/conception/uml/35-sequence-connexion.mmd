@@ -1,0 +1,32 @@
+%% titre: Séquence — connexion, choix du profil et contrôle d'accès
+%% legende: Le mot de passe est vérifié par Argon2 ; cinq échecs bloquent le compte 15 minutes (RG-46). Le menu est construit à partir des droits renvoyés par /moi, jamais à partir d'un code de profil.
+sequenceDiagram
+  autonumber
+  actor U as Utilisateur
+  participant W as Interface web
+  participant A as API (module comptes)
+  participant B as PostgreSQL
+  U->>W: identifiant, mot de passe, langue
+  W->>A: POST /auth/connexion
+  A->>B: lire Utilisateur (statut, échecs, blocage)
+  alt compte DESACTIVE ou SUPPRIME
+    A-->>W: 403 COMPTE_INACTIF
+  else bloqué jusqu'à 10 h 45
+    A-->>W: 429 TROP_DE_TENTATIVES (heure de fin)
+  else mot de passe faux
+    A->>B: échecs + 1, blocage si 5, journal CONNEXION_ECHEC
+    A-->>W: 401 (message neutre)
+  else mot de passe juste
+    A->>B: échecs ← 0, derniereConnexion, journal CONNEXION
+    A-->>W: 200, cookie de session (HttpOnly, SameSite, Secure)
+    opt première connexion ou mot de passe réinitialisé
+      W->>U: changement de mot de passe obligatoire
+    end
+  end
+  W->>A: GET /moi
+  A->>B: profils valides aujourd'hui et périmètres
+  A-->>W: nom, profils, droits F-xx par profil, langue
+  opt plusieurs profils
+    U->>W: choisir le profil de travail
+  end
+  W->>U: menu des seuls écrans permis, tableau de bord du profil

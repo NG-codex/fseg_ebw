@@ -1,0 +1,24 @@
+%% titre: Séquence — préinscription au guichet et attribution du matricule
+%% legende: Le matricule est attribué une seule fois, dans la même transaction que la création de la fiche étudiant et le journal (RG-34, invariants 2 et 13).
+sequenceDiagram
+  autonumber
+  actor C as Candidat
+  actor GS as Gestionnaire de scolarité
+  participant W as Interface web
+  participant API as API (préinscription)
+  participant DB as PostgreSQL
+  C->>GS: Dépose ses pièces et le bordereau de 11 000 FCFA
+  GS->>W: Saisit l'identité, le diplôme, le choix de formation
+  W->>API: POST /preinscription/dossiers
+  API->>DB: Dossier BROUILLON
+  GS->>W: Enregistre les pièces (n° de reçu, banque, date, montant)
+  W->>API: POST /dossiers/{id}/pieces
+  API->>DB: Contrôle d'unicité du reçu
+  GS->>W: Soumet le dossier
+  W->>API: GET /dossiers/{id}/doublons
+  API-->>W: Doublons possibles (nom, date de naissance)
+  GS->>W: Valide le dossier
+  W->>API: POST /dossiers/{id}/valider
+  API->>DB: Transaction : compteur de matricule, fiche étudiant, dossier VALIDE, journal
+  API-->>W: Matricule 26EM0001A
+  W-->>GS: Fiche de préinscription imprimable

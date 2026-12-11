@@ -1,0 +1,13 @@
+# Monorepo pnpm (GUIDE-DEVELOPPEMENT.md, « Pile technique ») : chaque dossier ci-dessous contenant un
+# package.json devient un paquet de l'espace de travail et entre automatiquement dans l'intégration continue.
+packages:
+  - apps/*
+  - packages/*
+# Scripts d'installation des dépendances (pnpm refuse l'installation tant qu'ils ne sont pas tranchés) :
+# - puppeteer : télécharge le Chromium de mmdc (diagrammes Mermaid de pnpm docs:dossier) ; l'intégration
+#   continue le saute (PUPPETEER_SKIP_DOWNLOAD) ;
+# - node-plantuml : plantuml.jar est déjà fourni ; le script ne ferait que télécharger, en HTTP, un substitut
+#   de Graphviz, inutile puisque Graphviz est installé (envsetting.sh).
+allowBuilds:
+  node-plantuml: false
+  puppeteer: true

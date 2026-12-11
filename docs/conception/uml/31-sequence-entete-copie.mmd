@@ -1,0 +1,26 @@
+%% titre: Séquence — saisie d'un en-tête de copie (anonymat + matricule)
+%% legende: Seul l'opérateur des en-têtes (OSE) utilise cet écran ; il ne voit jamais les notes. Les non-autorisés et les matricules inconnus sont enregistrés, jamais bloqués (RG-39). Le nom s'affiche dès la saisie du matricule pour le contrôle visuel.
+sequenceDiagram
+  autonumber
+  actor OSE as Opérateur de saisie des en-têtes
+  participant W as Écran É-10
+  participant API as API (évaluations)
+  participant DB as PostgreSQL
+  OSE->>W: Saisit l'anonymat 0588 puis le matricule
+  W->>API: GET /etudiants?matricule=
+  API-->>W: Nom, formation, autorisation à composer
+  W-->>OSE: Affiche « NGONO Marie – L1 SEGA » pour comparaison
+  OSE->>W: Entrée (enregistrer)
+  W->>API: POST /epreuves/{id}/copies
+  alt anonymat ou étudiant déjà saisi
+    API-->>W: 409 refus explicite
+  else matricule inconnu
+    API->>DB: Copie MATRICULE_INCONNU (liste interne)
+    API-->>W: Enregistré, signalé « non rattaché »
+  else étudiant non autorisé
+    API->>DB: Copie composeSansAutorisation = vrai
+    API-->>W: Enregistré, signalé « non autorisé »
+  else cas normal
+    API->>DB: Copie RATTACHEE + journal
+    API-->>W: Enregistré
+  end

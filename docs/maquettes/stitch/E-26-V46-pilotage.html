@@ -1,0 +1,1020 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pilotage de la faculté — Gestion académique – FSEG</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1A4A2E',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#143B24',
+        'primary-container': '#E9F2EC',
+        'on-primary-container': '#1A4A2E',
+        'action': '#1A4A2E',
+        'on-action': '#FFFFFF',
+        'action-hover': '#143B24',
+        'surface': '#F7F7F7',
+        'on-surface': '#1A1A1A',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#1A1A1A',
+        'surface-login': '#F7F7F7',
+        'surface-muted': '#EFEFEF',
+        'on-surface-muted': '#595959',
+        'ink-secondary': '#595959',
+        'nav-text': '#DCE8E0',
+        'nav-active-bg': '#25633E',
+        'on-nav-active': '#FFFFFF',
+        'gold-accent': '#C9A227',
+        'border-hairline': '#E0E2E0',
+        'border-subtle': '#EDEDEC',
+        'success': '#1A4A2E',
+        'success-bg': '#E9F2EC',
+        'on-success-bg': '#1A4A2E',
+        'success-border': '#7EA68C',
+        'warning-bg': '#FBF6E6',
+        'on-warning-bg': '#6E560B',
+        'warning-border': '#C9A227',
+        'info': '#1A4A2E',
+        'info-bg': '#E9F2EC',
+        'on-info-bg': '#1A4A2E',
+        'info-border': '#7EA68C',
+        'danger': '#A33A2B',
+        'on-danger': '#FFFFFF',
+        'danger-bg': '#FBECE9',
+        'on-danger-bg': '#7D281C',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+        'login-card': '420px',
+      },
+      fontFamily: {
+        'display': ['"Public Sans"', 'sans-serif'],
+        'headline': ['"Public Sans"', 'sans-serif'],
+        'title': ['"Public Sans"', 'sans-serif'],
+        'body': ['"Public Sans"', 'sans-serif'],
+        'label': ['"Public Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Menu latéral gauche vert forêt (240 px = w-60) -->
+    <aside class="w-60 shrink-0 min-h-[1024px] bg-primary text-on-primary flex flex-col border-r border-primary-hover" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="h-16 px-4 flex items-center gap-3 border-b border-primary-hover shrink-0">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCPXyxHm0HTBVmWgGFY6Pe8meZwWeACTcikpfo4CAyljtL1mubkm7zChaPD7ZfGyDtJGSrishmCpeMAR9AjJs45GbQrN17NjBiX5C9tXLLG4u74QXLaAI9JRfoAIwTEN9xrQete0DbAPu9WNaZlw5PSMWGddIFvg1gdhD4VknoXFAI2pxAbQ_bbFUl1bCP2y4EYgF-gPW1f364P8RtWGrSRGpyPW2K3miwRHthnMo3Xp4bFmsrWYUjA9Q5x" alt="Logo de l&#39;Université d&#39;Ebolowa" class="w-10 h-10 shrink-0 rounded-full object-contain bg-white">
+        <div class="min-w-0">
+          <p class="font-title text-title-md text-on-primary leading-tight">FSEG</p>
+          <p class="font-label text-label-sm text-nav-text truncate">Université d&#39;Ebolowa</p>
+        </div>
+      </div>
+
+      <nav aria-label="Navigation principale" class="flex-1 px-2.5 py-3 flex flex-col gap-0.5">
+        <a href="#tableau-de-bord" aria-current="page" class="flex items-center gap-2.5 rounded px-3 py-1.5 bg-nav-active-bg text-on-nav-active border-l-2 border-gold-accent font-label text-label-lg transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-lg">Tableau de bord</span>
+        </a>
+        <a href="#preinscription" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">assignment_ind</span>
+          <span data-design-text-token="body-md">Préinscription</span>
+        </a>
+        <a href="#etudiants" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">group</span>
+          <span data-design-text-token="body-md">Étudiants</span>
+        </a>
+        <a href="#inscriptions-paiements" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">receipt_long</span>
+          <span data-design-text-token="body-md">Inscriptions et paiements</span>
+        </a>
+        <a href="#parcours" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">school</span>
+          <span data-design-text-token="body-md">Parcours</span>
+        </a>
+
+        <div class="flex flex-col gap-0.5">
+          <a href="#evaluations" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">grading</span>
+            <span data-design-text-token="body-md">Évaluations</span>
+          </a>
+          <div class="ml-5 pl-2.5 border-l border-primary-hover flex flex-col gap-0.5">
+            <a href="#notes-td" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Notes de TD</a>
+            <a href="#entetes-copies" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">En-têtes de copies</a>
+            <a href="#saisie-notes" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Saisie des notes</a>
+            <a href="#controle-levee-anonymat" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Contrôle et levée d&#39;anonymat</a>
+          </div>
+        </div>
+
+        <a href="#sessions-jury" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">event_note</span>
+          <span data-design-text-token="body-md">Sessions et jury</span>
+        </a>
+        <a href="#resultats" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">fact_check</span>
+          <span data-design-text-token="body-md">Résultats</span>
+        </a>
+        <a href="#requetes" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">inbox</span>
+          <span data-design-text-token="body-md">Requêtes</span>
+        </a>
+        <a href="#editions" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">print</span>
+          <span data-design-text-token="body-md">Éditions</span>
+        </a>
+        <a href="#statistiques" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">bar_chart</span>
+          <span data-design-text-token="body-md">Statistiques</span>
+        </a>
+
+        <div class="flex flex-col gap-0.5">
+          <a href="#parametrage" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">settings</span>
+            <span data-design-text-token="body-md">Paramétrage</span>
+          </a>
+          <div class="ml-5 pl-2.5 border-l border-primary-hover flex flex-col gap-0.5">
+            <a href="#etablissement" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Établissement</a>
+            <a href="#annees-maquettes" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Années et maquettes</a>
+            <a href="#regles" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Règles</a>
+            <a href="#enseignants-salles" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Enseignants et salles</a>
+            <a href="#parametrage-excel" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Paramétrage par fichier Excel</a>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-0.5">
+          <a href="#administration" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">admin_panel_settings</span>
+            <span data-design-text-token="body-md">Administration</span>
+          </a>
+          <div class="ml-5 pl-2.5 border-l border-primary-hover flex flex-col gap-0.5">
+            <a href="#comptes" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Comptes</a>
+            <a href="#journal" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Journal</a>
+          </div>
+        </div>
+      </nav>
+
+      <div class="px-4 py-3 border-t border-primary-hover shrink-0">
+        <p class="font-label text-label-sm text-nav-text">Décanat · FSEG</p>
+      </div>
+    </aside>
+
+    <!-- Colonne principale -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- En-tête blanc (64 px = h-16) -->
+      <header class="h-16 shrink-0 bg-surface-card border-b border-border-hairline px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <span class="font-title text-title-md text-primary" data-design-text-token="title-md">Gestion académique – FSEG</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center gap-2">
+            <label for="annee-academique" class="sr-only">Année académique</label>
+            <select id="annee-academique" name="annee-academique" class="rounded border border-border-hairline bg-surface-card py-1.5 pl-3 pr-8 font-label text-label-lg text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+              <option value="2026-2027" selected>Année 2026-2027</option>
+              <option value="2025-2026">Année 2025-2026</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-1.5 rounded border border-border-hairline bg-surface px-2.5 py-1" role="group" aria-label="Sélecteur de langue">
+            <button type="button" aria-pressed="true" class="font-label text-label-sm text-on-surface border-b-2 border-gold-accent pb-0.5">FR</button>
+            <span class="text-ink-secondary font-body text-body-sm" aria-hidden="true">|</span>
+            <button type="button" aria-pressed="false" class="font-label text-label-sm text-ink-secondary hover:text-on-surface pb-0.5">EN</button>
+          </div>
+
+          <div class="h-6 w-px bg-border-hairline" aria-hidden="true"></div>
+
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-sm">
+              <span data-design-text-token="label-sm">PM</span>
+            </div>
+            <div class="leading-tight">
+              <p class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Pr. Mvondo</p>
+              <p class="font-label text-label-sm text-ink-secondary" data-design-text-token="label-sm">Responsable de la faculté</p>
+            </div>
+          </div>
+
+          <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="inline-flex items-center justify-center gap-1.5 rounded border border-danger bg-surface-card px-3 py-1.5 font-label text-label-lg text-danger transition-colors duration-state-change ease-state-change hover:bg-danger-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2 whitespace-nowrap">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+            <span data-design-text-token="label-lg">Se déconnecter</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Zone principale -->
+      <main class="flex-1 p-page-margin flex flex-col gap-section">
+
+        <!-- Titre et ligne de filtres -->
+        <section class="flex flex-col gap-3">
+          <div class="flex flex-col gap-1">
+            <nav aria-label="Fil d&#39;Ariane" class="flex items-center gap-1.5 font-body text-body-sm text-ink-secondary">
+              <span class="text-on-surface font-medium" aria-current="page">Tableau de bord</span>
+              <span aria-hidden="true">›</span>
+              <span>Pilotage de la faculté</span>
+            </nav>
+            <h1 class="font-headline text-headline-lg text-primary" data-design-text-token="headline-lg">Pilotage de la faculté</h1>
+          </div>
+
+          <div class="rounded border border-border-hairline bg-surface-card px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <select aria-label="Année" class="rounded border border-border-hairline bg-surface-card py-1.5 pl-2.5 pr-7 font-body text-body-sm text-on-surface">
+                <option selected>2026-2027</option>
+                <option>2025-2026</option>
+              </select>
+              <select aria-label="Cycle" class="rounded border border-border-hairline bg-surface-card py-1.5 pl-2.5 pr-7 font-body text-body-sm text-on-surface">
+                <option selected>Cycle : Tous</option>
+                <option>Licence</option>
+                <option>Master</option>
+              </select>
+              <select aria-label="Niveau" class="rounded border border-border-hairline bg-surface-card py-1.5 pl-2.5 pr-7 font-body text-body-sm text-on-surface">
+                <option selected>Niveau : Tous</option>
+                <option>L1</option>
+                <option>L2</option>
+                <option>L3</option>
+                <option>M1</option>
+                <option>M2</option>
+              </select>
+              <select aria-label="Spécialité" class="rounded border border-border-hairline bg-surface-card py-1.5 pl-2.5 pr-7 font-body text-body-sm text-on-surface">
+                <option selected>Spécialité : Toutes</option>
+                <option>SEG</option>
+                <option>CCA</option>
+                <option>CFIN</option>
+                <option>IES</option>
+              </select>
+              <label class="inline-flex items-center gap-1.5 font-body text-body-sm text-on-surface ml-1">
+                <input type="checkbox" checked class="rounded border-border-hairline text-primary focus:ring-primary">
+                <span>Comparer à 2025-2026</span>
+              </label>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-body text-body-sm text-ink-secondary tabular-nums mr-1">Données au 03/12/2026 16:40</span>
+              <button type="button" class="inline-flex items-center gap-1 rounded border border-border-hairline bg-surface-card px-2.5 py-1.5 font-label text-label-sm text-on-surface hover:bg-surface whitespace-nowrap">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">refresh</span>
+                <span>Actualiser</span>
+              </button>
+              <button type="button" class="inline-flex items-center gap-1 rounded border border-border-hairline bg-surface-card px-2.5 py-1.5 font-label text-label-sm text-on-surface hover:bg-surface whitespace-nowrap">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">print</span>
+                <span>Imprimer la synthèse</span>
+              </button>
+              <button type="button" class="inline-flex items-center gap-1 rounded bg-primary px-3 py-1.5 font-label text-label-sm text-on-primary hover:bg-primary-hover whitespace-nowrap">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">download</span>
+                <span>Exporter Excel</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bloc Validations en attente -->
+        <section aria-labelledby="sec-validations" class="flex flex-col gap-3">
+          <div class="flex items-center justify-between border-b border-border-hairline pb-1.5">
+            <h2 id="sec-validations" class="font-headline text-headline-md text-primary">Validations en attente</h2>
+            <span class="font-label text-label-sm text-ink-secondary">7 actions requises du Doyen</span>
+          </div>
+
+          <div class="grid grid-cols-4 gap-gutter-md">
+            <a href="#annulations-paiement" class="rounded border border-warning-border bg-warning-bg px-4 py-3 flex items-center justify-between gap-2 hover:bg-surface-card transition-colors duration-state-change ease-state-change">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-title-md text-on-warning-bg" aria-hidden="true">receipt_long</span>
+                <span class="font-label text-label-lg text-on-warning-bg">2 annulations de paiement</span>
+              </div>
+              <span class="material-symbols-outlined text-body-md text-on-warning-bg" aria-hidden="true">chevron_right</span>
+            </a>
+
+            <a href="#affectations-examens" class="rounded border border-warning-border bg-warning-bg px-4 py-3 flex items-center justify-between gap-2 hover:bg-surface-card transition-colors duration-state-change ease-state-change">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-title-md text-on-warning-bg" aria-hidden="true">person_check</span>
+                <span class="font-label text-label-lg text-on-warning-bg">1 affectation de responsable des examens</span>
+              </div>
+              <span class="material-symbols-outlined text-body-md text-on-warning-bg" aria-hidden="true">chevron_right</span>
+            </a>
+
+            <a href="#corrections-identite" class="rounded border border-warning-border bg-warning-bg px-4 py-3 flex items-center justify-between gap-2 hover:bg-surface-card transition-colors duration-state-change ease-state-change">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-title-md text-on-warning-bg" aria-hidden="true">badge</span>
+                <span class="font-label text-label-lg text-on-warning-bg">3 corrections d&#39;identité</span>
+              </div>
+              <span class="material-symbols-outlined text-body-md text-on-warning-bg" aria-hidden="true">chevron_right</span>
+            </a>
+
+            <a href="#moratoires" class="rounded border border-warning-border bg-warning-bg px-4 py-3 flex items-center justify-between gap-2 hover:bg-surface-card transition-colors duration-state-change ease-state-change">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-title-md text-on-warning-bg" aria-hidden="true">event_upcoming</span>
+                <span class="font-label text-label-lg text-on-warning-bg">1 moratoire</span>
+              </div>
+              <span class="material-symbols-outlined text-body-md text-on-warning-bg" aria-hidden="true">chevron_right</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- Bloc Indicateurs clés (8 cartes sur 2 rangées) -->
+        <section aria-labelledby="sec-kpi" class="flex flex-col gap-3">
+          <div class="border-b border-border-hairline pb-1.5">
+            <h2 id="sec-kpi" class="font-headline text-headline-md text-primary">Indicateurs clés</h2>
+          </div>
+
+          <div class="grid grid-cols-4 gap-gutter-md items-stretch">
+            <article class="h-full rounded border border-border-hairline bg-surface-card p-4 flex flex-col justify-between gap-2">
+              <div class="flex items-start justify-between gap-2">
+                <span class="font-label text-label-sm text-ink-secondary">Effectif inscrit</span>
+                <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">groups</span>
+              </div>
+              <div>
+                <p class="font-headline text-headline-lg text-on-surface tabular-nums">1 486 inscrits</p>
+                <p class="font-label text-label-sm text-primary tabular-nums mt-0.5">↑ +6,2 % vs 2025-2026</p>
+              </div>
+              <a href="#effectifs" class="font-label text-label-sm text-primary hover:underline self-start">Voir le détail</a>
+            </article>
+
+            <article class="h-full rounded border border-border-hairline bg-surface-card p-4 flex flex-col justify-between gap-2">
+              <div class="flex items-start justify-between gap-2">
+                <span class="font-label text-label-sm text-ink-secondary">Préinscriptions</span>
+                <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">assignment_turned_in</span>
+              </div>
+              <div>
+                <p class="font-headline text-headline-lg text-on-surface tabular-nums">351 / 412</p>
+                <p class="font-body text-body-sm text-ink-secondary tabular-nums mt-0.5">Dossiers validés (85,2 %)</p>
+              </div>
+              <a href="#preinscriptions" class="font-label text-label-sm text-primary hover:underline self-start">Voir le détail</a>
+            </article>
+
+            <article class="h-full rounded border border-border-hairline bg-surface-card p-4 flex flex-col justify-between gap-2">
+              <div class="flex items-start justify-between gap-2">
+                <span class="font-label text-label-sm text-ink-secondary">Taux de paiement</span>
+                <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">payments</span>
+              </div>
+              <div>
+                <p class="font-headline text-headline-lg text-on-surface tabular-nums">78,4 % <span class="font-body text-body-sm text-ink-secondary">(1 165 / 1 486)</span></p>
+                <p class="font-label text-label-sm text-primary tabular-nums mt-0.5">↑ +3,1 pts vs 2025-2026</p>
+              </div>
+              <a href="#paiements" class="font-label text-label-sm text-primary hover:underline self-start">Voir le détail</a>
+            </article>
+
+            <article class="h-full rounded border border-border-hairline bg-surface-card p-4 flex flex-col justify-between gap-2">
+              <div class="flex items-start justify-between gap-2">
+                <span class="font-label text-label-sm text-ink-secondary">Recettes encaissées</span>
+                <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">account_balance</span>
+              </div>
+              <div>
+                <p class="font-headline text-headline-md text-on-surface tabular-nums">41 250 000 FCFA</p>
+                <p class="font-body text-body-sm text-ink-secondary tabular-nums mt-0.5">encaissés sur 52 600 000 (78,4 %)</p>
+              </div>
+              <a href="#paiements" class="font-label text-label-sm text-primary hover:underline self-start">Voir le détail</a>
+            </article>
+
+            <article class="h-full rounded border border-border-hairline bg-surface-card p-4 flex flex-col justify-between gap-2">
+              <div class="flex items-start justify-between gap-2">
+                <span class="font-label text-label-sm text-ink-secondary">Réussite S1 session normale</span>
+                <span class="material-symbols-outlined text-title-md text-danger" aria-hidden="true">trending_down</span>
+              </div>
+              <div>
+                <p class="font-headline text-headline-lg text-on-surface tabular-nums">61,4 % <span class="font-body text-body-sm text-ink-secondary">(715)</span></p>
+                <p class="font-label text-label-sm text-danger tabular-nums mt-0.5">↓ -2,0 pts vs 2025-2026</p>
+              </div>
+              <a href="#resultats" class="font-label text-label-sm text-primary hover:underline self-start">Voir le détail</a>
+            </article>
+
+            <article class="h-full rounded border border-border-hairline bg-surface-card p-4 flex flex-col justify-between gap-2">
+              <div class="flex items-start justify-between gap-2">
+                <span class="font-label text-label-sm text-ink-secondary">Validation intégrale S1</span>
+                <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">verified</span>
+              </div>
+              <div>
+                <p class="font-headline text-headline-lg text-on-surface tabular-nums">38,7 % <span class="font-body text-body-sm text-ink-secondary">(451)</span></p>
+                <p class="font-body text-body-sm text-ink-secondary mt-0.5">ont validé 100,0 % des crédits du S1</p>
+              </div>
+              <a href="#resultats" class="font-label text-label-sm text-primary hover:underline self-start">Voir le détail</a>
+            </article>
+
+            <article class="h-full rounded border border-border-hairline bg-surface-card p-4 flex flex-col justify-between gap-2">
+              <div class="flex items-start justify-between gap-2">
+                <span class="font-label text-label-sm text-ink-secondary">Jury et diplomation</span>
+                <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">workspace_premium</span>
+              </div>
+              <div>
+                <p class="font-headline text-headline-md text-on-surface tabular-nums">412 admis en fin d&#39;année</p>
+                <p class="font-body text-body-sm text-ink-secondary tabular-nums mt-0.5">196 diplômés (27,7 %)</p>
+              </div>
+              <a href="#jury" class="font-label text-label-sm text-primary hover:underline self-start">Voir le détail</a>
+            </article>
+
+            <article class="h-full rounded border border-border-hairline bg-surface-card p-4 flex flex-col justify-between gap-2">
+              <div class="flex items-start justify-between gap-2">
+                <span class="font-label text-label-sm text-ink-secondary">Suivi des requêtes</span>
+                <span class="material-symbols-outlined text-title-md text-on-warning-bg" aria-hidden="true">inbox</span>
+              </div>
+              <div>
+                <p class="font-headline text-headline-lg text-on-surface tabular-nums">12 requêtes ouvertes</p>
+                <p class="font-body text-body-sm text-ink-secondary tabular-nums mt-0.5">sur 64 reçues (18,8 %)</p>
+              </div>
+              <a href="#requetes" class="font-label text-label-sm text-primary hover:underline self-start">Voir le détail</a>
+            </article>
+          </div>
+        </section>
+
+        <!-- Bloc Préinscription et effectifs -->
+        <section aria-labelledby="sec-effectifs" class="flex flex-col gap-3">
+          <div class="border-b border-border-hairline pb-1.5">
+            <h2 id="sec-effectifs" class="font-headline text-headline-md text-primary">Préinscription et effectifs</h2>
+          </div>
+
+          <div class="grid grid-cols-2 gap-gutter-md">
+            <!-- Entonnoir horizontal -->
+            <div class="rounded border border-border-hairline bg-surface-card p-4 flex flex-col gap-3">
+              <h3 class="font-title text-title-md text-primary">Entonnoir de préinscription</h3>
+              <div class="grid grid-cols-4 gap-2 items-end tabular-nums">
+                <div class="rounded border border-border-hairline bg-surface p-2.5 flex flex-col gap-1">
+                  <span class="font-label text-label-sm text-ink-secondary">Soumis</span>
+                  <span class="font-headline text-headline-md text-on-surface">412</span>
+                  <div class="h-2 rounded-full bg-primary w-full"></div>
+                </div>
+                <div class="rounded border border-warning-border bg-warning-bg p-2.5 flex flex-col gap-1">
+                  <span class="font-label text-label-sm text-on-warning-bg">Incomplets</span>
+                  <span class="font-headline text-headline-md text-on-warning-bg">37</span>
+                  <div class="h-2 rounded-full bg-gold-accent w-1/3"></div>
+                </div>
+                <div class="rounded border border-success-border bg-success-bg p-2.5 flex flex-col gap-1">
+                  <span class="font-label text-label-sm text-on-success-bg">Validés</span>
+                  <span class="font-headline text-headline-md text-on-success-bg">351</span>
+                  <div class="h-2 rounded-full bg-primary w-5/6"></div>
+                </div>
+                <div class="rounded border border-primary bg-primary-container p-2.5 flex flex-col gap-1">
+                  <span class="font-label text-label-sm text-on-primary-container">Inscrits</span>
+                  <span class="font-headline text-headline-md text-primary">298</span>
+                  <div class="h-2 rounded-full bg-primary w-3/4"></div>
+                </div>
+              </div>
+              <p class="font-body text-body-sm text-ink-secondary tabular-nums">Parcours : Soumis 412 › Incomplets 37 (9,0 %) › Validés 351 (85,2 %) › Inscrits 298 (72,3 %)</p>
+            </div>
+
+            <!-- Inscrits par niveau -->
+            <div class="rounded border border-border-hairline bg-surface-card p-4 flex flex-col gap-2.5">
+              <h3 class="font-title text-title-md text-primary">Inscrits par niveau (1 486)</h3>
+              <div class="flex flex-col gap-2 font-body text-body-sm tabular-nums">
+                <div class="grid grid-cols-12 items-center gap-2">
+                  <span class="col-span-2 font-label text-label-sm">Licence 1</span>
+                  <div class="col-span-7 h-4 rounded bg-surface overflow-hidden"><div class="h-full bg-primary w-full"></div></div>
+                  <span class="col-span-3 text-right">34,5 % (512)</span>
+                </div>
+                <div class="grid grid-cols-12 items-center gap-2">
+                  <span class="col-span-2 font-label text-label-sm">Licence 2</span>
+                  <div class="col-span-7 h-4 rounded bg-surface overflow-hidden"><div class="h-full bg-primary w-3/4"></div></div>
+                  <span class="col-span-3 text-right">25,8 % (384)</span>
+                </div>
+                <div class="grid grid-cols-12 items-center gap-2">
+                  <span class="col-span-2 font-label text-label-sm">Licence 3</span>
+                  <div class="col-span-7 h-4 rounded bg-surface overflow-hidden"><div class="h-full bg-primary w-3/5"></div></div>
+                  <span class="col-span-3 text-right">21,4 % (318)</span>
+                </div>
+                <div class="grid grid-cols-12 items-center gap-2">
+                  <span class="col-span-2 font-label text-label-sm">Master 1</span>
+                  <div class="col-span-7 h-4 rounded bg-surface overflow-hidden"><div class="h-full bg-primary w-1/3"></div></div>
+                  <span class="col-span-3 text-right">11,0 % (164)</span>
+                </div>
+                <div class="grid grid-cols-12 items-center gap-2">
+                  <span class="col-span-2 font-label text-label-sm">Master 2</span>
+                  <div class="col-span-7 h-4 rounded bg-surface overflow-hidden"><div class="h-full bg-primary w-1/5"></div></div>
+                  <span class="col-span-3 text-right">7,3 % (108)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 petits graphiques en barres horizontales -->
+          <div class="grid grid-cols-4 gap-gutter-md items-stretch">
+            <div class="h-full rounded border border-border-hairline bg-surface-card p-3.5 flex flex-col gap-2">
+              <h4 class="font-label text-label-lg text-primary">Sexe</h4>
+              <div class="flex flex-col gap-1.5 font-body text-body-sm tabular-nums">
+                <div>
+                  <div class="flex justify-between"><span>Femmes</span><span>52,4 % (779)</span></div>
+                  <div class="h-2 rounded bg-surface mt-0.5"><div class="h-full rounded bg-primary w-1/2"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between"><span>Hommes</span><span>47,6 % (707)</span></div>
+                  <div class="h-2 rounded bg-surface mt-0.5"><div class="h-full rounded bg-gold-accent w-5/12"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="h-full rounded border border-border-hairline bg-surface-card p-3.5 flex flex-col gap-2">
+              <h4 class="font-label text-label-lg text-primary">Région d&#39;origine</h4>
+              <div class="flex flex-col gap-1.5 font-body text-body-sm tabular-nums">
+                <div>
+                  <div class="flex justify-between"><span>Sud</span><span>41,2 % (612)</span></div>
+                  <div class="h-2 rounded bg-surface mt-0.5"><div class="h-full rounded bg-primary w-5/12"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between"><span>Centre</span><span>28,4 % (422)</span></div>
+                  <div class="h-2 rounded bg-surface mt-0.5"><div class="h-full rounded bg-primary w-1/3"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between"><span>Autres régions</span><span>30,4 % (452)</span></div>
+                  <div class="h-2 rounded bg-surface mt-0.5"><div class="h-full rounded bg-gold-accent w-1/3"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="h-full rounded border border-border-hairline bg-surface-card p-3.5 flex flex-col gap-2">
+              <h4 class="font-label text-label-lg text-primary">Tranche d&#39;âge</h4>
+              <div class="flex flex-col gap-1.5 font-body text-body-sm tabular-nums">
+                <div>
+                  <div class="flex justify-between"><span>≤ 20 ans</span><span>36,5 % (542)</span></div>
+                  <div class="h-2 rounded bg-surface mt-0.5"><div class="h-full rounded bg-primary w-2/5"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between"><span>21–23 ans</span><span>40,2 % (597)</span></div>
+                  <div class="h-2 rounded bg-surface mt-0.5"><div class="h-full rounded bg-primary w-5/12"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between"><span>24–26 ans</span><span>15,8 % (235)</span></div>
+                  <div class="h-2 rounded bg-surface mt-0.5"><div class="h-full rounded bg-gold-accent w-1/6"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between"><span>≥ 27 ans</span><span>7,5 % (112)</span></div>
+                  <div class="h-2 rounded bg-surface mt-0.5"><div class="h-full rounded bg-ink-secondary w-1/12"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="h-full rounded border border-border-hairline bg-surface-card p-3.5 flex flex-col gap-2">
+              <h4 class="font-label text-label-lg text-primary">Nationalité</h4>
+              <div class="flex flex-col gap-1.5 font-body text-body-sm tabular-nums">
+                <div>
+                  <div class="flex justify-between"><span>Cameroun</span><span>96,8 % (1 438)</span></div>
+                  <div class="h-2 rounded bg-surface mt-0.5"><div class="h-full rounded bg-primary w-11/12"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between"><span>Étrangers CEMAC</span><span>3,2 % (48)</span></div>
+                  <div class="h-2 rounded bg-surface mt-0.5"><div class="h-full rounded bg-gold-accent w-1/12"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bloc Paiements -->
+        <section aria-labelledby="sec-paiements" class="flex flex-col gap-3">
+          <div class="border-b border-border-hairline pb-1.5">
+            <h2 id="sec-paiements" class="font-headline text-headline-md text-primary">Paiements</h2>
+          </div>
+
+          <div class="grid grid-cols-12 gap-gutter-md items-stretch">
+            <div class="col-span-7 rounded border border-border-hairline bg-surface-card p-4 flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-title text-title-md text-primary">Attendu / Payé / Reste par niveau</h3>
+                <div class="flex items-center gap-3 font-label text-label-sm text-ink-secondary">
+                  <span>■ Attendu</span>
+                  <span class="text-primary">■ Payé</span>
+                  <span class="text-danger">■ Reste</span>
+                </div>
+              </div>
+              <div class="flex flex-col gap-2.5 font-body text-body-sm tabular-nums">
+                <div class="flex flex-col gap-1">
+                  <div class="flex justify-between">
+                    <span class="font-label text-label-sm">L1</span>
+                    <span>Attendu 25 600 000 · Payé 20 800 000 (81,3 %) · Reste 4 800 000 FCFA</span>
+                  </div>
+                  <div class="h-3 rounded bg-danger-bg flex overflow-hidden border border-border-hairline">
+                    <div class="bg-primary h-full w-4/5"></div>
+                  </div>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <div class="flex justify-between">
+                    <span class="font-label text-label-sm">L2 / L3</span>
+                    <span>Attendu 19 200 000 · Payé 14 750 000 (76,8 %) · Reste 4 450 000 FCFA</span>
+                  </div>
+                  <div class="h-3 rounded bg-danger-bg flex overflow-hidden border border-border-hairline">
+                    <div class="bg-primary h-full w-3/4"></div>
+                  </div>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <div class="flex justify-between">
+                    <span class="font-label text-label-sm">M1 / M2</span>
+                    <span>Attendu 7 800 000 · Payé 5 700 000 (73,1 %) · Reste 2 100 000 FCFA</span>
+                  </div>
+                  <div class="h-3 rounded bg-danger-bg flex overflow-hidden border border-border-hairline">
+                    <div class="bg-primary h-full w-3/4"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-span-5 flex flex-col gap-gutter-sm">
+              <div class="rounded border border-border-hairline bg-surface-card p-3.5">
+                <p class="font-label text-label-sm text-ink-secondary">Arriérés des années antérieures</p>
+                <p class="font-headline text-headline-md text-danger tabular-nums mt-0.5">2 350 000 FCFA <span class="font-body text-body-sm text-ink-secondary">(47 étudiants)</span></p>
+              </div>
+              <div class="rounded border border-warning-border bg-warning-bg p-3.5">
+                <p class="font-label text-label-sm text-on-warning-bg">Moratoires en cours</p>
+                <p class="font-headline text-headline-md text-on-warning-bg tabular-nums mt-0.5">9 <span class="font-body text-body-sm">dont 3 échéances dans les 15 jours</span></p>
+              </div>
+              <div class="rounded border border-border-hairline bg-surface-card p-3.5">
+                <p class="font-label text-label-sm text-ink-secondary">Résultats retenus</p>
+                <p class="font-headline text-headline-md text-on-surface tabular-nums mt-0.5">14 étudiants · 375 000 FCFA <span class="font-body text-body-sm text-ink-secondary">restant dus</span></p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bloc Examens de l'année -->
+        <section aria-labelledby="sec-examens" class="flex flex-col gap-3">
+          <div class="border-b border-border-hairline pb-1.5">
+            <h2 id="sec-examens" class="font-headline text-headline-md text-primary">Examens de l&#39;année</h2>
+          </div>
+
+          <div class="rounded border border-border-hairline bg-surface-card overflow-hidden">
+            <table class="w-full border-collapse text-left text-xs">
+              <thead>
+                <tr class="border-b border-border-hairline bg-surface">
+                  <th class="px-4 py-2.5 font-label text-label-sm text-primary">Session</th>
+                  <th class="px-3 py-2.5 font-label text-label-sm text-primary">Statut</th>
+                  <th class="px-3 py-2.5 font-label text-label-sm text-primary">TD validés</th>
+                  <th class="px-3 py-2.5 font-label text-label-sm text-primary">Copies notées</th>
+                  <th class="px-3 py-2.5 font-label text-label-sm text-primary">Épreuves contrôlées</th>
+                  <th class="px-4 py-2.5 font-label text-label-sm text-primary text-right">Publication</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border-subtle font-body text-body-sm tabular-nums">
+                <tr>
+                  <td class="px-4 py-2.5 font-label text-label-sm">Semestre 1 – Session normale</td>
+                  <td class="px-3 py-2.5"><span class="inline-flex rounded-md border border-success-border bg-success-bg px-2 py-0.5 font-label text-label-sm text-on-success-bg">Publiée</span></td>
+                  <td class="px-3 py-2.5">
+                    <div class="flex flex-col gap-1 min-w-[110px]">
+                      <span>100,0 % (142/142)</span>
+                      <div class="h-1.5 rounded bg-surface overflow-hidden"><div class="h-full bg-primary w-full"></div></div>
+                    </div>
+                  </td>
+                  <td class="px-3 py-2.5">
+                    <div class="flex flex-col gap-1 min-w-[110px]">
+                      <span>100,0 % (142/142)</span>
+                      <div class="h-1.5 rounded bg-surface overflow-hidden"><div class="h-full bg-primary w-full"></div></div>
+                    </div>
+                  </td>
+                  <td class="px-3 py-2.5">
+                    <div class="flex flex-col gap-1 min-w-[110px]">
+                      <span>100,0 % (142/142)</span>
+                      <div class="h-1.5 rounded bg-surface overflow-hidden"><div class="h-full bg-primary w-full"></div></div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-2.5 text-right">18/11/2026</td>
+                </tr>
+                <tr class="bg-surface">
+                  <td class="px-4 py-2.5 font-label text-label-sm">Semestre 1 – Rattrapage</td>
+                  <td class="px-3 py-2.5"><span class="inline-flex rounded-md border border-warning-border bg-warning-bg px-2 py-0.5 font-label text-label-sm text-on-warning-bg">Saisie</span></td>
+                  <td class="px-3 py-2.5">
+                    <div class="flex flex-col gap-1 min-w-[110px]">
+                      <span>100,0 % (68/68)</span>
+                      <div class="h-1.5 rounded bg-surface-card overflow-hidden"><div class="h-full bg-primary w-full"></div></div>
+                    </div>
+                  </td>
+                  <td class="px-3 py-2.5">
+                    <div class="flex flex-col gap-1 min-w-[110px]">
+                      <span>64,7 % (44/68)</span>
+                      <div class="h-1.5 rounded bg-surface-card overflow-hidden"><div class="h-full bg-gold-accent w-2/3"></div></div>
+                    </div>
+                  </td>
+                  <td class="px-3 py-2.5">
+                    <div class="flex flex-col gap-1 min-w-[110px]">
+                      <span>48,5 % (33/68)</span>
+                      <div class="h-1.5 rounded bg-surface-card overflow-hidden"><div class="h-full bg-gold-accent w-1/2"></div></div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-2.5 text-right text-ink-secondary">—</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-label text-label-sm">Semestre 2 – Session normale</td>
+                  <td class="px-3 py-2.5"><span class="inline-flex rounded-md border border-info-border bg-info-bg px-2 py-0.5 font-label text-label-sm text-on-info-bg">Ouverte</span></td>
+                  <td class="px-3 py-2.5">
+                    <div class="flex flex-col gap-1 min-w-[110px]">
+                      <span>22,5 % (32/142)</span>
+                      <div class="h-1.5 rounded bg-surface overflow-hidden"><div class="h-full bg-primary w-1/4"></div></div>
+                    </div>
+                  </td>
+                  <td class="px-3 py-2.5">
+                    <div class="flex flex-col gap-1 min-w-[110px]">
+                      <span>0,0 % (0/142)</span>
+                      <div class="h-1.5 rounded bg-surface overflow-hidden"></div>
+                    </div>
+                  </td>
+                  <td class="px-3 py-2.5">
+                    <div class="flex flex-col gap-1 min-w-[110px]">
+                      <span>0,0 % (0/142)</span>
+                      <div class="h-1.5 rounded bg-surface overflow-hidden"></div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-2.5 text-right text-ink-secondary">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="rounded border border-border-hairline bg-surface-card p-3.5 flex flex-col gap-2">
+            <h3 class="font-label text-label-lg text-primary">Matières en retard (S1 Rattrapage)</h3>
+            <div class="flex flex-wrap gap-2 font-body text-body-sm tabular-nums">
+              <span class="inline-flex items-center gap-2 rounded border border-warning-border bg-warning-bg px-2.5 py-1 text-on-warning-bg">
+                <strong>MAE1406</strong> Macroéconomie · L1 · <strong>+5 j</strong>
+              </span>
+              <span class="inline-flex items-center gap-2 rounded border border-warning-border bg-warning-bg px-2.5 py-1 text-on-warning-bg">
+                <strong>STA1102</strong> Statistiques descriptives · L1 · <strong>+4 j</strong>
+              </span>
+              <span class="inline-flex items-center gap-2 rounded border border-warning-border bg-warning-bg px-2.5 py-1 text-on-warning-bg">
+                <strong>FIN2204</strong> Finance d&#39;entreprise · L2 · <strong>+3 j</strong>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bloc Résultats (sessions publiées seulement) -->
+        <section aria-labelledby="sec-resultats" class="flex flex-col gap-3">
+          <div class="flex items-center justify-between border-b border-border-hairline pb-1.5">
+            <h2 id="sec-resultats" class="font-headline text-headline-md text-primary">Résultats (sessions publiées seulement)</h2>
+            <span class="font-label text-label-sm text-ink-secondary">S1 Session normale · Comparaison 2025-2026 en gris</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-gutter-md">
+            <div class="rounded border border-border-hairline bg-surface-card p-4 flex flex-col gap-2.5">
+              <h3 class="font-title text-title-md text-primary">Taux de réussite par niveau et spécialité</h3>
+              <div class="flex flex-col gap-2 font-body text-body-sm tabular-nums">
+                <div>
+                  <div class="flex justify-between"><span>L1 SEG</span><span>56,8 % (291) · N-1 : 59,2 %</span></div>
+                  <div class="h-2.5 rounded bg-surface mt-1"><div class="h-full rounded bg-primary w-3/5"></div></div>
+                  <div class="h-1.5 rounded bg-surface mt-0.5"><div class="h-full rounded bg-ink-secondary/40 w-3/5"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between"><span>L2 CFIN</span><span>64,2 % (148) · N-1 : 65,0 %</span></div>
+                  <div class="h-2.5 rounded bg-surface mt-1"><div class="h-full rounded bg-primary w-2/3"></div></div>
+                  <div class="h-1.5 rounded bg-surface mt-0.5"><div class="h-full rounded bg-ink-secondary/40 w-2/3"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between"><span>L3 CCA</span><span>72,5 % (116) · N-1 : 70,1 %</span></div>
+                  <div class="h-2.5 rounded bg-surface mt-1"><div class="h-full rounded bg-primary w-3/4"></div></div>
+                  <div class="h-1.5 rounded bg-surface mt-0.5"><div class="h-full rounded bg-ink-secondary/40 w-2/3"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between"><span>M1 IES</span><span>78,9 % (71) · N-1 : 76,4 %</span></div>
+                  <div class="h-2.5 rounded bg-surface mt-1"><div class="h-full rounded bg-primary w-4/5"></div></div>
+                  <div class="h-1.5 rounded bg-surface mt-0.5"><div class="h-full rounded bg-ink-secondary/40 w-3/4"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded border border-border-hairline bg-surface-card p-4 flex flex-col justify-between gap-3">
+              <div>
+                <h3 class="font-title text-title-md text-primary mb-2">Crédits validés au semestre</h3>
+                <div class="h-6 rounded overflow-hidden flex border border-border-hairline text-xs font-label">
+                  <div class="bg-primary text-on-primary flex items-center justify-center w-2/5">38,7 %</div>
+                  <div class="bg-nav-active-bg text-on-primary flex items-center justify-center w-1/4">24,1 %</div>
+                  <div class="bg-gold-accent text-on-surface flex items-center justify-center w-1/5">20,4 %</div>
+                  <div class="bg-danger text-on-danger flex items-center justify-center w-1/6">16,8 %</div>
+                </div>
+                <p class="font-body text-body-sm text-ink-secondary tabular-nums mt-2">
+                  100 % : 38,7 % (451) · 80–99 % : 24,1 % (281) · 50–79 % : 20,4 % (238) · &lt; 50 % : 16,8 % (195)
+                </p>
+              </div>
+
+              <div>
+                <h3 class="font-title text-title-md text-primary mb-1.5">Répartition des mentions</h3>
+                <div class="grid grid-cols-4 gap-2 font-body text-body-sm tabular-nums">
+                  <div class="rounded border border-border-hairline bg-surface p-2 text-center">
+                    <div class="font-label text-label-sm">Passable</div>
+                    <div class="font-bold text-on-surface">58,4 % (418)</div>
+                  </div>
+                  <div class="rounded border border-border-hairline bg-surface p-2 text-center">
+                    <div class="font-label text-label-sm">Assez bien</div>
+                    <div class="font-bold text-on-surface">28,7 % (205)</div>
+                  </div>
+                  <div class="rounded border border-border-hairline bg-surface p-2 text-center">
+                    <div class="font-label text-label-sm">Bien</div>
+                    <div class="font-bold text-primary">10,5 % (75)</div>
+                  </div>
+                  <div class="rounded border border-border-hairline bg-surface p-2 text-center">
+                    <div class="font-label text-label-sm">Très bien</div>
+                    <div class="font-bold text-primary">2,4 % (17)</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 10 matières au plus faible taux de réussite -->
+          <div class="rounded border border-border-hairline bg-surface-card overflow-hidden">
+            <div class="px-4 py-2.5 border-b border-border-hairline font-title text-title-md text-primary">Matières au plus faible taux de réussite</div>
+            <table class="w-full border-collapse text-left text-xs">
+              <thead>
+                <tr class="border-b border-border-hairline bg-surface">
+                  <th class="px-3 py-2 font-label text-label-sm text-primary">Code</th>
+                  <th class="px-3 py-2 font-label text-label-sm text-primary">Matière</th>
+                  <th class="px-3 py-2 font-label text-label-sm text-primary">Niveau</th>
+                  <th class="px-3 py-2 font-label text-label-sm text-primary text-right">Effectif</th>
+                  <th class="px-3 py-2 font-label text-label-sm text-primary text-right">Taux</th>
+                  <th class="px-3 py-2 font-label text-label-sm text-primary text-right">Moyenne</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border-subtle font-body text-body-sm tabular-nums">
+                <tr><td class="px-3 py-1.5 font-label text-primary">MAT1101</td><td class="px-3 py-1.5">Mathématiques générales I</td><td class="px-3 py-1.5">L1</td><td class="px-3 py-1.5 text-right">498</td><td class="px-3 py-1.5 text-right text-danger font-medium">34,1 %</td><td class="px-3 py-1.5 text-right">8,42 / 20</td></tr>
+                <tr class="bg-surface"><td class="px-3 py-1.5 font-label text-primary">STA1102</td><td class="px-3 py-1.5">Statistiques descriptives</td><td class="px-3 py-1.5">L1</td><td class="px-3 py-1.5 text-right">504</td><td class="px-3 py-1.5 text-right text-danger font-medium">38,5 %</td><td class="px-3 py-1.5 text-right">8,95 / 20</td></tr>
+                <tr><td class="px-3 py-1.5 font-label text-primary">MAE1406</td><td class="px-3 py-1.5">Macroéconomie I</td><td class="px-3 py-1.5">L1</td><td class="px-3 py-1.5 text-right">510</td><td class="px-3 py-1.5 text-right text-danger font-medium">41,2 %</td><td class="px-3 py-1.5 text-right">9,18 / 20</td></tr>
+                <tr class="bg-surface"><td class="px-3 py-1.5 font-label text-primary">ECO2102</td><td class="px-3 py-1.5">Microéconomie approfondie</td><td class="px-3 py-1.5">L2</td><td class="px-3 py-1.5 text-right">376</td><td class="px-3 py-1.5 text-right">44,7 %</td><td class="px-3 py-1.5 text-right">9,54 / 20</td></tr>
+                <tr><td class="px-3 py-1.5 font-label text-primary">COM1203</td><td class="px-3 py-1.5">Comptabilité générale I</td><td class="px-3 py-1.5">L1</td><td class="px-3 py-1.5 text-right">508</td><td class="px-3 py-1.5 text-right">46,3 %</td><td class="px-3 py-1.5 text-right">9,71 / 20</td></tr>
+                <tr class="bg-surface"><td class="px-3 py-1.5 font-label text-primary">FIN2204</td><td class="px-3 py-1.5">Analyse financière</td><td class="px-3 py-1.5">L2</td><td class="px-3 py-1.5 text-right">218</td><td class="px-3 py-1.5 text-right">48,6 %</td><td class="px-3 py-1.5 text-right">9,88 / 20</td></tr>
+                <tr><td class="px-3 py-1.5 font-label text-primary">ECO2305</td><td class="px-3 py-1.5">Économétrie I</td><td class="px-3 py-1.5">L2</td><td class="px-3 py-1.5 text-right">192</td><td class="px-3 py-1.5 text-right">49,5 %</td><td class="px-3 py-1.5 text-right">10,04 / 20</td></tr>
+                <tr class="bg-surface"><td class="px-3 py-1.5 font-label text-primary">FIN3101</td><td class="px-3 py-1.5">Gestion de portefeuille</td><td class="px-3 py-1.5">L3</td><td class="px-3 py-1.5 text-right">144</td><td class="px-3 py-1.5 text-right">51,4 %</td><td class="px-3 py-1.5 text-right">10,21 / 20</td></tr>
+                <tr><td class="px-3 py-1.5 font-label text-primary">FIS3104</td><td class="px-3 py-1.5">Fiscalité des entreprises</td><td class="px-3 py-1.5">L3</td><td class="px-3 py-1.5 text-right">162</td><td class="px-3 py-1.5 text-right">52,5 %</td><td class="px-3 py-1.5 text-right">10,36 / 20</td></tr>
+                <tr class="bg-surface"><td class="px-3 py-1.5 font-label text-primary">AUD3202</td><td class="px-3 py-1.5">Audit comptable et financier</td><td class="px-3 py-1.5">L3</td><td class="px-3 py-1.5 text-right">138</td><td class="px-3 py-1.5 text-right">54,3 %</td><td class="px-3 py-1.5 text-right">10,55 / 20</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Blocs Jury et diplomation + Requêtes -->
+        <div class="grid grid-cols-2 gap-gutter-md items-stretch">
+          <section aria-labelledby="sec-jury" class="h-full rounded border border-border-hairline bg-surface-card p-4 flex flex-col gap-3">
+            <h2 id="sec-jury" class="font-headline text-headline-md text-primary border-b border-border-hairline pb-1.5">Jury et diplomation</h2>
+            <div class="grid grid-cols-2 gap-3 font-body text-body-sm tabular-nums">
+              <div>
+                <p class="font-label text-label-sm text-ink-secondary mb-1">Admis par niveau (412)</p>
+                <p>L1 : 124 (24,2 %) · L2 : 92 (24,0 %) · L3 : 114 (35,8 %) · M1 : 48 (29,3 %) · M2 : 34 (31,5 %)</p>
+              </div>
+              <div>
+                <p class="font-label text-label-sm text-ink-secondary mb-1">Diplômés par cycle (196)</p>
+                <p>Licence : 148 (75,5 %) · Master : 48 (24,5 %)</p>
+              </div>
+            </div>
+            <p class="rounded border border-success-border bg-success-bg px-3 py-1.5 font-label text-label-sm text-on-success-bg">2 listes du jury signées, 1 liste additive après requêtes</p>
+          </section>
+
+          <section aria-labelledby="sec-requetes" class="h-full rounded border border-border-hairline bg-surface-card p-4 flex flex-col gap-3">
+            <h2 id="sec-requetes" class="font-headline text-headline-md text-primary border-b border-border-hairline pb-1.5">Requêtes</h2>
+            <div class="grid grid-cols-4 gap-2 tabular-nums">
+              <div class="rounded border border-border-hairline bg-surface p-2.5">
+                <div class="font-label text-label-sm text-ink-secondary">Reçues</div>
+                <div class="font-headline text-headline-md text-on-surface">64</div>
+              </div>
+              <div class="rounded border border-border-hairline bg-surface p-2.5">
+                <div class="font-label text-label-sm text-ink-secondary">Traitées</div>
+                <div class="font-headline text-headline-md text-primary">52 <span class="text-xs font-normal">(81,3 %)</span></div>
+              </div>
+              <div class="rounded border border-border-hairline bg-surface p-2.5">
+                <div class="font-label text-label-sm text-ink-secondary">Fondées</div>
+                <div class="font-headline text-headline-md text-on-surface">21 <span class="text-xs font-normal">(40,4 %)</span></div>
+              </div>
+              <div class="rounded border border-border-hairline bg-surface p-2.5">
+                <div class="font-label text-label-sm text-ink-secondary">Délai moyen</div>
+                <div class="font-headline text-headline-md text-on-surface">6 jours</div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Bloc Enseignements -->
+        <section aria-labelledby="sec-enseignements" class="flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border-hairline pb-1.5">
+            <h2 id="sec-enseignements" class="font-headline text-headline-md text-primary">Enseignements</h2>
+            <div class="flex items-center gap-2 font-label text-label-sm tabular-nums">
+              <span class="text-on-surface">212 affectations validées, 9 proposées</span>
+              <span class="inline-flex rounded border border-warning-border bg-warning-bg px-2 py-0.5 text-on-warning-bg">4 matières sans responsable</span>
+            </div>
+          </div>
+
+          <div class="rounded border border-border-hairline bg-surface-card p-4 flex flex-col gap-2">
+            <h3 class="font-title text-title-md text-primary">Volume horaire des 10 enseignants les plus chargés (initiales et grade)</h3>
+            <div class="grid grid-cols-2 gap-x-6 gap-y-1.5 font-body text-body-sm tabular-nums">
+              <div class="flex items-center gap-2"><span class="w-28 font-label text-label-sm">Pr. M.N. (PT)</span><div class="flex-1 h-3 rounded bg-surface"><div class="h-full rounded bg-primary w-11/12"></div></div><span class="w-12 text-right">198 h</span></div>
+              <div class="flex items-center gap-2"><span class="w-28 font-label text-label-sm">Dr. E.B. (MC)</span><div class="flex-1 h-3 rounded bg-surface"><div class="h-full rounded bg-primary w-5/6"></div></div><span class="w-12 text-right">184 h</span></div>
+              <div class="flex items-center gap-2"><span class="w-28 font-label text-label-sm">Dr. A.K. (CC)</span><div class="flex-1 h-3 rounded bg-surface"><div class="h-full rounded bg-primary w-4/5"></div></div><span class="w-12 text-right">172 h</span></div>
+              <div class="flex items-center gap-2"><span class="w-28 font-label text-label-sm">Pr. S.O. (PT)</span><div class="flex-1 h-3 rounded bg-surface"><div class="h-full rounded bg-primary w-3/4"></div></div><span class="w-12 text-right">166 h</span></div>
+              <div class="flex items-center gap-2"><span class="w-28 font-label text-label-sm">Dr. C.T. (MC)</span><div class="flex-1 h-3 rounded bg-surface"><div class="h-full rounded bg-primary w-3/4"></div></div><span class="w-12 text-right">158 h</span></div>
+              <div class="flex items-center gap-2"><span class="w-28 font-label text-label-sm">Dr. P.M. (CC)</span><div class="flex-1 h-3 rounded bg-surface"><div class="h-full rounded bg-primary w-2/3"></div></div><span class="w-12 text-right">150 h</span></div>
+              <div class="flex items-center gap-2"><span class="w-28 font-label text-label-sm">Dr. J.N. (CC)</span><div class="flex-1 h-3 rounded bg-surface"><div class="h-full rounded bg-primary w-2/3"></div></div><span class="w-12 text-right">144 h</span></div>
+              <div class="flex items-center gap-2"><span class="w-28 font-label text-label-sm">M. R.A. (AST)</span><div class="flex-1 h-3 rounded bg-surface"><div class="h-full rounded bg-primary w-3/5"></div></div><span class="w-12 text-right">136 h</span></div>
+              <div class="flex items-center gap-2"><span class="w-28 font-label text-label-sm">Dr. L.E. (MC)</span><div class="flex-1 h-3 rounded bg-surface"><div class="h-full rounded bg-primary w-3/5"></div></div><span class="w-12 text-right">132 h</span></div>
+              <div class="flex items-center gap-2"><span class="w-28 font-label text-label-sm">M. F.B. (AST)</span><div class="flex-1 h-3 rounded bg-surface"><div class="h-full rounded bg-primary w-1/2"></div></div><span class="w-12 text-right">124 h</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bloc Évolution sur cinq ans -->
+        <section aria-labelledby="sec-evolution" class="flex flex-col gap-3">
+          <div class="border-b border-border-hairline pb-1.5">
+            <h2 id="sec-evolution" class="font-headline text-headline-md text-primary">Évolution sur cinq ans (2022-2023 à 2026-2027)</h2>
+          </div>
+
+          <div class="grid grid-cols-3 gap-gutter-md items-stretch">
+            <div class="h-full rounded border border-border-hairline bg-surface-card p-4 flex flex-col gap-2">
+              <h3 class="font-title text-title-md text-primary">Inscrits</h3>
+              <svg viewBox="0 0 280 80" class="w-full h-20" role="img" aria-label="Courbe des inscrits sur 5 ans">
+                <polyline fill="none" stroke="#1A4A2E" stroke-width="2" points="20,58 80,50 140,42 200,32 260,18"></polyline>
+                <circle cx="20" cy="58" r="3" fill="#1A4A2E"></circle>
+                <circle cx="80" cy="50" r="3" fill="#1A4A2E"></circle>
+                <circle cx="140" cy="42" r="3" fill="#1A4A2E"></circle>
+                <circle cx="200" cy="32" r="3" fill="#1A4A2E"></circle>
+                <circle cx="260" cy="18" r="3" fill="#1A4A2E"></circle>
+              </svg>
+              <div class="grid grid-cols-5 text-center font-body text-body-sm tabular-nums text-ink-secondary">
+                <div><div>22-23</div><strong class="text-on-surface">1 120</strong></div>
+                <div><div>23-24</div><strong class="text-on-surface">1 214</strong></div>
+                <div><div>24-25</div><strong class="text-on-surface">1 305</strong></div>
+                <div><div>25-26</div><strong class="text-on-surface">1 399</strong></div>
+                <div><div>26-27</div><strong class="text-primary">1 486</strong></div>
+              </div>
+            </div>
+
+            <div class="h-full rounded border border-border-hairline bg-surface-card p-4 flex flex-col gap-2">
+              <h3 class="font-title text-title-md text-primary">Taux de réussite annuel</h3>
+              <svg viewBox="0 0 280 80" class="w-full h-20" role="img" aria-label="Courbe du taux de réussite sur 5 ans">
+                <polyline fill="none" stroke="#1A4A2E" stroke-width="2" points="20,46 80,40 140,34 200,30"></polyline>
+                <circle cx="20" cy="46" r="3" fill="#1A4A2E"></circle>
+                <circle cx="80" cy="40" r="3" fill="#1A4A2E"></circle>
+                <circle cx="140" cy="34" r="3" fill="#1A4A2E"></circle>
+                <circle cx="200" cy="30" r="3" fill="#1A4A2E"></circle>
+              </svg>
+              <div class="grid grid-cols-5 text-center font-body text-body-sm tabular-nums text-ink-secondary">
+                <div><div>22-23</div><strong class="text-on-surface">58,4 %</strong></div>
+                <div><div>23-24</div><strong class="text-on-surface">60,1 %</strong></div>
+                <div><div>24-25</div><strong class="text-on-surface">62,0 %</strong></div>
+                <div><div>25-26</div><strong class="text-on-surface">63,4 %</strong></div>
+                <div><div>26-27</div><strong class="text-ink-secondary">—</strong></div>
+              </div>
+            </div>
+
+            <div class="h-full rounded border border-border-hairline bg-surface-card p-4 flex flex-col gap-2">
+              <h3 class="font-title text-title-md text-primary">Taux de paiement</h3>
+              <svg viewBox="0 0 280 80" class="w-full h-20" role="img" aria-label="Courbe du taux de paiement sur 5 ans">
+                <polyline fill="none" stroke="#C9A227" stroke-width="2" points="20,52 80,44 140,38 200,34 260,26"></polyline>
+                <circle cx="20" cy="52" r="3" fill="#C9A227"></circle>
+                <circle cx="80" cy="44" r="3" fill="#C9A227"></circle>
+                <circle cx="140" cy="38" r="3" fill="#C9A227"></circle>
+                <circle cx="200" cy="34" r="3" fill="#C9A227"></circle>
+                <circle cx="260" cy="26" r="3" fill="#C9A227"></circle>
+              </svg>
+              <div class="grid grid-cols-5 text-center font-body text-body-sm tabular-nums text-ink-secondary">
+                <div><div>22-23</div><strong class="text-on-surface">70,2 %</strong></div>
+                <div><div>23-24</div><strong class="text-on-surface">72,5 %</strong></div>
+                <div><div>24-25</div><strong class="text-on-surface">74,8 %</strong></div>
+                <div><div>25-26</div><strong class="text-on-surface">75,3 %</strong></div>
+                <div><div>26-27</div><strong class="text-primary">78,4 %</strong></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+</body></html>

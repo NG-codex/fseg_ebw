@@ -1,0 +1,231 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Planche de composants — Bandeaux et états</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1A4A2E',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#143B24',
+        'primary-container': '#E9F2EC',
+        'on-primary-container': '#1A4A2E',
+        'action': '#1A4A2E',
+        'on-action': '#FFFFFF',
+        'action-hover': '#143B24',
+        'surface': '#F7F7F7',
+        'on-surface': '#1A1A1A',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#1A1A1A',
+        'surface-login': '#F7F7F7',
+        'surface-muted': '#EFEFEF',
+        'on-surface-muted': '#595959',
+        'ink-secondary': '#595959',
+        'nav-text': '#DCE8E0',
+        'nav-active-bg': '#25633E',
+        'on-nav-active': '#FFFFFF',
+        'gold-accent': '#C9A227',
+        'border-hairline': '#E0E2E0',
+        'border-subtle': '#EDEDEC',
+        'success': '#1A4A2E',
+        'success-bg': '#E9F2EC',
+        'on-success-bg': '#1A4A2E',
+        'success-border': '#7EA68C',
+        'warning-bg': '#FBF6E6',
+        'on-warning-bg': '#6E560B',
+        'warning-border': '#C9A227',
+        'info': '#1A4A2E',
+        'info-bg': '#E9F2EC',
+        'on-info-bg': '#1A4A2E',
+        'info-border': '#7EA68C',
+        'danger': '#A33A2B',
+        'on-danger': '#FFFFFF',
+        'danger-bg': '#FBECE9',
+        'on-danger-bg': '#7D281C',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+        'login-card': '420px',
+      },
+      fontFamily: {
+        'display': ['"Public Sans"', 'sans-serif'],
+        'headline': ['"Public Sans"', 'sans-serif'],
+        'title': ['"Public Sans"', 'sans-serif'],
+        'body': ['"Public Sans"', 'sans-serif'],
+        'label': ['"Public Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased p-6">
+  <div class="max-w-5xl mx-auto flex flex-col gap-6">
+
+    <!-- En-tête de la planche -->
+    <div class="border-b border-border-hairline pb-3 flex items-baseline justify-between gap-4">
+      <div>
+        <h1 class="font-headline text-headline-lg text-primary" data-design-text-token="headline-lg">Planche de composants — Bandeaux et états</h1>
+        <p class="font-body text-body-sm text-ink-secondary">FSEG Gestion académique · Composants de retour système, accès refusé, état vide et chargement</p>
+      </div>
+      <span class="font-label text-label-sm text-ink-secondary">Public Sans · Charte FSEG</span>
+    </div>
+
+    <!-- Section 1 : Bandeaux de notification -->
+    <section class="rounded border border-border-hairline bg-surface-card p-5 flex flex-col gap-3">
+      <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Bandeaux d&#39;état</h2>
+
+      <!-- Bandeau de succès vert -->
+      <div role="status" class="rounded border border-success-border bg-success-bg px-4 py-3 flex items-center justify-between gap-3 text-on-success-bg">
+        <div class="flex items-center gap-2.5">
+          <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">check_circle</span>
+          <p class="font-label text-label-lg" data-design-text-token="label-lg">Reçu enregistré.</p>
+        </div>
+        <button type="button" aria-label="Fermer" class="rounded p-1 hover:bg-surface-card/60">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- Bandeau d'erreur rouge -->
+      <div role="alert" class="rounded border border-danger bg-danger-bg px-4 py-3 flex items-center justify-between gap-3 text-on-danger-bg">
+        <div class="flex items-center gap-2.5">
+          <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">error</span>
+          <p class="font-label text-label-lg" data-design-text-token="label-lg">Calcul impossible : 5 notes manquantes.</p>
+        </div>
+        <button type="button" aria-label="Fermer" class="rounded p-1 hover:bg-surface-card/60">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- Bandeau d'avertissement orange -->
+      <div role="status" class="rounded border border-warning-border bg-warning-bg px-4 py-3 flex items-center justify-between gap-3 text-on-warning-bg">
+        <div class="flex items-center gap-2.5">
+          <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">warning</span>
+          <p class="font-label text-label-lg" data-design-text-token="label-lg">Valeur à confirmer par la FSEG</p>
+        </div>
+        <button type="button" aria-label="Fermer" class="rounded p-1 hover:bg-surface-card/60">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Section 2 : Page Accès refusé & Page vide -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+      <!-- Page « Accès refusé » -->
+      <section class="rounded border border-border-hairline bg-surface-card p-6 flex flex-col items-center justify-center text-center gap-3 min-h-64">
+        <div class="w-12 h-12 rounded-full bg-danger-bg text-danger flex items-center justify-center">
+          <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">lock</span>
+        </div>
+        <div class="flex flex-col gap-1 max-w-sm">
+          <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Accès refusé</h2>
+          <p class="font-body text-body-md text-ink-secondary">Vous n&#39;avez pas les droits pour cette page.</p>
+        </div>
+        <button type="button" class="mt-1 inline-flex items-center justify-center gap-1.5 rounded border border-border-hairline bg-surface-card px-4 py-2 font-label text-label-lg text-on-surface hover:bg-surface">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-lg">Retour au tableau de bord</span>
+        </button>
+      </section>
+
+      <!-- Page vide -->
+      <section class="rounded border border-border-hairline bg-surface-card p-6 flex flex-col items-center justify-center text-center gap-3 min-h-64">
+        <div class="w-12 h-12 rounded-full bg-primary-container text-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">folder_open</span>
+        </div>
+        <div class="flex flex-col gap-1 max-w-sm">
+          <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Aucun dossier</h2>
+          <p class="font-body text-body-md text-ink-secondary">Aucun dossier pour cette campagne.</p>
+        </div>
+        <button type="button" class="mt-1 inline-flex items-center justify-center gap-1.5 rounded bg-primary px-4 py-2 font-label text-label-lg text-on-primary hover:bg-primary-hover">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_circle</span>
+          <span data-design-text-token="label-lg">Nouveau dossier</span>
+        </button>
+      </section>
+
+    </div>
+
+    <!-- Section 3 : Indicateur de chargement -->
+    <section class="rounded border border-border-hairline bg-surface-card p-5 flex flex-col gap-4">
+      <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Indicateur de chargement</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+        <!-- Variante inline / bouton + spinner -->
+        <div class="rounded border border-border-subtle bg-surface p-4 flex items-center gap-3">
+          <span class="inline-block w-5 h-5 rounded-full border-2 border-primary border-t-transparent animate-spin shrink-0" aria-hidden="true"></span>
+          <div class="flex flex-col">
+            <span class="font-label text-label-lg text-on-surface">Chargement des données en cours…</span>
+            <span class="font-body text-body-sm text-ink-secondary">Calcul des moyennes et vérification des paiements</span>
+          </div>
+        </div>
+
+        <!-- Variante barre de progression -->
+        <div class="rounded border border-border-subtle bg-surface p-4 flex flex-col gap-2">
+          <div class="flex items-center justify-between font-label text-label-sm text-on-surface tabular-nums">
+            <span>Génération du PV provisoire…</span>
+            <span class="text-primary">68 %</span>
+          </div>
+          <div class="h-2 w-full rounded-full bg-surface-muted overflow-hidden">
+            <div class="h-full bg-primary rounded-full" style="width: 68%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+
+</body></html>

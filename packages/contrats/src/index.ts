@@ -6,4 +6,6 @@ export * from './auth.js';
 export * from './inscriptions.js';
 export * from './imports.js';
 export * from './etudiants.js';
+export * from './parametrage.js';
+export * from './enseignants.js';
 export { JeuReglesSchema, type JeuRegles, type TrancheGrille } from './jeu-regles.js';

@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.46 – document vivant (dépôt GitHub) |
+| Version | 0.47 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -48,6 +48,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 
 | Version | Date | Auteur | Objet |
 | --- | --- | --- | --- |
+| 0.47 | 12/12/2026 | L. JOEL | Paramétrage de l'année (I1-06, I1-06b) : années (validation, clôture, duplication), formations, UE et matières avec contraintes C4, C5, C7, validation de la maquette, jeux de règles en circuit brouillon, soumission, validation, simulateur, enseignants et affectations aux matières avec un seul responsable validé par matière (C18) (§ 5, § 8, § 14 DA-33 ; partie 60) |
 | 0.1 | 18/11/2026 | J. C. BOKENGUE | Création du document |
 | 0.2 | 23/11/2026 | J. C. BOKENGUE | Redoublants, acquis et dettes (Q16 à Q21) ; profils présentés comme propositions (H7) ; passage en document vivant dans le dépôt |
 | 0.3 | 01/12/2026 | J. C. BOKENGUE | Pièces fournies par la FSEG (maquettes 2025-2026, PV, fiches de délibération, registre et reçu de préinscription) : pondération par matière, délibération par bandes, tranches statistiques. Reçu bancaire parmi les pièces de préinscription (RG-37) ; questionnaire complémentaire QV/2026-02 (Q35 à Q52). Suites de la visite du 27/11/2026 (rapport CENADI/DEL/FSEG/RAT/2026-01) : préinscription dans le périmètre, spécialités, crédits par matière et validation par UE, codification littérale, statistiques par tranches, moratoire et rétention des résultats, double contrôle des anonymats ; constats sur le serveur |
@@ -372,12 +373,12 @@ erDiagram
 
 | Table | Colonnes principales | Contraintes et remarques |
 | --- | --- | --- |
-| annee_academique | libellé, date de début, date de fin, statut (ouverte, clôturée) | Une seule année ouverte à la saisie |
-| jeu_regles | année, version, paramètres (barèmes, pondérations, seuils, arrondi, règles de passage) au format JSON validé, date d'effet | Figé dès la première saisie de notes ; toute modification crée une nouvelle version (P2) |
+| annee_academique | libellé, date de début, date de fin, statut (en préparation, ouverte, clôturée), validée par et le, clôturée par, le et motif, version | Créée en préparation par la scolarité, ouverte par le responsable de la faculté : une seule année ouverte à la fois ; clôturée (motif) quand toutes ses sessions sont verrouillées, puis en lecture seule |
+| jeu_regles | année, version (numéro dans l'année), paramètres (barèmes, pondérations, seuils, arrondi, règles de passage) au format JSON validé, date d'effet, statut (brouillon, en attente, validé), soumis par et le, validé par et le, figé, révision (concurrence) | Unique (année, version) ; une seule version en préparation ; la plus récente validée est en vigueur, figée dès la première note de l'année ; une version validée n'est jamais modifiée : toute évolution crée une nouvelle version (P2, DA-33) |
 | cycle, niveau, filiere, specialite | code, libellé, rattachements ; la spécialité (option) appartient à une filière ; le cycle porte un indicateur actif | Codes uniques, repris de SYGETU (RG-32) ; un cycle inactif (Doctorat, Q28) reste paramétré mais ne reçoit ni formation ni inscription |
-| formation | année, niveau, filière, spécialité éventuelle | Unique (année, niveau, filière, spécialité) : la maquette d'une année |
-| ue, matiere | UE : code, intitulé (et intitulé anglais), semestre, crédits ; matière : code, intitulé (et intitulé anglais), **crédits**, coefficient (reprise), avec TD, mode de TD (présence + CC ou CC seul) | Code unique par formation ; crédits de l'UE = somme des crédits de ses matières (RG-05) |
-| enseignant, affectation_enseignement | Enseignant : nom, prénoms, grade, département, compte ENS, actif ; affectation : matière, enseignant, rôle (responsable, co-intervenant, chargé de TD), groupe de TD, volume horaire, dates de début et de fin, statut (proposée, validée, clôturée, annulée), motif | Un seul responsable validé en cours par matière ; jamais supprimée ; fixe le périmètre du profil enseignant et le nom imprimé sur les PV (RG-40) |
+| formation | année, niveau, filière, spécialité éventuelle, date et auteur de la dernière validation de la maquette, version | Unique (année, niveau, filière, spécialité), index partiel sans spécialité (C7) : la maquette d'une année ; pas de spécialité aux niveaux 1 et 2, une spécialité à partir du niveau 3 (RG-32) ; validation remise à zéro par toute modification de structure |
+| ue, matiere | UE : code, intitulé (et intitulé anglais), semestre, crédits, version ; matière : code, intitulé (et intitulé anglais), **crédits**, coefficient (reprise), %EE / %TD / %TPE, avec TD, mode de TD (présence + CC ou CC seul), version | Code de l'UE unique par formation, de la matière par UE ; pondération = 100 (C4) ; crédits > 0 (C5) ; crédits de l'UE = somme des crédits de ses matières (RG-05, contrôlé à la validation de la maquette) ; crédits, pondérations et rattachements figés dès qu'une note existe dans le semestre (RG-45 § 6) |
+| enseignant, affectation_enseignement | Enseignant : identifiant (ENS-NNNN), nom, prénoms, grade, département, téléphone, courriel, compte ENS, actif, version ; affectation : matière, enseignant, rôle (responsable, co-intervenant, chargé de TD), groupe de TD, volume horaire, dates de début et de fin, statut (proposée, validée, clôturée, annulée), motif | Un seul responsable validé en cours par matière (C18) ; jamais supprimée (clôture ou annulation motivée) ; enseignant jamais supprimé, désactivé une fois ses affectations closes ; fixe le périmètre du profil enseignant et le nom imprimé sur les PV (RG-40) |
 | etablissement, traduction | Établissement : versions de l'identité, langue de saisie, lignes d'en-tête françaises et anglaises avec leur origine, disposition, logos, signataires ; traduction : texte source, langue, traduction, origine (glossaire, moteur, saisie), relue | Une seule version en vigueur ; glossaire unique par (langue, texte normalisé, langue cible) (RG-41) |
 | etudiant | matricule, noms et prénoms, date et lieu de naissance, sexe, nationalité, région, département, téléphone, courriel, photo, BAC (nature, année, mention), origine (préinscription, import, secours), version | Matricule unique, jamais modifié ; identité modifiable seulement par correction validée (RG-35) ; coordonnées modifiables par la scolarité (téléphone, courriel, adresse, personne à prévenir et son téléphone) ; saisie de secours : motif, validation par le responsable des examens (date, auteur) |
 | campagne_preinscription | année, dates, niveaux ouverts, pièces exigées, gabarit du matricule | Une par année ; ouverture validée par le responsable de la faculté |
@@ -490,7 +491,9 @@ L'interface et le serveur communiquent uniquement par une API REST en JSON, docu
 
 | Ressource | Opérations | Profils (voir DR3) |
 | --- | --- | --- |
-| `/annees`, `/formations`, `/ues`, `/matieres`, `/regles` | Lecture, création, modification, duplication | GS ; RE valide les règles |
+| `/annees` (création, `valider`, `cloturer`, `dupliquer`), `/formations` (et `/{id}/ues`, `/{id}/maquette`, `/{id}/valider-maquette`), `/ues`, `/matieres` | Lecture, création, modification, duplication, ouverture et clôture d'année | GS ; RF ouvre et clôture l'année |
+| `/jeux-regles` (`soumettre`, `valider`, `tester`, `schema`) | Versions du jeu de règles : brouillon, soumission, validation ; calcul d'essai | GS ; RE valide |
+| `/enseignants`, `/affectations` (`valider`, `reprendre`, `/{id}/cloturer`, `/{id}/annuler`) | Fiches des enseignants ; affectations aux matières proposées, validées ou refusées en lot, clôturées, annulées, reprises d'une année sur l'autre | GS ; RF valide ; ENS lit les siennes |
 | `/imports` (étudiants, notes de TD, maquette) | Dépôt du fichier, aperçu et rapport, validation | GS, OSE |
 | `/etudiants` | Lecture, recherche ; création de secours | Tous en lecture ; GS |
 | `/inscriptions`, `/inscriptions/{id}/paiements` | Inscription, enregistrement et annulation de reçus | GS ; RF valide les annulations |
@@ -739,6 +742,7 @@ Scripts racine : `pnpm dev` (API et interface), `pnpm build`, `pnpm test`, `pnpm
 | DA-28 | Accès de chaque route déclaré par un décorateur unique placé sous la méthode HTTP : `@Droit('F-xx', E\|V\|L)`, `@Connecte()` (tout compte connecté, ex. `/moi`) ou `@Public()` (connexion, santé) ; `docs:verifier` refuse une route qui n'en porte aucun | Adoptée | 11/12/2026 |
 | DA-29 | Sessions de connexion en base (`session_connexion`), sans Redis : jeton aléatoire de 256 bits dans un cookie `HttpOnly`, `SameSite=Strict`, seule son empreinte SHA-256 étant enregistrée ; expiration à l'inactivité ; protection contre la falsification de requête par le cookie strict et le contrôle de l'en-tête `Origin` des écritures ; limite des tentatives par adresse IP en mémoire (une seule instance de l'API) | Adoptée | 11/12/2026 |
 | DA-26 | Mots de passe hachés en argon2id par la bibliothèque `@node-rs/argon2` (binaires précompilés, aucun script d'installation à autoriser), paramètres OWASP : 19 Mio de mémoire, 2 passes, 1 fil (`apps/api/src/comptes/mot-de-passe.ts`) ; environ 50 ms par vérification | Adoptée | 11/12/2026 |
+| DA-33 | Jeu de règles : le numéro de version de l'année reste dans `jeu_regles.version` ; la concurrence (invariant 10) passe par une colonne `revision`, exposée sous le nom `version` par l'API (le numéro sous `numero`) ; statut enregistré limité au circuit (brouillon, en attente, validé), les statuts affichés « en vigueur », « figée » et « remplacée » étant déduits (version validée la plus récente, note présente dans l'année) | Adoptée | 12/12/2026 |
 | DA-30 | API en modules ES, comme NestJS 12 qui n'est publié que sous cette forme ; tests de l'API sous Jest en mode ESM (`--experimental-vm-modules`, préréglage `ts-jest/presets/default-esm`) ; TypeScript 6.0 tant que l'outillage n'accepte pas la 7 | Adoptée | 11/12/2026 |
 
 **Fiches détaillées des décisions structurantes**

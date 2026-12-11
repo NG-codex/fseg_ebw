@@ -70,7 +70,7 @@ describe('JeuReglesSchema (docs/regles-de-gestion.md § 1)', () => {
 
   it('refuse un seuil hors de [0 ; 20] ou avec plus de deux décimales', () => {
     expect(messages({ ...jeuValide(), seuilValidation: { matiere: '21', ue: '10' } })).toContain(
-      'erreurs.jeuRegles.noteHorsBareme',
+      'erreurs.jeuRegles.seuilHorsBornes',
     );
     expect(
       JeuReglesSchema.safeParse({ ...jeuValide(), seuilValidation: { matiere: '10.555', ue: '10' } }).success,

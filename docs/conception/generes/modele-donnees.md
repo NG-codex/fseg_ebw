@@ -142,7 +142,13 @@ erDiagram
 | libelle | TEXT | unique | oui |  | "2026-2027" |
 | dateDebut | TIMESTAMP |  | oui |  | Début de validité |
 | dateFin | TIMESTAMP |  | oui |  | Fin de validité |
-| statut | énumération StatutAnnee |  | oui | OUVERTE | État de la ligne ; valeurs : OUVERTE, CLOTUREE |
+| statut | énumération StatutAnnee |  | oui | OUVERTE | POST /annees crée l'année EN_PREPARATION ; une seule année OUVERTE à la fois ; valeurs : EN_PREPARATION, OUVERTE, CLOTUREE |
+| version | INTEGER |  | oui | 1 | Numéro de version de la ligne (contrôle des modifications simultanées : 409 VERSION_PERIMEE) |
+| valideParId | TEXT |  | non |  | Utilisateur qui a validé |
+| valideLe | TIMESTAMP |  | non |  | Date de la validation |
+| clotureParId | TEXT |  | non |  |  |
+| clotureLe | TIMESTAMP |  | non |  |  |
+| motifCloture | TEXT |  | non |  |  |
 | creeLe | TIMESTAMP |  | oui | date et heure courantes | Date et heure de création |
 
 **Relations** : est référencée par **JeuRegles** (un AnneeAcademique pour plusieurs JeuRegles) par `JeuRegles.anneeId` ; est référencée par **Formation** (un AnneeAcademique pour plusieurs Formation) par `Formation.anneeId` ; est référencée par **Session** (un AnneeAcademique pour plusieurs Session) par `Session.anneeId` ; est référencée par **Jury** (un AnneeAcademique pour plusieurs Jury) par `Jury.anneeId` ; est référencée par **CampagnePreinscription** (un AnneeAcademique pour plusieurs CampagnePreinscription) par `CampagnePreinscription.anneeId`.
@@ -153,11 +159,16 @@ erDiagram
 | --- | --- | --- | --- | --- | --- |
 | id | UUID (texte) | PK | oui | UUID généré | Identifiant technique de la ligne |
 | anneeId | TEXT | FK → AnneeAcademique.id | oui |  | Référence vers la table AnneeAcademique |
-| version | INTEGER |  | oui |  | Numéro de version de la ligne (contrôle des modifications simultanées : 409 VERSION_PERIMEE) |
+| version | INTEGER |  | oui |  | numéro de la version du jeu dans l'année (1, 2…), affiché « v2026.1 » |
 | parametres | JSONB |  | oui |  | validé par le schéma Zod `JeuReglesSchema` (packages/contrats) |
 | dateEffet | TIMESTAMP |  | oui |  |  |
 | fige | BOOLEAN |  | oui | false | true dès la première note saisie |
+| statut | énumération StatutJeuRegles |  | oui | BROUILLON | circuit É-04 : brouillon (GS) → en attente → validée (RE) ; valeurs : BROUILLON, EN_ATTENTE, VALIDE |
+| revision | INTEGER |  | oui | 1 | concurrence (invariant 10) : `version` étant le numéro du jeu, l'API expose ce compteur sous le nom `version` |
+| soumisParId | TEXT |  | non |  |  |
+| soumisLe | TIMESTAMP |  | non |  |  |
 | valideParId | TEXT |  | non |  | Utilisateur qui a validé |
+| valideLe | TIMESTAMP |  | non |  | Date de la validation |
 | creeParId | TEXT |  | oui |  |  |
 | creeLe | TIMESTAMP |  | oui | date et heure courantes | Date et heure de création |
 
@@ -223,6 +234,9 @@ erDiagram
 | niveauId | TEXT | FK → Niveau.id | oui |  | Référence vers la table Niveau |
 | filiereId | TEXT | FK → Filiere.id | oui |  | Référence vers la table Filiere |
 | specialiteId | TEXT | FK → Specialite.id | non |  | null pour le tronc commun et les niveaux sans option (RG-32) |
+| version | INTEGER |  | oui | 1 | Numéro de version de la ligne (contrôle des modifications simultanées : 409 VERSION_PERIMEE) |
+| maquetteValideeLe | TIMESTAMP |  | non |  |  |
+| maquetteValideeParId | TEXT |  | non |  |  |
 
 **Contraintes d'unicité** : unicité (anneeId, niveauId, filiereId, specialiteId).
 
@@ -238,7 +252,8 @@ erDiagram
 | intitule | TEXT |  | oui |  | Intitulé en français |
 | intituleEn | TEXT |  | non |  | intitulé anglais (Q60) |
 | semestre | INTEGER |  | oui |  | 1 ou 2 |
-| credits | NUMERIC(5,2) |  | oui |  | Nombre de crédits |
+| credits | NUMERIC(5,2) |  | oui |  | > 0 (C5) ; doit égaler la somme des crédits des matières (RG-05, contrôlé à la validation) |
+| version | INTEGER |  | oui | 1 | Numéro de version de la ligne (contrôle des modifications simultanées : 409 VERSION_PERIMEE) |
 
 **Contraintes d'unicité** : unicité (formationId, code).
 
@@ -260,6 +275,7 @@ erDiagram
 | poidsEe | INTEGER |  | oui | 70 |  |
 | poidsTd | INTEGER |  | oui | 30 |  |
 | poidsTpe | INTEGER |  | oui | 0 | travaux personnels de l'étudiant : prévu par la maquette, vide en 2025-2026 (Q53) |
+| version | INTEGER |  | oui | 1 | Numéro de version de la ligne (contrôle des modifications simultanées : 409 VERSION_PERIMEE) |
 
 **Contraintes d'unicité** : unicité (ueId, code).
 
@@ -280,6 +296,8 @@ erDiagram
 | contact | TEXT |  | non |  |  |
 | actif | BOOLEAN |  | oui | true | un enseignant qui a des affectations n'est jamais supprimé, il est désactivé |
 | utilisateurId | TEXT | unique | non |  | compte du profil ENS : son périmètre = ses affectations actives |
+| version | INTEGER |  | oui | 1 | Numéro de version de la ligne (contrôle des modifications simultanées : 409 VERSION_PERIMEE) |
+| creeLe | TIMESTAMP |  | oui | date et heure courantes | Date et heure de création |
 
 **Relations** : est référencée par **AffectationEnseignement** (un Enseignant pour plusieurs AffectationEnseignement) par `AffectationEnseignement.enseignantId`.
 
@@ -1292,7 +1310,8 @@ erDiagram
 | PorteeJury | NIVEAU, CYCLE |
 | NatureListeJury | INITIALE, ADDITIVE_APRES_REQUETES, ADDITIVE_APRES_REGULARISATION, RECTIFICATIVE |
 | StatutListeJury | BROUILLON, SIGNEE |
-| StatutAnnee | OUVERTE, CLOTUREE |
+| StatutAnnee | EN_PREPARATION, OUVERTE, CLOTUREE |
+| StatutJeuRegles | BROUILLON, EN_ATTENTE, VALIDE |
 | TypeSession | NORMALE, RATTRAPAGE |
 | EtatSession | OUVERTE, SAISIE, CONTROLEE, ANONYMAT_LEVE, CALCULEE, PV_PROVISOIRE, DELIBEREE, PUBLIEE, VERROUILLEE |
 | StatutInscription | NOUVEAU, REDOUBLANT, PASSAGE_CONDITIONNEL |

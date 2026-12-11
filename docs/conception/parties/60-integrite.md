@@ -7,10 +7,10 @@ Le schéma Prisma ne sait pas exprimer toutes les règles ; les contraintes ci-d
 | C1 | paiement | `CHECK (montant > 0)` | F-12 |
 | C2 | paiement | Unique (banque, numero_recu) | F-12 |
 | C3 | piece_dossier | Index unique partiel (banque, numero_recu) WHERE numero_recu IS NOT NULL AND NOT annulee | RG-37 |
-| C4 | matiere | `CHECK (poids_ee + poids_td + poids_tpe = 100)` et chaque poids entre 0 et 100 | RG-02 |
-| C5 | matiere | `CHECK (credits > 0)` | RG-05 |
+| C4 | matiere | `CHECK (poids_ee + poids_td + poids_tpe = 100)` et chaque poids entre 0 et 100 (`matiere_poids_c4`) | RG-02 |
+| C5 | matiere, ue | `CHECK (credits > 0)` (`matiere_credits_c5`, `ue_credits_c5`) ; `ue.semestre` dans (1, 2) | RG-05 |
 | C6 | note_td, copie | `CHECK (note BETWEEN 0 AND 20)` ; présence ≤ 8, contrôle continu ≤ 12 (ou ≤ 20 en CC_SEUL, contrôle applicatif) | RG-01 |
-| C7 | formation | Index unique partiel (annee, niveau, filiere) WHERE specialite_id IS NULL | RG-32 |
+| C7 | formation | Index unique partiel (annee, niveau, filiere) WHERE specialite_id IS NULL (`formation_sans_specialite_c7`) | RG-32 |
 | C8 | etablissement | Index unique partiel WHERE en_vigueur | É-21 |
 | C9 | journal_audit | Rôle applicatif sans droit UPDATE ni DELETE ; table en ajout seul | Invariant 2 |
 | C10 | note_td, copie, paiement, decision_jury, acquis, ligne_programme, dossier_preinscription | Aucune route DELETE ; rôle applicatif sans DELETE sur ces tables | Invariant 1 |
@@ -21,6 +21,7 @@ Le schéma Prisma ne sait pas exprimer toutes les règles ; les contraintes ci-d
 | C15 | moratoire | `CHECK (echeance > date_decision)` | RG-29 |
 | C16 | inscription | Unique (etudiant, annee) | F-11 |
 | C17 | journal_audit | Chaînage par empreinte : chaque ligne porte `empreinte_precedente` (empreinte de la ligne d'identifiant immédiatement inférieur) et `empreinte` = SHA-256 de l'empreinte précédente et du contenu canonique de la ligne ; écriture sérialisée par `pg_advisory_xact_lock` dans la transaction ; unicité de `empreinte` | DA-20 |
+| C18 | affectation_enseignement | Index unique partiel (matiere_id) WHERE role = 'RESPONSABLE' AND statut = 'VALIDEE' AND date_fin IS NULL (`affectation_responsable_unique`) : un seul responsable validé en cours par matière ; l'API répond 409 `RESPONSABLE_EXISTANT` | RG-40 |
 
 **Rôles PostgreSQL**
 
@@ -31,7 +32,7 @@ Le schéma Prisma ne sait pas exprimer toutes les règles ; les contraintes ci-d
 | `fseg_sauvegarde` | Sauvegarde (tâche R-03) | Lecture seule, utilisé par `pg_dump` |
 | `fseg_lecture` | Statistiques et contrôles ponctuels (tâche R-03) | Lecture seule, sans les tables d'identité si non nécessaire |
 
-`fseg_admin` et `fseg_app` sont créés par `scripts/sql/roles.sql`, joué par `envsetting.sh` sur un poste et par `scripts/ci/preparer-base-test.sh` en intégration continue ; les retraits de C9 et C10 et la contrainte C1 sont faits par la première migration (`prisma/migrations/20261211025425_initial/`). Les tests d'intégration (`apps/api/test/base/droits-base.spec.ts`) exécutent, avec le rôle `fseg_app`, un UPDATE et un DELETE sur `journal_audit` et un DELETE sur chaque table de C10 : tous doivent échouer ; ils vérifient aussi qu'un paiement de montant nul ou négatif est refusé.
+`fseg_admin` et `fseg_app` sont créés par `scripts/sql/roles.sql`, joué par `envsetting.sh` sur un poste et par `scripts/ci/preparer-base-test.sh` en intégration continue ; les retraits de C9 et C10 et la contrainte C1 sont faits par la première migration (`prisma/migrations/20261211025425_initial/`) ; C4, C5, C7 et C18 par la migration `20261212100000_maquette_regles_enseignants`, vérifiées par les tests de l'API (une pondération à 150 % ou des crédits nuls écrits directement en base sont refusés). Les tests d'intégration (`apps/api/test/base/droits-base.spec.ts`) exécutent, avec le rôle `fseg_app`, un UPDATE et un DELETE sur `journal_audit` et un DELETE sur chaque table de C10 : tous doivent échouer ; ils vérifient aussi qu'un paiement de montant nul ou négatif est refusé.
 
 **Chaînage du journal (DA-20)**
 

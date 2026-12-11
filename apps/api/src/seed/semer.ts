@@ -188,8 +188,10 @@ async function semerJeuRegles(
       version: 1,
       parametres: parametres as Prisma.InputJsonValue,
       dateEffet: new Date('2026-10-01'),
+      statut: 'VALIDE',
       creeParId: auteur,
       valideParId: valideur,
+      valideLe: new Date('2026-10-01'),
     },
   });
 }

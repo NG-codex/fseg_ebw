@@ -90,10 +90,21 @@ enum StatutListeJury {
 }
 
 enum StatutAnnee {
+  EN_PREPARATION // créée par la scolarité, en attente de la validation du responsable de la faculté (F-01 V)
   OUVERTE
   CLOTUREE
 
   @@map("statut_annee")
+}
+
+// Circuit d'une version du jeu de règles (É-04) : « en vigueur », « figée » et « remplacée » se déduisent d'une
+// version VALIDE (la plus récente entrée en vigueur, figée dès qu'une note existe dans l'année).
+enum StatutJeuRegles {
+  BROUILLON
+  EN_ATTENTE
+  VALIDE
+
+  @@map("statut_jeu_regles")
 }
 
 enum TypeSession {
@@ -420,7 +431,15 @@ model AnneeAcademique {
   libelle   String      @unique // "2026-2027"
   dateDebut DateTime    @map("date_debut")
   dateFin   DateTime    @map("date_fin")
-  statut    StatutAnnee @default(OUVERTE)
+  statut    StatutAnnee @default(OUVERTE) // POST /annees crée l'année EN_PREPARATION ; une seule année OUVERTE à la fois
+  version   Int         @default(1)
+
+  // Ouverture validée par le responsable de la faculté (F-01 V) ; clôture motivée (É-03)
+  valideParId  String?   @map("valide_par_id")
+  valideLe     DateTime? @map("valide_le")
+  clotureParId String?   @map("cloture_par_id")
+  clotureLe    DateTime? @map("cloture_le")
+  motifCloture String?   @map("motif_cloture")
 
   formations Formation[]
   jeuxRegles JeuRegles[]
@@ -436,11 +455,16 @@ model JeuRegles {
   id          String          @id @default(uuid())
   anneeId     String          @map("annee_id")
   annee       AnneeAcademique @relation(fields: [anneeId], references: [id])
-  version     Int
+  version     Int // numéro de la version du jeu dans l'année (1, 2…), affiché « v2026.1 »
   parametres  Json // validé par le schéma Zod `JeuReglesSchema` (packages/contrats)
   dateEffet   DateTime        @map("date_effet")
   fige        Boolean         @default(false) // true dès la première note saisie
+  statut      StatutJeuRegles @default(BROUILLON) // circuit É-04 : brouillon (GS) → en attente → validée (RE)
+  revision    Int             @default(1) // concurrence (invariant 10) : `version` étant le numéro du jeu, l'API expose ce compteur sous le nom `version`
+  soumisParId String?         @map("soumis_par_id")
+  soumisLe    DateTime?       @map("soumis_le")
   valideParId String?         @map("valide_par_id")
+  valideLe    DateTime?       @map("valide_le")
   creeParId   String          @map("cree_par_id")
   creeLe      DateTime        @default(now()) @map("cree_le")
 
@@ -500,20 +524,25 @@ model Specialite {
 }
 
 model Formation {
-  id           String          @id @default(uuid())
-  anneeId      String          @map("annee_id")
-  annee        AnneeAcademique @relation(fields: [anneeId], references: [id])
-  niveauId     String          @map("niveau_id")
-  niveau       Niveau          @relation(fields: [niveauId], references: [id])
-  filiereId    String          @map("filiere_id")
-  filiere      Filiere         @relation(fields: [filiereId], references: [id])
-  specialiteId String?         @map("specialite_id") // null pour le tronc commun et les niveaux sans option (RG-32)
-  specialite   Specialite?     @relation(fields: [specialiteId], references: [id])
-  ues          Ue[]
-  inscriptions Inscription[]
+  id                   String          @id @default(uuid())
+  anneeId              String          @map("annee_id")
+  annee                AnneeAcademique @relation(fields: [anneeId], references: [id])
+  niveauId             String          @map("niveau_id")
+  niveau               Niveau          @relation(fields: [niveauId], references: [id])
+  filiereId            String          @map("filiere_id")
+  filiere              Filiere         @relation(fields: [filiereId], references: [id])
+  specialiteId         String?         @map("specialite_id") // null pour le tronc commun et les niveaux sans option (RG-32)
+  specialite           Specialite?     @relation(fields: [specialiteId], references: [id])
+  ues                  Ue[]
+  inscriptions         Inscription[]
+  version              Int             @default(1)
+  // Dernière validation de la maquette (RG-05 : crédits cohérents, aucune UE sans matière) ; remise à null par
+  // toute modification d'une UE ou d'une matière de la formation.
+  maquetteValideeLe    DateTime?       @map("maquette_validee_le")
+  maquetteValideeParId String?         @map("maquette_validee_par_id")
 
   // PostgreSQL accepte plusieurs NULL dans une contrainte unique : la migration ajoute un index unique
-  // partiel sur (anneeId, niveauId, filiereId) WHERE specialiteId IS NULL.
+  // partiel sur (anneeId, niveauId, filiereId) WHERE specialiteId IS NULL (C7).
   @@unique([anneeId, niveauId, filiereId, specialiteId])
   @@map("formation")
 }
@@ -526,7 +555,8 @@ model Ue {
   intitule    String
   intituleEn  String?   @map("intitule_en") // intitulé anglais (Q60)
   semestre    Int // 1 ou 2
-  credits     Decimal   @db.Decimal(5, 2)
+  credits     Decimal   @db.Decimal(5, 2) // > 0 (C5) ; doit égaler la somme des crédits des matières (RG-05, contrôlé à la validation)
+  version     Int       @default(1)
   matieres    Matiere[]
   acquis      Acquis[]
 
@@ -549,6 +579,7 @@ model Matiere {
   poidsEe      Int                       @default(70) @map("poids_ee")
   poidsTd      Int                       @default(30) @map("poids_td")
   poidsTpe     Int                       @default(0) @map("poids_tpe") // travaux personnels de l'étudiant : prévu par la maquette, vide en 2025-2026 (Q53)
+  version      Int                       @default(1)
   affectations AffectationEnseignement[] // enseignants affectés à la matière (RG-40)
 
   notesTd    NoteTd[]
@@ -558,6 +589,7 @@ model Matiere {
 
   // Le code d'une matière (et d'une UE) est conservé d'une année à l'autre lors de la duplication de
   // maquette : c'est lui qui relie un acquis d'une année antérieure à la matière de l'année en cours (RG-20).
+  // C4 (somme des poids = 100, chaque poids entre 0 et 100) et C5 (crédits > 0) : contraintes CHECK en migration.
   @@unique([ueId, code])
   @@map("matiere")
 }
@@ -574,6 +606,8 @@ model Enseignant {
   contact       String?
   actif         Boolean                   @default(true) // un enseignant qui a des affectations n'est jamais supprimé, il est désactivé
   utilisateurId String?                   @unique @map("utilisateur_id") // compte du profil ENS : son périmètre = ses affectations actives
+  version       Int                       @default(1)
+  creeLe        DateTime                  @default(now()) @map("cree_le")
   affectations  AffectationEnseignement[]
 
   @@map("enseignant")
@@ -618,41 +652,41 @@ model Salle {
 // ─────────────────────────── Étudiants et inscriptions ───────────────────────────
 
 model Etudiant {
-  id                String                  @id @default(uuid())
-  matricule         String                  @unique
-  noms              String
-  prenoms           String
-  dateNaissance     DateTime                @map("date_naissance")
-  lieuNaissance     String                  @map("lieu_naissance")
-  sexe              String // "M" | "F"
-  nationalite       String
-  region            String?
-  departement       String?
-  natureBac         String?                 @map("nature_bac")
-  anneeBac          Int?                    @map("annee_bac")
-  mentionBac        String?                 @map("mention_bac")
-  telephone         String?
-  email             String?
-  photoChemin       String?                 @map("photo_chemin")
+  id                 String                  @id @default(uuid())
+  matricule          String                  @unique
+  noms               String
+  prenoms            String
+  dateNaissance      DateTime                @map("date_naissance")
+  lieuNaissance      String                  @map("lieu_naissance")
+  sexe               String // "M" | "F"
+  nationalite        String
+  region             String?
+  departement        String?
+  natureBac          String?                 @map("nature_bac")
+  anneeBac           Int?                    @map("annee_bac")
+  mentionBac         String?                 @map("mention_bac")
+  telephone          String?
+  email              String?
+  photoChemin        String?                 @map("photo_chemin")
   // Coordonnées (É-06, onglet Coordonnées, F-08) : modifiables par la scolarité, hors identité.
-  adresse           String?         @map("adresse")
-  personneAPrevenir String?         @map("personne_a_prevenir")
-  telephonePrevenir String?         @map("telephone_prevenir")
+  adresse            String?                 @map("adresse")
+  personneAPrevenir  String?                 @map("personne_a_prevenir")
+  telephonePrevenir  String?                 @map("telephone_prevenir")
   // Saisie de secours (F-08 bis) : motif, puis validation par le responsable des examens.
-  motifSecours      String?         @map("motif_secours")
-  secoursValideParId String?        @map("secours_valide_par_id")
-  secoursValideLe   DateTime?       @map("secours_valide_le")
-  origine           OrigineEtudiant         @default(PREINSCRIPTION)
-  confirmeParImport Boolean                 @default(true) @map("confirme_par_import") // false pour une saisie de secours non encore confirmée (F-08 bis)
-  version           Int                     @default(1) // +1 à chaque correction d'identité validée (RG-35)
-  inscriptions      Inscription[]
-  acquis            Acquis[]
-  dossiers          DossierPreinscription[]
-  corrections       CorrectionIdentite[]
-  bloque            Boolean                 @default(false) // RG-43 : vrai tant qu'un blocage VALIDE n'est pas levé
-  blocages          BlocageEtudiant[]
-  creeLe            DateTime                @default(now()) @map("cree_le")
-  modifieLe         DateTime                @updatedAt @map("modifie_le")
+  motifSecours       String?                 @map("motif_secours")
+  secoursValideParId String?                 @map("secours_valide_par_id")
+  secoursValideLe    DateTime?               @map("secours_valide_le")
+  origine            OrigineEtudiant         @default(PREINSCRIPTION)
+  confirmeParImport  Boolean                 @default(true) @map("confirme_par_import") // false pour une saisie de secours non encore confirmée (F-08 bis)
+  version            Int                     @default(1) // +1 à chaque correction d'identité validée (RG-35)
+  inscriptions       Inscription[]
+  acquis             Acquis[]
+  dossiers           DossierPreinscription[]
+  corrections        CorrectionIdentite[]
+  bloque             Boolean                 @default(false) // RG-43 : vrai tant qu'un blocage VALIDE n'est pas levé
+  blocages           BlocageEtudiant[]
+  creeLe             DateTime                @default(now()) @map("cree_le")
+  modifieLe          DateTime                @updatedAt @map("modifie_le")
 
   @@map("etudiant")
 }
@@ -1030,27 +1064,27 @@ enum StatutCompte {
 }
 
 model Utilisateur {
-  id                    String            @id @default(uuid())
-  identifiant           String            @unique
+  id                    String             @id @default(uuid())
+  identifiant           String             @unique
   nom                   String // nom de famille (contrat de l'interface, modèle Excel de paramétrage É-27)
-  prenoms               String            @default("")
+  prenoms               String             @default("")
   courriel              String?
   telephone             String?
-  motDePasseHash        String            @map("mot_de_passe_hash") // argon2id
-  statut                StatutCompte      @default(ACTIF) // cycle de vie du compte (RG-46)
-  statutMotif           String?           @map("statut_motif") // motif de la dernière désactivation, réactivation ou suppression
-  statutLe              DateTime?         @map("statut_le") // date du dernier changement de statut
-  statutParId           String?           @map("statut_par_id") // administrateur qui a changé le statut
-  derniereConnexion     DateTime?         @map("derniere_connexion") // dernière connexion réussie ; null = compte jamais utilisé
-  echecsConnexion       Int               @default(0) @map("echecs_connexion")
-  bloqueJusqua          DateTime?         @map("bloque_jusqua")
-  doitChangerMotDePasse Boolean           @default(true) @map("doit_changer_mot_de_passe")
-  langue                Langue            @default(FR) // langue d'interface choisie (sélecteur FR | EN)
-  secretTotp            String?           @map("secret_totp") // double authentification (Q75) : secret chiffré, renseigné à l'activation
-  totpActif             Boolean           @default(false) @map("totp_actif")
+  motDePasseHash        String             @map("mot_de_passe_hash") // argon2id
+  statut                StatutCompte       @default(ACTIF) // cycle de vie du compte (RG-46)
+  statutMotif           String?            @map("statut_motif") // motif de la dernière désactivation, réactivation ou suppression
+  statutLe              DateTime?          @map("statut_le") // date du dernier changement de statut
+  statutParId           String?            @map("statut_par_id") // administrateur qui a changé le statut
+  derniereConnexion     DateTime?          @map("derniere_connexion") // dernière connexion réussie ; null = compte jamais utilisé
+  echecsConnexion       Int                @default(0) @map("echecs_connexion")
+  bloqueJusqua          DateTime?          @map("bloque_jusqua")
+  doitChangerMotDePasse Boolean            @default(true) @map("doit_changer_mot_de_passe")
+  langue                Langue             @default(FR) // langue d'interface choisie (sélecteur FR | EN)
+  secretTotp            String?            @map("secret_totp") // double authentification (Q75) : secret chiffré, renseigné à l'activation
+  totpActif             Boolean            @default(false) @map("totp_actif")
   roles                 AffectationRole[]
   sessions              SessionConnexion[]
-  creeLe                DateTime          @default(now()) @map("cree_le")
+  creeLe                DateTime           @default(now()) @map("cree_le")
 
   @@map("utilisateur")
 }

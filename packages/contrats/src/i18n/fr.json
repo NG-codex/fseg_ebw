@@ -11,7 +11,17 @@
       "grilleOrdre": "Les minimums de la grille de notation doivent être croissants, sans doublon.",
       "tranchesOrdre": "Les tranches statistiques doivent commencer à 0 et être croissantes.",
       "droitsIncoherents": "Le seuil du semestre 1 ne peut pas dépasser celui du semestre 2, ni celui-ci le total des droits.",
-      "bordereauIncoherent": "Le montant du bordereau de préinscription doit être égal à la somme des frais de préinscription et des frais médicaux."
+      "bordereauIncoherent": "Le montant du bordereau de préinscription doit être égal à la somme des frais de préinscription et des frais médicaux.",
+      "seuilHorsBornes": "Le seuil doit être compris entre 0 et 20.",
+      "totalTd": "La présence et le contrôle continu doivent totaliser 20.",
+      "decimales": "L'arrondi se fait à 0, 1 ou 2 décimales.",
+      "delaiRequetes": "Le délai doit être compris entre 1 et 60 jours.",
+      "testPonderation": "Choisissez une matière ou saisissez sa pondération.",
+      "testNoteTd": "Saisissez la note de TD, ou la présence et le contrôle continu.",
+      "testBornesTd": "La présence ne dépasse pas {{presenceMax}} et le contrôle continu {{controleContinuMax}}.",
+      "testNoteTpe": "Saisissez la note des travaux personnels.",
+      "brouillonExistant": "La version {{numero}} est déjà en préparation : modifiez-la ou faites-la valider.",
+      "aucunJeu": "Aucun jeu de règles n'est défini pour cette année."
     },
     "api": {
       "VALIDATION": "Certaines informations saisies ne sont pas valides. Corrigez les champs signalés.",
@@ -29,7 +39,8 @@
       "TROP_VOLUMINEUX": "Le fichier ou les données envoyés sont trop volumineux.",
       "ERREUR_INTERNE": "Une erreur inattendue s'est produite. Communiquez cette référence à l'administrateur : {{correlation}}.",
       "MOT_DE_PASSE_A_CHANGER": "Vous devez d'abord changer votre mot de passe.",
-      "ORIGINE_REFUSEE": "Cette demande ne provient pas de l'application et a été refusée."
+      "ORIGINE_REFUSEE": "Cette demande ne provient pas de l'application et a été refusée.",
+      "RESPONSABLE_EXISTANT": "Cette matière a déjà un responsable en cours."
     },
     "motDePasse": {
       "tropCourt": "Le mot de passe doit contenir au moins 10 caractères.",
@@ -91,6 +102,53 @@
       "matriculeFormat": "Le matricule doit avoir la forme 26EM0001A.",
       "matriculeExistant": "Le matricule {{matricule}} existe déjà.",
       "formationFermee": "Cette formation n'appartient pas à une année ouverte."
+    },
+    "maquette": {
+      "credits": "Les crédits doivent être supérieurs à 0, avec au plus deux décimales.",
+      "code": "Le code doit contenir de 2 à 12 caractères : lettres majuscules, chiffres ou tiret.",
+      "intitule": "Saisissez l'intitulé (150 caractères au plus).",
+      "poids": "Chaque pourcentage est un entier compris entre 0 et 100.",
+      "ponderation": "Les pourcentages de {{code}} totalisent {{total}} % au lieu de 100 %.",
+      "ueCodeExistant": "Le code {{code}} existe déjà dans cette formation.",
+      "matiereCodeExistant": "Le code {{code}} existe déjà dans cette UE.",
+      "ueSansMatiere": "Une UE contient au moins une matière (sans matière : {{ues}}).",
+      "ecartCredits": "UE {{ue}} : {{declares}} crédits déclarés, {{matieres}} crédits de matières.",
+      "semestreVerrouille": "Des notes sont déjà saisies au semestre {{semestre}} de cette année : les crédits, les pondérations et le semestre de ses UE et matières ne peuvent plus changer.",
+      "anneeCloturee": "L'année {{annee}} est clôturée : son paramétrage est en lecture seule."
+    },
+    "formation": {
+      "referenceInconnue": "Le code {{code}} ne correspond à aucun niveau, filière ou spécialité du référentiel.",
+      "existante": "La formation {{formation}} existe déjà pour cette année.",
+      "troncCommun": "Le niveau {{niveau}} est un tronc commun : la formation n'a pas de spécialité.",
+      "specialiteRequise": "À partir du niveau {{niveau}}, une formation a une spécialité.",
+      "specialiteFiliere": "La spécialité {{specialite}} n'appartient pas à la filière {{filiere}}.",
+      "cycleInactif": "Le cycle {{cycle}} n'est pas ouvert : aucune formation ne peut y être créée."
+    },
+    "annee": {
+      "libelle": "Le libellé doit être de la forme 2026-2027, avec deux années consécutives.",
+      "dates": "La date de fin doit suivre la date de début.",
+      "existante": "L'année {{libelle}} existe déjà.",
+      "autreOuverte": "L'année {{libelle}} est encore ouverte : clôturez-la avant d'ouvrir une nouvelle année.",
+      "sessionsNonVerrouillees": "Toutes les sessions doivent être verrouillées.",
+      "cibleNonVide": "L'année {{libelle}} a déjà une maquette : la duplication est réservée à une année sans formation.",
+      "memeAnnee": "Choisissez une autre année comme source."
+    },
+    "enseignant": {
+      "code": "L'identifiant doit avoir la forme ENS-0142.",
+      "codeExistant": "L'identifiant {{code}} est déjà utilisé.",
+      "nom": "Saisissez le nom.",
+      "prenoms": "Saisissez les prénoms.",
+      "courriel": "Adresse de courriel invalide.",
+      "affectationsEnCours": "Clôturez d'abord les affectations en cours de cet enseignant.",
+      "compteInconnu": "Le compte utilisateur à lier est introuvable.",
+      "compteDejaLie": "Ce compte utilisateur est déjà lié à un autre enseignant."
+    },
+    "affectation": {
+      "volume": "Volume horaire invalide.",
+      "enseignantInactif": "Choisissez un enseignant actif.",
+      "dateHorsAnnee": "La date doit être comprise dans l'année académique.",
+      "dateFin": "La date de fin ne peut pas précéder la date de début de l'affectation.",
+      "responsableExistant": "Cette matière a déjà un responsable ({{nom}}, depuis le {{depuis}}). Clôturez son affectation pour le remplacer."
     }
   },
   "imports": {

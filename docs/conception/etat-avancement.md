@@ -17,8 +17,8 @@ Mis à jour par le développeur à la fin de chaque tâche du plan d'incréments
 | I1-03 | Terminé | 11/12/2026 | Pas d'intercepteur : écriture dans la transaction de chaque service ; vérification nocturne à brancher avec la sauvegarde (R-03). Voir le journal du 11/12/2026 |
 | I1-04 | À faire | | |
 | I1-05 | À faire | | |
-| I1-06 | À faire | | |
-| I1-06b | À faire | | |
+| I1-06 | Terminé | 12/12/2026 | Critères É-03 1 à 10 et É-04 1 à 4 ; année créée « en préparation » puis ouverte par RF (une seule ouverte) ; retrait d'UE ou de matière non exposé (aucune suppression) ; import MAQUETTE (É-05) avec I1-13 ; `GET /formations` reste F-02, que SJ et ENS n'ont pas (écart avec É-03). Voir le journal du 12/12/2026 |
+| I1-06b | En cours | 12/12/2026 | Faits : fiche et liste des enseignants, affectations (proposition, validation et refus en lot, clôture, annulation, reprise), responsable unique (index partiel), périmètre ENS ; critères É-19 3 à 5 et 7, critère 4 sur la liste des étudiants (É-09 à venir, I2-03). Restent : import par le modèle Excel (I1-13), nom du responsable sur la liste des notes de TD et le PV (éditions, I1-10 / I2-09 ; critère 6). Voir le journal du 12/12/2026 |
 | I1-07 | Terminé | 11/12/2026 | Type ETUDIANTS (reprise et registre de la faculté) ; identité jamais modifiée par un import (contradiction avec le critère 3 d'É-05 relevée au journal) ; modèle v1.3 non transmis (colonnes d'après RG-08) ; types NOTES_TD et MAQUETTE avec I2-03 et I1-06. Voir le journal du 11/12/2026 |
 | I1-07b | À faire | | |
 | I1-07c | À faire | | |

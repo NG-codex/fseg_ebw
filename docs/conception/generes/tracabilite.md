@@ -6,12 +6,12 @@ Chaque fonction du cahier d'analyse est suivie jusqu'à ses écrans, aux règles
 
 | Fonction | Libellé | Profils | Écrans | Règles appliquées | Routes API | Tests |
 | --- | --- | --- | --- | --- | --- | --- |
-| F-01 | Gérer les années académiques | GS E, RE L, RF V | É-03 | RG-05, RG-32, RG-40, RG-41 | 4 | TH-001 ; TR-03-01 à 11 |
-| F-02 | Gérer la structure des formations | GS E, OSE L, OSN L, RE L, RF L | É-03 | RG-05, RG-32, RG-40, RG-41 | 4 | TH-002 ; TR-03-01 à 11 |
-| F-03 | Gérer les UE et matières | GS E, OSE L, OSN L, RE L, SJ L, ENS L, RF L | É-03 | RG-05, RG-32, RG-40, RG-41 | 7 | TH-003 ; TR-03-01 à 11 |
-| F-04 | Dupliquer une maquette | GS E | É-03 | RG-05, RG-32, RG-40, RG-41 | 1 | TH-004 ; TR-03-01 à 11 |
+| F-01 | Gérer les années académiques | GS E, RE L, RF V | É-03 | RG-05, RG-32, RG-40, RG-41, RG-45 | 4 | TH-001 ; TR-03-01 à 11 |
+| F-02 | Gérer la structure des formations | GS E, OSE L, OSN L, RE L, RF L | É-03 | RG-05, RG-32, RG-40, RG-41, RG-45 | 4 | TH-002 ; TR-03-01 à 11 |
+| F-03 | Gérer les UE et matières | GS E, OSE L, OSN L, RE L, SJ L, ENS L, RF L | É-03 | RG-05, RG-32, RG-40, RG-41, RG-45 | 7 | TH-003 ; TR-03-01 à 11 |
+| F-04 | Dupliquer une maquette | GS E | É-03 | RG-05, RG-32, RG-40, RG-41, RG-45 | 1 | TH-004 ; TR-03-01 à 11 |
 | F-05 | Paramétrer les règles d'évaluation | GS E, RE V, SJ L, RF L | É-04 | RG-02 | 3 | TH-005 ; TR-04-01 à 04 |
-| F-06 | Importer la maquette depuis Excel | GS E | É-03, É-05 | RG-01, RG-05, RG-08, RG-26, RG-29, RG-32, RG-35, RG-40, RG-41 | 1 | TH-006 ; TR-03-01 à 11 ; TR-05-01 à 05 |
+| F-06 | Importer la maquette depuis Excel | GS E | É-03, É-05 | RG-01, RG-05, RG-08, RG-26, RG-29, RG-32, RG-35, RG-40, RG-41, RG-45 | 1 | TH-006 ; TR-03-01 à 11 ; TR-05-01 à 05 |
 | F-57 | Paramétrer l'identité de l'établissement | GS E, RE L, RF V | É-21 | RG-41 | 7 | TH-007 ; TR-21-01 à 10 |
 | F-68 | Relire et corriger les traductions (glossaire) | GS E, RF V, RE L | É-21 | RG-41 | 2 | TH-008 ; TR-21-01 à 10 |
 | F-63 | Saisir et contrôler les dossiers de préinscription | GS E, RE L, RF L | É-23 | RG-32, RG-34, RG-36, RG-37, RG-48, RG-49 | 10 | TH-009 ; TR-23-01 à 10 |

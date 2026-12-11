@@ -17,6 +17,7 @@ function centiemes(valeur: string): number {
 
 const decimal = z.string().regex(DECIMAL, `${ERR}.decimalInvalide`);
 const note = decimal.refine((v) => centiemes(v) <= 2000, `${ERR}.noteHorsBareme`); // note sur 20
+const seuil = decimal.refine((v) => centiemes(v) <= 2000, `${ERR}.seuilHorsBornes`); // seuil de validation sur 20 (É-04 critère 1)
 const points = decimal.refine((v) => centiemes(v) <= 400, `${ERR}.pointsHorsBareme`); // points de cote sur 4
 const montant = z.number().int().nonnegative(); // FCFA
 
@@ -65,7 +66,7 @@ export const JeuReglesSchema = z
     matiereSansTd: z.literal('NOTE_EXAMEN'), // RG-03
     arrondi: z.strictObject({ decimales: z.number().int().min(0).max(4), mode: z.literal('HALF_UP') }), // RG-04
     grilleNotation, // RG-27
-    seuilValidation: z.strictObject({ matiere: note, ue: note }), // RG-05
+    seuilValidation: z.strictObject({ matiere: seuil, ue: seuil }), // RG-05
     ponderationUe: z.enum(['CREDITS', 'COEFFICIENTS']), // RG-05, Q25
     validation: z.literal('UE_AVEC_COMPENSATION'), // RG-05
     statistiques: z.strictObject({ tranchesNotes: tranches, tranchesCredits: tranches }), // RG-28

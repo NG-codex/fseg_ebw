@@ -14,7 +14,7 @@ import {
 } from '@fseg/contrats';
 import { corps } from '../commun/validation.js';
 import { Droit } from '../comptes/droits.js';
-import { ParametrageModule } from '../parametrage/annees.service.js';
+import { ParametrageModule } from '../parametrage/parametrage.module.js';
 import { AutorisationsService } from './autorisations.service.js';
 import { MoratoiresService } from './moratoires.service.js';
 

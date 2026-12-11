@@ -27,7 +27,7 @@ Mis à jour par le développeur à la fin de chaque tâche du plan d'incréments
 | I1-10 | À faire | | |
 | I1-11 | À faire | | |
 | I1-12 | À faire | | |
-| I2-01 | À faire | | |
+| I2-01 | Terminé | 12/12/2026 | `calculerSession` et fonctions réutilisables dans `packages/calcul` ; 98 tests (E1 à E30 hors paiements, L01 à L15, relevé de SYGETU), couverture 100 %. Interface du § 3 complétée (pondérations, indicateur « (R) », notes de rattrapage, anomalie MOYENNE_NON_CALCULEE) ; E7 corrigé (borne exclue) ; colonne « (R) » à ajouter au modèle `Resultat` avec I2-07. Voir le journal du 12/12/2026 |
 | I2-02 | À faire | | |
 | I2-03 | À faire | | |
 | I2-04 | À faire | | |

@@ -3,3 +3,11 @@
 // Notes et moyennes en Decimal (decimal.js), jamais en number ; montants en FCFA entiers.
 export { Decimal } from 'decimal.js';
 export * from './autorisation.js';
+export * from './types.js';
+export * from './notes.js';
+export * from './grille.js';
+export * from './classement.js';
+export * from './statistiques.js';
+export * from './programme.js';
+export * from './empreinte.js';
+export * from './session.js';

@@ -267,39 +267,76 @@ Un jeu de règles devient `fige = true` dès la première note saisie dans l'ann
 
 ## 3. Interface du moteur
 
+Types complets dans `packages/calcul/src/types.ts` ; exports dans `packages/calcul/src/index.ts`. Notes, moyennes, crédits et pondérations sont des `Decimal`.
+
 ```ts
-// packages/calcul/src/index.ts
-export function calculerSession(entree: EntreeCalcul, regles: JeuRegles): SortieCalcul;
+// packages/calcul/src/session.ts
+export function calculerSession(entree: EntreeCalcul, regles: ReglesCalcul): SortieCalcul;
+// ReglesCalcul = partie du jeu de règles lue par le moteur (td, arrondi, grilleNotation, seuilValidation,
+// ponderationUe, statistiques, classement.ordre, mentionRattrapage, redoublement.conserveAcquis et
+// tdMatiereReprise) ; un JeuRegles (@fseg/contrats) s'y affecte directement.
 
 interface EntreeCalcul {
   session: { id: string; semestre: 1 | 2; type: 'NORMALE' | 'RATTRAPAGE' };
-  matieres: { id: string; ueId: string; credits: Decimal; coefficient: Decimal | null; avecTd: boolean; modeTd: 'PRESENCE_ET_CC' | 'CC_SEUL' }[];
-  ues: { id: string; credits: Decimal; semestre: 1 | 2 }[];
+  matieres: {
+    id: string; code: string; ueId: string; credits: Decimal;
+    coefficient: Decimal | null;                       // si ponderationUe = COEFFICIENTS (à défaut : crédits)
+    poidsEe: Decimal; poidsTd: Decimal; poidsTpe: Decimal; // RG-02, somme 100 ; poidsTd = 0 : sans TD (RG-03)
+    modeTd: 'PRESENCE_ET_CC' | 'CC_SEUL';
+  }[];
+  ues: { id: string; code: string; credits: Decimal; semestre: 1 | 2 }[];
   inscriptions: {
     id: string;
-    notesTd: Record<string /* matiereId */, { presence: Decimal; cc: Decimal } | undefined>;
-    examens: Record<string /* matiereId */, { presence: 'PRESENT' | 'ABSENT'; note: Decimal | null } | undefined>;
-    resultatsSessionNormale?: Record<string, ResultatMatiere>; // pour le rattrapage
+    nom: string;                                       // ordre alphabétique des ex aequo (RG-17)
     statut: 'NOUVEAU' | 'REDOUBLANT' | 'PASSAGE_CONDITIONNEL';
-    // Programme (RG-19) : seules ces matières sont calculées ; une matière absente du programme est ignorée.
+    programmeValide: boolean;                          // exigé hors NOUVEAU (RG-19, E17)
+    // Programme (RG-19) : seules ces matières sont calculées, et seulement celles du semestre de la session.
     programme: { matiereId: string; type: 'COURANTE' | 'REPRISE' | 'DETTE'; dispensee: boolean; noteTdReportee: Decimal | null }[];
-    // Acquis utilisés pour les matières dispensées (RG-20), indexés par matiereId de l'année en cours.
-    acquis: Record<string, { noteFinale: Decimal; creditsAcquis: Decimal | null }>;
+    notesTd: Record<string /* matiereId */, { presence: Decimal | null; cc: Decimal | null } | undefined>;
+    notesTpe?: Record<string /* matiereId */, Decimal | undefined>;           // seulement si poidsTpe > 0
+    examens: Record<string /* matiereId */, { presence: 'PRESENT' | 'ABSENT'; note: Decimal | null } | undefined>; // session normale
+    examensRattrapage?: Record<string /* matiereId */, { presence: 'PRESENT' | 'ABSENT'; note: Decimal | null } | undefined>;
+    // Acquis des matières dispensées (RG-20), indexés par matiereId de l'année en cours.
+    acquis: Record<string, { noteFinale: Decimal; creditsAcquis: Decimal | null } | undefined>;
+    creditsAutresSemestres?: Decimal;                  // crédits acquis à l'autre semestre (bilan de l'année, semestre 2)
   }[];
-  decisions: DecisionJury[]; // actives, triées par ordre
+  decisions: {
+    id: string; type: 'COLLECTIVE' | 'INDIVIDUELLE'; statut: 'ACTIVE' | 'ANNULEE'; ordre: number;
+    portee: 'NOTE_EXAMEN' | 'MATIERE' | 'UE' | 'SEMESTRE' | 'CREDITS_ANNUELS';
+    referenceId: string;                               // matière, UE, « S1 » / « S2 » ; ignoré pour CREDITS_ANNUELS
+    inscriptionId: string | null;                      // décision individuelle
+    borneInferieure: Decimal | null;                   // incluse (null : sans borne)
+    borneSuperieure: Decimal | null;                   // exclue (null : sans borne)
+    noteAttribuee: Decimal | null; creditsAttribues: Decimal | null;
+  }[];
 }
 
 interface SortieCalcul {
-  resultats: ResultatCalcule[];  // MATIERE, UE (avec lettre, RG-27), SEMESTRE
-  statistiques: { niveau: 'MATIERE' | 'UE'; referenceId: string; inscrits: number; presents: number; valides: number; tranches: { min: string; max: string; effectif: number }[] }[]; // RG-28
-  admisRattrapage: { inscriptionId: string; matiereIds: string[] }[];
-  acquisACreer: { inscriptionId: string; niveau: 'MATIERE' | 'UE'; reference: string; noteFinale: Decimal }[]; // utilisé au verrouillage (RG-26)
-  anomalies: { code: 'NOTE_MANQUANTE' | 'HORS_BAREME' | 'REGLE_NON_DEFINIE' | 'PROGRAMME_NON_VALIDE'; inscriptionId?: string; matiereId?: string; detail: string }[];
-  empreinteEntrees: string;
+  // Par inscription : MATIERE (lignes du programme, dettes comprises), UE, SEMESTRE, puis ANNEE en semestre 2.
+  // Commun à MATIERE, UE, SEMESTRE : noteCalculee, noteDeliberee (null sans effet du jury), decisionId, statut
+  // (VALIDE | NON_VALIDE | ABSENT | INCOMPLET), credits, creditsAcquis, appreciation (cote, points, mentions, RG-27).
+  // MATIERE : ueId, type, dispensee, noteTd, noteTpe, noteExamen, noteExamenDeliberee, acquise,
+  //   acquisition (NOTE | COMPENSATION | DISPENSE | DECISION_JURY | null), recomposeRattrapage et
+  //   mentionRattrapage (« (R) », RG-23b), exclueDesMoyennes (ligne DETTE).
+  // UE : parDecisionJury. SEMESTRE : mgp (RG-27). ANNEE : creditsCalcules, creditsAcquis, decisionId, passage: null (RG-12).
+  resultats: ResultatCalcule[];
+  // RG-28 : MATIERE (note d'examen avant délibération), UE (moyenne), CREDITS_ANNUELS (semestre 2) ;
+  // tranches du haut vers le bas : min, max, maxInclus, effectif, pourcentage, effectifCumule, pourcentageCumule.
+  statistiques: { niveau: 'MATIERE' | 'UE' | 'CREDITS_ANNUELS'; referenceId: string; inscrits: number; presents: number; valides: number; tranches: TrancheStatistique[] }[];
+  classement: { inscriptionId: string; nom: string; moyenne: Decimal; rang: number }[]; // RG-17, moyenne du semestre
+  admisRattrapage: { inscriptionId: string; matiereIds: string[] }[];                    // A9, d'après la session normale
+  acquisACreer: { inscriptionId: string; niveau: 'MATIERE' | 'UE'; reference: string; code: string; noteFinale: Decimal | null; noteTd: Decimal | null; creditsAcquis: Decimal }[]; // RG-26
+  anomalies: {
+    code: 'NOTE_MANQUANTE' | 'HORS_BAREME' | 'PROGRAMME_NON_VALIDE' | 'REGLE_NON_DEFINIE' | 'MOYENNE_NON_CALCULEE';
+    bloquante: boolean; inscriptionId?: string; matiereId?: string; detail: string;
+  }[];
+  empreinteEntrees: string;                            // SHA-256 de la sérialisation canonique { entree, regles }
 }
 ```
 
-S'il existe au moins une anomalie `NOTE_MANQUANTE` ou `HORS_BAREME`, le service refuse d'enregistrer les résultats (F-28) et renvoie la liste.
+Fonctions exportées pour les autres modules : `arrondir`, `verifierNote`, `calculerNoteTd`, `noteTdReprise`, `calculerNoteFinale`, `statutMatiere` (RG-01 à RG-06, RG-21) ; `apprecier`, `calculerMgp` (RG-27) ; `classer` (RG-17) ; `repartirParTranches` (RG-28) ; `genererProgramme` (RG-19, RG-20, RG-22) ; `serialiserCanonique`, `empreinte` ; `autorisationComposer` (RG-08, RG-09).
+
+S'il existe au moins une anomalie bloquante (`NOTE_MANQUANTE`, `HORS_BAREME`, `PROGRAMME_NON_VALIDE`), le service refuse d'enregistrer les résultats (F-28) et renvoie la liste. `REGLE_NON_DEFINIE` (passage, RG-12) et `MOYENNE_NON_CALCULEE` (moyenne de semestre impossible à cause d'une absence) ne bloquent pas.
 
 ## 4. Exemples chiffrés (tests obligatoires)
 
@@ -313,7 +350,7 @@ S'il existe au moins une anomalie `NOTE_MANQUANTE` ou `HORS_BAREME`, le service 
 | E4 | TD 7/8 + 11/12 ; ABSENT | pas de finale ; ABSENT ; éligible rattrapage |
 | E5 | TD 5,5/8 + 8,25/12 ; examen 9,33 | TD 13,75 ; finale 4,125 + 6,531 = 10,656 → **10,66** (HALF_UP) ; VALIDE |
 | E6 | TD 8,5/8 | rejet HORS_BAREME à la saisie |
-| E7 | Finale 9,60 ; décision collective [9,50 ; 9,99] → 10 | noteCalculee 9,60 ; noteDeliberee **10,00** ; VALIDE ; decisionId renseigné |
+| E7 | Finale 9,60 ; décision collective [9,50 ; 10[ → 10 (borne supérieure exclue, RG-13) | noteCalculee 9,60 ; noteDeliberee **10,00** ; VALIDE ; decisionId renseigné |
 | E8 | Finale 9,40 ; même décision | inchangé : 9,40 ; NON_VALIDE |
 | E9 | SN : examen 7, TD 12 → finale 8,50 NON_VALIDE ; SR : 11 | finale SR 0,30×12 + 0,70×11 = **11,30** ; VALIDE |
 | E10 | Paiements 15 000 + 10 000 (VALIDES) | autorisé S1 (25 000) ; non autorisé S2 |

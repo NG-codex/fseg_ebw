@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.45 – document vivant (dépôt GitHub) |
+| Version | 0.46 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -59,6 +59,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 | 0.9 | 03/12/2026 | J. C. BOKENGUE | Éditions : un PV des notes par matière signé par l'enseignant responsable, PV semestriel avec pourcentage de crédits, PV annuel portant la décision, PV récapitulatif du cycle, documents du jury de synthèse et listes additives (RG-44), noir sur blanc, pied de page paramétré ; maquettes Stitch intégrées (45 vues) ; tableau de bord de pilotage du Doyen (É-26, F-70) ; matrice de traçabilité générée ; journal d'audit chaîné (DA-20) ; analyse des menaces et protection des données personnelles (loi n° 2024/017) ; fiches de cas d'utilisation ; procédures d'incident ; fiches détaillées des décisions ; correspondance avec IEEE 1016 |
 | 0.10 | 04/12/2026 | J. C. BOKENGUE | Workflows des modules (Livre 2) : vue d'ensemble de l'année et treize workflows (paramétrage, préinscription, inscription et paiements, programmes, notes de TD, session d'examen, délibération et publication, requêtes, fin d'année et jury de synthèse, identité et blocages, comptes, clôture de l'année, reprise), chacun avec son diagramme en couloirs ou ses renvois, et le tableau étape, profil, écran, fonction, état, condition bloquante ; diagrammes de cas d'utilisation refaits : connexion et session, puis un diagramme par profil (douze diagrammes) |
 | 0.11 | 04/12/2026 | J. C. BOKENGUE | Base de données PostgreSQL installée sur le serveur, hors conteneur (DA-21) ; légende des droits E, V, L ; référentiel du Livre 3 présenté comme exemple ; charte du système de design Stitch ; paramétrage par modèle Excel (É-27, F-71, RG-45) ; vues Stitch manquantes (comptes, enseignants, saisie de secours, paramétrage, menu latéral) ; dictionnaire des données en tables, colonnes, clés primaires et étrangères, avec un diagramme entité-association par domaine ; introduction illustrée aux règles de calcul (Livre 4, section 0) |
+| 0.46 | 12/12/2026 | L. JOEL | Moteur de calcul (I2-01) : session normale et rattrapage, notes finales, validation par UE avec compensation, décisions du jury, grille de notation et moyenne pondérée sur 4, classement, statistiques par tranches, programme, empreinte des entrées (§ 6 ; règles de gestion § 3 ; partie 30) |
 | 0.45 | 11/12/2026 | L. JOEL | Référentiel étudiants (É-06, I1-08) : recherche sans accents (extension `unaccent`), fiche selon les droits, coordonnées, saisie de secours et sa validation (§ 5) ; exigences de l'intégration continue (§ 12) |
 | 0.44 | 11/12/2026 | L. JOEL | Import des étudiants de reprise (É-05, I1-07) : lecture .xlsx et .csv, reconnaissance des en-têtes (registre de préinscription et modèle d'inscription v1.3), correspondance mémorisée, exécution en une transaction après une nouvelle analyse, identité jamais modifiée par un import (§ 10) ; stockage des fichiers (`CHEMIN_STOCKAGE`) |
 | 0.43 | 11/12/2026 | L. JOEL | Autorisations à composer (É-08, RG-08, RG-09, RG-24, RG-29, RG-52 dans le moteur de calcul) et moratoires (É-25) : saisie, validation, refus, annulation ; `moratoire` : statut REFUSE, motif, auteur et date du changement de statut, version, une décision par étudiant (§ 5) ; `GET /annees` |
@@ -430,6 +431,8 @@ La publication est une étape distincte du calcul : elle crée les retenues des 
 - Un calcul est refusé tant qu'il reste une note manquante sans statut justificatif (F-28).
 - Chaque règle de gestion a ses tests automatisés ; un semestre réel déjà délibéré, fourni par la FSEG, sert de test de non-régression : zéro écart exigé (CA-01).
 - Une règle nouvelle se traduit d'abord par un paramètre ; on n'écrit du code que si aucun paramètre ne peut l'exprimer.
+
+**Réalisation** (`packages/calcul`, I2-01) : `calculerSession(entree, regles)` reçoit les maquettes (matières avec leur pondération, UE), les inscriptions avec leur programme, leurs notes de TD, de TPE, d'examen et de rattrapage et leurs acquis, et les décisions du jury ; il rend les résultats par matière, UE, semestre et année (valeur calculée et valeur délibérée côte à côte, cote et mention, MGP, indicateur « (R) »), les statistiques par tranches, le classement, les admis au rattrapage, les acquis à créer au verrouillage, les anomalies (bloquantes ou non) et l'empreinte SHA-256 des entrées. Les fonctions élémentaires (note de TD, note finale, grille, MGP, classement, tranches, génération du programme) sont exportées pour les autres modules. Interface détaillée : règles de gestion § 3 ; algorithmes : partie 30 (A1 à A6, A9).
 
 ## 7. Cycle de vie d'une session d'examen
 

@@ -1,29 +1,117 @@
-// Inscriptions : autorisations à composer (É-08) et moratoires (É-25). Contrat de l'interface § 2.5.
-import { Body, Controller, Get, HttpCode, Module, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+// Inscriptions : inscription annuelle, reçus et situation financière (É-07), autorisations à composer (É-08) et
+// moratoires (É-25). Contrat de l'interface § 2.5.
+import { Body, Controller, Get, HttpCode, Module, Param, ParseUUIDPipe, Post, Query, Res } from '@nestjs/common';
+import type { Response } from 'express';
 import {
   AutorisationsRequeteSchema,
+  CertificationSchema,
   DecisionMotiveeSchema,
+  InscriptionCreationSchema,
   MoratoireCreationSchema,
   MoratoiresRequeteSchema,
+  PaiementCreationSchema,
   ValidationSchema,
   type Autorisations,
   type AutorisationsRequete,
+  type Certification,
+  type InscriptionCreation,
   type Moratoire,
   type MoratoireCreation,
+  type Paiement,
+  type PaiementCreation,
+  type SituationFinanciere,
   type z,
 } from '@fseg/contrats';
+import { contexteCourant } from '../commun/contexte.js';
 import { corps } from '../commun/validation.js';
 import { Droit } from '../comptes/droits.js';
 import { ParametrageModule } from '../parametrage/parametrage.module.js';
 import { AutorisationsService } from './autorisations.service.js';
+import { InscriptionsService } from './inscriptions.service.js';
 import { MoratoiresService } from './moratoires.service.js';
+import { PaiementsService } from './paiements.service.js';
+
+const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 @Controller()
 export class InscriptionsController {
   constructor(
     private readonly autorisations: AutorisationsService,
     private readonly moratoires: MoratoiresService,
+    private readonly inscriptions: InscriptionsService,
+    private readonly paiements: PaiementsService,
   ) {}
+
+  @Post('inscriptions')
+  @Droit('F-11', 'E')
+  inscrire(@Body(corps(InscriptionCreationSchema)) d: InscriptionCreation): Promise<SituationFinanciere> {
+    return this.inscriptions.creer(d);
+  }
+
+  @Get('inscriptions/:id')
+  @Droit('F-14', 'L')
+  situation(@Param('id', ParseUUIDPipe) id: string): Promise<SituationFinanciere> {
+    return this.inscriptions.situation(id);
+  }
+
+  @Post('inscriptions/:id/paiements')
+  @Droit('F-12', 'E')
+  enregistrerPaiement(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(corps(PaiementCreationSchema)) d: PaiementCreation,
+  ): Promise<SituationFinanciere> {
+    return this.paiements.enregistrer(id, d);
+  }
+
+  @Post('paiements/:id/certifier')
+  @Droit('F-12', 'E')
+  @HttpCode(200)
+  certifierPaiement(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(corps(CertificationSchema)) d: Certification,
+  ): Promise<Paiement> {
+    return this.paiements.certifier(id, d);
+  }
+
+  @Post('paiements/:id/annuler')
+  @Droit('F-13', 'E')
+  @HttpCode(200)
+  annulerPaiement(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(corps(DecisionMotiveeSchema)) d: { motif: string; version?: number },
+  ): Promise<Paiement> {
+    return this.paiements.annuler(id, d.motif, d.version);
+  }
+
+  @Post('paiements/:id/valider-annulation')
+  @Droit('F-13', 'V')
+  @HttpCode(200)
+  validerAnnulationPaiement(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(corps(ValidationSchema)) d: { version?: number },
+  ): Promise<Paiement> {
+    return this.paiements.validerAnnulation(id, d.version);
+  }
+
+  @Post('paiements/:id/refuser-annulation')
+  @Droit('F-13', 'V')
+  @HttpCode(200)
+  refuserAnnulationPaiement(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(corps(DecisionMotiveeSchema)) d: { motif: string; version?: number },
+  ): Promise<Paiement> {
+    return this.paiements.refuserAnnulation(id, d.motif, d.version);
+  }
+
+  @Get('autorisations/export.xlsx')
+  @Droit('F-44', 'E')
+  async exporterAutorisations(
+    @Query(corps(AutorisationsRequeteSchema)) r: AutorisationsRequete,
+    @Res() res: Response,
+  ): Promise<void> {
+    const contenu = await this.autorisations.exporter(r, contexteCourant()?.langue ?? 'FR');
+    res.attachment(`autorisations-s${r.semestre}.xlsx`).type(XLSX).send(contenu);
+  }
 
   @Get('autorisations')
   @Droit('F-15', 'L')
@@ -82,7 +170,7 @@ export class InscriptionsController {
 @Module({
   imports: [ParametrageModule],
   controllers: [InscriptionsController],
-  providers: [AutorisationsService, MoratoiresService],
+  providers: [AutorisationsService, MoratoiresService, InscriptionsService, PaiementsService],
   exports: [AutorisationsService],
 })
 export class InscriptionsModule {}

@@ -26,10 +26,10 @@ Chaque fonction du cahier d'analyse est suivie jusqu'à ses écrans, aux règles
 | F-58 | Gérer le programme d'une inscription (reprises, dettes, dispenses) | GS E, RE V, SJ L, RF L | É-22 | RG-19, RG-20, RG-21, RG-22, RG-25, RG-26 | 4 | TH-018 ; TR-22-01 à 08 |
 | F-59 | Reprendre les acquis antérieurs (historique) | GS E, RE V, RF L | É-05, É-22 | RG-01, RG-08, RG-19, RG-20, RG-21, RG-22, RG-25, RG-26, RG-29, RG-35 | 3 | TH-019 ; TR-05-01 à 05 ; TR-22-01 à 08 |
 | F-60 | Consulter le parcours et les acquis d'un étudiant | GS L, RE L, SJ L, ENS L, RF L | É-22 | RG-19, RG-20, RG-21, RG-22, RG-25, RG-26 | 1 | TH-020 ; TR-22-01 à 08 |
-| F-11 | Inscrire un étudiant pour l'année | GS E, RF L | É-07 | RG-18, RG-24, RG-25, RG-42, RG-52 | 1 | TH-021 ; TR-07-01 à 06 |
-| F-12 | Enregistrer un reçu de paiement | GS E | É-07 | RG-18, RG-24, RG-25, RG-42, RG-52 | 1 | TH-022 ; TR-07-01 à 06 |
-| F-13 | Corriger ou annuler un paiement | GS E, RF V | É-07 | RG-18, RG-24, RG-25, RG-42, RG-52 | 2 | TH-023 ; TR-07-01 à 06 |
-| F-14 | Consulter la situation financière | GS L, RE L, RF L | É-07 | RG-18, RG-24, RG-25, RG-42, RG-52 | 1 | TH-024 ; TR-07-01 à 06 |
+| F-11 | Inscrire un étudiant pour l'année | GS E, RF L | É-07 | RG-18, RG-24, RG-25, RG-29, RG-30, RG-37b, RG-42, RG-52 | 1 | TH-021 ; TR-07-01 à 06 |
+| F-12 | Enregistrer un reçu de paiement | GS E | É-07 | RG-18, RG-24, RG-25, RG-29, RG-30, RG-37b, RG-42, RG-52 | 1 | TH-022 ; TR-07-01 à 06 |
+| F-13 | Corriger ou annuler un paiement | GS E, RF V | É-07 | RG-18, RG-24, RG-25, RG-29, RG-30, RG-37b, RG-42, RG-52 | 2 | TH-023 ; TR-07-01 à 06 |
+| F-14 | Consulter la situation financière | GS L, RE L, RF L | É-07 | RG-18, RG-24, RG-25, RG-29, RG-30, RG-37b, RG-42, RG-52 | 1 | TH-024 ; TR-07-01 à 06 |
 | F-15 | Produire les listes d'autorisation à composer | GS E, OSE L, RE L, RF L | É-08 | RG-08, RG-09, RG-29 | 1 | TH-025 ; TR-08-01 à 05 |
 | F-61 | Enregistrer un moratoire accordé par le Doyen | GS E, RF V, RE L | É-25 | RG-08, RG-09, RG-29, RG-30 | 3 | TH-026 ; TR-25-01 à 04 |
 | F-62 | Suivre et lever les résultats retenus | GS L, RE L, SJ L, RF V | É-25 | RG-08, RG-09, RG-29, RG-30 | 2 | TH-027 ; TR-25-01 à 04 |
@@ -87,4 +87,4 @@ Chaque fonction du cahier d'analyse est suivie jusqu'à ses écrans, aux règles
 
 **Sans route au catalogue** : aucune.
 
-**Règles de gestion** : 55 règles ; 42 appliquées par au moins un écran ; les autres relèvent du moteur de calcul ou des éditions : RG-03, RG-04, RG-06, RG-11, RG-14, RG-15, RG-16, RG-17, RG-23b, RG-37b, RG-38, RG-47, RG-51.
+**Règles de gestion** : 55 règles ; 43 appliquées par au moins un écran ; les autres relèvent du moteur de calcul ou des éditions : RG-03, RG-04, RG-06, RG-11, RG-14, RG-15, RG-16, RG-17, RG-23b, RG-38, RG-47, RG-51.

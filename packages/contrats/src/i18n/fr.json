@@ -180,6 +180,26 @@
       "logoAbsent": "Choisissez une image à déposer.",
       "dateEffetPassee": "La date d'effet ne peut pas être passée.",
       "aucuneVersion": "Aucune version de l'identité de l'établissement n'est en vigueur."
+    },
+    "paiement": {
+      "montant": "Le montant doit être un nombre entier de FCFA supérieur à 0.",
+      "tranche": "La tranche doit être un nombre entier supérieur ou égal à 1.",
+      "numeroRecu": "Saisissez le numéro du reçu (40 caractères au plus).",
+      "banque": "Saisissez la banque du reçu (de 2 à 60 caractères).",
+      "dateFuture": "La date ne peut pas être dans le futur.",
+      "dateAncienne": "La date de paiement ne peut pas précéder le {{date}} (début de l'année académique moins {{jours}} jours).",
+      "recuExistant": "Le reçu n° {{numeroRecu}} de la banque {{banque}} est déjà enregistré pour {{noms}} {{prenoms}} (matricule {{matricule}}), le {{date}}.",
+      "codeQrExistant": "Ce code QR est déjà enregistré pour un autre reçu.",
+      "depassement": "Avec ce reçu, les droits universitaires payés ({{paye}} FCFA) dépasseraient les droits annuels ({{total}} FCFA). Indiquez un motif (erreur de saisie probable ou imputation à un arriéré).",
+      "fraisMedicauxDejaPayes": "Les frais médicaux de cette année sont déjà payés.",
+      "fraisMedicauxNouvel": "Un nouvel étudiant paie ses frais médicaux avec le bordereau de préinscription : aucun reçu de frais médicaux n'est à enregistrer.",
+      "certifiePar": "Saisissez le nom de l'agent du service financier (de 3 à 120 caractères).",
+      "memeAuteur": "La demande d'annulation doit être examinée par une autre personne que celle qui l'a faite."
+    },
+    "inscription": {
+      "dejaInscrit": "Cet étudiant est déjà inscrit pour {{annee}} en {{formation}}.",
+      "formationFermee": "La formation choisie n'appartient pas à l'année académique ouverte.",
+      "etudiantBloque": "Ce matricule est bloqué : aucune nouvelle inscription n'est possible tant qu'il n'est pas débloqué."
     }
   },
   "imports": {
@@ -221,6 +241,39 @@
       "feuille": "Rejets",
       "ligne": "LIGNE",
       "motif": "MOTIF DU REJET"
+    }
+  },
+  "autorisations": {
+    "export": {
+      "feuille": "Semestre {{semestre}}",
+      "colonnes": {
+        "matricule": "MATRICULE",
+        "noms": "NOMS",
+        "prenoms": "PRÉNOMS",
+        "niveau": "NIVEAU",
+        "specialite": "SPÉCIALITÉ",
+        "totalDroits": "TOTAL PAYÉ (FCFA)",
+        "seuil": "SEUIL (FCFA)",
+        "resteAPayer": "RESTE À PAYER (FCFA)",
+        "fraisAnnee": "FRAIS DE L'ANNÉE",
+        "autorise": "AUTORISÉ",
+        "motifs": "MOTIFS",
+        "moratoire": "MORATOIRE",
+        "echeance": "ÉCHÉANCE DU MORATOIRE"
+      },
+      "oui": "Oui",
+      "non": "Non",
+      "motifs": {
+        "DROITS": "Droits universitaires",
+        "PREINSCRIPTION": "Préinscription",
+        "FRAIS_MEDICAUX": "Frais médicaux"
+      },
+      "frais": {
+        "PAYES_PREINSCRIPTION": "Payés avec la préinscription",
+        "PAYES": "Payés",
+        "NON_PAYES": "Non payés"
+      },
+      "moratoireEnAttente": "{{reference}} (en attente de validation)"
     }
   }
 }

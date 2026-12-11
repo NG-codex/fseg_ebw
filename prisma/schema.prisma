@@ -813,24 +813,34 @@ model Acquis {
 }
 
 model Paiement {
-  id                    String         @id @default(uuid())
-  inscriptionId         String         @map("inscription_id")
-  inscription           Inscription    @relation(fields: [inscriptionId], references: [id])
-  nature                NaturePaiement @default(DROITS_UNIVERSITAIRES) // RG-08 ou RG-52 ; autorisation = droits ≥ seuil ET frais de l'année payés (préinscription ou frais médicaux), ou moratoire
-  tranche               Int // 1 ou 2 ; 1 aussi pour un paiement en une fois du montant total (RG-08)
-  montant               Int // FCFA, > 0 (contrainte CHECK en migration)
-  datePaiement          DateTime       @map("date_paiement")
-  numeroRecu            String         @map("numero_recu")
-  banque                String
-  statut                StatutPaiement @default(VALIDE)
-  codeQr                String?        @unique @map("code_qr") // facultatif : contenu du code QR du reçu, s'il en porte un (RG-37b)
-  certifieLe            DateTime?      @map("certifie_le") // certification par le service financier (Q47)
-  certifieParNom        String?        @map("certifie_par_nom")
-  motifAnnulation       String?        @map("motif_annulation")
-  annuleParId           String?        @map("annule_par_id")
-  valideAnnulationParId String?        @map("valide_annulation_par_id")
-  saisiParId            String         @map("saisi_par_id")
-  creeLe                DateTime       @default(now()) @map("cree_le")
+  id                     String         @id @default(uuid())
+  inscriptionId          String         @map("inscription_id")
+  inscription            Inscription    @relation(fields: [inscriptionId], references: [id])
+  nature                 NaturePaiement @default(DROITS_UNIVERSITAIRES) // RG-08 ou RG-52 ; autorisation = droits ≥ seuil ET frais de l'année payés (préinscription ou frais médicaux), ou moratoire
+  tranche                Int // 1 ou 2 ; 1 aussi pour un paiement en une fois du montant total (RG-08)
+  montant                Int // FCFA, > 0 (contrainte CHECK en migration)
+  datePaiement           DateTime       @map("date_paiement")
+  numeroRecu             String         @map("numero_recu")
+  banque                 String
+  statut                 StatutPaiement @default(VALIDE)
+  codeQr                 String?        @unique @map("code_qr") // facultatif : contenu du code QR du reçu, s'il en porte un (RG-37b)
+  certifieLe             DateTime?      @map("certifie_le") // certification par le service financier (Q47)
+  certifieParNom         String?        @map("certifie_par_nom")
+  certifieSaisiParId     String?        @map("certifie_saisi_par_id") // compte qui a enregistré la certification
+  motifDepassement       String?        @map("motif_depassement") // RG-08 : droits au-delà du total annuel, enregistrés avec un motif
+  // Annulation (F-13) : demandée par la scolarité avec un motif, sans effet avant la validation du responsable
+  // de la faculté, qui la valide (statut ANNULE) ou la refuse (motif) ; le paiement n'est jamais supprimé.
+  motifAnnulation        String?        @map("motif_annulation")
+  annuleParId            String?        @map("annule_par_id") // auteur de la demande d'annulation
+  annulationDemandeeLe   DateTime?      @map("annulation_demandee_le") // non nul = demande en attente de validation
+  valideAnnulationParId  String?        @map("valide_annulation_par_id")
+  annulationValideeLe    DateTime?      @map("annulation_validee_le")
+  motifRefusAnnulation   String?        @map("motif_refus_annulation")
+  annulationRefuseeParId String?        @map("annulation_refusee_par_id")
+  annulationRefuseeLe    DateTime?      @map("annulation_refusee_le")
+  saisiParId             String         @map("saisi_par_id")
+  creeLe                 DateTime       @default(now()) @map("cree_le")
+  version                Int            @default(1) // invariant 10 : 409 VERSION_PERIMEE sur une version périmée
 
   @@unique([banque, numeroRecu])
   @@map("paiement")

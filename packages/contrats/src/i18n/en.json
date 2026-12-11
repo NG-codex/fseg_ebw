@@ -180,6 +180,26 @@
       "logoAbsent": "Choose an image to upload.",
       "dateEffetPassee": "The effective date cannot be in the past.",
       "aucuneVersion": "No version of the institution identity is in force."
+    },
+    "paiement": {
+      "montant": "The amount must be a whole number of FCFA greater than 0.",
+      "tranche": "The instalment must be a whole number greater than or equal to 1.",
+      "numeroRecu": "Enter the receipt number (40 characters at most).",
+      "banque": "Enter the bank of the receipt (2 to 60 characters).",
+      "dateFuture": "The date cannot be in the future.",
+      "dateAncienne": "The payment date cannot be earlier than {{date}} (start of the academic year minus {{jours}} days).",
+      "recuExistant": "Receipt no. {{numeroRecu}} from bank {{banque}} is already recorded for {{noms}} {{prenoms}} (student ID {{matricule}}), on {{date}}.",
+      "codeQrExistant": "This QR code is already recorded for another receipt.",
+      "depassement": "With this receipt, the tuition fees paid ({{paye}} FCFA) would exceed the annual fees ({{total}} FCFA). Give a reason (probable entry error or payment of arrears).",
+      "fraisMedicauxDejaPayes": "This year's medical fees are already paid.",
+      "fraisMedicauxNouvel": "A new student pays the medical fees with the pre-registration slip: there is no medical fee receipt to record.",
+      "certifiePar": "Enter the name of the finance officer (3 to 120 characters).",
+      "memeAuteur": "The cancellation request must be reviewed by someone other than the person who made it."
+    },
+    "inscription": {
+      "dejaInscrit": "This student is already enrolled for {{annee}} in {{formation}}.",
+      "formationFermee": "The chosen programme does not belong to the open academic year.",
+      "etudiantBloque": "This student ID is blocked: no new enrolment is possible until it is unblocked."
     }
   },
   "imports": {
@@ -221,6 +241,39 @@
       "feuille": "Rejected",
       "ligne": "ROW",
       "motif": "REASON FOR REJECTION"
+    }
+  },
+  "autorisations": {
+    "export": {
+      "feuille": "Semester {{semestre}}",
+      "colonnes": {
+        "matricule": "STUDENT ID",
+        "noms": "SURNAMES",
+        "prenoms": "GIVEN NAMES",
+        "niveau": "LEVEL",
+        "specialite": "SPECIALISATION",
+        "totalDroits": "TOTAL PAID (FCFA)",
+        "seuil": "THRESHOLD (FCFA)",
+        "resteAPayer": "BALANCE DUE (FCFA)",
+        "fraisAnnee": "YEAR FEES",
+        "autorise": "AUTHORISED",
+        "motifs": "REASONS",
+        "moratoire": "MORATORIUM",
+        "echeance": "MORATORIUM DEADLINE"
+      },
+      "oui": "Yes",
+      "non": "No",
+      "motifs": {
+        "DROITS": "Tuition fees",
+        "PREINSCRIPTION": "Pre-registration",
+        "FRAIS_MEDICAUX": "Medical fees"
+      },
+      "frais": {
+        "PAYES_PREINSCRIPTION": "Paid with pre-registration",
+        "PAYES": "Paid",
+        "NON_PAYES": "Not paid"
+      },
+      "moratoireEnAttente": "{{reference}} (awaiting approval)"
     }
   }
 }

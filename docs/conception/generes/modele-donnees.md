@@ -678,11 +678,19 @@ erDiagram
 | codeQr | TEXT | unique | non |  | facultatif : contenu du code QR du reçu, s'il en porte un (RG-37b) |
 | certifieLe | TIMESTAMP |  | non |  | certification par le service financier (Q47) |
 | certifieParNom | TEXT |  | non |  |  |
+| certifieSaisiParId | TEXT |  | non |  | compte qui a enregistré la certification |
+| motifDepassement | TEXT |  | non |  | RG-08 : droits au-delà du total annuel, enregistrés avec un motif |
 | motifAnnulation | TEXT |  | non |  |  |
-| annuleParId | TEXT |  | non |  |  |
+| annuleParId | TEXT |  | non |  | auteur de la demande d'annulation |
+| annulationDemandeeLe | TIMESTAMP |  | non |  | non nul = demande en attente de validation |
 | valideAnnulationParId | TEXT |  | non |  |  |
+| annulationValideeLe | TIMESTAMP |  | non |  |  |
+| motifRefusAnnulation | TEXT |  | non |  |  |
+| annulationRefuseeParId | TEXT |  | non |  |  |
+| annulationRefuseeLe | TIMESTAMP |  | non |  |  |
 | saisiParId | TEXT |  | oui |  |  |
 | creeLe | TIMESTAMP |  | oui | date et heure courantes | Date et heure de création |
+| version | INTEGER |  | oui | 1 | invariant 10 : 409 VERSION_PERIMEE sur une version périmée |
 
 **Contraintes d'unicité** : unicité (banque, numeroRecu).
 

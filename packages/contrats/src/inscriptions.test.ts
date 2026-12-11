@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   AutorisationsRequeteSchema,
+  CertificationSchema,
   DecisionMotiveeSchema,
+  InscriptionCreationSchema,
   MoratoireCreationSchema,
   MoratoiresRequeteSchema,
+  PaiementCreationSchema,
+  PaiementSchema,
+  SituationFinanciereSchema,
   ValidationSchema,
 } from './inscriptions.js';
 
@@ -65,5 +70,108 @@ describe('contrats des moratoires (É-25, RG-29)', () => {
   it('MoratoiresRequeteSchema : statut parmi ceux de l’écran, dont « en attente »', () => {
     expect(MoratoiresRequeteSchema.safeParse({ statut: 'EN_ATTENTE' }).success).toBe(true);
     expect(MoratoiresRequeteSchema.safeParse({ statut: 'INCONNU' }).success).toBe(false);
+  });
+});
+
+describe('contrats de l’inscription et des reçus (É-07)', () => {
+  const id = '00000000-0000-4000-8000-000000000001';
+
+  it('InscriptionCreationSchema : étudiant et formation obligatoires, statut NOUVEAU par défaut', () => {
+    expect(InscriptionCreationSchema.parse({ etudiantId: id, formationId: id }).statut).toBe('NOUVEAU');
+    expect(InscriptionCreationSchema.safeParse({ etudiantId: id, formationId: id, statut: 'AUTRE' }).success).toBe(
+      false,
+    );
+  });
+
+  const recu = { tranche: 1, montant: 25000, numeroRecu: '004512', banque: 'UBA', datePaiement: '2026-10-03' };
+
+  it('PaiementCreationSchema : reçu complet accepté, nature par défaut droits universitaires', () => {
+    const p = PaiementCreationSchema.parse(recu);
+    expect(p).toMatchObject({ nature: 'DROITS_UNIVERSITAIRES', montant: 25000 });
+    expect(p.datePaiement).toBeInstanceOf(Date);
+  });
+
+  it('PaiementCreationSchema : montant, tranche, reçu, banque et date future contrôlés', () => {
+    expect(messages(PaiementCreationSchema.safeParse({ ...recu, montant: 0 }))).toContain('erreurs.paiement.montant');
+    expect(messages(PaiementCreationSchema.safeParse({ ...recu, montant: 12.5 }))).toContain(
+      'erreurs.paiement.montant',
+    );
+    expect(messages(PaiementCreationSchema.safeParse({ ...recu, tranche: 0 }))).toContain('erreurs.paiement.tranche');
+    expect(messages(PaiementCreationSchema.safeParse({ ...recu, numeroRecu: ' ' }))).toContain(
+      'erreurs.paiement.numeroRecu',
+    );
+    expect(messages(PaiementCreationSchema.safeParse({ ...recu, banque: 'U' }))).toContain('erreurs.paiement.banque');
+    expect(messages(PaiementCreationSchema.safeParse({ ...recu, datePaiement: '2099-01-01' }))).toContain(
+      'erreurs.paiement.dateFuture',
+    );
+  });
+
+  it('CertificationSchema : nom de l’agent obligatoire, date facultative et non future', () => {
+    expect(CertificationSchema.safeParse({ certifieParNom: 'NGONO Marie' }).success).toBe(true);
+    expect(CertificationSchema.safeParse({ certifieParNom: 'NGONO Marie', certifieLe: '2026-10-04' }).success).toBe(
+      true,
+    );
+    expect(messages(CertificationSchema.safeParse({ certifieParNom: 'X' }))).toContain('erreurs.paiement.certifiePar');
+    expect(
+      messages(CertificationSchema.safeParse({ certifieParNom: 'NGONO Marie', certifieLe: '2099-01-01' })),
+    ).toContain('erreurs.paiement.dateFuture');
+  });
+
+  const paiement = {
+    id,
+    inscriptionId: id,
+    annee: '2026-2027',
+    nature: 'DROITS_UNIVERSITAIRES',
+    tranche: 1,
+    montant: 25000,
+    numeroRecu: '004512',
+    banque: 'UBA',
+    datePaiement: '2026-10-03',
+    codeQr: null,
+    statut: 'VALIDE',
+    annulationEnAttente: false,
+    motifAnnulation: null,
+    motifRefusAnnulation: null,
+    motifDepassement: null,
+    certifieLe: null,
+    certifieParNom: null,
+    creeLe: '2026-10-03T10:00:00.000Z',
+    version: 1,
+  };
+
+  it('PaiementSchema : forme renvoyée par l’API', () => {
+    expect(PaiementSchema.safeParse(paiement).success).toBe(true);
+    expect(PaiementSchema.safeParse({ ...paiement, statut: 'SUPPRIME' }).success).toBe(false);
+  });
+
+  it('SituationFinanciereSchema : situation complète acceptée, statut des frais contrôlé', () => {
+    const semestre = { autorise: true, seuil: 25000, resteAPayer: 0, motifs: [], parMoratoire: null };
+    const situation = {
+      inscriptionId: id,
+      etudiantId: id,
+      matricule: '26EM0412A',
+      noms: 'MBARGA',
+      prenoms: 'Paul',
+      anneeId: id,
+      annee: '2026-2027',
+      formationId: id,
+      formation: 'L1 SEG',
+      statut: 'NOUVEAU',
+      date: '2026-10-01T00:00:00.000Z',
+      droits: { total: 50000, paye: 25000, solde: 25000 },
+      fraisAnnee: { statut: 'PAYES_PREINSCRIPTION', recu: null },
+      autorisations: { semestre1: semestre, semestre2: { ...semestre, autorise: false, motifs: ['DROITS'] } },
+      historique: [
+        { inscriptionId: id, annee: '2026-2027', formation: 'L1 SEG', droitsDus: 50000, paye: 25000, solde: 25000 },
+      ],
+      arrieres: 0,
+      paiements: [paiement],
+      moratoires: [{ id, referenceDecision: 'DEC-1', echeance: '2026-12-31', semestres: [1], statut: 'ACTIF' }],
+      retenues: [{ id, sessionId: id, motif: 'NON_PAYE', montantDu: 25000 }],
+    };
+    expect(SituationFinanciereSchema.safeParse(situation).success).toBe(true);
+    expect(
+      SituationFinanciereSchema.safeParse({ ...situation, fraisAnnee: { statut: 'INCONNU', recu: null } }).success,
+    ).toBe(false);
   });
 });

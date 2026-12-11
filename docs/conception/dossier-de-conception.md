@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.48 – document vivant (dépôt GitHub) |
+| Version | 0.49 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -48,6 +48,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 
 | Version | Date | Auteur | Objet |
 | --- | --- | --- | --- |
+| 0.49 | 12/12/2026 | L. JOEL | Inscription annuelle, reçus et situation financière (I1-09) |
 | 0.48 | 12/12/2026 | L. JOEL | Comptes, profils et identité de l'établissement (I1-04, I1-05) |
 | 0.47 | 12/12/2026 | L. JOEL | Paramétrage de l'année (I1-06, I1-06b) : années (validation, clôture, duplication), formations, UE et matières avec contraintes C4, C5, C7, validation de la maquette, jeux de règles en circuit brouillon, soumission, validation, simulateur, enseignants et affectations aux matières avec un seul responsable validé par matière (C18) (§ 5, § 8, § 14 DA-33 ; partie 60) |
 | 0.1 | 18/11/2026 | J. C. BOKENGUE | Création du document |
@@ -391,7 +392,7 @@ erDiagram
 | inscription | étudiant, formation, statut (nouveau, redoublant, passage conditionnel), date, validation du programme | Unique (étudiant, année) |
 | ligne_programme | inscription, matière, type (courante, reprise, dette), dispensée, acquis justificatif, note de TD reportée, motif | Unique (inscription, matière) ; les épreuves, anonymats, calculs et PV partent du programme (RG-19) ; jamais supprimée, annulée avec motif |
 | acquis | étudiant, niveau (matière, UE), code, année d'acquisition, note retenue, note de TD, crédits, origine (calcul, historique), référence du PV, validé par | Relié à l'année en cours par le **code** de la matière ou de l'UE, stable d'une année à l'autre ; créé au verrouillage (RG-26) ou repris de l'historique et validé par le responsable des examens |
-| paiement | inscription, tranche, montant (NUMERIC), date, n° de reçu, banque, statut (valide, annulé), motif d'annulation | Unique (banque, n° de reçu) ; montant strictement positif ; jamais supprimé |
+| paiement | inscription, nature (droits universitaires, frais médicaux), tranche, montant (FCFA entiers), date, n° de reçu, banque, code QR, statut (valide, annulé), certification (date, nom de l'agent du service financier, auteur de la saisie), motif d'un dépassement des droits annuels, annulation (demande : motif, auteur, date ; validation : auteur, date ; refus : motif, auteur, date), version | Unique (banque, n° de reçu) et code QR unique ; montant strictement positif ; jamais supprimé ; une annulation demandée ne prend effet qu'à sa validation par une autre personne (DA-37) |
 | session | année, semestre (1 ou 2), type (normale, rattrapage), statut (voir section 7) | Unique (année, semestre, type) |
 | note_td | inscription, matière, présence et participation, contrôle continu, version, auteur, motif, validée | Bornes 0 à 8 et 0 à 12 ; la dernière version valide fait foi |
 | epreuve | matière, session, date, salle, pointage des associations et des notes (auteur, date, référence de la fiche de report) | Unique (matière, session) ; levée d'anonymat impossible sans les deux pointages (RG-31) |
@@ -497,7 +498,8 @@ L'interface et le serveur communiquent uniquement par une API REST en JSON, docu
 | `/enseignants`, `/affectations` (`valider`, `reprendre`, `/{id}/cloturer`, `/{id}/annuler`) | Fiches des enseignants ; affectations aux matières proposées, validées ou refusées en lot, clôturées, annulées, reprises d'une année sur l'autre | GS ; RF valide ; ENS lit les siennes |
 | `/imports` (étudiants, notes de TD, maquette) | Dépôt du fichier, aperçu et rapport, validation | GS, OSE |
 | `/etudiants` | Lecture, recherche ; création de secours | Tous en lecture ; GS |
-| `/inscriptions`, `/inscriptions/{id}/paiements` | Inscription, enregistrement et annulation de reçus | GS ; RF valide les annulations |
+| `/inscriptions`, `/inscriptions/{id}` (situation financière), `/inscriptions/{id}/paiements`, `/paiements/{id}/certifier`, `/annuler`, `/valider-annulation`, `/refuser-annulation` | Inscription annuelle, situation et historique des paiements (RG-42), enregistrement et certification des reçus ; annulation demandée par la scolarité, validée ou refusée par le responsable de la faculté ; un reçu qui atteint le seuil de publication lève les retenues et régularise les moratoires dans sa transaction (DA-37) | GS ; RE et RF en lecture ; RF valide les annulations |
+| `/autorisations`, `/autorisations/export.xlsx` | Listes d'autorisation à composer par semestre (RG-08, RG-09, RG-29) ; export Excel dans la langue de l'utilisateur | GS, OSE, RE, RF en lecture ; export : F-44 E |
 | `/inscriptions/{id}/programme`, `/etudiants/{id}/acquis` | Génération, ajout de dettes, dispenses, validation ; acquis historiques | GS ; RE valide |
 | `/preinscription/campagnes`, `/preinscription/dossiers`, `/preinscription/dossiers/{id}/pieces`, `/preinscription/dossiers/{id}/valider` | Campagne, saisie et contrôle des dossiers, pièces, validation avec attribution du matricule | GS ; le responsable de la faculté ouvre la campagne |
 | `/etudiants/{id}/corrections` | Demande et validation de correction d'identité | GS ; le responsable de la faculté valide |
@@ -749,6 +751,7 @@ Scripts racine : `pnpm dev` (API et interface), `pnpm build`, `pnpm test`, `pnpm
 | DA-30 | API en modules ES, comme NestJS 12 qui n'est publié que sous cette forme ; tests de l'API sous Jest en mode ESM (`--experimental-vm-modules`, préréglage `ts-jest/presets/default-esm`) ; TypeScript 6.0 tant que l'outillage n'accepte pas la 7 | Adoptée | 11/12/2026 |
 | DA-35 | Comptes et profils sans code de profil : l'« administrateur » (garde-fou du dernier administrateur) est le compte actif qui détient F-52 E ; un profil de `validation_affectation` est sans effet tant que `affectation_role.valide_par_id` est vide (même filtre pour la session et `/moi`) ; les cumuls internes à un profil composé n'exigent pas de motif de dérogation ; mot de passe provisoire tiré par le générateur cryptographique et renvoyé une seule fois | Adoptée | 12/12/2026 |
 | DA-36 | Identité de l'établissement en versions à circuit (brouillon, soumise, validée) : `numero` numérote les versions, `version` sert au contrôle de concurrence ; une version validée dont la date d'effet est arrivée devient la version en vigueur à la première lecture (bascule journalisée, index unique partiel C8), sans tâche planifiée ; logos reconnus et mesurés par la lecture de leurs premiers octets (PNG, JPEG), sans bibliothèque d'image, servis sans connexion sous un nom aléatoire | Adoptée | 12/12/2026 |
+| DA-37 | Effets d'un reçu sur les retenues et les moratoires calculés dans la transaction de son enregistrement : dès que les droits valides de l'inscription atteignent le seuil de publication (`retenue.seuilPublication` = DROITS_ANNUELS, seuil du semestre 2 de l'inscription, RG-24 compris), ses `retenue_resultats` actives sont levées (`RETENUE_LEVEE`) et ses moratoires validés passent `REGULARISE` ; annulation d'un paiement en deux temps portée par des colonnes de `paiement` (demande, validation, refus), sans table de demandes, l'auteur de la demande ne pouvant pas l'examiner | Adoptée | 12/12/2026 |
 
 **Fiches détaillées des décisions structurantes**
 

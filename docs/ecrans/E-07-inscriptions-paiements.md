@@ -25,10 +25,12 @@ Onglet « Toutes les années » : une ligne par inscription (année, formation, 
 ## Actions
 | Action | Profil | Effet |
 | --- | --- | --- |
-| Inscrire | GS | crée `Inscription` ; unique par étudiant et année |
-| Enregistrer un reçu | GS | `POST /inscriptions/{id}/paiements` ; journal `PAIEMENT_ENREGISTRE` ; situation recalculée |
-| Demander l'annulation | GS | motif obligatoire ; statut « annulation en attente » ; ne compte plus dans la situation qu'après validation |
-| Valider l'annulation | RF | paiement ANNULE ; journal `PAIEMENT_ANNULE` |
+| Inscrire | GS | `POST /inscriptions` : crée `Inscription` dans une formation de l'année ouverte ; unique par étudiant et année (409 `DOUBLON`) ; journal `INSCRIPTION_CREEE` |
+| Enregistrer un reçu | GS | `POST /inscriptions/{id}/paiements` ; journal `PAIEMENT_ENREGISTRE` ; situation recalculée ; si les droits valides atteignent le seuil de publication, levée des résultats retenus (`RETENUE_LEVEE`) et régularisation des moratoires validés (`MORATOIRE_REGULARISE`) dans la même transaction (RG-29, RG-30) |
+| Certifier un reçu | GS | `POST /paiements/{id}/certifier` : date et nom de l'agent du service financier qui a certifié le reçu (RG-37b) ; une seule fois ; journal `PAIEMENT_CERTIFIE` |
+| Demander l'annulation | GS | `POST /paiements/{id}/annuler`, motif obligatoire ; statut « annulation en attente » ; ne compte plus dans la situation qu'après validation ; journal `PAIEMENT_ANNULATION_DEMANDEE` |
+| Valider l'annulation | RF | `POST /paiements/{id}/valider-annulation` : paiement ANNULE ; journal `PAIEMENT_ANNULE` ; jamais par l'auteur de la demande |
+| Refuser l'annulation | RF | `POST /paiements/{id}/refuser-annulation`, motif obligatoire : le reçu reste valide ; journal `PAIEMENT_ANNULATION_REFUSEE` |
 
 ## Messages
 - « Le reçu n° 004512 de la banque UBA est déjà enregistré pour MBARGA Paul (matricule 26EM0412A), le 03/10/2026. »
@@ -41,3 +43,12 @@ Onglet « Toutes les années » : une ligne par inscription (année, formation, 
 4. Aucun bouton de suppression de paiement.
 5. Saisie complète d'un reçu au clavier en moins de 30 secondes (Tab entre champs, Entrée pour valider).
 8. Un étudiant qui doit 25 000 FCFA sur 2026-2027 et s'inscrit en 2027-2028 voit l'arriéré sur sa situation ; un reçu imputé à 2026-2027 solde l'arriéré et lève la rétention de ses résultats de 2026-2027.
+
+## Écarts (I1-09)
+- **Situation** : `GET /inscriptions/{id}` (F-14) renvoie la situation de l'inscription (droits, frais de l'année, autorisations S1 / S2 avec leurs motifs, moratoires, résultats retenus non levés), les paiements de toutes les années et l'historique par année avec les arriérés (onglet « Toutes les années », RG-42). Un reçu s'impute à une année antérieure en l'enregistrant sur l'inscription de cette année-là.
+- **Certification** (RG-37b) : il n'existe pas de profil « service financier » ; la scolarité (F-12 E) enregistre la date et le nom de l'agent qui a certifié le reçu. Action ajoutée à la fiche.
+- **Refus d'une annulation** : ajouté (le responsable de la faculté peut ne pas valider) ; l'auteur d'une demande ne l'examine jamais lui-même, même s'il cumule les deux profils.
+- **Frais médicaux** : un reçu FRAIS_MEDICAUX est refusé pour un nouvel étudiant (frais compris dans le bordereau de préinscription, RG-52) et quand les frais de l'année sont déjà payés ; l'annulation validée du seul reçu de frais remet les frais à « Non payés ».
+- **Date de paiement** : la limite « début de l'année − 60 jours » est une règle de saisie de l'écran, écrite dans le service, et non un paramètre du jeu de règles.
+- **Banque** : saisie libre (pas encore de liste paramétrable) ; l'unicité (banque, n° de reçu) ne tient pas compte des majuscules de la banque.
+- **À venir** : message « Programme à générer et à faire valider (É-22) » et alerte RG-25 avec I1-12 ; critère 5 (saisie au clavier) relève de l'interface.

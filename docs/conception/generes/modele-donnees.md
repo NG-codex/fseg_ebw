@@ -1034,7 +1034,8 @@ erDiagram
 | --- | --- | --- | --- | --- | --- |
 | id | UUID (texte) | PK | oui | UUID généré | Identifiant technique de la ligne |
 | identifiant | TEXT | unique | oui |  |  |
-| nomComplet | TEXT |  | oui |  |  |
+| nom | TEXT |  | oui |  | nom de famille (contrat de l'interface, modèle Excel de paramétrage É-27) |
+| prenoms | TEXT |  | oui | "" | Prénoms |
 | courriel | TEXT |  | non |  |  |
 | telephone | TEXT |  | non |  |  |
 | motDePasseHash | TEXT |  | oui |  | argon2id |
@@ -1051,7 +1052,7 @@ erDiagram
 | totpActif | BOOLEAN |  | oui | false |  |
 | creeLe | TIMESTAMP |  | oui | date et heure courantes | Date et heure de création |
 
-**Relations** : est référencée par **AffectationRole** (un Utilisateur pour plusieurs AffectationRole) par `AffectationRole.utilisateurId`.
+**Relations** : est référencée par **SessionConnexion** (un Utilisateur pour plusieurs SessionConnexion) par `SessionConnexion.utilisateurId` ; est référencée par **AffectationRole** (un Utilisateur pour plusieurs AffectationRole) par `AffectationRole.utilisateurId`.
 
 ### Table AffectationRole
 
@@ -1135,6 +1136,10 @@ erDiagram
 
 ```mermaid
 erDiagram
+  SessionConnexion {
+    string id PK
+    string utilisateurId FK
+  }
   TacheDifferee {
     string id PK
   }
@@ -1152,9 +1157,27 @@ erDiagram
     string id PK
     string lotId FK
   }
+  Utilisateur ||--o{ SessionConnexion : "utilisateurId"
   PosteHorsLigne ||--o{ LotSynchronisation : "posteId"
   LotLecture ||--o{ ChampLu : "lotId"
 ```
+
+### Table SessionConnexion
+
+| Colonne | Type SQL | Clé | Obligatoire | Valeur par défaut | Description |
+| --- | --- | --- | --- | --- | --- |
+| id | UUID (texte) | PK | oui | UUID généré | Identifiant technique de la ligne |
+| utilisateurId | TEXT | FK → Utilisateur.id | oui |  | Référence vers la table Utilisateur |
+| empreinteJeton | CHAR(64) | unique | oui |  |  |
+| creeLe | TIMESTAMP |  | oui | date et heure courantes | Date et heure de création |
+| derniereActivite | TIMESTAMP |  | oui | date et heure courantes |  |
+| fermeeLe | TIMESTAMP |  | non |  |  |
+| motifFermeture | TEXT |  | non |  | DECONNEXION, EXPIRATION, COMPTE_DESACTIVE… |
+| adresseIp | TEXT |  | non |  |  |
+
+**Index** : (utilisateurId).
+
+**Relations** : appartient à **Utilisateur** (plusieurs SessionConnexion pour un Utilisateur) par la clé étrangère `utilisateurId`.
 
 ### Table TacheDifferee
 

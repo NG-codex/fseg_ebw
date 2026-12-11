@@ -12,9 +12,9 @@ Mis à jour par le développeur à la fin de chaque tâche du plan d'incréments
 | I0-05 | À faire | | |
 | I0-06 | Terminé | 11/12/2026 | Scripts `docs:*`, contrôle de fin de tâche et modèle de demande de fusion (déplacé dans `.github/`) déjà fournis ; étape « Documentation vivante » ajoutée à la chaîne. Critère vérifié sur un dépôt d'essai : schéma modifié sans la conception → échec ; avec journal et dossier → succès. |
 | I0-07 | En cours | 11/12/2026 | Partie serveur faite : catalogue `erreurs.api.*` fr / en, langue par `Accept-Language`, test de complétude des clés ; reste la langue du compte (avec I1-01) et la partie interface (formats, bascule FR / EN, test des textes en dur), à l'équipe de l'interface. Voir le journal du 11/12/2026 |
-| I1-01 | À faire | | |
-| I1-02 | À faire | | |
-| I1-03 | À faire | | |
+| I1-01 | Terminé | 11/12/2026 | Double authentification (Q75) non activée : champs prêts, en attente de la réponse. Voir le journal du 11/12/2026 |
+| I1-02 | Terminé | 11/12/2026 | Fichier lu au démarrage (pas de copie en TypeScript) ; périmètre ENS avec les affectations (I1-06b). Voir le journal du 11/12/2026 |
+| I1-03 | Terminé | 11/12/2026 | Pas d'intercepteur : écriture dans la transaction de chaque service ; vérification nocturne à brancher avec la sauvegarde (R-03). Voir le journal du 11/12/2026 |
 | I1-04 | À faire | | |
 | I1-05 | À faire | | |
 | I1-06 | À faire | | |

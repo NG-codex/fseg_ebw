@@ -101,7 +101,8 @@ async function semerUtilisateurs(
         tx.utilisateur.create({
           data: {
             identifiant,
-            nomComplet: `${habilitations.libelle(profil)} (compte de développement)`,
+            nom: habilitations.libelle(profil).toUpperCase(),
+            prenoms: 'Compte de développement',
             motDePasseHash: hachages.get(profil)!,
             doitChangerMotDePasse: false, // comptes de développement : connexion directe
           },

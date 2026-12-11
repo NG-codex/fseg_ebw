@@ -27,7 +27,21 @@
       "REGLE_METIER": "This operation does not comply with the management rules.",
       "TROP_DE_TENTATIVES": "Too many attempts. Wait a few minutes before trying again.",
       "TROP_VOLUMINEUX": "The file or data sent is too large.",
-      "ERREUR_INTERNE": "An unexpected error occurred. Give this reference to the administrator: {{correlation}}."
+      "ERREUR_INTERNE": "An unexpected error occurred. Give this reference to the administrator: {{correlation}}.",
+      "MOT_DE_PASSE_A_CHANGER": "You must change your password first.",
+      "ORIGINE_REFUSEE": "This request does not come from the application and was refused."
+    },
+    "motDePasse": {
+      "tropCourt": "The password must be at least 10 characters long.",
+      "lettreEtChiffre": "The password must contain at least one letter and one digit.",
+      "confirmation": "The confirmation does not match the new password.",
+      "ancienRequis": "Enter your current password.",
+      "ancienIncorrect": "The current password is incorrect.",
+      "identiqueIdentifiant": "The password must not be your username.",
+      "inchange": "The new password must be different from the current one."
+    },
+    "motif": {
+      "tropCourt": "The reason must be at least 10 characters long."
     }
   }
 }

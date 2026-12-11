@@ -44,7 +44,7 @@ describe('journaux techniques : masquage (partie 96, P9 ; décision du 11/12/202
       'noteAttribuee', // DecisionJury
       'nouvelleNote', // Requete
       ...['ancienneValeur', 'nouvelleValeur'], // CorrectionIdentite
-      ...['nomComplet', 'courriel', 'telephone'], // Utilisateur
+      ...['nom', 'prenoms', 'courriel', 'telephone'], // Utilisateur
     ];
     const manquants = attendus.filter((c) => !CHAMPS_SENSIBLES.has(c));
     expect(manquants).toEqual([]);

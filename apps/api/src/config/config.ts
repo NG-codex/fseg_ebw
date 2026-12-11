@@ -19,6 +19,14 @@ const ConfigSchema = z
     // Durée d'inactivité au bout de laquelle la session de connexion expire (É-01 : 30 minutes).
     DUREE_INACTIVITE_MINUTES: z.coerce.number().int().positive().default(30),
     LANGUE_PAR_DEFAUT: z.enum(['FR', 'EN']).default('FR'),
+    // Connexion (É-01) : blocage après N échecs consécutifs, pendant M minutes ; limite par adresse IP.
+    TENTATIVES_CONNEXION_MAX: z.coerce.number().int().positive().default(5),
+    DUREE_BLOCAGE_MINUTES: z.coerce.number().int().positive().default(15),
+    CONNEXIONS_PAR_MINUTE_ET_IP: z.coerce.number().int().positive().default(20),
+    // Habilitations (invariant 4) : chemin du fichier ; par défaut docs/habilitations.yaml du dépôt.
+    HABILITATIONS_FICHIER: z.string().optional(),
+    // Phase livrée (contrat de l'interface, QA-04) : l'interface masque les entrées des phases suivantes.
+    PHASE_LIVREE: z.coerce.number().int().min(1).max(3).default(1),
     // Journaux techniques (partie 96, P9, décision du 11/12/2026) : `complet` = corps des requêtes en entier
     // (développement et tests, données fictives) ; `masque` = valeurs sensibles masquées (production).
     LOG_PAYLOAD: z.enum(['complet', 'masque']).optional(),
@@ -31,6 +39,7 @@ const ConfigSchema = z
     LOG_PAYLOAD: c.LOG_PAYLOAD ?? (c.NODE_ENV === 'production' ? 'masque' : 'complet'),
     // Fichier journal : par défaut logs/api.<n>.log à la racine du dépôt en développement ; chemin relatif = depuis la racine.
     LOG_FICHIER: resoudreFichier(c.LOG_FICHIER ?? (c.NODE_ENV === 'development' ? 'logs/api' : undefined)),
+    HABILITATIONS_FICHIER: resoudreFichier(c.HABILITATIONS_FICHIER ?? 'docs/habilitations.yaml')!,
   }))
   .refine((c) => !(c.NODE_ENV === 'production' && c.LOG_PAYLOAD === 'complet'), {
     message:

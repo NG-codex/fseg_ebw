@@ -23,6 +23,17 @@ libelles:
   ENS: Enseignant
   RF: Responsable de la faculté
 
+# Libellés anglais des profils (interface bilingue, DA-16) ; à défaut, le libellé français s'affiche.
+libelles_en:
+  ADM: System administrator
+  GS: Registrar
+  OSE: Script header entry operator (named entry)
+  OSN: Mark entry operator (anonymous entry)
+  RE: Head of examinations
+  SJ: Jury secretary
+  ENS: Teacher
+  RF: Head of faculty
+
 fonctions:
   # ── Paramétrage académique
   F-01: { libelle: "Gérer les années académiques", droits: { GS: E, RE: L, RF: V } }

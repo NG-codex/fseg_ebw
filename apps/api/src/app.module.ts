@@ -4,6 +4,9 @@ import { type DynamicModule, Global, Module } from '@nestjs/common';
 import { LoggerModule } from 'nestjs-pino';
 import { optionsJournalisation } from './commun/journalisation.js';
 import { CONFIG, type Config } from './config/config.js';
+import { AuditModule } from './audit/audit.service.js';
+import { JournalController } from './audit/journal.controller.js';
+import { AuthModule } from './auth/auth.module.js';
 import { PrismaModule } from './prisma/prisma.service.js';
 import { SanteModule } from './sante/sante.controller.js';
 
@@ -24,8 +27,11 @@ export class AppModule {
         ConfigModule.pour(config),
         LoggerModule.forRoot(optionsJournalisation(config)),
         PrismaModule,
+        AuditModule,
+        AuthModule,
         SanteModule,
       ],
+      controllers: [JournalController],
     };
   }
 }

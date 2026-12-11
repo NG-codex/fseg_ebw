@@ -1023,7 +1023,8 @@ enum StatutCompte {
 model Utilisateur {
   id                    String            @id @default(uuid())
   identifiant           String            @unique
-  nomComplet            String            @map("nom_complet")
+  nom                   String // nom de famille (contrat de l'interface, modèle Excel de paramétrage É-27)
+  prenoms               String            @default("")
   courriel              String?
   telephone             String?
   motDePasseHash        String            @map("mot_de_passe_hash") // argon2id
@@ -1039,9 +1040,28 @@ model Utilisateur {
   secretTotp            String?           @map("secret_totp") // double authentification (Q75) : secret chiffré, renseigné à l'activation
   totpActif             Boolean           @default(false) @map("totp_actif")
   roles                 AffectationRole[]
+  sessions              SessionConnexion[]
   creeLe                DateTime          @default(now()) @map("cree_le")
 
   @@map("utilisateur")
+}
+
+// Session de connexion (É-01, DA-29) : jeton aléatoire remis dans un cookie HttpOnly ; seule son empreinte SHA-256
+// est en base. Expire après DUREE_INACTIVITE_MINUTES sans activité ; fermée à la déconnexion ou à la
+// désactivation du compte. Ne pas confondre avec `Session`, la session d'examen.
+model SessionConnexion {
+  id               String      @id @default(uuid())
+  utilisateurId    String      @map("utilisateur_id")
+  utilisateur      Utilisateur @relation(fields: [utilisateurId], references: [id])
+  empreinteJeton   String      @unique @map("empreinte_jeton") @db.Char(64)
+  creeLe           DateTime    @default(now()) @map("cree_le")
+  derniereActivite DateTime    @default(now()) @map("derniere_activite")
+  fermeeLe         DateTime?   @map("fermee_le")
+  motifFermeture   String?     @map("motif_fermeture") // DECONNEXION, EXPIRATION, COMPTE_DESACTIVE…
+  adresseIp        String?     @map("adresse_ip")
+
+  @@index([utilisateurId])
+  @@map("session_connexion")
 }
 
 model AffectationRole {

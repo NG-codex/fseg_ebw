@@ -4,4 +4,11 @@
 
 | Méthode | Route | Droits | Fichier |
 | --- | --- | --- | --- |
+| POST | `/api/v1/audit/verification` | F-55 (L) | apps/api/src/audit/journal.controller.ts |
+| POST | `/api/v1/auth/connexion` | public (sans connexion) | apps/api/src/auth/auth.controller.ts |
+| POST | `/api/v1/auth/deconnexion` | connecté (tout profil) | apps/api/src/auth/auth.controller.ts |
+| POST | `/api/v1/auth/mot-de-passe` | connecté (tout profil) | apps/api/src/auth/auth.controller.ts |
+| GET | `/api/v1/journal` | F-55 (L) | apps/api/src/audit/journal.controller.ts |
+| GET | `/api/v1/moi` | connecté (tout profil) | apps/api/src/auth/auth.controller.ts |
+| PATCH | `/api/v1/moi/langue` | connecté (tout profil) | apps/api/src/auth/auth.controller.ts |
 | GET | `/api/v1/sante` | public (sans connexion) | apps/api/src/sante/sante.controller.ts |

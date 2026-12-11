@@ -27,7 +27,21 @@
       "REGLE_METIER": "Cette opération n'est pas conforme aux règles de gestion.",
       "TROP_DE_TENTATIVES": "Trop de tentatives. Patientez quelques minutes avant de réessayer.",
       "TROP_VOLUMINEUX": "Le fichier ou les données envoyés sont trop volumineux.",
-      "ERREUR_INTERNE": "Une erreur inattendue s'est produite. Communiquez cette référence à l'administrateur : {{correlation}}."
+      "ERREUR_INTERNE": "Une erreur inattendue s'est produite. Communiquez cette référence à l'administrateur : {{correlation}}.",
+      "MOT_DE_PASSE_A_CHANGER": "Vous devez d'abord changer votre mot de passe.",
+      "ORIGINE_REFUSEE": "Cette demande ne provient pas de l'application et a été refusée."
+    },
+    "motDePasse": {
+      "tropCourt": "Le mot de passe doit contenir au moins 10 caractères.",
+      "lettreEtChiffre": "Le mot de passe doit contenir au moins une lettre et un chiffre.",
+      "confirmation": "La confirmation ne correspond pas au nouveau mot de passe.",
+      "ancienRequis": "Saisissez votre mot de passe actuel.",
+      "ancienIncorrect": "Le mot de passe actuel est incorrect.",
+      "identiqueIdentifiant": "Le mot de passe ne doit pas être votre identifiant.",
+      "inchange": "Le nouveau mot de passe doit être différent de l'actuel."
+    },
+    "motif": {
+      "tropCourt": "Le motif doit contenir au moins 10 caractères."
     }
   }
 }

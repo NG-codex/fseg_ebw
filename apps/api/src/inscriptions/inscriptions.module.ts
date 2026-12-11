@@ -104,7 +104,7 @@ export class InscriptionsController {
   }
 
   @Get('autorisations/export.xlsx')
-  @Droit('F-44', 'E')
+  @Droit('F-15', 'L')
   async exporterAutorisations(
     @Query(corps(AutorisationsRequeteSchema)) r: AutorisationsRequete,
     @Res() res: Response,

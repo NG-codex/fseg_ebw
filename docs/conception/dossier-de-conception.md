@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.55 – document vivant (dépôt GitHub) |
+| Version | 0.56 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -48,6 +48,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 
 | Version | Date | Auteur | Objet |
 | --- | --- | --- | --- |
+| 0.56 | 12/12/2026 | L. JOEL | Droit de l'export des autorisations (F-15 L) et attente du verrou du journal d'audit |
 | 0.55 | 12/12/2026 | L. JOEL | Cartes du tableau de bord (I1-11, I2-10) |
 | 0.54 | 12/12/2026 | L. JOEL | Éditions de la session (NOTES_TD, LISTE_ANONYMATS, LISTE_NOTES_ANONYMAT) et aperçu rendu de l'en-tête (I2-09, I1-05) |
 | 0.53 | 12/12/2026 | L. JOEL | Calcul de la session, résultats et PV de notes par matière (I2-07, I2-08) |
@@ -510,7 +511,7 @@ L'interface et le serveur communiquent uniquement par une API REST en JSON, docu
 | `/imports` (étudiants, notes de TD, maquette) | Dépôt du fichier, aperçu et rapport, validation | GS, OSE |
 | `/etudiants` | Lecture, recherche ; création de secours | Tous en lecture ; GS |
 | `/inscriptions`, `/inscriptions/{id}` (situation financière), `/inscriptions/{id}/paiements`, `/paiements/{id}/certifier`, `/annuler`, `/valider-annulation`, `/refuser-annulation` | Inscription annuelle, situation et historique des paiements (RG-42), enregistrement et certification des reçus ; annulation demandée par la scolarité, validée ou refusée par le responsable de la faculté ; un reçu qui atteint le seuil de publication lève les retenues et régularise les moratoires dans sa transaction (DA-37) | GS ; RE et RF en lecture ; RF valide les annulations |
-| `/autorisations`, `/autorisations/export.xlsx` | Listes d'autorisation à composer par semestre (RG-08, RG-09, RG-29) ; export Excel dans la langue de l'utilisateur | GS, OSE, RE, RF en lecture ; export : F-44 E |
+| `/autorisations`, `/autorisations/export.xlsx` | Listes d'autorisation à composer par semestre (RG-08, RG-09, RG-29) ; export Excel dans la langue de l'utilisateur | GS, OSE, RE, RF en lecture ; export : même droit (F-15 L) |
 | `/inscriptions/{id}/programme`, `/etudiants/{id}/acquis` | Génération, ajout de dettes, dispenses, validation ; acquis historiques | GS ; RE valide |
 | `/preinscription/campagnes`, `/preinscription/dossiers`, `/preinscription/dossiers/{id}/pieces`, `/preinscription/dossiers/{id}/valider` | Campagne, saisie et contrôle des dossiers, pièces, validation avec attribution du matricule | GS ; le responsable de la faculté ouvre la campagne |
 | `/etudiants/{id}/corrections` | Demande et validation de correction d'identité | GS ; le responsable de la faculté valide |

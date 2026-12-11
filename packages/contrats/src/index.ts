@@ -4,4 +4,5 @@ export { z } from 'zod';
 export * from './commun.js';
 export * from './auth.js';
 export * from './inscriptions.js';
+export * from './imports.js';
 export { JeuReglesSchema, type JeuRegles, type TrancheGrille } from './jeu-regles.js';

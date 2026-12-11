@@ -4,6 +4,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { JeuReglesSchema } from '@fseg/contrats';
 import YAML from 'yaml';
 import { PrismaClient } from '../../src/generated/prisma/client.js';
+import { etudiantsFictifs } from '../../src/seed/etudiants.js';
 import { ANNEE, semer } from '../../src/seed/semer.js';
 import { RACINE, urlsBaseTest } from './connexions.js';
 
@@ -86,9 +87,11 @@ describe('jeu de données de développement (I0-03)', () => {
   });
 
   it('60 étudiants inscrits pour l’année, compteur des matricules aligné (RG-34)', async () => {
-    expect(await prisma.inscription.count({ where: { anneeLibelle: ANNEE, etudiant: { origine: 'IMPORT' } } })).toBe(
-      60,
-    );
+    expect(
+      await prisma.inscription.count({
+        where: { anneeLibelle: ANNEE, etudiant: { matricule: { in: etudiantsFictifs().map((e) => e.matricule) } } },
+      }),
+    ).toBe(60);
     expect(
       (await prisma.compteurMatricule.findUniqueOrThrow({ where: { cle: '26EM' } })).dernier,
     ).toBeGreaterThanOrEqual(40);

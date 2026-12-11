@@ -25,6 +25,8 @@ const ConfigSchema = z
     CONNEXIONS_PAR_MINUTE_ET_IP: z.coerce.number().int().positive().default(20),
     // Habilitations (invariant 4) : chemin du fichier ; par défaut docs/habilitations.yaml du dépôt.
     HABILITATIONS_FICHIER: z.string().optional(),
+    // Fichiers déposés et produits (imports, éditions, pièces) : /var/lib/fseg en production, stockage/ du dépôt en développement.
+    CHEMIN_STOCKAGE: z.string().optional(),
     // Phase livrée (contrat de l'interface, QA-04) : l'interface masque les entrées des phases suivantes.
     PHASE_LIVREE: z.coerce.number().int().min(1).max(3).default(1),
     // Journaux techniques (partie 96, P9, décision du 11/12/2026) : `complet` = corps des requêtes en entier
@@ -40,6 +42,9 @@ const ConfigSchema = z
     // Fichier journal : par défaut logs/api.<n>.log à la racine du dépôt en développement ; chemin relatif = depuis la racine.
     LOG_FICHIER: resoudreFichier(c.LOG_FICHIER ?? (c.NODE_ENV === 'development' ? 'logs/api' : undefined)),
     HABILITATIONS_FICHIER: resoudreFichier(c.HABILITATIONS_FICHIER ?? 'docs/habilitations.yaml')!,
+    CHEMIN_STOCKAGE: resoudreFichier(
+      c.CHEMIN_STOCKAGE ?? (c.NODE_ENV === 'production' ? '/var/lib/fseg' : 'stockage'),
+    )!,
   }))
   .refine((c) => !(c.NODE_ENV === 'production' && c.LOG_PAYLOAD === 'complet'), {
     message:

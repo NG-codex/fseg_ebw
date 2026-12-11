@@ -54,6 +54,77 @@
     "autorisations": {
       "sansJeuRegles": "Aucun jeu de règles validé pour cette année : les seuils ne sont pas définis.",
       "sansAnnee": "Aucune année académique ouverte."
+    },
+    "imports": {
+      "typeIndisponible": "Ce type d'import n'est pas encore disponible.",
+      "formatFichier": "Seuls les fichiers .xlsx et .csv sont acceptés.",
+      "fichierIlisible": "Le fichier ne peut pas être lu. Vérifiez qu'il s'agit d'un classeur Excel (.xlsx) ou d'un fichier CSV.",
+      "fichierVide": "Le fichier ne contient aucun tableau.",
+      "colonnesManquantes": "Des champs obligatoires ne sont associés à aucune colonne : {{champs}}.",
+      "aReanalyser": "Les données ont changé depuis l'analyse : relancez l'analyse avant d'importer. Rien n'a été écrit.",
+      "ligne": {
+        "matriculeVide": "Le matricule est vide.",
+        "matriculeFormat": "Le matricule {{valeur}} n'a pas le format attendu (ex. 26EM0001A).",
+        "matriculeDouble": "Le matricule {{matricule}} apparaît déjà à la ligne {{premiere}}.",
+        "champObligatoire": "Le champ « {{champ}} » est obligatoire.",
+        "dateIllisible": "La date « {{valeur}} » ({{champ}}) n'est pas lisible : saisissez-la au format JJ/MM/AAAA.",
+        "sexeInvalide": "Le sexe « {{valeur}} » n'est pas reconnu : saisissez M ou F.",
+        "formationInconnue": "Le niveau « {{niveau}} » et la spécialité « {{specialite}} » ne correspondent à aucune formation de la maquette {{annee}}.",
+        "montantIllisible": "Le montant « {{valeur}} » ({{champ}}) n'est pas un nombre entier de FCFA.",
+        "recuManquant": "Un montant est saisi sans numéro de reçu ({{champ}}).",
+        "datePaiementManquante": "Un reçu est saisi sans date de paiement ({{champ}}).",
+        "totalIncoherent": "Le total des droits ({{total}}) diffère de la somme des reçus ({{somme}}).",
+        "depassementDroits": "Les reçus ({{somme}} FCFA) dépassent les droits annuels ({{total}} FCFA) : à enregistrer à l'écran avec un motif.",
+        "recuDouble": "Le reçu {{recu}} apparaît déjà à la ligne {{premiere}}.",
+        "recuDejaUtilise": "Le reçu {{recu}} est déjà enregistré pour un autre étudiant.",
+        "inscriptionAutreFormation": "L'étudiant est déjà inscrit cette année dans une autre formation : changez l'inscription à l'écran.",
+        "nomsAmbigus": "Noms et prénoms « {{valeur}} » : les prénoms n'ont pas pu être distingués (tout est en majuscules).",
+        "anneeBacIgnoree": "Année du baccalauréat « {{valeur}} » ignorée (quatre chiffres attendus).",
+        "montantFraisInattendu": "Frais de l'année de {{montant}} FCFA (attendu : {{attendu}} FCFA).",
+        "moratoireASaisir": "Moratoire signalé (« {{valeur}} ») : à enregistrer dans l'écran des moratoires avec la décision du Doyen.",
+        "identiteACorriger": "L'identité diffère de celle enregistrée : elle n'est pas modifiée par l'import ; faites une correction d'identité."
+      }
+    }
+  },
+  "imports": {
+    "etudiants": {
+      "feuille": "Étudiants",
+      "colonnes": {
+        "matricule": "MATRICULE",
+        "nomsPrenoms": "NOMS ET PRÉNOMS",
+        "noms": "NOMS",
+        "prenoms": "PRÉNOMS",
+        "dateNaissance": "DATE DE NAISSANCE",
+        "lieuNaissance": "LIEU DE NAISSANCE",
+        "sexe": "SEXE",
+        "nationalite": "NATIONALITÉ",
+        "region": "RÉGION D'ORIGINE",
+        "departement": "DÉPARTEMENT D'ORIGINE",
+        "natureBac": "DIPLÔME",
+        "anneeBac": "ANNÉE DU BAC",
+        "mentionBac": "MENTION DU BAC",
+        "telephone": "TÉLÉPHONE",
+        "niveau": "NIVEAU",
+        "specialite": "SPÉCIALITÉ",
+        "banque": "BANQUE",
+        "du1": "D.U1",
+        "recuDu1": "REÇU DU1",
+        "dateDu1": "DATE DU1",
+        "du2": "D.U2",
+        "recuDu2": "REÇU DU2",
+        "dateDu2": "DATE DU2",
+        "totalDu": "TOTAL D.U",
+        "frais": "PRÉINSC. / F. MÉD.",
+        "recuFrais": "REÇU PI / FM",
+        "dateFrais": "DATE FRAIS",
+        "moratoire": "MORATOIRE",
+        "observations": "OBSERVATIONS"
+      }
+    },
+    "rejets": {
+      "feuille": "Rejets",
+      "ligne": "LIGNE",
+      "motif": "MOTIF DU REJET"
     }
   }
 }

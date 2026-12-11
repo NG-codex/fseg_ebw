@@ -170,4 +170,62 @@ describe('É-01 connexion', () => {
       .expect(403);
     expect(r.body.code).toBe('ORIGINE_REFUSEE');
   });
+  it('mot de passe identique à l’identifiant, ou inchangé : refusé (422)', async () => {
+    await preparerCompte(db, 'test.motdepasse1', { profils: ['GS'], doitChangerMotDePasse: true });
+    const cookie = await connecter(app, 'test.motdepasse1');
+    const identique = await http()
+      .post('/api/v1/auth/mot-de-passe')
+      .set('Cookie', cookie)
+      .send({ nouveauMotDePasse: 'TEST.MOTDEPASSE1', confirmation: 'TEST.MOTDEPASSE1' })
+      .expect(422);
+    expect(identique.body.message).toMatch(/identifiant/);
+    const inchange = await http()
+      .post('/api/v1/auth/mot-de-passe')
+      .set('Cookie', cookie)
+      .send({ nouveauMotDePasse: MOT_DE_PASSE_TEST, confirmation: MOT_DE_PASSE_TEST })
+      .expect(422);
+    expect(inchange.body.message).toMatch(/différent/);
+    const ancienFaux = await preparerCompte(db, 'test.motdepasse2', { profils: ['GS'] }).then(() =>
+      connecter(app, 'test.motdepasse2'),
+    );
+    const r = await http()
+      .post('/api/v1/auth/mot-de-passe')
+      .set('Cookie', ancienFaux)
+      .send({
+        ancienMotDePasse: 'mauvais-mot',
+        nouveauMotDePasse: 'Nouveau-Mot-2026',
+        confirmation: 'Nouveau-Mot-2026',
+      })
+      .expect(422);
+    expect(r.body.champ).toBe('ancienMotDePasse');
+  });
+
+  it('compte désactivé pendant une session : la session est fermée (401) ; activité ancienne : rafraîchie', async () => {
+    const id = await preparerCompte(db, 'test.session', { profils: ['GS'] });
+    const cookie = await connecter(app, 'test.session');
+    await db.sessionConnexion.updateMany({
+      where: { utilisateurId: id, fermeeLe: null },
+      data: { derniereActivite: new Date(Date.now() - 5 * 60_000) },
+    });
+    await http().get('/api/v1/moi').set('Cookie', cookie).expect(200);
+    const session = await db.sessionConnexion.findFirstOrThrow({ where: { utilisateurId: id, fermeeLe: null } });
+    expect(Date.now() - session.derniereActivite.getTime()).toBeLessThan(60_000);
+    await db.utilisateur.update({ where: { id }, data: { statut: 'DESACTIVE' } });
+    await http().get('/api/v1/moi').set('Cookie', cookie).expect(401);
+    expect((await db.sessionConnexion.findUniqueOrThrow({ where: { id: session.id } })).motifFermeture).toBe(
+      'COMPTE_INACTIF',
+    );
+  });
+
+  it('compte sans profil actif : connexion refusée (COMPTE_INACTIF)', async () => {
+    await preparerCompte(db, 'test.sansprofil', { profils: [] });
+    expect(
+      (
+        await http()
+          .post('/api/v1/auth/connexion')
+          .send({ identifiant: 'test.sansprofil', motDePasse: MOT_DE_PASSE_TEST })
+          .expect(403)
+      ).body.code,
+    ).toBe('COMPTE_INACTIF');
+  });
 });

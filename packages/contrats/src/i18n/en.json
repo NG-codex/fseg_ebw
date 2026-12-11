@@ -54,6 +54,77 @@
     "autorisations": {
       "sansJeuRegles": "No validated rule set for this year: the thresholds are not defined.",
       "sansAnnee": "No academic year is open."
+    },
+    "imports": {
+      "typeIndisponible": "This import type is not available yet.",
+      "formatFichier": "Only .xlsx and .csv files are accepted.",
+      "fichierIlisible": "The file cannot be read. Check that it is an Excel workbook (.xlsx) or a CSV file.",
+      "fichierVide": "The file contains no table.",
+      "colonnesManquantes": "Some required fields are not linked to any column: {{champs}}.",
+      "aReanalyser": "The data changed since the analysis: run the analysis again before importing. Nothing was written.",
+      "ligne": {
+        "matriculeVide": "The student ID is empty.",
+        "matriculeFormat": "The student ID {{valeur}} does not have the expected format (e.g. 26EM0001A).",
+        "matriculeDouble": "The student ID {{matricule}} already appears on row {{premiere}}.",
+        "champObligatoire": "The field “{{champ}}” is required.",
+        "dateIllisible": "The date “{{valeur}}” ({{champ}}) cannot be read: enter it as DD/MM/YYYY.",
+        "sexeInvalide": "The sex “{{valeur}}” is not recognised: enter M or F.",
+        "formationInconnue": "Level “{{niveau}}” and specialty “{{specialite}}” match no programme of the {{annee}} curriculum.",
+        "montantIllisible": "The amount “{{valeur}}” ({{champ}}) is not a whole number of FCFA.",
+        "recuManquant": "An amount is entered without a receipt number ({{champ}}).",
+        "datePaiementManquante": "A receipt is entered without a payment date ({{champ}}).",
+        "totalIncoherent": "The total fees ({{total}}) differ from the sum of the receipts ({{somme}}).",
+        "depassementDroits": "The receipts ({{somme}} FCFA) exceed the annual fees ({{total}} FCFA): record them on screen with a reason.",
+        "recuDouble": "Receipt {{recu}} already appears on row {{premiere}}.",
+        "recuDejaUtilise": "Receipt {{recu}} is already recorded for another student.",
+        "inscriptionAutreFormation": "The student is already registered this year in another programme: change the registration on screen.",
+        "nomsAmbigus": "Names “{{valeur}}”: the first names could not be told apart (everything is in capitals).",
+        "anneeBacIgnoree": "Diploma year “{{valeur}}” ignored (four digits expected).",
+        "montantFraisInattendu": "Fees for the year of {{montant}} FCFA (expected: {{attendu}} FCFA).",
+        "moratoireASaisir": "Moratorium noted (“{{valeur}}”): record it in the moratoria screen with the Dean's decision.",
+        "identiteACorriger": "The identity differs from the recorded one: the import does not change it; make an identity correction."
+      }
+    }
+  },
+  "imports": {
+    "etudiants": {
+      "feuille": "Students",
+      "colonnes": {
+        "matricule": "STUDENT ID",
+        "nomsPrenoms": "SURNAMES AND FIRST NAMES",
+        "noms": "SURNAMES",
+        "prenoms": "FIRST NAMES",
+        "dateNaissance": "DATE OF BIRTH",
+        "lieuNaissance": "PLACE OF BIRTH",
+        "sexe": "SEX",
+        "nationalite": "NATIONALITY",
+        "region": "REGION OF ORIGIN",
+        "departement": "DIVISION OF ORIGIN",
+        "natureBac": "DIPLOMA",
+        "anneeBac": "DIPLOMA YEAR",
+        "mentionBac": "DIPLOMA GRADE",
+        "telephone": "TELEPHONE",
+        "niveau": "LEVEL",
+        "specialite": "SPECIALTY",
+        "banque": "BANK",
+        "du1": "FEES 1",
+        "recuDu1": "RECEIPT FEES 1",
+        "dateDu1": "DATE FEES 1",
+        "du2": "FEES 2",
+        "recuDu2": "RECEIPT FEES 2",
+        "dateDu2": "DATE FEES 2",
+        "totalDu": "TOTAL FEES",
+        "frais": "PRE-REG. / MEDICAL FEE",
+        "recuFrais": "RECEIPT PRE-REG. / MEDICAL",
+        "dateFrais": "DATE PRE-REG. / MEDICAL",
+        "moratoire": "MORATORIUM",
+        "observations": "REMARKS"
+      }
+    },
+    "rejets": {
+      "feuille": "Rejected",
+      "ligne": "ROW",
+      "motif": "REASON FOR REJECTION"
     }
   }
 }

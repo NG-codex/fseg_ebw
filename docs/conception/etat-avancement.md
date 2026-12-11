@@ -19,7 +19,7 @@ Mis à jour par le développeur à la fin de chaque tâche du plan d'incréments
 | I1-05 | À faire | | |
 | I1-06 | À faire | | |
 | I1-06b | À faire | | |
-| I1-07 | À faire | | |
+| I1-07 | Terminé | 11/12/2026 | Type ETUDIANTS (reprise et registre de la faculté) ; identité jamais modifiée par un import (contradiction avec le critère 3 d'É-05 relevée au journal) ; modèle v1.3 non transmis (colonnes d'après RG-08) ; types NOTES_TD et MAQUETTE avec I2-03 et I1-06. Voir le journal du 11/12/2026 |
 | I1-07b | À faire | | |
 | I1-07c | À faire | | |
 | I1-08 | À faire | | |

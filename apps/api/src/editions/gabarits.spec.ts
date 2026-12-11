@@ -172,7 +172,9 @@ describe('gabarits : aucun texte écrit en dur (invariants 9 et 15)', () => {
     expect(fr).toContain('En-tête v3');
     // Chaque élément dans sa colonne (position paramétrée) ; le type ouvre la colonne de gauche.
     expect(fr).toContain('<span class="colonne centre">En-tête v3</span>');
-    expect(fr).toMatch(/<span class="colonne gauche">Liste des étudiants<span class="sep"> · <\/span>Réf\. FF-LST-2026-0001/);
+    expect(fr).toMatch(
+      /<span class="colonne gauche">Liste des étudiants<span class="sep"> · <\/span>Réf\. FF-LST-2026-0001/,
+    );
     expect(fr).toMatch(/<span class="colonne droite">Page /);
     expect(fr).toContain('Page <span class="pageNumber"></span> sur <span class="totalPages"></span>');
     const en = htmlPied(

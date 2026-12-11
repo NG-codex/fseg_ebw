@@ -17,7 +17,7 @@ import {
 import { corps } from '../commun/validation.js';
 import { Connecte, Droit } from '../comptes/droits.js';
 import { InscriptionsModule } from '../inscriptions/inscriptions.module.js';
-import { ParametrageModule } from '../parametrage/annees.service.js';
+import { ParametrageModule } from '../parametrage/parametrage.module.js';
 import { TachesModule } from '../taches/taches.controller.js';
 import { EditionsService } from './editions.service.js';
 import { ListesService } from './listes.service.js';

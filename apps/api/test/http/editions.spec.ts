@@ -329,7 +329,9 @@ decrirePdf('É-17 PDF réel (Chromium) : définitif archivé et vérifiable, pro
     expect((await attendre(tacheId)).etat).toBe('TERMINEE');
     const ed = (await http().get(`/api/v1/editions/${editionId}`).set('Cookie', cookies.GS!).expect(200)).body;
     expect(ed).toMatchObject({ statut: 'DEFINITIVE', format: 'pdf', definitive: true });
-    expect(ed.reference).toMatch(/^FSEG-LST-\d{4}-\d{4}$/);
+    // Préfixe : sigle de la faculté de la version de l'établissement en vigueur (une autre suite peut l'avoir changé).
+    const enVigueur = await db.etablissement.findFirstOrThrow({ where: { enVigueur: true } });
+    expect(ed.reference).toMatch(new RegExp(`^${enVigueur.sigleFaculte}-LST-\\d{4}-\\d{4}$`));
     const f = await telecharger(editionId);
     expect(f.status).toBe(200);
     expect(f.headers['content-type']).toMatch(/application\/pdf/);

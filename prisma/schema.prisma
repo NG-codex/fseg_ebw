@@ -606,6 +606,7 @@ model Matiere {
   affectations AffectationEnseignement[] // enseignants affectés à la matière (RG-40)
 
   notesTd    NoteTd[]
+  saisieTd   SaisieTd?
   epreuves   Epreuve[]
   programmes LigneProgramme[]
   acquis     Acquis[]
@@ -889,7 +890,10 @@ model HistoriqueEtatSession {
   @@map("historique_etat_session")
 }
 
-// Notes de TD : une ligne par version. La version courante = max(version) avec annulee = false.
+// Notes de TD (É-09, I2-03) : une ligne par version, jamais modifiée sauf l'indicateur de validation ; la version
+// courante d'une (inscription, matière) est la plus haute. Une cellule vide = non saisie (null) : la grille s'enregistre
+// cellule par cellule ; la note est complète quand `total` est calculé. Bornes du jeu de règles (RG-01, contrôle
+// applicatif) et C6 en migration (0 à 20).
 model NoteTd {
   id                    String      @id @default(uuid())
   inscriptionId         String      @map("inscription_id")
@@ -897,10 +901,10 @@ model NoteTd {
   matiereId             String      @map("matiere_id")
   matiere               Matiere     @relation(fields: [matiereId], references: [id])
   version               Int
-  presenceParticipation Decimal     @map("presence_participation") @db.Decimal(4, 2) // 0 à 8 (bornes lues dans le jeu de règles)
-  controleContinu       Decimal     @map("controle_continu") @db.Decimal(4, 2) // 0 à 12
-  total                 Decimal     @db.Decimal(5, 2) // calculé
-  motif                 String? // obligatoire si version > 1
+  presenceParticipation Decimal?    @map("presence_participation") @db.Decimal(4, 2) // 0 à presenceMax (8) ; toujours nul en CC_SEUL
+  controleContinu       Decimal?    @map("controle_continu") @db.Decimal(4, 2) // 0 à controleContinuMax (12), ou ccSeulMax (20) en CC_SEUL
+  total                 Decimal?    @db.Decimal(5, 2) // note de TD calculée (RG-01) ; nulle tant que la ligne est incomplète
+  motif                 String? // obligatoire pour une correction (valeur déjà saisie modifiée)
   validee               Boolean     @default(false)
   valideeParId          String?     @map("validee_par_id")
   auteurId              String      @map("auteur_id")
@@ -908,7 +912,24 @@ model NoteTd {
   creeLe                DateTime    @default(now()) @map("cree_le")
 
   @@unique([inscriptionId, matiereId, version])
+  @@index([matiereId])
   @@map("note_td")
+}
+
+// État de la saisie des notes de TD d'une matière (É-09) : fin de saisie (RG-53, effacée par toute écriture
+// ultérieure) et validation par le responsable des examens (F-18). Une ligne par matière, créée à la première
+// écriture ; jamais supprimée.
+model SaisieTd {
+  id            String    @id @default(uuid())
+  matiereId     String    @unique @map("matiere_id")
+  matiere       Matiere   @relation(fields: [matiereId], references: [id])
+  termineeLe    DateTime? @map("terminee_le")
+  termineeParId String?   @map("terminee_par_id")
+  valideeLe     DateTime? @map("validee_le")
+  valideeParId  String?   @map("validee_par_id")
+  version       Int       @default(1)
+
+  @@map("saisie_td")
 }
 
 // Une épreuve par code de matière et par session : toutes les formations qui partagent la matière (même code)
@@ -1235,6 +1256,7 @@ model LotImport {
   lignesRejetees   Int          @default(0) @map("lignes_rejetees")
   rapport          Json // lignes rejetées + motifs, différences ; pour PARAMETRAGE : par feuille
   anneeId          String?      @map("annee_id") // PARAMETRAGE : année paramétrée
+  matiereId        String?      @map("matiere_id") // NOTES_TD : matière dont le fichier porte les notes
   versionModele    String?      @map("version_modele") // PARAMETRAGE : version du modèle de classeur (contrôle de structure)
   empreinteFichier String?      @map("empreinte_fichier") // SHA-256 du fichier chargé, archivé avec son rapport
   auteurId         String       @map("auteur_id")

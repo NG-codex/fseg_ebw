@@ -6,6 +6,7 @@ import { type Acces, CLE_ACCES } from '../comptes/droits.js';
 import { ErreurApi } from '../commun/erreurs.js';
 import { CopiesController } from '../evaluations/copies.controller.js';
 import { EpreuvesController } from '../evaluations/epreuves.controller.js';
+import { NotesTdController } from '../notes-td/notes-td.controller.js';
 import { SessionsController } from './sessions.controller.js';
 import {
   ACTIONS_SESSION,
@@ -30,6 +31,10 @@ const ROUTES: Record<string, [object, string]> = {
   SAISIR_NOTE: [CopiesController, 'saisirNote'],
   ANNULER_EN_TETE: [CopiesController, 'annuler'],
   RATTACHER_EN_TETE: [CopiesController, 'rattacher'],
+  SAISIR_NOTE_TD: [NotesTdController, 'saisir'],
+  TERMINER_NOTES_TD: [NotesTdController, 'terminer'],
+  CORRIGER_NOTE_TD_VALIDEE: [NotesTdController, 'corriger'],
+  VALIDER_NOTES_TD: [NotesTdController, 'valider'],
 };
 
 const actions = Object.keys(ACTIONS_SESSION) as ActionSession[];

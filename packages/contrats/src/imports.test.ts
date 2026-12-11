@@ -4,18 +4,26 @@ import {
   DepotImportSchema,
   ListeImportsRequeteSchema,
   LotImportVueSchema,
+  ModeleImportRequeteSchema,
   TypeImportDisponibleSchema,
 } from './imports.js';
 
 describe('contrats de l’assistant d’import (É-05)', () => {
-  it('TypeImportDisponibleSchema : ETUDIANTS disponible en phase 1', () => {
+  it('TypeImportDisponibleSchema : ETUDIANTS et NOTES_TD disponibles', () => {
     expect(TypeImportDisponibleSchema.safeParse('ETUDIANTS').success).toBe(true);
-    expect(TypeImportDisponibleSchema.safeParse('NOTES_TD').success).toBe(false);
+    expect(TypeImportDisponibleSchema.safeParse('NOTES_TD').success).toBe(true);
+    expect(TypeImportDisponibleSchema.safeParse('MAQUETTE').success).toBe(false);
+  });
+
+  it('ModeleImportRequeteSchema : matière facultative au format UUID', () => {
+    expect(ModeleImportRequeteSchema.safeParse({}).success).toBe(true);
+    expect(ModeleImportRequeteSchema.safeParse({ matiere: 'x' }).success).toBe(false);
   });
 
   it('DepotImportSchema : type requis, année facultative au format UUID', () => {
     expect(DepotImportSchema.safeParse({ type: 'ETUDIANTS' }).success).toBe(true);
     expect(DepotImportSchema.safeParse({ type: 'ETUDIANTS', annee: 'x' }).success).toBe(false);
+    expect(DepotImportSchema.safeParse({ type: 'NOTES_TD', matiere: 'x' }).success).toBe(false);
   });
 
   it('CorrespondanceSchema : indices de colonnes numériques vers un champ', () => {
@@ -32,6 +40,7 @@ describe('contrats de l’assistant d’import (É-05)', () => {
     const lot = {
       id: 'l1',
       type: 'ETUDIANTS',
+      matiereId: null,
       nomFichier: 'inscrits.xlsx',
       statut: 'ANALYSE',
       auteur: 'Test',
@@ -65,5 +74,10 @@ describe('contrats de l’assistant d’import (É-05)', () => {
     };
     expect(LotImportVueSchema.safeParse(lot).success).toBe(true);
     expect(LotImportVueSchema.safeParse({ ...lot, statut: 'INCONNU' }).success).toBe(false);
+    const td = { presenceParticipation: '6.5', controleContinu: '10', total: '16.5' };
+    const ligne = { ...lot.details[0]!, apercu: { ...lot.details[0]!.apercu, notesTd: td } };
+    expect(LotImportVueSchema.safeParse({ ...lot, type: 'NOTES_TD', matiereId: 'm1', details: [ligne] }).success).toBe(
+      true,
+    );
   });
 });

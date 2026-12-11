@@ -10,6 +10,7 @@ export * from './parametrage.js';
 export * from './enseignants.js';
 export * from './programme.js';
 export * from './evaluations.js';
+export * from './notes-td.js';
 export * from './taches.js';
 export * from './editions.js';
 export { JeuReglesSchema, type JeuRegles, type TrancheGrille } from './jeu-regles.js';

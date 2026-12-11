@@ -1,8 +1,9 @@
-// Assistant d'import (É-05, I1-07) en quatre temps (dossier § 10) : dépôt et analyse sans aucune écriture des
+// Assistant d'import (É-05, I1-07, I2-03) en quatre temps (dossier § 10) : dépôt et analyse sans aucune écriture des
 // données ; correspondance des colonnes modifiable ; aperçu (acceptées, rejetées avec motif, différences) ;
 // exécution en UNE transaction, journalisée, qui refait l'analyse sur l'état courant de la base : si elle ne
 // donne plus le même résultat que l'aperçu validé par l'utilisateur, rien n'est écrit (409, nouvelle analyse).
-// Type disponible en phase 1 : ETUDIANTS (reprise, F-07). NOTES_TD (F-17) et MAQUETTE (F-06) suivront.
+// Types disponibles : ETUDIANTS (reprise, F-07) et NOTES_TD (F-17, une matière par fichier, tout ou rien, RG-51).
+// MAQUETTE (F-06) suivra.
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -12,13 +13,15 @@ import type { LotImportVue, TypeImportDisponible } from '@fseg/contrats';
 import type { Prisma } from '../generated/prisma/client.js';
 import { AuditService } from '../audit/audit.service.js';
 import { contexteCourant } from '../commun/contexte.js';
-import { erreurs } from '../commun/erreurs.js';
+import { ErreurApi, erreurs } from '../commun/erreurs.js';
 import { traduire, type Langue } from '../commun/i18n.js';
 import { HabilitationsService } from '../comptes/habilitations.service.js';
 import { CONFIG, type Config } from '../config/config.js';
+import { NotesTdService, type MatiereTdComplete } from '../notes-td/notes-td.service.js';
 import { AnneesService } from '../parametrage/annees.service.js';
+import { libelleFormation } from '../parcours/programme.regles.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { champsManquants, type Correspondance, proposerCorrespondance } from './correspondance.js';
+import { type ChampAttendu, champsManquants, type Correspondance, proposerCorrespondance } from './correspondance.js';
 import {
   ALTERNATIVES_NOMS,
   analyserLigne,
@@ -28,18 +31,42 @@ import {
   type LigneAnalysee,
 } from './etudiants.js';
 import { lireClasseur } from './lecture-fichier.js';
+import {
+  ALTERNATIVES_NOTES_TD,
+  analyserLigneNotesTd,
+  CHAMPS_NOTES_TD,
+  type ContexteNotesTd,
+  type LigneNotesTd,
+} from './notes-td.js';
 
 // Fonction de habilitations.yaml qui donne le droit d'importer chaque type.
-const FONCTION_PAR_TYPE: Record<TypeImportDisponible, string> = { ETUDIANTS: 'F-07' };
+const FONCTION_PAR_TYPE: Record<TypeImportDisponible, string> = { ETUDIANTS: 'F-07', NOTES_TD: 'F-17' };
+
+// Champs attendus, groupes alternatifs et clés des libellés de colonnes, par type.
+const DEFINITIONS: Record<TypeImportDisponible, { champs: ChampAttendu[]; alternatives: string[][]; cle: string }> = {
+  ETUDIANTS: { champs: CHAMPS_ETUDIANTS, alternatives: ALTERNATIVES_NOMS, cle: 'imports.etudiants' },
+  NOTES_TD: { champs: CHAMPS_NOTES_TD, alternatives: ALTERNATIVES_NOTES_TD, cle: 'imports.notesTd' },
+};
+
+type Ligne = LigneAnalysee | LigneNotesTd;
 
 interface RapportLot {
   entetes: string[];
   correspondance: Correspondance;
   manquants: string[];
-  lignes: LigneAnalysee[];
+  lignes: Ligne[];
+}
+
+interface LotLu {
+  type: string;
+  fichierChemin: string;
+  nomFichier: string;
+  matiereId: string | null;
 }
 
 type Tx = Prisma.TransactionClient;
+
+const matiereValidee = () => new ErreurApi(409, 'ETAT_INVALIDE', { cle: 'erreurs.notesTd.matiereValidee' });
 
 @Injectable()
 export class ImportsService {
@@ -48,6 +75,7 @@ export class ImportsService {
     private readonly audit: AuditService,
     private readonly annees: AnneesService,
     private readonly habilitations: HabilitationsService,
+    private readonly notesTd: NotesTdService,
     @Inject(CONFIG) private readonly config: Config,
   ) {}
 
@@ -72,10 +100,15 @@ export class ImportsService {
     typeDemande: string,
     fichier: { originalname: string; buffer: Buffer } | undefined,
     anneeId?: string,
+    matiereId?: string,
   ): Promise<LotImportVue> {
     const type = this.exigerDroit(typeDemande, 'E');
     if (!fichier) throw erreurs.validation({ champ: 'fichier' });
-    const annee = await this.annees.anneeOuOuverte(anneeId);
+    let annee: { id: string };
+    if (type === 'NOTES_TD') {
+      if (!matiereId) throw erreurs.validation({ champ: 'matiere', cle: 'erreurs.notesTd.matiereRequise' });
+      annee = { id: (await this.matiereImportable(matiereId)).ue.formation.anneeId };
+    } else annee = await this.annees.anneeOuOuverte(anneeId);
     const classeur = await lireClasseur(fichier.buffer, fichier.originalname);
     const auteurId = contexteCourant()!.utilisateurId!;
 
@@ -98,7 +131,7 @@ export class ImportsService {
       JSON.stringify(memorisee.entetes) === JSON.stringify(classeur.entetes) &&
       memorisee.correspondance
         ? memorisee.correspondance
-        : proposerCorrespondance(classeur.entetes, CHAMPS_ETUDIANTS);
+        : proposerCorrespondance(classeur.entetes, DEFINITIONS[type].champs);
 
     const empreinte = createHash('sha256').update(fichier.buffer).digest('hex');
     const lot = await this.prisma.client.lotImport.create({
@@ -109,6 +142,7 @@ export class ImportsService {
         mappingColonnes: {},
         rapport: {},
         anneeId: annee.id,
+        matiereId: type === 'NOTES_TD' ? matiereId! : null,
         empreinteFichier: empreinte,
         auteurId,
       },
@@ -159,11 +193,13 @@ export class ImportsService {
   // Exécution (É-05 « Importer ») : une seule transaction ; en cas d'échec, rien n'est écrit (critère 2).
   async executer(id: string): Promise<LotImportVue> {
     const lot = await this.lot(id);
-    this.exigerDroit(lot.type, 'E');
+    const type = this.exigerDroit(lot.type, 'E');
     if (lot.statut !== 'ANALYSE') throw erreurs.etatInvalide({ statut: lot.statut });
     const rapport = lot.rapport as unknown as RapportLot;
     if (rapport.manquants.length)
       throw erreurs.regleMetier('erreurs.imports.colonnesManquantes', { champs: rapport.manquants.join(', ') });
+    const rejetees = rapport.lignes.filter((l) => l.statut === 'REJETEE').length;
+    if (type === 'NOTES_TD' && rejetees) throw erreurs.regleMetier('erreurs.imports.toutOuRien', { rejetees });
     const auteurId = contexteCourant()!.utilisateurId!;
     const annee = await this.annees.anneeOuOuverte(lot.anneeId ?? undefined);
 
@@ -175,19 +211,48 @@ export class ImportsService {
           data: { statut: 'VALIDE', valideLe: new Date() },
         });
         if (pris.count === 0) throw erreurs.etatInvalide({ statut: 'VALIDE' });
-        const actuel = await this.analyser(tx, lot.fichierChemin, lot.nomFichier, rapport.correspondance, annee);
+        // NOTES_TD : état de la session et de la matière vérifiés sous verrou, comme une saisie à l'écran.
+        const ecriture =
+          type === 'NOTES_TD' ? await this.notesTd.ouvrirEcriture(tx, lot.matiereId!, 'IMPORTER_NOTES_TD', true) : null;
+        if (ecriture?.saisie.valideeLe) throw matiereValidee();
+        const actuel = await this.analyser(tx, lot, rapport.correspondance, annee);
         const signature = (r: RapportLot) =>
-          r.lignes.map((l) => `${l.ligne}:${l.statut}:${l.paiements?.length ?? 0}`).join(',');
+          r.lignes
+            .map((l) => `${l.ligne}:${l.statut}:${'signature' in l ? l.signature : (l.paiements?.length ?? 0)}`)
+            .join(',');
         if (signature(actuel) !== signature(rapport)) throw erreurs.regleMetier('erreurs.imports.aReanalyser');
 
-        let compteurs: Record<string, number> = {};
-        for (const l of actuel.lignes.filter((x) => x.statut === 'ACCEPTEE')) {
-          compteurs = await this.ecrireLigne(tx, l, annee.libelle, auteurId, id, compteurs);
-        }
-        // Compteur des matricules : reprend au plus grand numéro importé (partie 90-reprise, R2 ; RG-34).
-        for (const [cle, dernier] of Object.entries(compteurs)) {
-          const c = await tx.compteurMatricule.upsert({ where: { cle }, update: {}, create: { cle, dernier } });
-          if (c.dernier < dernier) await tx.compteurMatricule.update({ where: { cle }, data: { dernier } });
+        if (ecriture) {
+          const bornes = await this.notesTd.bornes(ecriture.m.ue.formation.anneeId);
+          const motif = `Import ${lot.nomFichier} (${id})`;
+          for (const l of actuel.lignes as LigneNotesTd[]) {
+            if (l.statut !== 'ACCEPTEE' || !l.inscriptionId) continue;
+            await this.notesTd.ecrireNote(
+              tx,
+              ecriture.m,
+              ecriture.saisie,
+              bornes,
+              {
+                inscriptionId: l.inscriptionId,
+                version: l.version!,
+                ...('presenceParticipation' in l ? { presenceParticipation: l.presenceParticipation } : {}),
+                ...('controleContinu' in l ? { controleContinu: l.controleContinu } : {}),
+                motif,
+                lotImportId: id,
+              },
+              { validee: false },
+            );
+          }
+        } else {
+          let compteurs: Record<string, number> = {};
+          for (const l of (actuel.lignes as LigneAnalysee[]).filter((x) => x.statut === 'ACCEPTEE')) {
+            compteurs = await this.ecrireLigne(tx, l, annee.libelle, auteurId, id, compteurs);
+          }
+          // Compteur des matricules : reprend au plus grand numéro importé (partie 90-reprise, R2 ; RG-34).
+          for (const [cle, dernier] of Object.entries(compteurs)) {
+            const c = await tx.compteurMatricule.upsert({ where: { cle }, update: {}, create: { cle, dernier } });
+            if (c.dernier < dernier) await tx.compteurMatricule.update({ where: { cle }, data: { dernier } });
+          }
         }
         const acceptees = actuel.lignes.filter((x) => x.statut === 'ACCEPTEE').length;
         const l = await tx.lotImport.update({
@@ -200,6 +265,7 @@ export class ImportsService {
           objetId: id,
           nouvelleValeur: {
             type: lot.type,
+            matiereId: lot.matiereId,
             acceptees,
             rejetees: actuel.lignes.length - acceptees,
             empreinte: lot.empreinteFichier,
@@ -212,8 +278,13 @@ export class ImportsService {
     return this.vue(termine);
   }
 
-  async modele(typeDemande: string, langue: Langue): Promise<Buffer> {
-    this.exigerDroit(typeDemande, 'L');
+  // Modèle à télécharger : vide (ETUDIANTS) ; pour NOTES_TD, fichier pré-rempli de la matière (RG-51).
+  async modele(typeDemande: string, langue: Langue, matiereId?: string): Promise<Buffer> {
+    const type = this.exigerDroit(typeDemande, 'L');
+    if (type === 'NOTES_TD') {
+      if (!matiereId) throw erreurs.validation({ champ: 'matiere', cle: 'erreurs.notesTd.matiereRequise' });
+      return this.modeleNotesTd(matiereId, langue);
+    }
     const classeur = new ExcelJS.Workbook();
     const feuille = classeur.addWorksheet(traduire('imports.etudiants.feuille', langue));
     feuille.addRow(CHAMPS_ETUDIANTS.map((c) => traduire(`imports.etudiants.colonnes.${c.champ}`, langue)));
@@ -257,10 +328,19 @@ export class ImportsService {
     return lot;
   }
 
+  // Matière d'un import NOTES_TD : avec TD, année non close, session avant ANONYMAT_LEVE, notes non validées.
+  private async matiereImportable(matiereId: string): Promise<MatiereTdComplete> {
+    const { m, saisie } = await this.prisma.client.$transaction((tx) =>
+      this.notesTd.ouvrirEcriture(tx, matiereId, 'IMPORTER_NOTES_TD', false),
+    );
+    if (saisie.valideeLe) throw matiereValidee();
+    return m;
+  }
+
   private async analyserEtEnregistrer(id: string, correspondance: Correspondance): Promise<LotImportVue> {
     const lot = await this.lot(id);
     const annee = await this.annees.anneeOuOuverte(lot.anneeId ?? undefined);
-    const rapport = await this.analyser(this.prisma.client, lot.fichierChemin, lot.nomFichier, correspondance, annee);
+    const rapport = await this.analyser(this.prisma.client, lot, correspondance, annee);
     const acceptees = rapport.lignes.filter((l) => l.statut === 'ACCEPTEE').length;
     const maj = await this.prisma.client.lotImport.update({
       where: { id },
@@ -276,18 +356,123 @@ export class ImportsService {
 
   private async analyser(
     db: Tx,
-    chemin: string,
-    nomFichier: string,
+    lot: LotLu,
     correspondance: Correspondance,
     annee: { id: string; libelle: string },
   ): Promise<RapportLot> {
-    const classeur = await lireClasseur(await readFile(chemin), nomFichier);
-    const manquants = champsManquants(correspondance, CHAMPS_ETUDIANTS, ALTERNATIVES_NOMS);
+    const type = lot.type as TypeImportDisponible;
+    const classeur = await lireClasseur(await readFile(lot.fichierChemin), lot.nomFichier);
+    const def = DEFINITIONS[type];
+    const manquants = champsManquants(correspondance, def.champs, def.alternatives);
     if (manquants.length) return { entetes: classeur.entetes, correspondance, manquants, lignes: [] };
+    if (type === 'NOTES_TD') {
+      const ctx = await this.contexteNotesTd(db, lot.matiereId!);
+      const dejaVus = new Map<string, number>();
+      const lignes = classeur.lignes.map((l) =>
+        analyserLigneNotesTd(l.numero, l.cellules, correspondance, ctx, dejaVus),
+      );
+      return { entetes: classeur.entetes, correspondance, manquants, lignes };
+    }
     const ctx = await this.contexteEtudiants(db, annee);
     const dejaVus = { matricules: new Map<string, number>(), recus: new Map<string, number>() };
     const lignes = classeur.lignes.map((l) => analyserLigne(l.numero, l.cellules, correspondance, ctx, dejaVus));
     return { entetes: classeur.entetes, correspondance, manquants, lignes };
+  }
+
+  private async contexteNotesTd(db: Tx, matiereId: string): Promise<ContexteNotesTd> {
+    const m = await this.notesTd.matiere(db, matiereId);
+    const bornes = await this.notesTd.bornes(m.ue.formation.anneeId);
+    const inscrits = await this.notesTd.inscrits(db, m);
+    const courantes = await this.notesTd.courantes(
+      db,
+      m.id,
+      inscrits.map((i) => i.id),
+    );
+    const annee = await db.inscription.findMany({
+      where: { formation: { anneeId: m.ue.formation.anneeId } },
+      select: { etudiantId: true, etudiant: { select: { matricule: true } } },
+    });
+    const acquis = await this.notesTd.acquis(
+      db,
+      m,
+      annee.map((i) => i.etudiantId),
+    );
+    return {
+      modeTd: m.modeTd,
+      bornes,
+      inscrits: new Map(
+        inscrits.map((i) => [
+          i.etudiant.matricule.toUpperCase(),
+          {
+            inscriptionId: i.id,
+            noms: i.etudiant.noms,
+            prenoms: i.etudiant.prenoms,
+            niveau: i.formation.niveau.code,
+            specialite: i.formation.specialite?.code ?? i.formation.filiere.code,
+          },
+        ]),
+      ),
+      acquis: new Set(annee.filter((i) => acquis.has(i.etudiantId)).map((i) => i.etudiant.matricule.toUpperCase())),
+      inscritsAnnee: new Set(annee.map((i) => i.etudiant.matricule.toUpperCase())),
+      courantes,
+      controler: (courante, d) => this.notesTd.controler(m, bornes, courante, d),
+    };
+  }
+
+  // Fichier pré-rempli d'une matière (RG-51) : une ligne par étudiant de la grille, notes courantes reprises.
+  private async modeleNotesTd(matiereId: string, langue: Langue): Promise<Buffer> {
+    const db = this.prisma.client;
+    const m = await this.notesTd.matiere(db, matiereId);
+    const bornes = await this.notesTd.bornes(m.ue.formation.anneeId);
+    const inscrits = await this.notesTd.inscrits(db, m);
+    const notes = await this.notesTd.courantes(
+      db,
+      m.id,
+      inscrits.map((i) => i.id),
+    );
+    const ccSeul = m.modeTd === 'CC_SEUL';
+    const t = (cle: string, p: Record<string, unknown> = {}) => traduire(`imports.notesTd.modele.${cle}`, langue, p);
+    const classeur = new ExcelJS.Workbook();
+    const feuille = classeur.addWorksheet(m.code.slice(0, 31));
+    feuille.addRow([
+      t('numero'),
+      t('matricule'),
+      t('nomsPrenoms'),
+      t('niveau'),
+      t('specialite'),
+      t('matiere'),
+      t('presenceParticipation', { max: bornes.presenceMax }),
+      t('controleContinu', { max: ccSeul ? bornes.ccSeulMax : bornes.controleContinuMax }),
+      t('total'),
+      t('codeMatiere'),
+      t('annee'),
+      t('controle'),
+    ]);
+    feuille.getRow(1).font = { bold: true };
+    const nombre = (d: Prisma.Decimal | null | undefined) => (d == null ? null : Number(d.toFixed(2)));
+    inscrits.forEach((i, k) => {
+      const n = notes.get(i.id);
+      const r = k + 2;
+      feuille.addRow([
+        k + 1,
+        i.etudiant.matricule,
+        `${i.etudiant.noms} ${i.etudiant.prenoms}`.trim(),
+        i.formation.niveau.code,
+        i.formation.specialite?.code ?? i.formation.filiere.code,
+        m.intitule,
+        ccSeul ? null : nombre(n?.presenceParticipation),
+        ccSeul ? null : nombre(n?.controleContinu),
+        nombre(n?.total),
+        m.code,
+        m.ue.formation.annee.libelle,
+        // CONTRÔLE (non importée) : PP + CC recalculé, à comparer avec NOTE TD/20.
+        ccSeul ? null : { formula: `IF(OR(G${r}="",H${r}=""),"",G${r}+H${r})`, result: nombre(n?.total) ?? '' },
+      ]);
+    });
+    feuille.columns.forEach((c) => (c.width = 16));
+    feuille.getColumn(3).width = 36;
+    feuille.getColumn(6).width = 30;
+    return Buffer.from(await classeur.xlsx.writeBuffer());
   }
 
   private async contexteEtudiants(db: Tx, annee: { id: string; libelle: string }): Promise<ContexteEtudiants> {
@@ -298,7 +483,7 @@ export class ImportsService {
       where: { anneeId: annee.id },
       include: { niveau: true, filiere: true, specialite: true },
     })) {
-      const libelle = `${f.niveau.code} ${f.specialite?.code ?? f.filiere.code}`;
+      const libelle = libelleFormation(f);
       const cibles = f.specialite ? [f.specialite.code, f.specialite.libelle] : [f.filiere.code, f.filiere.libelle];
       for (const niveau of [f.niveau.code, f.niveau.libelle])
         for (const s of cibles) formations.set(cleFormation(niveau, s), { id: f.id, libelle });
@@ -420,12 +605,16 @@ export class ImportsService {
   // Forme renvoyée à l'interface : messages traduits dans la langue de l'utilisateur.
   private async vue(lot: Awaited<ReturnType<ImportsService['lot']>>, avecLignes = true): Promise<LotImportVue> {
     const langue = contexteCourant()?.langue ?? 'FR';
+    const type = lot.type as TypeImportDisponible;
+    const def = DEFINITIONS[type];
     const rapport = (lot.rapport ?? {}) as Partial<RapportLot>;
     const t = (m: { cle: string; params?: Record<string, unknown> }) => traduire(m.cle, langue, this.params(m.params));
+    const colonne = (champ: string) => traduire(`${def.cle}.colonnes.${champ}`, langue);
     const auteur = await this.prisma.client.utilisateur.findUnique({ where: { id: lot.auteurId } });
     return {
       id: lot.id,
-      type: lot.type as TypeImportDisponible,
+      type,
+      matiereId: lot.matiereId,
       nomFichier: lot.nomFichier,
       statut: lot.statut,
       auteur: auteur ? `${auteur.prenoms} ${auteur.nom}`.trim() : lot.auteurId,
@@ -436,12 +625,18 @@ export class ImportsService {
       rejetees: lot.lignesRejetees,
       entetes: rapport.entetes ?? [],
       correspondance: rapport.correspondance ?? {},
-      champsAttendus: CHAMPS_ETUDIANTS.map((c) => ({
+      champsAttendus: def.champs.map((c) => ({
         champ: c.champ,
         obligatoire: c.obligatoire,
-        libelle: traduire(`imports.etudiants.colonnes.${c.champ}`, langue),
+        libelle: colonne(c.champ),
       })),
-      manquants: (rapport.manquants ?? []).map((c) => traduire(`imports.etudiants.colonnes.${c}`, langue)),
+      // Un champ manquant, ou des groupes alternatifs « a+b | c » : chaque champ est traduit.
+      manquants: (rapport.manquants ?? []).map((c) =>
+        c
+          .split(' | ')
+          .map((groupe) => groupe.split('+').map(colonne).join(' + '))
+          .join(' | '),
+      ),
       tacheId: null,
       details: avecLignes
         ? (rapport.lignes ?? []).map((l) => ({

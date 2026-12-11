@@ -101,8 +101,20 @@
         "anneeBacIgnoree": "Diploma year “{{valeur}}” ignored (four digits expected).",
         "montantFraisInattendu": "Fees for the year of {{montant}} FCFA (expected: {{attendu}} FCFA).",
         "moratoireASaisir": "Moratorium noted (“{{valeur}}”): record it in the moratoria screen with the Dean's decision.",
-        "identiteACorriger": "The identity differs from the recorded one: the import does not change it; make an identity correction."
-      }
+        "identiteACorriger": "The identity differs from the recorded one: the import does not change it; make an identity correction.",
+        "noteIllisible": "The value \"{{valeur}}\" ({{champ}}) is not a mark (positive number, at most two decimals).",
+        "noteMaximum": "{{champ}} {{valeur}} is above the maximum of {{max}}.",
+        "totalDifferent": "The TD/20 mark ({{total}}) differs from the computed mark ({{somme}}).",
+        "presenceCcSeul": "Continuous assessment only: fill in the TD/20 mark only, not the attendance mark.",
+        "detailTdExige": "Course with attendance: fill in both attendance and continuous assessment marks (TD/20 alone is not enough).",
+        "matriculeNonInscrit": "Registration number {{matricule}} is not enrolled this year.",
+        "horsProgrammeTd": "The course is not in the validated programme of student {{matricule}}.",
+        "matiereAcquise": "Student {{matricule}} has already passed this course.",
+        "sansNote": "No mark on this line: nothing is imported for this student.",
+        "notesInchangees": "Marks identical to those already recorded.",
+        "noteIncomplete": "Incomplete line: the tutorial mark will be computed once both marks are entered."
+      },
+      "toutOuRien": "The file contains {{rejetees}} rejected line(s): correct them and import again. Nothing was written."
     },
     "etudiant": {
       "telephone": "Invalid telephone number (example: +237 6 91 22 48 15).",
@@ -260,6 +272,23 @@
     "taches": {
       "echec": "The processing failed. Start it again or inform the administrator, quoting reference {{correlation}}.",
       "typeInconnu": "This processing is not supported by the server."
+    },
+    "notesTd": {
+      "valeurRequise": "Enter at least one mark.",
+      "maximum": "Maximum {{max}}.",
+      "sansTd": "This course has no tutorials.",
+      "presenceSansObjet": "This course is graded on continuous assessment only: no attendance and participation mark.",
+      "horsProgramme": "This student does not take this course (programme not validated or course not in the programme).",
+      "matiereAcquise": "Student {{matricule}} has already passed course {{code}}: no tutorial mark can be entered.",
+      "motifCorrection": "Changing a mark already entered requires a reason.",
+      "matiereValidee": "The tutorial marks of this course are validated: only the head of examinations can still correct them.",
+      "nonValidee": "The tutorial marks of this course are not validated: correct them through data entry.",
+      "dejaValidee": "The tutorial marks of this course are already validated.",
+      "manquantes": "{{manquants}} tutorial mark(s) missing: validation is not possible.",
+      "nonTerminee": "First finish data entry and print the list of tutorial marks.",
+      "aucunEtudiant": "No student is enrolled in this course.",
+      "anneeCloturee": "Academic year {{annee}} is closed: tutorial marks can no longer be changed.",
+      "matiereRequise": "Choose the course of the tutorial marks."
     }
   },
   "imports": {
@@ -301,6 +330,29 @@
       "feuille": "Rejected",
       "ligne": "ROW",
       "motif": "REASON FOR REJECTION"
+    },
+    "notesTd": {
+      "colonnes": {
+        "matricule": "REGISTRATION NUMBER",
+        "nomsPrenoms": "SURNAMES AND FIRST NAMES",
+        "presenceParticipation": "AP MARK (attendance and participation)",
+        "controleContinu": "CA MARK (continuous assessment)",
+        "total": "TUTORIAL MARK/20"
+      },
+      "modele": {
+        "numero": "No.",
+        "matricule": "REGISTRATION NUMBER",
+        "nomsPrenoms": "SURNAMES AND FIRST NAMES",
+        "niveau": "LEVEL",
+        "specialite": "SPECIALITY",
+        "matiere": "COURSE TITLE",
+        "presenceParticipation": "AP MARK/{{max}}",
+        "controleContinu": "CA MARK/{{max}}",
+        "total": "TUTORIAL MARK/20",
+        "codeMatiere": "COURSE CODE",
+        "annee": "YEAR",
+        "controle": "CHECK"
+      }
     }
   },
   "autorisations": {
@@ -423,5 +475,15 @@
     },
     "logo": "Logo",
     "nonPublies": "{{n}} result(s) not published (results withheld)."
+  },
+  "notesTd": {
+    "raisons": {
+      "DEJA_VALIDEE": "The marks are already validated.",
+      "AUCUN_ETUDIANT": "No student is enrolled in this course.",
+      "NOTES_MANQUANTES": "{{manquants}} mark(s) missing.",
+      "SAISIE_NON_TERMINEE": "Data entry is not finished: the list of tutorial marks has not been printed.",
+      "ETAT_SESSION": "The session is too far advanced ({{etat}}).",
+      "ANNEE_CLOTUREE": "The academic year is closed."
+    }
   }
 }

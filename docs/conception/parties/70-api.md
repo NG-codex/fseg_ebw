@@ -103,8 +103,12 @@ Toutes les routes sont préfixées par `/api/v1`, échangent du JSON et déclare
 
 | Méthode | Route | Objet | Droit |
 | --- | --- | --- | --- |
-| GET | `/matieres/{id}/notes-td` | Grille des notes de TD | F-16 L |
-| PUT | `/matieres/{id}/notes-td/{inscriptionId}` | Saisir ou corriger (nouvelle version) | F-16 E |
+| GET | `/notes-td?annee=&semestre=&formation=` | Matières avec TD, compteurs et état (ENS : ses matières) | F-16 L |
+| GET | `/matieres/{id}/notes-td` | Grille des notes de TD (bandeau, droits du compte, raisons de non-validation) | F-16 L |
+| GET | `/matieres/{id}/notes-td/{inscriptionId}/historique` | Versions d'une ligne (auteurs, motifs) | F-16 L |
+| PUT | `/matieres/{id}/notes-td/{inscriptionId}` | Saisir ou corriger (nouvelle version ; motif pour modifier une valeur saisie) | F-16 E |
+| POST | `/matieres/{id}/notes-td/{inscriptionId}/corriger` | Corriger après validation (motif) | F-18 V |
+| POST | `/matieres/{id}/notes-td/terminer` | Terminer la saisie (RG-53) | F-16 E |
 | POST | `/matieres/{id}/notes-td/valider` | Valider les notes de TD | F-18 V |
 | GET | `/sessions?annee=` | Sessions | F-27 L |
 | GET | `/sessions/{id}` | État, frise, complétude | F-28 L |

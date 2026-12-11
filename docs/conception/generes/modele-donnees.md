@@ -284,7 +284,7 @@ erDiagram
 
 **Contraintes d'unicité** : unicité (ueId, code).
 
-**Relations** : appartient à **Ue** (plusieurs Matiere pour un Ue) par la clé étrangère `ueId` ; est référencée par **AffectationEnseignement** (un Matiere pour plusieurs AffectationEnseignement) par `AffectationEnseignement.matiereId` ; est référencée par **LigneProgramme** (un Matiere pour plusieurs LigneProgramme) par `LigneProgramme.matiereId` ; est référencée par **Acquis** (un Matiere pour plusieurs Acquis) par `Acquis.matiereId` (facultative) ; est référencée par **NoteTd** (un Matiere pour plusieurs NoteTd) par `NoteTd.matiereId` ; est référencée par **Epreuve** (un Matiere pour plusieurs Epreuve) par `Epreuve.matiereId`.
+**Relations** : appartient à **Ue** (plusieurs Matiere pour un Ue) par la clé étrangère `ueId` ; est référencée par **AffectationEnseignement** (un Matiere pour plusieurs AffectationEnseignement) par `AffectationEnseignement.matiereId` ; est référencée par **LigneProgramme** (un Matiere pour plusieurs LigneProgramme) par `LigneProgramme.matiereId` ; est référencée par **Acquis** (un Matiere pour plusieurs Acquis) par `Acquis.matiereId` (facultative) ; est référencée par **NoteTd** (un Matiere pour plusieurs NoteTd) par `NoteTd.matiereId` ; est référencée par **SaisieTd** (un Matiere pour plusieurs SaisieTd) par `SaisieTd.matiereId` ; est référencée par **Epreuve** (un Matiere pour plusieurs Epreuve) par `Epreuve.matiereId`.
 
 ### Table Enseignant
 
@@ -847,10 +847,10 @@ erDiagram
 | inscriptionId | TEXT | FK → Inscription.id | oui |  | Référence vers la table Inscription |
 | matiereId | TEXT | FK → Matiere.id | oui |  | Référence vers la table Matiere |
 | version | INTEGER |  | oui |  | Numéro de version de la ligne (contrôle des modifications simultanées : 409 VERSION_PERIMEE) |
-| presenceParticipation | NUMERIC(4,2) |  | oui |  | 0 à 8 (bornes lues dans le jeu de règles) |
-| controleContinu | NUMERIC(4,2) |  | oui |  | 0 à 12 |
-| total | NUMERIC(5,2) |  | oui |  | calculé |
-| motif | TEXT |  | non |  | obligatoire si version > 1 |
+| presenceParticipation | NUMERIC(4,2) |  | non |  | 0 à presenceMax (8) ; toujours nul en CC_SEUL |
+| controleContinu | NUMERIC(4,2) |  | non |  | 0 à controleContinuMax (12), ou ccSeulMax (20) en CC_SEUL |
+| total | NUMERIC(5,2) |  | non |  | note de TD calculée (RG-01) ; nulle tant que la ligne est incomplète |
+| motif | TEXT |  | non |  | obligatoire pour une correction (valeur déjà saisie modifiée) |
 | validee | BOOLEAN |  | oui | false |  |
 | valideeParId | TEXT |  | non |  |  |
 | auteurId | TEXT |  | oui |  | Utilisateur qui a fait l'opération |
@@ -858,6 +858,8 @@ erDiagram
 | creeLe | TIMESTAMP |  | oui | date et heure courantes | Date et heure de création |
 
 **Contraintes d'unicité** : unicité (inscriptionId, matiereId, version).
+
+**Index** : (matiereId).
 
 **Relations** : appartient à **Inscription** (plusieurs NoteTd pour un Inscription) par la clé étrangère `inscriptionId` ; appartient à **Matiere** (plusieurs NoteTd pour un Matiere) par la clé étrangère `matiereId`.
 
@@ -1168,6 +1170,7 @@ erDiagram
 | lignesRejetees | INTEGER |  | oui | 0 |  |
 | rapport | JSONB |  | oui |  | lignes rejetées + motifs, différences ; pour PARAMETRAGE : par feuille |
 | anneeId | TEXT |  | non |  | PARAMETRAGE : année paramétrée |
+| matiereId | TEXT |  | non |  | NOTES_TD : matière dont le fichier porte les notes |
 | versionModele | TEXT |  | non |  | PARAMETRAGE : version du modèle de classeur (contrôle de structure) |
 | empreinteFichier | TEXT |  | non |  | SHA-256 du fichier chargé, archivé avec son rapport |
 | auteurId | TEXT |  | oui |  | Utilisateur qui a fait l'opération |
@@ -1206,6 +1209,10 @@ erDiagram
     string id PK
     string sessionId FK
   }
+  SaisieTd {
+    string id PK
+    string matiereId FK
+  }
   SessionConnexion {
     string id PK
     string utilisateurId FK
@@ -1228,6 +1235,7 @@ erDiagram
     string lotId FK
   }
   Session ||--o{ HistoriqueEtatSession : "sessionId"
+  Matiere ||--o| SaisieTd : "matiereId"
   Utilisateur ||--o{ SessionConnexion : "utilisateurId"
   PosteHorsLigne ||--o{ LotSynchronisation : "posteId"
   LotLecture ||--o{ ChampLu : "lotId"
@@ -1249,6 +1257,20 @@ erDiagram
 **Index** : (sessionId, le).
 
 **Relations** : appartient à **Session** (plusieurs HistoriqueEtatSession pour un Session) par la clé étrangère `sessionId`.
+
+### Table SaisieTd
+
+| Colonne | Type SQL | Clé | Obligatoire | Valeur par défaut | Description |
+| --- | --- | --- | --- | --- | --- |
+| id | UUID (texte) | PK | oui | UUID généré | Identifiant technique de la ligne |
+| matiereId | TEXT | FK → Matiere.id, unique | oui |  | Référence vers la table Matiere |
+| termineeLe | TIMESTAMP |  | non |  |  |
+| termineeParId | TEXT |  | non |  |  |
+| valideeLe | TIMESTAMP |  | non |  |  |
+| valideeParId | TEXT |  | non |  |  |
+| version | INTEGER |  | oui | 1 | Numéro de version de la ligne (contrôle des modifications simultanées : 409 VERSION_PERIMEE) |
+
+**Relations** : appartient à **Matiere** (plusieurs SaisieTd pour un Matiere) par la clé étrangère `matiereId`.
 
 ### Table SessionConnexion
 

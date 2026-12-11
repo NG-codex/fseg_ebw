@@ -162,6 +162,13 @@ export class HabilitationsService {
     return resultat;
   }
 
+  // Restriction propre à un profil sur une fonction : périmètre (ex. « matieres ») et condition d'activation du droit
+  // (ex. « jeuRegles.saisieTdParEnseignant = true »), appliqués par le service de la fonction.
+  restriction(profil: string, fonction: string): { perimetre: string | null; condition: string | null } {
+    const def = this.h.fonctions[fonction];
+    return { perimetre: def?.perimetre?.[profil] ?? null, condition: def?.condition?.[profil] ?? null };
+  }
+
   // Périmètres qui restreignent l'accès à une fonction : null = accès complet (au moins un profil accordant le
   // droit n'a pas de périmètre) ; sinon l'ensemble des périmètres (ex. { examens } pour RE sur F-55).
   perimetres(profils: readonly string[], fonction: string, niveau: NiveauDroit): Set<string> | null {

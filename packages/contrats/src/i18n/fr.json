@@ -101,8 +101,20 @@
         "anneeBacIgnoree": "Année du baccalauréat « {{valeur}} » ignorée (quatre chiffres attendus).",
         "montantFraisInattendu": "Frais de l'année de {{montant}} FCFA (attendu : {{attendu}} FCFA).",
         "moratoireASaisir": "Moratoire signalé (« {{valeur}} ») : à enregistrer dans l'écran des moratoires avec la décision du Doyen.",
-        "identiteACorriger": "L'identité diffère de celle enregistrée : elle n'est pas modifiée par l'import ; faites une correction d'identité."
-      }
+        "identiteACorriger": "L'identité diffère de celle enregistrée : elle n'est pas modifiée par l'import ; faites une correction d'identité.",
+        "noteIllisible": "La valeur « {{valeur}} » ({{champ}}) n'est pas une note (nombre positif, deux décimales au plus).",
+        "noteMaximum": "{{champ}} {{valeur}} supérieur au maximum de {{max}}.",
+        "totalDifferent": "La note TD/20 ({{total}}) diffère de la note calculée ({{somme}}).",
+        "presenceCcSeul": "Matière en contrôle continu seul : seule la note TD/20 est remplie, pas la note PP.",
+        "detailTdExige": "Matière avec présences : remplissez les notes PP et CC (la note TD/20 seule ne suffit pas).",
+        "matriculeNonInscrit": "Le matricule {{matricule}} n'est pas inscrit cette année.",
+        "horsProgrammeTd": "La matière ne figure pas au programme validé de l'étudiant {{matricule}}.",
+        "matiereAcquise": "L'étudiant {{matricule}} a déjà acquis cette matière.",
+        "sansNote": "Aucune note sur cette ligne : rien n'est importé pour cet étudiant.",
+        "notesInchangees": "Notes identiques à celles déjà enregistrées.",
+        "noteIncomplete": "Ligne incomplète : la note de TD sera calculée quand les deux notes seront saisies."
+      },
+      "toutOuRien": "Le fichier contient {{rejetees}} ligne(s) rejetée(s) : corrigez-les puis importez de nouveau. Rien n'a été écrit."
     },
     "etudiant": {
       "telephone": "Numéro de téléphone invalide (exemple : +237 6 91 22 48 15).",
@@ -260,6 +272,23 @@
     "taches": {
       "echec": "Le traitement a échoué. Relancez-le ou prévenez l'administrateur en citant la référence {{correlation}}.",
       "typeInconnu": "Ce traitement n'est pas pris en charge par le serveur."
+    },
+    "notesTd": {
+      "valeurRequise": "Saisissez au moins une note.",
+      "maximum": "Maximum {{max}}.",
+      "sansTd": "Cette matière n'a pas de TD.",
+      "presenceSansObjet": "Cette matière est notée en contrôle continu seul : pas de note de présence et participation.",
+      "horsProgramme": "Cet étudiant ne suit pas cette matière (programme non validé ou matière absente du programme).",
+      "matiereAcquise": "L'étudiant {{matricule}} a déjà acquis la matière {{code}} : aucune note de TD ne peut être saisie.",
+      "motifCorrection": "La modification d'une note déjà saisie exige un motif.",
+      "matiereValidee": "Les notes de TD de cette matière sont validées : seul le responsable des examens peut encore les corriger.",
+      "nonValidee": "Les notes de TD de cette matière ne sont pas validées : corrigez-les par la saisie.",
+      "dejaValidee": "Les notes de TD de cette matière sont déjà validées.",
+      "manquantes": "{{manquants}} note(s) de TD manquante(s) : la validation est impossible.",
+      "nonTerminee": "Terminez d'abord la saisie et imprimez la liste des notes de TD.",
+      "aucunEtudiant": "Aucun étudiant n'est inscrit à cette matière.",
+      "anneeCloturee": "L'année {{annee}} est clôturée : les notes de TD ne se modifient plus.",
+      "matiereRequise": "Choisissez la matière des notes de TD."
     }
   },
   "imports": {
@@ -301,6 +330,29 @@
       "feuille": "Rejets",
       "ligne": "LIGNE",
       "motif": "MOTIF DU REJET"
+    },
+    "notesTd": {
+      "colonnes": {
+        "matricule": "MATRICULE",
+        "nomsPrenoms": "NOMS ET PRÉNOMS",
+        "presenceParticipation": "NOTE PP (présence et participation)",
+        "controleContinu": "NOTE CC (contrôle continu)",
+        "total": "NOTE TD/20"
+      },
+      "modele": {
+        "numero": "N°",
+        "matricule": "MATRICULE",
+        "nomsPrenoms": "NOMS ET PRÉNOMS",
+        "niveau": "NIVEAU",
+        "specialite": "SPÉCIALITÉ",
+        "matiere": "INTITULÉ DE LA MATIÈRE",
+        "presenceParticipation": "NOTE PP/{{max}}",
+        "controleContinu": "NOTE CC/{{max}}",
+        "total": "NOTE TD/20",
+        "codeMatiere": "CODE MATIÈRE",
+        "annee": "ANNÉE",
+        "controle": "CONTRÔLE"
+      }
     }
   },
   "autorisations": {
@@ -423,5 +475,15 @@
     },
     "logo": "Logo",
     "nonPublies": "{{n}} résultat(s) non publié(s) (résultats retenus)."
+  },
+  "notesTd": {
+    "raisons": {
+      "DEJA_VALIDEE": "Les notes sont déjà validées.",
+      "AUCUN_ETUDIANT": "Aucun étudiant n'est inscrit à cette matière.",
+      "NOTES_MANQUANTES": "{{manquants}} note(s) manquante(s).",
+      "SAISIE_NON_TERMINEE": "La saisie n'est pas terminée : la liste des notes de TD n'est pas imprimée.",
+      "ETAT_SESSION": "La session est trop avancée ({{etat}}).",
+      "ANNEE_CLOTUREE": "L'année est clôturée."
+    }
   }
 }

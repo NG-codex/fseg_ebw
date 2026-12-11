@@ -1,14 +1,18 @@
 // Assistant d'import (É-05, contrat de l'interface § 2.4).
 import { z } from 'zod';
 
-// Types d'import disponibles dans cette version (ETUDIANTS en phase 1 ; NOTES_TD et MAQUETTE ensuite).
-export const TypeImportDisponibleSchema = z.enum(['ETUDIANTS']);
+// Types d'import disponibles dans cette version (ETUDIANTS, NOTES_TD ; MAQUETTE ensuite).
+export const TypeImportDisponibleSchema = z.enum(['ETUDIANTS', 'NOTES_TD']);
 export type TypeImportDisponible = z.infer<typeof TypeImportDisponibleSchema>;
 
 export const DepotImportSchema = z.object({
   type: z.string(),
   annee: z.string().uuid().optional(),
+  matiere: z.string().uuid().optional(), // NOTES_TD : matière dont le fichier porte les notes (obligatoire)
 });
+
+// Modèle téléchargeable : pour NOTES_TD, fichier pré-rempli de la matière (RG-51).
+export const ModeleImportRequeteSchema = z.object({ matiere: z.string().uuid().optional() });
 
 // Correspondance des colonnes : indice de la colonne du fichier → champ attendu.
 export const CorrespondanceSchema = z.object({
@@ -23,6 +27,7 @@ export const ListeImportsRequeteSchema = z.object({
 export const LotImportVueSchema = z.object({
   id: z.string(),
   type: TypeImportDisponibleSchema,
+  matiereId: z.string().nullable(), // NOTES_TD
   nomFichier: z.string(),
   statut: z.enum(['ANALYSE', 'VALIDE', 'ABANDONNE']),
   auteur: z.string(),
@@ -47,6 +52,15 @@ export const LotImportVueSchema = z.object({
         dateNaissance: z.string().nullable(),
         niveau: z.string().nullable(),
         specialite: z.string().nullable(),
+        // NOTES_TD : valeurs lues (chaînes décimales), note de TD recalculée
+        notesTd: z
+          .object({
+            presenceParticipation: z.string().nullable(),
+            controleContinu: z.string().nullable(),
+            total: z.string().nullable(),
+          })
+          .nullable()
+          .optional(),
       }),
       motifs: z.array(z.string()), // messages traduits
       avertissements: z.array(z.string()),

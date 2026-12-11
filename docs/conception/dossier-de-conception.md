@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.51 – document vivant (dépôt GitHub) |
+| Version | 0.52 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -48,6 +48,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 
 | Version | Date | Auteur | Objet |
 | --- | --- | --- | --- |
+| 0.52 | 12/12/2026 | L. JOEL | Notes de TD et import NOTES_TD (I2-03) |
 | 0.51 | 12/12/2026 | L. JOEL | Moteur d'édition PDF, file des tâches différées et listes (I1-10) ; pied de page selon les éléments positionnés de l'établissement |
 | 0.50 | 12/12/2026 | L. JOEL | Sessions, en-têtes de copies, saisie par anonymat et levée d'anonymat (I2-02, I2-04 à I2-06) |
 | 0.49 | 12/12/2026 | L. JOEL | Inscription annuelle, reçus et situation financière (I1-09) |
@@ -398,7 +399,8 @@ erDiagram
 | session | année, semestre (1 ou 2), type (normale, rattrapage), statut (voir section 7) | Unique (année, semestre, type) |
 | session | année, semestre (1 ou 2), type (normale, rattrapage), statut (voir section 7), version | Unique (année, semestre, type) |
 | historique_etat_session | session, état avant, état, action, motif, auteur, date | Ajout seul (ni UPDATE ni DELETE pour le rôle applicatif) ; source de la frise d'É-13 |
-| note_td | inscription, matière, présence et participation, contrôle continu, version, auteur, motif, validée | Bornes 0 à 8 et 0 à 12 ; la dernière version valide fait foi |
+| note_td | inscription, matière, présence et participation, contrôle continu, note de TD calculée, version, auteur, motif, validée (auteur), lot d'import | Une ligne par version, la plus haute fait foi ; cellule vide = non saisie (note de TD nulle tant que la ligne est incomplète) ; bornes du jeu de règles (8, 12, ou 20 en CC_SEUL) contrôlées par l'application, 0 à 20 en base (C6) ; motif exigé pour modifier une valeur saisie ; ajout seul, hors l'indicateur de validation |
+| saisie_td | matière, fin de saisie (auteur, date), validation (auteur, date), version | Une par matière, jamais supprimée ; la fin de saisie (RG-53) s'efface à toute écriture ultérieure ; après validation, seul le responsable des examens corrige (motif) |
 | epreuve | code de matière (et matière représentative), session, date, salle, plages de numéros (générale ou par formation), fins de saisie des en-têtes et des notes (RG-53), contrôle (auteur, date), pointage des associations (référence de la commission) et des notes (référence de la fiche de report), anonymat levé, version | Unique (session, code de matière) : toutes les formations qui partagent la matière composent ensemble ; levée d'anonymat impossible sans les deux pointages (RG-31) ; un pointage s'efface quand la donnée pointée change |
 | copie | épreuve, inscription (nulle si matricule inconnu), numéro d'anonymat, matricule saisi, rattachement, composé sans autorisation, annulation et rattachement motivés (auteur, date), version | Unique (épreuve, numéro) et (épreuve, inscription) parmi les copies **non annulées** (index uniques partiels) ; correspondance servie au seul droit F-20 V |
 | note_examen | copie, note ou statut (absent…), version, auteur, motif | Note de 0 à 20 ; rattachée à la copie, jamais directement à l'étudiant ; ajout seul (ni UPDATE ni DELETE pour le rôle applicatif) |
@@ -409,7 +411,7 @@ erDiagram
 | session_connexion | utilisateur, empreinte SHA-256 du jeton, création, dernière activité, fermeture (date, motif), adresse IP | Le jeton lui-même n'est jamais en base ; expiration après 30 minutes d'inactivité ; fermée à la déconnexion, au changement de mot de passe (autres sessions) et à la désactivation du compte (DA-29) |
 | utilisateur, affectation_role | identifiant, nom, prénoms, courriel, téléphone, mot de passe haché, statut (actif, désactivé, supprimé) avec motif, date et auteur du dernier changement, blocage, version ; profil (code texte défini dans `habilitations.yaml`), périmètre, dates de validité, motif de dérogation, validation (auteur, date), actif | Identifiant unique, jamais réattribué (un compte qui a servi n'est supprimé que logiquement, RG-46) ; incompatibilités et conditions vérifiées à l'affectation selon le mode de séparation (RG-50) ; un profil de `validation_affectation` (RE, SJ) est sans effet tant que le responsable de la faculté ne l'a pas validé ; un profil retiré est désactivé, jamais supprimé ; les profils sont des propositions à valider par la FSEG, qui peut en ajouter sans migration (H7) |
 | journal_audit | date, utilisateur, action, objet, identifiant, ancienne valeur, nouvelle valeur, adresse IP | Ajout seul : aucune mise à jour ni suppression, même par l'administrateur |
-| lot_import | type, fichier, auteur, date, lignes acceptées, lignes rejetées, rapport | Chaque import est rejouable et justifiable |
+| lot_import | type, fichier, auteur, date, année, matière (notes de TD), empreinte, lignes acceptées, lignes rejetées, rapport | Chaque import est rejouable et justifiable |
 | etablissement | numéro de version, statut (brouillon, soumise, validée), nom de l'université, nom de la faculté, sigles, lignes d'en-tête français et anglais, disposition, logos (nom du fichier déposé sous `CHEMIN_STOCKAGE/etablissement/`), ligne de coordonnées, pied de page (lignes communes, disposition, mention par type de document, éléments automatiques et leur position), signataires par type de document (qualité en deux langues, nom), date d'effet, en vigueur, auteur, soumission, validation (auteur, date), version (concurrence) | Une seule version en vigueur (C8) ; seul un brouillon se modifie ; une version validée entre en vigueur à sa date d'effet ; un PV archivé référence la version d'en-tête utilisée à son édition (F-57) |
 
 ## 6. Moteur de calcul et règles paramétrables
@@ -515,7 +517,7 @@ L'interface et le serveur communiquent uniquement par une API REST en JSON, docu
 | `/epreuves/{id}/copies`, `/copies/{id}/annuler`, `/copies/{id}/rattacher` | Saisie des en-têtes de copies ; annulation et rattachement motivés | OSE (numéros seuls) ; correspondance complète au seul droit F-20 V (RE) |
 | `/epreuves/{id}/notes`, `/copies/{id}/note` | Grille anonyme et saisie des notes d'examen (nouvelle version à chaque correction) | OSN |
 | `/sessions/{id}/controler`, `/renvoyer-saisie`, `/lever-anonymat` | Contrôle et levée d'anonymat (É-12) | RE |
-| `/notes-td` | Saisie, import, validation | OSE ; RE valide |
+| `/notes-td`, `/matieres/{id}/notes-td` (`/{inscriptionId}`, `/{inscriptionId}/historique`, `/{inscriptionId}/corriger`, `/terminer`, `/valider`) | Liste des matières avec TD, grille nominative, saisie (nouvelle version à chaque écriture), historique, fin de saisie, validation, correction après validation ; import par `/imports` (type NOTES_TD) | OSE ; RE valide et corrige après validation ; ENS lit ses matières (saisie si `saisieTdParEnseignant`) |
 | `/sessions/{id}/resultats` | Lecture des résultats calculés | RE, SJ, RF ; ENS pour ses matières |
 | `/sessions/{id}/decisions` | Décisions collectives et individuelles, aperçu de l'effet | SJ |
 | `/requetes` | Enregistrement, traitement | GS, RE |

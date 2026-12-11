@@ -93,12 +93,19 @@
 | POST | `/api/v1/jeux-regles/tester` | F-05 (L) | apps/api/src/parametrage/jeux-regles.controller.ts |
 | GET | `/api/v1/journal` | F-55 (L) | apps/api/src/audit/journal.controller.ts |
 | PATCH | `/api/v1/matieres/:id` | F-03 (E) | apps/api/src/parametrage/maquette.controller.ts |
+| GET | `/api/v1/matieres/:id/notes-td` | F-16 (L) | apps/api/src/notes-td/notes-td.controller.ts |
+| PUT | `/api/v1/matieres/:id/notes-td/:inscriptionId` | F-16 (E) | apps/api/src/notes-td/notes-td.controller.ts |
+| POST | `/api/v1/matieres/:id/notes-td/:inscriptionId/corriger` | F-18 (V) | apps/api/src/notes-td/notes-td.controller.ts |
+| GET | `/api/v1/matieres/:id/notes-td/:inscriptionId/historique` | F-16 (L) | apps/api/src/notes-td/notes-td.controller.ts |
+| POST | `/api/v1/matieres/:id/notes-td/terminer` | F-16 (E) | apps/api/src/notes-td/notes-td.controller.ts |
+| POST | `/api/v1/matieres/:id/notes-td/valider` | F-18 (V) | apps/api/src/notes-td/notes-td.controller.ts |
 | GET | `/api/v1/moi` | connecté (tout profil) | apps/api/src/auth/auth.controller.ts |
 | PATCH | `/api/v1/moi/langue` | connecté (tout profil) | apps/api/src/auth/auth.controller.ts |
 | GET | `/api/v1/moratoires` | F-61 (L) | apps/api/src/inscriptions/inscriptions.module.ts |
 | POST | `/api/v1/moratoires/:id/annuler` | F-61 (V) | apps/api/src/inscriptions/inscriptions.module.ts |
 | POST | `/api/v1/moratoires/:id/refuser` | F-61 (V) | apps/api/src/inscriptions/inscriptions.module.ts |
 | POST | `/api/v1/moratoires/:id/valider` | F-61 (V) | apps/api/src/inscriptions/inscriptions.module.ts |
+| GET | `/api/v1/notes-td` | F-16 (L) | apps/api/src/notes-td/notes-td.controller.ts |
 | POST | `/api/v1/paiements/:id/annuler` | F-13 (E) | apps/api/src/inscriptions/inscriptions.module.ts |
 | POST | `/api/v1/paiements/:id/certifier` | F-12 (E) | apps/api/src/inscriptions/inscriptions.module.ts |
 | POST | `/api/v1/paiements/:id/refuser-annulation` | F-13 (V) | apps/api/src/inscriptions/inscriptions.module.ts |

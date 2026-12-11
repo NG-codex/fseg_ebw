@@ -62,6 +62,39 @@ export const ACTIONS_SESSION = {
   // Notes par anonymat (É-11).
   SAISIR_NOTE: { etats: ['SAISIE'], droit: { fonction: 'F-23', niveau: 'E' }, vers: null, routee: true },
   TERMINER_NOTES: { etats: ['SAISIE'], droit: { fonction: 'F-23', niveau: 'E' }, vers: null, routee: true },
+  // Notes de TD (É-09, I2-03) : saisies et importées tant que la session normale du semestre n'est pas au moins
+  // ANONYMAT_LEVE (regles-de-gestion § 5) ; au-delà, plus aucune écriture. Sans session créée, rien n'est vérifié.
+  SAISIR_NOTE_TD: {
+    etats: ['OUVERTE', 'SAISIE', 'CONTROLEE'],
+    droit: { fonction: 'F-16', niveau: 'E' },
+    vers: null,
+    routee: true,
+  },
+  TERMINER_NOTES_TD: {
+    etats: ['OUVERTE', 'SAISIE', 'CONTROLEE'],
+    droit: { fonction: 'F-16', niveau: 'E' },
+    vers: null,
+    routee: true,
+  },
+  IMPORTER_NOTES_TD: {
+    etats: ['OUVERTE', 'SAISIE', 'CONTROLEE'],
+    droit: { fonction: 'F-17', niveau: 'E' },
+    vers: null,
+    routee: false, // route générique de l'assistant d'import (droit vérifié par le service, É-05)
+  },
+  CORRIGER_NOTE_TD_VALIDEE: {
+    etats: ['OUVERTE', 'SAISIE', 'CONTROLEE'],
+    droit: { fonction: 'F-18', niveau: 'V' },
+    vers: null,
+    routee: true,
+  },
+  // Validation : possible jusqu'au calcul (aucune note finale sans TD validés, W-05).
+  VALIDER_NOTES_TD: {
+    etats: ['OUVERTE', 'SAISIE', 'CONTROLEE', 'ANONYMAT_LEVE'],
+    droit: { fonction: 'F-18', niveau: 'V' },
+    vers: null,
+    routee: true,
+  },
   // Double contrôle (RG-31) et contrôle des épreuves (É-12).
   POINTER_ASSOCIATIONS: {
     etats: ['SAISIE', 'CONTROLEE'],

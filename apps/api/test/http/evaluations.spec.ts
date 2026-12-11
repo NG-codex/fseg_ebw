@@ -704,6 +704,10 @@ describe('I2-02 table des états : chaque action routée, dans chaque état (per
     const pourNote = await copie('0001');
     let numero = 100;
     const motif = 'Motif de la table des états';
+    // Notes de TD (I2-03) : matière du semestre 2 de la formation L1.
+    const ms2 = (await db.matiere.findFirstOrThrow({ where: { code: 'MS2', ue: { formationId: jeu.formationL1 } } }))
+      .id;
+    const td = `/matieres/${ms2}/notes-td`;
     const appels: Record<ActionSession, (() => request.Test) | null> = {
       GENERER_EPREUVES: () => post(`/sessions/${id}/epreuves/generer`, 'cisi'),
       FIXER_INTERVALLE: () => put(`/epreuves/${epreuve}/intervalle`, 'cisi', { debut: '0001', fin: '0999' }),
@@ -723,6 +727,12 @@ describe('I2-02 table des états : chaque action routée, dans chaque état (per
       CONTROLER: () => post(`/sessions/${id}/controler`, 're'),
       RENVOYER_SAISIE: () => post(`/sessions/${id}/renvoyer-saisie`, 're', { motif }),
       LEVER_ANONYMAT: () => post(`/sessions/${id}/lever-anonymat`, 're', { motif, confirmation: 'LEVER' }),
+      SAISIR_NOTE_TD: () => put(`${td}/${jeu.e.E1.inscriptionId}`, 'cisi', { controleContinu: '10', version: 0 }),
+      TERMINER_NOTES_TD: () => post(`${td}/terminer`, 'cisi'),
+      IMPORTER_NOTES_TD: null,
+      CORRIGER_NOTE_TD_VALIDEE: () =>
+        post(`${td}/${jeu.e.E1.inscriptionId}/corriger`, 're', { controleContinu: '11', version: 1, motif }),
+      VALIDER_NOTES_TD: () => post(`${td}/valider`, 're'),
       CALCULER: null,
       EDITER_PV_PROVISOIRE: null,
       SAISIR_DECISIONS: null,

@@ -2,13 +2,17 @@
 // différée), suivi, téléchargement et vérification d'un document définitif par sa référence.
 import { z } from 'zod';
 
-// Types de documents disponibles dans cette version (I1-10 ; PV des notes par matière, I2-08) ; les autres PV,
+// Types de documents disponibles dans cette version : listes de l'incrément 1 (I1-10), listes de contrôle de la
+// session (I2-09 : notes de TD, anonymats, notes par anonymat) et PV des notes par matière (I2-08) ; les autres PV,
 // relevés et listes suivront.
 export const TypeEditionDisponibleSchema = z.enum([
   'LISTE_ETUDIANTS',
   'LISTE_PAIEMENTS',
   'LISTE_AUTORISES',
   'RESULTATS_MATIERE',
+  'NOTES_TD',
+  'LISTE_ANONYMATS',
+  'LISTE_NOTES_ANONYMAT',
 ]);
 export type TypeEditionDisponible = z.infer<typeof TypeEditionDisponibleSchema>;
 
@@ -49,6 +53,10 @@ export const ParametresListePaiementsSchema = z
   .strict()
   .refine((p) => !p.du || !p.au || p.du <= p.au, { message: 'erreurs.editions.periode', path: ['au'] });
 export const ParametresListeAutorisesSchema = z.object({ ...filtresFormation, semestre }).strict();
+// Listes de contrôle de la saisie (RG-53) : notes de TD d'une matière (E-04) ; anonymats (E-05) et notes par
+// anonymat (E-06) d'une épreuve.
+export const ParametresNotesTdSchema = z.object({ matiere: z.string().uuid() }).strict();
+export const ParametresListeEpreuveSchema = z.object({ epreuve: z.string().uuid() }).strict();
 
 // PV des notes par matière (RESULTATS_MATIERE, partie 50 G1) : une matière, ou une UE (un PV par matière de l'UE).
 export const ParametresResultatsMatiereSchema = z
@@ -76,7 +84,19 @@ export type EditionCreee = z.infer<typeof EditionCreeeSchema>;
 // Paramètre déclaré par le catalogue : l'interface construit le formulaire à partir de cette déclaration.
 export const ParametreDeclareSchema = z.object({
   nom: z.string(),
-  type: z.enum(['annee', 'formation', 'niveau', 'specialite', 'semestre', 'date', 'texte', 'session', 'ue', 'matiere']),
+  type: z.enum([
+    'annee',
+    'formation',
+    'niveau',
+    'specialite',
+    'semestre',
+    'date',
+    'texte',
+    'session',
+    'ue',
+    'matiere',
+    'epreuve',
+  ]),
   obligatoire: z.boolean(),
   source: z.string().nullable(), // route du référentiel qui fournit les valeurs, ex. /annees
   libelle: z.string(),
@@ -90,6 +110,10 @@ export const EntreeCatalogueSchema = z.object({
   formats: z.array(z.enum(['pdf', 'xlsx'])),
   languesPermises: z.array(LangueEditionSchema),
   definitivePermise: z.boolean(),
+  // Toujours éditée en définitif (référence, empreinte, archive) : listes de contrôle de la saisie (RG-53).
+  definitiveImposee: z.boolean(),
+  // Document confidentiel (correspondance anonymat ↔ étudiant) : téléchargé par le seul droit F-20 V (DA-42).
+  confidentiel: z.boolean(),
   phase: z.number().int().min(1).max(3), // phase de livraison prévue par le cahier d'analyse
   parametres: z.array(ParametreDeclareSchema),
 });

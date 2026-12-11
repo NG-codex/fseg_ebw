@@ -403,13 +403,19 @@
       "LISTE_ETUDIANTS": "Liste des étudiants",
       "LISTE_PAIEMENTS": "Liste des paiements",
       "LISTE_AUTORISES": "Autorisés à composer",
-      "RESULTATS_MATIERE": "PV des notes par matière"
+      "RESULTATS_MATIERE": "PV des notes par matière",
+      "NOTES_TD": "Notes de TD",
+      "LISTE_ANONYMATS": "Liste d'anonymats",
+      "LISTE_NOTES_ANONYMAT": "Liste de notes par anonymat"
     },
     "titres": {
       "LISTE_ETUDIANTS": "LISTE DES ÉTUDIANTS",
       "LISTE_PAIEMENTS": "LISTE DES PAIEMENTS",
       "LISTE_AUTORISES": "LISTE DES ÉTUDIANTS AUTORISÉS À COMPOSER",
-      "RESULTATS_MATIERE": "PROCÈS-VERBAL DES NOTES"
+      "RESULTATS_MATIERE": "PROCÈS-VERBAL DES NOTES",
+      "NOTES_TD": "LISTE DES NOTES DE TRAVAUX DIRIGÉS",
+      "LISTE_ANONYMATS": "LISTE DE CONTRÔLE DES ANONYMATS",
+      "LISTE_NOTES_ANONYMAT": "LISTE DE CONTRÔLE DES NOTES PAR ANONYMAT"
     },
     "groupes": {
       "LISTES": "Listes",
@@ -426,7 +432,8 @@
       "banque": "Banque",
       "session": "Session d'examen",
       "ue": "UE",
-      "matiere": "Matière"
+      "matiere": "Matière",
+      "epreuve": "Épreuve"
     },
     "colonnes": {
       "numero": "N°",
@@ -459,7 +466,13 @@
       "effectif": "Effectif",
       "pourcentage": "% effectif",
       "effectifCumule": "Effectif cumulé",
-      "pourcentageCumule": "% cumulé"
+      "pourcentageCumule": "% cumulé",
+      "numeroAnonymat": "N° d'anonymat",
+      "note": "Note /20",
+      "presenceParticipation": "Présence et participation",
+      "controleContinu": "Contrôle continu",
+      "totalTd": "Total TD /20",
+      "observation": "Observation"
     },
     "cartouche": {
       "cycle": "Cycle",
@@ -484,7 +497,22 @@
       "enseignant": "Enseignant responsable",
       "reference": "Référence",
       "calcul": "Calcul",
-      "dateJury": "Jury du"
+      "dateJury": "Jury du",
+      "sessions": {
+        "NORMALE": "Normale",
+        "RATTRAPAGE": "Rattrapage"
+      },
+      "intitule": "{{code}} — {{intitule}} ({{credits}} crédits)",
+      "enseignantResponsable": "Enseignant responsable",
+      "chargesTd": "Chargé(s) de TD",
+      "dateEpreuve": "Date de l'épreuve",
+      "formations": "Formations",
+      "saisiPar": "Saisi par",
+      "controlePar": "Contrôlé par",
+      "finSaisie": "Fin de saisie",
+      "dateHeure": "{{date}} à {{heure}}",
+      "nonRenseigne": "—",
+      "enCours": "saisie en cours"
     },
     "editionDu": "Édition du : {{date}}",
     "editionDuHeure": "Édition du : {{date}} à {{heure}}",
@@ -506,7 +534,8 @@
       "dateEdition": "Édité le {{date}}",
       "reference": "Réf. {{reference}}",
       "versionEntete": "En-tête v{{version}}",
-      "referenceCalcul": "Calcul {{reference}}"
+      "referenceCalcul": "Calcul {{reference}}",
+      "versionEnteteBrouillon": "En-tête (brouillon)"
     },
     "feuilles": {
       "liste": "Liste",
@@ -548,6 +577,66 @@
       "trancheFermee": "[{{min}} – {{max}}]",
       "feuilleDettes": "{{code}} dettes",
       "feuilleTranches": "{{code}} tranches"
+    },
+    "observations": {
+      "sansAutorisation": "Composé sans autorisation",
+      "matriculeInconnu": "Matricule inconnu",
+      "absent": "Absent",
+      "sansNote": "Sans note",
+      "corrigee": "Corrigée (version {{version}})"
+    },
+    "mentions": {
+      "confidentiel": "CONFIDENTIEL — Responsable des examens",
+      "reimpression": "Réimpression n° {{n}}"
+    },
+    "resume": {
+      "lignes": "Nombre de lignes : {{n}}",
+      "notees": "Notes saisies : {{n}}",
+      "absents": "Absents : {{n}}",
+      "sansNote": "Sans note : {{n}}"
+    },
+    "signatures": {
+      "enseignant": "L'enseignant responsable"
+    },
+    "typesDocument": {
+      "LISTE_ETUDIANTS": "Liste des étudiants",
+      "LISTE_PAIEMENTS": "Liste des paiements",
+      "LISTE_AUTORISES": "Autorisés à composer",
+      "NOTES_TD": "Notes de TD",
+      "LISTE_ANONYMATS": "Liste d'anonymats",
+      "LISTE_NOTES_ANONYMAT": "Liste de notes par anonymat",
+      "RESULTATS_MATIERE": "Résultats par matière",
+      "ADMIS_RATTRAPAGE": "Admis au rattrapage",
+      "PV_UE": "PV par UE",
+      "PV_RECAPITULATIF": "PV récapitulatif",
+      "PV_SYNTHESE_SEMESTRIELLE": "PV de synthèse semestrielle",
+      "PV_SYNTHESE_GENERALE": "PV de synthèse générale",
+      "PV_RECAPITULATIF_CYCLE": "PV récapitulatif du cycle",
+      "LISTE_JURY": "Liste du jury de synthèse",
+      "LISTE_ADMIS": "Liste des admis",
+      "LISTE_REDOUBLANTS": "Liste des redoublants",
+      "LISTE_DETTES": "Liste des dettes",
+      "LISTE_RESULTATS_RETENUS": "Résultats retenus",
+      "LISTE_MORATOIRES": "Moratoires",
+      "FICHE_PREINSCRIPTION": "Fiche de préinscription",
+      "LISTE_DOSSIERS_PREINSCRIPTION": "Dossiers de préinscription",
+      "LISTE_PREINSCRITS": "Étudiants préinscrits",
+      "PROGRAMME_ETUDIANT": "Programme d'un étudiant",
+      "CLASSEMENT": "Classement par ordre de mérite",
+      "RELEVE_NOTES": "Relevé de notes",
+      "PROFIL_ACADEMIQUE": "Profil académique",
+      "LISTE_MATIERES": "Liste des matières",
+      "GRILLE_MODULES": "Grille des modules",
+      "STATISTIQUES": "Tableaux statistiques"
+    },
+    "apercu": {
+      "filigrane": "APERÇU",
+      "niveau": "Licence 1",
+      "specialite": "Sciences économiques et gestion",
+      "annee": "2026-2027",
+      "matiere": "MAT1101 — Matière d’exemple (6 crédits)",
+      "etudiant": "ÉTUDIANT EXEMPLE {{n}}",
+      "referenceCalcul": "EXEMPLE"
     }
   },
   "notesTd": {

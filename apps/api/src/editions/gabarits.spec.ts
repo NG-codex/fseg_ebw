@@ -5,7 +5,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Etablissement } from '../generated/prisma/client.js';
 import { RACINE } from '../config/config.js';
-import { enteteDepuisEtablissement, piedDepuisEtablissement } from './editions.service.js';
+import {
+  enteteDepuisEtablissement,
+  piedDepuisEtablissement,
+  signatairesDepuisEtablissement,
+} from './editions.service.js';
 import {
   echapper,
   formatNombre,
@@ -269,5 +273,64 @@ describe('gabarits : document, langue et mise en page', () => {
       '&lt;i&gt;|<b>|PROVISIONAL|',
     );
     expect(echapper(`"'&`)).toBe('&quot;&#39;&amp;');
+  });
+});
+
+describe('gabarits : listes de contrôle et aperçu (I2-09, I1-05)', () => {
+  it('mentions sous le titre et zones de signature', () => {
+    const html = htmlDocument(
+      'liste.html',
+      {
+        ...document,
+        mentions: ['CONFIDENTIEL', 'Réimpression n° 2'],
+        signatures: [
+          { qualite: 'L’enseignant <responsable>', nom: 'NOM' },
+          { qualite: 'Le Doyen', nom: null },
+        ],
+      },
+      { entete: '', provisoire: true, langue: 'FR', filigrane: 'APERÇU' },
+    );
+    expect(html).toContain('<p class="mention">CONFIDENTIEL</p><p class="mention">Réimpression n° 2</p>');
+    expect(html).toContain('L’enseignant &lt;responsable&gt;');
+    expect((html.match(/class="signature"/g) ?? []).length).toBe(2);
+    expect(html).toContain('>APERÇU<');
+    expect(htmlDocument('liste.html', document, { entete: '', provisoire: false, langue: 'FR' })).not.toContain(
+      'class="signatures"',
+    );
+  });
+
+  it('signataires de l’établissement par type, dans la langue du document', () => {
+    const e = etablissement({
+      signataires: {
+        NOTES_TD: [
+          { qualite: 'Le Doyen', qualiteEn: 'The Dean', nom: 'NOM' },
+          { qualite: 'Le Président', qualiteEn: '', nom: '' },
+          { nom: 'sans qualité' },
+        ],
+      },
+    });
+    expect(signatairesDepuisEtablissement(e, 'NOTES_TD', 'EN')).toEqual([
+      { qualite: 'The Dean', nom: 'NOM' },
+      { qualite: 'Le Président', nom: null },
+    ]);
+    expect(signatairesDepuisEtablissement(e, 'PV_UE', 'FR')).toEqual([]);
+    expect(signatairesDepuisEtablissement(etablissement({ signataires: null as never }), 'PV_UE', 'FR')).toEqual([]);
+  });
+
+  it('pied centré (É-21) : lignes de la langue du document ; version de l’en-tête d’un brouillon', () => {
+    const base = piedDepuisEtablissement(etablissement({ dispositionPied: 'CENTREE' }), {
+      type: 'LISTE_ETUDIANTS',
+      libelleType: 'L',
+      langue: 'EN',
+      dateEdition: '12/12/2026',
+      reference: null,
+    });
+    const en = htmlPied(base, 'EN');
+    expect(en).toContain('pied-lignes centree');
+    expect(en).toContain('English footer');
+    expect(en).not.toContain('Pied français');
+    const brouillon = htmlPied({ ...base, versionEntete: null, lignesEn: [] }, 'EN');
+    expect(brouillon).toContain('Header (draft)');
+    expect(brouillon).toContain('Pied français'); // sans ligne anglaise : les lignes françaises
   });
 });

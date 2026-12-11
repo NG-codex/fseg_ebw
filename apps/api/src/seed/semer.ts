@@ -127,7 +127,8 @@ async function semerUtilisateurs(
   return ids;
 }
 
-async function semerEtablissement(tx: Tx, auteur: string, valideur: string): Promise<void> {
+// Exportée pour les jeux d'essai des tests, qui ont besoin d'une version de l'établissement en vigueur (éditions).
+export async function semerEtablissement(tx: Tx, auteur: string, valideur: string): Promise<void> {
   await tx.etablissement.upsert({
     where: { numero: 1 },
     update: {},

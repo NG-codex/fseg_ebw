@@ -95,6 +95,16 @@ export const IntervalleSchema = z
 export type Intervalle = z.infer<typeof IntervalleSchema>;
 
 const trace = z.object({ le: z.string(), par: z.string().nullable() }).nullable();
+// Dernière liste de contrôle éditée pour l'épreuve (RG-53) : document du centre des éditions et tâche qui le produit.
+const listeControle = z
+  .object({
+    editionId: z.string(),
+    tacheId: z.string().nullable(),
+    reference: z.string().nullable(),
+    fichierDisponible: z.boolean(),
+    editeeLe: z.string(),
+  })
+  .nullable();
 
 export const EpreuveSchema = z.object({
   id: z.string(),
@@ -129,6 +139,8 @@ export const EpreuveSchema = z.object({
     .object({ le: z.string(), par: z.string().nullable(), referenceFicheReport: z.string().nullable() })
     .nullable(),
   anonymatLeve: z.boolean(),
+  // Listes imprimées en fin de saisie (RG-53) : anonymats – matricules – noms (E-05), anonymats – notes (E-06).
+  listesControle: z.object({ enTetes: listeControle, notes: listeControle }),
   version: z.number().int(),
 });
 export type Epreuve = z.infer<typeof EpreuveSchema>;

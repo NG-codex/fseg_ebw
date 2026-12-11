@@ -49,6 +49,7 @@
 | POST | `/api/v1/epreuves/:id/terminer-notes` | F-23 (E) | apps/api/src/evaluations/epreuves.controller.ts |
 | GET | `/api/v1/etablissement` | F-57 (L) | apps/api/src/etablissement/etablissement.controller.ts |
 | POST | `/api/v1/etablissement/apercu` | F-57 (L) | apps/api/src/etablissement/etablissement.controller.ts |
+| POST | `/api/v1/etablissement/apercu/rendu` | F-57 (L) | apps/api/src/etablissement/etablissement.controller.ts |
 | GET | `/api/v1/etablissement/entete-public` | public (sans connexion) | apps/api/src/etablissement/etablissement.controller.ts |
 | POST | `/api/v1/etablissement/logos` | F-57 (E) | apps/api/src/etablissement/etablissement.controller.ts |
 | GET | `/api/v1/etablissement/logos/:fichier` | public (sans connexion) | apps/api/src/etablissement/etablissement.controller.ts |

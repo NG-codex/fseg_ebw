@@ -42,6 +42,16 @@ export interface DocumentListe {
   sections: Section[];
   // Document de résultats : exécution du calcul dont il est tiré (référence imprimée en pied de page).
   execution?: { id: string; reference: string };
+  // Mentions imprimées sous le titre : « CONFIDENTIEL — Responsable des examens », « Réimpression n° 2 » (RG-53).
+  mentions?: string[];
+  // Zones de signature : celles de l'établissement pour ce type (É-21), à défaut celles proposées par le document
+  // (notes de TD : l'enseignant responsable, E-04).
+  signatures?: Signature[];
+}
+
+export interface Signature {
+  qualite: string;
+  nom: string | null;
 }
 
 export interface DonneesEntete {
@@ -63,7 +73,8 @@ export interface DonneesPied {
   dateEdition: string;
   reference: string | null; // document définitif
   referenceCalcul: string | null;
-  versionEntete: number;
+  versionEntete: number | null; // null : aperçu d'un brouillon, sans numéro de version
+  disposition?: 'DEUX_COLONNES' | 'CENTREE'; // lignes communes : français à gauche et anglais à droite, ou centrées
 }
 
 const DOSSIER = join(RACINE, 'gabarits');
@@ -200,14 +211,24 @@ export function htmlPied(p: DonneesPied, langue: Langue): string {
       el.referenceCalcul,
       echapper(traduire('editions.pied.referenceCalcul', langue, { reference: p.referenceCalcul })),
     );
-  placer(el.versionEntete, echapper(traduire('editions.pied.versionEntete', langue, { version: p.versionEntete })));
+  placer(
+    el.versionEntete,
+    echapper(
+      p.versionEntete === null
+        ? traduire('editions.pied.versionEnteteBrouillon', langue)
+        : traduire('editions.pied.versionEntete', langue, { version: p.versionEntete }),
+    ),
+  );
   placer(el.dateEdition, echapper(traduire('editions.pied.dateEdition', langue, { date: p.dateEdition })));
   placer(el.pagination, pagination(langue));
   const colonne = (c: string[]) => c.join('<span class="sep"> · </span>');
-  const communes =
-    p.lignesFr.length || p.lignesEn.length
-      ? `<div class="pied-lignes"><div>${lignes(p.lignesFr)}</div><div class="en">${lignes(p.lignesEn)}</div></div>`
-      : '';
+  // Disposition « centrée » (É-21) : les seules lignes de la langue du document, sur une colonne centrée.
+  const centrees = langue === 'EN' && p.lignesEn.length ? p.lignesEn : p.lignesFr;
+  const communes = !(p.lignesFr.length || p.lignesEn.length)
+    ? ''
+    : p.disposition === 'CENTREE'
+      ? `<div class="pied-lignes centree"><div>${lignes(centrees)}</div></div>`
+      : `<div class="pied-lignes"><div>${lignes(p.lignesFr)}</div><div class="en">${lignes(p.lignesEn)}</div></div>`;
   return remplir(
     lireGabarit('_pied.html'),
     {
@@ -229,6 +250,24 @@ function htmlCartouche(c: Cartouche): string {
     .map((x) => `<p><span class="libelle">${echapper(x.libelle)}</span> ${echapper(x.valeur)}</p>`)
     .join('');
   return `<section class="cartouche">${lignesC}</section>`;
+}
+
+function htmlMentions(mentions: string[] | undefined): string {
+  if (!mentions?.length) return '';
+  return `<div class="mentions">${mentions.map((m) => `<p class="mention">${echapper(m)}</p>`).join('')}</div>`;
+}
+
+// Zones de signature côte à côte sous le dernier tableau, jamais séparées de leur qualité.
+function htmlSignatures(signatures: Signature[] | undefined): string {
+  if (!signatures?.length) return '';
+  const zones = signatures
+    .map(
+      (s) =>
+        `<div class="signature"><p class="qualite">${echapper(s.qualite)}</p>` +
+        `<p class="nom">${s.nom ? echapper(s.nom) : ''}</p></div>`,
+    )
+    .join('');
+  return `<section class="signatures">${zones}</section>`;
 }
 
 function htmlSection(s: Section, langue: Langue, tete: string): string {
@@ -261,7 +300,7 @@ function htmlSection(s: Section, langue: Langue, tete: string): string {
 export function htmlDocument(
   gabarit: string,
   doc: DocumentListe,
-  o: { entete: string; provisoire: boolean; langue: Langue },
+  o: { entete: string; provisoire: boolean; langue: Langue; filigrane?: string },
 ): string {
   // Tête d'un PV (date d'édition, en-tête, titre), répétée en tête de chaque section qui ouvre un PV.
   const tete =
@@ -276,10 +315,12 @@ export function htmlDocument(
       dateEdition: doc.dateEdition,
       entete: o.entete,
       filigrane: o.provisoire
-        ? `<div class="filigrane" aria-hidden="true">${echapper(traduire('editions.filigrane', o.langue))}</div>`
+        ? `<div class="filigrane" aria-hidden="true">${echapper(o.filigrane ?? traduire('editions.filigrane', o.langue))}</div>`
         : '',
+      mentions: htmlMentions(doc.mentions),
       cartouche: htmlCartouche(doc.cartouche),
       sections: doc.sections.map((s) => htmlSection(s, o.langue, tete)).join(''),
+      signatures: htmlSignatures(doc.signatures),
     },
     o.langue,
   );

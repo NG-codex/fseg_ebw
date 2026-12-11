@@ -3,6 +3,7 @@
 // développement), deux formations qui partagent la matière MCOM, des étudiants dans chaque situation de RG-39.
 import type { Prisma, PrismaClient } from '../../src/generated/prisma/client.js';
 import { JEU_REGLES_PAR_DEFAUT } from '../../src/seed/jeu-regles-defaut.js';
+import { semerEtablissement } from '../../src/seed/semer.js';
 import { CYCLES, FILIERES, NIVEAUX, SPECIALITES } from '../../src/seed/referentiel.js';
 
 export interface EtudiantEssai {
@@ -70,6 +71,10 @@ async function maquette(
 
 export async function creerJeuExamen(db: PrismaClient, auteurId: string): Promise<JeuExamen> {
   const s = await structure(db);
+  // Les fins de saisie commandent une liste imprimée : il faut une version de l'établissement en vigueur, que la
+  // base de test (migrations seules) n'a pas tant qu'aucune autre suite ne l'a créée.
+  if (!(await db.etablissement.findFirst({ where: { enVigueur: true } })))
+    await semerEtablissement(db, auteurId, auteurId);
   const suffixe = Date.now().toString(36).toUpperCase().slice(-7);
   const libelle = `EX-${suffixe}`;
   const annee = await db.anneeAcademique.create({

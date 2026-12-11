@@ -9,7 +9,7 @@ body { font-family: 'DejaVu Sans', Arial, Helvetica, sans-serif; font-size: 9pt;
 /* En-tête */
 .entete { font-family: 'DejaVu Serif', 'Times New Roman', serif; border-bottom: 1.5pt solid #000; padding-bottom: 1.5mm; margin-bottom: 2mm; }
 .entete-colonnes { display: flex; align-items: center; gap: 4mm; }
-.entete-texte { flex: 1 1 0; text-align: center; line-height: 1.3; overflow-wrap: break-word; }
+.entete-texte { flex: 1 1 0; min-width: 0; text-align: center; line-height: 1.3; overflow-wrap: break-word; }
 .entete-texte .ligne { margin: 0; font-weight: bold; }
 .entete-texte .ligne-2 { font-weight: normal; font-style: italic; }
 .entete-texte .ligne-3 { font-size: 1.25em; }
@@ -26,6 +26,11 @@ body { font-family: 'DejaVu Sans', Arial, Helvetica, sans-serif; font-size: 9pt;
 .cartouche p { margin: 0.3mm 0; break-inside: avoid; }
 .cartouche .libelle { font-weight: bold; }
 
+/* Mentions sous le titre (confidentialité, numéro de réimpression : RG-53) */
+.mentions { text-align: center; margin: -1mm 0 2mm; }
+.mentions .mention { margin: 0.5mm 0; font-weight: bold; text-transform: uppercase; font-size: 9.5pt; }
+.mentions .mention:first-child { display: inline-block; border: 1pt solid #000; padding: 0.6mm 3mm; }
+
 /* Tableaux */
 table.liste { width: 100%; border-collapse: collapse; font-size: 8pt; line-height: 1.25; }
 table.liste thead { display: table-header-group; }
@@ -38,6 +43,12 @@ table.liste td.vide { text-align: center; font-style: italic; }
 .resume { margin-top: 1.5mm; font-weight: bold; }
 .resume p { margin: 0.5mm 0; }
 .partie.nouvelle-page { break-before: page; page-break-before: always; }
+
+/* Zones de signature (É-21 : signataires par type de document) */
+.signatures { display: flex; justify-content: space-around; gap: 8mm; margin-top: 8mm; break-inside: avoid; page-break-inside: avoid; }
+.signatures .signature { flex: 0 1 60mm; text-align: center; min-height: 24mm; }
+.signatures .qualite { margin: 0; font-weight: bold; }
+.signatures .nom { margin: 16mm 0 0; }
 
 /* Filigrane des documents provisoires, répété sur chaque page */
 .filigrane { position: fixed; top: 42%; left: -40mm; right: -40mm; text-align: center; transform: rotate(-35deg); font-size: 66pt; font-weight: bold; color: #000; opacity: 0.12; z-index: 10; pointer-events: none; }

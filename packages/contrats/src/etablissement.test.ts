@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ApercuRenduRequeteSchema,
   ApercuRequeteSchema,
   ApercuSchema,
   ElementsPiedSchema,
@@ -149,6 +150,12 @@ describe('contrats de l’établissement (É-21)', () => {
       true,
     );
     expect(LogoDeposeSchema.safeParse({ fichier: 'logo.gif', url: '', largeur: 1, hauteur: 1 }).success).toBe(false);
+  });
+
+  it('ApercuRenduRequeteSchema : image PNG par défaut, ou PDF', () => {
+    expect(ApercuRenduRequeteSchema.parse({})).toEqual({ format: 'png' });
+    expect(ApercuRenduRequeteSchema.parse({ format: 'pdf' }).format).toBe('pdf');
+    expect(ApercuRenduRequeteSchema.safeParse({ format: 'docx' }).success).toBe(false);
   });
 
   it('ApercuRequeteSchema et ApercuSchema : type de document de l’énumération du modèle', () => {

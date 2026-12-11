@@ -181,8 +181,12 @@ export const ApercuRequeteSchema = z.object({
 });
 export type ApercuRequete = z.infer<typeof ApercuRequeteSchema>;
 
+// POST /etablissement/apercu/rendu?format=png|pdf : la page d'exemple rendue par le moteur d'édition (image de la
+// première page, par défaut, ou PDF A4), avec l'en-tête, le cartouche, les signataires et le pied du brouillon.
+export const ApercuRenduRequeteSchema = z.object({ format: z.enum(['png', 'pdf']).default('png') });
+
 // Données de l'aperçu d'un document : en-tête, signataires et pied du type choisi (É-21 critères 9 et 10).
-// L'image de l'aperçu sera rendue par le moteur d'édition (gabarits HTML, I1-10).
+// L'image de l'aperçu est rendue par POST /etablissement/apercu/rendu (moteur d'édition).
 export const ApercuSchema = z.object({
   typeDocument: TypeDocumentSchema,
   entete: z.object({

@@ -403,13 +403,19 @@
       "LISTE_ETUDIANTS": "List of students",
       "LISTE_PAIEMENTS": "List of payments",
       "LISTE_AUTORISES": "Students allowed to sit examinations",
-      "RESULTATS_MATIERE": "Marks report by course"
+      "RESULTATS_MATIERE": "Marks report by course",
+      "NOTES_TD": "Tutorial marks",
+      "LISTE_ANONYMATS": "List of anonymous numbers",
+      "LISTE_NOTES_ANONYMAT": "List of marks by anonymous number"
     },
     "titres": {
       "LISTE_ETUDIANTS": "LIST OF STUDENTS",
       "LISTE_PAIEMENTS": "LIST OF PAYMENTS",
       "LISTE_AUTORISES": "LIST OF STUDENTS ALLOWED TO SIT EXAMINATIONS",
-      "RESULTATS_MATIERE": "MARKS REPORT"
+      "RESULTATS_MATIERE": "MARKS REPORT",
+      "NOTES_TD": "LIST OF TUTORIAL MARKS",
+      "LISTE_ANONYMATS": "CHECK LIST OF ANONYMOUS NUMBERS",
+      "LISTE_NOTES_ANONYMAT": "CHECK LIST OF MARKS BY ANONYMOUS NUMBER"
     },
     "groupes": {
       "LISTES": "Lists",
@@ -426,7 +432,8 @@
       "banque": "Bank",
       "session": "Examination session",
       "ue": "Teaching unit",
-      "matiere": "Course"
+      "matiere": "Course",
+      "epreuve": "Examination"
     },
     "colonnes": {
       "numero": "No.",
@@ -459,7 +466,13 @@
       "effectif": "Number",
       "pourcentage": "% of total",
       "effectifCumule": "Cumulative number",
-      "pourcentageCumule": "Cumulative %"
+      "pourcentageCumule": "Cumulative %",
+      "numeroAnonymat": "Anonymous no.",
+      "note": "Mark /20",
+      "presenceParticipation": "Attendance and participation",
+      "controleContinu": "Continuous assessment",
+      "totalTd": "Tutorial total /20",
+      "observation": "Remark"
     },
     "cartouche": {
       "cycle": "Cycle",
@@ -484,7 +497,22 @@
       "enseignant": "Lecturer in charge",
       "reference": "Reference",
       "calcul": "Calculation",
-      "dateJury": "Jury of"
+      "dateJury": "Jury of",
+      "sessions": {
+        "NORMALE": "Regular",
+        "RATTRAPAGE": "Resit"
+      },
+      "intitule": "{{code}} — {{intitule}} ({{credits}} credits)",
+      "enseignantResponsable": "Lecturer in charge",
+      "chargesTd": "Tutorial lecturer(s)",
+      "dateEpreuve": "Examination date",
+      "formations": "Programmes",
+      "saisiPar": "Entered by",
+      "controlePar": "Checked by",
+      "finSaisie": "Entry closed",
+      "dateHeure": "{{date}} at {{heure}}",
+      "nonRenseigne": "—",
+      "enCours": "entry in progress"
     },
     "editionDu": "Printed on: {{date}}",
     "editionDuHeure": "Printed on: {{date}} at {{heure}}",
@@ -506,7 +534,8 @@
       "dateEdition": "Printed on {{date}}",
       "reference": "Ref. {{reference}}",
       "versionEntete": "Header v{{version}}",
-      "referenceCalcul": "Calculation {{reference}}"
+      "referenceCalcul": "Calculation {{reference}}",
+      "versionEnteteBrouillon": "Header (draft)"
     },
     "feuilles": {
       "liste": "List",
@@ -548,6 +577,66 @@
       "trancheFermee": "[{{min}} – {{max}}]",
       "feuilleDettes": "{{code}} owed",
       "feuilleTranches": "{{code}} ranges"
+    },
+    "observations": {
+      "sansAutorisation": "Sat without authorisation",
+      "matriculeInconnu": "Unknown registration number",
+      "absent": "Absent",
+      "sansNote": "No mark",
+      "corrigee": "Corrected (version {{version}})"
+    },
+    "mentions": {
+      "confidentiel": "CONFIDENTIAL — Head of examinations",
+      "reimpression": "Reprint no. {{n}}"
+    },
+    "resume": {
+      "lignes": "Number of lines: {{n}}",
+      "notees": "Marks entered: {{n}}",
+      "absents": "Absent: {{n}}",
+      "sansNote": "No mark: {{n}}"
+    },
+    "signatures": {
+      "enseignant": "The lecturer in charge"
+    },
+    "typesDocument": {
+      "LISTE_ETUDIANTS": "List of students",
+      "LISTE_PAIEMENTS": "List of payments",
+      "LISTE_AUTORISES": "Students allowed to sit",
+      "NOTES_TD": "Tutorial marks",
+      "LISTE_ANONYMATS": "List of anonymous numbers",
+      "LISTE_NOTES_ANONYMAT": "List of marks by anonymous number",
+      "RESULTATS_MATIERE": "Results by course",
+      "ADMIS_RATTRAPAGE": "Students admitted to the resit",
+      "PV_UE": "Report by course unit",
+      "PV_RECAPITULATIF": "Summary report",
+      "PV_SYNTHESE_SEMESTRIELLE": "Semester summary report",
+      "PV_SYNTHESE_GENERALE": "Annual summary report",
+      "PV_RECAPITULATIF_CYCLE": "Cycle summary report",
+      "LISTE_JURY": "Final board list",
+      "LISTE_ADMIS": "List of successful students",
+      "LISTE_REDOUBLANTS": "List of repeating students",
+      "LISTE_DETTES": "List of outstanding courses",
+      "LISTE_RESULTATS_RETENUS": "Withheld results",
+      "LISTE_MORATOIRES": "Payment extensions",
+      "FICHE_PREINSCRIPTION": "Pre-registration form",
+      "LISTE_DOSSIERS_PREINSCRIPTION": "Pre-registration files",
+      "LISTE_PREINSCRITS": "Pre-registered students",
+      "PROGRAMME_ETUDIANT": "Student's programme",
+      "CLASSEMENT": "Ranking by merit",
+      "RELEVE_NOTES": "Transcript",
+      "PROFIL_ACADEMIQUE": "Academic profile",
+      "LISTE_MATIERES": "List of courses",
+      "GRILLE_MODULES": "Course unit grid",
+      "STATISTIQUES": "Statistical tables"
+    },
+    "apercu": {
+      "filigrane": "PREVIEW",
+      "niveau": "Level 1",
+      "specialite": "Economics and management",
+      "annee": "2026-2027",
+      "matiere": "MAT1101 — Sample course (6 credits)",
+      "etudiant": "SAMPLE STUDENT {{n}}",
+      "referenceCalcul": "SAMPLE"
     }
   },
   "notesTd": {

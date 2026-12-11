@@ -1,5 +1,5 @@
 // Routes du centre des éditions (É-17, contrat de l'interface § 2.7). Le droit d'éditer dépend du type de document
-// (listes : F-43 E) : POST /editions est ouverte à tout compte connecté et le service vérifie le droit du type et la
+// (listes : F-43 E ; listes de contrôle de la session : F-19, F-22 + F-20 V, F-24 ou F-25 V) : POST /editions est ouverte à tout compte connecté et le service vérifie le droit du type et la
 // production F-44 E. Les lectures exigent F-44 L ; le service y ajoute l'auteur ou la fonction du type.
 import { Body, Controller, Get, HttpCode, Module, Param, ParseUUIDPipe, Post, Query, Res } from '@nestjs/common';
 import type { Response } from 'express';
@@ -20,7 +20,9 @@ import { InscriptionsModule } from '../inscriptions/inscriptions.module.js';
 import { ParametrageModule } from '../parametrage/parametrage.module.js';
 import { ResultatsModule } from '../resultats/resultats.module.js';
 import { TachesModule } from '../taches/taches.controller.js';
+import { ApercuService } from './apercu.service.js';
 import { EditionsService } from './editions.service.js';
+import { ListesControleService } from './listes-controle.service.js';
 import { ListesService } from './listes.service.js';
 import { NavigateurPdf } from './navigateur.js';
 import { PvService } from './pv.service.js';
@@ -74,6 +76,8 @@ export class EditionsController {
 @Module({
   imports: [ParametrageModule, InscriptionsModule, TachesModule, ResultatsModule],
   controllers: [EditionsController],
-  providers: [EditionsService, ListesService, PvService, NavigateurPdf],
+  providers: [EditionsService, ListesService, PvService, ListesControleService, ApercuService, NavigateurPdf],
+  // Fin de saisie d'une épreuve (évaluations) et aperçu rendu de l'établissement.
+  exports: [EditionsService, ApercuService],
 })
 export class EditionsModule {}

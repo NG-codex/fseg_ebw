@@ -837,7 +837,7 @@ erDiagram
 
 **Contraintes d'unicité** : unicité (anneeId, semestre, type).
 
-**Relations** : appartient à **AnneeAcademique** (plusieurs Session pour un AnneeAcademique) par la clé étrangère `anneeId` ; est référencée par **Epreuve** (un Session pour plusieurs Epreuve) par `Epreuve.sessionId` ; est référencée par **ExecutionCalcul** (un Session pour plusieurs ExecutionCalcul) par `ExecutionCalcul.sessionId` ; est référencée par **Resultat** (un Session pour plusieurs Resultat) par `Resultat.sessionId` ; est référencée par **DecisionJury** (un Session pour plusieurs DecisionJury) par `DecisionJury.sessionId` ; est référencée par **Requete** (un Session pour plusieurs Requete) par `Requete.sessionId`.
+**Relations** : appartient à **AnneeAcademique** (plusieurs Session pour un AnneeAcademique) par la clé étrangère `anneeId` ; est référencée par **HistoriqueEtatSession** (un Session pour plusieurs HistoriqueEtatSession) par `HistoriqueEtatSession.sessionId` ; est référencée par **Epreuve** (un Session pour plusieurs Epreuve) par `Epreuve.sessionId` ; est référencée par **ExecutionCalcul** (un Session pour plusieurs ExecutionCalcul) par `ExecutionCalcul.sessionId` ; est référencée par **Resultat** (un Session pour plusieurs Resultat) par `Resultat.sessionId` ; est référencée par **DecisionJury** (un Session pour plusieurs DecisionJury) par `DecisionJury.sessionId` ; est référencée par **Requete** (un Session pour plusieurs Requete) par `Requete.sessionId`.
 
 ### Table NoteTd
 
@@ -867,18 +867,28 @@ erDiagram
 | --- | --- | --- | --- | --- | --- |
 | id | UUID (texte) | PK | oui | UUID généré | Identifiant technique de la ligne |
 | matiereId | TEXT | FK → Matiere.id | oui |  | Référence vers la table Matiere |
+| codeMatiere | TEXT |  | oui |  | code commun aux matières de l'épreuve (RG-20 : stable) |
 | sessionId | TEXT | FK → Session.id | oui |  | Référence vers la table Session |
 | date | TIMESTAMP |  | non |  | Date de l'opération |
 | salleId | TEXT | FK → Salle.id | non |  | Référence vers la table Salle |
-| notesValidees | BOOLEAN |  | oui | false |  |
+| intervalles | JSONB |  | oui | "[]" |  |
+| enTetesTerminesLe | TIMESTAMP |  | non |  |  |
+| enTetesTerminesParId | TEXT |  | non |  |  |
+| notesTermineesLe | TIMESTAMP |  | non |  |  |
+| notesTermineesParId | TEXT |  | non |  |  |
+| notesValidees | BOOLEAN |  | oui | false | épreuve contrôlée (É-12) |
+| notesValideesParId | TEXT |  | non |  |  |
+| notesValideesLe | TIMESTAMP |  | non |  |  |
 | anonymatLeve | BOOLEAN |  | oui | false |  |
 | associationsPointeesParId | TEXT |  | non |  | liste anonymat + nom + matricule vérifiée |
 | associationsPointeesLe | TIMESTAMP |  | non |  |  |
+| referencePointageAssociations | TEXT |  | non |  | référence de la commission de contrôle |
 | notesPointeesParId | TEXT |  | non |  | notes saisies pointées contre la fiche de report de l'enseignant |
 | notesPointeesLe | TIMESTAMP |  | non |  |  |
 | referenceFicheReport | TEXT |  | non |  | référence de la fiche de report signée par l'enseignant |
+| version | INTEGER |  | oui | 1 | Numéro de version de la ligne (contrôle des modifications simultanées : 409 VERSION_PERIMEE) |
 
-**Contraintes d'unicité** : unicité (matiereId, sessionId).
+**Contraintes d'unicité** : unicité (matiereId, sessionId) ; unicité (sessionId, codeMatiere).
 
 **Relations** : appartient à **Matiere** (plusieurs Epreuve pour un Matiere) par la clé étrangère `matiereId` ; appartient à **Session** (plusieurs Epreuve pour un Session) par la clé étrangère `sessionId` ; appartient à **Salle** (plusieurs Epreuve pour un Salle) par la clé étrangère `salleId` ; est référencée par **Copie** (un Epreuve pour plusieurs Copie) par `Copie.epreuveId`.
 
@@ -897,10 +907,16 @@ erDiagram
 | composeSansAutorisation | BOOLEAN |  | oui | false | étudiant non autorisé (paiement) : copie acceptée, résultats retenus (RG-30) |
 | annulee | BOOLEAN |  | oui | false |  |
 | motifAnnulation | TEXT |  | non |  |  |
+| annuleeParId | TEXT |  | non |  |  |
+| annuleeLe | TIMESTAMP |  | non |  |  |
+| rattacheeParId | TEXT |  | non |  |  |
+| rattacheeLe | TIMESTAMP |  | non |  |  |
+| motifRattachement | TEXT |  | non |  |  |
 | creeParId | TEXT |  | oui |  |  |
 | creeLe | TIMESTAMP |  | oui | date et heure courantes | Date et heure de création |
+| version | INTEGER |  | oui | 1 | Numéro de version de la ligne (contrôle des modifications simultanées : 409 VERSION_PERIMEE) |
 
-**Contraintes d'unicité** : unicité (epreuveId, numeroAnonymat) ; unicité (epreuveId, inscriptionId).
+**Index** : (epreuveId, numeroAnonymat) ; (epreuveId, inscriptionId).
 
 **Relations** : appartient à **Epreuve** (plusieurs Copie pour un Epreuve) par la clé étrangère `epreuveId` ; appartient à **Inscription** (plusieurs Copie pour un Inscription) par la clé étrangère `inscriptionId` ; est référencée par **NoteExamen** (un Copie pour plusieurs NoteExamen) par `NoteExamen.copieId`.
 
@@ -1181,6 +1197,10 @@ erDiagram
 
 ```mermaid
 erDiagram
+  HistoriqueEtatSession {
+    string id PK
+    string sessionId FK
+  }
   SessionConnexion {
     string id PK
     string utilisateurId FK
@@ -1202,10 +1222,28 @@ erDiagram
     string id PK
     string lotId FK
   }
+  Session ||--o{ HistoriqueEtatSession : "sessionId"
   Utilisateur ||--o{ SessionConnexion : "utilisateurId"
   PosteHorsLigne ||--o{ LotSynchronisation : "posteId"
   LotLecture ||--o{ ChampLu : "lotId"
 ```
+
+### Table HistoriqueEtatSession
+
+| Colonne | Type SQL | Clé | Obligatoire | Valeur par défaut | Description |
+| --- | --- | --- | --- | --- | --- |
+| id | UUID (texte) | PK | oui | UUID généré | Identifiant technique de la ligne |
+| sessionId | TEXT | FK → Session.id | oui |  | Référence vers la table Session |
+| etatAvant | énumération EtatSession |  | non |  | valeurs : OUVERTE, SAISIE, CONTROLEE, ANONYMAT_LEVE, CALCULEE, PV_PROVISOIRE, DELIBEREE, PUBLIEE, VERROUILLEE |
+| etat | énumération EtatSession |  | oui |  | valeurs : OUVERTE, SAISIE, CONTROLEE, ANONYMAT_LEVE, CALCULEE, PV_PROVISOIRE, DELIBEREE, PUBLIEE, VERROUILLEE |
+| action | TEXT |  | oui |  | action de la table des états (sessions.etats.ts) : CREER, SAISIR_EN_TETE, CONTROLER… |
+| motif | TEXT |  | non |  | Motif saisi par l'utilisateur (obligatoire pour une correction ou une annulation) |
+| parId | TEXT |  | oui |  |  |
+| le | TIMESTAMP |  | oui | date et heure courantes |  |
+
+**Index** : (sessionId, le).
+
+**Relations** : appartient à **Session** (plusieurs HistoriqueEtatSession pour un Session) par la clé étrangère `sessionId`.
 
 ### Table SessionConnexion
 

@@ -1,0 +1,125 @@
+// Épreuves d'une session, en-têtes et notes par anonymat (É-10, É-11, É-12 ; contrat de l'interface § 2.6).
+// Les droits sont ceux de la table des états (sessions.etats.ts), vérifiée par un test.
+import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Put, Query } from '@nestjs/common';
+import {
+  CopiesRequeteSchema,
+  EnTeteSaisieSchema,
+  InscritsRequeteSchema,
+  IntervalleSchema,
+  PointageAssociationsSchema,
+  PointageNotesSchema,
+  TerminerSaisieSchema,
+  type CopieDetaillee,
+  type CopieMasquee,
+  type EnTeteSaisi,
+  type EnTeteSaisie,
+  type Epreuve,
+  type InscritEpreuve,
+  type Intervalle,
+  type VueNotes,
+  type z,
+} from '@fseg/contrats';
+import { corps } from '../commun/validation.js';
+import { Droit } from '../comptes/droits.js';
+import { EvaluationsService } from './evaluations.service.js';
+
+@Controller()
+export class EpreuvesController {
+  constructor(private readonly evaluations: EvaluationsService) {}
+
+  @Get('sessions/:id/epreuves')
+  @Droit('F-28', 'L')
+  lister(@Param('id', ParseUUIDPipe) id: string): Promise<Epreuve[]> {
+    return this.evaluations.listerEpreuves(id);
+  }
+
+  @Get('epreuves/:id')
+  @Droit('F-28', 'L')
+  lire(@Param('id', ParseUUIDPipe) id: string): Promise<Epreuve> {
+    return this.evaluations.lireEpreuve(id);
+  }
+
+  @Put('epreuves/:id/intervalle')
+  @Droit('F-20', 'E')
+  fixerIntervalle(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(corps(IntervalleSchema)) d: Intervalle,
+  ): Promise<Epreuve> {
+    return this.evaluations.fixerIntervalle(id, d);
+  }
+
+  // Vue complète (correspondance) pour le droit F-20 V ; numéros seuls pour l'opérateur des en-têtes.
+  @Get('epreuves/:id/copies')
+  @Droit('F-20', 'L')
+  copies(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query(corps(CopiesRequeteSchema)) r: z.infer<typeof CopiesRequeteSchema>,
+  ): Promise<CopieDetaillee[] | CopieMasquee[]> {
+    return this.evaluations.copies(id, r.numero);
+  }
+
+  @Post('epreuves/:id/copies')
+  @Droit('F-20', 'E')
+  saisirEnTete(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(corps(EnTeteSaisieSchema)) d: EnTeteSaisie,
+  ): Promise<EnTeteSaisi> {
+    return this.evaluations.saisirEnTete(id, d);
+  }
+
+  @Get('epreuves/:id/inscrits')
+  @Droit('F-20', 'E')
+  inscrits(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query(corps(InscritsRequeteSchema)) r: z.infer<typeof InscritsRequeteSchema>,
+  ): Promise<InscritEpreuve[]> {
+    return this.evaluations.inscrits(id, r.matricule);
+  }
+
+  @Post('epreuves/:id/terminer-en-tetes')
+  @Droit('F-20', 'E')
+  @HttpCode(200)
+  terminerEnTetes(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(corps(TerminerSaisieSchema)) d: z.infer<typeof TerminerSaisieSchema>,
+  ): Promise<Epreuve> {
+    return this.evaluations.terminerEnTetes(id, d.version);
+  }
+
+  // Grille d'É-11 : aucune identité (schéma strict VueNotesSchema).
+  @Get('epreuves/:id/notes')
+  @Droit('F-23', 'L')
+  notes(@Param('id', ParseUUIDPipe) id: string): Promise<VueNotes> {
+    return this.evaluations.notes(id);
+  }
+
+  @Post('epreuves/:id/terminer-notes')
+  @Droit('F-23', 'E')
+  @HttpCode(200)
+  terminerNotes(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(corps(TerminerSaisieSchema)) d: z.infer<typeof TerminerSaisieSchema>,
+  ): Promise<Epreuve> {
+    return this.evaluations.terminerNotes(id, d.version);
+  }
+
+  @Post('epreuves/:id/pointage-associations')
+  @Droit('F-25', 'E')
+  @HttpCode(200)
+  pointerAssociations(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(corps(PointageAssociationsSchema)) d: z.infer<typeof PointageAssociationsSchema>,
+  ): Promise<Epreuve> {
+    return this.evaluations.pointerAssociations(id, d.reference, d.version);
+  }
+
+  @Post('epreuves/:id/pointage-notes')
+  @Droit('F-25', 'V')
+  @HttpCode(200)
+  pointerNotes(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(corps(PointageNotesSchema)) d: z.infer<typeof PointageNotesSchema>,
+  ): Promise<Epreuve> {
+    return this.evaluations.pointerNotes(id, d.referenceFicheReport, d.version);
+  }
+}

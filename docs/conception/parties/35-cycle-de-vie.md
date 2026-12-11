@@ -4,10 +4,10 @@ Le tableau des états permis par action est dans les règles de gestion (Livre 4
 
 | Transition | Route | Droit | Garde (sinon 409) | Effets |
 | --- | --- | --- | --- | --- |
-| OUVERTE → SAISIE | automatique à la première note | F-23 E | Épreuve dans une session OUVERTE ou SAISIE ; plage de numéros saisie | État SAISIE |
-| SAISIE → CONTROLEE | `POST /sessions/{id}/controler` | F-25 V | Toutes les épreuves ont leurs en-têtes et leurs notes ; notes validées | État CONTROLEE ; saisies fermées |
-| CONTROLEE → SAISIE | `POST /sessions/{id}/renvoyer-saisie` | F-25 V | Motif saisi | Saisies rouvertes pour les épreuves désignées ; pointages de ces épreuves annulés |
-| CONTROLEE → ANONYMAT_LEVE | `POST /sessions/{id}/lever-anonymat` | F-26 E | Pour chaque épreuve : les deux pointages de la commission (RG-31) ; aucune note manquante sans statut | Copies rattachées aux inscriptions ; copies au matricule inconnu listées ; état ANONYMAT_LEVE quand toutes les épreuves sont levées |
+| OUVERTE → SAISIE | automatique au premier en-tête de copie (`POST /epreuves/{id}/copies`) | F-20 E | Session OUVERTE (verrou partagé : deux premiers en-têtes simultanés ne font qu'une transition) | État SAISIE ; les notes deviennent saisissables |
+| SAISIE → CONTROLEE | `POST /sessions/{id}/controler` (`epreuveId` facultatif : une épreuve ou toutes) | F-25 V | Pour chaque épreuve visée : fins de saisie des en-têtes et des notes enregistrées (RG-53), une note ou ABSENT sur chaque copie non annulée (sinon 409 `SAISIE_INCOMPLETE`, avec la liste) | Épreuves contrôlées (saisie close) ; état CONTROLEE quand toutes les épreuves le sont |
+| CONTROLEE → SAISIE | `POST /sessions/{id}/renvoyer-saisie` (`epreuveId` facultatif) | F-25 V | Motif saisi ; au moins une épreuve contrôlée | Saisies rouvertes pour les épreuves désignées ; toute note ou association modifiée ensuite efface la fin de saisie et le pointage correspondants |
+| CONTROLEE → ANONYMAT_LEVE | `POST /sessions/{id}/lever-anonymat` `{ motif, confirmation: 'LEVER' }` | F-26 E | Pour chaque épreuve : les deux pointages de la commission (RG-31), sinon 409 `CONTROLE_MANQUANT` avec la liste | Toutes les épreuves levées ensemble ; rapprochement par épreuve (rattachées, au matricule inconnu) ; la correspondance reste servie au seul droit F-20 V |
 | ANONYMAT_LEVE → CALCULEE | `POST /sessions/{id}/calculer` | F-27 E | Aucune anomalie bloquante (note manquante, programme non validé) | `ExecutionCalcul` et résultats ; liste des admis au rattrapage (session normale) |
 | CALCULEE → PV_PROVISOIRE | `POST /editions` (PV provisoire) | F-33 E | Session de rattrapage (RG-10) | PV provisoire en filigrane ; fiches de délibération par tranches (RG-28) |
 | PV_PROVISOIRE → DELIBEREE | `POST /sessions/{id}/deliberer` | F-34 E | Référence des éléments de délibération signés et fichier numérisé déposés | Décisions figées ; recalcul avec les décisions ; PV définitif possible |

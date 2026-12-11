@@ -27,3 +27,10 @@ Règle d'état : la session passe automatiquement de SAISIE à CONTROLEE quand t
 3. Toute correction faite ici apparaît dans le journal avec ancienne et nouvelle note, auteur, motif.
 4. « Lever l'anonymat » refusé tant qu'une épreuve n'a pas ses deux pointages (associations et notes), avec la liste des épreuves concernées.
 5. Un écart constaté au pointage se corrige par une nouvelle version de note avec motif « Écart fiche de report n° … ».
+
+## Écarts (I2-06, 12/12/2026)
+- « Marquer contrôlée » : `POST /sessions/{id}/controler` `{ epreuveId? }` (une épreuve ou toutes) ; exige en plus les fins de saisie des en-têtes et des notes (RG-53) ; refus 409 `SAISIE_INCOMPLETE` avec la liste des épreuves.
+- « Renvoyer en saisie » : `{ motif, epreuveId? }`, permis en SAISIE (épreuve déjà contrôlée) et en CONTROLEE.
+- « Corriger une note » par RE n'est pas une route : RE renvoie l'épreuve en saisie et l'opérateur des notes corrige (F-23, nouvelle version motivée) ; RE n'a pas F-23 et la saisie des notes n'est permise qu'en SAISIE (regles-de-gestion § 5).
+- Pointages : associations F-25 E (opérateurs), notes F-25 V (RE) avec `referenceFicheReport`, conformes au contrat de l'interface.
+- Levée : toutes les épreuves ensemble, `{ motif, confirmation: 'LEVER' }` ; refus 409 `CONTROLE_MANQUANT` avec la liste des épreuves et des pointages manquants ; réponse : session et rapprochement par épreuve.

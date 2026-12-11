@@ -11,11 +11,14 @@ import { EnseignantsModule } from './enseignants/enseignants.module.js';
 import { ComptesModule } from './comptes/comptes.module.js';
 import { EtablissementModule } from './etablissement/etablissement.module.js';
 import { EtudiantsModule } from './etudiants/etudiants.module.js';
+import { EvaluationsModule } from './evaluations/evaluations.module.js';
 import { ImportsModule } from './imports/imports.module.js';
 import { InscriptionsModule } from './inscriptions/inscriptions.module.js';
 import { ParametrageModule } from './parametrage/parametrage.module.js';
+import { ParcoursModule } from './parcours/parcours.module.js';
 import { PrismaModule } from './prisma/prisma.service.js';
 import { SanteModule } from './sante/sante.controller.js';
+import { SessionsModule } from './sessions/sessions.module.js';
 
 @Global()
 @Module({})
@@ -44,6 +47,9 @@ export class AppModule {
         EnseignantsModule,
         ComptesModule,
         EtablissementModule,
+        ParcoursModule,
+        SessionsModule,
+        EvaluationsModule,
       ],
       controllers: [JournalController],
     };

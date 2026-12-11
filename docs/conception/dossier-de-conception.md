@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.49 – document vivant (dépôt GitHub) |
+| Version | 0.50 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -48,6 +48,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 
 | Version | Date | Auteur | Objet |
 | --- | --- | --- | --- |
+| 0.50 | 12/12/2026 | L. JOEL | Sessions, en-têtes de copies, saisie par anonymat et levée d'anonymat (I2-02, I2-04 à I2-06) |
 | 0.49 | 12/12/2026 | L. JOEL | Inscription annuelle, reçus et situation financière (I1-09) |
 | 0.48 | 12/12/2026 | L. JOEL | Comptes, profils et identité de l'établissement (I1-04, I1-05) |
 | 0.47 | 12/12/2026 | L. JOEL | Paramétrage de l'année (I1-06, I1-06b) : années (validation, clôture, duplication), formations, UE et matières avec contraintes C4, C5, C7, validation de la maquette, jeux de règles en circuit brouillon, soumission, validation, simulateur, enseignants et affectations aux matières avec un seul responsable validé par matière (C18) (§ 5, § 8, § 14 DA-33 ; partie 60) |
@@ -394,10 +395,12 @@ erDiagram
 | acquis | étudiant, niveau (matière, UE), code, année d'acquisition, note retenue, note de TD, crédits, origine (calcul, historique), référence du PV, validé par | Relié à l'année en cours par le **code** de la matière ou de l'UE, stable d'une année à l'autre ; créé au verrouillage (RG-26) ou repris de l'historique et validé par le responsable des examens |
 | paiement | inscription, nature (droits universitaires, frais médicaux), tranche, montant (FCFA entiers), date, n° de reçu, banque, code QR, statut (valide, annulé), certification (date, nom de l'agent du service financier, auteur de la saisie), motif d'un dépassement des droits annuels, annulation (demande : motif, auteur, date ; validation : auteur, date ; refus : motif, auteur, date), version | Unique (banque, n° de reçu) et code QR unique ; montant strictement positif ; jamais supprimé ; une annulation demandée ne prend effet qu'à sa validation par une autre personne (DA-37) |
 | session | année, semestre (1 ou 2), type (normale, rattrapage), statut (voir section 7) | Unique (année, semestre, type) |
+| session | année, semestre (1 ou 2), type (normale, rattrapage), statut (voir section 7), version | Unique (année, semestre, type) |
+| historique_etat_session | session, état avant, état, action, motif, auteur, date | Ajout seul (ni UPDATE ni DELETE pour le rôle applicatif) ; source de la frise d'É-13 |
 | note_td | inscription, matière, présence et participation, contrôle continu, version, auteur, motif, validée | Bornes 0 à 8 et 0 à 12 ; la dernière version valide fait foi |
-| epreuve | matière, session, date, salle, pointage des associations et des notes (auteur, date, référence de la fiche de report) | Unique (matière, session) ; levée d'anonymat impossible sans les deux pointages (RG-31) |
-| copie | épreuve, inscription, numéro d'anonymat | Unique (épreuve, numéro) et (épreuve, inscription) ; lisible par le seul responsable des examens tant que l'anonymat n'est pas levé |
-| note_examen | copie, note ou statut (absent…), version, auteur, motif | Note de 0 à 20 ; rattachée à la copie, jamais directement à l'étudiant |
+| epreuve | code de matière (et matière représentative), session, date, salle, plages de numéros (générale ou par formation), fins de saisie des en-têtes et des notes (RG-53), contrôle (auteur, date), pointage des associations (référence de la commission) et des notes (référence de la fiche de report), anonymat levé, version | Unique (session, code de matière) : toutes les formations qui partagent la matière composent ensemble ; levée d'anonymat impossible sans les deux pointages (RG-31) ; un pointage s'efface quand la donnée pointée change |
+| copie | épreuve, inscription (nulle si matricule inconnu), numéro d'anonymat, matricule saisi, rattachement, composé sans autorisation, annulation et rattachement motivés (auteur, date), version | Unique (épreuve, numéro) et (épreuve, inscription) parmi les copies **non annulées** (index uniques partiels) ; correspondance servie au seul droit F-20 V |
+| note_examen | copie, note ou statut (absent…), version, auteur, motif | Note de 0 à 20 ; rattachée à la copie, jamais directement à l'étudiant ; ajout seul (ni UPDATE ni DELETE pour le rôle applicatif) |
 | resultat | inscription, session, niveau d'agrégation (matière, UE, semestre, année), référence, note calculée, note délibérée, statut, crédits acquis, cote et points (RG-27), exécution de calcul | Produit uniquement par le moteur ; remplacé à chaque recalcul tant que la session n'est pas verrouillée |
 | decision_jury | session, type (collective, individuelle), portée, borne inférieure, borne supérieure, note attribuée, inscription (si individuelle), motif, date du jury, saisie par | Jamais modifiée après verrouillage ; annulée par une nouvelle décision tracée |
 | requete | inscription, matière, session, motif, statut, décision, nouvelle note, dates | Une requête fondée crée une nouvelle version de note |
@@ -461,8 +464,8 @@ stateDiagram-v2
 
 | État | Ce qui est permis | Qui fait passer à l'état suivant |
 | --- | --- | --- |
-| Ouverte | Saisie des en-têtes de copies (anonymat + matricule) | Opérateur de saisie des en-têtes |
-| Saisie | Saisie des notes d'examen par anonymat | Opérateur de saisie des notes |
+| Ouverte | Saisie des en-têtes de copies (anonymat + matricule) ; le premier en-tête fait passer en « Saisie » | Opérateur de saisie des en-têtes |
+| Saisie | Saisie des en-têtes et des notes d'examen par anonymat, fins de saisie, pointages | Opérateurs de saisie ; responsable des examens (contrôle) |
 | Contrôlée | Vérification des listes, corrections motivées | Responsable des examens |
 | Anonymat levé | Rapprochement copie – étudiant | Responsable des examens |
 | Calculée | Consultation des résultats par matière | Système, sur demande du responsable des examens |
@@ -470,6 +473,8 @@ stateDiagram-v2
 | Délibérée | Saisie des décisions collectives et individuelles | Secrétaire du jury |
 | Publiée | Requêtes des étudiants, recalcul ciblé | Responsable des examens |
 | Verrouillée | Lecture seule ; réouverture motivée et tracée | Responsable des examens |
+
+La table « action × états permis × droit × état d'arrivée » est écrite une seule fois dans `apps/api/src/sessions/sessions.etats.ts` ; chaque écriture prend le verrou consultatif de la session (partagé pour les saisies, exclusif pour les transitions), relit l'état dans sa transaction et le vérifie par cette table ; un test vérifie que le `@Droit` de chaque route est celui de la table et un autre appelle chaque action dans chacun des neuf états (DA-41).
 
 La session normale du 1er semestre passe directement de « Calculée » à « Publiée », faute de délibération (RG-10).
 
@@ -505,8 +510,10 @@ L'interface et le serveur communiquent uniquement par une API REST en JSON, docu
 | `/etudiants/{id}/corrections` | Demande et validation de correction d'identité | GS ; le responsable de la faculté valide |
 | `/inscriptions/{id}/moratoires`, `/sessions/{id}/retenues` | Moratoires ; liste et levée des résultats retenus | GS ; le responsable de la faculté valide |
 | `/sessions` et ses actions | Cycle de vie (section 7) | RE, SJ |
-| `/epreuves/{id}/copies` | Saisie des en-têtes de copies | OSE ; correspondance complète visible de RE seul |
-| `/copies/{id}/notes` | Saisie et correction des notes d'examen | OSN ; RE valide |
+| `/sessions/{id}/epreuves`, `/epreuves/{id}`, `/epreuves/{id}/intervalle`, `/epreuves/{id}/inscrits`, `/epreuves/{id}/terminer-en-tetes`, `/terminer-notes`, `/pointage-associations`, `/pointage-notes` | Épreuves, plages, encart d'identification, fins de saisie, double contrôle | OSE, OSN, RE |
+| `/epreuves/{id}/copies`, `/copies/{id}/annuler`, `/copies/{id}/rattacher` | Saisie des en-têtes de copies ; annulation et rattachement motivés | OSE (numéros seuls) ; correspondance complète au seul droit F-20 V (RE) |
+| `/epreuves/{id}/notes`, `/copies/{id}/note` | Grille anonyme et saisie des notes d'examen (nouvelle version à chaque correction) | OSN |
+| `/sessions/{id}/controler`, `/renvoyer-saisie`, `/lever-anonymat` | Contrôle et levée d'anonymat (É-12) | RE |
 | `/notes-td` | Saisie, import, validation | OSE ; RE valide |
 | `/sessions/{id}/resultats` | Lecture des résultats calculés | RE, SJ, RF ; ENS pour ses matières |
 | `/sessions/{id}/decisions` | Décisions collectives et individuelles, aperçu de l'effet | SJ |
@@ -752,6 +759,8 @@ Scripts racine : `pnpm dev` (API et interface), `pnpm build`, `pnpm test`, `pnpm
 | DA-35 | Comptes et profils sans code de profil : l'« administrateur » (garde-fou du dernier administrateur) est le compte actif qui détient F-52 E ; un profil de `validation_affectation` est sans effet tant que `affectation_role.valide_par_id` est vide (même filtre pour la session et `/moi`) ; les cumuls internes à un profil composé n'exigent pas de motif de dérogation ; mot de passe provisoire tiré par le générateur cryptographique et renvoyé une seule fois | Adoptée | 12/12/2026 |
 | DA-36 | Identité de l'établissement en versions à circuit (brouillon, soumise, validée) : `numero` numérote les versions, `version` sert au contrôle de concurrence ; une version validée dont la date d'effet est arrivée devient la version en vigueur à la première lecture (bascule journalisée, index unique partiel C8), sans tâche planifiée ; logos reconnus et mesurés par la lecture de leurs premiers octets (PNG, JPEG), sans bibliothèque d'image, servis sans connexion sous un nom aléatoire | Adoptée | 12/12/2026 |
 | DA-37 | Effets d'un reçu sur les retenues et les moratoires calculés dans la transaction de son enregistrement : dès que les droits valides de l'inscription atteignent le seuil de publication (`retenue.seuilPublication` = DROITS_ANNUELS, seuil du semestre 2 de l'inscription, RG-24 compris), ses `retenue_resultats` actives sont levées (`RETENUE_LEVEE`) et ses moratoires validés passent `REGULARISE` ; annulation d'un paiement en deux temps portée par des colonnes de `paiement` (demande, validation, refus), sans table de demandes, l'auteur de la demande ne pouvant pas l'examiner | Adoptée | 12/12/2026 |
+| DA-41 | Machine à états de la session écrite une seule fois (`sessions.etats.ts` : action, états permis, droit, état d'arrivée), appliquée sous verrou consultatif de la session (partagé pour les saisies, exclusif pour les transitions) ; historique des états en table d'ajout seul (`historique_etat_session`) plutôt que relu dans le journal d'audit | Adoptée | 12/12/2026 |
+| DA-42 | Anonymat garanti par le serveur : schémas de réponse **stricts** (Zod `.strict()`) vérifiés à chaque réponse servie aux opérateurs ; correspondance au seul droit F-20 V, consultation journalisée ; séparation épreuve par épreuve dans les deux sens (en-têtes, annulation, rattachement ou consultation de la correspondance ⟂ saisie ou lecture des notes), quel que soit le mode de séparation ; journal d'audit du circuit sans identité à côté d'une copie | Adoptée | 12/12/2026 |
 
 **Fiches détaillées des décisions structurantes**
 

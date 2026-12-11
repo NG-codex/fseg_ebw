@@ -37,5 +37,12 @@
 
 Critère supplémentaire : un utilisateur titulaire du profil OSE reçoit 403 sur cet écran et sur `PUT /copies/{id}/note`, même par l'URL ; l'attribution simultanée des profils OSE et OSN à une même personne est refusée (É-20).
 
+## Écarts (I2-05, 12/12/2026)
+- La grille est servie par `GET /epreuves/{id}/notes` (F-23 L) et non `GET /epreuves/{id}/copies?vue=notes` : une route ne porte qu'un `@Droit` (DA-28) et l'opérateur des notes n'a pas F-20. Réponse `{ contexte, compteurs, copies: CopieAnonyme[] }`, schéma strict vérifié à chaque réponse.
+- La liste des épreuves d'une session (`GET /sessions/{id}/epreuves`) demande F-28 L (OSE, OSN, RE) et non F-20 L, que l'opérateur des notes n'a pas.
+- Absent : `{ absent: true }` sans note ; une ressaisie identique n'écrit rien ; une correction exige `motif` et la version lue (409 `VERSION_PERIMEE` sinon).
+- Critère 4 (double saisie) et critère 5 : contrôles de l'interface. Critère 6 : « Terminer la saisie » (`POST /epreuves/{id}/terminer-notes`) enregistre la clôture ; l'impression E-06 viendra avec les éditions ; une note modifiée ensuite rouvre la saisie et efface le pointage des notes.
+- Qui a vu la correspondance d'une épreuve (en-têtes saisis, annulés, rattachés, vue complète consultée) n'en saisit ni n'en lit les notes avant la levée (403 `SEPARATION_ANONYMAT`), quel que soit le mode de séparation.
+
 ## Phase 3 (Q78)
 En complément de la saisie manuelle, qui reste le mode normal et inchangé : mode « Lecture » (**phase 3**, absent du POC) : dépôt des fiches de report pré-imprimées (G11) numérisées, notes proposées à vérifier à côté des cases lues, confirmation, puis enregistrement par la saisie habituelle (É-29, F-75, RG-49). Les images d'en-têtes ne sont jamais accessibles depuis cet écran. Le mode manuel reste toujours disponible.

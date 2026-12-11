@@ -26,13 +26,13 @@ Mis à jour par le développeur à la fin de chaque tâche du plan d'incréments
 | I1-09 | Terminé | 12/12/2026 | Autorisations (É-08, export Excel compris), moratoires (É-25, onglet Moratoires), inscription annuelle, reçus, certification, annulation en deux temps et situation financière (É-07), levée automatique des retenues (RG-30). Restent : pièce jointe du moratoire, passage EXPIRE par tâche quotidienne (file des tâches différées), message É-22 et alerte RG-25 (I1-12). Voir le journal du 12/12/2026 |
 | I1-10 | À faire | | |
 | I1-11 | À faire | | |
-| I1-12 | À faire | | |
+| I1-12 | En cours | 12/12/2026 | Partie utile aux examens faite : génération des lignes COURANTE (une inscription, une formation, une année), consultation, validation par RE. Restent les lignes REPRISE et DETTE à la main (RG-22), les dispenses par les acquis (RG-20 ; d'ici là la saisie de l'en-tête refuse une matière acquise), l'écran É-22 et les acquis historiques (F-59). Voir le journal du 12/12/2026 |
 | I2-01 | Terminé | 12/12/2026 | `calculerSession` et fonctions réutilisables dans `packages/calcul` ; 98 tests (E1 à E30 hors paiements, L01 à L15, relevé de SYGETU), couverture 100 %. Interface du § 3 complétée (pondérations, indicateur « (R) », notes de rattrapage, anomalie MOYENNE_NON_CALCULEE) ; E7 corrigé (borne exclue) ; colonne « (R) » à ajouter au modèle `Resultat` avec I2-07. Voir le journal du 12/12/2026 |
-| I2-02 | À faire | | |
+| I2-02 | Terminé | 12/12/2026 | Table des états unique (`sessions.etats.ts`, DA-41) ; transitions jusqu'à ANONYMAT_LEVE routées, suivantes déclarées ; session de rattrapage avec I2-08. Voir le journal du 12/12/2026 |
 | I2-03 | À faire | | |
-| I2-04 | À faire | | |
-| I2-05 | À faire | | |
-| I2-06 | À faire | | |
+| I2-04 | Terminé | 12/12/2026 | Critères É-10 couverts sauf l'impression (critères 4 et 11 : clôture enregistrée, PDF avec les éditions) ; plages par formation. Voir le journal du 12/12/2026 |
+| I2-05 | Terminé | 12/12/2026 | Grille servie par `GET /epreuves/{id}/notes` (écart au contrat de l'interface) ; double saisie côté interface. Voir le journal du 12/12/2026 |
+| I2-06 | Terminé | 12/12/2026 | Contrôle par épreuve ou global ; correction par RE via renvoi en saisie ; listes imprimées avec les éditions. Voir le journal du 12/12/2026 |
 | I2-07 | À faire | | |
 | I2-08 | À faire | | |
 | I2-09 | À faire | | |

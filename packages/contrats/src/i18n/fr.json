@@ -44,7 +44,11 @@
       "IDENTIFIANT_DEJA_UTILISE": "Cet identifiant existe déjà ou a déjà été utilisé : un identifiant n'est jamais réattribué.",
       "PROFILS_INCOMPATIBLES": "Ces profils ne peuvent pas être attribués à la même personne.",
       "DERNIER_ADMINISTRATEUR": "Impossible sur le dernier administrateur actif : l'application resterait sans administrateur.",
-      "PROPRE_COMPTE": "Impossible sur votre propre compte."
+      "PROPRE_COMPTE": "Impossible sur votre propre compte.",
+      "SEPARATION_ANONYMAT": "Vous avez saisi les en-têtes de cette épreuve (ou consulté sa correspondance anonymat – étudiant) : vous ne pouvez pas en saisir ni en consulter les notes avant la levée d'anonymat, et inversement.",
+      "SAISIE_INCOMPLETE": "Le contrôle est impossible : des épreuves ne sont pas complètes (saisie non terminée ou copies sans note).",
+      "CONTROLE_MANQUANT": "La levée d'anonymat est impossible : des épreuves n'ont pas leurs deux pointages (associations et notes).",
+      "MATIERE_ACQUISE": "Cette matière est déjà acquise par l'étudiant : aucune nouvelle copie ne peut être enregistrée."
     },
     "motDePasse": {
       "tropCourt": "Le mot de passe doit contenir au moins 10 caractères.",
@@ -200,6 +204,45 @@
       "dejaInscrit": "Cet étudiant est déjà inscrit pour {{annee}} en {{formation}}.",
       "formationFermee": "La formation choisie n'appartient pas à l'année académique ouverte.",
       "etudiantBloque": "Ce matricule est bloqué : aucune nouvelle inscription n'est possible tant qu'il n'est pas débloqué."
+    },
+    "copie": {
+      "numeroFormat": "Le numéro d'anonymat doit comporter quatre chiffres (ex. 0457).",
+      "numeroPris": "Le numéro {{numero}} est déjà attribué dans cette épreuve.",
+      "etudiantDejaSaisi": "Cet étudiant a déjà un numéro d'anonymat pour cette épreuve.",
+      "horsProgramme": "Cette matière ne figure pas au programme de l'étudiant {{matricule}} : vérifiez le matricule.",
+      "programmeNonValide": "Programme non validé : l'étudiant {{matricule}} ne peut pas recevoir de numéro d'anonymat tant que le responsable des examens n'a pas validé son programme.",
+      "dejaNotee": "Cette copie a déjà une note : l'association ne peut plus être annulée.",
+      "annulee": "Cette copie est annulée.",
+      "dejaRattachee": "Cet en-tête est déjà rattaché à un étudiant.",
+      "rechercheCourte": "Saisissez au moins 3 caractères du matricule."
+    },
+    "note": {
+      "format": "Saisissez une note avec au plus deux décimales (ex. 12,50).",
+      "horsBareme": "La note doit être comprise entre 0 et 20.",
+      "requise": "Saisissez la note ou cochez « Absent ».",
+      "absentAvecNote": "Un étudiant absent n'a pas de note : laissez la note vide.",
+      "motifCorrection": "Une correction de note exige un motif."
+    },
+    "epreuve": {
+      "intervalle": "Le dernier numéro de la plage doit suivre le premier.",
+      "formationHorsEpreuve": "Cette formation ne compose pas cette épreuve.",
+      "enTetesNonTermines": "Terminez d'abord la saisie des en-têtes de l'épreuve.",
+      "notesNonTerminees": "Terminez d'abord la saisie des notes de l'épreuve.",
+      "referenceFiche": "Saisissez la référence de la fiche de report.",
+      "controlee": "L'épreuve est contrôlée : la saisie est close. Les corrections passent par le responsable des examens.",
+      "nonControlee": "Aucune épreuve contrôlée à renvoyer en saisie."
+    },
+    "session": {
+      "rattrapage": "La session de rattrapage se crée depuis la session normale publiée.",
+      "anneeCloturee": "L'année académique est clôturée."
+    },
+    "programme": {
+      "perimetreRequis": "Choisissez une formation ou une année.",
+      "dejaValide": "Ce programme est déjà validé.",
+      "vide": "Ce programme n'a aucune ligne : générez-le d'abord."
+    },
+    "anonymat": {
+      "confirmation": "Tapez LEVER pour confirmer la levée de l'anonymat."
     }
   },
   "imports": {

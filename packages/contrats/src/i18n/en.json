@@ -44,7 +44,11 @@
       "IDENTIFIANT_DEJA_UTILISE": "This username already exists or has already been used: a username is never reassigned.",
       "PROFILS_INCOMPATIBLES": "These profiles cannot be assigned to the same person.",
       "DERNIER_ADMINISTRATEUR": "Not possible on the last active administrator: the application would be left without an administrator.",
-      "PROPRE_COMPTE": "Not possible on your own account."
+      "PROPRE_COMPTE": "Not possible on your own account.",
+      "SEPARATION_ANONYMAT": "You entered the script headers of this exam (or viewed its anonymity number – student correspondence): you cannot enter or view its marks before anonymity is lifted, and vice versa.",
+      "SAISIE_INCOMPLETE": "The check cannot be done: some exams are incomplete (entry not finished or scripts without a mark).",
+      "CONTROLE_MANQUANT": "Anonymity cannot be lifted: some exams do not have both checks (associations and marks).",
+      "MATIERE_ACQUISE": "The student has already passed this course: no new script can be recorded."
     },
     "motDePasse": {
       "tropCourt": "The password must be at least 10 characters long.",
@@ -200,6 +204,45 @@
       "dejaInscrit": "This student is already enrolled for {{annee}} in {{formation}}.",
       "formationFermee": "The chosen programme does not belong to the open academic year.",
       "etudiantBloque": "This student ID is blocked: no new enrolment is possible until it is unblocked."
+    },
+    "copie": {
+      "numeroFormat": "The anonymity number must have four digits (e.g. 0457).",
+      "numeroPris": "Number {{numero}} is already assigned in this exam.",
+      "etudiantDejaSaisi": "This student already has an anonymity number for this exam.",
+      "horsProgramme": "This course is not in the programme of student {{matricule}}: check the registration number.",
+      "programmeNonValide": "Programme not validated: student {{matricule}} cannot receive an anonymity number until the head of examinations validates the programme.",
+      "dejaNotee": "This script already has a mark: the association can no longer be cancelled.",
+      "annulee": "This script has been cancelled.",
+      "dejaRattachee": "This header is already linked to a student.",
+      "rechercheCourte": "Enter at least 3 characters of the registration number."
+    },
+    "note": {
+      "format": "Enter a mark with at most two decimals (e.g. 12.50).",
+      "horsBareme": "The mark must be between 0 and 20.",
+      "requise": "Enter the mark or tick “Absent”.",
+      "absentAvecNote": "An absent student has no mark: leave the mark empty.",
+      "motifCorrection": "A mark correction requires a reason."
+    },
+    "epreuve": {
+      "intervalle": "The last number of the range must follow the first.",
+      "formationHorsEpreuve": "This programme does not sit this exam.",
+      "enTetesNonTermines": "First finish the header entry of the exam.",
+      "notesNonTerminees": "First finish the mark entry of the exam.",
+      "referenceFiche": "Enter the reference of the teacher's mark sheet.",
+      "controlee": "The exam has been checked: entry is closed. Corrections go through the head of examinations.",
+      "nonControlee": "No checked exam to send back to entry."
+    },
+    "session": {
+      "rattrapage": "The resit session is created from the published normal session.",
+      "anneeCloturee": "The academic year is closed."
+    },
+    "programme": {
+      "perimetreRequis": "Choose a programme or a year.",
+      "dejaValide": "This programme has already been validated.",
+      "vide": "This programme has no line: generate it first."
+    },
+    "anonymat": {
+      "confirmation": "Type LEVER to confirm lifting anonymity."
     }
   },
   "imports": {

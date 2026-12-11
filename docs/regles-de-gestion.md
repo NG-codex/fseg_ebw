@@ -387,11 +387,14 @@ VERROUILLEE → DELIBEREE       (réouverture motivée, RE)
 
 | Action (route) | États autorisés | Profil |
 | --- | --- | --- |
-| Saisir les en-têtes de copies | OUVERTE, SAISIE | OSE |
+| Saisir les en-têtes de copies (le premier fait passer la session de OUVERTE à SAISIE) ; fixer la plage de numéros ; terminer la saisie des en-têtes | OUVERTE, SAISIE | OSE |
+| Annuler un en-tête (avant toute note) | OUVERTE, SAISIE | RE |
+| Rattacher un en-tête au matricule inconnu | OUVERTE à ANONYMAT_LEVE | RE, motif obligatoire |
 | Saisir / corriger note d'examen | SAISIE | OSN |
 | Marquer contrôlée | SAISIE | RE |
-| Renvoyer en saisie | CONTROLEE | RE |
-| Pointer les associations et les notes (RG-31) | SAISIE, CONTROLEE | RE, sur la vérification de la commission de contrôle |
+| Renvoyer en saisie une épreuve contrôlée (la session revient en SAISIE) | SAISIE, CONTROLEE | RE, motif obligatoire |
+| Pointer les associations (RG-31) | SAISIE, CONTROLEE | OSE ou OSN (F-25 E), sur la vérification de la commission de contrôle |
+| Pointer les notes contre la fiche de report (RG-31) | SAISIE, CONTROLEE | RE (F-25 V), sur la vérification de la commission de contrôle |
 | Lever l'anonymat | CONTROLEE, après les deux pointages (RG-31) | RE |
 | Calculer | ANONYMAT_LEVE, CALCULEE | RE |
 | Éditer PV provisoire | CALCULEE | RE |
@@ -401,6 +404,8 @@ VERROUILLEE → DELIBEREE       (réouverture motivée, RE)
 | Traiter une requête fondée | PUBLIEE | RE |
 | Verrouiller | PUBLIEE (délai de requêtes écoulé) | RE |
 | Rouvrir | VERROUILLEE | RE, motif obligatoire |
+
+« Marquer contrôlée » porte sur une épreuve ou sur toutes : la session passe en CONTROLEE quand toutes ses épreuves le sont (É-12). Cette table est appliquée par un seul fichier, `apps/api/src/sessions/sessions.etats.ts`, qui déclare aussi le droit de chaque action ; toute action hors état renvoie 409 `ETAT_SESSION_INVALIDE`.
 
 Les épreuves et la liste d'anonymats d'une session sont construites à partir des lignes de programme non dispensées et non annulées (RG-19), toutes formations confondues pour une même matière.
 

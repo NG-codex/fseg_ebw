@@ -78,6 +78,13 @@ const COLONNES_EXPORT = [
   'echeance',
 ] as const;
 
+const AVEC_SITUATION = {
+  etudiant: true,
+  formation: { include: { niveau: true, specialite: true } },
+  paiements: true,
+  moratoires: true,
+} satisfies Prisma.InscriptionInclude;
+
 @Injectable()
 export class AutorisationsService {
   constructor(
@@ -98,12 +105,7 @@ export class AutorisationsService {
     };
     const inscriptions = await this.prisma.client.inscription.findMany({
       where: { formation },
-      include: {
-        etudiant: true,
-        formation: { include: { niveau: true, specialite: true } },
-        paiements: true,
-        moratoires: true,
-      },
+      include: AVEC_SITUATION,
       orderBy: [{ etudiant: { noms: 'asc' } }, { etudiant: { prenoms: 'asc' } }],
     });
 
@@ -190,5 +192,28 @@ export class AutorisationsService {
     }
     feuille.columns.forEach((c) => (c.width = 18));
     return Buffer.from(await classeur.xlsx.writeBuffer());
+  }
+
+  // Autorisation à composer de quelques inscriptions d'une même année (saisie des en-têtes, É-10, RG-39) :
+  // même règle et mêmes seuils que la liste d'É-08. 422 si l'année n'a pas de jeu de règles validé.
+  async autorisationsDe(
+    anneeId: string,
+    inscriptionIds: string[],
+    semestre: 1 | 2,
+  ): Promise<Map<string, { autorise: boolean; motifs: string[] }>> {
+    const annee = await this.annees.anneeOuOuverte(anneeId);
+    const jeu = await this.annees.jeuReglesEnVigueur(annee.id);
+    if (!jeu) throw erreurs.regleMetier('erreurs.autorisations.sansJeuRegles');
+    const inscriptions = await this.prisma.client.inscription.findMany({
+      where: { id: { in: inscriptionIds } },
+      include: AVEC_SITUATION,
+    });
+    const maintenant = new Date();
+    return new Map(
+      inscriptions.map((i) => {
+        const r = evaluerAutorisation(i, i.etudiant.matricule, annee.libelle, semestre, jeu.parametres, maintenant);
+        return [i.id, { autorise: r.autorise, motifs: r.motifs }];
+      }),
+    );
   }
 }

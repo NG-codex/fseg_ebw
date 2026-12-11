@@ -36,5 +36,13 @@
 10. Un utilisateur titulaire du profil OSN reçoit 403 sur cet écran et sur `POST /epreuves/{id}/copies`, même par l'URL.
 11. « Terminer la saisie » de l'épreuve ouvre l'impression de la liste anonymats – matricules – noms (E-05, « CONFIDENTIEL ») ; la saisie n'est close qu'après génération du PDF ; toute réimpression est journalisée (RG-53).
 
+## Écarts (I2-04, 12/12/2026)
+- Plage : `PUT /epreuves/{id}/intervalle` `{ debut, fin, formationId? }` (F-20 E, contrat de l'interface) ; une plage par formation remplace la plage générale pour les étudiants de cette formation (matière commune, RG-31). Numéros à quatre chiffres (A CONFIRMER, Q14).
+- Refusés en plus de RG-39 : matière acquise (422 `MATIERE_ACQUISE`, RG-20), matière hors du programme de l'étudiant et programme non validé (422). Un matricule sans étudiant, ou d'un étudiant non inscrit cette année, est enregistré « matricule inconnu ».
+- L'auteur des notes d'une épreuve ne peut pas en saisir les en-têtes (séparation dans les deux sens, 403 `SEPARATION_ANONYMAT`) ; la vue complète consultée avant la levée est journalisée et interdit ensuite à son lecteur la saisie des notes de l'épreuve.
+- « Associations pointées » : F-25 E (OSE ou OSN, contrat de l'interface), après « Terminer la saisie » des en-têtes.
+- Critère 11 (RG-53) : « Terminer la saisie » (`POST /epreuves/{id}/terminer-en-tetes`) enregistre la clôture ; l'impression E-05 viendra avec le service des éditions. Un en-tête saisi, annulé ou rattaché ensuite rouvre la saisie et efface le pointage des associations.
+- Critère 4 (liste imprimée) : avec les éditions.
+
 ## Phase 3 (Q78)
 En complément de la saisie manuelle, qui reste le mode normal et inchangé : mode « Lecture » (**phase 3**, absent du POC) : dépôt d’un lot d'en-têtes numérisés, valeurs proposées (anonymat, matricule) à vérifier à côté des images, confirmation, puis enregistrement par la saisie habituelle (É-29, F-74, RG-49). Le mode manuel reste toujours disponible.

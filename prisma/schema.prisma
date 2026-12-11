@@ -866,9 +866,27 @@ model Session {
   decisions  DecisionJury[]
   executions ExecutionCalcul[]
   requetes   Requete[]
+  historique HistoriqueEtatSession[]
 
   @@unique([anneeId, semestre, type])
   @@map("session")
+}
+
+// Historique des états d'une session (frise d'É-13, § 7) : une ligne par transition, en ajout seul (le rôle
+// applicatif n'a ni UPDATE ni DELETE sur la table). La première ligne (etatAvant nul) est la création.
+model HistoriqueEtatSession {
+  id        String       @id @default(uuid())
+  sessionId String       @map("session_id")
+  session   Session      @relation(fields: [sessionId], references: [id])
+  etatAvant EtatSession? @map("etat_avant")
+  etat      EtatSession
+  action    String // action de la table des états (sessions.etats.ts) : CREER, SAISIR_EN_TETE, CONTROLER…
+  motif     String?
+  parId     String       @map("par_id")
+  le        DateTime     @default(now())
+
+  @@index([sessionId, le])
+  @@map("historique_etat_session")
 }
 
 // Notes de TD : une ligne par version. La version courante = max(version) avec annulee = false.
@@ -893,26 +911,42 @@ model NoteTd {
   @@map("note_td")
 }
 
+// Une épreuve par code de matière et par session : toutes les formations qui partagent la matière (même code)
+// composent ensemble (regles-de-gestion § 5). `matiereId` désigne une matière représentative de ce code.
 model Epreuve {
-  id                        String    @id @default(uuid())
-  matiereId                 String    @map("matiere_id")
-  matiere                   Matiere   @relation(fields: [matiereId], references: [id])
-  sessionId                 String    @map("session_id")
-  session                   Session   @relation(fields: [sessionId], references: [id])
-  date                      DateTime?
-  salleId                   String?   @map("salle_id")
-  salle                     Salle?    @relation(fields: [salleId], references: [id])
-  notesValidees             Boolean   @default(false) @map("notes_validees")
-  anonymatLeve              Boolean   @default(false) @map("anonymat_leve")
-  // Double contrôle avant levée d'anonymat (RG-31)
-  associationsPointeesParId String?   @map("associations_pointees_par_id") // liste anonymat + nom + matricule vérifiée
-  associationsPointeesLe    DateTime? @map("associations_pointees_le")
-  notesPointeesParId        String?   @map("notes_pointees_par_id") // notes saisies pointées contre la fiche de report de l'enseignant
-  notesPointeesLe           DateTime? @map("notes_pointees_le")
-  referenceFicheReport      String?   @map("reference_fiche_report") // référence de la fiche de report signée par l'enseignant
-  copies                    Copie[]
+  id                            String    @id @default(uuid())
+  matiereId                     String    @map("matiere_id")
+  matiere                       Matiere   @relation(fields: [matiereId], references: [id])
+  codeMatiere                   String    @map("code_matiere") // code commun aux matières de l'épreuve (RG-20 : stable)
+  sessionId                     String    @map("session_id")
+  session                       Session   @relation(fields: [sessionId], references: [id])
+  date                          DateTime?
+  salleId                       String?   @map("salle_id")
+  salle                         Salle?    @relation(fields: [salleId], references: [id])
+  // Plages de numéros tamponnés (É-10) : [{ debut, fin, formationId }] ; formationId nul = plage générale.
+  // Elles servent seulement à signaler un numéro hors plage (Q14 : aucun numéro attribué par l'application).
+  intervalles                   Json      @default("[]")
+  // Fin de saisie (RG-53) : enregistrée par « Terminer la saisie » ; une écriture ultérieure la rouvre.
+  enTetesTerminesLe             DateTime? @map("en_tetes_termines_le")
+  enTetesTerminesParId          String?   @map("en_tetes_termines_par_id")
+  notesTermineesLe              DateTime? @map("notes_terminees_le")
+  notesTermineesParId           String?   @map("notes_terminees_par_id")
+  notesValidees                 Boolean   @default(false) @map("notes_validees") // épreuve contrôlée (É-12)
+  notesValideesParId            String?   @map("notes_validees_par_id")
+  notesValideesLe               DateTime? @map("notes_validees_le")
+  anonymatLeve                  Boolean   @default(false) @map("anonymat_leve")
+  // Double contrôle avant levée d'anonymat (RG-31) ; remis à zéro dès que la donnée pointée change.
+  associationsPointeesParId     String?   @map("associations_pointees_par_id") // liste anonymat + nom + matricule vérifiée
+  associationsPointeesLe        DateTime? @map("associations_pointees_le")
+  referencePointageAssociations String?   @map("reference_pointage_associations") // référence de la commission de contrôle
+  notesPointeesParId            String?   @map("notes_pointees_par_id") // notes saisies pointées contre la fiche de report de l'enseignant
+  notesPointeesLe               DateTime? @map("notes_pointees_le")
+  referenceFicheReport          String?   @map("reference_fiche_report") // référence de la fiche de report signée par l'enseignant
+  version                       Int       @default(1)
+  copies                        Copie[]
 
   @@unique([matiereId, sessionId])
+  @@unique([sessionId, codeMatiere])
   @@map("epreuve")
 }
 
@@ -931,12 +965,22 @@ model Copie {
   composeSansAutorisation Boolean            @default(false) @map("compose_sans_autorisation") // étudiant non autorisé (paiement) : copie acceptée, résultats retenus (RG-30)
   annulee                 Boolean            @default(false)
   motifAnnulation         String?            @map("motif_annulation")
+  annuleeParId            String?            @map("annulee_par_id")
+  annuleeLe               DateTime?          @map("annulee_le")
+  // Rattachement par RE d'un en-tête au matricule inconnu (RG-39), avec motif
+  rattacheeParId          String?            @map("rattachee_par_id")
+  rattacheeLe             DateTime?          @map("rattachee_le")
+  motifRattachement       String?            @map("motif_rattachement")
   creeParId               String             @map("cree_par_id")
   creeLe                  DateTime           @default(now()) @map("cree_le")
+  version                 Int                @default(1)
   notes                   NoteExamen[]
 
-  @@unique([epreuveId, numeroAnonymat])
-  @@unique([epreuveId, inscriptionId])
+  // Unicités RG-18 (épreuve, n° d'anonymat) et (épreuve, inscription) : posées en SQL par des index uniques
+  // PARTIELS (copies non annulées seulement), qu'une annulation libère ; Prisma ne les exprime pas (migration
+  // circuit_examen). Les index ci-dessous ne servent qu'aux recherches.
+  @@index([epreuveId, numeroAnonymat])
+  @@index([epreuveId, inscriptionId])
   @@map("copie")
 }
 

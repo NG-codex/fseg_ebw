@@ -27,6 +27,11 @@ const ConfigSchema = z
     HABILITATIONS_FICHIER: z.string().optional(),
     // Fichiers déposés et produits (imports, éditions, pièces) : /var/lib/fseg en production, stockage/ du dépôt en développement.
     CHEMIN_STOCKAGE: z.string().optional(),
+    // Tâches différées (dossier § 3.9) : travailleur intégré à l'API, désactivé par défaut sous NODE_ENV=test (un
+    // test qui en a besoin le démarre explicitement) ; tâches prises en parallèle ; intervalle d'interrogation.
+    TACHES_ACTIVES: z.enum(['true', 'false']).optional(),
+    TACHES_PARALLELES: z.coerce.number().int().min(1).max(8).default(2),
+    TACHES_INTERVALLE_MS: z.coerce.number().int().min(50).default(1000),
     // Phase livrée (contrat de l'interface, QA-04) : l'interface masque les entrées des phases suivantes.
     PHASE_LIVREE: z.coerce.number().int().min(1).max(3).default(1),
     // Journaux techniques (partie 96, P9, décision du 11/12/2026) : `complet` = corps des requêtes en entier
@@ -39,6 +44,7 @@ const ConfigSchema = z
   .transform((c) => ({
     ...c,
     LOG_PAYLOAD: c.LOG_PAYLOAD ?? (c.NODE_ENV === 'production' ? 'masque' : 'complet'),
+    TACHES_ACTIVES: c.TACHES_ACTIVES ? c.TACHES_ACTIVES === 'true' : c.NODE_ENV !== 'test',
     // Fichier journal : par défaut logs/api.<n>.log à la racine du dépôt en développement ; chemin relatif = depuis la racine.
     LOG_FICHIER: resoudreFichier(c.LOG_FICHIER ?? (c.NODE_ENV === 'development' ? 'logs/api' : undefined)),
     HABILITATIONS_FICHIER: resoudreFichier(c.HABILITATIONS_FICHIER ?? 'docs/habilitations.yaml')!,

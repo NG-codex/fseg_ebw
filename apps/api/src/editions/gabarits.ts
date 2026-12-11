@@ -1,0 +1,268 @@
+// Rendu HTML des éditions (dossier § 3.8, partie 50) : les gabarits de gabarits/ sont du HTML sans logique, avec trois
+// substitutions seulement :
+//   {{nom}}         valeur échappée ;
+//   {{{nom}}}       fragment HTML déjà construit ici (lignes de tableau, en-tête) ;
+//   {{@cle.texte}}  libellé du catalogue fr.json / en.json dans la langue du document (invariant 15).
+// L'en-tête et le pied ne sont jamais écrits dans un gabarit (invariant 9) : ils sont construits ici à partir de la
+// version de l'établissement enregistrée avec le document (É-21), puis insérés dans _entete.html et _pied.html.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { ElementsPied } from '@fseg/contrats';
+import { traduire, type Langue } from '../commun/i18n.js';
+import { RACINE } from '../config/config.js';
+
+export type Cellule = string | number | Date | null;
+
+export interface Colonne {
+  libelle: string;
+  type?: 'texte' | 'nombre' | 'montant' | 'date';
+  largeur?: string; // ex. « 9mm »
+}
+
+export interface Section {
+  titre?: string;
+  feuille: string; // nom de la feuille Excel
+  nouvellePage: boolean;
+  colonnes: Colonne[];
+  lignes: Cellule[][];
+  resume: string[]; // lignes sous le tableau : « Effectif : 42 », total…
+}
+
+// Document de type liste, entièrement résolu dans sa langue : seules les données restent à mettre en forme.
+export interface DocumentListe {
+  titre: string;
+  libelleType: string;
+  cartouche: { libelle: string; valeur: string }[];
+  dateEdition: string; // « Édition du : 12/12/2026 » (avec l'heure pour la liste des autorisés)
+  sections: Section[];
+}
+
+export interface DonneesEntete {
+  disposition: 'TEXTE_LOGO_TEXTE' | 'LOGO_TEXTE_LOGO';
+  lignesFr: string[];
+  lignesEn: string[];
+  coordonnees: string | null;
+  // Logos en adresses data: (image/png;base64,…) ; absents si le fichier n'est pas dans le stockage.
+  logos: { centre?: string; centreSecond?: string; gauche?: string; droit?: string };
+}
+
+export interface DonneesPied {
+  lignesFr: string[];
+  lignesEn: string[];
+  mention: string | null; // mention propre au type de document, dans la langue du document
+  libelleType: string;
+  // Éléments automatiques, chacun actif ou non et placé à gauche, au centre ou à droite (É-21, maquette V04).
+  elements: ElementsPied;
+  dateEdition: string;
+  reference: string | null; // document définitif
+  referenceCalcul: string | null;
+  versionEntete: number;
+}
+
+const DOSSIER = join(RACINE, 'gabarits');
+const cache = new Map<string, string>();
+
+export function lireGabarit(nom: string): string {
+  let g = cache.get(nom);
+  if (g === undefined) {
+    g = readFileSync(join(DOSSIER, nom), 'utf8');
+    if (nom.endsWith('.html')) g = g.replace(/<!--[\s\S]*?-->\s*/g, ''); // commentaires de conception, pas dans le document
+    cache.set(nom, g);
+  }
+  return g;
+}
+
+export function echapper(texte: string): string {
+  return texte
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// Remplit un gabarit. Une variable absente laisse une chaîne vide : un gabarit ne peut rien afficher qui ne vienne
+// des données, de l'établissement ou du catalogue.
+export function remplir(gabarit: string, valeurs: Record<string, string>, langue: Langue): string {
+  return gabarit
+    .replace(/\{\{\{\s*([\w.]+)\s*\}\}\}/g, (_t, nom: string) => valeurs[nom] ?? '')
+    .replace(/\{\{@\s*([\w.]+)\s*\}\}/g, (_t, cle: string) => echapper(traduire(cle, langue)))
+    .replace(/\{\{\s*([\w.]+)\s*\}\}/g, (_t, nom: string) => echapper(valeurs[nom] ?? ''));
+}
+
+// ─── formats (GUIDE-DEVELOPPEMENT.md, « Conventions ») ───
+
+const LOCALE: Record<Langue, string> = { FR: 'fr-FR', EN: 'en-GB' };
+const FUSEAU = 'Africa/Douala';
+
+export function formatNombre(n: number, langue: Langue): string {
+  return new Intl.NumberFormat(LOCALE[langue], { maximumFractionDigits: 2 }).format(n);
+}
+
+export function formatDate(d: Date): string {
+  return new Intl.DateTimeFormat('fr-FR', {
+    timeZone: FUSEAU,
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  }).format(d);
+}
+
+export function formatHeure(d: Date): string {
+  return new Intl.DateTimeFormat('fr-FR', { timeZone: FUSEAU, hour: '2-digit', minute: '2-digit' }).format(d);
+}
+
+export function formatCellule(c: Cellule, type: Colonne['type'], langue: Langue): string {
+  if (c === null) return '';
+  if (c instanceof Date) return formatDate(c);
+  if (typeof c === 'number' && (type === 'nombre' || type === 'montant')) return formatNombre(c, langue);
+  return String(c);
+}
+
+// ─── en-tête (_entete.html) ───
+
+// La police diminue avec le nombre de lignes, jusqu'à 7 pt pour 8 lignes (partie 50, « Bloc d'en-tête commun »).
+export function taillePoliceEntete(lignes: number): number {
+  return lignes <= 4 ? 9 : Math.max(7, 9 - (lignes - 4) * 0.5);
+}
+
+function lignes(textes: string[]): string {
+  return textes.map((t, i) => `<p class="ligne ligne-${i + 1}">${echapper(t)}</p>`).join('');
+}
+
+function logo(src: string | undefined, classe: string, langue: Langue): string {
+  return src ? `<img class="${classe}" src="${src}" alt="${echapper(traduire('editions.logo', langue))}">` : '';
+}
+
+export function htmlEntete(e: DonneesEntete, langue: Langue): string {
+  const centre = e.disposition === 'TEXTE_LOGO_TEXTE';
+  const logosCentre = centre
+    ? [
+        logo(e.logos.centre, 'logo', langue),
+        e.logos.centre && e.logos.centreSecond ? '<span class="filet-logos"></span>' : '',
+        logo(e.logos.centreSecond, 'logo', langue),
+      ].join('')
+    : '';
+  return remplir(
+    lireGabarit('_entete.html'),
+    {
+      disposition: e.disposition === 'TEXTE_LOGO_TEXTE' ? 'texte-logo-texte' : 'logo-texte-logo',
+      taillePolice: String(taillePoliceEntete(Math.max(e.lignesFr.length, e.lignesEn.length))),
+      lignesFr: lignes(e.lignesFr),
+      lignesEn: lignes(e.lignesEn),
+      logosCentre: logosCentre ? `<div class="entete-logos">${logosCentre}</div>` : '',
+      logoGauche: centre ? '' : `<div class="entete-logos">${logo(e.logos.gauche, 'logo', langue)}</div>`,
+      logoDroit: centre ? '' : `<div class="entete-logos">${logo(e.logos.droit, 'logo', langue)}</div>`,
+      coordonnees: e.coordonnees ? `<p class="entete-coordonnees">${echapper(e.coordonnees)}</p>` : '',
+    },
+    langue,
+  );
+}
+
+// ─── pied de page (_pied.html, gabarit de pied de Chromium : répété sur chaque page) ───
+
+// Chromium remplace le contenu des éléments pageNumber et totalPages à l'impression de chaque page.
+function pagination(langue: Langue): string {
+  const texte = echapper(traduire('editions.pied.page', langue, { page: '\u0001', total: '\u0002' }));
+  return texte
+    .replace('\u0001', '<span class="pageNumber"></span>')
+    .replace('\u0002', '<span class="totalPages"></span>');
+}
+
+export function htmlPied(p: DonneesPied, langue: Langue): string {
+  const el = p.elements;
+  // Le libellé du type ouvre la colonne de gauche ; la référence d'un document définitif est toujours imprimée, à la
+  // place de la référence de calcul ; l'empreinte ne peut pas figurer dans le document qu'elle identifie (journal).
+  const colonnes: Record<'GAUCHE' | 'CENTRE' | 'DROITE', string[]> = {
+    GAUCHE: [echapper(p.libelleType)],
+    CENTRE: [],
+    DROITE: [],
+  };
+  const placer = (e: ElementsPied[keyof ElementsPied], html: string, toujours = false) => {
+    if (html && (toujours || e.actif)) colonnes[e.position].push(html);
+  };
+  if (p.reference)
+    placer(el.referenceCalcul, echapper(traduire('editions.pied.reference', langue, { reference: p.reference })), true);
+  else if (p.referenceCalcul)
+    placer(
+      el.referenceCalcul,
+      echapper(traduire('editions.pied.referenceCalcul', langue, { reference: p.referenceCalcul })),
+    );
+  placer(el.versionEntete, echapper(traduire('editions.pied.versionEntete', langue, { version: p.versionEntete })));
+  placer(el.dateEdition, echapper(traduire('editions.pied.dateEdition', langue, { date: p.dateEdition })));
+  placer(el.pagination, pagination(langue));
+  const colonne = (c: string[]) => c.join('<span class="sep"> · </span>');
+  const communes =
+    p.lignesFr.length || p.lignesEn.length
+      ? `<div class="pied-lignes"><div>${lignes(p.lignesFr)}</div><div class="en">${lignes(p.lignesEn)}</div></div>`
+      : '';
+  return remplir(
+    lireGabarit('_pied.html'),
+    {
+      lignes: communes,
+      mention: p.mention ? `<div class="pied-mention">${echapper(p.mention)}</div>` : '',
+      gauche: colonne(colonnes.GAUCHE),
+      centre: colonne(colonnes.CENTRE),
+      droite: colonne(colonnes.DROITE),
+    },
+    langue,
+  );
+}
+
+// ─── document (gabarit du type, ex. liste.html) ───
+
+function htmlCartouche(c: DocumentListe['cartouche']): string {
+  if (!c.length) return '';
+  const lignesC = c
+    .map((x) => `<p><span class="libelle">${echapper(x.libelle)}</span> ${echapper(x.valeur)}</p>`)
+    .join('');
+  return `<section class="cartouche">${lignesC}</section>`;
+}
+
+function htmlSection(s: Section, langue: Langue): string {
+  const aligner = (c: Colonne) => (c.type === 'nombre' || c.type === 'montant' ? ' class="nombre"' : '');
+  const tetes = s.colonnes
+    .map(
+      (c) =>
+        `<th scope="col"${aligner(c)}${c.largeur ? ` style="width:${c.largeur}"` : ''}>${echapper(c.libelle)}</th>`,
+    )
+    .join('');
+  const corps = s.lignes.length
+    ? s.lignes
+        .map(
+          (l) =>
+            `<tr>${l.map((v, i) => `<td${aligner(s.colonnes[i]!)}>${echapper(formatCellule(v, s.colonnes[i]?.type, langue))}</td>`).join('')}</tr>`,
+        )
+        .join('')
+    : `<tr><td class="vide" colspan="${s.colonnes.length}">${echapper(traduire('editions.aucun', langue))}</td></tr>`;
+  const titre = s.titre ? `<h2 class="sous-titre">${echapper(s.titre)}</h2>` : '';
+  const resume = s.resume.map((r) => `<p>${echapper(r)}</p>`).join('');
+  return (
+    `<section class="partie${s.nouvellePage ? ' nouvelle-page' : ''}">${titre}` +
+    `<table class="liste"><thead><tr>${tetes}</tr></thead><tbody>${corps}</tbody></table>` +
+    `<div class="resume">${resume}</div></section>`
+  );
+}
+
+export function htmlDocument(
+  gabarit: string,
+  doc: DocumentListe,
+  o: { entete: string; provisoire: boolean; langue: Langue },
+): string {
+  return remplir(
+    lireGabarit(gabarit),
+    {
+      langue: o.langue.toLowerCase(),
+      style: lireGabarit('_style.css'),
+      titre: doc.titre,
+      dateEdition: doc.dateEdition,
+      entete: o.entete,
+      filigrane: o.provisoire
+        ? `<div class="filigrane" aria-hidden="true">${echapper(traduire('editions.filigrane', o.langue))}</div>`
+        : '',
+      cartouche: htmlCartouche(doc.cartouche),
+      sections: doc.sections.map((s) => htmlSection(s, o.langue)).join(''),
+    },
+    o.langue,
+  );
+}

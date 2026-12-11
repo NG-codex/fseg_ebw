@@ -188,6 +188,8 @@ Un contrôle de l'intégration continue vérifie que chaque clé existe dans les
 5. **Archivage** : pour un document définitif, référence unique (`FSEG-PV-2026-0142`), empreinte SHA-256 du PDF, fichier rangé sous `/var/lib/fseg/editions/AAAA/MM/` et ligne `DocumentEdite` ; un document provisoire porte le filigrane « PROVISOIRE » et n'est pas archivé.
 6. **Vérification** : la référence imprimée en pied de page se saisit dans É-17 pour retrouver le document et vérifier qu'il est toujours à jour.
 
+Réalisation (I1-10) : toute édition, même courte, passe par une tâche différée (`POST /editions` → 202) ; les gabarits sont du HTML sans logique (DA-39) ; un document provisoire est rangé sous `editions/provisoires/` pour être téléchargé, sans référence ni journal ; l'empreinte d'un document définitif ne peut pas s'imprimer dans le document lui-même : elle se lit par la vérification de sa référence.
+
 Objectif de performance : PV d'un niveau calculé et édité en moins d'une minute (ENF-07), mesuré à chaque incrément sur le jeu de recette.
 
 ### 3.9 Tâches différées
@@ -201,6 +203,7 @@ Les traitements longs (éditions volumineuses, application d'un import, calcul d
 | Échec | Trois tentatives, puis `ECHOUEE` avec le code d'erreur ; l'utilisateur voit le motif et peut relancer |
 | Redémarrage | Au démarrage de l'API, les tâches restées `EN_COURS` repassent `EN_ATTENTE` |
 | Conservation | Tâches terminées purgées après 30 jours ; les documents produits restent archivés |
+| Réalisation (I1-10, DA-40) | `apps/api/src/taches/` : prise par `UPDATE … WHERE id = (SELECT … FOR UPDATE SKIP LOCKED)` ; une erreur métier (4xx) échoue dès la première tentative ; la tâche s'exécute au nom du demandeur ; `GET /taches/{id}` réservé au demandeur et aux détenteurs de la fonction de la tâche (`tache_differee.fonction`) ; variables `TACHES_ACTIVES` (faux par défaut sous `NODE_ENV=test`), `TACHES_PARALLELES` (2), `TACHES_INTERVALLE_MS` (1000) |
 
 ### 3.10 Stockage des fichiers et configuration
 

@@ -1244,21 +1244,36 @@ model LotImport {
   @@map("lot_import")
 }
 
+// Format du fichier produit par une édition (É-17) : PDF (gabarit HTML rendu par Chromium) ou classeur Excel.
+enum FormatEdition {
+  PDF
+  XLSX
+
+  @@map("format_edition")
+}
+
+// Document édité (É-17, I1-10) : une ligne par demande d'édition, créée à la demande et complétée par la tâche
+// différée qui produit le fichier. Un document définitif reçoit une référence unique imprimée en pied de page
+// (FSEG-LST-2026-0001) ; il est archivé sous editions/AAAA/MM/ avec l'empreinte SHA-256 du fichier.
 model DocumentEdite {
   id              String        @id @default(uuid())
   type            TypeDocument
   parametres      Json // filtres utilisés (session, formation, UE…)
   definitif       Boolean       @default(false)
   langue          Langue? // langue d'édition ; null = document bilingue (Q59)
+  format          FormatEdition @default(PDF)
+  reference       String?       @unique // document définitif seulement : SIGLE-CODE-AAAA-NNNN, imprimée en pied de page
+  tacheId         String?       @map("tache_id") // tâche différée qui produit le fichier
   executionId     String?       @map("execution_id")
-  etablissementId String        @map("etablissement_id")
+  etablissementId String        @map("etablissement_id") // version de l'en-tête utilisée (É-21 critère 2)
   etablissement   Etablissement @relation(fields: [etablissementId], references: [id])
-  fichierChemin   String        @map("fichier_chemin")
-  empreinte       String // SHA-256 du PDF
+  fichierChemin   String?       @map("fichier_chemin") // null tant que la tâche n'a pas produit le fichier
+  empreinte       String? // SHA-256 du fichier produit
   remplaceParId   String?       @map("remplace_par_id") // document édité qui le remplace après un recalcul (requête fondée, § 7.3)
   editeParId      String        @map("edite_par_id")
   editeLe         DateTime      @default(now()) @map("edite_le")
 
+  @@index([editeParId, editeLe])
   @@map("document_edite")
 }
 
@@ -1283,7 +1298,8 @@ model TacheDifferee {
   tentatives   Int         @default(0) // 3 au plus, puis ECHOUEE
   avancement   Int         @default(0) // pourcentage affiché à l'écran
   resultat     Json? // par exemple { documentId } ou { lotImportId }
-  erreur       String? // code d'erreur stable et message
+  erreur       String? // JSON { code, cle, params } : code d'erreur stable, message traduit à la lecture
+  fonction     String? // fonction F-xx de habilitations.yaml : qui la détient peut suivre la tâche (en plus du demandeur)
   demandeParId String      @map("demande_par_id")
   creeLe       DateTime    @default(now()) @map("cree_le")
   debuteLe     DateTime?   @map("debute_le")

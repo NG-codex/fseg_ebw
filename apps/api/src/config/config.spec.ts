@@ -26,4 +26,13 @@ describe('configuration de l’API (dossier § 3.10)', () => {
       /interdit en production/,
     );
   });
+
+  it('travailleur des tâches : actif hors tests, désactivé par défaut sous NODE_ENV=test, forçable', () => {
+    expect(chargerConfig({ ...base }).TACHES_ACTIVES).toBe(true);
+    expect(chargerConfig({ ...base, NODE_ENV: 'test' }).TACHES_ACTIVES).toBe(false);
+    expect(chargerConfig({ ...base, NODE_ENV: 'test', TACHES_ACTIVES: 'true' })).toMatchObject({
+      TACHES_ACTIVES: true,
+      TACHES_PARALLELES: 2,
+    });
+  });
 });

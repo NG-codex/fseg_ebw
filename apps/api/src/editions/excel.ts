@@ -1,0 +1,49 @@
+// Export Excel des listes (É-17, ExcelJS) : mêmes colonnes dans le même ordre que le PDF, cartouche en lignes de tête,
+// nombres en nombres et dates en dates (contrat de l'interface, fiche des listes § 2). Une feuille par partie du
+// document (ex. autorisés et non autorisés). L'identité de l'établissement vient de sa version en vigueur.
+import ExcelJS from 'exceljs';
+import type { DocumentListe } from './gabarits.js';
+
+export async function classeurListe(doc: DocumentListe, etablissement: string[]): Promise<Buffer> {
+  const classeur = new ExcelJS.Workbook();
+  for (const s of doc.sections) {
+    const f = classeur.addWorksheet(s.feuille.slice(0, 31), {
+      pageSetup: { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0 },
+    });
+    for (const l of etablissement) f.addRow([l]).font = { bold: true };
+    f.addRow([doc.titre]).font = { bold: true, size: 13 };
+    if (s.titre) f.addRow([s.titre]).font = { bold: true };
+    for (const c of doc.cartouche) f.addRow([c.libelle, c.valeur]);
+    f.addRow([doc.dateEdition]);
+    f.addRow([]);
+    const entete = f.addRow(s.colonnes.map((c) => c.libelle));
+    entete.font = { bold: true };
+    entete.eachCell((cellule) => {
+      cellule.border = {
+        top: { style: 'thin' },
+        bottom: { style: 'thin' },
+        left: { style: 'thin' },
+        right: { style: 'thin' },
+      };
+    });
+    const premiere = entete.number;
+    for (const l of s.lignes) f.addRow(l);
+    s.colonnes.forEach((c, i) => {
+      const col = f.getColumn(i + 1);
+      col.width = c.type === 'texte' || !c.type ? 22 : 14;
+      if (c.type === 'montant') col.numFmt = '#,##0';
+      if (c.type === 'date') col.numFmt = 'dd/mm/yyyy';
+    });
+    f.getColumn(1).width = 8;
+    if (s.lignes.length)
+      f.autoFilter = {
+        from: { row: premiere, column: 1 },
+        to: { row: premiere + s.lignes.length, column: s.colonnes.length },
+      };
+    f.views = [{ state: 'frozen', ySplit: premiere }];
+    f.pageSetup.printTitlesRow = `${premiere}:${premiere}`;
+    f.addRow([]);
+    for (const r of s.resume) f.addRow([r]).font = { bold: true };
+  }
+  return Buffer.from(await classeur.xlsx.writeBuffer());
+}

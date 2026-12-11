@@ -1,0 +1,43 @@
+/* Feuille d'impression commune des éditions (partie 50, « Règles de mise en page ») : A4, noir sur blanc, police sans
+   empattement de 8 à 9 points dans les tableaux, en-tête de tableau répété sur chaque page, aucune ligne coupée. */
+@page { size: A4 portrait; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #fff; color: #000; }
+body { font-family: 'DejaVu Sans', Arial, Helvetica, sans-serif; font-size: 9pt; }
+.date-edition { text-align: right; font-size: 8pt; margin: 0 0 1mm; }
+
+/* En-tête */
+.entete { font-family: 'DejaVu Serif', 'Times New Roman', serif; border-bottom: 1.5pt solid #000; padding-bottom: 1.5mm; margin-bottom: 2mm; }
+.entete-colonnes { display: flex; align-items: center; gap: 4mm; }
+.entete-texte { flex: 1 1 0; text-align: center; line-height: 1.3; overflow-wrap: break-word; }
+.entete-texte .ligne { margin: 0; font-weight: bold; }
+.entete-texte .ligne-2 { font-weight: normal; font-style: italic; }
+.entete-texte .ligne-3 { font-size: 1.25em; }
+.entete-texte .ligne-3::before, .entete-texte .ligne-4::before { content: ''; display: block; width: 9mm; height: 0; margin: 1.2mm auto 1mm; border-top: 0.5pt solid #000; }
+.entete-logos { display: flex; align-items: center; gap: 2.5mm; flex: 0 0 auto; }
+.entete-logos .logo { width: 16mm; height: auto; filter: grayscale(100%); }
+.entete-logos .filet-logos { align-self: stretch; border-left: 0.5pt solid #000; }
+.entete-coordonnees { margin: 1.5mm 0 0; padding-top: 1mm; border-top: 0.5pt solid #000; text-align: center; font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 7.5pt; }
+
+/* Titre et cartouche */
+.titre { text-align: center; text-transform: uppercase; font-size: 13pt; font-weight: bold; margin: 3mm 0 2mm; }
+.sous-titre { text-align: center; text-transform: uppercase; font-size: 11pt; font-weight: bold; margin: 2mm 0; }
+.cartouche { border: 0.75pt solid #000; padding: 1.5mm 3mm; margin-bottom: 3mm; columns: 2; column-gap: 6mm; font-size: 8.5pt; }
+.cartouche p { margin: 0.3mm 0; break-inside: avoid; }
+.cartouche .libelle { font-weight: bold; }
+
+/* Tableaux */
+table.liste { width: 100%; border-collapse: collapse; font-size: 8pt; line-height: 1.25; }
+table.liste thead { display: table-header-group; }
+table.liste tr { break-inside: avoid; page-break-inside: avoid; }
+table.liste th, table.liste td { border: 0.5pt solid #000; padding: 0.8mm 1.5mm; vertical-align: top; text-align: left; }
+table.liste th { font-weight: bold; }
+table.liste .nombre { text-align: right; font-variant-numeric: tabular-nums; }
+table.liste td.nombre { white-space: nowrap; }
+table.liste td.vide { text-align: center; font-style: italic; }
+.resume { margin-top: 1.5mm; font-weight: bold; }
+.resume p { margin: 0.5mm 0; }
+.partie.nouvelle-page { break-before: page; page-break-before: always; }
+
+/* Filigrane des documents provisoires, répété sur chaque page */
+.filigrane { position: fixed; top: 42%; left: -40mm; right: -40mm; text-align: center; transform: rotate(-35deg); font-size: 66pt; font-weight: bold; color: #000; opacity: 0.12; z-index: 10; pointer-events: none; }

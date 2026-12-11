@@ -1183,13 +1183,18 @@ erDiagram
 | parametres | JSONB |  | oui |  | filtres utilisés (session, formation, UE…) |
 | definitif | BOOLEAN |  | oui | false |  |
 | langue | énumération Langue |  | non |  | langue d'édition ; null = document bilingue (Q59) ; valeurs : FR, EN |
+| format | énumération FormatEdition |  | oui | PDF | valeurs : PDF, XLSX |
+| reference | TEXT | unique | non |  | document définitif seulement : SIGLE-CODE-AAAA-NNNN, imprimée en pied de page |
+| tacheId | TEXT |  | non |  | tâche différée qui produit le fichier |
 | executionId | TEXT |  | non |  |  |
-| etablissementId | TEXT | FK → Etablissement.id | oui |  | Référence vers la table Etablissement |
-| fichierChemin | TEXT |  | oui |  | Chemin du fichier archivé sur le serveur |
-| empreinte | TEXT |  | oui |  | SHA-256 du PDF |
+| etablissementId | TEXT | FK → Etablissement.id | oui |  | version de l'en-tête utilisée (É-21 critère 2) |
+| fichierChemin | TEXT |  | non |  | null tant que la tâche n'a pas produit le fichier |
+| empreinte | TEXT |  | non |  | SHA-256 du fichier produit |
 | remplaceParId | TEXT |  | non |  | document édité qui le remplace après un recalcul (requête fondée, § 7.3) |
 | editeParId | TEXT |  | oui |  |  |
 | editeLe | TIMESTAMP |  | oui | date et heure courantes |  |
+
+**Index** : (editeParId, editeLe).
 
 **Relations** : appartient à **Etablissement** (plusieurs DocumentEdite pour un Etablissement) par la clé étrangère `etablissementId`.
 
@@ -1274,7 +1279,8 @@ erDiagram
 | tentatives | INTEGER |  | oui | 0 | 3 au plus, puis ECHOUEE |
 | avancement | INTEGER |  | oui | 0 | pourcentage affiché à l'écran |
 | resultat | JSONB |  | non |  | par exemple { documentId } ou { lotImportId } |
-| erreur | TEXT |  | non |  | code d'erreur stable et message |
+| erreur | TEXT |  | non |  | JSON { code, cle, params } : code d'erreur stable, message traduit à la lecture |
+| fonction | TEXT |  | non |  | fonction F-xx de habilitations.yaml : qui la détient peut suivre la tâche (en plus du demandeur) |
 | demandeParId | TEXT |  | oui |  |  |
 | creeLe | TIMESTAMP |  | oui | date et heure courantes | Date et heure de création |
 | debuteLe | TIMESTAMP |  | non |  |  |
@@ -1395,6 +1401,7 @@ erDiagram
 | StatutImport | ANALYSE, VALIDE, ABANDONNE |
 | TypeDocument | LISTE_ETUDIANTS, LISTE_PAIEMENTS, LISTE_AUTORISES, NOTES_TD, LISTE_ANONYMATS, LISTE_NOTES_ANONYMAT, RESULTATS_MATIERE, ADMIS_RATTRAPAGE, PV_UE, PV_RECAPITULATIF, PV_SYNTHESE_SEMESTRIELLE, PV_SYNTHESE_GENERALE, PV_RECAPITULATIF_CYCLE, LISTE_JURY, LISTE_ADMIS, LISTE_REDOUBLANTS, LISTE_DETTES, LISTE_RESULTATS_RETENUS, LISTE_MORATOIRES, FICHE_PREINSCRIPTION, LISTE_DOSSIERS_PREINSCRIPTION, LISTE_PREINSCRITS, PROGRAMME_ETUDIANT, CLASSEMENT, RELEVE_NOTES, PROFIL_ACADEMIQUE, LISTE_MATIERES, GRILLE_MODULES, STATISTIQUES, SYNTHESE_PILOTAGE |
 | StatutCompte | ACTIF, DESACTIVE, SUPPRIME |
+| FormatEdition | PDF, XLSX |
 | StatutTache | EN_ATTENTE, EN_COURS, TERMINEE, ECHOUEE, ANNULEE |
 | OrigineSaisie | SAISIE, LECTURE_CONFIRMEE, LECTURE_CORRIGEE |
 | UsageLecture | DOSSIER_CANDIDAT, EN_TETES, FICHE_REPORT |

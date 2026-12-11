@@ -243,6 +243,23 @@
     },
     "anonymat": {
       "confirmation": "Tapez LEVER pour confirmer la levée de l'anonymat."
+    },
+    "editions": {
+      "typeIndisponible": "Ce type de document n'est pas disponible.",
+      "formatIndisponible": "Ce format n'est pas proposé pour ce document.",
+      "definitiveIndisponible": "Ce document ne peut pas être édité en définitif.",
+      "definitivePdf": "Seul un document PDF peut être édité en définitif.",
+      "sansEtablissement": "Aucune version de l'en-tête de l'établissement n'est en vigueur : faites valider l'en-tête dans les paramètres de l'établissement.",
+      "nonPret": "Le document n'est pas encore prêt. Réessayez dans quelques instants.",
+      "referenceInconnue": "Aucun document édité sous cette référence.",
+      "periode": "La date de fin doit suivre la date de début.",
+      "date": "Saisissez une date au format AAAA-MM-JJ.",
+      "navigateurIndisponible": "Le moteur d'impression PDF n'est pas disponible sur le serveur. Prévenez l'administrateur.",
+      "fichierAbsent": "Le fichier de ce document est introuvable sur le serveur. Prévenez l'administrateur."
+    },
+    "taches": {
+      "echec": "Le traitement a échoué. Relancez-le ou prévenez l'administrateur en citant la référence {{correlation}}.",
+      "typeInconnu": "Ce traitement n'est pas pris en charge par le serveur."
     }
   },
   "imports": {
@@ -318,5 +335,93 @@
       },
       "moratoireEnAttente": "{{reference}} (en attente de validation)"
     }
+  },
+  "editions": {
+    "libelles": {
+      "LISTE_ETUDIANTS": "Liste des étudiants",
+      "LISTE_PAIEMENTS": "Liste des paiements",
+      "LISTE_AUTORISES": "Autorisés à composer"
+    },
+    "titres": {
+      "LISTE_ETUDIANTS": "LISTE DES ÉTUDIANTS",
+      "LISTE_PAIEMENTS": "LISTE DES PAIEMENTS",
+      "LISTE_AUTORISES": "LISTE DES ÉTUDIANTS AUTORISÉS À COMPOSER"
+    },
+    "groupes": {
+      "LISTES": "Listes"
+    },
+    "parametres": {
+      "annee": "Année académique",
+      "formation": "Formation",
+      "niveau": "Niveau",
+      "specialite": "Spécialité",
+      "semestre": "Semestre",
+      "du": "Du",
+      "au": "Au",
+      "banque": "Banque"
+    },
+    "colonnes": {
+      "numero": "N°",
+      "matricule": "Matricule",
+      "nomsPrenoms": "Noms et prénoms",
+      "sexe": "Sexe",
+      "dateNaissance": "Date de naissance",
+      "filiere": "Filière",
+      "formation": "Formation",
+      "nature": "Nature",
+      "tranche": "Tranche",
+      "banque": "Banque",
+      "numeroRecu": "N° du reçu",
+      "datePaiement": "Date",
+      "montant": "Montant (FCFA)",
+      "totalPaye": "Total payé (FCFA)",
+      "seuil": "Seuil (FCFA)",
+      "resteAPayer": "Reste à payer (FCFA)",
+      "moratoire": "Moratoire"
+    },
+    "cartouche": {
+      "cycle": "Cycle",
+      "niveau": "Niveau",
+      "filiere": "Filière",
+      "specialite": "Spécialité",
+      "anneeAcademique": "Année académique",
+      "semestre": "Semestre",
+      "periode": "Période",
+      "banque": "Banque",
+      "tous": "Tous",
+      "sansSpecialite": "Tronc commun",
+      "du": "à partir du {{date}}",
+      "au": "jusqu'au {{date}}",
+      "duAu": "du {{du}} au {{au}}",
+      "etiquette": "{{libelle}} :"
+    },
+    "editionDu": "Édition du : {{date}}",
+    "editionDuHeure": "Édition du : {{date}} à {{heure}}",
+    "effectif": "Effectif : {{n}}",
+    "nombrePaiements": "Nombre de reçus : {{n}}",
+    "total": "Total : {{montant}} FCFA",
+    "aucun": "Aucun élément ne correspond aux critères choisis.",
+    "autorises": {
+      "partieNonAutorises": "LISTE COMPLÉMENTAIRE DES ÉTUDIANTS NON AUTORISÉS",
+      "moratoire": "Moratoire n° {{reference}} jusqu'au {{echeance}}"
+    },
+    "natures": {
+      "DROITS_UNIVERSITAIRES": "Droits universitaires",
+      "FRAIS_MEDICAUX": "Frais médicaux"
+    },
+    "filigrane": "PROVISOIRE",
+    "pied": {
+      "page": "Page {{page}} sur {{total}}",
+      "dateEdition": "Édité le {{date}}",
+      "reference": "Réf. {{reference}}",
+      "versionEntete": "En-tête v{{version}}",
+      "referenceCalcul": "Calcul {{reference}}"
+    },
+    "feuilles": {
+      "liste": "Liste",
+      "nonAutorises": "Non autorisés"
+    },
+    "logo": "Logo",
+    "nonPublies": "{{n}} résultat(s) non publié(s) (résultats retenus)."
   }
 }

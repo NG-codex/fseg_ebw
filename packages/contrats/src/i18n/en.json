@@ -243,6 +243,23 @@
     },
     "anonymat": {
       "confirmation": "Type LEVER to confirm lifting anonymity."
+    },
+    "editions": {
+      "typeIndisponible": "This type of document is not available.",
+      "formatIndisponible": "This format is not offered for this document.",
+      "definitiveIndisponible": "This document cannot be issued as final.",
+      "definitivePdf": "Only a PDF document can be issued as final.",
+      "sansEtablissement": "No version of the institution header is in force: have the header validated in the institution settings.",
+      "nonPret": "The document is not ready yet. Try again in a few moments.",
+      "referenceInconnue": "No document has been issued under this reference.",
+      "periode": "The end date must follow the start date.",
+      "date": "Enter a date in the YYYY-MM-DD format.",
+      "navigateurIndisponible": "The PDF printing engine is not available on the server. Inform the administrator.",
+      "fichierAbsent": "The file of this document cannot be found on the server. Inform the administrator."
+    },
+    "taches": {
+      "echec": "The processing failed. Start it again or inform the administrator, quoting reference {{correlation}}.",
+      "typeInconnu": "This processing is not supported by the server."
     }
   },
   "imports": {
@@ -318,5 +335,93 @@
       },
       "moratoireEnAttente": "{{reference}} (awaiting approval)"
     }
+  },
+  "editions": {
+    "libelles": {
+      "LISTE_ETUDIANTS": "List of students",
+      "LISTE_PAIEMENTS": "List of payments",
+      "LISTE_AUTORISES": "Students allowed to sit examinations"
+    },
+    "titres": {
+      "LISTE_ETUDIANTS": "LIST OF STUDENTS",
+      "LISTE_PAIEMENTS": "LIST OF PAYMENTS",
+      "LISTE_AUTORISES": "LIST OF STUDENTS ALLOWED TO SIT EXAMINATIONS"
+    },
+    "groupes": {
+      "LISTES": "Lists"
+    },
+    "parametres": {
+      "annee": "Academic year",
+      "formation": "Programme",
+      "niveau": "Level",
+      "specialite": "Specialisation",
+      "semestre": "Semester",
+      "du": "From",
+      "au": "To",
+      "banque": "Bank"
+    },
+    "colonnes": {
+      "numero": "No.",
+      "matricule": "Registration no.",
+      "nomsPrenoms": "Names and first names",
+      "sexe": "Sex",
+      "dateNaissance": "Date of birth",
+      "filiere": "Field",
+      "formation": "Programme",
+      "nature": "Type",
+      "tranche": "Instalment",
+      "banque": "Bank",
+      "numeroRecu": "Receipt no.",
+      "datePaiement": "Date",
+      "montant": "Amount (FCFA)",
+      "totalPaye": "Total paid (FCFA)",
+      "seuil": "Threshold (FCFA)",
+      "resteAPayer": "Balance due (FCFA)",
+      "moratoire": "Payment deferral"
+    },
+    "cartouche": {
+      "cycle": "Cycle",
+      "niveau": "Level",
+      "filiere": "Field",
+      "specialite": "Specialisation",
+      "anneeAcademique": "Academic year",
+      "semestre": "Semester",
+      "periode": "Period",
+      "banque": "Bank",
+      "tous": "All",
+      "sansSpecialite": "Common core",
+      "du": "from {{date}}",
+      "au": "until {{date}}",
+      "duAu": "from {{du}} to {{au}}",
+      "etiquette": "{{libelle}}:"
+    },
+    "editionDu": "Printed on: {{date}}",
+    "editionDuHeure": "Printed on: {{date}} at {{heure}}",
+    "effectif": "Number of students: {{n}}",
+    "nombrePaiements": "Number of receipts: {{n}}",
+    "total": "Total: {{montant}} FCFA",
+    "aucun": "No record matches the selected criteria.",
+    "autorises": {
+      "partieNonAutorises": "ADDITIONAL LIST OF STUDENTS NOT ALLOWED",
+      "moratoire": "Deferral no. {{reference}} until {{echeance}}"
+    },
+    "natures": {
+      "DROITS_UNIVERSITAIRES": "University fees",
+      "FRAIS_MEDICAUX": "Medical fees"
+    },
+    "filigrane": "PROVISIONAL",
+    "pied": {
+      "page": "Page {{page}} of {{total}}",
+      "dateEdition": "Printed on {{date}}",
+      "reference": "Ref. {{reference}}",
+      "versionEntete": "Header v{{version}}",
+      "referenceCalcul": "Calculation {{reference}}"
+    },
+    "feuilles": {
+      "liste": "List",
+      "nonAutorises": "Not allowed"
+    },
+    "logo": "Logo",
+    "nonPublies": "{{n}} result(s) not published (results withheld)."
   }
 }

@@ -1,0 +1,40 @@
+# É-20 Comptes, profils et journal
+
+- **Routes** : `/administration/comptes` ; `/administration/journal` ; `/administration/systeme`
+- **Profils** : ADM (E) ; RF (V profils sensibles, L journal) ; RE (L journal des examens)
+- **Fonctions** : F-52, F-53, F-55, F-56
+- **Objectif** : gérer les accès dans le respect de la matrice de compatibilité et consulter la trace des opérations.
+
+## Comptes
+- Liste : identifiant, nom, profils (badges), **statut** (Actif · Désactivé · Bloqué jusqu'à HH:MM · Supprimé), dernière connexion. Filtres : statut (les comptes supprimés n'apparaissent qu'avec le filtre « Comptes supprimés »), profil, sans connexion depuis 90 jours.
+- Création et modification dans une fenêtre modale `FenetreFormulaire` taille `lg` (maquettes V47 et V52, règle 9 du gabarit) ; la consultation aussi, dans une fenêtre `FenetreDetail` qui porte les boutons du cycle de vie. Formulaire : identifiant* (unique), nom complet*, courriel, téléphone, langue de l'interface, actif, enseignant associé (pour le profil ENS) ; aucun champ de mot de passe à la création : un mot de passe provisoire est généré et affiché une seule fois, avec une fiche de remise imprimable ; bouton « Réinitialiser le mot de passe » (génère un mot de passe temporaire affiché une seule fois, `doitChangerMotDePasse = true`).
+- **Profils** : cases à cocher selon `habilitations.yaml` (ADM, GS, OSE, OSN, RE, SJ, ENS, RF) ; périmètre optionnel (niveaux, filières, matières, sessions).
+  - Cumul **incompatible** (`habilitations.yaml` → `incompatibilites`) : case désactivée, infobulle « Incompatible avec le profil Opérateur de saisie : la même personne saisirait et validerait les notes. ».
+  - Cumul **sous condition** : autorisé avec motif de dérogation obligatoire ; alerte visible par ADM et RF.
+  - Profils RE et SJ : statut « en attente de validation » jusqu'à validation par RF.
+- **Cycle de vie du compte (RG-46)** : boutons de la fenêtre de détail du compte (maquette V52) selon le statut :
+
+| Statut | Actions proposées | Effet |
+| --- | --- | --- |
+| Actif | Modifier · Réinitialiser le mot de passe · Débloquer (si bloqué) · **Désactiver** · **Supprimer** | Désactiver : connexion impossible, sessions fermées, profils conservés |
+| Désactivé | **Activer** · Modifier · **Supprimer** | Activer : connexion de nouveau possible avec les profils encore valides |
+| Supprimé | Consulter seulement | Aucun retour possible |
+
+- Désactiver, activer et supprimer ouvrent `ConfirmationSensible` avec motif obligatoire ; la suppression exige en plus de ressaisir l'identifiant du compte et annonce son effet avant validation : « Ce compte n'a jamais servi : il sera effacé définitivement. » ou « Ce compte a déjà servi (412 opérations au journal) : il sera marqué supprimé, sans possibilité de retour ; son nom reste visible dans le journal et sur les documents qu'il a signés. »
+- Boutons absents (avec infobulle) sur son propre compte et sur le dernier administrateur actif.
+
+## Journal
+Filtres : période, utilisateur, action, objet (étudiant, matière, session…), identifiant. Colonnes : date, utilisateur, action, objet, ancienne valeur, nouvelle valeur, motif, adresse IP. Export Excel. RE ne voit que les actions sur les sessions, épreuves, copies, notes, décisions et requêtes. Lecture seule pour tous.
+
+## Système (ADM)
+Dernière sauvegarde (date, taille, statut), espace disque, bouton « Sauvegarde manuelle maintenant » (F-56), version de l'application. La restauration n'est pas proposée dans l'interface : procédure en ligne de commande documentée.
+
+## Critères d'acceptation
+1. Attribuer OSN à un utilisateur RE est impossible, avec le message d'incompatibilité ; de même OSE et OSN à la même personne : « Un même agent ne peut pas saisir les en-têtes et les notes (séparation anonymat / notes). »
+2. Cumul GS + RE sans motif refusé ; avec motif accepté et signalé à RF.
+3. ADM ne peut ouvrir aucun écran de notes, même en modifiant l'URL (403 côté serveur).
+4. Le journal n'offre aucune action de modification ou de suppression ; l'API ne l'expose qu'en GET.
+5. La liste des profils proposés à l'affectation et leurs libellés viennent de `habilitations.yaml` (profils = propositions à valider par la FSEG, H7) : ajouter un profil fictif `TEST` dans le YAML (avec un droit) le fait apparaître ici et rend sa route accessible, sans modification de code ni migration.
+6. Désactiver un compte ferme ses sessions ouvertes dans la minute ; la personne ne peut plus se connecter ; activer le compte lui rend ses profils encore valides.
+7. Supprimer un compte jamais utilisé l'efface de la base ; supprimer un compte déjà utilisé le marque `SUPPRIME`, efface son courriel et son téléphone, garde son nom dans le journal, et son identifiant ne peut plus être réutilisé (409 `IDENTIFIANT_DEJA_UTILISE`).
+8. Un administrateur ne peut ni désactiver ni supprimer son propre compte, ni le dernier compte administrateur actif.

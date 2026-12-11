@@ -1,0 +1,44 @@
+' titre: Cas d'utilisation — enseignant (ENS)
+' legende: L'enseignant ne saisit et n'édite rien : il consulte, pour les seules matières où il a une affectation validée, ce qui le concerne. Il remet ses notes de TD et sa fiche de report signées sur papier. La saisie des notes de TD par l'enseignant existe dans l'application mais est désactivée à la FSEG (`saisieTdParEnseignant = false`).
+@startuml
+skinparam shadowing false
+skinparam dpi 170
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam actorStyle stick
+skinparam packageStyle rectangle
+skinparam ActorBorderColor #1A1A1A
+skinparam ActorBackgroundColor #FFFFFF
+skinparam UsecaseBackgroundColor #FFFFFF
+skinparam UsecaseBorderColor #1A1A1A
+skinparam RectangleBorderColor #1A1A1A
+skinparam PackageBorderColor #777777
+skinparam NoteBackgroundColor #F4F4F4
+skinparam NoteBorderColor #999999
+skinparam ArrowColor #1A1A1A
+left to right direction
+actor "Enseignant" as ENS
+rectangle "Consultation (périmètre : ses matières)" {
+  usecase "Consulter ses affectations\n(F-67)" as A1
+  usecase "Consulter les effectifs\net volumes de ses matières (F-51)" as A2
+  usecase "Consulter la maquette\nde ses matières (F-03)" as A3
+  usecase "Consulter la liste\nde ses étudiants (F-09, F-43)" as A4
+  usecase "Consulter les notes de TD\nde ses matières (F-19)" as A5
+  usecase "Consulter les résultats\npar matière (F-29)" as A6
+  usecase "Consulter les admis\nau rattrapage (F-31)" as A7
+  usecase "Consulter le parcours\nd'un étudiant (F-60)" as A8
+  usecase "Télécharger en PDF\nou Excel (F-44)" as A9
+  usecase "Saisir les notes de TD\n(désactivé à la FSEG)" as X
+}
+A1 -- ENS
+A2 -- ENS
+A3 -- ENS
+A4 -- ENS
+ENS -- A5
+ENS -- A6
+ENS -- A7
+ENS -- A8
+A9 .> A6 : <<extend>>
+A9 .> A4 : <<extend>>
+ENS .. X
+@enduml

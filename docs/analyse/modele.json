@@ -1,0 +1,43 @@
+{
+  "title": [
+    "CAHIER D'ANALYSE"
+  ],
+  "titleSize": 44,
+  "header": "Cahier d'analyse – Application web de gestion académique de la FSEG",
+  "info": [
+    [
+      "Référence",
+      "CENADI/DEL/FSEG/CA/2026-01"
+    ],
+    [
+      "Version",
+      "{version} – Projet soumis à validation"
+    ],
+    [
+      "Norme",
+      "ISO/IEC/IEEE 29148:2018 – besoins des parties prenantes et exigences du logiciel ; étude de l'existant selon Merise ; expression du besoin selon la NF X50-151"
+    ],
+    [
+      "Date",
+      "{date}"
+    ],
+    [
+      "Rédigé par",
+      "M. BOKENGUE Jeannot Constant, ingénieur système Linux et développeur ; YOUMBA, architecte logiciel – CENADI / DEL"
+    ],
+    [
+      "Destinataire",
+      "Madame le Directeur du CENADI"
+    ],
+    [
+      "Maître d'ouvrage",
+      "Faculté des Sciences Économiques et de Gestion – Université d'Ebolowa"
+    ]
+  ],
+  "footer": "Version {version} – Projet soumis à validation",
+  "lieuDate": "Yaoundé, {moisAnnee}",
+  "logos": {
+    "gauche": "docs/conception/modele/logo-cenadi.png",
+    "droite": "docs/conception/modele/logo-fseg.png"
+  }
+}

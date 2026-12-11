@@ -1,0 +1,16 @@
+%% titre: États — session d'examen
+%% legende: Une session normale se publie sans délibération ; seule la session de rattrapage passe par le PV provisoire et la délibération (RG-10). Toute action d'écriture vérifie l'état (invariant 5).
+stateDiagram-v2
+  [*] --> OUVERTE
+  OUVERTE --> SAISIE : anonymats et notes
+  SAISIE --> CONTROLEE : marquer contrôlée
+  CONTROLEE --> SAISIE : renvoyer en saisie
+  CONTROLEE --> ANONYMAT_LEVE : deux pointages faits
+  ANONYMAT_LEVE --> CALCULEE : calculer
+  CALCULEE --> PUBLIEE : session normale
+  CALCULEE --> PV_PROVISOIRE : rattrapage
+  PV_PROVISOIRE --> DELIBEREE : éléments signés joints
+  DELIBEREE --> PUBLIEE : publier
+  PUBLIEE --> PUBLIEE : requête fondée
+  PUBLIEE --> VERROUILLEE : délai de requêtes écoulé
+  VERROUILLEE --> DELIBEREE : réouverture motivée

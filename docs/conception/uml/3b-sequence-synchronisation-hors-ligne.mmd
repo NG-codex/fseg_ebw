@@ -1,0 +1,21 @@
+%% titre: Séquence — synchronisation d'un portable hors ligne (version 1.1 proposée)
+%% legende: Chaque dossier porte un identifiant local unique : un envoi répété après une coupure ne crée pas de doublon. Le serveur refait tous les contrôles (RG-48).
+sequenceDiagram
+  autonumber
+  actor A as Agent (GS) sur le site
+  participant P as Portable (PWA)
+  participant API as API (hors-ligne, preinscription)
+  participant B as PostgreSQL
+  A->>P: saisir les dossiers hors ligne (base locale chiffrée)
+  P->>A: récépissé provisoire avec rendez-vous
+  Note over A,P: retour sur le réseau local de la faculté
+  P->>API: POST /hors-ligne/synchronisations (portable, nombre de dossiers)
+  loop pour chaque dossier
+    P->>API: PUT /hors-ligne/dossiers/{idLocal} (dossier et pièces)
+    API->>B: idLocal déjà reçu ? sinon DossierPreinscription SOUMIS (canal HORS_LIGNE)
+    API->>B: contrôles : doublons de personnes, reçu déjà utilisé → conflitSynchro
+  end
+  P->>API: POST /hors-ligne/synchronisations/{id}/terminer
+  API-->>P: rapport et accusés de réception
+  P->>P: effacer les dossiers accusés
+  Note over API,B: validation à la faculté, puis paquet de retour (fiches avec matricule)

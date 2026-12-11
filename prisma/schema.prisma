@@ -1,0 +1,1245 @@
+// Modèle de données — Application de gestion académique de la FSEG
+// Référence : docs/regles-de-gestion.md, dossier de conception section 5.
+// Conventions : noms du domaine en français sans accents ; aucune suppression physique
+// des notes, paiements, décisions et journaux (versions + statuts).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────── Énumérations ───────────────────────────
+
+// Les profils ne sont PAS une énumération : ce sont des propositions soumises à la FSEG (questionnaire, H7),
+// qui peut en ajouter ou en modifier. Leur liste fait foi dans docs/habilitations.yaml ; le service vérifie
+// que AffectationRole.profil y figure. Ajouter un profil = modifier le YAML, sans migration.
+
+// Langue d'interface et d'édition (interface bilingue, DA-16)
+enum Langue {
+  FR
+  EN
+}
+
+enum RoleEnseignant {
+  RESPONSABLE     // titulaire de la matière : signe la fiche de report, nom imprimé sur le PV
+  CO_INTERVENANT  // partage le cours magistral
+  CHARGE_TD       // assure les TD (éventuellement un groupe)
+}
+
+enum StatutAffectation {
+  PROPOSEE
+  VALIDEE
+  CLOTUREE
+  ANNULEE
+}
+
+// Origine d'une traduction (RG-41)
+enum OrigineTraduction {
+  GLOSSAIRE  // expression institutionnelle connue (livrée avec l'application ou corrigée par un utilisateur)
+  MOTEUR     // proposée par le moteur de traduction local
+  SAISIE     // écrite ou corrigée à la main
+}
+
+// Disposition de l'en-tête des documents
+enum DispositionEntete {
+  TEXTE_LOGO_TEXTE // colonne française à gauche, logo au centre, colonne anglaise à droite (modèle constaté)
+  LOGO_TEXTE_LOGO  // logos à gauche et à droite, texte au centre
+}
+
+enum PorteeJury {
+  NIVEAU // jury de passage : admis au niveau supérieur
+  CYCLE  // jury de diplomation : admis au terme de la formation
+}
+
+enum NatureListeJury {
+  INITIALE
+  ADDITIVE_APRES_REQUETES        // « Liste additive après requêtes »
+  ADDITIVE_APRES_REGULARISATION  // résultats retenus libérés après paiement (RG-30), à confirmer (Q74)
+  RECTIFICATIVE                  // retrait ou correction d'un nom déjà publié (cas exceptionnel, motivé)
+}
+
+enum StatutListeJury {
+  BROUILLON
+  SIGNEE   // PDF signé déposé : la liste est figée
+}
+
+enum StatutAnnee {
+  OUVERTE
+  CLOTUREE
+}
+
+enum TypeSession {
+  NORMALE
+  RATTRAPAGE
+}
+
+enum EtatSession {
+  OUVERTE
+  SAISIE
+  CONTROLEE
+  ANONYMAT_LEVE
+  CALCULEE
+  PV_PROVISOIRE
+  DELIBEREE
+  PUBLIEE
+  VERROUILLEE
+}
+
+enum StatutInscription {
+  NOUVEAU
+  REDOUBLANT
+  PASSAGE_CONDITIONNEL // inscrit au niveau supérieur avec des matières ou UE non validées (dettes) — Q17
+}
+
+// Ligne du programme d'une inscription (RG-19) : ce que l'étudiant compose réellement cette année.
+enum TypeLigneProgramme {
+  COURANTE  // matière de la formation de l'année, composée normalement
+  REPRISE   // redoublant : matière non acquise de son niveau, reprise
+  DETTE     // passage conditionnel : matière non validée d'un niveau inférieur
+}
+
+enum NiveauAcquis {
+  MATIERE
+  UE
+}
+
+enum OrigineAcquis {
+  CALCUL      // créé par le système au verrouillage d'une session (RG-26)
+  HISTORIQUE  // repris des PV antérieurs à l'application (import ou saisie, validé par RE)
+}
+
+enum OrigineEtudiant {
+  PREINSCRIPTION // dossier validé dans l'application (RG-33, RG-34) — origine normale à partir de la mise en service
+  IMPORT         // reprise des données de SYGETU ou d'un autre système
+  SECOURS
+}
+
+// Mode de calcul de la note de TD d'une matière (Q26 : « saisie des notes de TD sans présences » de SYGETU)
+enum ModeTd {
+  PRESENCE_ET_CC // RG-01 : présence/participation (sur 8) + contrôle continu (sur 12)
+  CC_SEUL        // contrôle continu seul, ramené sur 20 (PROVISOIRE)
+}
+
+enum StatutMoratoire {
+  ACTIF
+  REGULARISE // droits payés : les résultats retenus sont libérés (RG-30)
+  EXPIRE     // échéance dépassée sans paiement
+  ANNULE
+}
+
+// Rattachement d'un en-tête de copie à un étudiant (RG-39)
+enum StatutRattachement {
+  RATTACHEE          // matricule reconnu, inscription trouvée
+  MATRICULE_INCONNU  // enregistré quand même ; liste interne consultable lors des requêtes, jamais publiée
+}
+
+enum MotifRetenue {
+  NON_PAYE
+  MORATOIRE
+}
+
+enum NaturePaiement {
+  DROITS_UNIVERSITAIRES // 50 000 FCFA, une ou deux tranches (RG-08, RG-09)
+  FRAIS_MEDICAUX        // 3 000 FCFA pour un ancien étudiant, à l'inscription (RG-52)
+}
+
+enum StatutFraisMedicaux {
+  PAYES_PREINSCRIPTION // nouvel étudiant : 5 000 FCFA compris dans le bordereau de 11 000 FCFA
+  PAYES                // ancien étudiant : reçu de 3 000 FCFA enregistré
+  NON_PAYES
+}
+
+enum CanalPreinscription {
+  GUICHET          // saisie manuelle à partir du dossier physique
+  FICHE_NUMERIQUE  // fichier de la fiche de préinscription téléchargé depuis le site de l'université, lu puis vérifié (version 1.0, RG-33)
+  API_UNIVERSITE   // reçu de la plateforme de préinscription de l'université (phase ultérieure, 82-C, Q84)
+  HORS_LIGNE       // guichet mobile sur site éloigné (RG-48, suspendue)
+}
+
+enum StatutDossier {
+  IMPORTE       // reçu par l'API de la plateforme de préinscription de l'université (phase ultérieure, RG-33, Q84)
+  BROUILLON     // saisi, ou lu dans le fichier numérique de la fiche de préinscription (version 1.0)
+  SOUMIS
+  INCOMPLET
+  EN_COMMISSION // Master et transferts : étude par une commission désignée par le Doyen (Q42)
+  VALIDE   // matricule attribué, fiche étudiant créée
+  REJETE
+}
+
+enum StatutCorrection {
+  DEMANDEE
+  VALIDEE
+  REJETEE
+}
+
+enum StatutPaiement {
+  VALIDE
+  ANNULE
+}
+
+enum StatutPresence {
+  PRESENT
+  ABSENT
+}
+
+enum StatutResultat {
+  VALIDE
+  NON_VALIDE
+  ABSENT
+  INCOMPLET
+}
+
+enum NiveauResultat {
+  MATIERE
+  UE
+  SEMESTRE
+  ANNEE
+}
+
+enum TypeDecision {
+  COLLECTIVE
+  INDIVIDUELLE
+}
+
+enum PorteeDecision {
+  NOTE_EXAMEN      // bande sur la note d'examen d'une matière (« 08 ≤ x < 10 → 10/20 », fiche de délibération) ; la note finale est recalculée
+  MATIERE
+  UE
+  SEMESTRE
+  CREDITS_ANNUELS  // bande sur le total de crédits de l'année (« [45 - 50[ ramener à 60 », statistiques annuelles des crédits)
+}
+
+enum StatutDecision {
+  ACTIVE
+  ANNULEE
+}
+
+enum StatutRequete {
+  RECUE
+  EN_COURS
+  FONDEE
+  NON_FONDEE
+}
+
+enum TypeImport {
+  ETUDIANTS
+  NOTES_TD
+  MAQUETTE
+  ACQUIS_HISTORIQUES // reprise des acquis des redoublants et étudiants avec dettes (F-59)
+  PARAMETRAGE        // classeur de paramétrage complet généré par l'application (F-71, É-27, RG-45)
+}
+
+enum StatutImport {
+  ANALYSE
+  VALIDE
+  ABANDONNE
+}
+
+enum TypeDocument {
+  LISTE_ETUDIANTS
+  LISTE_PAIEMENTS
+  LISTE_AUTORISES
+  NOTES_TD
+  LISTE_ANONYMATS
+  LISTE_NOTES_ANONYMAT
+  RESULTATS_MATIERE
+  ADMIS_RATTRAPAGE
+  PV_UE
+  PV_RECAPITULATIF
+  PV_SYNTHESE_SEMESTRIELLE
+  PV_SYNTHESE_GENERALE   // PV annuel des deux semestres : porte la décision de fin d'année
+  PV_RECAPITULATIF_CYCLE // fin de cycle : années, crédits, moyenne et mention du cycle
+  LISTE_JURY             // document du jury : liste des admis (niveau ou cycle), initiale ou additive (RG-44)
+  LISTE_ADMIS
+  LISTE_REDOUBLANTS
+  LISTE_DETTES          // étudiants en passage conditionnel et matières à reprendre
+  LISTE_RESULTATS_RETENUS // « étudiants à ne pas afficher » : résultats non publiés (RG-30) — usage interne
+  LISTE_MORATOIRES
+  FICHE_PREINSCRIPTION
+  LISTE_DOSSIERS_PREINSCRIPTION
+  LISTE_PREINSCRITS     // dossiers validés (matricule attribué) et état d'inscription
+  PROGRAMME_ETUDIANT    // fiche « matières à composer » d'un étudiant
+  CLASSEMENT
+  RELEVE_NOTES
+  PROFIL_ACADEMIQUE
+  LISTE_MATIERES
+  GRILLE_MODULES
+  STATISTIQUES
+  SYNTHESE_PILOTAGE     // tableau de bord du Doyen imprimé (É-26) : agrégats seuls, document interne
+}
+
+// ─────────────────────────── Établissement (F-57) ───────────────────────────
+
+model Etablissement {
+  id               String   @id @default(uuid())
+  version          Int
+  nomUniversiteFr  String
+  nomUniversiteEn  String
+  nomFaculteFr     String
+  nomFaculteEn     String
+  sigleUniversite  String
+  sigleFaculte     String
+  // L'en-tête est saisi dans UNE langue (langueSaisie) ; l'autre colonne est traduite automatiquement (RG-41),
+  // affichée aussitôt dans l'aperçu et corrigeable ligne par ligne avant validation de la version.
+  langueSaisie     Langue   @default(FR)
+  lignesEnteteFr   Json     // string[] : ex. « RÉPUBLIQUE DU CAMEROUN », « Paix – Travail – Patrie », « UNIVERSITÉ D'EBOLOWA »
+  lignesEnteteEn   Json     // string[] : traduction ligne à ligne (ex. « REPUBLIC OF CAMEROON », « Peace – Work – Fatherland »)
+  origineTraductions Json   // { [indexLigne]: OrigineTraduction } : montre dans l'aperçu ce qui vient du glossaire, du moteur ou d'une correction
+  disposition      DispositionEntete @default(TEXTE_LOGO_TEXTE)
+  logoCentreChemin String?  // disposition TEXTE_LOGO_TEXTE
+  logoCentreSecondChemin String? // second logo, à droite du premier, séparé d'un filet (optionnel) : modèle FSEG du 08/12/2026, université à gauche, faculté à droite
+  coordonneesEntete      String? // ligne sous l'en-tête : « BP 118 Ebolowa | Tél. … | Email : … »
+  logoGaucheChemin String?  // disposition LOGO_TEXTE_LOGO
+  logoDroitChemin  String?
+  adresse          String?
+  contacts         String?
+  signataires      Json     // { [typeDocument]: { qualite: string, nom?: string }[] }
+  // Pied de page des documents, paramétré comme l'en-tête (saisi dans une langue, traduit — RG-41) :
+  // lignes communes à tous les documents, puis mentions propres à chaque type de document.
+  lignesPiedFr     Json     // string[] : ex. « BP 1234 Ebolowa – Tél. … – fseg@univ-ebolowa.cm »
+  lignesPiedEn     Json     // string[]
+  mentionsPiedParType Json  // { [typeDocument]: { fr: string, en: string } } : ex. RELEVE_NOTES → « Il n'est délivré qu'un seul exemplaire… »
+  elementsPied     Json     // { pagination, dateEdition, referenceCalcul, versionEntete, empreinte : booléens ; position : gauche | centre | droite }
+  dateEffet        DateTime
+  enVigueur        Boolean  @default(false) // une seule ligne true (contrôle applicatif + index partiel en migration)
+  valideParId      String?
+  creeParId        String
+  creeLe           DateTime @default(now())
+
+  documents DocumentEdite[]
+
+  @@unique([version])
+}
+
+// Glossaire de traduction (RG-41) : mémorise chaque traduction validée ou corrigée, pour la réutiliser
+// partout (en-tête, signataires, intitulés d'UE et de matières, filières, spécialités).
+model Traduction {
+  id             String            @id @default(uuid())
+  langueSource   Langue
+  texteSource    String
+  cleSource      String            // texte source normalisé (minuscules, sans accents, espaces réduits) : clé de recherche
+  langueCible    Langue
+  texteCible     String
+  origine        OrigineTraduction
+  verifiee       Boolean           @default(false) // relue par un utilisateur
+  modifieParId   String?
+  modifieLe      DateTime          @default(now())
+
+  @@unique([langueSource, cleSource, langueCible])
+}
+
+// ─────────────────────────── Paramétrage académique ───────────────────────────
+
+model AnneeAcademique {
+  id        String      @id @default(uuid())
+  libelle   String      @unique // "2026-2027"
+  dateDebut DateTime
+  dateFin   DateTime
+  statut    StatutAnnee @default(OUVERTE)
+
+  formations Formation[]
+  jeuxRegles JeuRegles[]
+  sessions   Session[]
+  jurys      Jury[]
+  campagnes  CampagnePreinscription[]
+  creeLe     DateTime    @default(now())
+}
+
+model JeuRegles {
+  id         String          @id @default(uuid())
+  anneeId    String
+  annee      AnneeAcademique @relation(fields: [anneeId], references: [id])
+  version    Int
+  parametres Json            // validé par le schéma Zod `JeuReglesSchema` (packages/contrats)
+  dateEffet  DateTime
+  fige       Boolean         @default(false) // true dès la première note saisie
+  valideParId String?
+  creeParId  String
+  creeLe     DateTime        @default(now())
+
+  executions ExecutionCalcul[]
+
+  @@unique([anneeId, version])
+}
+
+model Cycle {
+  id      String   @id @default(uuid())
+  code    String   @unique // LIC, MAS, DOC
+  libelle   String
+  libelleEn String? // intitulé anglais (interface bilingue) ; à défaut, le français s'affiche
+  niveaux Niveau[]
+}
+
+model Niveau {
+  id         String      @id @default(uuid())
+  code       String      @unique // L1, L2, L3, M1, M2
+  libelle    String
+  libelleEn  String?
+  ordre      Int
+  cycleId    String
+  cycle      Cycle       @relation(fields: [cycleId], references: [id])
+  formations Formation[]
+}
+
+model Filiere {
+  id           String       @id @default(uuid())
+  code         String       @unique // TC (tronc commun), GES, ECO, ... — codes repris de SYGETU (ex. SEG)
+  libelle      String
+  libelleEn    String?
+  formations   Formation[]
+  specialites  Specialite[]
+}
+
+// Spécialité (option) d'une filière, à partir du niveau 3 (RG-32, Q29). Le tronc commun n'en a pas.
+model Specialite {
+  id         String      @id @default(uuid())
+  filiereId  String
+  filiere    Filiere     @relation(fields: [filiereId], references: [id])
+  code       String      @unique
+  libelle    String
+  libelleEn  String?
+  actif      Boolean     @default(true)
+  formations Formation[]
+}
+
+model Formation {
+  id          String          @id @default(uuid())
+  anneeId     String
+  annee       AnneeAcademique @relation(fields: [anneeId], references: [id])
+  niveauId    String
+  niveau      Niveau          @relation(fields: [niveauId], references: [id])
+  filiereId   String
+  filiere     Filiere         @relation(fields: [filiereId], references: [id])
+  specialiteId String?        // null pour le tronc commun et les niveaux sans option (RG-32)
+  specialite  Specialite?     @relation(fields: [specialiteId], references: [id])
+  ues         Ue[]
+  inscriptions Inscription[]
+
+  // PostgreSQL accepte plusieurs NULL dans une contrainte unique : la migration ajoute un index unique
+  // partiel sur (anneeId, niveauId, filiereId) WHERE specialiteId IS NULL.
+  @@unique([anneeId, niveauId, filiereId, specialiteId])
+}
+
+model Ue {
+  id          String    @id @default(uuid())
+  formationId String
+  formation   Formation @relation(fields: [formationId], references: [id])
+  code        String
+  intitule    String
+  intituleEn  String?   // intitulé anglais (Q60)
+  semestre    Int       // 1 ou 2
+  credits     Decimal   @db.Decimal(5, 2)
+  matieres    Matiere[]
+  acquis      Acquis[]
+
+  @@unique([formationId, code])
+}
+
+model Matiere {
+  id            String      @id @default(uuid())
+  ueId          String
+  ue            Ue          @relation(fields: [ueId], references: [id])
+  code          String
+  intitule      String
+  intituleEn    String?     // intitulé anglais (Q60)
+  credits       Decimal     @db.Decimal(5, 2) // la matière porte des crédits ; ceux de l'UE en sont la somme (RG-05, Q25)
+  coefficient   Decimal?    @db.Decimal(5, 2) // conservé pour la reprise de SYGETU ; non utilisé si jeuRegles.ponderationUe = CREDITS
+  avecTd        Boolean     @default(true)  // = poidsTd > 0
+  modeTd        ModeTd      @default(PRESENCE_ET_CC)
+  // Pondération propre à chaque matière, lue dans la maquette officielle (%EE / %TD / %TPE), somme = 100 (RG-02)
+  poidsEe       Int         @default(70)
+  poidsTd       Int         @default(30)
+  poidsTpe      Int         @default(0)   // travaux personnels de l'étudiant : prévu par la maquette, vide en 2025-2026 (Q53)
+  affectations  AffectationEnseignement[] // enseignants affectés à la matière (RG-40)
+
+  notesTd    NoteTd[]
+  epreuves   Epreuve[]
+  programmes LigneProgramme[]
+  acquis     Acquis[]
+
+  // Le code d'une matière (et d'une UE) est conservé d'une année à l'autre lors de la duplication de
+  // maquette : c'est lui qui relie un acquis d'une année antérieure à la matière de l'année en cours (RG-20).
+  @@unique([ueId, code])
+}
+
+model Enseignant {
+  id          String    @id @default(uuid())
+  code        String    @unique // identifiant interne de l'enseignant (ex. ENS-0142) : clé du modèle Excel de paramétrage (RG-45)
+  courriel    String?
+  telephone   String?
+  nom         String
+  prenoms     String
+  grade       String?
+  departement String?
+  contact     String?
+  actif       Boolean   @default(true) // un enseignant qui a des affectations n'est jamais supprimé, il est désactivé
+  utilisateurId String? @unique        // compte du profil ENS : son périmètre = ses affectations actives
+  affectations AffectationEnseignement[]
+}
+
+// Affectation d'un enseignant à une matière d'une maquette (donc d'une année) — RG-40.
+// Plusieurs enseignants par matière (cours magistral, TD, co-intervention) ; un seul RESPONSABLE actif,
+// dont le nom s'imprime sur les PV et la fiche de report. Jamais supprimée : clôturée (dateFin) ou annulée.
+model AffectationEnseignement {
+  id            String         @id @default(uuid())
+  matiereId     String
+  matiere       Matiere        @relation(fields: [matiereId], references: [id])
+  enseignantId  String
+  enseignant    Enseignant     @relation(fields: [enseignantId], references: [id])
+  role          RoleEnseignant
+  groupeTd      String?        // groupe de TD pris en charge, si la matière en a plusieurs (Q62)
+  volumeHoraire Decimal?       @db.Decimal(6, 2)
+  dateDebut     DateTime
+  dateFin       DateTime?      // remplacement en cours d'année : on clôture et on crée une nouvelle affectation
+  statut        StatutAffectation @default(PROPOSEE)
+  motif         String?        // obligatoire pour une clôture ou une annulation
+  version       Int            @default(1)
+  creeParId     String
+  valideParId   String?
+  creeLe        DateTime       @default(now())
+
+  // Un seul RESPONSABLE VALIDEE sans dateFin par matière : index unique partiel ajouté en migration.
+  @@index([enseignantId])
+  @@index([matiereId])
+}
+
+model Salle {
+  id       String    @id @default(uuid())
+  nom      String    @unique
+  capacite Int
+  epreuves Epreuve[]
+}
+
+// ─────────────────────────── Étudiants et inscriptions ───────────────────────────
+
+model Etudiant {
+  id              String          @id @default(uuid())
+  matricule       String          @unique
+  noms            String
+  prenoms         String
+  dateNaissance   DateTime
+  lieuNaissance   String
+  sexe            String          // "M" | "F"
+  nationalite     String
+  region          String?
+  departement     String?
+  natureBac       String?
+  anneeBac        Int?
+  mentionBac      String?
+  telephone       String?
+  email           String?
+  photoChemin     String?
+  origine         OrigineEtudiant @default(PREINSCRIPTION)
+  confirmeParImport Boolean       @default(true) // false pour une saisie de secours non encore confirmée (F-08 bis)
+  version         Int             @default(1)    // +1 à chaque correction d'identité validée (RG-35)
+  inscriptions    Inscription[]
+  acquis          Acquis[]
+  dossiers        DossierPreinscription[]
+  corrections     CorrectionIdentite[]
+  bloque          Boolean         @default(false) // RG-43 : vrai tant qu'un blocage VALIDE n'est pas levé
+  blocages        BlocageEtudiant[]
+  creeLe          DateTime        @default(now())
+  modifieLe       DateTime        @updatedAt
+}
+
+// Blocage / déblocage d'un matricule (RG-43) : historique complet, jamais supprimé.
+model BlocageEtudiant {
+  id              String   @id @default(uuid())
+  etudiantId      String
+  etudiant        Etudiant @relation(fields: [etudiantId], references: [id])
+  motif           String
+  referenceDecision String?
+  bloqueParId     String
+  bloqueLe        DateTime @default(now())
+  valideParId     String?  // RF
+  levee           Boolean  @default(false)
+  motifLevee      String?
+  leveParId       String?
+  leveLe          DateTime?
+}
+
+model Inscription {
+  fraisMedicaux    StatutFraisMedicaux @default(NON_PAYES) // RG-52 ; tenu à jour à la validation du dossier ou à l'enregistrement du reçu
+  id          String            @id @default(uuid())
+  etudiantId  String
+  etudiant    Etudiant          @relation(fields: [etudiantId], references: [id])
+  formationId String
+  formation   Formation         @relation(fields: [formationId], references: [id])
+  anneeLibelle String           // dénormalisé pour l'unicité (étudiant, année)
+  statut      StatutInscription @default(NOUVEAU)
+  date        DateTime          @default(now())
+
+  paiements Paiement[]
+  notesTd   NoteTd[]
+  copies    Copie[]
+  resultats Resultat[]
+  requetes  Requete[]
+  decisions DecisionJury[]
+  programme LigneProgramme[]
+  programmeValideParId String?   // RE valide le programme d'un REDOUBLANT ou PASSAGE_CONDITIONNEL (F-58)
+  programmeValideLe    DateTime?
+  moratoires Moratoire[]
+  retenues   RetenueResultats[]
+
+  @@unique([etudiantId, anneeLibelle])
+}
+
+// Programme de l'inscription (RG-19) : une ligne par matière que l'étudiant doit composer, ou dont il est
+// dispensé parce qu'il l'a déjà acquise. Les épreuves, anonymats, calculs et PV partent de ce programme.
+model LigneProgramme {
+  id              String             @id @default(uuid())
+  inscriptionId   String
+  inscription     Inscription        @relation(fields: [inscriptionId], references: [id])
+  matiereId       String             // matière de la maquette de l'année en cours (pour une DETTE : du niveau inférieur)
+  matiere         Matiere            @relation(fields: [matiereId], references: [id])
+  type            TypeLigneProgramme
+  dispensee       Boolean            @default(false) // true = acquise, non recomposée ; la note acquise est reprise (RG-20)
+  acquisId        String?            // acquis qui justifie la dispense
+  acquisSource    Acquis?            @relation(fields: [acquisId], references: [id])
+  noteTdReportee  Decimal?           @db.Decimal(5, 2) // note de TD de l'année précédente si conservée (RG-21)
+  motif           String?            // obligatoire pour une ligne ajoutée ou retirée à la main
+  annulee         Boolean            @default(false)
+  creeParId       String
+  creeLe          DateTime           @default(now())
+
+  @@unique([inscriptionId, matiereId])
+}
+
+// Acquis : matière ou UE validée par un étudiant, conservée d'une année sur l'autre (capitalisation).
+// Jamais supprimé ; une erreur se corrige par annulation motivée validée par RE.
+model Acquis {
+  id            String        @id @default(uuid())
+  etudiantId    String
+  etudiant      Etudiant      @relation(fields: [etudiantId], references: [id])
+  niveau        NiveauAcquis
+  code          String        // code de la matière ou de l'UE (stable d'une année à l'autre)
+  matiereId     String?       // référence dans la maquette de l'année d'acquisition, si connue
+  matiere       Matiere?      @relation(fields: [matiereId], references: [id])
+  ueId          String?
+  ue            Ue?           @relation(fields: [ueId], references: [id])
+  anneeLibelle  String        // année d'acquisition
+  noteFinale    Decimal?      @db.Decimal(5, 2) // note retenue (délibérée si décision du jury)
+  noteTd        Decimal?      @db.Decimal(5, 2) // pour une éventuelle conservation du TD (RG-21)
+  creditsAcquis Decimal?      @db.Decimal(5, 2)
+  origine       OrigineAcquis
+  resultatId    String?       // résultat d'origine si CALCUL
+  lotImportId   String?       // lot d'import si HISTORIQUE importé
+  referencePv   String?       // référence du PV papier si HISTORIQUE
+  valideParId   String?       // RE, obligatoire pour HISTORIQUE avant usage
+  annule        Boolean       @default(false)
+  motifAnnulation String?
+  creeParId     String
+  creeLe        DateTime      @default(now())
+  lignesProgramme LigneProgramme[]
+
+  @@index([etudiantId, niveau, code])
+}
+
+model Paiement {
+  id             String         @id @default(uuid())
+  inscriptionId  String
+  inscription    Inscription    @relation(fields: [inscriptionId], references: [id])
+  nature         NaturePaiement @default(DROITS_UNIVERSITAIRES) // RG-08 ou RG-52 ; autorisation = droits ≥ seuil ET frais de l'année payés (préinscription ou frais médicaux), ou moratoire
+  tranche        Int            // 1 ou 2 ; 1 aussi pour un paiement en une fois du montant total (RG-08)
+  montant        Int            // FCFA, > 0 (contrainte CHECK en migration)
+  datePaiement   DateTime
+  numeroRecu     String
+  banque         String
+  statut         StatutPaiement @default(VALIDE)
+  codeQr         String?        @unique // facultatif : contenu du code QR du reçu, s'il en porte un (RG-37b)
+  certifieLe     DateTime?      // certification par le service financier (Q47)
+  certifieParNom String?
+  motifAnnulation String?
+  annuleParId    String?
+  valideAnnulationParId String?
+  saisiParId     String
+  creeLe         DateTime       @default(now())
+
+  @@unique([banque, numeroRecu])
+}
+
+// ─────────────────────────── Sessions et évaluations ───────────────────────────
+
+model Session {
+  id       String          @id @default(uuid())
+  anneeId  String
+  annee    AnneeAcademique @relation(fields: [anneeId], references: [id])
+  semestre Int             // 1 ou 2
+  type     TypeSession
+  etat     EtatSession     @default(OUVERTE)
+  version  Int             @default(1)
+  dateLimiteRequetes DateTime?
+  // Éléments de délibération signés par le jury (rattrapage, RG-10) : référence et copie numérisée archivée
+  referenceElementsDeliberation String?
+  elementsDeliberationChemin    String?
+
+  epreuves   Epreuve[]
+  resultats  Resultat[]
+  decisions  DecisionJury[]
+  executions ExecutionCalcul[]
+  requetes   Requete[]
+
+  @@unique([anneeId, semestre, type])
+}
+
+// Notes de TD : une ligne par version. La version courante = max(version) avec annulee = false.
+model NoteTd {
+  id                  String      @id @default(uuid())
+  inscriptionId       String
+  inscription         Inscription @relation(fields: [inscriptionId], references: [id])
+  matiereId           String
+  matiere             Matiere     @relation(fields: [matiereId], references: [id])
+  version             Int
+  presenceParticipation Decimal   @db.Decimal(4, 2) // 0 à 8 (bornes lues dans le jeu de règles)
+  controleContinu     Decimal     @db.Decimal(4, 2) // 0 à 12
+  total               Decimal     @db.Decimal(5, 2) // calculé
+  motif               String?     // obligatoire si version > 1
+  validee             Boolean     @default(false)
+  valideeParId        String?
+  auteurId            String
+  lotImportId         String?
+  creeLe              DateTime    @default(now())
+
+  @@unique([inscriptionId, matiereId, version])
+}
+
+model Epreuve {
+  id        String   @id @default(uuid())
+  matiereId String
+  matiere   Matiere  @relation(fields: [matiereId], references: [id])
+  sessionId String
+  session   Session  @relation(fields: [sessionId], references: [id])
+  date      DateTime?
+  salleId   String?
+  salle     Salle?   @relation(fields: [salleId], references: [id])
+  notesValidees Boolean @default(false)
+  anonymatLeve  Boolean @default(false)
+  // Double contrôle avant levée d'anonymat (RG-31)
+  associationsPointeesParId String?   // liste anonymat + nom + matricule vérifiée
+  associationsPointeesLe    DateTime?
+  notesPointeesParId        String?   // notes saisies pointées contre la fiche de report de l'enseignant
+  notesPointeesLe           DateTime?
+  referenceFicheReport      String?   // référence de la fiche de report signée par l'enseignant
+  copies    Copie[]
+
+  @@unique([matiereId, sessionId])
+}
+
+// Copie : porte l'anonymat. La relation vers Inscription n'est JAMAIS exposée aux profils OSN et ENS ; OSE ne voit que l'en-tête qu'il saisit (RG-39).
+model Copie {
+  id            String        @id @default(uuid())
+  epreuveId     String
+  epreuve       Epreuve       @relation(fields: [epreuveId], references: [id])
+  inscriptionId String?       // null tant que le matricule saisi sur l'en-tête n'est pas reconnu (RG-39)
+  inscription   Inscription?  @relation(fields: [inscriptionId], references: [id])
+  numeroAnonymat String
+  matriculeSaisi String       // tel qu'écrit sur l'en-tête de la feuille de composition
+  origine       OrigineSaisie @default(SAISIE) // saisie à la main ou lecture automatique confirmée (RG-49)
+  champLuId     String?       // valeur lue sur l'image de l'en-tête, si origine LECTURE_*
+  rattachement  StatutRattachement @default(RATTACHEE)
+  composeSansAutorisation Boolean @default(false) // étudiant non autorisé (paiement) : copie acceptée, résultats retenus (RG-30)
+  annulee       Boolean       @default(false)
+  motifAnnulation String?
+  creeParId     String
+  creeLe        DateTime      @default(now())
+  notes         NoteExamen[]
+
+  @@unique([epreuveId, numeroAnonymat])
+  @@unique([epreuveId, inscriptionId])
+}
+
+model NoteExamen {
+  id       String         @id @default(uuid())
+  copieId  String
+  copie    Copie          @relation(fields: [copieId], references: [id])
+  version  Int
+  presence StatutPresence @default(PRESENT)
+  note     Decimal?       @db.Decimal(4, 2) // null si ABSENT
+  motif    String?        // obligatoire si version > 1
+  origine  OrigineSaisie  @default(SAISIE) // saisie à la main ou lecture automatique confirmée (RG-49)
+  champLuId String?       // valeur lue sur la fiche de report, si origine LECTURE_*
+  auteurId String
+  creeLe   DateTime       @default(now())
+
+  @@unique([copieId, version])
+}
+
+// ─────────────────────────── Résultats et délibération ───────────────────────────
+
+model ExecutionCalcul {
+  id              String    @id @default(uuid())
+  sessionId       String
+  session         Session   @relation(fields: [sessionId], references: [id])
+  jeuReglesId     String
+  jeuRegles       JeuRegles @relation(fields: [jeuReglesId], references: [id])
+  empreinteEntrees String   // SHA-256 des données d'entrée normalisées
+  anomalies       Json      // liste renvoyée par le moteur
+  lanceParId      String
+  creeLe          DateTime  @default(now())
+  resultats       Resultat[]
+}
+
+model Resultat {
+  id              String          @id @default(uuid())
+  inscriptionId   String
+  inscription     Inscription     @relation(fields: [inscriptionId], references: [id])
+  sessionId       String
+  session         Session         @relation(fields: [sessionId], references: [id])
+  executionId     String
+  execution       ExecutionCalcul @relation(fields: [executionId], references: [id])
+  niveau          NiveauResultat
+  referenceId     String          // id de la matière, de l'UE, ou "S1"/"S2"/"ANNEE"
+  noteTd          Decimal?        @db.Decimal(5, 2)
+  noteExamen      Decimal?        @db.Decimal(5, 2)
+  noteCalculee    Decimal?        @db.Decimal(5, 2)
+  noteDeliberee   Decimal?        @db.Decimal(5, 2)
+  decisionId      String?
+  decision        DecisionJury?   @relation(fields: [decisionId], references: [id])
+  statut          StatutResultat
+  creditsAcquis   Decimal?        @db.Decimal(5, 2)
+  lettre          String?         // cote de la moyenne (A+ à F) selon la grille de notation (RG-27)
+  points          Decimal?        @db.Decimal(3, 2) // grade points de la cote (0 à 4), pour la moyenne pondérée sur 4
+  mention         String?         // mention de la grille (EXCELLENT … ECHEC)
+  mgp             Decimal?        @db.Decimal(3, 2) // moyenne pondérée sur 4, au niveau semestre, année ou cycle
+
+  @@unique([inscriptionId, sessionId, niveau, referenceId, executionId])
+}
+
+model DecisionJury {
+  id            String         @id @default(uuid())
+  sessionId     String
+  session       Session        @relation(fields: [sessionId], references: [id])
+  type          TypeDecision
+  portee        PorteeDecision
+  referenceId   String         // matière, UE ou semestre concerné
+  borneInferieure Decimal?     @db.Decimal(4, 2) // décision collective
+  borneSuperieure Decimal?     @db.Decimal(4, 2)
+  noteAttribuee Decimal?       @db.Decimal(4, 2) // null pour une décision CREDITS_ANNUELS
+  creditsAttribues Int?        // CREDITS_ANNUELS : crédits accordés (ex. 60) ; bornes = crédits
+  inscriptionId String?        // décision individuelle
+  inscription   Inscription?   @relation(fields: [inscriptionId], references: [id])
+  motif         String
+  dateJury      DateTime
+  ordre         Int            // ordre d'application
+  statut        StatutDecision @default(ACTIVE)
+  saisieParId   String
+  creeLe        DateTime       @default(now())
+  resultats     Resultat[]
+}
+
+// Jury de synthèse (RG-44) : instance qui déclare les admis d'un niveau (passage) ou d'un cycle (diplomation).
+// Ses listes sont des documents du jury, distincts des PV : une liste signée n'est jamais modifiée ;
+// les requêtes fondées ou les régularisations produisent une liste ADDITIVE (ou RECTIFICATIVE).
+model Jury {
+  id                String       @id @default(uuid())
+  anneeId           String
+  annee             AnneeAcademique @relation(fields: [anneeId], references: [id])
+  portee            PorteeJury   // NIVEAU (passage) ou CYCLE (diplomation)
+  cycleId           String
+  niveauId          String?      // dernier niveau du cycle pour une diplomation (L3, M2)
+  formationIds      Json         // string[] : formations (spécialités) couvertes
+  intitule          String       // ex. « Jury de synthèse de Licence académique L3 »
+  dateJury          DateTime     // « en date du 17 septembre 2026 »
+  dateSessionExamen DateTime     // « session d'examen du 31 juillet 2026 »
+  presidentNom      String?
+  listes            ListeJury[]
+  creeParId         String
+  creeLe            DateTime     @default(now())
+}
+
+model ListeJury {
+  id               String           @id @default(uuid())
+  juryId           String
+  jury             Jury             @relation(fields: [juryId], references: [id])
+  nature           NatureListeJury
+  numero           Int              // 1 pour la liste initiale, puis 2, 3… pour les listes additives
+  dateListe        DateTime
+  listePrecedenteId String?
+  contenu          Json             // instantané figé : rang, matricule, noms, %CAP, moyenne /20, mention
+  statut           StatutListeJury  @default(BROUILLON)
+  documentId       String?          // PDF signé archivé (DocumentEdite)
+  motif            String?          // obligatoire pour une liste additive ou rectificative (requêtes, régularisations)
+  creeParId        String
+  creeLe           DateTime         @default(now())
+
+  @@unique([juryId, numero])
+}
+
+model Requete {
+  id            String        @id @default(uuid())
+  inscriptionId String
+  inscription   Inscription   @relation(fields: [inscriptionId], references: [id])
+  sessionId     String
+  session       Session       @relation(fields: [sessionId], references: [id])
+  matiereId     String
+  motif         String
+  pieceJointeChemin String?
+  statut        StatutRequete @default(RECUE)
+  decisionMotif String?
+  nouvelleNote  Decimal?      @db.Decimal(4, 2)
+  recueParId    String
+  traiteeParId  String?
+  recueLe       DateTime      @default(now())
+  traiteeLe     DateTime?
+}
+
+// ─────────────────────────── Comptes, audit, imports, éditions ───────────────────────────
+
+enum StatutCompte {
+  ACTIF       // peut se connecter (si au moins un profil en cours de validité)
+  DESACTIVE   // ne peut plus se connecter ; réactivable ; profils conservés
+  SUPPRIME    // suppression logique d'un compte qui a déjà servi : irréversible, masqué, identifiant jamais réattribué (RG-46)
+}
+
+model Utilisateur {
+  id             String            @id @default(uuid())
+  identifiant    String            @unique
+  nomComplet     String
+  courriel       String?
+  telephone      String?
+  motDePasseHash String            // argon2id
+  statut         StatutCompte      @default(ACTIF) // cycle de vie du compte (RG-46)
+  statutMotif    String?           // motif de la dernière désactivation, réactivation ou suppression
+  statutLe       DateTime?         // date du dernier changement de statut
+  statutParId    String?           // administrateur qui a changé le statut
+  derniereConnexion DateTime?      // dernière connexion réussie ; null = compte jamais utilisé
+  echecsConnexion Int              @default(0)
+  bloqueJusqua   DateTime?
+  doitChangerMotDePasse Boolean    @default(true)
+  langue         Langue            @default(FR) // langue d'interface choisie (sélecteur FR | EN)
+  secretTotp     String?           // double authentification (Q75) : secret chiffré, renseigné à l'activation
+  totpActif      Boolean           @default(false)
+  roles          AffectationRole[]
+  creeLe         DateTime          @default(now())
+}
+
+model AffectationRole {
+  id            String      @id @default(uuid())
+  utilisateurId String
+  utilisateur   Utilisateur @relation(fields: [utilisateurId], references: [id])
+  profil        String      // code défini dans docs/habilitations.yaml (ADM, GS, OSE, OSN, RE, SJ, ENS, RF… ou profil ajouté par la FSEG)
+  perimetre     Json?       // { niveaux?: string[], filieres?: string[], matieres?: string[], sessions?: string[] }
+  derogation    String?     // motif si cumul « sous condition » accepté
+  valideDu      DateTime?   // titulaires désignés à la configuration des sessions (H1) : affectation datée
+  valideAu      DateTime?
+  valideParId   String?     // RF pour RE et SJ
+  actif         Boolean     @default(true)
+  creeLe        DateTime    @default(now())
+
+  @@unique([utilisateurId, profil])
+}
+
+// Journal en ajout seul : le rôle PostgreSQL de l'application n'a pas UPDATE/DELETE sur cette table.
+model JournalAudit {
+  id             BigInt   @id @default(autoincrement())
+  date           DateTime @default(now())
+  utilisateurId  String?
+  action         String   // ex. NOTE_EXAMEN_CORRIGEE, SESSION_PUBLIEE, PAIEMENT_ANNULE
+  objet          String   // nom de l'entité
+  objetId        String
+  ancienneValeur Json?
+  nouvelleValeur Json?
+  motif          String?
+  adresseIp      String?
+  poste          String?  // nom du poste de travail, s'il est connu
+  empreintePrecedente String @db.Char(64) // empreinte de la ligne précédente ; 64 zéros pour la première (DA-20)
+  empreinte      String   @unique @db.Char(64) // SHA-256 de empreintePrecedente + contenu canonique de la ligne
+
+  @@index([objet, objetId])
+  @@index([utilisateurId, date])
+}
+
+model LotImport {
+  id             String       @id @default(uuid())
+  type           TypeImport
+  fichierChemin  String
+  nomFichier     String
+  mappingColonnes Json
+  statut         StatutImport @default(ANALYSE)
+  lignesAcceptees Int         @default(0)
+  lignesRejetees  Int         @default(0)
+  rapport        Json         // lignes rejetées + motifs, différences ; pour PARAMETRAGE : par feuille
+  anneeId        String?      // PARAMETRAGE : année paramétrée
+  versionModele  String?      // PARAMETRAGE : version du modèle de classeur (contrôle de structure)
+  empreinteFichier String?    // SHA-256 du fichier chargé, archivé avec son rapport
+  auteurId       String
+  creeLe         DateTime     @default(now())
+  valideLe       DateTime?
+}
+
+model DocumentEdite {
+  id              String        @id @default(uuid())
+  type            TypeDocument
+  parametres      Json          // filtres utilisés (session, formation, UE…)
+  definitif       Boolean       @default(false)
+  langue          Langue?       // langue d'édition ; null = document bilingue (Q59)
+  executionId     String?
+  etablissementId String
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id])
+  fichierChemin   String
+  empreinte       String        // SHA-256 du PDF
+  remplaceParId   String?       // document édité qui le remplace après un recalcul (requête fondée, § 7.3)
+  editeParId      String
+  editeLe         DateTime      @default(now())
+}
+
+// File de tâches différées en base (éditions longues, imports volumineux, calculs de session) :
+// un travailleur de l'API prend les tâches EN_ATTENTE avec SELECT … FOR UPDATE SKIP LOCKED (pas de Redis, § 2).
+enum StatutTache {
+  EN_ATTENTE
+  EN_COURS
+  TERMINEE
+  ECHOUEE
+  ANNULEE
+}
+
+model TacheDifferee {
+  id          String      @id @default(uuid())
+  type        String      // EDITION_PV, EDITION_RELEVES, IMPORT_APPLIQUER, CALCUL_SESSION, GENERATION_PAQUET_RETOUR…
+  parametres  Json
+  statut      StatutTache @default(EN_ATTENTE)
+  priorite    Int         @default(5)   // 1 = la plus haute
+  tentatives  Int         @default(0)   // 3 au plus, puis ECHOUEE
+  avancement  Int         @default(0)   // pourcentage affiché à l'écran
+  resultat    Json?       // par exemple { documentId } ou { lotImportId }
+  erreur      String?     // code d'erreur stable et message
+  demandeParId String
+  creeLe      DateTime    @default(now())
+  debuteLe    DateTime?
+  termineLe   DateTime?
+
+  @@index([statut, priorite, creeLe])
+}
+
+// ─────────────────────────── Moratoires et rétention des résultats ───────────────────────────
+
+// Moratoire accordé par le Doyen (RG-29) : autorise à composer malgré un paiement insuffisant.
+model Moratoire {
+  id              String          @id @default(uuid())
+  inscriptionId   String
+  inscription     Inscription     @relation(fields: [inscriptionId], references: [id])
+  referenceDecision String        // référence de la décision du Doyen
+  dateDecision    DateTime
+  echeance        DateTime        // date limite de régularisation
+  montantDiffere  Int?            // FCFA
+  semestres       Int[]           // semestres couverts : [1], [2] ou [1, 2]
+  motif           String?
+  statut          StatutMoratoire @default(ACTIF)
+  saisiParId      String          // GS
+  valideParId     String?         // RF : obligatoire avant effet
+  valideLe        DateTime?
+  creeLe          DateTime        @default(now())
+}
+
+// Résultats retenus à la publication (RG-30) : « liste des étudiants à ne pas afficher ».
+// Créée à la publication d'une session pour chaque inscription concernée ; levée au paiement (automatique) ou par RF.
+model RetenueResultats {
+  id            String       @id @default(uuid())
+  inscriptionId String
+  inscription   Inscription  @relation(fields: [inscriptionId], references: [id])
+  sessionId     String
+  motif         MotifRetenue
+  montantDu     Int?         // FCFA restant à payer au moment de la publication
+  creeLe        DateTime     @default(now())
+  leveeLe       DateTime?
+  leveeParId    String?      // null = levée automatique au paiement
+  motifLevee    String?
+
+  @@unique([inscriptionId, sessionId])
+}
+
+// ─────────────────────────── Préinscription (RG-33 à RG-36) ───────────────────────────
+
+model CampagnePreinscription {
+  id               String          @id @default(uuid())
+  anneeId          String
+  annee            AnneeAcademique @relation(fields: [anneeId], references: [id])
+  dateOuverture    DateTime
+  dateFermeture    DateTime
+  niveauxOuverts   Json            // [{ niveauId, filiereId, specialiteId? }]
+  piecesExigees    Json            // [{ type, libelle, obligatoire, fondamentale }] : sans pièce fondamentale, dossier INCOMPLET ; pièces complémentaires « à compléter » (Q41)
+  formatMatricule  String          // gabarit, ex. "{AA}EM{NNNN}{X}" observé (26EM0001A) ; {AA} = 2 chiffres de l'année, {NNNN} = compteur, {X} = lettre du niveau d'entrée (A L1, B L2, D L3, C M1, E M2 ; RG-34)
+  ouverte          Boolean         @default(false)
+  creeParId        String
+  creeLe           DateTime        @default(now())
+  dossiers         DossierPreinscription[]
+
+  @@unique([anneeId])
+}
+
+model DossierPreinscription {
+  referenceExterne String?          @unique // numéro de dossier de la plateforme de l'université (UEB-AAAA-NNNNNN), lu sur la fiche (82-B.5) ou reçu par l'API (82-C)
+  id               String              @id @default(uuid())
+  numero           String              @unique // n° de dossier remis au candidat
+  campagneId       String
+  campagne         CampagnePreinscription @relation(fields: [campagneId], references: [id])
+  canal            CanalPreinscription @default(FICHE_NUMERIQUE)
+  idLocal          String?             @unique // UUID créé sur le portable hors ligne : rend l'envoi idempotent (RG-48)
+  numeroDepot      String?             // numéro du récépissé provisoire, ex. HL-03-0147
+  posteId          String?             // portable enrôlé qui a saisi le dossier hors ligne
+  poste            PosteHorsLigne?     @relation(fields: [posteId], references: [id])
+  siteSaisie       String?             // lieu de saisie hors ligne (ex. Lycée de Sangmélima)
+  saisiLe          DateTime?           // date et heure de saisie sur le portable
+  conflitSynchro   String?             // motif du conflit détecté au retour (doublon possible, reçu déjà utilisé…)
+  rendezVousLe     DateTime?           // date du rendez-vous de retrait de la fiche, imprimée sur le récépissé (RG-48)
+  rendezVousLieu   String?
+  ficheRemiseLe    DateTime?           // remise de la fiche de préinscription au candidat
+  ficheRemiseParId String?
+  // Identité saisie (copiée dans Etudiant à la validation)
+  noms             String
+  prenoms          String
+  dateNaissance    DateTime
+  lieuNaissance    String
+  sexe             String
+  nationalite      String
+  region           String?
+  departement      String?
+  telephone        String?
+  email            String?
+  natureBac        String?
+  anneeBac         Int?
+  mentionBac       String?
+  diplomeAcces     String?             // pour une entrée en Master ou par équivalence
+  niveauDemandeId  String
+  filiereDemandeeId String
+  specialiteDemandeeId String?
+  statut           StatutDossier       @default(BROUILLON)
+  motifStatut      String?             // obligatoire pour INCOMPLET, EN_COMMISSION ou REJETE
+  doublonPossibleAvecId String?        // étudiant ou dossier suspecté identique (RG-36)
+  etudiantId       String?             // renseigné à la validation (RG-34)
+  etudiant         Etudiant?           @relation(fields: [etudiantId], references: [id])
+  saisiParId       String
+  valideParId      String?
+  valideLe         DateTime?
+  version          Int                 @default(1)
+  creeLe           DateTime            @default(now())
+  modifieLe        DateTime            @updatedAt
+  pieces           PieceDossier[]
+}
+
+model PieceDossier {
+  id          String                @id @default(uuid())
+  dossierId   String
+  dossier     DossierPreinscription @relation(fields: [dossierId], references: [id])
+  type        String                // type défini dans CampagnePreinscription.piecesExigees ; FICHE_PREINSCRIPTION = fichier téléchargé depuis le site de préinscription, source de la lecture (RG-33)
+  fichierChemin String
+  empreinte   String                // SHA-256
+  conforme    Boolean?              // null = non contrôlée
+  remarque    String?
+  // Reçu bancaire joint au dossier (type RECU_BANCAIRE) : contrôlé contre les paiements déjà enregistrés (RG-37)
+  numeroRecu  String?
+  banque      String?
+  montant     Int?                  // FCFA
+  datePaiement DateTime?
+  deposeParId String
+  deposeLe    DateTime              @default(now())
+  annulee     Boolean               @default(false)
+}
+
+// Compteur de matricules : incrémenté dans la transaction de validation du dossier (verrou de ligne).
+model CompteurMatricule {
+  id      String @id @default(uuid())
+  cle     String @unique // préfixe résolu du gabarit, ex. "26EM"
+  dernier Int    @default(0)
+}
+
+// Correction d'identité (RG-35) : jamais d'écrasement silencieux ; l'ancienne valeur reste ici.
+model CorrectionIdentite {
+  id              String           @id @default(uuid())
+  etudiantId      String
+  etudiant        Etudiant         @relation(fields: [etudiantId], references: [id])
+  champ           String           // noms, prenoms, dateNaissance, lieuNaissance, sexe, nationalite…
+  ancienneValeur  String
+  nouvelleValeur  String
+  motif           String
+  justificatifChemin String?       // pièce justificative (acte de naissance, relevé du BAC…)
+  statut          StatutCorrection @default(DEMANDEE)
+  demandeParId    String
+  traiteParId     String?
+  traiteLe        DateTime?
+  motifRejet      String?
+  creeLe          DateTime         @default(now())
+}
+
+// ─────────────────────────── Version 1.1 : hors ligne et lecture automatique ───────────────────────────
+
+model PosteHorsLigne {
+  id            String    @id @default(uuid())
+  code          String    @unique // n° court imprimé dans les numéros de dépôt (ex. HL-03)
+  libelle       String    // ex. « Portable scolarité n° 3 »
+  agents        String[]  // identifiants des comptes autorisés à l'utiliser hors ligne
+  enroleLe      DateTime  @default(now())
+  enroleParId   String
+  valideJusqua  DateTime  // fin d'autorisation du portable
+  revoqueLe     DateTime? // révocation : effacement des données à la prochaine connexion
+  motifRevocation String?
+  derniereSynchro DateTime?
+  dossiers      DossierPreinscription[]
+  synchros      LotSynchronisation[]
+}
+
+model LotSynchronisation {
+  id          String         @id @default(uuid())
+  posteId     String
+  poste       PosteHorsLigne @relation(fields: [posteId], references: [id])
+  agentId     String
+  debut       DateTime       @default(now())
+  fin         DateTime?
+  recus       Int            @default(0)
+  acceptes    Int            @default(0)
+  enConflit   Int            @default(0)
+  refuses     Int            @default(0)
+  rapport     Json           // résultat dossier par dossier (idLocal, numéro de dépôt, résultat, motif)
+}
+
+enum OrigineSaisie {
+  SAISIE            // tapée à la main
+  LECTURE_CONFIRMEE // proposée par la lecture automatique, confirmée sans changement
+  LECTURE_CORRIGEE  // proposée par la lecture automatique, corrigée par l'agent
+}
+
+enum UsageLecture {
+  DOSSIER_CANDIDAT // F-73, GS
+  EN_TETES         // F-74, OSE
+  FICHE_REPORT     // F-75, OSN
+}
+
+enum StatutLotLecture {
+  LECTURE_EN_COURS
+  A_VERIFIER
+  CONFIRME
+  ABANDONNE
+}
+
+model LotLecture {
+  id          String           @id @default(uuid())
+  usage       UsageLecture
+  epreuveId   String?          // en-têtes et fiches de report
+  dossierId   String?          // dossier du candidat
+  fichierChemin String         // PDF ou images déposés, stockage protégé
+  empreinte   String           // SHA-256 du fichier
+  statut      StatutLotLecture @default(LECTURE_EN_COURS)
+  pages       Int
+  auteurId    String
+  creeLe      DateTime         @default(now())
+  champs      ChampLu[]
+}
+
+model ChampLu {
+  id             String     @id @default(uuid())
+  lotId          String
+  lot            LotLecture @relation(fields: [lotId], references: [id])
+  page           Int
+  zone           Json       // rectangle lu sur l'image : x, y, largeur, hauteur
+  cible          String     // ce que représente la valeur : numeroAnonymat, matricule, note, noms, dateNaissance, piece…
+  valeurProposee String?    // null = illisible
+  confiance      Decimal    @db.Decimal(4, 3)
+  alerte         String?    // contrôle métier en échec (matricule inconnu, note hors bornes…)
+  valeurRetenue  String?
+  confirmeParId  String?
+  confirmeLe     DateTime?
+}

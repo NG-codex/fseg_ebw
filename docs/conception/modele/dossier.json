@@ -1,0 +1,16 @@
+{
+  "title": ["DOSSIER DE CONCEPTION", "DÉTAILLÉE"],
+  "titleSize": 44,
+  "header": "Dossier de conception détaillée – Application web de gestion académique de la FSEG",
+  "info": [
+    ["Référence", "CENADI/DEL/FSEG/DC/2026-01"],
+    ["Version", "{version} – Projet (document vivant)"],
+    ["Date", "{date}"],
+    ["Rédigé par", "M. BOKENGUE Jeannot Constant, ingénieur système Linux et développeur – CENADI / DEL"],
+    ["Destinataire", "Madame le Directeur du CENADI"],
+    ["Maître d'ouvrage", "Faculté des Sciences Économiques et de Gestion – Université d'Ebolowa"]
+  ],
+  "footer": "Version {version} – Document vivant, soumis à validation",
+  "lieuDate": "Yaoundé, {moisAnnee}",
+  "logos": { "gauche": "docs/conception/modele/logo-cenadi.png", "droite": "docs/conception/modele/logo-fseg.png" }
+}

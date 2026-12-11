@@ -1,0 +1,227 @@
+# Intégration continue et livraison — dossier de conception § 12.3 et § 12.4 (docs/conception/parties/92-qualite-ci.md).
+#
+# Plateforme : GitHub Actions, compatible Gitea Actions (act_runner) sans modification (DA-24). Gitea lit
+# .github/workflows/ en l'absence de .gitea/workflows/. Pour le rester :
+#   - la logique est dans scripts/ci/*.sh (rejouable sur un poste), le workflow ne fait que l'appeler ;
+#   - aucun artefact échangé entre travaux, aucune action réservée à GitHub ;
+#   - la base jetable est jointe par son nom de service ou par le port publié (scripts/ci/preparer-base-test.sh) ;
+#   - la publication d'une version passe par l'API de la forge qui exécute (scripts/ci/publier-version.sh).
+#
+# Les étapes s'activent d'elles-mêmes quand le code qu'elles contrôlent arrive (travail « detection ») ; une
+# étape sans objet est sautée, pas en échec. Le seul contrôle à exiger dans la protection de main est
+# « Intégration continue verte » (scripts/ci/proteger-main.sh).
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  PUPPETEER_SKIP_DOWNLOAD: 'true'        # Chromium de mmdc : seulement pour l'export Word, hors CI
+  COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+
+jobs:
+  detection:
+    name: Périmètre
+    runs-on: ubuntu-latest
+    outputs:
+      api: ${{ steps.perimetre.outputs.api }}
+      images: ${{ steps.perimetre.outputs.images }}
+      e2e: ${{ steps.perimetre.outputs.e2e }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: perimetre
+        run: bash scripts/ci/detecter-perimetre.sh >> "$GITHUB_OUTPUT"
+
+  qualite:
+    name: Qualité (lint, types, dépendances, i18n, secrets, commits)
+    needs: detection
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0                    # historique complet : secrets et convention des commits
+      - uses: ./.github/actions/preparer
+      - name: Lint (ESLint, Prettier)
+        run: pnpm lint
+      - name: Types (TypeScript strict)
+        run: pnpm typecheck
+      - name: Dépendances entre modules (dependency-cruiser)
+        run: pnpm run --if-present depcruise
+      - name: Textes bilingues (i18n:verifier)
+        run: pnpm run --if-present i18n:verifier
+      - name: Secrets (gitleaks)
+        run: bash scripts/ci/detecter-secrets.sh
+      - name: Dépendances vulnérables (pnpm audit)
+        run: pnpm audit --prod --audit-level high
+      - name: Convention des commits et du titre
+        if: github.event_name == 'pull_request'
+        env:
+          PLAGE: ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}
+          TITRE: ${{ github.event.pull_request.title }}
+        run: bash scripts/ci/verifier-commits.sh "$PLAGE" "$TITRE"
+
+  tests-unitaires:
+    name: Tests du moteur, des contrats et de l'interface
+    needs: qualite
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/preparer
+      - name: Vitest (seuils de couverture fixés par chaque paquet)
+        run: pnpm test:unitaires
+
+  tests-api:
+    name: Tests de l'API (PostgreSQL jetable)
+    needs: [detection, qualite]
+    if: needs.detection.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    services:
+      postgres:                             # seul PostgreSQL en conteneur, sans donnée réelle (DA-21)
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432']                     # port aléatoire : pas de conflit entre travaux simultanés
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PORT_SERVICE: ${{ job.services.postgres.ports['5432'] }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/preparer
+      - name: Base de test (rôles, bases et variables identiques au poste)
+        run: bash scripts/ci/preparer-base-test.sh
+      - name: Migrations
+        run: pnpm run --if-present db:deploy
+      - name: Jeu fictif
+        run: pnpm run --if-present db:seed
+      - name: Jest (habilitations, services, seuils de couverture)
+        run: pnpm test:api
+
+  documentation:
+    name: Documentation vivante (docs:verifier)
+    needs: qualite
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0                    # comparaison avec la branche cible
+      - uses: ./.github/actions/preparer
+      - name: Conception à jour avec le code
+        env:
+          BASE: origin/${{ github.base_ref || 'main' }}
+        run: pnpm docs:verifier --base "$BASE"
+
+  construction:
+    name: Construction (api, web, images Docker)
+    needs: [detection, tests-unitaires, tests-api, documentation]
+    if: >-
+      always() && !cancelled()
+      && needs.tests-unitaires.result == 'success'
+      && needs.documentation.result == 'success'
+      && (needs.tests-api.result == 'success' || needs.tests-api.result == 'skipped')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/preparer
+      - name: Construction des paquets
+        run: pnpm build
+      - name: Images Docker
+        if: needs.detection.outputs.images == 'true'
+        run: bash scripts/ci/images.sh construire ci
+      - name: Analyse des images (Trivy) — main et étiquettes
+        if: >-
+          needs.detection.outputs.images == 'true'
+          && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+        run: bash scripts/ci/images.sh analyser ci
+
+  bout-en-bout:
+    name: Bout en bout (Playwright, accessibilité)
+    needs: [detection, construction]
+    if: >-
+      always() && !cancelled()
+      && needs.construction.result == 'success'
+      && needs.detection.outputs.e2e == 'true'
+      && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PORT_SERVICE: ${{ job.services.postgres.ports['5432'] }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/preparer
+      - name: Base de test
+        run: bash scripts/ci/preparer-base-test.sh
+      - name: Migrations et jeu fictif
+        run: |
+          pnpm run --if-present db:deploy
+          pnpm run --if-present db:seed
+      - name: Navigateur Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Scénario de bout en bout et analyse axe-core
+        run: pnpm test:e2e
+
+  ci-verte:
+    # Seul contrôle exigé par la protection de main : il résume tous les autres (une étape sautée parce
+    # qu'elle est sans objet est acceptée ; un échec ou une annulation ne l'est pas).
+    name: Intégration continue verte
+    needs: [detection, qualite, tests-unitaires, tests-api, documentation, construction, bout-en-bout]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Bilan des travaux
+        env:
+          RESULTATS: ${{ toJSON(needs) }}
+        run: |
+          node -e '
+            const travaux = JSON.parse(process.env.RESULTATS);
+            let ok = true;
+            for (const [nom, t] of Object.entries(travaux)) {
+              const bon = t.result === "success" || t.result === "skipped";
+              console.log(`${bon ? "✓" : "✗"} ${nom} : ${t.result}`);
+              ok &&= bon;
+            }
+            process.exit(ok ? 0 : 1);'
+
+  livraison:
+    name: Paquet de livraison et publication
+    needs: ci-verte
+    if: startsWith(github.ref, 'refs/tags/v') && needs.ci-verte.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Paquet (images, migrations, déploiement, note de version, SHA-256)
+        run: bash scripts/ci/paquet-livraison.sh "$GITHUB_REF_NAME"
+      - name: Publication de la version
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          bash scripts/ci/publier-version.sh "$GITHUB_REF_NAME" "docs/versions/$GITHUB_REF_NAME.md" \
+            "dist/fseg-$V.tar.gz" "dist/fseg-$V.tar.gz.sha256"

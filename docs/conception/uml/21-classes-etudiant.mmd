@@ -1,0 +1,89 @@
+%% titre: Diagramme de classes — étudiant, préinscription, inscription et paiements
+%% legende: La fiche étudiant naît de la validation d'un dossier de préinscription (RG-33, RG-34). Le programme d'une inscription liste les matières réellement composées (courantes, reprises, dettes, RG-19). Aucun paiement n'est supprimé : il est annulé avec un motif. Chaque association est portée en base par une clé étrangère du côté « plusieurs » (par exemple Matiere.ueId → Ue.id) : le détail des colonnes, des clés primaires et des clés étrangères est au Livre 7.
+classDiagram
+  direction TB
+  class CampagnePreinscription {
+    annee
+    dates
+    piecesExigees
+    gabaritMatricule
+  }
+  class DossierPreinscription {
+    numero
+    canal
+    statut : StatutDossier
+    doublonPossible
+  }
+  class PieceDossier {
+    type
+    conforme
+    numeroRecu
+    banque
+    montant
+    datePaiement
+  }
+  class Etudiant {
+    matricule
+    noms
+    prenoms
+    dateNaissance
+    sexe
+    bloque : Boolean
+  }
+  class CorrectionIdentite {
+    champ
+    ancienneValeur
+    nouvelleValeur
+    statut
+  }
+  class BlocageEtudiant {
+    motif
+    referenceDecision
+    levee : Boolean
+  }
+  class Inscription {
+    statut : StatutInscription
+    date
+  }
+  class LigneProgramme {
+    type : TypeLigneProgramme
+    dispensee
+    noteTdReportee
+  }
+  class Acquis {
+    niveau : NiveauAcquis
+    code
+    noteRetenue
+    credits
+    origine
+  }
+  class Paiement {
+    tranche
+    montant
+    numeroRecu
+    banque
+    statut : StatutPaiement
+  }
+  class Moratoire {
+    referenceDecision
+    echeance
+    statut : StatutMoratoire
+  }
+  class RetenueResultats {
+    motif : MotifRetenue
+    montantDu
+    levee
+  }
+  CampagnePreinscription "1" --> "*" DossierPreinscription
+  DossierPreinscription "1" *-- "*" PieceDossier
+  DossierPreinscription "*" --> "0..1" Etudiant : valide en
+  Etudiant "1" --> "*" CorrectionIdentite
+  Etudiant "1" --> "*" BlocageEtudiant
+  Etudiant "1" --> "*" Inscription
+  Etudiant "1" --> "*" Acquis
+  Inscription "*" --> "1" Formation
+  Inscription "1" *-- "*" LigneProgramme
+  LigneProgramme "*" --> "1" Matiere
+  Inscription "1" --> "*" Paiement
+  Inscription "1" --> "*" Moratoire
+  Inscription "1" --> "*" RetenueResultats

@@ -1,0 +1,40 @@
+# É-10 Saisie des en-têtes de copies (anonymats)
+
+- **Route** : `/sessions/:sessionId/epreuves/:epreuveId/anonymats`
+- **Profils** : OSE — opérateur de saisie des en-têtes (E) ; OSN n'a aucun accès à cet écran ; RE (V, E génération, E impression)
+- **Fonctions** : F-20, F-21, F-22
+- **Objectif** : enregistrer, à partir des en-têtes détachés des feuilles de composition, la correspondance entre le numéro d'anonymat et l'étudiant.
+
+> **Principe** : chaque feuille de composition porte un **en-tête** sur lequel l'étudiant écrit son matricule et ses noms et prénoms, à côté d'un numéro d'anonymat **identique** à celui du corps de la copie. Après l'épreuve, l'en-tête est détaché : le corps de la copie part à la correction avec le seul numéro d'anonymat ; les en-têtes sont saisis ici. La saisie des notes (É-11) se fait ensuite sur le corps de la copie, par anonymat.
+
+## Disposition
+- `BandeauContexte` + `BadgeEtatSession` (OUVERTE ou SAISIE requis).
+- **Saisie d'un en-tête** (mode clavier) : n° d'anonymat → Entrée → matricule → Entrée ; l'application affiche aussitôt les noms et prénoms correspondant au matricule pour que l'opérateur les compare à ceux écrits sur l'en-tête, puis passe à l'en-tête suivant. Contrôles immédiats (RG-39) : **refus** si l'anonymat est déjà saisi ou si l'étudiant a déjà un anonymat pour l'épreuve ; **enregistrement avec signalement** si l'étudiant n'est pas autorisé à composer (badge orange « Composé sans autorisation — résultats retenus jusqu'à régularisation »), si le matricule est inconnu (badge rouge « Matricule inconnu — en-tête placé dans la liste des en-têtes non rattachés ») ou si l'anonymat est hors de l'intervalle. Les erreurs de frappe sur le matricule sont détectées immédiatement : le nom affiché ne correspond pas à l'en-tête, ou aucun nom n'apparaît.
+- Gauche (recherche) : champ « Matricule ou nom de l'étudiant » (autocomplétion sur les inscrits **dont le programme contient cette matière, non dispensée, et est validé** — RG-19 ; inclut les redoublants et les étudiants d'autres niveaux qui la doivent en dette ; les non-autorisés apparaissent avec le badge « Non autorisé », RG-39), champ « N° d'anonymat », bouton « Associer ». Mode clavier : matricule → Entrée → numéro → Entrée → ligne suivante.
+- Droite : tableau des associations déjà faites (n° d'anonymat, matricule, nom) — visible **seulement** par RE ; OSE voit uniquement « n° d'anonymat attribué à un étudiant » et le compteur.
+- Compteurs : « 142 autorisés · 128 copies associées ».
+- **Plage de numéros de l'épreuve** (reprise de l'écran 401 de SYGETU) : premier et dernier numéro des cahiers tamponnés au composteur → effectif calculé ; option « Générale » (toute la matière) ou « Par spécialité ». La plage ne sert qu'à signaler un numéro saisi hors plage : les numéros ne sont jamais attribués ni générés par l'application (Q14).
+- **Pointage des associations** (RG-31) : bouton « Imprimer la liste de contrôle (anonymat + matricule + nom) », puis « Associations pointées » (OSE) ; confidentiel.
+- Correction d'une association : **annulation motivée et journalisée** (RE), jamais de suppression ; les boutons « Supprimer » de SYGETU n'ont pas d'équivalent.
+- OSE et RE : bouton « Imprimer la liste anonymats-noms » (F-22, confidentielle). Pas de génération de numéros (F-21 non utilisée, Q14).
+
+## Règles
+- Numéro unique dans l'épreuve ; un étudiant une seule copie par épreuve (RG-18).
+- Non autorisé à composer : en-tête **enregistré et signalé** (RG-39) ; la note sera saisie et calculée, les résultats retenus jusqu'à régularisation.
+- Une association erronée se corrige par RE uniquement, avant toute note sur la copie ; motif et journal.
+
+## Critères d'acceptation
+1. OSE ne peut à aucun moment obtenir la correspondance numéro ↔ étudiant (ni à l'écran, ni par l'API `GET /epreuves/{id}/copies`, qui ne renvoie que `numeroAnonymat` et `aNote` pour OSE).
+2. Numéro en double refusé : « Le numéro 0457 est déjà attribué dans cette épreuve. »
+3. Étudiant non autorisé : en-tête **accepté**, copie marquée « composé sans autorisation » ; sa note est saisie et calculée, ses résultats sont retenus à la publication et publiés automatiquement dès que le paiement atteint le seuil.
+7. Matricule inconnu : en-tête enregistré avec le matricule tel qu'écrit, visible dans « En-têtes non rattachés » (RE, GS) ; rattachement ultérieur par RE avec motif ; jamais sur un document publié.
+8. L'utilisateur qui a saisi les en-têtes d'une épreuve ne peut pas en saisir les notes (message explicite).
+9. OSE voit le nom de l'en-tête en cours de saisie, mais pas la liste cumulée des correspondances (réservée à RE).
+4. La liste imprimée porte la mention « CONFIDENTIEL — Responsable des examens ».
+5. Intervalle 0401–0542 → effectif 142 ; un numéro de l'intervalle déjà pris est signalé avant enregistrement.
+6. Aucune route DELETE sur les copies : une association annulée reste visible par RE avec motif et auteur.
+10. Un utilisateur titulaire du profil OSN reçoit 403 sur cet écran et sur `POST /epreuves/{id}/copies`, même par l'URL.
+11. « Terminer la saisie » de l'épreuve ouvre l'impression de la liste anonymats – matricules – noms (E-05, « CONFIDENTIEL ») ; la saisie n'est close qu'après génération du PDF ; toute réimpression est journalisée (RG-53).
+
+## Phase 3 (Q78)
+En complément de la saisie manuelle, qui reste le mode normal et inchangé : mode « Lecture » (**phase 3**, absent du POC) : dépôt d’un lot d'en-têtes numérisés, valeurs proposées (anonymat, matricule) à vérifier à côté des images, confirmation, puis enregistrement par la saisie habituelle (É-29, F-74, RG-49). Le mode manuel reste toujours disponible.

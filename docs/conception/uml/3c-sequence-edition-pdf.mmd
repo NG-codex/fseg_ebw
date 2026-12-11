@@ -1,0 +1,22 @@
+%% titre: Séquence — édition d'un PV définitif
+%% legende: Les résultats retenus sont filtrés côté serveur ; le PDF définitif reçoit une référence unique et son empreinte est archivée.
+sequenceDiagram
+  autonumber
+  actor RE as Responsable des examens
+  participant API as API (editions)
+  participant T as Travailleur des tâches
+  participant C as Chromium
+  participant B as PostgreSQL
+  participant F as Stockage des fichiers
+  RE->>API: POST /editions (PV, session, niveau, définitif)
+  API->>B: session DELIBEREE ou PUBLIEE ? TacheDifferee EDITION_PV
+  API-->>RE: 202
+  T->>B: résultats de la dernière exécution, décisions, retenues, établissement en vigueur
+  T->>T: filtrer les retenues, calculer le cartouche et les statistiques
+  T->>C: gabarit HTML + en-tête + pied de page
+  C-->>T: PDF
+  T->>T: référence FSEG-PV-2026-0142, empreinte SHA-256
+  T->>F: archiver le PDF
+  T->>B: DocumentEdite, journal EDITION_DEFINITIVE
+  RE->>API: GET /editions/{id}
+  API-->>RE: PDF

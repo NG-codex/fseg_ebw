@@ -1,0 +1,16 @@
+# Préparation commune des travaux de l'intégration continue (dossier de conception § 12.3, « Installation »).
+# pnpm à la version du champ packageManager, Node à la version de .nvmrc (celle du poste de développement),
+# cache du magasin pnpm, installation figée sur pnpm-lock.yaml (verrou des versions).
+name: Préparer l'espace de travail
+description: pnpm, Node et dépendances figées par pnpm-lock.yaml
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v6
+    - uses: actions/setup-node@v7
+      with:
+        node-version-file: .nvmrc
+        cache: pnpm
+    - name: Installation (verrou des versions)
+      shell: bash
+      run: pnpm install --frozen-lockfile

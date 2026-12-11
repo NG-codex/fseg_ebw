@@ -1,0 +1,57 @@
+' titre: Cas d'utilisation — opérateur de saisie des en-têtes (OSE)
+' legende: Écrans É-09, É-10, É-12. Saisies nominatives : notes de TD et association anonymat-matricule. L'OSE ne voit jamais une note d'examen ; ce profil est incompatible avec l'opérateur des notes (RG-39, DA-19).
+@startuml
+skinparam shadowing false
+skinparam dpi 170
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam actorStyle stick
+skinparam packageStyle rectangle
+skinparam ActorBorderColor #1A1A1A
+skinparam ActorBackgroundColor #FFFFFF
+skinparam UsecaseBackgroundColor #FFFFFF
+skinparam UsecaseBorderColor #1A1A1A
+skinparam RectangleBorderColor #1A1A1A
+skinparam PackageBorderColor #777777
+skinparam NoteBackgroundColor #F4F4F4
+skinparam NoteBorderColor #999999
+skinparam ArrowColor #1A1A1A
+left to right direction
+actor "Opérateur de saisie\ndes en-têtes" as OSE
+actor "Responsable\ndes examens" as RE
+  package "Notes de TD" {
+    usecase "Saisir les notes de TD\n(F-16)" as T1
+    usecase "Importer les notes de TD\ndepuis Excel (F-17)" as T2
+    usecase "Imprimer la liste des notes\nde TD pour pointage (F-19)" as T3
+    usecase "Valider les notes de TD\n(F-18)" as T4
+  }
+  package "En-têtes de copies" {
+    usecase "Choisir l'épreuve\npar le code de la matière" as H0
+    usecase "Saisir un en-tête :\nanonymat + matricule (F-20)" as H1
+    usecase "Contrôler le nom affiché" as H2
+    usecase "Refuser un anonymat\ndéjà saisi" as H3
+    usecase "Signaler un étudiant\nnon autorisé" as H4
+    usecase "Mettre un en-tête\nen « non rattaché »" as H5
+    usecase "Imprimer la liste\nanonymats-noms (F-22)" as H6
+    usecase "Corriger une association\n(nouvelle version motivée, F-25)" as H7
+    usecase "Saisir les en-têtes\ndu rattrapage (F-32)" as H8
+    usecase "Lire un lot d'en-têtes numérisés,\nvérifier et confirmer (F-74, 1.1)" as H9
+  }
+  usecase "Consulter la complétude\n(F-28) et les autorisés (F-15)" as K
+T1 -- OSE
+T2 -- OSE
+T3 -- OSE
+OSE -- H1
+OSE -- H6
+OSE -- H7
+OSE -- H8
+OSE -- K
+T4 -- RE
+T3 ..> T4 : préalable à
+H1 .> H0 : <<include>>
+H1 .> H2 : <<include>>
+H3 .> H1 : <<extend>>
+H4 .> H1 : <<extend>>
+H5 .> H1 : <<extend>>
+H9 .> H1 : <<extend>>
+@enduml

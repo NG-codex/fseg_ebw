@@ -1,0 +1,310 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enregistrement d&#39;un reçu — Gestion académique – FSEG</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1A4A2E',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#143B24',
+        'primary-container': '#E9F2EC',
+        'on-primary-container': '#1A4A2E',
+        'action': '#1A4A2E',
+        'on-action': '#FFFFFF',
+        'action-hover': '#143B24',
+        'surface': '#F7F7F7',
+        'on-surface': '#1A1A1A',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#1A1A1A',
+        'surface-login': '#F7F7F7',
+        'surface-muted': '#EFEFEF',
+        'on-surface-muted': '#595959',
+        'ink-secondary': '#595959',
+        'nav-text': '#DCE8E0',
+        'nav-active-bg': '#25633E',
+        'on-nav-active': '#FFFFFF',
+        'gold-accent': '#C9A227',
+        'border-hairline': '#E0E2E0',
+        'border-subtle': '#EDEDEC',
+        'success': '#1A4A2E',
+        'success-bg': '#E9F2EC',
+        'on-success-bg': '#1A4A2E',
+        'success-border': '#7EA68C',
+        'warning-bg': '#FBF6E6',
+        'on-warning-bg': '#6E560B',
+        'warning-border': '#C9A227',
+        'info': '#1A4A2E',
+        'info-bg': '#E9F2EC',
+        'on-info-bg': '#1A4A2E',
+        'info-border': '#7EA68C',
+        'danger': '#A33A2B',
+        'on-danger': '#FFFFFF',
+        'danger-bg': '#FBECE9',
+        'on-danger-bg': '#7D281C',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+        'login-card': '420px',
+      },
+      fontFamily: {
+        'display': ['"Public Sans"', 'sans-serif'],
+        'headline': ['"Public Sans"', 'sans-serif'],
+        'title': ['"Public Sans"', 'sans-serif'],
+        'body': ['"Public Sans"', 'sans-serif'],
+        'label': ['"Public Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="relative min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Arrière-plan masqué derrière la fenêtre modale -->
+    <div aria-hidden="true" class="flex-1 flex min-w-0">
+
+      <!-- Menu latéral gauche vert forêt #1A4A2E (240 px = w-60) -->
+      <aside class="w-60 shrink-0 min-h-[1024px] bg-primary text-on-primary flex flex-col border-r border-primary-hover" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <div class="h-16 px-4 flex items-center gap-3 border-b border-primary-hover shrink-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCPXyxHm0HTBVmWgGFY6Pe8meZwWeACTcikpfo4CAyljtL1mubkm7zChaPD7ZfGyDtJGSrishmCpeMAR9AjJs45GbQrN17NjBiX5C9tXLLG4u74QXLaAI9JRfoAIwTEN9xrQete0DbAPu9WNaZlw5PSMWGddIFvg1gdhD4VknoXFAI2pxAbQ_bbFUl1bCP2y4EYgF-gPW1f364P8RtWGrSRGpyPW2K3miwRHthnMo3Xp4bFmsrWYUjA9Q5x" alt="Logo de l&#39;Université d&#39;Ebolowa" class="w-10 h-10 shrink-0 rounded-full object-contain bg-white">
+          <div class="min-w-0">
+            <p class="font-title text-title-md text-on-primary leading-tight">FSEG</p>
+            <p class="font-label text-label-sm text-nav-text truncate">Université d&#39;Ebolowa</p>
+          </div>
+        </div>
+
+        <nav aria-label="Navigation principale" class="flex-1 px-2.5 py-3 flex flex-col gap-0.5">
+          <span class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text font-body text-body-md"><span class="material-symbols-outlined text-title-md shrink-0">dashboard</span><span>Tableau de bord</span></span>
+          <span class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text font-body text-body-md"><span class="material-symbols-outlined text-title-md shrink-0">assignment_ind</span><span>Préinscription</span></span>
+          <span class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text font-body text-body-md"><span class="material-symbols-outlined text-title-md shrink-0">group</span><span>Étudiants</span></span>
+          <span aria-current="page" class="flex items-center gap-2.5 rounded px-3 py-1.5 bg-nav-active-bg text-on-nav-active border-l-2 border-gold-accent font-label text-label-lg"><span class="material-symbols-outlined text-title-md shrink-0">receipt_long</span><span>Inscriptions et paiements</span></span>
+          <span class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text font-body text-body-md"><span class="material-symbols-outlined text-title-md shrink-0">school</span><span>Parcours</span></span>
+          <span class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text font-body text-body-md"><span class="material-symbols-outlined text-title-md shrink-0">grading</span><span>Évaluations</span></span>
+          <span class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text font-body text-body-md"><span class="material-symbols-outlined text-title-md shrink-0">event_note</span><span>Sessions et jury</span></span>
+          <span class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text font-body text-body-md"><span class="material-symbols-outlined text-title-md shrink-0">fact_check</span><span>Résultats</span></span>
+          <span class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text font-body text-body-md"><span class="material-symbols-outlined text-title-md shrink-0">inbox</span><span>Requêtes</span></span>
+          <span class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text font-body text-body-md"><span class="material-symbols-outlined text-title-md shrink-0">print</span><span>Éditions</span></span>
+          <span class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text font-body text-body-md"><span class="material-symbols-outlined text-title-md shrink-0">bar_chart</span><span>Statistiques</span></span>
+          <span class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text font-body text-body-md"><span class="material-symbols-outlined text-title-md shrink-0">settings</span><span>Paramétrage</span></span>
+          <span class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text font-body text-body-md"><span class="material-symbols-outlined text-title-md shrink-0">admin_panel_settings</span><span>Administration</span></span>
+        </nav>
+
+        <div class="px-4 py-3 border-t border-primary-hover shrink-0">
+          <p class="font-label text-label-sm text-nav-text">Service des Examens · FSEG</p>
+        </div>
+      </aside>
+
+      <!-- Colonne principale en arrière-plan -->
+      <div class="flex-1 min-w-0 flex flex-col">
+        <header class="h-16 shrink-0 bg-surface-card border-b border-border-hairline px-gutter-lg flex items-center justify-between gap-gutter-md">
+          <span class="font-title text-title-md text-primary">Gestion académique – FSEG</span>
+          <div class="flex items-center gap-gutter-md">
+            <span class="rounded border border-border-hairline bg-surface-card py-1.5 px-3 font-label text-label-lg text-on-surface">Année 2026-2027</span>
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-sm">MN</div>
+              <div class="leading-tight">
+                <p class="font-label text-label-lg text-on-surface">M. Ndongo</p>
+                <p class="font-label text-label-sm text-ink-secondary">Responsable des examens</p>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <main class="flex-1 p-page-margin flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="font-body text-body-sm text-ink-secondary">Accueil › Inscriptions et paiements</p>
+              <h1 class="font-headline text-headline-lg text-primary">Inscriptions et paiements</h1>
+            </div>
+            <span class="rounded bg-primary px-4 py-2 font-label text-label-lg text-on-primary">+ Enregistrer un reçu</span>
+          </div>
+          <div class="rounded border border-border-hairline bg-surface-card p-5">
+            <p class="font-title text-title-md text-primary">26EM0137A · ATANGANA Marie (Licence 1 · SEG)</p>
+            <p class="font-body text-body-md text-ink-secondary mt-1">Déjà réglé : 25 000 FCFA (D.U1) · Reste à payer : 25 000 FCFA (D.U2)</p>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Voile sombre + Fenêtre modale « Enregistrer un reçu » -->
+    <div class="fixed inset-0 z-20 bg-on-surface/50 flex items-center justify-center p-6">
+      <section role="dialog" aria-modal="true" aria-labelledby="modal-recu-title" class="w-full max-w-2xl rounded border border-border-hairline bg-surface-card overflow-hidden">
+
+        <!-- En-tête de fenêtre -->
+        <div class="px-6 py-4 border-b border-border-hairline bg-surface-card flex items-center justify-between gap-4">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-headline-md text-primary" aria-hidden="true">receipt_long</span>
+            <div>
+              <h2 id="modal-recu-title" class="font-headline text-headline-md text-primary" data-design-text-token="headline-md">Enregistrer un reçu</h2>
+              <p class="font-body text-body-sm text-ink-secondary">26EM0137A · ATANGANA Marie · Licence 1 SEG</p>
+            </div>
+          </div>
+          <button type="button" aria-label="Fermer la fenêtre" class="rounded p-1 text-ink-secondary hover:bg-surface hover:text-on-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Corps du formulaire -->
+        <form id="recu-form" class="p-6 flex flex-col gap-4" onsubmit="event.preventDefault()">
+
+          <!-- Banque (dernières utilisées en premier) + Année d'imputation -->
+          <div class="grid grid-cols-12 gap-4">
+            <div class="col-span-7 flex flex-col gap-1">
+              <label for="recu-banque" class="font-label text-label-lg text-on-surface">Banque</label>
+              <select id="recu-banque" class="w-full rounded border border-border-hairline bg-surface-card px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+                <option value="uba" selected>UBA Cameroun (utilisée récemment)</option>
+                <option value="afriland">Afriland First Bank (utilisée récemment)</option>
+                <option value="sgc">Société Générale Cameroun</option>
+                <option value="bicec">BICEC</option>
+                <option value="express-union">Express Union</option>
+              </select>
+            </div>
+
+            <div class="col-span-5 flex flex-col gap-1">
+              <label for="recu-annee" class="font-label text-label-lg text-on-surface">Année d&#39;imputation</label>
+              <select id="recu-annee" class="w-full rounded border border-border-hairline bg-surface-card px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+                <option value="2026-2027" selected>2026-2027 (Année en cours)</option>
+                <option value="2025-2026">2025-2026 (Arriéré)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- N° de reçu contrôlé dès la frappe -->
+          <div class="flex flex-col gap-1.5">
+            <label for="recu-numero" class="font-label text-label-lg text-on-surface">N° de reçu</label>
+            <input id="recu-numero" type="text" value="UBA-2026-04819" oninput="checkReceiptNumber()" class="w-full rounded border-2 border-danger bg-surface-card px-3 py-2 font-label text-label-lg text-on-surface tabular-nums focus:border-danger focus:outline-none focus:ring-1 focus:ring-danger">
+            <div id="recu-dup-alert" role="alert" class="rounded border border-danger bg-danger-bg px-3.5 py-2 flex items-center gap-2 text-on-danger-bg">
+              <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">error</span>
+              <span class="font-label text-label-sm">Ce reçu a déjà été enregistré pour MBARGA Paul le 12/10/2026.</span>
+            </div>
+          </div>
+
+          <!-- Montant en FCFA + Date du jour par défaut -->
+          <div class="grid grid-cols-12 gap-4">
+            <div class="col-span-6 flex flex-col gap-1">
+              <label for="recu-montant" class="font-label text-label-lg text-on-surface">Montant</label>
+              <div class="relative flex items-center">
+                <input id="recu-montant" type="number" min="0" step="500" value="25000" oninput="updateTotals()" class="w-full rounded border border-border-hairline bg-surface-card pl-3 pr-16 py-2 font-label text-label-lg text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+                <span class="absolute right-3 font-label text-label-sm text-ink-secondary">FCFA</span>
+              </div>
+            </div>
+
+            <div class="col-span-6 flex flex-col gap-1">
+              <label for="recu-date" class="font-label text-label-lg text-on-surface">Date du versement</label>
+              <input id="recu-date" type="date" value="2026-12-04" class="w-full rounded border border-border-hairline bg-surface-card px-3 py-2 font-body text-body-md text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+            </div>
+          </div>
+
+          <!-- Calcul automatique de la tranche, du nouveau total et de l'effet en vert -->
+          <div class="rounded border border-border-hairline bg-surface p-4 flex flex-col gap-3">
+            <div class="grid grid-cols-2 gap-4">
+              <div class="flex flex-col gap-0.5">
+                <span class="font-label text-label-sm text-ink-secondary">Tranche imputée automatiquement</span>
+                <span id="calc-tranche" class="font-title text-title-md text-primary">D.U2 (2e tranche)</span>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <span class="font-label text-label-sm text-ink-secondary">Nouveau total réglé</span>
+                <span id="calc-total" class="font-title text-title-md text-primary tabular-nums">50 000 FCFA / 50 000 FCFA</span>
+              </div>
+            </div>
+
+            <div class="rounded border border-success-border bg-success-bg px-3.5 py-2.5 flex items-center gap-2 text-on-success-bg">
+              <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">check_circle</span>
+              <span id="calc-effect" class="font-label text-label-lg">Après ce reçu : autorisé à composer au semestre 2</span>
+            </div>
+          </div>
+
+          <!-- Pied de fenêtre : Annuler et Enregistrer -->
+          <div class="pt-3 border-t border-border-hairline flex items-center justify-end gap-3">
+            <button type="button" class="rounded border border-border-hairline bg-surface-card px-4 py-2 font-label text-label-lg text-on-surface hover:bg-surface transition-colors duration-state-change ease-state-change">Annuler</button>
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="rounded bg-primary px-5 py-2 font-label text-label-lg text-on-primary hover:bg-primary-hover transition-colors duration-state-change ease-state-change">Enregistrer</button>
+          </div>
+        </form>
+
+      </section>
+    </div>
+
+  </div>
+
+  <script>
+    function checkReceiptNumber() {
+      const val = document.getElementById("recu-numero").value.trim().toUpperCase();
+      const input = document.getElementById("recu-numero");
+      const alertBox = document.getElementById("recu-dup-alert");
+      if (val === "UBA-2026-04819") {
+        input.className = "w-full rounded border-2 border-danger bg-surface-card px-3 py-2 font-label text-label-lg text-on-surface tabular-nums focus:border-danger focus:outline-none focus:ring-1 focus:ring-danger";
+        alertBox.classList.remove("hidden");
+      } else {
+        input.className = "w-full rounded border border-border-hairline bg-surface-card px-3 py-2 font-label text-label-lg text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary";
+        alertBox.classList.add("hidden");
+      }
+    }
+
+    function updateTotals() {
+      const montant = parseInt(document.getElementById("recu-montant").value || "0", 10);
+      const total = 25000 + montant;
+      document.getElementById("calc-tranche").textContent = total >= 50000 ? "D.U2 (2e tranche)" : "D.U1 (1re tranche)";
+      document.getElementById("calc-total").textContent = total.toLocaleString("fr-FR") + " FCFA / 50 000 FCFA";
+      document.getElementById("calc-effect").textContent = total >= 50000
+        ? "Après ce reçu : autorisé à composer au semestre 2"
+        : "Après ce reçu : autorisé à composer au semestre 1";
+    }
+  </script>
+
+</body></html>

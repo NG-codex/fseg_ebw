@@ -1,0 +1,388 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion — Gestion académique – FSEG</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1A4A2E',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#143B24',
+        'primary-container': '#E9F2EC',
+        'on-primary-container': '#1A4A2E',
+        'action': '#1A4A2E',
+        'on-action': '#FFFFFF',
+        'action-hover': '#143B24',
+        'surface': '#F7F7F7',
+        'on-surface': '#1A1A1A',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#1A1A1A',
+        'surface-login': '#F7F7F7',
+        'surface-muted': '#EFEFEF',
+        'on-surface-muted': '#595959',
+        'ink-secondary': '#595959',
+        'nav-text': '#DCE8E0',
+        'nav-active-bg': '#25633E',
+        'on-nav-active': '#FFFFFF',
+        'gold-accent': '#C9A227',
+        'border-hairline': '#E0E2E0',
+        'border-subtle': '#EDEDEC',
+        'success': '#1A4A2E',
+        'success-bg': '#E9F2EC',
+        'on-success-bg': '#1A4A2E',
+        'success-border': '#7EA68C',
+        'warning-bg': '#FBF6E6',
+        'on-warning-bg': '#6E560B',
+        'warning-border': '#C9A227',
+        'info': '#1A4A2E',
+        'info-bg': '#E9F2EC',
+        'on-info-bg': '#1A4A2E',
+        'info-border': '#7EA68C',
+        'danger': '#A33A2B',
+        'on-danger': '#FFFFFF',
+        'danger-bg': '#FBECE9',
+        'on-danger-bg': '#7D281C',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+        'login-card': '420px',
+      },
+      fontFamily: {
+        'display': ['"Public Sans"', 'sans-serif'],
+        'headline': ['"Public Sans"', 'sans-serif'],
+        'title': ['"Public Sans"', 'sans-serif'],
+        'body': ['"Public Sans"', 'sans-serif'],
+        'label': ['"Public Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-primary text-on-primary font-body antialiased">
+  <div class="min-h-[1024px] grid grid-cols-12 bg-primary" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Panneau gauche institutionnel vert forêt légèrement translucide sur photographie de forêt (6 cols = moitié gauche) -->
+    <aside class="relative overflow-hidden col-span-6 text-on-primary flex flex-col justify-between border-r border-gold-accent/40">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrCw6np7TQvBLpneGbBdcvaxNE8EIAUCt_iql5j995uC8cyZM1-H32ptNjfkMR1WdfAuK753nIuF4VkihBA18WoozLWkrvkSXfvUAbsSOkhuoi-QvvnGvwI-hKUkhNT90PfV_36pMzWM_b_DOoBXt60Z2VORUmuPsdBtMU01BJ8BAWX7ut5vFZVk7SjjF-8IvCFfqhLEr3-_lzf0bhWs9rxiRmjCzgXmqhGMFIlncmZJLbjHBQaiFmQF_FucCbZEOBJ3Q1w" alt aria-hidden="true" class="pointer-events-none absolute inset-0 w-full h-full object-cover object-center">
+      <div class="pointer-events-none absolute inset-0 bg-primary/85" aria-hidden="true"></div>
+
+      <!-- En-tête Université d'Ebolowa -->
+      <div class="relative z-10 flex items-center gap-4 px-10 pt-8 pb-5 border-b border-gold-accent">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrADBc0k6TGBp7XIuDyuI1k3_8CKIsisKWlfItwOzqKifcnD0VhvgJLX-iUwTe0ac7JQHnH5V5iYRDWwUB_cSrtlU8_tP-3ff1BPfSF9G71zzZAcdxeHVyua8hD0yPoUY5sWDfU-50ES-C6Dike8Jd-m2arL3yXmKTP3Ls3iJAD_mmXqyYKr3xy3NrThjcDAvdLf8K4cI9-1lPHa77QbqpoozNPgMmhWDVOI4ndrPIAgozzSy0Je7-OGcxIG" alt="Logo de l&#39;Université d&#39;Ebolowa" class="w-16 h-16 shrink-0 rounded-full object-contain bg-white p-0.5 border border-gold-accent">
+        <div class="min-w-0">
+          <p id="aside-republic" class="font-label text-label-sm uppercase tracking-wider text-nav-text">République du Cameroun</p>
+          <p id="aside-univ" class="font-title text-title-md text-on-primary leading-snug">Université d&#39;Ebolowa</p>
+          <p id="aside-motto" class="font-body text-body-sm text-nav-text italic">Paix – Travail – Patrie</p>
+        </div>
+      </div>
+
+      <!-- Bloc central : Faculté + périmètre métier -->
+      <div class="relative z-10 flex flex-col gap-6 px-10 py-6 my-auto">
+        <div class="flex flex-col gap-3">
+          <span id="aside-year" class="self-start inline-flex items-center rounded-full border border-gold-accent/70 bg-primary-hover px-3.5 py-1 font-label text-label-sm text-on-primary">
+            Année académique 2026-2027
+          </span>
+          <h2 id="aside-faculty" class="font-headline text-display-lg-mobile text-on-primary leading-tight">
+            Faculté des Sciences Économiques et de Gestion
+          </h2>
+          <div class="w-full h-px bg-gold-accent/40" aria-hidden="true"></div>
+          <p id="aside-desc" class="font-body text-body-md text-nav-text leading-relaxed">
+            Plateforme de gestion académique, des examens, des délibérations et des éditions officielles.
+          </p>
+        </div>
+
+        <div class="rounded border border-gold-accent/40 bg-primary-hover/85 p-5 flex flex-col gap-4">
+          <div class="flex items-start gap-3">
+            <span class="material-symbols-outlined text-headline-md text-gold-accent shrink-0 mt-0.5" aria-hidden="true">school</span>
+            <div>
+              <p id="feat-1-title" class="font-label text-label-lg text-on-primary">Scolarité &amp; maquettes LMD</p>
+              <p id="feat-1-desc" class="font-body text-body-sm text-nav-text">Suivi des inscriptions, autorisations à composer et parcours.</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3">
+            <span class="material-symbols-outlined text-headline-md text-gold-accent shrink-0 mt-0.5" aria-hidden="true">grading</span>
+            <div>
+              <p id="feat-2-title" class="font-label text-label-lg text-on-primary">Examens &amp; anonymat</p>
+              <p id="feat-2-desc" class="font-body text-body-sm text-nav-text">Saisie des notes de TD, contrôle et levée d&#39;anonymat.</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3">
+            <span class="material-symbols-outlined text-headline-md text-gold-accent shrink-0 mt-0.5" aria-hidden="true">print</span>
+            <div>
+              <p id="feat-3-title" class="font-label text-label-lg text-on-primary">Jurys &amp; actes officiels</p>
+              <p id="feat-3-desc" class="font-body text-body-sm text-nav-text">Procès-verbaux, relevés de notes et listes du jury prêts à imprimer.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pied de panneau -->
+      <div class="relative z-10 mx-10 pb-8 pt-4 border-t border-gold-accent/35 flex items-center justify-between text-label-sm text-nav-text">
+        <span id="aside-footer-left">Service des Examens · FSEG</span>
+        <span class="tabular-nums">BP 755 Ebolowa</span>
+      </div>
+    </aside>
+
+    <!-- Panneau droit : photographie de forêt plein cadre + carte translucide 420 px (6 cols = moitié droite) -->
+    <div class="relative overflow-hidden col-span-6 flex flex-col justify-between p-8 bg-primary">
+      <!-- Image de fond pleine hauteur : forêt et étincelles de connaissance -->
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrCw6np7TQvBLpneGbBdcvaxNE8EIAUCt_iql5j995uC8cyZM1-H32ptNjfkMR1WdfAuK753nIuF4VkihBA18WoozLWkrvkSXfvUAbsSOkhuoi-QvvnGvwI-hKUkhNT90PfV_36pMzWM_b_DOoBXt60Z2VORUmuPsdBtMU01BJ8BAWX7ut5vFZVk7SjjF-8IvCFfqhLEr3-_lzf0bhWs9rxiRmjCzgXmqhGMFIlncmZJLbjHBQaiFmQF_FucCbZEOBJ3Q1w" alt aria-hidden="true" class="pointer-events-none absolute inset-0 w-full h-full object-cover object-center">
+      <div class="pointer-events-none absolute inset-0 bg-primary/70" aria-hidden="true"></div>
+
+      <!-- Barre supérieure : sélecteur de langue FR | EN -->
+      <div class="relative z-10 flex items-center justify-end">
+        <div class="flex items-center gap-1.5 rounded border border-white/25 bg-primary/80 backdrop-blur-sm px-3 py-1.5" role="group" aria-label="Sélecteur de langue">
+          <button id="lang-fr" type="button" aria-pressed="true" onclick="setLang(&#39;fr&#39;)" class="font-label text-label-sm text-on-primary border-b-2 border-gold-accent pb-0.5 cursor-pointer">FR</button>
+          <span class="text-nav-text font-body text-body-sm" aria-hidden="true">|</span>
+          <button id="lang-en" type="button" aria-pressed="false" onclick="setLang(&#39;en&#39;)" class="font-label text-label-sm text-nav-text hover:text-on-primary pb-0.5 cursor-pointer">EN</button>
+        </div>
+      </div>
+
+      <!-- Carte de connexion centrée 420 px translucide (fond blanc ~15 %, flou, bordure claire, filet or en haut) -->
+      <main class="relative z-10 mx-auto w-login-card max-w-full rounded border border-white/25 border-t-2 border-t-gold-accent bg-white/15 backdrop-blur-md p-8 flex flex-col gap-5">
+        <header class="flex flex-col gap-1.5">
+          <p id="login-eyebrow" class="font-label text-label-sm uppercase tracking-wider text-warning-bg">Espace sécurisé</p>
+          <h1 id="login-title" class="font-headline text-headline-lg text-on-primary" data-design-text-token="headline-lg">Connexion à votre compte</h1>
+          <p id="login-subtitle" class="font-body text-body-sm text-on-primary" data-design-text-token="body-sm">Accès réservé au personnel administratif et aux membres du jury.</p>
+        </header>
+
+        <form id="login-form" class="flex flex-col gap-4" onsubmit="handleLogin(event)">
+          <div class="flex flex-col gap-1.5">
+            <label id="label-username" for="identifiant" class="font-label text-label-lg text-on-primary" data-design-text-token="label-lg">Identifiant</label>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-title-md text-nav-text absolute left-3 pointer-events-none" aria-hidden="true">person</span>
+              <input id="identifiant" name="identifiant" type="text" value="m.ndongo" autocomplete="username" class="w-full rounded border border-white/30 bg-primary/75 pl-10 pr-3.5 py-2.5 font-body text-body-md text-on-primary placeholder:text-nav-text focus:border-gold-accent focus:outline-none focus:ring-1 focus:ring-gold-accent">
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <label id="label-password" for="mot-de-passe" class="font-label text-label-lg text-on-primary" data-design-text-token="label-lg">Mot de passe</label>
+              <button id="forgot-btn" type="button" onclick="toggleForgot()" class="font-label text-label-sm text-warning-bg hover:text-on-primary hover:underline cursor-pointer">Mot de passe oublié ?</button>
+            </div>
+            <div class="relative flex items-center">
+              <input id="mot-de-passe" name="mot-de-passe" type="password" value="••••••••••" autocomplete="current-password" class="w-full rounded border border-white/30 bg-primary/75 pl-3.5 pr-10 py-2.5 font-body text-body-md text-on-primary focus:border-gold-accent focus:outline-none focus:ring-1 focus:ring-gold-accent">
+              <button id="toggle-password" type="button" onclick="togglePassword()" aria-label="Afficher le mot de passe" class="absolute right-2.5 p-1 rounded text-nav-text hover:text-on-primary focus:outline-none focus:ring-2 focus:ring-gold-accent">
+                <span id="eye-icon" class="material-symbols-outlined text-headline-md" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Aide mot de passe oublié (masquée par défaut) -->
+          <div id="forgot-help" role="note" class="hidden rounded border border-gold-accent/60 bg-primary/90 px-3.5 py-2.5 text-on-primary font-body text-body-sm">
+            Adressez-vous au Service des Examens ou à l&#39;administrateur système pour réinitialiser votre mot de passe.
+          </div>
+
+          <!-- Bouton principal vert forêt pleine largeur -->
+          <!-- COMPONENT: button-primary -->
+          <button id="submit-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full mt-1 inline-flex items-center justify-center gap-2 rounded border border-gold-accent/50 bg-primary px-4 py-2.5 font-label text-label-lg text-on-primary transition-colors duration-state-change ease-state-change hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-accent focus-visible:ring-offset-2">
+            <span id="submit-label" data-design-text-token="label-lg">Se connecter</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </button>
+
+          <!-- État d'erreur sous le bouton dans un bandeau rouge brique discret -->
+          <div id="login-error" role="alert" class="rounded border border-danger bg-danger-bg px-3.5 py-2.5 flex items-center gap-2 text-on-danger-bg">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">error</span>
+            <p id="error-text" class="font-label text-label-sm text-on-danger-bg" data-design-text-token="label-sm">
+              Identifiant ou mot de passe incorrect.
+            </p>
+          </div>
+        </form>
+      </main>
+
+      <!-- Pied de page en bas à droite -->
+      <footer class="relative z-10 flex justify-end">
+        <p id="login-footer" class="font-body text-body-sm text-on-primary" data-design-text-token="body-sm">
+          Université d&#39;Ebolowa – Faculté des Sciences Économiques et de Gestion
+        </p>
+      </footer>
+    </div>
+
+  </div>
+
+  <script>
+    const translations = {
+      fr: {
+        republic: "République du Cameroun",
+        univ: "Université d'Ebolowa",
+        motto: "Paix – Travail – Patrie",
+        year: "Année académique 2026-2027",
+        faculty: "Faculté des Sciences Économiques et de Gestion",
+        desc: "Plateforme de gestion académique, des examens, des délibérations et des éditions officielles.",
+        f1Title: "Scolarité & maquettes LMD",
+        f1Desc: "Suivi des inscriptions, autorisations à composer et parcours.",
+        f2Title: "Examens & anonymat",
+        f2Desc: "Saisie des notes de TD, contrôle et levée d'anonymat.",
+        f3Title: "Jurys & actes officiels",
+        f3Desc: "Procès-verbaux, relevés de notes et listes du jury prêts à imprimer.",
+        asideFooter: "Service des Examens · FSEG",
+        eyebrow: "Espace sécurisé",
+        title: "Connexion à votre compte",
+        subtitle: "Accès réservé au personnel administratif et aux membres du jury.",
+        username: "Identifiant",
+        password: "Mot de passe",
+        forgot: "Mot de passe oublié ?",
+        forgotHelp: "Adressez-vous au Service des Examens ou à l'administrateur système pour réinitialiser votre mot de passe.",
+        submit: "Se connecter",
+        error: "Identifiant ou mot de passe incorrect.",
+        footer: "Université d'Ebolowa – Faculté des Sciences Économiques et de Gestion",
+        eyeLabel: "Afficher le mot de passe"
+      },
+      en: {
+        republic: "Republic of Cameroon",
+        univ: "The University of Ebolowa",
+        motto: "Peace – Work – Fatherland",
+        year: "Academic year 2026-2027",
+        faculty: "Faculty of Economics and Management",
+        desc: "Academic management, examinations, jury deliberations and official transcripts platform.",
+        f1Title: "Registry & LMD curricula",
+        f1Desc: "Student enrolments, exam clearances and academic records.",
+        f2Title: "Examinations & anonymity",
+        f2Desc: "Coursework marks entry, verification and anonymity lifting.",
+        f3Title: "Juries & official records",
+        f3Desc: "Print-ready minutes, transcripts and graduation lists.",
+        asideFooter: "Examinations Office · FEM",
+        eyebrow: "Secure portal",
+        title: "Sign in to your account",
+        subtitle: "Restricted to administrative staff and jury members.",
+        username: "Username",
+        password: "Password",
+        forgot: "Forgot password?",
+        forgotHelp: "Please contact the Examinations Office or system administrator to reset your password.",
+        submit: "Sign in",
+        error: "Incorrect username or password.",
+        footer: "The University of Ebolowa – Faculty of Economics and Management",
+        eyeLabel: "Show password"
+      }
+    };
+
+    function setLang(lang) {
+      const t = translations[lang] || translations.fr;
+      document.documentElement.lang = lang;
+      document.getElementById("aside-republic").textContent = t.republic;
+      document.getElementById("aside-univ").textContent = t.univ;
+      document.getElementById("aside-motto").textContent = t.motto;
+      document.getElementById("aside-year").textContent = t.year;
+      document.getElementById("aside-faculty").textContent = t.faculty;
+      document.getElementById("aside-desc").textContent = t.desc;
+      document.getElementById("feat-1-title").textContent = t.f1Title;
+      document.getElementById("feat-1-desc").textContent = t.f1Desc;
+      document.getElementById("feat-2-title").textContent = t.f2Title;
+      document.getElementById("feat-2-desc").textContent = t.f2Desc;
+      document.getElementById("feat-3-title").textContent = t.f3Title;
+      document.getElementById("feat-3-desc").textContent = t.f3Desc;
+      document.getElementById("aside-footer-left").textContent = t.asideFooter;
+      document.getElementById("login-eyebrow").textContent = t.eyebrow;
+      document.getElementById("login-title").textContent = t.title;
+      document.getElementById("login-subtitle").textContent = t.subtitle;
+      document.getElementById("label-username").textContent = t.username;
+      document.getElementById("label-password").textContent = t.password;
+      document.getElementById("forgot-btn").textContent = t.forgot;
+      document.getElementById("forgot-help").textContent = t.forgotHelp;
+      document.getElementById("submit-label").textContent = t.submit;
+      document.getElementById("error-text").textContent = t.error;
+      document.getElementById("login-footer").textContent = t.footer;
+      document.getElementById("toggle-password").setAttribute("aria-label", t.eyeLabel);
+
+      const btnFr = document.getElementById("lang-fr");
+      const btnEn = document.getElementById("lang-en");
+      if (lang === "fr") {
+        btnFr.setAttribute("aria-pressed", "true");
+        btnFr.className = "font-label text-label-sm text-on-primary border-b-2 border-gold-accent pb-0.5 cursor-pointer";
+        btnEn.setAttribute("aria-pressed", "false");
+        btnEn.className = "font-label text-label-sm text-nav-text hover:text-on-primary pb-0.5 cursor-pointer";
+      } else {
+        btnEn.setAttribute("aria-pressed", "true");
+        btnEn.className = "font-label text-label-sm text-on-primary border-b-2 border-gold-accent pb-0.5 cursor-pointer";
+        btnFr.setAttribute("aria-pressed", "false");
+        btnFr.className = "font-label text-label-sm text-nav-text hover:text-on-primary pb-0.5 cursor-pointer";
+      }
+    }
+
+    function togglePassword() {
+      const input = document.getElementById("mot-de-passe");
+      const icon = document.getElementById("eye-icon");
+      if (input.type === "password") {
+        input.type = "text";
+        icon.textContent = "visibility_off";
+      } else {
+        input.type = "password";
+        icon.textContent = "visibility";
+      }
+    }
+
+    function toggleForgot() {
+      document.getElementById("forgot-help").classList.toggle("hidden");
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const user = document.getElementById("identifiant").value.trim();
+      const pass = document.getElementById("mot-de-passe").value.trim();
+      const err = document.getElementById("login-error");
+      if (!user || !pass) {
+        err.classList.remove("hidden");
+      } else {
+        err.classList.add("hidden");
+      }
+    }
+  </script>
+
+</body></html>

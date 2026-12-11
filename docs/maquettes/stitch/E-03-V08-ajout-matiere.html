@@ -1,0 +1,408 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ajout ou modification d&#39;une matière — Gestion académique – FSEG</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1A4A2E',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#143B24',
+        'primary-container': '#E9F2EC',
+        'on-primary-container': '#1A4A2E',
+        'action': '#1A4A2E',
+        'on-action': '#FFFFFF',
+        'action-hover': '#143B24',
+        'surface': '#F7F7F7',
+        'on-surface': '#1A1A1A',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#1A1A1A',
+        'surface-login': '#F7F7F7',
+        'surface-muted': '#EFEFEF',
+        'on-surface-muted': '#595959',
+        'ink-secondary': '#595959',
+        'nav-text': '#DCE8E0',
+        'nav-active-bg': '#25633E',
+        'on-nav-active': '#FFFFFF',
+        'gold-accent': '#C9A227',
+        'border-hairline': '#E0E2E0',
+        'border-subtle': '#EDEDEC',
+        'success': '#1A4A2E',
+        'success-bg': '#E9F2EC',
+        'on-success-bg': '#1A4A2E',
+        'success-border': '#7EA68C',
+        'warning-bg': '#FBF6E6',
+        'on-warning-bg': '#6E560B',
+        'warning-border': '#C9A227',
+        'info': '#1A4A2E',
+        'info-bg': '#E9F2EC',
+        'on-info-bg': '#1A4A2E',
+        'info-border': '#7EA68C',
+        'danger': '#A33A2B',
+        'on-danger': '#FFFFFF',
+        'danger-bg': '#FBECE9',
+        'on-danger-bg': '#7D281C',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+        'login-card': '420px',
+      },
+      fontFamily: {
+        'display': ['"Public Sans"', 'sans-serif'],
+        'headline': ['"Public Sans"', 'sans-serif'],
+        'title': ['"Public Sans"', 'sans-serif'],
+        'body': ['"Public Sans"', 'sans-serif'],
+        'label': ['"Public Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="relative min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Arrière-plan masqué derrière la fenêtre modale -->
+    <div aria-hidden="true" class="flex-1 flex min-w-0">
+
+    <!-- Menu latéral gauche vert forêt #1A4A2E (240 px = w-60) -->
+    <aside class="w-60 shrink-0 min-h-[1024px] bg-primary text-on-primary flex flex-col border-r border-primary-hover" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="h-16 px-4 flex items-center gap-3 border-b border-primary-hover shrink-0">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCPXyxHm0HTBVmWgGFY6Pe8meZwWeACTcikpfo4CAyljtL1mubkm7zChaPD7ZfGyDtJGSrishmCpeMAR9AjJs45GbQrN17NjBiX5C9tXLLG4u74QXLaAI9JRfoAIwTEN9xrQete0DbAPu9WNaZlw5PSMWGddIFvg1gdhD4VknoXFAI2pxAbQ_bbFUl1bCP2y4EYgF-gPW1f364P8RtWGrSRGpyPW2K3miwRHthnMo3Xp4bFmsrWYUjA9Q5x" alt="Logo de l&#39;Université d&#39;Ebolowa" class="w-10 h-10 shrink-0 rounded-full object-contain bg-white">
+        <div class="min-w-0">
+          <p class="font-title text-title-md text-on-primary leading-tight">FSEG</p>
+          <p class="font-label text-label-sm text-nav-text truncate">Université d&#39;Ebolowa</p>
+        </div>
+      </div>
+
+      <nav aria-label="Navigation principale" class="flex-1 px-2.5 py-3 flex flex-col gap-0.5">
+        <a href="#tableau-de-bord" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text font-body text-body-md">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">dashboard</span>
+          <span>Tableau de bord</span>
+        </a>
+        <a href="#preinscription" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text font-body text-body-md">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">assignment_ind</span>
+          <span>Préinscription</span>
+        </a>
+        <a href="#etudiants" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text font-body text-body-md">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">group</span>
+          <span>Étudiants</span>
+        </a>
+        <a href="#inscriptions-paiements" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text font-body text-body-md">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">receipt_long</span>
+          <span>Inscriptions et paiements</span>
+        </a>
+        <a href="#parcours" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text font-body text-body-md">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">school</span>
+          <span>Parcours</span>
+        </a>
+        <div class="flex flex-col gap-0.5">
+          <a href="#evaluations" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text font-body text-body-md">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">grading</span>
+            <span>Évaluations</span>
+          </a>
+          <div class="ml-5 pl-2.5 border-l border-primary-hover flex flex-col gap-0.5 font-body text-body-sm text-nav-text">
+            <span class="px-2 py-1">Notes de TD</span>
+            <span class="px-2 py-1">En-têtes de copies</span>
+            <span class="px-2 py-1">Saisie des notes</span>
+            <span class="px-2 py-1">Contrôle et levée d&#39;anonymat</span>
+          </div>
+        </div>
+        <a href="#sessions-jury" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text font-body text-body-md">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">event_note</span>
+          <span>Sessions et jury</span>
+        </a>
+        <a href="#resultats" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text font-body text-body-md">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">fact_check</span>
+          <span>Résultats</span>
+        </a>
+        <a href="#requetes" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text font-body text-body-md">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">inbox</span>
+          <span>Requêtes</span>
+        </a>
+        <a href="#editions" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text font-body text-body-md">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">print</span>
+          <span>Éditions</span>
+        </a>
+        <a href="#statistiques" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text font-body text-body-md">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">bar_chart</span>
+          <span>Statistiques</span>
+        </a>
+        <div class="flex flex-col gap-0.5">
+          <a href="#parametrage" class="flex items-center gap-2.5 rounded px-3 py-1.5 bg-primary-hover text-on-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">settings</span>
+            <span>Paramétrage</span>
+          </a>
+          <div class="ml-5 pl-2.5 border-l border-primary-hover flex flex-col gap-0.5 font-body text-body-sm text-nav-text">
+            <span class="px-2 py-1">Établissement</span>
+            <span aria-current="page" class="rounded px-2 py-1 bg-nav-active-bg text-on-nav-active border-l-2 border-gold-accent font-label text-label-sm">Années et maquettes</span>
+            <span class="px-2 py-1">Règles</span>
+            <span class="px-2 py-1">Enseignants et salles</span>
+            <span class="px-2 py-1">Paramétrage par fichier Excel</span>
+          </div>
+        </div>
+        <div class="flex flex-col gap-0.5">
+          <a href="#administration" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text font-body text-body-md">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">admin_panel_settings</span>
+            <span>Administration</span>
+          </a>
+          <div class="ml-5 pl-2.5 border-l border-primary-hover flex flex-col gap-0.5 font-body text-body-sm text-nav-text">
+            <span class="px-2 py-1">Comptes</span>
+            <span class="px-2 py-1">Journal</span>
+          </div>
+        </div>
+      </nav>
+
+      <div class="px-4 py-3 border-t border-primary-hover shrink-0">
+        <p class="font-label text-label-sm text-nav-text">Service des Examens · FSEG</p>
+      </div>
+    </aside>
+
+    <!-- Colonne principale en arrière-plan (Maquette pédagogique) -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="h-16 shrink-0 bg-surface-card border-b border-border-hairline px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <span class="font-title text-title-md text-primary">Gestion académique – FSEG</span>
+        <div class="flex items-center gap-gutter-md">
+          <span class="rounded border border-border-hairline bg-surface-card py-1.5 px-3 font-label text-label-lg text-on-surface">Année 2026-2027</span>
+          <div class="flex items-center gap-1.5 rounded border border-border-hairline bg-surface px-2.5 py-1">
+            <span class="font-label text-label-sm text-on-surface border-b-2 border-gold-accent pb-0.5">FR</span>
+            <span class="text-ink-secondary font-body text-body-sm">|</span>
+            <span class="font-label text-label-sm text-ink-secondary pb-0.5">EN</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-sm">MN</div>
+            <div class="leading-tight">
+              <p class="font-label text-label-lg text-on-surface">M. Ndongo</p>
+              <p class="font-label text-label-sm text-ink-secondary">Responsable des examens</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-page-margin flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="font-body text-body-sm text-ink-secondary">Paramétrage › Maquettes pédagogiques</p>
+            <h1 class="font-headline text-headline-lg text-primary">Maquettes pédagogiques 2026-2027</h1>
+          </div>
+          <span class="rounded bg-primary px-4 py-2 font-label text-label-lg text-on-primary">+ Nouvelle matière</span>
+        </div>
+
+        <div class="rounded border border-border-hairline bg-surface-card p-5 flex flex-col gap-3">
+          <div class="flex items-center justify-between border-b border-border-hairline pb-3">
+            <span class="font-title text-title-md text-primary">UE APE1402 — Analyse des politiques économiques (L1 SEG · Semestre 2)</span>
+            <span class="font-label text-label-sm text-ink-secondary">2 matières · 9 crédits</span>
+          </div>
+          <div class="py-2 font-body text-body-md text-ink-secondary">POE1401 · Analyse économique I (6 crédits) · 70 % EE / 30 % TD</div>
+          <div class="py-2 font-body text-body-md text-ink-secondary">POE1402 · Politiques budgétaires (3 crédits) · 100 % EE</div>
+        </div>
+      </main>
+    </div>
+    </div>
+
+    <!-- Voile sombre + Fenêtre modale « Matière » au-dessus de la maquette -->
+    <div class="fixed inset-0 z-20 bg-on-surface/50 flex items-center justify-center p-6">
+      <section role="dialog" aria-modal="true" aria-labelledby="modal-matiere-title" class="w-full max-w-2xl rounded border border-border-hairline bg-surface-card overflow-hidden">
+
+        <!-- En-tête de fenêtre -->
+        <div class="px-6 py-4 border-b border-border-hairline bg-surface-card flex items-center justify-between gap-4">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-headline-md text-primary" aria-hidden="true">menu_book</span>
+            <h2 id="modal-matiere-title" class="font-headline text-headline-md text-primary" data-design-text-token="headline-md">Matière</h2>
+          </div>
+          <button type="button" aria-label="Fermer la fenêtre" class="rounded p-1 text-ink-secondary hover:bg-surface hover:text-on-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Corps du formulaire -->
+        <form id="matiere-form" class="p-6 flex flex-col gap-4" onsubmit="event.preventDefault()">
+
+          <!-- UE de rattachement préremplie + champs déduits en lecture seule -->
+          <div class="rounded border border-border-hairline bg-surface p-4 flex flex-col gap-3">
+            <div class="flex flex-col gap-1">
+              <label for="ue-rattachement" class="font-label text-label-sm text-ink-secondary">UE de rattachement</label>
+              <input id="ue-rattachement" type="text" readonly value="APE1402 – Analyse des politiques économiques" class="w-full rounded border border-border-hairline bg-surface-muted px-3 py-2 font-label text-label-lg text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+              <div class="flex flex-col gap-1">
+                <span class="flex items-center gap-1 font-label text-label-sm text-ink-secondary">
+                  <span>Semestre</span>
+                  <span class="material-symbols-outlined text-body-sm text-gold-accent" aria-hidden="true">bolt</span>
+                </span>
+                <div class="rounded border border-border-hairline bg-surface-muted px-3 py-1.5 font-body text-body-md text-ink-secondary">Semestre 2</div>
+              </div>
+              <div class="flex flex-col gap-1">
+                <span class="flex items-center gap-1 font-label text-label-sm text-ink-secondary">
+                  <span>Niveau</span>
+                  <span class="material-symbols-outlined text-body-sm text-gold-accent" aria-hidden="true">bolt</span>
+                </span>
+                <div class="rounded border border-border-hairline bg-surface-muted px-3 py-1.5 font-body text-body-md text-ink-secondary">Licence 1</div>
+              </div>
+              <div class="flex flex-col gap-1">
+                <span class="flex items-center gap-1 font-label text-label-sm text-ink-secondary">
+                  <span>Spécialité</span>
+                  <span class="material-symbols-outlined text-body-sm text-gold-accent" aria-hidden="true">bolt</span>
+                </span>
+                <div class="rounded border border-border-hairline bg-surface-muted px-3 py-1.5 font-body text-body-md text-ink-secondary">SEG</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Code + Crédits -->
+          <div class="grid grid-cols-12 gap-4">
+            <div class="col-span-4 flex flex-col gap-1">
+              <label for="matiere-code" class="font-label text-label-lg text-on-surface">Code</label>
+              <input id="matiere-code" type="text" value="POE1401" class="w-full rounded border border-border-hairline bg-surface-card px-3 py-2 font-label text-label-lg text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+            </div>
+            <div class="col-span-5 flex flex-col gap-1">
+              <label for="matiere-intitule" class="font-label text-label-lg text-on-surface">Intitulé</label>
+              <input id="matiere-intitule" type="text" value="Analyse économique I" class="w-full rounded border border-border-hairline bg-surface-card px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+            </div>
+            <div class="col-span-3 flex flex-col gap-1">
+              <label for="matiere-credits" class="font-label text-label-lg text-on-surface">Crédits</label>
+              <input id="matiere-credits" type="number" min="1" max="30" value="6" class="w-full rounded border border-border-hairline bg-surface-card px-3 py-2 font-body text-body-md text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+            </div>
+          </div>
+
+          <!-- Intitulé anglais -->
+          <div class="flex flex-col gap-1">
+            <label for="matiere-intitule-en" class="font-label text-label-lg text-on-surface">Intitulé anglais</label>
+            <input id="matiere-intitule-en" type="text" value="Economic Analysis I" class="w-full rounded border border-border-hairline bg-surface-card px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+          </div>
+
+          <!-- Pourcentages %EE, %TD, %TPE + Total -->
+          <div class="flex flex-col gap-2">
+            <div class="grid grid-cols-12 gap-3 items-end">
+              <div class="col-span-3 flex flex-col gap-1">
+                <label for="pct-ee" class="font-label text-label-sm text-on-surface">% EE</label>
+                <input id="pct-ee" type="number" min="0" max="100" value="70" oninput="updateWeights()" class="w-full rounded border border-border-hairline bg-surface-card px-3 py-2 font-body text-body-md text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+              </div>
+              <div class="col-span-3 flex flex-col gap-1">
+                <label for="pct-td" class="font-label text-label-sm text-on-surface">% TD</label>
+                <input id="pct-td" type="number" min="0" max="100" value="30" oninput="updateWeights()" class="w-full rounded border border-border-hairline bg-surface-card px-3 py-2 font-body text-body-md text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+              </div>
+              <div class="col-span-3 flex flex-col gap-1">
+                <label for="pct-tpe" class="font-label text-label-sm text-on-surface">% TPE</label>
+                <input id="pct-tpe" type="number" min="0" max="100" value="0" oninput="updateWeights()" class="w-full rounded border border-border-hairline bg-surface-card px-3 py-2 font-body text-body-md text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+              </div>
+              <div class="col-span-3 flex flex-col gap-1">
+                <span class="font-label text-label-sm text-ink-secondary">Total</span>
+                <div id="pct-total-badge" class="rounded border border-success-border bg-success-bg px-3 py-2 text-center font-label text-label-lg text-on-success-bg tabular-nums">
+                  100 %
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mode de TD (masqué si %TD = 0) -->
+          <div id="td-mode-block" class="flex flex-col gap-1.5">
+            <span class="font-label text-label-lg text-on-surface">Mode de TD</span>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="flex items-center gap-2.5 rounded border border-primary bg-primary-container/50 px-3.5 py-2.5 cursor-pointer">
+                <input type="radio" name="mode-td" value="presence-cc" checked class="text-primary focus:ring-primary">
+                <span class="font-label text-label-sm text-on-surface">Présence + contrôle continu</span>
+              </label>
+              <label class="flex items-center gap-2.5 rounded border border-border-hairline bg-surface-card px-3.5 py-2.5 cursor-pointer hover:bg-surface">
+                <input type="radio" name="mode-td" value="cc-seul" class="text-primary focus:ring-primary">
+                <span class="font-label text-label-sm text-on-surface">Contrôle continu seul</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Note d'information -->
+          <div class="rounded border border-border-hairline bg-surface px-3.5 py-2.5 flex items-start gap-2 text-ink-secondary font-body text-body-sm">
+            <span class="material-symbols-outlined text-title-md text-primary shrink-0 mt-0.5" aria-hidden="true">info</span>
+            <span>Une matière à 100 % EE n&#39;a pas de note de TD. Les enseignants s&#39;affectent dans <strong>Affectation des enseignements</strong>.</span>
+          </div>
+
+          <!-- Pied de fenêtre : Annuler et Enregistrer -->
+          <div class="pt-3 border-t border-border-hairline flex items-center justify-end gap-3">
+            <button type="button" class="rounded border border-border-hairline bg-surface-card px-4 py-2 font-label text-label-lg text-on-surface hover:bg-surface transition-colors duration-state-change ease-state-change">Annuler</button>
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="rounded bg-primary px-5 py-2 font-label text-label-lg text-on-primary hover:bg-primary-hover transition-colors duration-state-change ease-state-change">Enregistrer</button>
+          </div>
+        </form>
+
+      </section>
+    </div>
+
+  </div>
+
+  <script>
+    function updateWeights() {
+      const ee = parseInt(document.getElementById("pct-ee").value || "0", 10);
+      const td = parseInt(document.getElementById("pct-td").value || "0", 10);
+      const tpe = parseInt(document.getElementById("pct-tpe").value || "0", 10);
+      const total = ee + td + tpe;
+      const badge = document.getElementById("pct-total-badge");
+      badge.textContent = total + " %";
+      if (total === 100) {
+        badge.className = "rounded border border-success-border bg-success-bg px-3 py-2 text-center font-label text-label-lg text-on-success-bg tabular-nums";
+      } else {
+        badge.className = "rounded border border-danger bg-danger-bg px-3 py-2 text-center font-label text-label-lg text-on-danger-bg tabular-nums";
+      }
+      const tdBlock = document.getElementById("td-mode-block");
+      if (td === 0) {
+        tdBlock.classList.add("hidden");
+      } else {
+        tdBlock.classList.remove("hidden");
+      }
+    }
+  </script>
+
+</body></html>

@@ -1,0 +1,52 @@
+# É-21 Paramètres de l'établissement
+
+- **Route** : `/parametrage/etablissement`
+- **Profils** : GS (E) ; RF (V) ; RE (L)
+- **Fonctions** : F-57, F-68
+- **Objectif** : définir une fois l'identité qui apparaît sur tous les documents : en-tête, pied de page, logos, signataires.
+
+## Disposition
+- Gauche : formulaire.
+- Droite : **aperçu en direct** de l'en-tête et du cartouche sur une page de PV fictive (gabarit PV_UE avec données d'exemple).
+- Bas : historique des versions (version, date d'effet, auteur, validé par, « Voir »).
+
+## Champs
+| Champ | Règle |
+| --- | --- |
+| Langue de saisie | français (par défaut) ou anglais : les textes se saisissent dans cette langue, l'autre est traduite automatiquement (RG-41) |
+| Nom de l'université, nom de la faculté | obligatoires, dans la langue de saisie ; traduction affichée aussitôt à côté, corrigeable |
+| Sigles université / faculté | obligatoires, majuscules (non traduits) |
+| Lignes d'en-tête | 1 à 8 lignes dans la langue de saisie, casse conservée. Exemple constaté : « RÉPUBLIQUE DU CAMEROUN », « Paix – Travail – Patrie », « UNIVERSITÉ D'EBOLOWA », « FACULTÉ DES SCIENCES ÉCONOMIQUES ET DE GESTION ». En face de chaque ligne, sa traduction (« REPUBLIC OF CAMEROON », « Peace – Work – Fatherland », « THE UNIVERSITY OF EBOLOWA », « FACULTY OF ECONOMICS AND MANAGEMENT ») avec une pastille d'origine : « Glossaire », « Traduction automatique — à relire » ou « Corrigée » ; bouton « Corriger » sur chaque ligne |
+| Disposition | « Français à gauche · logo au centre · anglais à droite » (par défaut, modèle des documents de la faculté) ou « logo · texte · logo » |
+| Logo central (ou logos gauche et droit selon la disposition) | PNG ou JPG, 2 Mo max, 300 × 300 px min ; aperçu ; recadrage carré proposé |
+| Second logo central (facultatif) | Imprimé à droite du premier, séparé d'un filet vertical (modèle de la FSEG du 08/12/2026 : université à gauche, faculté à droite) ; laisser vide pour un seul logo |
+| Ligne de coordonnées | Imprimée sous l'en-tête : « BP 118 Ebolowa \| Tél. … \| Email : … » |
+| Pied de page commun | 0 à 3 lignes dans la langue de saisie (adresse, boîte postale, téléphone, courriel, site), traduites automatiquement comme l'en-tête ; même disposition (français à gauche, anglais à droite) ou une seule ligne centrée |
+| Mentions de pied par type de document | pour chaque type (PV des notes, PV de synthèse, relevé, attestation, listes…) : une mention facultative, en deux langues ; ex. relevé : « Il n'est délivré qu'un seul exemplaire du présent relevé. Toute rature ou surcharge l'annule. » |
+| Éléments automatiques du pied | cases à cocher et position : pagination « Page x/y », date d'édition, référence de l'exécution de calcul, version de l'en-tête, empreinte du document définitif |
+| Signataires par type de document | pour chaque type de PV et relevé : liste ordonnée de (qualité*, nom) ; ex. PV_UE : « Le Président du jury », « Le Doyen » ; la qualité est traduite automatiquement comme l'en-tête (« The Dean ») |
+| Date d'effet | ≥ aujourd'hui |
+
+## Onglet « Glossaire de traduction » (F-68)
+Liste des traductions mémorisées : texte source, langue, traduction, origine, relue (oui / non), modifiée par, le. Filtres « À relire », « Corrigées ». Correction en ligne ; aucune suppression (une traduction se remplace). Sert aussi aux intitulés d'UE et de matières (É-03).
+
+## Actions
+| Action | Profil | Effet |
+| --- | --- | --- |
+| Enregistrer le brouillon | GS | nouvelle version non en vigueur |
+| Soumettre | GS | en attente de validation |
+| Valider | RF | devient la version en vigueur à la date d'effet ; l'ancienne reste dans l'historique ; un avertissement rappelle les lignes « Traduction automatique — à relire » (non bloquant) |
+| Corriger une traduction | GS | met à jour la ligne et le glossaire (F-68) ; la correction sert ensuite partout |
+
+## Critères d'acceptation
+1. Aucune édition ne contient d'en-tête écrit dans un gabarit : tous les documents changent après validation d'une nouvelle version (test sur 3 types de documents).
+2. Un PV définitif archivé garde la version d'en-tête utilisée à son édition (`DocumentEdite.etablissementId`).
+3. Logo de 150 × 150 px refusé avec le message « Image trop petite : 300 × 300 pixels minimum pour une impression nette. ».
+4. Le texte n'est jamais coupé dans l'aperçu pour 8 lignes d'en-tête de 60 caractères.
+*Les critères 5, 6 et 8 relèvent d'une évolution ultérieure (traduction automatique) ; d'ici là, la colonne anglaise se saisit à la main.*
+5. En saisissant « RÉPUBLIQUE DU CAMEROUN », l'aperçu affiche aussitôt « REPUBLIC OF CAMEROON » dans la colonne de droite, avec la pastille « Glossaire » ; sans Internet.
+6. Une ligne inconnue du glossaire est traduite par le moteur local (pastille « à relire ») ; si le moteur est arrêté, la ligne est recopiée et marquée « À traduire », sans bloquer l'enregistrement.
+7. Disposition par défaut : colonne française à gauche, logo au centre, colonne anglaise à droite ; identique sur l'aperçu et sur un PV édité.
+8. Avec la langue de saisie « anglais », la colonne française est produite par traduction et reste à gauche.
+9. Le pied de page n'est jamais écrit dans un gabarit : modifier une ligne du pied commun ou la mention d'un type de document change toutes les éditions suivantes de ce type ; un document définitif déjà archivé garde son pied d'origine.
+10. L'aperçu montre le pied de page du type de document choisi dans une liste (PV des notes, relevé…), avec ses éléments automatiques.

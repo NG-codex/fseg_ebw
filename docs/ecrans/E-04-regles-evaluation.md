@@ -1,0 +1,36 @@
+# É-04 Règles d'évaluation de l'année
+
+- **Route** : `/parametrage/regles`
+- **Profils** : GS (E), RE (V), SJ et RF (L)
+- **Fonctions** : F-05
+- **Objectif** : consulter et faire évoluer le jeu de règles (voir `docs/regles-de-gestion.md`).
+
+## Disposition
+- En-tête : année, version en vigueur, statut (Brouillon / En attente de validation / En vigueur / Figée).
+- Formulaire en sections : Notes de TD ; (la pondération examen / TD / TPE n'est plus ici : elle est portée par chaque matière dans la maquette, É-03, RG-02) ; Arrondi ; Seuils de validation ; Absence ; Rattrapage ; Droits universitaires ; Classement ; Délai des requêtes ; Saisie TD par les enseignants.
+- Chaque paramètre PROVISOIRE porte un badge « À confirmer (Qx) ».
+- Bouton « Historique des versions » → fenêtre modale `lg` : historique des versions (version, date, auteur, validé par) avec bouton « Comparer ».
+- Encart « Tester » : choisir une matière de la maquette, saisir TD présence, CC, examen → affiche la note finale et le statut avec les règles du formulaire (appel au moteur, sans enregistrement).
+
+## Champs et validations
+| Paramètre | Contrôle |
+| --- | --- |
+| presenceMax + controleContinuMax | entiers > 0 ; somme = 20 |
+| arrondi.decimales | 0, 1 ou 2 |
+| seuils | décimaux ∈ [0 ; 20] |
+| droits S1, S2 | entiers ≥ 0 ; S2 ≥ S1 si cumul |
+| delaiRequetesJours | entier 1–60 |
+
+## Actions
+| Action | Profil | Effet |
+| --- | --- | --- |
+| Enregistrer le brouillon | GS | crée une version brouillon |
+| Soumettre | GS | statut « En attente de validation » |
+| Valider | RE | version en vigueur ; ancienne version conservée ; `ConfirmationSensible` si le jeu en vigueur est figé (« Les calculs déjà enregistrés gardent l'ancienne version ; les prochains utiliseront la nouvelle. ») |
+| Tester | tous | calcul d'essai, aucun enregistrement |
+
+## Critères d'acceptation
+1. Seuil de validation hors de [0 ; 20] refusé (« Le seuil doit être compris entre 0 et 20. »).
+2. Encart Tester : TD 6/8 + 9/12, examen 10 → 11,50, Validé (règles par défaut).
+3. Valider une nouvelle version alors que des notes existent : ancienne version conservée, `ExecutionCalcul` existantes inchangées.
+4. GS ne peut pas valider ; RE ne peut pas modifier le brouillon.

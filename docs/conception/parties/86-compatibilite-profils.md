@@ -1,0 +1,43 @@
+### Matrice de compatibilité des profils (mode STRICTE)
+
+Cette matrice indique si une même personne peut cumuler deux profils. Elle protège l'intégrité des notes.
+
+**Légende** : ✔ compatible ; ✖ incompatible ; △ compatible sous condition (voir tableau suivant).
+
+| Profil | ADM | GS | OSE | OSN | RE | SJ | ENS | RF |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ADM | — | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ |
+| GS | ✖ | — | ✔ | ✔ | △ | △ | ✔ | ✔ |
+| OSE | ✖ | ✔ | — | ✖ | ✖ | △ | ✖ | ✔ |
+| OSN | ✖ | ✔ | ✖ | — | ✖ | ✖ | ✖ | ✔ |
+| RE | ✖ | △ | ✖ | ✖ | — | △ | △ | ✔ |
+| SJ | ✖ | △ | △ | ✖ | △ | — | ✔ | ✔ |
+| ENS | ✖ | ✔ | ✖ | ✖ | △ | ✔ | — | ✔ |
+| RF | ✖ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | — |
+
+**Justification des incompatibilités et des conditions**
+
+| Cumul | Statut | Justification | Condition ou mesure compensatoire |
+| --- | --- | --- | --- |
+| ADM + tout profil métier | ✖ | L'administrateur crée les comptes et attribue les droits : cumulé à un profil métier, il pourrait s'octroyer l'accès aux notes | Dérogation temporaire possible au déploiement, approuvée par le responsable de la faculté et journalisée |
+| OSE + OSN | ✖ | La même personne connaîtrait la correspondance anonymat-étudiant et saisirait les notes : l'anonymat ne protégerait plus rien | Aucune ; deux agents distincts sont indispensables (le serveur le vérifie aussi épreuve par épreuve) |
+| OSE + RE, OSN + RE | ✖ | La même personne saisirait puis contrôlerait, lèverait l'anonymat et publierait | Aucune |
+| OSN + SJ | ✖ | La personne qui saisit les notes enregistrerait aussi les décisions qui les modifient | Aucune |
+| OSE + SJ | △ | L'opérateur des en-têtes ne saisit aucune note : il peut tenir le secrétariat du jury dans une petite équipe | Les décisions saisies sont conformes aux éléments de délibération signés, joints à la session |
+| OSE + ENS, OSN + ENS | ✖ | Un enseignant saisirait des données d'examen, y compris celles de sa matière | Aucune |
+| GS + RE | △ | Cumul acceptable dans une petite équipe | Paiements et notes journalisés séparément ; contrôle périodique du journal par le responsable de la faculté |
+| GS + SJ | △ | Le gestionnaire de scolarité peut assurer le secrétariat du jury | Le PV définitif est signé par le président du jury |
+| RE + SJ | △ | Le responsable des examens peut tenir le secrétariat du jury | Décisions contre-signées par le président du jury avant le verrouillage |
+| RE + ENS | △ | Le responsable des examens est souvent un enseignant | Il ne valide ni ne traite les requêtes de ses propres matières |
+
+L'application refuse techniquement un cumul incompatible (✖) et signale tout cumul sous condition (△) à l'administrateur et au responsable de la faculté.
+
+**Équipe réduite (retour de la FSEG du 06/12/2026)** : la cellule informatique effectue tous les travaux, sans séparation entre ses agents (H4), et trouve les profils lourds pour un travail rapide (H7). La matrice ci-dessus reste celle du mode `STRICTE`. Pour la FSEG, le mode **`EQUIPE_REDUITE`** est proposé (RG-50) :
+
+- un profil composé « Agent CISI » (GS, OSE, OSN, RE, SJ) s'attribue en une fois, à la création du compte (H1) ;
+- les cumuls ✖ sont permis, journalisés et signalés au responsable de la faculté ;
+- un seul contrôle reste bloquant : sur une même épreuve, la personne qui a saisi les en-têtes (anonymat ↔ matricule) ne saisit pas les notes ;
+- le double pointage par la commission de contrôle désignée par le Doyen, extérieure à la cellule, reste obligatoire avant la levée de l'anonymat ;
+- chaque PV et chaque fiche de contrôle porte « saisi par / contrôlé par » ; le tableau de bord du Doyen liste les épreuves saisies et contrôlées par la même personne.
+
+L'administrateur système garde une dérogation temporaire, approuvée par le responsable de la faculté et journalisée, s'il cumule un profil métier (cas du chef de la cellule).

@@ -1,0 +1,24 @@
+%% titre: Séquence — saisie des notes par anonymat et double contrôle
+%% legende: L'écran de saisie ne reçoit jamais l'identité (RG-07). La commission de contrôle vérifie les listes sur papier ; la cellule informatique enregistre les pointages (RG-31).
+sequenceDiagram
+  autonumber
+  actor OSE as Opérateur des en-têtes
+  actor OSN as Opérateur des notes
+  actor CC as Commission de contrôle
+  actor RE as Responsable des examens
+  participant API as API
+  participant DB as PostgreSQL
+  OSN->>API: PUT /copies/{id}/note (anonymat, note)
+  API->>DB: NoteExamen version n, journal
+  OSE->>API: Imprimer « anonymat + matricule + nom »
+  API-->>CC: Liste papier
+  CC-->>RE: Liste vérifiée (écarts éventuels)
+  RE->>API: POST /epreuves/{id}/pointage-associations
+  OSN->>API: Imprimer « anonymat + note »
+  API-->>CC: Liste papier
+  CC-->>RE: Liste vérifiée contre la fiche de report
+  RE->>API: POST /epreuves/{id}/pointage-notes
+  RE->>API: POST /sessions/{id}/lever-anonymat
+  API->>DB: Refus si un pointage manque, sinon ANONYMAT_LEVE
+  RE->>API: POST /sessions/{id}/calculer
+  API->>DB: ExecutionCalcul + Resultats (moteur pur)

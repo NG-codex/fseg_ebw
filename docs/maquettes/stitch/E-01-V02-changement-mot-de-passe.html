@@ -1,0 +1,310 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Choisissez votre mot de passe — Gestion académique – FSEG</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1A4A2E',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#143B24',
+        'primary-container': '#E9F2EC',
+        'on-primary-container': '#1A4A2E',
+        'action': '#1A4A2E',
+        'on-action': '#FFFFFF',
+        'action-hover': '#143B24',
+        'surface': '#F7F7F7',
+        'on-surface': '#1A1A1A',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#1A1A1A',
+        'surface-login': '#F7F7F7',
+        'surface-muted': '#EFEFEF',
+        'on-surface-muted': '#595959',
+        'ink-secondary': '#595959',
+        'nav-text': '#DCE8E0',
+        'nav-active-bg': '#25633E',
+        'on-nav-active': '#FFFFFF',
+        'gold-accent': '#C9A227',
+        'border-hairline': '#E0E2E0',
+        'border-subtle': '#EDEDEC',
+        'success': '#1A4A2E',
+        'success-bg': '#E9F2EC',
+        'on-success-bg': '#1A4A2E',
+        'success-border': '#7EA68C',
+        'warning-bg': '#FBF6E6',
+        'on-warning-bg': '#6E560B',
+        'warning-border': '#C9A227',
+        'info': '#1A4A2E',
+        'info-bg': '#E9F2EC',
+        'on-info-bg': '#1A4A2E',
+        'info-border': '#7EA68C',
+        'danger': '#A33A2B',
+        'on-danger': '#FFFFFF',
+        'danger-bg': '#FBECE9',
+        'on-danger-bg': '#7D281C',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+        'login-card': '420px',
+      },
+      fontFamily: {
+        'display': ['"Public Sans"', 'sans-serif'],
+        'headline': ['"Public Sans"', 'sans-serif'],
+        'title': ['"Public Sans"', 'sans-serif'],
+        'body': ['"Public Sans"', 'sans-serif'],
+        'label': ['"Public Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface-login text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col items-center justify-center p-page-margin bg-surface-login" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Carte blanche centrée de 420 px -->
+    <main class="w-login-card max-w-full rounded border border-border-hairline bg-surface-card p-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- Sélecteur de langue FR | EN en haut à droite de la carte -->
+      <div class="flex items-center justify-end">
+        <div class="flex items-center gap-1.5 rounded border border-border-hairline bg-surface px-2.5 py-1" role="group" aria-label="Sélecteur de langue">
+          <button id="lang-fr" type="button" aria-pressed="true" onclick="setLang(&#39;fr&#39;)" class="font-label text-label-sm text-on-surface border-b-2 border-success pb-0.5 cursor-pointer">FR</button>
+          <span class="text-ink-secondary font-body text-body-sm" aria-hidden="true">|</span>
+          <button id="lang-en" type="button" aria-pressed="false" onclick="setLang(&#39;en&#39;)" class="font-label text-label-sm text-ink-secondary hover:text-on-surface pb-0.5 cursor-pointer">EN</button>
+        </div>
+      </div>
+
+      <!-- En-tête de la carte : deux logos (université à gauche, faculté à droite) et titre -->
+      <header class="flex flex-col items-center gap-gutter-md text-center">
+        <div class="w-full flex items-center justify-between px-2">
+          <!-- Logo rond Université d'Ebolowa (gauche) -->
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCPXyxHm0HTBVmWgGFY6Pe8meZwWeACTcikpfo4CAyljtL1mubkm7zChaPD7ZfGyDtJGSrishmCpeMAR9AjJs45GbQrN17NjBiX5C9tXLLG4u74QXLaAI9JRfoAIwTEN9xrQete0DbAPu9WNaZlw5PSMWGddIFvg1gdhD4VknoXFAI2pxAbQ_bbFUl1bCP2y4EYgF-gPW1f364P8RtWGrSRGpyPW2K3miwRHthnMo3Xp4bFmsrWYUjA9Q5x" alt="Logo de l&#39;Université d&#39;Ebolowa" class="w-12 h-12 shrink-0 rounded-full object-contain bg-white">
+
+          <!-- Logo FSEG (droite) -->
+          <svg class="w-12 h-12 shrink-0" viewBox="0 0 48 48" fill="none" aria-label="Logo de la FSEG">
+            <rect x="2" y="2" width="44" height="44" rx="8" fill="#073F86" stroke="#38B0D8" stroke-width="2"></rect>
+            <rect x="12" y="26" width="5" height="10" rx="1" fill="#FFFFFF"></rect>
+            <rect x="21.5" y="20" width="5" height="16" rx="1" fill="#E4D623"></rect>
+            <rect x="31" y="13" width="5" height="23" rx="1" fill="#4D7C1F"></rect>
+          </svg>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <h1 id="page-title" class="font-headline text-headline-lg text-primary text-balance" data-design-text-token="headline-lg">Choisissez votre mot de passe</h1>
+          <p id="page-subtitle" class="font-body text-body-md text-ink-secondary text-pretty" data-design-text-token="body-md">
+            Pour votre première connexion, vous devez choisir un nouveau mot de passe.
+          </p>
+        </div>
+      </header>
+
+      <!-- Formulaire de choix du mot de passe -->
+      <form class="flex flex-col gap-gutter-md" onsubmit="return false;">
+        <div class="flex flex-col gap-1.5">
+          <label id="label-new-password" for="nouveau-mot-de-passe" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Nouveau mot de passe</label>
+          <div class="relative flex items-center">
+            <input id="nouveau-mot-de-passe" name="nouveau-mot-de-passe" type="password" value="Ebolowa2026" oninput="validateRules()" autocomplete="new-password" class="w-full rounded border border-border-hairline bg-surface-card pl-3.5 pr-10 py-2.5 font-body text-body-md text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+            <button type="button" onclick="toggleField(&#39;nouveau-mot-de-passe&#39;, &#39;eye-new&#39;)" aria-label="Afficher le nouveau mot de passe" class="absolute right-2.5 p-1 rounded text-ink-secondary hover:text-on-surface focus:outline-none focus:ring-2 focus:ring-info">
+              <span id="eye-new" class="material-symbols-outlined text-headline-md" aria-hidden="true">visibility</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label id="label-confirm-password" for="confirmation-mot-de-passe" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Confirmation</label>
+          <div class="relative flex items-center">
+            <input id="confirmation-mot-de-passe" name="confirmation-mot-de-passe" type="password" value="Ebolowa2026" oninput="validateRules()" autocomplete="new-password" class="w-full rounded border border-border-hairline bg-surface-card pl-3.5 pr-10 py-2.5 font-body text-body-md text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+            <button type="button" onclick="toggleField(&#39;confirmation-mot-de-passe&#39;, &#39;eye-confirm&#39;)" aria-label="Afficher la confirmation du mot de passe" class="absolute right-2.5 p-1 rounded text-ink-secondary hover:text-on-surface focus:outline-none focus:ring-2 focus:ring-info">
+              <span id="eye-confirm" class="material-symbols-outlined text-headline-md" aria-hidden="true">visibility</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Liste de contrôle qui se coche en vert -->
+        <ul aria-label="Critères du mot de passe" class="rounded border border-border-subtle bg-surface px-3.5 py-3 flex flex-col gap-2">
+          <li id="rule-length" class="flex items-center gap-2 text-on-success-bg">
+            <span id="icon-length" class="material-symbols-outlined text-title-md text-success" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+            <span id="text-length" class="font-body text-body-sm text-on-success-bg" data-design-text-token="body-sm">Au moins 10 caractères</span>
+          </li>
+          <li id="rule-letter" class="flex items-center gap-2 text-on-success-bg">
+            <span id="icon-letter" class="material-symbols-outlined text-title-md text-success" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+            <span id="text-letter" class="font-body text-body-sm text-on-success-bg" data-design-text-token="body-sm">Au moins une lettre</span>
+          </li>
+          <li id="rule-digit" class="flex items-center gap-2 text-on-success-bg">
+            <span id="icon-digit" class="material-symbols-outlined text-title-md text-success" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+            <span id="text-digit" class="font-body text-body-sm text-on-success-bg" data-design-text-token="body-sm">Au moins un chiffre</span>
+          </li>
+          <li id="rule-match" class="flex items-center gap-2 text-on-success-bg">
+            <span id="icon-match" class="material-symbols-outlined text-title-md text-success" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+            <span id="text-match" class="font-body text-body-sm text-on-success-bg" data-design-text-token="body-sm">Les deux saisies identiques</span>
+          </li>
+        </ul>
+
+        <!-- Bouton vert pleine largeur « Enregistrer » -->
+        <!-- COMPONENT: button-login -->
+        <button id="submit-btn" data-component-id="button-login" data-component-type="button" data-component-variant="brand-green" type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded bg-primary px-4 py-2.5 font-label text-label-lg text-on-primary transition-colors duration-state-change ease-state-change hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info focus-visible:ring-offset-2">
+          <span id="submit-label" data-design-text-token="label-lg">Enregistrer</span>
+        </button>
+      </form>
+
+      <!-- Pied de page -->
+      <footer class="pt-3 border-t border-border-subtle text-center">
+        <p id="login-footer" class="font-body text-body-sm text-ink-secondary" data-design-text-token="body-sm">
+          Université d&#39;Ebolowa – Faculté des Sciences Économiques et de Gestion
+        </p>
+      </footer>
+
+    </main>
+
+  </div>
+
+  <script>
+    const translations = {
+      fr: {
+        title: "Choisissez votre mot de passe",
+        subtitle: "Pour votre première connexion, vous devez choisir un nouveau mot de passe.",
+        newPass: "Nouveau mot de passe",
+        confirm: "Confirmation",
+        length: "Au moins 10 caractères",
+        letter: "Au moins une lettre",
+        digit: "Au moins un chiffre",
+        match: "Les deux saisies identiques",
+        submit: "Enregistrer",
+        footer: "Université d'Ebolowa – Faculté des Sciences Économiques et de Gestion"
+      },
+      en: {
+        title: "Choose your password",
+        subtitle: "For your first sign-in, you must choose a new password.",
+        newPass: "New password",
+        confirm: "Confirm password",
+        length: "At least 10 characters",
+        letter: "At least one letter",
+        digit: "At least one number",
+        match: "Both entries match",
+        submit: "Save",
+        footer: "University of Ebolowa – Faculty of Economics and Management"
+      }
+    };
+
+    function setLang(lang) {
+      const t = translations[lang] || translations.fr;
+      document.documentElement.lang = lang;
+      document.getElementById("page-title").textContent = t.title;
+      document.getElementById("page-subtitle").textContent = t.subtitle;
+      document.getElementById("label-new-password").textContent = t.newPass;
+      document.getElementById("label-confirm-password").textContent = t.confirm;
+      document.getElementById("text-length").textContent = t.length;
+      document.getElementById("text-letter").textContent = t.letter;
+      document.getElementById("text-digit").textContent = t.digit;
+      document.getElementById("text-match").textContent = t.match;
+      document.getElementById("submit-label").textContent = t.submit;
+      document.getElementById("login-footer").textContent = t.footer;
+
+      const btnFr = document.getElementById("lang-fr");
+      const btnEn = document.getElementById("lang-en");
+      if (lang === "fr") {
+        btnFr.setAttribute("aria-pressed", "true");
+        btnFr.className = "font-label text-label-sm text-on-surface border-b-2 border-success pb-0.5 cursor-pointer";
+        btnEn.setAttribute("aria-pressed", "false");
+        btnEn.className = "font-label text-label-sm text-ink-secondary hover:text-on-surface pb-0.5 cursor-pointer";
+      } else {
+        btnEn.setAttribute("aria-pressed", "true");
+        btnEn.className = "font-label text-label-sm text-on-surface border-b-2 border-success pb-0.5 cursor-pointer";
+        btnFr.setAttribute("aria-pressed", "false");
+        btnFr.className = "font-label text-label-sm text-ink-secondary hover:text-on-surface pb-0.5 cursor-pointer";
+      }
+    }
+
+    function toggleField(inputId, iconId) {
+      const input = document.getElementById(inputId);
+      const icon = document.getElementById(iconId);
+      if (input.type === "password") {
+        input.type = "text";
+        icon.textContent = "visibility_off";
+      } else {
+        input.type = "password";
+        icon.textContent = "visibility";
+      }
+    }
+
+    function setRuleState(iconId, textId, passed) {
+      const icon = document.getElementById(iconId);
+      const text = document.getElementById(textId);
+      if (passed) {
+        icon.textContent = "check_circle";
+        icon.className = "material-symbols-outlined text-title-md text-success";
+        icon.style.fontVariationSettings = "'FILL' 1";
+        text.className = "font-body text-body-sm text-on-success-bg";
+      } else {
+        icon.textContent = "radio_button_unchecked";
+        icon.className = "material-symbols-outlined text-title-md text-ink-secondary";
+        icon.style.fontVariationSettings = "'FILL' 0";
+        text.className = "font-body text-body-sm text-ink-secondary";
+      }
+    }
+
+    function validateRules() {
+      const pass = document.getElementById("nouveau-mot-de-passe").value;
+      const confirm = document.getElementById("confirmation-mot-de-passe").value;
+      setRuleState("icon-length", "text-length", pass.length >= 10);
+      setRuleState("icon-letter", "text-letter", /[a-zA-Z]/.test(pass));
+      setRuleState("icon-digit", "text-digit", /[0-9]/.test(pass));
+      setRuleState("icon-match", "text-match", pass.length > 0 && pass === confirm);
+    }
+  </script>
+
+
+</body></html>

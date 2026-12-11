@@ -1,0 +1,905 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Procès verbal des notes (PROVISOIRE) – OAD1402 (MAT1402 &amp; SIN1401)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1A4A2E',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#143B24',
+        'primary-container': '#E9F2EC',
+        'on-primary-container': '#1A4A2E',
+        'action': '#1A4A2E',
+        'on-action': '#FFFFFF',
+        'action-hover': '#143B24',
+        'surface': '#F7F7F7',
+        'on-surface': '#1A1A1A',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#1A1A1A',
+        'surface-login': '#F7F7F7',
+        'surface-muted': '#EFEFEF',
+        'on-surface-muted': '#595959',
+        'ink-secondary': '#595959',
+        'nav-text': '#DCE8E0',
+        'nav-active-bg': '#25633E',
+        'on-nav-active': '#FFFFFF',
+        'gold-accent': '#C9A227',
+        'border-hairline': '#E0E2E0',
+        'border-subtle': '#EDEDEC',
+        'success': '#1A4A2E',
+        'success-bg': '#E9F2EC',
+        'on-success-bg': '#1A4A2E',
+        'success-border': '#7EA68C',
+        'warning-bg': '#FBF6E6',
+        'on-warning-bg': '#6E560B',
+        'warning-border': '#C9A227',
+        'info': '#1A4A2E',
+        'info-bg': '#E9F2EC',
+        'on-info-bg': '#1A4A2E',
+        'info-border': '#7EA68C',
+        'danger': '#A33A2B',
+        'on-danger': '#FFFFFF',
+        'danger-bg': '#FBECE9',
+        'on-danger-bg': '#7D281C',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+        'login-card': '420px',
+      },
+      fontFamily: {
+        'display': ['"Public Sans"', 'sans-serif'],
+        'headline': ['"Public Sans"', 'sans-serif'],
+        'title': ['"Public Sans"', 'sans-serif'],
+        'body': ['"Public Sans"', 'sans-serif'],
+        'label': ['"Public Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 15mm;
+    }
+    body {
+      font-family: 'Public Sans', sans-serif;
+      color: #000000;
+      background-color: #FFFFFF;
+      margin: 0;
+    }
+    .a4-landscape {
+      width: 794px;
+      flex-shrink: 0;
+      padding: 40px;
+      background-color: #FFFFFF;
+      color: #000000;
+      position: relative;
+      box-sizing: border-box;
+      overflow: hidden;
+      border: 1px solid #000000;
+    }
+    .watermark-provisoire {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      user-select: none;
+      z-index: 20;
+    }
+    .watermark-provisoire span {
+      font-size: 132px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: rgba(74, 74, 70, 0.14);
+      transform: rotate(-30deg);
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body class="bg-white text-black font-body antialiased">
+  <div class="flex items-start gap-8">
+
+    <!-- PAGE 1 : MAT1402 – MATHÉMATIQUES I (PROVISOIRE) -->
+    <article class="a4-landscape">
+
+      <!-- Filigrane diagonal gris clair PROVISOIRE -->
+      <div class="watermark-provisoire" aria-hidden="true">
+        <span>PROVISOIRE</span>
+      </div>
+
+      <!-- Date d'édition en haut à droite -->
+      <div class="text-right text-[10px] leading-tight text-black mb-1 tabular-nums">
+        Édition du : 18/02/2027
+      </div>
+
+      <!-- En-tête sur 3 colonnes égales, séparé par un double filet bleu profond #073F86 -->
+      <header class="pb-1.5 mb-1 border-b-2 border-black" style="font-family:'Noto Serif','Times New Roman',serif">
+  <!-- En-tête de la FSEG (modèle des quitus de préinscription, 08/12/2026) : textes français et anglais, deux logos côte à côte -->
+  <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-4 text-black">
+    <div class="text-center leading-[1.3]">
+      <p class="font-bold text-[9px]">RÉPUBLIQUE DU CAMEROUN</p>
+      <p class="italic text-[8.5px]">Paix – Travail – Patrie</p>
+      <div class="mx-auto my-1 w-8 border-t border-black"></div>
+      <p class="font-bold text-[11.5px]">UNIVERSITÉ D&#39;EBOLOWA</p>
+      <div class="mx-auto my-1 w-8 border-t border-black"></div>
+      <p class="font-bold text-[8.5px]">FACULTÉ DES SCIENCES ÉCONOMIQUES ET DE GESTION</p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <!-- Logos paramétrés (É-21) : université à gauche, faculté à droite, séparés d'un filet -->
+      <img src="ressources/logo-universite.png" alt="Logo de l&#39;Université d&#39;Ebolowa" style="width:60px;height:auto">
+      <div class="self-stretch border-l border-black"></div>
+      <img src="ressources/logo-fseg.png" alt="Logo de la FSEG" style="width:60px;height:auto">
+    </div>
+    <div class="text-center leading-[1.3]">
+      <p class="font-bold text-[9px]">REPUBLIC OF CAMEROON</p>
+      <p class="italic text-[8.5px]">Peace – Work – Fatherland</p>
+      <div class="mx-auto my-1 w-8 border-t border-black"></div>
+      <p class="font-bold text-[11.5px]">THE UNIVERSITY OF EBOLOWA</p>
+      <div class="mx-auto my-1 w-8 border-t border-black"></div>
+      <p class="font-bold italic text-[8.5px]">FACULTY OF ECONOMICS AND MANAGEMENT</p>
+    </div>
+  </div>
+  <p class="mt-1.5 pt-1 border-t border-black text-center text-[8px] text-black" style="font-family:'Source Sans 3',Arial,sans-serif">BP 118 Ebolowa&nbsp;&nbsp;|&nbsp;&nbsp;Tél. ………………&nbsp;&nbsp;|&nbsp;&nbsp;Email : ………………</p>
+</header>
+
+      <!-- Titre centré en capitales, gras, vert forêt #245D01 -->
+      <h1 class="text-center uppercase font-bold text-[18px] tracking-wide text-black my-3">
+        PROCÈS VERBAL DES NOTES
+      </h1>
+
+      <!-- Cartouche d'identification sur 2 colonnes -->
+      <section aria-label="Identification de l&#39;épreuve" class="rounded-sm border border-black bg-white px-4 py-2.5 mb-3 grid grid-cols-12 gap-6 text-[11px] leading-[1.45]">
+        <div class="col-span-5 flex flex-col gap-0.5">
+          <p><span class="font-semibold">Cycle :</span> LICENCE</p>
+          <p><span class="font-semibold">Niveau :</span> 1</p>
+          <p><span class="font-semibold">Spécialité :</span> SCIENCES ÉCONOMIQUES ET GESTION (SEG)</p>
+          <p><span class="font-semibold">Semestre :</span> 2  ·  <span class="font-semibold">Année académique :</span> 2026/2027  ·  <span class="font-semibold">Session :</span> NORMALE</p>
+        </div>
+        <div class="col-span-7 flex flex-col gap-0.5">
+          <p class="text-[12.5px] font-bold text-black">Matière : MAT1402 – MATHÉMATIQUES I · 6 crédits · EE 70 % – TD 30 %</p>
+          <p class="text-[10.5px] text-black">UE de rattachement : OAD1402 – OUTILS D&#39;AIDE À LA DÉCISION (11 crédits) — matière 1 sur 2</p>
+          <p class="mt-0.5"><span class="font-semibold">Enseignant responsable :</span> Dr ESSOMBA Marc</p>
+        </div>
+      </section>
+
+      <!-- Tableau principal (18 lignes alphabétiques) -->
+      <table class="w-full border-collapse text-[11px] leading-[1.3] tabular-nums mb-3">
+        <thead>
+          <tr class="bg-white text-black">
+            <th scope="col" class="border border-black px-2 py-1.5 text-right font-semibold w-9">N°</th>
+            <th scope="col" class="border border-black px-2 py-1.5 text-left font-semibold w-24">Matricule</th>
+            <th scope="col" class="border border-black px-2 py-1.5 text-left font-semibold">Noms et prénoms</th>
+            <th scope="col" class="border border-black px-2 py-1.5 text-right font-semibold w-14">Ano</th>
+            <th scope="col" class="border border-black px-2 py-1.5 text-right font-semibold w-16">EE /20</th>
+            <th scope="col" class="border border-black px-2 py-1.5 text-right font-semibold w-16">TD /20</th>
+            <th scope="col" class="border border-black px-2 py-1.5 text-right font-semibold w-16">Moy /20</th>
+            <th scope="col" class="border border-black px-2 py-1.5 text-right font-semibold w-14">Crédit</th>
+            <th scope="col" class="border border-black px-2 py-1.5 text-center font-semibold w-12">Déc</th>
+            <th scope="col" class="border border-black px-2 py-1.5 text-left font-semibold w-24">Cote</th><th scope="col" class="border border-black px-2 py-1.5 text-left font-semibold w-24">Mention</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">1</td>
+            <td class="border border-black px-2 py-1">26EM0012A</td>
+            <td class="border border-black px-2 py-1 font-medium">ABANDA Christelle</td>
+            <td class="border border-black px-2 py-1 text-right">0412</td>
+            <td class="border border-black px-2 py-1 text-right">11,50</td>
+            <td class="border border-black px-2 py-1 text-right">13,00</td>
+            <td class="border border-black px-2 py-1 text-right font-semibold">11,95</td>
+            <td class="border border-black px-2 py-1 text-right">6</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">VA</td>
+            <td class="border border-black px-2 py-1">C+</td>
+<td class="border border-black px-2 py-1">Passable</td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">2</td>
+            <td class="border border-black px-2 py-1">26EM0047A</td>
+            <td class="border border-black px-2 py-1 font-medium">AKONO Jean-Pierre</td>
+            <td class="border border-black px-2 py-1 text-right">0418</td>
+            <td class="border border-black px-2 py-1 text-right">08,00</td>
+            <td class="border border-black px-2 py-1 text-right">12,50</td>
+            <td class="border border-black px-2 py-1 text-right font-semibold">09,35</td>
+            <td class="border border-black px-2 py-1 text-right">0</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">NV</td>
+            <td class="border border-black px-2 py-1">C-</td>
+<td class="border border-black px-2 py-1">Insuffisant</td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">3</td>
+            <td class="border border-black px-2 py-1">26EM0103A</td>
+            <td class="border border-black px-2 py-1 font-medium">ATEBA Sylvie</td>
+            <td class="border border-black px-2 py-1 text-right">0425</td>
+            <td class="border border-black px-2 py-1 text-right">—</td>
+            <td class="border border-black px-2 py-1 text-right">14,00</td>
+            <td class="border border-black px-2 py-1 text-right">—</td>
+            <td class="border border-black px-2 py-1 text-right">0</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">AB</td>
+            <td class="border border-black px-2 py-1">—</td>
+<td class="border border-black px-2 py-1"></td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">4</td>
+            <td class="border border-black px-2 py-1">26EM0088A</td>
+            <td class="border border-black px-2 py-1 font-medium">BELLA Hervé</td>
+            <td class="border border-black px-2 py-1 text-right">0431</td>
+            <td class="border border-black px-2 py-1 text-right">14,25</td>
+            <td class="border border-black px-2 py-1 text-right">15,00</td>
+            <td class="border border-black px-2 py-1 text-right font-semibold">14,48</td>
+            <td class="border border-black px-2 py-1 text-right">6</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">VA</td>
+            <td class="border border-black px-2 py-1">B+</td>
+<td class="border border-black px-2 py-1">Bien</td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">5</td>
+            <td class="border border-black px-2 py-1">26EM0114A</td>
+            <td class="border border-black px-2 py-1 font-medium">BIKOE Nadine</td>
+            <td class="border border-black px-2 py-1 text-right">0437</td>
+            <td class="border border-black px-2 py-1 text-right">12,00</td>
+            <td class="border border-black px-2 py-1 text-right">11,50</td>
+            <td class="border border-black px-2 py-1 text-right font-semibold">11,85</td>
+            <td class="border border-black px-2 py-1 text-right">6</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">VA</td>
+            <td class="border border-black px-2 py-1">C+</td>
+<td class="border border-black px-2 py-1">Passable</td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">6</td>
+            <td class="border border-black px-2 py-1">26EM0129A</td>
+            <td class="border border-black px-2 py-1 font-medium">EBOUE Rodrigue</td>
+            <td class="border border-black px-2 py-1 text-right">0442</td>
+            <td class="border border-black px-2 py-1 text-right">06,50</td>
+            <td class="border border-black px-2 py-1 text-right">10,00</td>
+            <td class="border border-black px-2 py-1 text-right font-semibold">07,55</td>
+            <td class="border border-black px-2 py-1 text-right">0</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">NV</td>
+            <td class="border border-black px-2 py-1">D</td>
+<td class="border border-black px-2 py-1">Insuffisant</td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">7</td>
+            <td class="border border-black px-2 py-1">26EM0156A</td>
+            <td class="border border-black px-2 py-1 font-medium">EKANI Martial</td>
+            <td class="border border-black px-2 py-1 text-right">0449</td>
+            <td class="border border-black px-2 py-1 text-right">16,50</td>
+            <td class="border border-black px-2 py-1 text-right">15,50</td>
+            <td class="border border-black px-2 py-1 text-right font-semibold">16,20</td>
+            <td class="border border-black px-2 py-1 text-right">6</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">VA</td>
+            <td class="border border-black px-2 py-1">A</td>
+<td class="border border-black px-2 py-1">Très bien</td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">8</td>
+            <td class="border border-black px-2 py-1">26EM0171A</td>
+            <td class="border border-black px-2 py-1 font-medium">ESSOMBA Clarisse</td>
+            <td class="border border-black px-2 py-1 text-right">0453</td>
+            <td class="border border-black px-2 py-1 text-right">10,25</td>
+            <td class="border border-black px-2 py-1 text-right">11,00</td>
+            <td class="border border-black px-2 py-1 text-right font-semibold">10,48</td>
+            <td class="border border-black px-2 py-1 text-right">6</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">VA</td>
+            <td class="border border-black px-2 py-1">C</td>
+<td class="border border-black px-2 py-1">Passable</td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">9</td>
+            <td class="border border-black px-2 py-1">26EM0194A</td>
+            <td class="border border-black px-2 py-1 font-medium">ETOUNDI Franck</td>
+            <td class="border border-black px-2 py-1 text-right">0460</td>
+            <td class="border border-black px-2 py-1 text-right">09,00</td>
+            <td class="border border-black px-2 py-1 text-right">10,50</td>
+            <td class="border border-black px-2 py-1 text-right font-semibold">09,45</td>
+            <td class="border border-black px-2 py-1 text-right">0</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">NV</td>
+            <td class="border border-black px-2 py-1">C-</td>
+<td class="border border-black px-2 py-1">Insuffisant</td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">10</td>
+            <td class="border border-black px-2 py-1">26EM0208A</td>
+            <td class="border border-black px-2 py-1 font-medium">FOUMANE Sandrine</td>
+            <td class="border border-black px-2 py-1 text-right">0466</td>
+            <td class="border border-black px-2 py-1 text-right">13,00</td>
+            <td class="border border-black px-2 py-1 text-right">12,50</td>
+            <td class="border border-black px-2 py-1 text-right font-semibold">12,85</td>
+            <td class="border border-black px-2 py-1 text-right">6</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">VA</td>
+            <td class="border border-black px-2 py-1">B-</td>
+<td class="border border-black px-2 py-1">Assez-bien</td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">11</td>
+            <td class="border border-black px-2 py-1">26EM0225A</td>
+            <td class="border border-black px-2 py-1 font-medium">MBALLA Thierry</td>
+            <td class="border border-black px-2 py-1 text-right">0471</td>
+            <td class="border border-black px-2 py-1 text-right">05,50</td>
+            <td class="border border-black px-2 py-1 text-right">09,00</td>
+            <td class="border border-black px-2 py-1 text-right font-semibold">06,55</td>
+            <td class="border border-black px-2 py-1 text-right">0</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">NV</td>
+            <td class="border border-black px-2 py-1">E</td>
+<td class="border border-black px-2 py-1">Échec</td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">12</td>
+            <td class="border border-black px-2 py-1">26EM0241A</td>
+            <td class="border border-black px-2 py-1 font-medium">MBARGA Solange</td>
+            <td class="border border-black px-2 py-1 text-right">0478</td>
+            <td class="border border-black px-2 py-1 text-right">11,00</td>
+            <td class="border border-black px-2 py-1 text-right">12,00</td>
+            <td class="border border-black px-2 py-1 text-right font-semibold">11,30</td>
+            <td class="border border-black px-2 py-1 text-right">6</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">VA</td>
+            <td class="border border-black px-2 py-1">C+</td>
+<td class="border border-black px-2 py-1">Passable</td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">13</td>
+            <td class="border border-black px-2 py-1">26EM0263A</td>
+            <td class="border border-black px-2 py-1 font-medium">MENDOMO Patrick</td>
+            <td class="border border-black px-2 py-1 text-right">0484</td>
+            <td class="border border-black px-2 py-1 text-right">—</td>
+            <td class="border border-black px-2 py-1 text-right">11,50</td>
+            <td class="border border-black px-2 py-1 text-right">—</td>
+            <td class="border border-black px-2 py-1 text-right">0</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">AB</td>
+            <td class="border border-black px-2 py-1">—</td>
+<td class="border border-black px-2 py-1"></td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">14</td>
+            <td class="border border-black px-2 py-1">26EM0279A</td>
+            <td class="border border-black px-2 py-1 font-medium">MVOGO Mireille</td>
+            <td class="border border-black px-2 py-1 text-right">0490</td>
+            <td class="border border-black px-2 py-1 text-right">14,00</td>
+            <td class="border border-black px-2 py-1 text-right">13,50</td>
+            <td class="border border-black px-2 py-1 text-right font-semibold">13,85</td>
+            <td class="border border-black px-2 py-1 text-right">6</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">VA</td>
+            <td class="border border-black px-2 py-1">B</td>
+<td class="border border-black px-2 py-1">Assez-bien</td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">15</td>
+            <td class="border border-black px-2 py-1">26EM0295A</td>
+            <td class="border border-black px-2 py-1 font-medium">NDOUMBE Arnaud</td>
+            <td class="border border-black px-2 py-1 text-right">0496</td>
+            <td class="border border-black px-2 py-1 text-right">07,50</td>
+            <td class="border border-black px-2 py-1 text-right">11,00</td>
+            <td class="border border-black px-2 py-1 text-right font-semibold">08,55</td>
+            <td class="border border-black px-2 py-1 text-right">0</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">NV</td>
+            <td class="border border-black px-2 py-1">D+</td>
+<td class="border border-black px-2 py-1">Insuffisant</td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">16</td>
+            <td class="border border-black px-2 py-1">26EM0312A</td>
+            <td class="border border-black px-2 py-1 font-medium">NGONO Aline</td>
+            <td class="border border-black px-2 py-1 text-right">0503</td>
+            <td class="border border-black px-2 py-1 text-right">15,00</td>
+            <td class="border border-black px-2 py-1 text-right">14,50</td>
+            <td class="border border-black px-2 py-1 text-right font-semibold">14,85</td>
+            <td class="border border-black px-2 py-1 text-right">6</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">VA</td>
+            <td class="border border-black px-2 py-1">B+</td>
+<td class="border border-black px-2 py-1">Bien</td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">17</td>
+            <td class="border border-black px-2 py-1">26EM0328A</td>
+            <td class="border border-black px-2 py-1 font-medium">NKOLO Brice</td>
+            <td class="border border-black px-2 py-1 text-right">0509</td>
+            <td class="border border-black px-2 py-1 text-right">10,50</td>
+            <td class="border border-black px-2 py-1 text-right">10,00</td>
+            <td class="border border-black px-2 py-1 text-right font-semibold">10,35</td>
+            <td class="border border-black px-2 py-1 text-right">6</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">VA</td>
+            <td class="border border-black px-2 py-1">C</td>
+<td class="border border-black px-2 py-1">Passable</td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">18</td>
+            <td class="border border-black px-2 py-1">26EM0344A</td>
+            <td class="border border-black px-2 py-1 font-medium">ONDOA Stéphane</td>
+            <td class="border border-black px-2 py-1 text-right">0515</td>
+            <td class="border border-black px-2 py-1 text-right">08,75</td>
+            <td class="border border-black px-2 py-1 text-right">11,25</td>
+            <td class="border border-black px-2 py-1 text-right font-semibold">09,50</td>
+            <td class="border border-black px-2 py-1 text-right">0</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">NV</td>
+            <td class="border border-black px-2 py-1">C-</td>
+<td class="border border-black px-2 py-1">Insuffisant</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Pied du tableau : 2 blocs côte à côte -->
+      <section aria-label="Statistiques et répartition" class="grid grid-cols-12 gap-4 mb-4 tabular-nums">
+        <div class="col-span-6 rounded-sm border border-black bg-white p-2.5 text-[11px] leading-[1.4]">
+          <p class="font-bold text-black uppercase text-[10px] mb-1">Statistiques</p>
+          <p>
+            Inscrits <span class="font-semibold">302</span> ·
+            Présents <span class="font-semibold">296</span> ·
+            Absents <span class="font-semibold">6</span> ·
+            Validés <span class="font-semibold">187</span> ·
+            Taux de réussite <span class="font-semibold">63,18 %</span> ·
+            Moyenne de la matière <span class="font-semibold">10,84</span> ·
+            Note la plus haute <span class="font-semibold">17,25</span> ·
+            Note la plus basse <span class="font-semibold">02,50</span>
+          </p>
+        </div>
+
+        <div class="col-span-6 rounded-sm border border-black bg-white p-2.5 text-[10px] leading-[1.3]">
+          <p class="font-bold text-black uppercase mb-1">Répartition des notes par tranches</p>
+          <table class="w-full border-collapse text-center">
+            <thead>
+              <tr class="bg-white">
+                <th class="border border-black px-1 py-0.5 font-semibold">[0-2[</th>
+                <th class="border border-black px-1 py-0.5 font-semibold">[2-4[</th>
+                <th class="border border-black px-1 py-0.5 font-semibold">[4-6[</th>
+                <th class="border border-black px-1 py-0.5 font-semibold">[6-8[</th>
+                <th class="border border-black px-1 py-0.5 font-semibold">[8-10[</th>
+                <th class="border border-black px-1 py-0.5 font-semibold">[10-12[</th>
+                <th class="border border-black px-1 py-0.5 font-semibold">[12-14[</th>
+                <th class="border border-black px-1 py-0.5 font-semibold">[14-16[</th>
+                <th class="border border-black px-1 py-0.5 font-semibold">[16-18[</th>
+                <th class="border border-black px-1 py-0.5 font-semibold">[18-20]</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="bg-white font-semibold">
+                <td class="border border-black px-1 py-0.5">0</td>
+                <td class="border border-black px-1 py-0.5">4</td>
+                <td class="border border-black px-1 py-0.5">14</td>
+                <td class="border border-black px-1 py-0.5">31</td>
+                <td class="border border-black px-1 py-0.5">60</td>
+                <td class="border border-black px-1 py-0.5">82</td>
+                <td class="border border-black px-1 py-0.5">58</td>
+                <td class="border border-black px-1 py-0.5">34</td>
+                <td class="border border-black px-1 py-0.5">13</td>
+                <td class="border border-black px-1 py-0.5">—</td>
+<td class="border border-black px-1 py-0.5"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Pied de page -->
+      <footer class="border-t border-black pt-1.5 flex items-center justify-between text-[9px] text-black tabular-nums">
+        <span>PV des notes · une page par matière · Réf. calcul : EXE-2027-0218-031</span>
+        <span>Document officiel – toute rature l&#39;annule</span>
+        <span>Page 1/2</span>
+      </footer>
+
+    </article>
+
+    <!-- PAGE 2 : SIN1401 – INFORMATIQUE I (PROVISOIRE) -->
+    <article class="a4-landscape">
+
+      <!-- Filigrane diagonal gris clair PROVISOIRE -->
+      <div class="watermark-provisoire" aria-hidden="true">
+        <span>PROVISOIRE</span>
+      </div>
+
+      <!-- Date d'édition en haut à droite -->
+      <div class="text-right text-[10px] leading-tight text-black mb-1 tabular-nums">
+        Édition du : 18/02/2027
+      </div>
+
+      <!-- En-tête sur 3 colonnes égales, séparé par un double filet bleu profond #073F86 -->
+      <header class="pb-1.5 mb-1 border-b-2 border-black" style="font-family:'Noto Serif','Times New Roman',serif">
+  <!-- En-tête de la FSEG (modèle des quitus de préinscription, 08/12/2026) : textes français et anglais, deux logos côte à côte -->
+  <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-4 text-black">
+    <div class="text-center leading-[1.3]">
+      <p class="font-bold text-[9px]">RÉPUBLIQUE DU CAMEROUN</p>
+      <p class="italic text-[8.5px]">Paix – Travail – Patrie</p>
+      <div class="mx-auto my-1 w-8 border-t border-black"></div>
+      <p class="font-bold text-[11.5px]">UNIVERSITÉ D&#39;EBOLOWA</p>
+      <div class="mx-auto my-1 w-8 border-t border-black"></div>
+      <p class="font-bold text-[8.5px]">FACULTÉ DES SCIENCES ÉCONOMIQUES ET DE GESTION</p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <!-- Logos paramétrés (É-21) : université à gauche, faculté à droite, séparés d'un filet -->
+      <img src="ressources/logo-universite.png" alt="Logo de l&#39;Université d&#39;Ebolowa" style="width:60px;height:auto">
+      <div class="self-stretch border-l border-black"></div>
+      <img src="ressources/logo-fseg.png" alt="Logo de la FSEG" style="width:60px;height:auto">
+    </div>
+    <div class="text-center leading-[1.3]">
+      <p class="font-bold text-[9px]">REPUBLIC OF CAMEROON</p>
+      <p class="italic text-[8.5px]">Peace – Work – Fatherland</p>
+      <div class="mx-auto my-1 w-8 border-t border-black"></div>
+      <p class="font-bold text-[11.5px]">THE UNIVERSITY OF EBOLOWA</p>
+      <div class="mx-auto my-1 w-8 border-t border-black"></div>
+      <p class="font-bold italic text-[8.5px]">FACULTY OF ECONOMICS AND MANAGEMENT</p>
+    </div>
+  </div>
+  <p class="mt-1.5 pt-1 border-t border-black text-center text-[8px] text-black" style="font-family:'Source Sans 3',Arial,sans-serif">BP 118 Ebolowa&nbsp;&nbsp;|&nbsp;&nbsp;Tél. ………………&nbsp;&nbsp;|&nbsp;&nbsp;Email : ………………</p>
+</header>
+
+      <!-- Titre centré en capitales, gras, vert forêt #245D01 -->
+      <h1 class="text-center uppercase font-bold text-[18px] tracking-wide text-black my-3">
+        PROCÈS VERBAL DES NOTES
+      </h1>
+
+      <!-- Cartouche d'identification sur 2 colonnes -->
+      <section aria-label="Identification de l&#39;épreuve" class="rounded-sm border border-black bg-white px-4 py-2.5 mb-3 grid grid-cols-12 gap-6 text-[11px] leading-[1.45]">
+        <div class="col-span-5 flex flex-col gap-0.5">
+          <p><span class="font-semibold">Cycle :</span> LICENCE</p>
+          <p><span class="font-semibold">Niveau :</span> 1</p>
+          <p><span class="font-semibold">Spécialité :</span> SCIENCES ÉCONOMIQUES ET GESTION (SEG)</p>
+          <p><span class="font-semibold">Semestre :</span> 2  ·  <span class="font-semibold">Année académique :</span> 2026/2027  ·  <span class="font-semibold">Session :</span> NORMALE</p>
+        </div>
+        <div class="col-span-7 flex flex-col gap-0.5">
+          <p class="text-[12.5px] font-bold text-black">Matière : SIN1401 – INFORMATIQUE I · 5 crédits · EE 70 % – TD 30 %</p>
+          <p class="text-[10.5px] text-black">UE de rattachement : OAD1402 – OUTILS D&#39;AIDE À LA DÉCISION (11 crédits) — matière 2 sur 2</p>
+          <p class="mt-0.5"><span class="font-semibold">Enseignant responsable :</span> M. NKOLO Paul</p>
+        </div>
+      </section>
+
+      <!-- Tableau principal (18 lignes alphabétiques) -->
+      <table class="w-full border-collapse text-[11px] leading-[1.3] tabular-nums mb-3">
+        <thead>
+          <tr class="bg-white text-black">
+            <th scope="col" class="border border-black px-2 py-1.5 text-right font-semibold w-9">N°</th>
+            <th scope="col" class="border border-black px-2 py-1.5 text-left font-semibold w-24">Matricule</th>
+            <th scope="col" class="border border-black px-2 py-1.5 text-left font-semibold">Noms et prénoms</th>
+            <th scope="col" class="border border-black px-2 py-1.5 text-right font-semibold w-14">Ano</th>
+            <th scope="col" class="border border-black px-2 py-1.5 text-right font-semibold w-16">EE /20</th>
+            <th scope="col" class="border border-black px-2 py-1.5 text-right font-semibold w-16">TD /20</th>
+            <th scope="col" class="border border-black px-2 py-1.5 text-right font-semibold w-16">Moy /20</th>
+            <th scope="col" class="border border-black px-2 py-1.5 text-right font-semibold w-14">Crédit</th>
+            <th scope="col" class="border border-black px-2 py-1.5 text-center font-semibold w-12">Déc</th>
+            <th scope="col" class="border border-black px-2 py-1.5 text-left font-semibold w-24">Cote</th><th scope="col" class="border border-black px-2 py-1.5 text-left font-semibold w-24">Mention</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">1</td>
+            <td class="border border-black px-2 py-1">26EM0012A</td>
+            <td class="border border-black px-2 py-1 font-medium">ABANDA Christelle</td>
+            <td class="border border-black px-2 py-1 text-right">0704</td>
+            <td class="border border-black px-2 py-1 text-right">13,00</td>
+            <td class="border border-black px-2 py-1 text-right">14,50</td>
+            <td class="border border-black px-2 py-1 text-right font-semibold">13,45</td>
+            <td class="border border-black px-2 py-1 text-right">5</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">VA</td>
+            <td class="border border-black px-2 py-1">B</td>
+<td class="border border-black px-2 py-1">Assez-bien</td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">2</td>
+            <td class="border border-black px-2 py-1">26EM0047A</td>
+            <td class="border border-black px-2 py-1 font-medium">AKONO Jean-Pierre</td>
+            <td class="border border-black px-2 py-1 text-right">0711</td>
+            <td class="border border-black px-2 py-1 text-right">10,50</td>
+            <td class="border border-black px-2 py-1 text-right">12,00</td>
+            <td class="border border-black px-2 py-1 text-right font-semibold">10,95</td>
+            <td class="border border-black px-2 py-1 text-right">5</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">VA</td>
+            <td class="border border-black px-2 py-1">C</td>
+<td class="border border-black px-2 py-1">Passable</td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">3</td>
+            <td class="border border-black px-2 py-1">26EM0103A</td>
+            <td class="border border-black px-2 py-1 font-medium">ATEBA Sylvie</td>
+            <td class="border border-black px-2 py-1 text-right">0719</td>
+            <td class="border border-black px-2 py-1 text-right">11,50</td>
+            <td class="border border-black px-2 py-1 text-right">13,50</td>
+            <td class="border border-black px-2 py-1 text-right font-semibold">12,10</td>
+            <td class="border border-black px-2 py-1 text-right">5</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">VA</td>
+            <td class="border border-black px-2 py-1">B-</td>
+<td class="border border-black px-2 py-1">Assez-bien</td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">4</td>
+            <td class="border border-black px-2 py-1">26EM0088A</td>
+            <td class="border border-black px-2 py-1 font-medium">BELLA Hervé</td>
+            <td class="border border-black px-2 py-1 text-right">0724</td>
+            <td class="border border-black px-2 py-1 text-right">15,50</td>
+            <td class="border border-black px-2 py-1 text-right">16,00</td>
+            <td class="border border-black px-2 py-1 text-right font-semibold">15,65</td>
+            <td class="border border-black px-2 py-1 text-right">5</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">VA</td>
+            <td class="border border-black px-2 py-1">A-</td>
+<td class="border border-black px-2 py-1">Bien</td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">5</td>
+            <td class="border border-black px-2 py-1">26EM0114A</td>
+            <td class="border border-black px-2 py-1 font-medium">BIKOE Nadine</td>
+            <td class="border border-black px-2 py-1 text-right">0730</td>
+            <td class="border border-black px-2 py-1 text-right">08,50</td>
+            <td class="border border-black px-2 py-1 text-right">11,00</td>
+            <td class="border border-black px-2 py-1 text-right font-semibold">09,25</td>
+            <td class="border border-black px-2 py-1 text-right">0</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">NV</td>
+            <td class="border border-black px-2 py-1">C-</td>
+<td class="border border-black px-2 py-1">Insuffisant</td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">6</td>
+            <td class="border border-black px-2 py-1">26EM0129A</td>
+            <td class="border border-black px-2 py-1 font-medium">EBOUE Rodrigue</td>
+            <td class="border border-black px-2 py-1 text-right">0736</td>
+            <td class="border border-black px-2 py-1 text-right">09,00</td>
+            <td class="border border-black px-2 py-1 text-right">10,50</td>
+            <td class="border border-black px-2 py-1 text-right font-semibold">09,45</td>
+            <td class="border border-black px-2 py-1 text-right">0</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">NV</td>
+            <td class="border border-black px-2 py-1">C-</td>
+<td class="border border-black px-2 py-1">Insuffisant</td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">7</td>
+            <td class="border border-black px-2 py-1">26EM0156A</td>
+            <td class="border border-black px-2 py-1 font-medium">EKANI Martial</td>
+            <td class="border border-black px-2 py-1 text-right">0742</td>
+            <td class="border border-black px-2 py-1 text-right">17,50</td>
+            <td class="border border-black px-2 py-1 text-right">16,50</td>
+            <td class="border border-black px-2 py-1 text-right font-semibold">17,20</td>
+            <td class="border border-black px-2 py-1 text-right">5</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">VA</td>
+            <td class="border border-black px-2 py-1">A</td>
+<td class="border border-black px-2 py-1">Très bien</td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">8</td>
+            <td class="border border-black px-2 py-1">26EM0171A</td>
+            <td class="border border-black px-2 py-1 font-medium">ESSOMBA Clarisse</td>
+            <td class="border border-black px-2 py-1 text-right">0748</td>
+            <td class="border border-black px-2 py-1 text-right">12,00</td>
+            <td class="border border-black px-2 py-1 text-right">13,00</td>
+            <td class="border border-black px-2 py-1 text-right font-semibold">12,30</td>
+            <td class="border border-black px-2 py-1 text-right">5</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">VA</td>
+            <td class="border border-black px-2 py-1">B-</td>
+<td class="border border-black px-2 py-1">Assez-bien</td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">9</td>
+            <td class="border border-black px-2 py-1">26EM0194A</td>
+            <td class="border border-black px-2 py-1 font-medium">ETOUNDI Franck</td>
+            <td class="border border-black px-2 py-1 text-right">0753</td>
+            <td class="border border-black px-2 py-1 text-right">10,00</td>
+            <td class="border border-black px-2 py-1 text-right">11,50</td>
+            <td class="border border-black px-2 py-1 text-right font-semibold">10,45</td>
+            <td class="border border-black px-2 py-1 text-right">5</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">VA</td>
+            <td class="border border-black px-2 py-1">C</td>
+<td class="border border-black px-2 py-1">Passable</td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">10</td>
+            <td class="border border-black px-2 py-1">26EM0208A</td>
+            <td class="border border-black px-2 py-1 font-medium">FOUMANE Sandrine</td>
+            <td class="border border-black px-2 py-1 text-right">0759</td>
+            <td class="border border-black px-2 py-1 text-right">14,00</td>
+            <td class="border border-black px-2 py-1 text-right">14,00</td>
+            <td class="border border-black px-2 py-1 text-right font-semibold">14,00</td>
+            <td class="border border-black px-2 py-1 text-right">5</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">VA</td>
+            <td class="border border-black px-2 py-1">B+</td>
+<td class="border border-black px-2 py-1">Bien</td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">11</td>
+            <td class="border border-black px-2 py-1">26EM0225A</td>
+            <td class="border border-black px-2 py-1 font-medium">MBALLA Thierry</td>
+            <td class="border border-black px-2 py-1 text-right">0764</td>
+            <td class="border border-black px-2 py-1 text-right">—</td>
+            <td class="border border-black px-2 py-1 text-right">09,50</td>
+            <td class="border border-black px-2 py-1 text-right">—</td>
+            <td class="border border-black px-2 py-1 text-right">0</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">AB</td>
+            <td class="border border-black px-2 py-1">—</td>
+<td class="border border-black px-2 py-1"></td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">12</td>
+            <td class="border border-black px-2 py-1">26EM0241A</td>
+            <td class="border border-black px-2 py-1 font-medium">MBARGA Solange</td>
+            <td class="border border-black px-2 py-1 text-right">0770</td>
+            <td class="border border-black px-2 py-1 text-right">12,50</td>
+            <td class="border border-black px-2 py-1 text-right">13,00</td>
+            <td class="border border-black px-2 py-1 text-right font-semibold">12,65</td>
+            <td class="border border-black px-2 py-1 text-right">5</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">VA</td>
+            <td class="border border-black px-2 py-1">B-</td>
+<td class="border border-black px-2 py-1">Assez-bien</td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">13</td>
+            <td class="border border-black px-2 py-1">26EM0263A</td>
+            <td class="border border-black px-2 py-1 font-medium">MENDOMO Patrick</td>
+            <td class="border border-black px-2 py-1 text-right">0776</td>
+            <td class="border border-black px-2 py-1 text-right">11,00</td>
+            <td class="border border-black px-2 py-1 text-right">12,00</td>
+            <td class="border border-black px-2 py-1 text-right font-semibold">11,30</td>
+            <td class="border border-black px-2 py-1 text-right">5</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">VA</td>
+            <td class="border border-black px-2 py-1">C+</td>
+<td class="border border-black px-2 py-1">Passable</td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">14</td>
+            <td class="border border-black px-2 py-1">26EM0279A</td>
+            <td class="border border-black px-2 py-1 font-medium">MVOGO Mireille</td>
+            <td class="border border-black px-2 py-1 text-right">0782</td>
+            <td class="border border-black px-2 py-1 text-right">15,00</td>
+            <td class="border border-black px-2 py-1 text-right">14,50</td>
+            <td class="border border-black px-2 py-1 text-right font-semibold">14,85</td>
+            <td class="border border-black px-2 py-1 text-right">5</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">VA</td>
+            <td class="border border-black px-2 py-1">B+</td>
+<td class="border border-black px-2 py-1">Bien</td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">15</td>
+            <td class="border border-black px-2 py-1">26EM0295A</td>
+            <td class="border border-black px-2 py-1 font-medium">NDOUMBE Arnaud</td>
+            <td class="border border-black px-2 py-1 text-right">0789</td>
+            <td class="border border-black px-2 py-1 text-right">07,00</td>
+            <td class="border border-black px-2 py-1 text-right">10,50</td>
+            <td class="border border-black px-2 py-1 text-right font-semibold">08,05</td>
+            <td class="border border-black px-2 py-1 text-right">0</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">NV</td>
+            <td class="border border-black px-2 py-1">D+</td>
+<td class="border border-black px-2 py-1">Insuffisant</td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">16</td>
+            <td class="border border-black px-2 py-1">26EM0312A</td>
+            <td class="border border-black px-2 py-1 font-medium">NGONO Aline</td>
+            <td class="border border-black px-2 py-1 text-right">0795</td>
+            <td class="border border-black px-2 py-1 text-right">16,00</td>
+            <td class="border border-black px-2 py-1 text-right">15,50</td>
+            <td class="border border-black px-2 py-1 text-right font-semibold">15,85</td>
+            <td class="border border-black px-2 py-1 text-right">5</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">VA</td>
+            <td class="border border-black px-2 py-1">A-</td>
+<td class="border border-black px-2 py-1">Bien</td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">17</td>
+            <td class="border border-black px-2 py-1">26EM0328A</td>
+            <td class="border border-black px-2 py-1 font-medium">NKOLO Brice</td>
+            <td class="border border-black px-2 py-1 text-right">0801</td>
+            <td class="border border-black px-2 py-1 text-right">11,50</td>
+            <td class="border border-black px-2 py-1 text-right">11,00</td>
+            <td class="border border-black px-2 py-1 text-right font-semibold">11,35</td>
+            <td class="border border-black px-2 py-1 text-right">5</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">VA</td>
+            <td class="border border-black px-2 py-1">C+</td>
+<td class="border border-black px-2 py-1">Passable</td>
+          </tr>
+          <tr class="bg-white">
+            <td class="border border-black px-2 py-1 text-right">18</td>
+            <td class="border border-black px-2 py-1">26EM0344A</td>
+            <td class="border border-black px-2 py-1 font-medium">ONDOA Stéphane</td>
+            <td class="border border-black px-2 py-1 text-right">0807</td>
+            <td class="border border-black px-2 py-1 text-right">09,50</td>
+            <td class="border border-black px-2 py-1 text-right">12,00</td>
+            <td class="border border-black px-2 py-1 text-right font-semibold">10,25</td>
+            <td class="border border-black px-2 py-1 text-right">5</td>
+            <td class="border border-black px-2 py-1 text-center font-semibold">VA</td>
+            <td class="border border-black px-2 py-1">C</td>
+<td class="border border-black px-2 py-1">Passable</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Pied du tableau : 2 blocs côte à côte -->
+      <section aria-label="Statistiques et répartition" class="grid grid-cols-12 gap-4 mb-4 tabular-nums">
+        <div class="col-span-6 rounded-sm border border-black bg-white p-2.5 text-[11px] leading-[1.4]">
+          <p class="font-bold text-black uppercase text-[10px] mb-1">Statistiques</p>
+          <p>
+            Inscrits <span class="font-semibold">302</span> ·
+            Présents <span class="font-semibold">298</span> ·
+            Absents <span class="font-semibold">4</span> ·
+            Validés <span class="font-semibold">214</span> ·
+            Taux de réussite <span class="font-semibold">71,81 %</span> ·
+            Moyenne de la matière <span class="font-semibold">11,42</span> ·
+            Note la plus haute <span class="font-semibold">18,25</span> ·
+            Note la plus basse <span class="font-semibold">03,00</span>
+          </p>
+        </div>
+
+        <div class="col-span-6 rounded-sm border border-black bg-white p-2.5 text-[10px] leading-[1.3]">
+          <p class="font-bold text-black uppercase mb-1">Répartition des notes par tranches</p>
+          <table class="w-full border-collapse text-center">
+            <thead>
+              <tr class="bg-white">
+                <th class="border border-black px-1 py-0.5 font-semibold">[0-2[</th>
+                <th class="border border-black px-1 py-0.5 font-semibold">[2-4[</th>
+                <th class="border border-black px-1 py-0.5 font-semibold">[4-6[</th>
+                <th class="border border-black px-1 py-0.5 font-semibold">[6-8[</th>
+                <th class="border border-black px-1 py-0.5 font-semibold">[8-10[</th>
+                <th class="border border-black px-1 py-0.5 font-semibold">[10-12[</th>
+                <th class="border border-black px-1 py-0.5 font-semibold">[12-14[</th>
+                <th class="border border-black px-1 py-0.5 font-semibold">[14-16[</th>
+                <th class="border border-black px-1 py-0.5 font-semibold">[16-18[</th>
+                <th class="border border-black px-1 py-0.5 font-semibold">[18-20]</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="bg-white font-semibold">
+                <td class="border border-black px-1 py-0.5">0</td>
+                <td class="border border-black px-1 py-0.5">2</td>
+                <td class="border border-black px-1 py-0.5">9</td>
+                <td class="border border-black px-1 py-0.5">24</td>
+                <td class="border border-black px-1 py-0.5">49</td>
+                <td class="border border-black px-1 py-0.5">78</td>
+                <td class="border border-black px-1 py-0.5">72</td>
+                <td class="border border-black px-1 py-0.5">44</td>
+                <td class="border border-black px-1 py-0.5">17</td>
+                <td class="border border-black px-1 py-0.5">—</td>
+<td class="border border-black px-1 py-0.5"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Pied de page -->
+      <footer class="border-t border-black pt-1.5 flex items-center justify-between text-[9px] text-black tabular-nums">
+        <span>PV des notes · une page par matière · Réf. calcul : EXE-2027-0218-031</span>
+        <span>Document officiel – toute rature l&#39;annule</span>
+        <span>Page 1/2</span>
+      </footer>
+
+    </article>
+
+  </div>
+
+
+</body></html>

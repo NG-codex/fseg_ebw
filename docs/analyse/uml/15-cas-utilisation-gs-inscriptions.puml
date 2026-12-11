@@ -1,0 +1,65 @@
+' titre: Cas d'utilisation — gestionnaire de scolarité (3/3) : inscriptions, paiements, requêtes, éditions
+' legende: Écrans É-07, É-08, É-16, É-17, É-18, É-22, É-25. Fiches détaillées : UC-02 et UC-08.
+@startuml
+skinparam shadowing false
+skinparam dpi 170
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam actorStyle stick
+skinparam packageStyle rectangle
+skinparam ActorBorderColor #1A1A1A
+skinparam ActorBackgroundColor #FFFFFF
+skinparam UsecaseBackgroundColor #FFFFFF
+skinparam UsecaseBorderColor #1A1A1A
+skinparam RectangleBorderColor #1A1A1A
+skinparam PackageBorderColor #777777
+skinparam NoteBackgroundColor #F4F4F4
+skinparam NoteBorderColor #999999
+skinparam ArrowColor #1A1A1A
+left to right direction
+actor "Gestionnaire\nde scolarité" as GS
+actor "Responsable\nde la faculté" as RF
+actor "Responsable\ndes examens" as RE
+  package "Inscriptions et programmes" {
+    usecase "Inscrire pour l'année (F-11)" as I1
+    usecase "Générer le programme\n(reprises, dettes)" as I2
+    usecase "Ajuster le programme :\ndispense, reprise (F-58)" as I3
+    usecase "Reprendre les acquis\nantérieurs (F-59)" as I4
+  }
+  package "Paiements" {
+    usecase "Enregistrer un reçu\nde droits (F-12)" as R1
+    usecase "Imputer à un arriéré" as R2
+    usecase "Corriger ou annuler\nun reçu (F-13)" as R3
+    usecase "Enregistrer un moratoire\n(F-61)" as R4
+    usecase "Consulter la situation\nfinancière (F-14)" as R5
+    usecase "Produire les listes\nd'autorisation (F-15)" as R6
+    usecase "Suivre les résultats\nretenus (F-62)" as R7
+  }
+  package "Requêtes, éditions, statistiques" {
+    usecase "Enregistrer une requête\n(F-37)" as Q1
+    usecase "Suivre les requêtes (F-39)" as Q2
+    usecase "Éditer relevés et attestations\n(F-42)" as E1
+    usecase "Éditer les listes (F-43)" as E2
+    usecase "Produire les statistiques\net les exporter (F-45 à F-48)" as E3
+  }
+I1 -- GS
+I3 -- GS
+I4 -- GS
+R1 -- GS
+R3 -- GS
+R4 -- GS
+R5 -- GS
+GS -- R6
+GS -- R7
+GS -- Q1
+GS -- Q2
+GS -- E1
+GS -- E2
+GS -- E3
+I1 .> I2 : <<include>>
+R2 .> R1 : <<extend>>
+I3 -- RE
+I4 -- RE
+R3 -- RF
+R4 -- RF
+@enduml

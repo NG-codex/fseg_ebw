@@ -1,0 +1,57 @@
+' titre: Cas d'utilisation — responsable de la faculté (RF)
+' legende: Doyen (consultation) ou chef de la cellule informatique (validations). Il valide les opérations sensibles préparées par les autres profils et pilote la faculté (É-26). Il ne saisit ni note ni paiement.
+@startuml
+skinparam shadowing false
+skinparam dpi 170
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam actorStyle stick
+skinparam packageStyle rectangle
+skinparam ActorBorderColor #1A1A1A
+skinparam ActorBackgroundColor #FFFFFF
+skinparam UsecaseBackgroundColor #FFFFFF
+skinparam UsecaseBorderColor #1A1A1A
+skinparam RectangleBorderColor #1A1A1A
+skinparam PackageBorderColor #777777
+skinparam NoteBackgroundColor #F4F4F4
+skinparam NoteBorderColor #999999
+skinparam ArrowColor #1A1A1A
+left to right direction
+actor "Responsable\nde la faculté" as RF
+  package "Validations" {
+    usecase "Valider l'année et sa clôture\n(F-01)" as V1
+    usecase "Valider l'en-tête, les signataires,\nles traductions (F-57, F-68)" as V2
+    usecase "Valider les affectations\ndes enseignants (F-67)" as V3
+    usecase "Ouvrir et fermer la campagne\nde préinscription (F-66)" as V4
+    usecase "Valider une correction d'identité,\nun blocage (F-65, F-69)" as V5
+    usecase "Valider l'annulation\nd'un reçu (F-13)" as V6
+    usecase "Valider un moratoire (F-61)" as V7
+    usecase "Lever une retenue\nà titre exceptionnel (F-62)" as V8
+    usecase "Valider l'attribution de RE\nou SJ, une dérogation (F-53)" as V9
+    usecase "Valider la publication\ndes résultats (F-40)" as V10
+    usecase "Confirmer en saisissant\n« PUBLIER »" as V11
+  }
+  package "Pilotage et consultation" {
+    usecase "Consulter le tableau de bord\nde pilotage (F-70)" as P1
+    usecase "Imprimer la synthèse\nde pilotage" as P2
+    usecase "Consulter résultats, PV,\nrequêtes, statistiques\n(F-29 à F-48)" as P3
+    usecase "Consulter la situation\nfinancière (F-14)" as P4
+    usecase "Consulter le journal\nd'audit (F-55)" as P5
+  }
+V1 -- RF
+V2 -- RF
+V3 -- RF
+V4 -- RF
+V5 -- RF
+V6 -- RF
+RF -- V7
+RF -- V8
+RF -- V9
+RF -- V10
+RF -- P1
+RF -- P3
+RF -- P4
+RF -- P5
+V10 .> V11 : <<include>>
+P2 .> P1 : <<extend>>
+@enduml

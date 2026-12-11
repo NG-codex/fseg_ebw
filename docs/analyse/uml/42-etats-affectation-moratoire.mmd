@@ -1,0 +1,15 @@
+%% titre: États — affectation d'un enseignant et moratoire
+%% legende: Rien n'est supprimé : une affectation est clôturée ou annulée, un moratoire est régularisé, expiré ou annulé (RG-29, RG-40).
+stateDiagram-v2
+  state "Affectation d'un enseignant" as A {
+    [*] --> PROPOSEE
+    PROPOSEE --> VALIDEE : validation RF
+    PROPOSEE --> ANNULEE : annulation (motif)
+    VALIDEE --> CLOTUREE : remplacement (date de fin, motif)
+  }
+  state "Moratoire" as M {
+    [*] --> ACTIF : validé par RF
+    ACTIF --> REGULARISE : droits payés
+    ACTIF --> EXPIRE : échéance dépassée
+    ACTIF --> ANNULE : annulation (motif)
+  }

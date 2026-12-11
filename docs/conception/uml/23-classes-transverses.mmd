@@ -1,0 +1,60 @@
+%% titre: Diagramme de classes — établissement, traduction, comptes, audit et éditions
+%% legende: L'en-tête des documents vient de la version en vigueur d'Établissement (invariant 9) ; un document édité garde la version utilisée. Le journal d'audit est en ajout seul. Chaque association est portée en base par une clé étrangère du côté « plusieurs » (par exemple Matiere.ueId → Ue.id) : le détail des colonnes, des clés primaires et des clés étrangères est au Livre 7.
+classDiagram
+  direction LR
+  class Etablissement {
+    version
+    langueSaisie
+    lignesEnteteFr
+    lignesEnteteEn
+    disposition
+    logoCentreChemin
+    signataires
+    enVigueur
+  }
+  class Traduction {
+    langueSource
+    texteSource
+    langueCible
+    texteCible
+    origine
+    verifiee
+  }
+  class Utilisateur {
+    identifiant
+    nomComplet
+    langue : Langue
+    actif
+  }
+  class AffectationRole {
+    profil : String
+    perimetre : Json
+    valideDu
+    valideAu
+    derogation
+  }
+  class JournalAudit {
+    date
+    action
+    objet
+    ancienneValeur
+    nouvelleValeur
+  }
+  class DocumentEdite {
+    type : TypeDocument
+    definitif
+    langue
+    empreinte
+  }
+  class LotImport {
+    type : TypeImport
+    statut : StatutImport
+    fichier
+  }
+  Etablissement "1" --> "*" DocumentEdite
+  Etablissement ..> Traduction : traduit avec
+  Utilisateur "1" --> "*" AffectationRole
+  Utilisateur "1" --> "*" JournalAudit
+  Utilisateur "1" --> "*" DocumentEdite : édite
+  Utilisateur "1" --> "*" LotImport
+  Enseignant "0..1" --> "0..1" Utilisateur : compte

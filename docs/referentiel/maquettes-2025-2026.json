@@ -1,0 +1,1708 @@
+[
+ {
+  "fichier": "matiere aed lic 3.PDF",
+  "cycle": "LICENCE",
+  "niveau": "3",
+  "specialite": "ANALYSE ECONOMIQUE ET DECENTRALISATION",
+  "ues": [
+   {
+    "code": "ECO315",
+    "intitule": "TECHNIQUES QUANTITATIVES III",
+    "credits": 6,
+    "matieres": [
+     {
+      "code": "ECO3151",
+      "intitule": "RECHERCHE OPERATIONNELLE",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 3
+     },
+     {
+      "code": "ECO3152",
+      "intitule": "ECONOMÉTRIE",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 3
+     }
+    ]
+   },
+   {
+    "code": "ECO325",
+    "intitule": "ENTREPRENEURIAT",
+    "credits": 6,
+    "matieres": [
+     {
+      "code": "ECO3251",
+      "intitule": "ENTREPRENEURIAT ET CRÉATION D'ENTREPRISE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 6
+     }
+    ]
+   },
+   {
+    "code": "ECO335",
+    "intitule": "ANALYSE MACROÉCONOMIQUE",
+    "credits": 9,
+    "matieres": [
+     {
+      "code": "ECO3351",
+      "intitule": "POLITIQUE ECONOMIQUE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 3
+     },
+     {
+      "code": "ECO3352",
+      "intitule": "MACRO-DYNAMIQUE",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 3
+     },
+     {
+      "code": "ECO3353",
+      "intitule": "ECONOMIE INTERNATIONALE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 3
+     }
+    ]
+   },
+   {
+    "code": "ECO345",
+    "intitule": "ANALYSE MICROÉCONOMIQUE",
+    "credits": 6,
+    "matieres": [
+     {
+      "code": "ECO3451",
+      "intitule": "INTRODUCTION A LA NOUVELLE MICRO",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 6
+     }
+    ]
+   },
+   {
+    "code": "ECO355",
+    "intitule": "ENVIRONNEMENT DE L'ENTREPRISE III",
+    "credits": 3,
+    "matieres": [
+     {
+      "code": "ECO3551",
+      "intitule": "ETHIQUE PUBLIQUE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 1
+     },
+     {
+      "code": "ECO3552",
+      "intitule": "DROIT DU TRAVAIL",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 2
+     }
+    ]
+   },
+   {
+    "code": "FII3412",
+    "intitule": "FINANCE ET INDUSTRIE",
+    "credits": 8,
+    "matieres": [
+     {
+      "code": "ECI3414",
+      "intitule": "ECONOMIE INDUSTRIELLE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 3
+     },
+     {
+      "code": "MFI3417",
+      "intitule": "MATHEMATIQUES FINANCIERES",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 5
+     }
+    ]
+   },
+   {
+    "code": "RPP3412",
+    "intitule": "RH ET POLITIQUES PUBLIQUES",
+    "credits": 7,
+    "matieres": [
+     {
+      "code": "EPP3414",
+      "intitule": "ECONOMIE DES POLITIQUES PUBLIQUES",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 4
+     },
+     {
+      "code": "ERH3414",
+      "intitule": "ECONOMIE DES RESSOURCES HUMAINES",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 3
+     }
+    ]
+   },
+   {
+    "code": "TEE3412",
+    "intitule": "TERRITOIRES ET ENVIRONNEMENT",
+    "credits": 15,
+    "matieres": [
+     {
+      "code": "EEN3414",
+      "intitule": "ECONOMIE DE L'ENVIRONNEMENT ET DES RESSOURCES NATURELLES",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 5
+     },
+     {
+      "code": "EPD3414",
+      "intitule": "ECONOMIE POLITIQUE DE LA DECENTRALISATION ET DEVELOPPEMENT LOCAL",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 5
+     },
+     {
+      "code": "ERU3414",
+      "intitule": "ECONOMIE RURALE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 5
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "fichier": "matiere cca master 1.PDF",
+  "cycle": "MASTER",
+  "niveau": "1",
+  "specialite": "COMPTABILITE CONTROLE AUDIT",
+  "ues": [
+   {
+    "code": "AFG4422",
+    "intitule": "ANALYSE FINANCIERE",
+    "credits": 5,
+    "matieres": [
+     {
+      "code": "AFG4421",
+      "intitule": "ANALYSE FINANCIERE DES GROUPES",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 5
+     }
+    ]
+   },
+   {
+    "code": "AUD4422",
+    "intitule": "AUDIT",
+    "credits": 15,
+    "matieres": [
+     {
+      "code": "AEF4422",
+      "intitule": "AUDIT EXTRA FINANCIER",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 6
+     },
+     {
+      "code": "AIT4422",
+      "intitule": "AUDIT INTERNE - THEORIE ET PRATIQUE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 4
+     },
+     {
+      "code": "CAC4422",
+      "intitule": "COMMISSARIAT AUX COMPTES",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 5
+     }
+    ]
+   },
+   {
+    "code": "CFI4421",
+    "intitule": "CONTROLE ET FISCALITE",
+    "credits": 15,
+    "matieres": [
+     {
+      "code": "CGP4421",
+      "intitule": "CONTROLE DE GESTION ET PILOTAGE DE LA PERFORMANCE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 5
+     },
+     {
+      "code": "FOS4421",
+      "intitule": "FISCALITE DES OPERATIONS SPECIFIQUES",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 5
+     },
+     {
+      "code": "GFP4421",
+      "intitule": "GESTION FISCALE ET PROCEDURES",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 5
+     }
+    ]
+   },
+   {
+    "code": "COF4421",
+    "intitule": "COMPTABILITE ET FINANCE",
+    "credits": 15,
+    "matieres": [
+     {
+      "code": "COF4421",
+      "intitule": "CORPORATE FINANCE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 6
+     },
+     {
+      "code": "COV4402",
+      "intitule": "COMPTABILITE VERTE",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 4
+     },
+     {
+      "code": "NCI4421",
+      "intitule": "NORMALISATION COMPTABLE INTERNATIONALE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 5
+     }
+    ]
+   },
+   {
+    "code": "ENV4421",
+    "intitule": "ENVIRONNEMENT",
+    "credits": 10,
+    "matieres": [
+     {
+      "code": "DED4420",
+      "intitule": "DROIT DES ENTREPRISES EN DIFFICULTE",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 5
+     },
+     {
+      "code": "SIA4421",
+      "intitule": "SYSTEME D'INFORMATION APPLIQUE",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 5
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "fichier": "matiere emi lic 3.PDF",
+  "cycle": "LICENCE",
+  "niveau": "3",
+  "specialite": "ENTREPRENEURIAT ET MANAGEMENT DE L'INNOVATION",
+  "ues": [
+   {
+    "code": "COE3412",
+    "intitule": "COMPETENCES ENTREPRENEURIALES",
+    "credits": 7,
+    "matieres": [
+     {
+      "code": "ACE3426",
+      "intitule": "ACCOMPAGNEMENT ENTREPRENEURIAL",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 4
+     },
+     {
+      "code": "CDP3411",
+      "intitule": "COMMUNICATION ET DEVELOPPEMENT PERSONNEL",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 3
+     }
+    ]
+   },
+   {
+    "code": "DFE3412",
+    "intitule": "DROIT ET FINANCE DE L'ENTREPRISE",
+    "credits": 5,
+    "matieres": [
+     {
+      "code": "DAF3411",
+      "intitule": "DROIT DES AFFAIRES",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 2
+     },
+     {
+      "code": "FIE3426",
+      "intitule": "FINANCE ENTREPRENEURIALE",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 3
+     }
+    ]
+   },
+   {
+    "code": "ECO325",
+    "intitule": "ENTREPRENEURIAT",
+    "credits": 6,
+    "matieres": [
+     {
+      "code": "ECO3251",
+      "intitule": "ENTREPRENEURIAT ET CRÉATION D'ENTREPRISE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 6
+     }
+    ]
+   },
+   {
+    "code": "ECO355",
+    "intitule": "ENVIRONNEMENT DE L'ENTREPRISE III",
+    "credits": 3,
+    "matieres": [
+     {
+      "code": "ECO3551",
+      "intitule": "ETHIQUE PUBLIQUE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 1
+     },
+     {
+      "code": "ECO3552",
+      "intitule": "DROIT DU TRAVAIL",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 2
+     }
+    ]
+   },
+   {
+    "code": "FCG3412",
+    "intitule": "FINANCE ET CONTROLE DE GESTION",
+    "credits": 10,
+    "matieres": [
+     {
+      "code": "GBC3426",
+      "intitule": "GESTION BUDGETAIRE ET CONTROLE DE GESTION",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 5
+     },
+     {
+      "code": "MFI3417",
+      "intitule": "MATHEMATIQUES FINANCIERES",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 5
+     }
+    ]
+   },
+   {
+    "code": "GPI3412",
+    "intitule": "GESTION DE PROJET INNOVANT",
+    "credits": 8,
+    "matieres": [
+     {
+      "code": "MDP3426",
+      "intitule": "MANAGEMENT DES PROJETS",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 4
+     },
+     {
+      "code": "MIP3426",
+      "intitule": "MANAGEMENT DES INNOVATIONS ET DE LA PROPRIETE INDIVIDUELLE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 4
+     }
+    ]
+   },
+   {
+    "code": "STG315",
+    "intitule": "TECHNIQUES QUANTITATIVES III",
+    "credits": 6,
+    "matieres": [
+     {
+      "code": "ECO3151",
+      "intitule": "RECHERCHE OPERATIONNELLE",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 3
+     },
+     {
+      "code": "STG3152",
+      "intitule": "THÉORIE STATISTIQUE DE LA DÉCISION",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 3
+     }
+    ]
+   },
+   {
+    "code": "STG335",
+    "intitule": "STRATÉGIE ET ORGANISATION",
+    "credits": 9,
+    "matieres": [
+     {
+      "code": "STG3351",
+      "intitule": "THÉORIE DES ORGANISTIONS",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 4
+     },
+     {
+      "code": "STG3352",
+      "intitule": "POLITIQUE GÉNÉRALE ET STRATÉGIE DE L'ENTREPRISE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 5
+     }
+    ]
+   },
+   {
+    "code": "STG345",
+    "intitule": "SYSTÈME D'INFORMATION DE GESTION",
+    "credits": 6,
+    "matieres": [
+     {
+      "code": "STG3451",
+      "intitule": "SYSTÈME D'INFORMATION DE GESTION",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 6
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "fichier": "matiere ies lic 3.PDF",
+  "cycle": "LICENCE",
+  "niveau": "3",
+  "specialite": "INGENIERIE ECONOMIQUE ET STATISTIQUE",
+  "ues": [
+   {
+    "code": "ECO315",
+    "intitule": "TECHNIQUES QUANTITATIVES III",
+    "credits": 6,
+    "matieres": [
+     {
+      "code": "ECO3151",
+      "intitule": "RECHERCHE OPERATIONNELLE",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 3
+     },
+     {
+      "code": "ECO3152",
+      "intitule": "ECONOMÉTRIE",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 3
+     }
+    ]
+   },
+   {
+    "code": "ECO325",
+    "intitule": "ENTREPRENEURIAT",
+    "credits": 6,
+    "matieres": [
+     {
+      "code": "ECO3251",
+      "intitule": "ENTREPRENEURIAT ET CRÉATION D'ENTREPRISE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 6
+     }
+    ]
+   },
+   {
+    "code": "ECO335",
+    "intitule": "ANALYSE MACROÉCONOMIQUE",
+    "credits": 9,
+    "matieres": [
+     {
+      "code": "ECO3351",
+      "intitule": "POLITIQUE ECONOMIQUE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 3
+     },
+     {
+      "code": "ECO3352",
+      "intitule": "MACRO-DYNAMIQUE",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 3
+     },
+     {
+      "code": "ECO3353",
+      "intitule": "ECONOMIE INTERNATIONALE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 3
+     }
+    ]
+   },
+   {
+    "code": "ECO345",
+    "intitule": "ANALYSE MICROÉCONOMIQUE",
+    "credits": 6,
+    "matieres": [
+     {
+      "code": "ECO3451",
+      "intitule": "INTRODUCTION A LA NOUVELLE MICRO",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 6
+     }
+    ]
+   },
+   {
+    "code": "ECO355",
+    "intitule": "ENVIRONNEMENT DE L'ENTREPRISE III",
+    "credits": 3,
+    "matieres": [
+     {
+      "code": "ECO3551",
+      "intitule": "ETHIQUE PUBLIQUE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 1
+     },
+     {
+      "code": "ECO3552",
+      "intitule": "DROIT DU TRAVAIL",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 2
+     }
+    ]
+   },
+   {
+    "code": "ECS3413",
+    "intitule": "ECONOMETRIE ET STATISTIQUE",
+    "credits": 15,
+    "matieres": [
+     {
+      "code": "ASM3417",
+      "intitule": "ANALYSE STATISTIQUE MULTIDIMENTIONNELLE",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 5
+     },
+     {
+      "code": "ECO3417",
+      "intitule": "ECONOMETRIE II",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 5
+     },
+     {
+      "code": "INA3417",
+      "intitule": "INFORMATIQUE APPLIQUEE",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 5
+     }
+    ]
+   },
+   {
+    "code": "FII3412",
+    "intitule": "FINANCE ET INDUSTRIE",
+    "credits": 8,
+    "matieres": [
+     {
+      "code": "ECI3414",
+      "intitule": "ECONOMIE INDUSTRIELLE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 3
+     },
+     {
+      "code": "MFI3417",
+      "intitule": "MATHEMATIQUES FINANCIERES",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 5
+     }
+    ]
+   },
+   {
+    "code": "MBD3412",
+    "intitule": "MODELISATION ET BASES DE DONNEES",
+    "credits": 7,
+    "matieres": [
+     {
+      "code": "BDD3411",
+      "intitule": "BASE DE DONNEES",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 3
+     },
+     {
+      "code": "MME3417",
+      "intitule": "MATHEMATIQUES DES MODELES ECONOMIQUES ET DYNAMIQUES",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 4
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "fichier": "matiere ies master 1.PDF",
+  "cycle": "MASTER",
+  "niveau": "1",
+  "specialite": "INGENIERIE ECONOMIQUE ET STATISTIQUE",
+  "ues": [
+   {
+    "code": "ENV4412",
+    "intitule": "ENVIRONNEMENT",
+    "credits": 15,
+    "matieres": [
+     {
+      "code": "EII4418",
+      "intitule": "ECHANGES INTERNATIONAUX ET INEGALITES",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 5
+     },
+     {
+      "code": "IID4418",
+      "intitule": "INSTITUTIONS INTERNATIONALES ET DEVELOPPEMENT",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 5
+     },
+     {
+      "code": "MFC4417",
+      "intitule": "MACROECONOMIE FINANCIERE CONTEMPORAINE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 5
+     }
+    ]
+   },
+   {
+    "code": "MCD4412",
+    "intitule": "MODELISATION ET COLLECTES DE DONNEES",
+    "credits": 15,
+    "matieres": [
+     {
+      "code": "ADD4411",
+      "intitule": "ANALYSE DE DONNEES",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 4
+     },
+     {
+      "code": "MMA4418",
+      "intitule": "MODELISATION MACROECONOMIQUE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 5
+     },
+     {
+      "code": "TSC4411",
+      "intitule": "TECHNIQUES DE SONDAGES ET COLLECTES DE DONNEES",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 6
+     }
+    ]
+   },
+   {
+    "code": "OAE4411",
+    "intitule": "OUTILS D'ANALYSE ECONOMIQUE",
+    "credits": 15,
+    "matieres": [
+     {
+      "code": "EDP4411",
+      "intitule": "ECONOMETRIE DES DONNEES DE PANEL",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 4
+     },
+     {
+      "code": "EST4411",
+      "intitule": "ECONOMETRIE DES SERIES TEMPORELLES",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 6
+     },
+     {
+      "code": "EVQ4411",
+      "intitule": "ECONOMETRIES DES VARIABLES QUALITATIVES",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 5
+     }
+    ]
+   },
+   {
+    "code": "TEC4411",
+    "intitule": "THEORIES ECONOMIQUES",
+    "credits": 15,
+    "matieres": [
+     {
+      "code": "CMA4416",
+      "intitule": "CONTROVERSES EN MACROECONOMIE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 5
+     },
+     {
+      "code": "DMI4416",
+      "intitule": "DEVELOPPEMENT DE LA MICROECONOMIE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 5
+     },
+     {
+      "code": "PEC4401",
+      "intitule": "POLITIQUES ECONOMIQUES II",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 5
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "fichier": "matiere l1.PDF",
+  "cycle": "LICENCE",
+  "niveau": "LICENCE1",
+  "specialite": "SCIENCES ECONOMIQUES ET GESTION",
+  "ues": [
+   {
+    "code": "APE1402",
+    "intitule": "ANALYSE DES POLITIQUES ÉCONOMIQUES",
+    "credits": 5,
+    "matieres": [
+     {
+      "code": "POE1401",
+      "intitule": "ANALYSE ECONOMIQUE I",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 5
+     }
+    ]
+   },
+   {
+    "code": "ENV1402",
+    "intitule": "ENVIRONNEMENT",
+    "credits": 14,
+    "matieres": [
+     {
+      "code": "FOB1402",
+      "intitule": "FORMATION BILINGUE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 5
+     },
+     {
+      "code": "IDR1403",
+      "intitule": "INTRODUCTION AU DROIT",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 4
+     },
+     {
+      "code": "SOR1401",
+      "intitule": "SOCIOLOGIE DES ORGANISATIONS",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 5
+     }
+    ]
+   },
+   {
+    "code": "OAD1402",
+    "intitule": "OUTILS D'AIDE À LA DÉCISION",
+    "credits": 11,
+    "matieres": [
+     {
+      "code": "MAT1402",
+      "intitule": "MATHÉMATIQUES I",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 5
+     },
+     {
+      "code": "SIN1401",
+      "intitule": "INFORMATIQUE I",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 6
+     }
+    ]
+   },
+   {
+    "code": "SEC1401",
+    "intitule": "SCIENCES ECONOMIQUES",
+    "credits": 15,
+    "matieres": [
+     {
+      "code": "MAE1406",
+      "intitule": "MACROECONOMIE",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 5
+     },
+     {
+      "code": "MIE1406",
+      "intitule": "MICROECONOMIE",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 5
+     },
+     {
+      "code": "STA1401",
+      "intitule": "STATISTIQUES",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 5
+     }
+    ]
+   },
+   {
+    "code": "SEG1401",
+    "intitule": "SCIENCES DE GESTION",
+    "credits": 15,
+    "matieres": [
+     {
+      "code": "CGE1401",
+      "intitule": "COMPTABILITE GENERALE",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 5
+     },
+     {
+      "code": "IMA1403",
+      "intitule": "INTRODUCTION AU MANAGEMENT",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 6
+     },
+     {
+      "code": "INE1404",
+      "intitule": "INTRODUCTION A L'ENTREPRENEURIAT",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 4
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "fichier": "matiere licence 2.PDF",
+  "cycle": "LICENCE",
+  "niveau": "LICENCE 2",
+  "specialite": "SCIENCES ECONOMIQUES ET GESTION",
+  "ues": [
+   {
+    "code": "ECG213",
+    "intitule": "HISTOIRE ECONOMIQUE II",
+    "credits": 6,
+    "matieres": [
+     {
+      "code": "ECG2131",
+      "intitule": "HISTOIRE DE LA PENSÉE ÉCONOMIQUE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 6
+     }
+    ]
+   },
+   {
+    "code": "ECG214",
+    "intitule": "ANALYSE ECONOMIQUE II",
+    "credits": 10,
+    "matieres": [
+     {
+      "code": "MAE2401",
+      "intitule": "MACROECONOMIE II",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 5
+     },
+     {
+      "code": "MIE2401",
+      "intitule": "MICROECONOMIE II",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 5
+     }
+    ]
+   },
+   {
+    "code": "ECG223",
+    "intitule": "GESTION COMPTABLE ET FISCALITE",
+    "credits": 6,
+    "matieres": [
+     {
+      "code": "ECG2231",
+      "intitule": "COMPTABILITÉ GÉNÉRALE ET ANALYSE DES ÉTATS FINANCIERS II",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 3
+     },
+     {
+      "code": "ECG2232",
+      "intitule": "FISCALITÉ DES ENTREPRISES",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 3
+     }
+    ]
+   },
+   {
+    "code": "ECG224",
+    "intitule": "ANALYSE MONETAIRE",
+    "credits": 5,
+    "matieres": [
+     {
+      "code": "ECG2241",
+      "intitule": "ECONOMIE MONETAIRE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 5
+     }
+    ]
+   },
+   {
+    "code": "ECG233",
+    "intitule": "TECHNIQUES QUANTITATIVES II",
+    "credits": 6,
+    "matieres": [
+     {
+      "code": "ECG2331",
+      "intitule": "MATHÉMATIQUES ALGÈBRE",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 3
+     },
+     {
+      "code": "ECG2332",
+      "intitule": "STATISTIQUES INFÉRENTIELLES",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 3
+     }
+    ]
+   },
+   {
+    "code": "ECG234",
+    "intitule": "COMPTABILITE ET GESTION",
+    "credits": 6,
+    "matieres": [
+     {
+      "code": "CGA2402",
+      "intitule": "COMPTABILITE ANALYTIQUE",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 3
+     },
+     {
+      "code": "ECG2342",
+      "intitule": "COMPTABILITE DES SOCIETES",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 3
+     }
+    ]
+   },
+   {
+    "code": "ECG243",
+    "intitule": "MANAGEMENT DE L'ENTREPRISE",
+    "credits": 6,
+    "matieres": [
+     {
+      "code": "ECG2431",
+      "intitule": "GESTION DES RESSOURCES HUMAINES",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 3
+     },
+     {
+      "code": "ECG2432",
+      "intitule": "INTRODUCTION AU MARKETING",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 3
+     }
+    ]
+   },
+   {
+    "code": "ECG244",
+    "intitule": "ENTREPRENEURIAT ET DEVELOPPEMENT",
+    "credits": 6,
+    "matieres": [
+     {
+      "code": "EDE2401",
+      "intitule": "ECONOMIE DU DEVELOPPEMENT",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 3
+     },
+     {
+      "code": "ENT2402",
+      "intitule": "ENTREPRENEURIAT II",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 3
+     }
+    ]
+   },
+   {
+    "code": "ECG253",
+    "intitule": "LANGUE II",
+    "credits": 3,
+    "matieres": [
+     {
+      "code": "ECG2531",
+      "intitule": "BUSINESS ENGLISH",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 3
+     }
+    ]
+   },
+   {
+    "code": "ECG254",
+    "intitule": "OUTILS INFORMATIQUE",
+    "credits": 3,
+    "matieres": [
+     {
+      "code": "ECG2541",
+      "intitule": "INFORMATIQUE II",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 3
+     }
+    ]
+   },
+   {
+    "code": "UCO2400",
+    "intitule": "UNITE COMPLEMENTAIRE",
+    "credits": 3,
+    "matieres": [
+     {
+      "code": "ENU2401",
+      "intitule": "ECONOMIE NUMERIQUE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 3
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "fichier": "matiere master 1 emi.PDF",
+  "cycle": "MASTER",
+  "niveau": "1",
+  "specialite": "ENTREPRENEURIAT ET MANAGEMENT DE L'INNOVATION",
+  "ues": [
+   {
+    "code": "DVE4422",
+    "intitule": "DEVELOPPEMENT DE L'ENTREPRISE",
+    "credits": 15,
+    "matieres": [
+     {
+      "code": "AGS4424",
+      "intitule": "ANALYSE ET GESTION DES RISQUES",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 5
+     },
+     {
+      "code": "PIP4424",
+      "intitule": "PILOTAGE DE LA PERFORMANCE",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 6
+     },
+     {
+      "code": "TRE4424",
+      "intitule": "TRANSMISSION ET REPRISE D'ENTREPRISES",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 4
+     }
+    ]
+   },
+   {
+    "code": "ENT4421",
+    "intitule": "ENTREPRENEURIAT",
+    "credits": 15,
+    "matieres": [
+     {
+      "code": "DEN4424",
+      "intitule": "DEMARCHE ENTREPRENEURIALE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 5
+     },
+     {
+      "code": "DTH4424",
+      "intitule": "DESIGN THINKING",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 5
+     },
+     {
+      "code": "FET4424",
+      "intitule": "FONDAMENTAUX DE L'ENTREPRENEURAIT",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 5
+     }
+    ]
+   },
+   {
+    "code": "ENV4422",
+    "intitule": "ENVIRONNEMENT",
+    "credits": 15,
+    "matieres": [
+     {
+      "code": "BEN4420",
+      "intitule": "BUSINESS ENGLISH",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 5
+     },
+     {
+      "code": "DCO4420",
+      "intitule": "DROIT COMMERCIAL",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 5
+     },
+     {
+      "code": "EMB4423",
+      "intitule": "ETUDE DE MARCHE ET BIG DATA",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 5
+     }
+    ]
+   },
+   {
+    "code": "INO4421",
+    "intitule": "INNOVATION",
+    "credits": 15,
+    "matieres": [
+     {
+      "code": "GIC4424",
+      "intitule": "GESTION DES INDUSTRIES CREATIVES",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 5
+     },
+     {
+      "code": "IGM4424",
+      "intitule": "INGENIERIE MARKETING",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 4
+     },
+     {
+      "code": "MAI4424",
+      "intitule": "MANAGEMENT DE L'INNOVATION",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 6
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "fichier": "matiere mso lic 3.PDF",
+  "cycle": "LICENCE",
+  "niveau": "3",
+  "specialite": "MARKETING - STRATEGIE -ORGANISATION",
+  "ues": [
+   {
+    "code": "ECO325",
+    "intitule": "ENTREPRENEURIAT",
+    "credits": 6,
+    "matieres": [
+     {
+      "code": "ECO3251",
+      "intitule": "ENTREPRENEURIAT ET CRÉATION D'ENTREPRISE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 6
+     }
+    ]
+   },
+   {
+    "code": "ECO355",
+    "intitule": "ENVIRONNEMENT DE L'ENTREPRISE III",
+    "credits": 3,
+    "matieres": [
+     {
+      "code": "ECO3551",
+      "intitule": "ETHIQUE PUBLIQUE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 1
+     },
+     {
+      "code": "ECO3552",
+      "intitule": "DROIT DU TRAVAIL",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 2
+     }
+    ]
+   },
+   {
+    "code": "FCG3412",
+    "intitule": "FINANCE ET CONTROLE DE GESTION",
+    "credits": 10,
+    "matieres": [
+     {
+      "code": "GBC3426",
+      "intitule": "GESTION BUDGETAIRE ET CONTROLE DE GESTION",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 5
+     },
+     {
+      "code": "MFI3417",
+      "intitule": "MATHEMATIQUES FINANCIERES",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 5
+     }
+    ]
+   },
+   {
+    "code": "MAA3412",
+    "intitule": "MARKETING AVANCE",
+    "credits": 15,
+    "matieres": [
+     {
+      "code": "MDI3426",
+      "intitule": "MARKETING DIGITAL",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 5
+     },
+     {
+      "code": "MIN3426",
+      "intitule": "MARKETING INTERCULTUREL",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 5
+     },
+     {
+      "code": "MST3426",
+      "intitule": "MARKETING STRATEGIQUE",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 5
+     }
+    ]
+   },
+   {
+    "code": "STG315",
+    "intitule": "TECHNIQUES QUANTITATIVES III",
+    "credits": 6,
+    "matieres": [
+     {
+      "code": "ECO3151",
+      "intitule": "RECHERCHE OPERATIONNELLE",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 3
+     },
+     {
+      "code": "STG3152",
+      "intitule": "THÉORIE STATISTIQUE DE LA DÉCISION",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 3
+     }
+    ]
+   },
+   {
+    "code": "STG335",
+    "intitule": "STRATÉGIE ET ORGANISATION",
+    "credits": 9,
+    "matieres": [
+     {
+      "code": "STG3351",
+      "intitule": "THÉORIE DES ORGANISTIONS",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 4
+     },
+     {
+      "code": "STG3352",
+      "intitule": "POLITIQUE GÉNÉRALE ET STRATÉGIE DE L'ENTREPRISE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 5
+     }
+    ]
+   },
+   {
+    "code": "STG345",
+    "intitule": "SYSTÈME D'INFORMATION DE GESTION",
+    "credits": 6,
+    "matieres": [
+     {
+      "code": "STG3451",
+      "intitule": "SYSTÈME D'INFORMATION DE GESTION",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 6
+     }
+    ]
+   },
+   {
+    "code": "TDV3412",
+    "intitule": "TECHNIQUES DE VENTE",
+    "credits": 5,
+    "matieres": [
+     {
+      "code": "DCO3411",
+      "intitule": "DEVELOPPEMENT COMMERCIAL",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 3
+     },
+     {
+      "code": "LOV3411",
+      "intitule": "LOGICIEL DE VENTE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 4
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "fichier": "matriere cca lic 3.PDF",
+  "cycle": "LICENCE",
+  "niveau": "3",
+  "specialite": "COMPTABILITE CONTROLE AUDIT",
+  "ues": [
+   {
+    "code": "AUF3412",
+    "intitule": "AUDIT ET FINANCE",
+    "credits": 10,
+    "matieres": [
+     {
+      "code": "ACI3426",
+      "intitule": "AUDIT ET CONTROLE INTERNE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 5
+     },
+     {
+      "code": "FEN3426",
+      "intitule": "FINANCE D'ENTREPRISE : ANALYSE FINANCIERE",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 5
+     }
+    ]
+   },
+   {
+    "code": "COA3412",
+    "intitule": "COMPTABILITE APPROFONDIE",
+    "credits": 10,
+    "matieres": [
+     {
+      "code": "COA3426",
+      "intitule": "COMPTABILITE APPROFONDIE I",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 6
+     },
+     {
+      "code": "LCO3426",
+      "intitule": "LOGICIELS COMPTABLES",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 4
+     }
+    ]
+   },
+   {
+    "code": "ECO325",
+    "intitule": "ENTREPRENEURIAT",
+    "credits": 6,
+    "matieres": [
+     {
+      "code": "ECO3251",
+      "intitule": "ENTREPRENEURIAT ET CRÉATION D'ENTREPRISE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 6
+     }
+    ]
+   },
+   {
+    "code": "ECO355",
+    "intitule": "ENVIRONNEMENT DE L'ENTREPRISE III",
+    "credits": 3,
+    "matieres": [
+     {
+      "code": "ECO3551",
+      "intitule": "ETHIQUE PUBLIQUE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 1
+     },
+     {
+      "code": "ECO3552",
+      "intitule": "DROIT DU TRAVAIL",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 2
+     }
+    ]
+   },
+   {
+    "code": "FCG3412",
+    "intitule": "FINANCE ET CONTROLE DE GESTION",
+    "credits": 10,
+    "matieres": [
+     {
+      "code": "GBC3426",
+      "intitule": "GESTION BUDGETAIRE ET CONTROLE DE GESTION",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 5
+     },
+     {
+      "code": "MFI3417",
+      "intitule": "MATHEMATIQUES FINANCIERES",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 5
+     }
+    ]
+   },
+   {
+    "code": "STG315",
+    "intitule": "TECHNIQUES QUANTITATIVES III",
+    "credits": 6,
+    "matieres": [
+     {
+      "code": "ECO3151",
+      "intitule": "RECHERCHE OPERATIONNELLE",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 3
+     },
+     {
+      "code": "STG3152",
+      "intitule": "THÉORIE STATISTIQUE DE LA DÉCISION",
+      "ee": 70,
+      "td": 30,
+      "tpe": 0,
+      "credits": 3
+     }
+    ]
+   },
+   {
+    "code": "STG335",
+    "intitule": "STRATÉGIE ET ORGANISATION",
+    "credits": 9,
+    "matieres": [
+     {
+      "code": "STG3351",
+      "intitule": "THÉORIE DES ORGANISTIONS",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 4
+     },
+     {
+      "code": "STG3352",
+      "intitule": "POLITIQUE GÉNÉRALE ET STRATÉGIE DE L'ENTREPRISE",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 5
+     }
+    ]
+   },
+   {
+    "code": "STG345",
+    "intitule": "SYSTÈME D'INFORMATION DE GESTION",
+    "credits": 6,
+    "matieres": [
+     {
+      "code": "STG3451",
+      "intitule": "SYSTÈME D'INFORMATION DE GESTION",
+      "ee": 100,
+      "td": 0,
+      "tpe": 0,
+      "credits": 6
+     }
+    ]
+   }
+  ]
+ }
+]

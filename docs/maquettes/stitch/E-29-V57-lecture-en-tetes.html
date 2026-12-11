@@ -1,0 +1,691 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lecture des en-têtes — Gestion académique – FSEG</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1A4A2E',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#143B24',
+        'primary-container': '#E9F2EC',
+        'on-primary-container': '#1A4A2E',
+        'action': '#1A4A2E',
+        'on-action': '#FFFFFF',
+        'action-hover': '#143B24',
+        'surface': '#F7F7F7',
+        'on-surface': '#1A1A1A',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#1A1A1A',
+        'surface-login': '#F7F7F7',
+        'surface-muted': '#EFEFEF',
+        'on-surface-muted': '#595959',
+        'ink-secondary': '#595959',
+        'nav-text': '#DCE8E0',
+        'nav-active-bg': '#25633E',
+        'on-nav-active': '#FFFFFF',
+        'gold-accent': '#C9A227',
+        'border-hairline': '#E0E2E0',
+        'border-subtle': '#EDEDEC',
+        'success': '#1A4A2E',
+        'success-bg': '#E9F2EC',
+        'on-success-bg': '#1A4A2E',
+        'success-border': '#7EA68C',
+        'warning-bg': '#FBF6E6',
+        'on-warning-bg': '#6E560B',
+        'warning-border': '#C9A227',
+        'info': '#1A4A2E',
+        'info-bg': '#E9F2EC',
+        'on-info-bg': '#1A4A2E',
+        'info-border': '#7EA68C',
+        'danger': '#A33A2B',
+        'on-danger': '#FFFFFF',
+        'danger-bg': '#FBECE9',
+        'on-danger-bg': '#7D281C',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+        'login-card': '420px',
+      },
+      fontFamily: {
+        'display': ['"Public Sans"', 'sans-serif'],
+        'headline': ['"Public Sans"', 'sans-serif'],
+        'title': ['"Public Sans"', 'sans-serif'],
+        'body': ['"Public Sans"', 'sans-serif'],
+        'label': ['"Public Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .handwriting {
+      font-family: 'Segoe Print', 'Comic Sans MS', 'Bradley Hand', cursive;
+      letter-spacing: 0.02em;
+    }
+    .composteur {
+      font-family: 'Courier New', Courier, monospace;
+      letter-spacing: 0.14em;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Menu latéral gauche vert forêt (240 px = w-60) -->
+    <aside class="w-60 shrink-0 min-h-[1024px] bg-primary text-on-primary flex flex-col border-r border-primary-hover" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="h-16 px-4 flex items-center gap-3 border-b border-primary-hover shrink-0">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCPXyxHm0HTBVmWgGFY6Pe8meZwWeACTcikpfo4CAyljtL1mubkm7zChaPD7ZfGyDtJGSrishmCpeMAR9AjJs45GbQrN17NjBiX5C9tXLLG4u74QXLaAI9JRfoAIwTEN9xrQete0DbAPu9WNaZlw5PSMWGddIFvg1gdhD4VknoXFAI2pxAbQ_bbFUl1bCP2y4EYgF-gPW1f364P8RtWGrSRGpyPW2K3miwRHthnMo3Xp4bFmsrWYUjA9Q5x" alt="Logo de l&#39;Université d&#39;Ebolowa" class="w-10 h-10 shrink-0 rounded-full object-contain bg-white">
+        <div class="min-w-0">
+          <p class="font-title text-title-md text-on-primary leading-tight">FSEG</p>
+          <p class="font-label text-label-sm text-nav-text truncate">Université d&#39;Ebolowa</p>
+        </div>
+      </div>
+
+      <nav aria-label="Navigation principale" class="flex-1 px-2.5 py-3 flex flex-col gap-0.5">
+        <a href="#tableau-de-bord" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="body-md">Tableau de bord</span>
+        </a>
+        <a href="#preinscription" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">assignment_ind</span>
+          <span data-design-text-token="body-md">Préinscription</span>
+        </a>
+        <a href="#etudiants" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">group</span>
+          <span data-design-text-token="body-md">Étudiants</span>
+        </a>
+        <a href="#inscriptions-paiements" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">receipt_long</span>
+          <span data-design-text-token="body-md">Inscriptions et paiements</span>
+        </a>
+        <a href="#parcours" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">school</span>
+          <span data-design-text-token="body-md">Parcours</span>
+        </a>
+
+        <div class="flex flex-col gap-0.5">
+          <a href="#evaluations" class="flex items-center gap-2.5 rounded px-3 py-1.5 bg-primary-hover text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">grading</span>
+            <span data-design-text-token="label-lg">Évaluations</span>
+          </a>
+          <div class="ml-5 pl-2.5 border-l border-primary-hover flex flex-col gap-0.5">
+            <a href="#notes-td" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Notes de TD</a>
+            <a href="#entetes-copies" aria-current="page" class="rounded px-2 py-1 bg-nav-active-bg text-on-nav-active border-l-2 border-gold-accent font-label text-label-sm transition-colors duration-state-change ease-state-change">En-têtes de copies</a>
+            <a href="#saisie-notes" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Saisie des notes</a>
+            <a href="#controle-levee-anonymat" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Contrôle et levée d&#39;anonymat</a>
+          </div>
+        </div>
+
+        <a href="#sessions-jury" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">event_note</span>
+          <span data-design-text-token="body-md">Sessions et jury</span>
+        </a>
+        <a href="#resultats" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">fact_check</span>
+          <span data-design-text-token="body-md">Résultats</span>
+        </a>
+        <a href="#requetes" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">inbox</span>
+          <span data-design-text-token="body-md">Requêtes</span>
+        </a>
+        <a href="#editions" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">print</span>
+          <span data-design-text-token="body-md">Éditions</span>
+        </a>
+        <a href="#statistiques" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">bar_chart</span>
+          <span data-design-text-token="body-md">Statistiques</span>
+        </a>
+
+        <div class="flex flex-col gap-0.5">
+          <a href="#parametrage" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">settings</span>
+            <span data-design-text-token="body-md">Paramétrage</span>
+          </a>
+          <div class="ml-5 pl-2.5 border-l border-primary-hover flex flex-col gap-0.5">
+            <a href="#etablissement" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Établissement</a>
+            <a href="#annees-maquettes" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Années et maquettes</a>
+            <a href="#regles" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Règles</a>
+            <a href="#enseignants-salles" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Enseignants et salles</a>
+            <a href="#parametrage-excel" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Paramétrage par fichier Excel</a>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-0.5">
+          <a href="#administration" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">admin_panel_settings</span>
+            <span data-design-text-token="body-md">Administration</span>
+          </a>
+          <div class="ml-5 pl-2.5 border-l border-primary-hover flex flex-col gap-0.5">
+            <a href="#comptes" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Comptes</a>
+            <a href="#journal" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Journal</a>
+          </div>
+        </div>
+      </nav>
+
+      <div class="px-4 py-3 border-t border-primary-hover shrink-0">
+        <p class="font-label text-label-sm text-nav-text">Service des Examens · FSEG</p>
+      </div>
+    </aside>
+
+    <!-- Colonne principale -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- En-tête blanc (64 px = h-16) -->
+      <header class="h-16 shrink-0 bg-surface-card border-b border-border-hairline px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <span class="font-title text-title-md text-primary" data-design-text-token="title-md">Gestion académique – FSEG</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center gap-2">
+            <label for="annee-academique" class="sr-only">Année académique</label>
+            <select id="annee-academique" name="annee-academique" class="rounded border border-border-hairline bg-surface-card py-1.5 pl-3 pr-8 font-label text-label-lg text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+              <option value="2026-2027" selected>Année 2026-2027</option>
+              <option value="2025-2026">Année 2025-2026</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-1.5 rounded border border-border-hairline bg-surface px-2.5 py-1" role="group" aria-label="Sélecteur de langue">
+            <button type="button" aria-pressed="true" class="font-label text-label-sm text-on-surface border-b-2 border-success pb-0.5">FR</button>
+            <span class="text-ink-secondary font-body text-body-sm" aria-hidden="true">|</span>
+            <button type="button" aria-pressed="false" class="font-label text-label-sm text-ink-secondary hover:text-on-surface pb-0.5">EN</button>
+          </div>
+
+          <div class="h-6 w-px bg-border-hairline" aria-hidden="true"></div>
+
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-sm">
+              <span data-design-text-token="label-sm">OS</span>
+            </div>
+            <div class="leading-tight">
+              <p class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Opérateur saisie</p>
+              <p class="font-label text-label-sm text-ink-secondary" data-design-text-token="label-sm">En-têtes · Mode Lecture</p>
+            </div>
+          </div>
+
+          <!-- COMPONENT: button-destructive -->
+          <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="inline-flex items-center justify-center gap-1.5 rounded border border-danger bg-surface-card px-3 py-1.5 font-label text-label-lg text-danger transition-colors duration-state-change ease-state-change hover:bg-danger-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">logout</span>
+            <span data-design-text-token="label-lg">Déconnexion</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Contenu principal -->
+      <main class="flex-1 p-gutter-lg flex flex-col gap-gutter-md">
+
+        <!-- Titre de page + mode + lien Gabarit du cahier -->
+        <div class="flex flex-wrap items-start justify-between gap-gutter-md">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="inline-flex items-center rounded bg-primary-container px-2 py-0.5 font-label text-label-sm text-on-primary-container">Mode : Lecture</span>
+              <span class="font-label text-label-sm text-ink-secondary">Épreuve ECO1101 Microéconomie I · Session normale S1</span>
+            </div>
+            <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Lecture des en-têtes</h1>
+          </div>
+
+          <button id="open-gabarit-btn" type="button" class="inline-flex items-center gap-1.5 font-label text-label-sm text-primary hover:text-primary-hover underline underline-offset-2 transition-colors mt-1">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">crop_free</span>
+            <span>Gabarit du cahier</span>
+          </button>
+        </div>
+
+        <!-- Bilan et filtres -->
+        <div class="bg-surface-card border border-border-hairline rounded-lg px-gutter-md py-3 flex flex-wrap items-center justify-between gap-gutter-md">
+          <p class="font-label text-label-lg text-on-surface tabular-nums">
+            120 en-têtes lus · <span class="text-on-success-bg">113 sûrs</span> · <span class="text-on-warning-bg">6 à vérifier</span> · <span class="text-danger">1 illisible</span>
+          </p>
+
+          <div class="flex items-center gap-2" role="group" aria-label="Filtrer les en-têtes">
+            <button type="button" data-filter="all" aria-pressed="true" class="filter-btn rounded px-3 py-1 bg-primary text-on-primary font-label text-label-sm transition-colors">Tous (120)</button>
+            <button type="button" data-filter="doubtful" aria-pressed="false" class="filter-btn rounded px-3 py-1 border border-border-hairline bg-surface-card text-on-surface hover:bg-surface font-label text-label-sm transition-colors">À vérifier (6)</button>
+            <button type="button" data-filter="unreadable" aria-pressed="false" class="filter-btn rounded px-3 py-1 border border-border-hairline bg-surface-card text-on-surface hover:bg-surface font-label text-label-sm transition-colors">Illisibles (1)</button>
+          </div>
+        </div>
+
+        <!-- Corps principal : Grille 4 colonnes à gauche + Panneau agrandi à droite -->
+        <div class="grid grid-cols-1 xl:grid-cols-[1fr_370px] gap-gutter-md items-start">
+
+          <!-- Grille de vignettes (4 par ligne) -->
+          <section aria-label="Vignettes des en-têtes numérisés" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="thumbnails-grid">
+
+            <!-- Vignette 1 : Sûre -->
+            <button type="button" class="thumb-card text-left rounded-lg border border-border-hairline bg-surface-card p-2.5 flex flex-col gap-2 hover:border-primary transition-colors" data-status="sure" data-anonymat="0047" data-matricule="25EM0137A" data-nom="NGO BIKOK Esther" data-confiance="99 %">
+              <div class="rounded border border-border-hairline bg-surface p-2 flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-body text-[9px] text-ink-secondary uppercase">FSEG · ECO1101</span>
+                  <span class="composteur px-1.5 py-0.5 rounded-sm border border-on-surface/50 bg-surface-card text-[11px] font-bold text-on-surface tabular-nums">0047</span>
+                </div>
+                <div class="border-t border-border-subtle pt-1 flex flex-col gap-0.5">
+                  <span class="handwriting text-[11px] text-on-surface leading-tight">25EM0137A</span>
+                  <span class="handwriting text-[11px] text-ink-secondary leading-tight truncate">NGO BIKOK Esther</span>
+                </div>
+              </div>
+              <div class="flex items-start justify-between gap-1.5">
+                <p class="font-body text-[11px] text-on-surface leading-snug tabular-nums">Anonymat 0047 · Matricule 25EM0137A · NGO BIKOK Esther</p>
+                <span class="material-symbols-outlined text-title-md text-success shrink-0" aria-label="Confirmé">check_circle</span>
+              </div>
+            </button>
+
+            <!-- Vignette 2 : Sûre -->
+            <button type="button" class="thumb-card text-left rounded-lg border border-border-hairline bg-surface-card p-2.5 flex flex-col gap-2 hover:border-primary transition-colors" data-status="sure" data-anonymat="0048" data-matricule="25EM0204C" data-nom="ESSOMBA Luc" data-confiance="98 %">
+              <div class="rounded border border-border-hairline bg-surface p-2 flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-body text-[9px] text-ink-secondary uppercase">FSEG · ECO1101</span>
+                  <span class="composteur px-1.5 py-0.5 rounded-sm border border-on-surface/50 bg-surface-card text-[11px] font-bold text-on-surface tabular-nums">0048</span>
+                </div>
+                <div class="border-t border-border-subtle pt-1 flex flex-col gap-0.5">
+                  <span class="handwriting text-[11px] text-on-surface leading-tight">25EM0204C</span>
+                  <span class="handwriting text-[11px] text-ink-secondary leading-tight truncate">ESSOMBA Luc</span>
+                </div>
+              </div>
+              <div class="flex items-start justify-between gap-1.5">
+                <p class="font-body text-[11px] text-on-surface leading-snug tabular-nums">Anonymat 0048 · Matricule 25EM0204C · ESSOMBA Luc</p>
+                <span class="material-symbols-outlined text-title-md text-success shrink-0" aria-label="Confirmé">check_circle</span>
+              </div>
+            </button>
+
+            <!-- Vignette 3 : Douteuse (cadre or, valeur douteuse soulignée, sélectionnée par défaut) -->
+            <button type="button" aria-current="true" class="thumb-card text-left rounded-lg border-2 border-gold-accent bg-warning-bg p-2.5 flex flex-col gap-2 ring-2 ring-primary ring-offset-1 transition-colors" data-status="doubtful" data-anonymat="0052" data-matricule="25EM0137A" data-nom="NGO BIKOK Esther" data-confiance="62 %">
+              <div class="rounded border border-warning-border bg-surface-card p-2 flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-body text-[9px] text-ink-secondary uppercase">FSEG · ECO1101</span>
+                  <span class="composteur px-1.5 py-0.5 rounded-sm border border-on-surface/50 bg-surface text-[11px] font-bold text-on-surface tabular-nums">0052</span>
+                </div>
+                <div class="border-t border-border-subtle pt-1 flex flex-col gap-0.5">
+                  <span class="handwriting text-[11px] text-on-warning-bg underline decoration-gold-accent decoration-2 leading-tight">25EM0137A</span>
+                  <span class="handwriting text-[11px] text-ink-secondary leading-tight truncate">NGO BIKOK Esther</span>
+                </div>
+              </div>
+              <div class="flex items-start justify-between gap-1.5">
+                <p class="font-body text-[11px] text-on-surface leading-snug tabular-nums">Anonymat 0052 · Matricule <span class="underline decoration-gold-accent decoration-2 font-semibold">25EM0137A</span> · NGO BIKOK Esther</p>
+                <span class="material-symbols-outlined text-title-md text-on-warning-bg shrink-0" aria-label="À vérifier">error_outline</span>
+              </div>
+            </button>
+
+            <!-- Vignette 4 : Sûre -->
+            <button type="button" class="thumb-card text-left rounded-lg border border-border-hairline bg-surface-card p-2.5 flex flex-col gap-2 hover:border-primary transition-colors" data-status="sure" data-anonymat="0049" data-matricule="25EM0089A" data-nom="ATANGANA Marie" data-confiance="97 %">
+              <div class="rounded border border-border-hairline bg-surface p-2 flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-body text-[9px] text-ink-secondary uppercase">FSEG · ECO1101</span>
+                  <span class="composteur px-1.5 py-0.5 rounded-sm border border-on-surface/50 bg-surface-card text-[11px] font-bold text-on-surface tabular-nums">0049</span>
+                </div>
+                <div class="border-t border-border-subtle pt-1 flex flex-col gap-0.5">
+                  <span class="handwriting text-[11px] text-on-surface leading-tight">25EM0089A</span>
+                  <span class="handwriting text-[11px] text-ink-secondary leading-tight truncate">ATANGANA Marie</span>
+                </div>
+              </div>
+              <div class="flex items-start justify-between gap-1.5">
+                <p class="font-body text-[11px] text-on-surface leading-snug tabular-nums">Anonymat 0049 · Matricule 25EM0089A · ATANGANA Marie</p>
+                <span class="material-symbols-outlined text-title-md text-success shrink-0" aria-label="Confirmé">check_circle</span>
+              </div>
+            </button>
+
+            <!-- Vignette 5 : Douteuse (cadre or) -->
+            <button type="button" class="thumb-card text-left rounded-lg border-2 border-gold-accent bg-warning-bg p-2.5 flex flex-col gap-2 hover:ring-1 hover:ring-primary transition-colors" data-status="doubtful" data-anonymat="0053" data-matricule="25EM0319B" data-nom="NDONGO Jean" data-confiance="74 %">
+              <div class="rounded border border-warning-border bg-surface-card p-2 flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-body text-[9px] text-ink-secondary uppercase">FSEG · ECO1101</span>
+                  <span class="composteur px-1.5 py-0.5 rounded-sm border border-warning-border bg-warning-bg text-[11px] font-bold text-on-warning-bg tabular-nums">0053</span>
+                </div>
+                <div class="border-t border-border-subtle pt-1 flex flex-col gap-0.5">
+                  <span class="handwriting text-[11px] text-on-surface leading-tight">25EM0319B</span>
+                  <span class="handwriting text-[11px] text-ink-secondary leading-tight truncate">NDONGO Jean</span>
+                </div>
+              </div>
+              <div class="flex items-start justify-between gap-1.5">
+                <p class="font-body text-[11px] text-on-surface leading-snug tabular-nums">Anonymat <span class="underline decoration-gold-accent decoration-2 font-semibold">0053</span> · Matricule 25EM0319B · NDONGO Jean</p>
+                <span class="material-symbols-outlined text-title-md text-on-warning-bg shrink-0" aria-label="À vérifier">error_outline</span>
+              </div>
+            </button>
+
+            <!-- Vignette 6 : Sûre -->
+            <button type="button" class="thumb-card text-left rounded-lg border border-border-hairline bg-surface-card p-2.5 flex flex-col gap-2 hover:border-primary transition-colors" data-status="sure" data-anonymat="0050" data-matricule="25EM0145C" data-nom="EKANI Samuel" data-confiance="96 %">
+              <div class="rounded border border-border-hairline bg-surface p-2 flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-body text-[9px] text-ink-secondary uppercase">FSEG · ECO1101</span>
+                  <span class="composteur px-1.5 py-0.5 rounded-sm border border-on-surface/50 bg-surface-card text-[11px] font-bold text-on-surface tabular-nums">0050</span>
+                </div>
+                <div class="border-t border-border-subtle pt-1 flex flex-col gap-0.5">
+                  <span class="handwriting text-[11px] text-on-surface leading-tight">25EM0145C</span>
+                  <span class="handwriting text-[11px] text-ink-secondary leading-tight truncate">EKANI Samuel</span>
+                </div>
+              </div>
+              <div class="flex items-start justify-between gap-1.5">
+                <p class="font-body text-[11px] text-on-surface leading-snug tabular-nums">Anonymat 0050 · Matricule 25EM0145C · EKANI Samuel</p>
+                <span class="material-symbols-outlined text-title-md text-success shrink-0" aria-label="Confirmé">check_circle</span>
+              </div>
+            </button>
+
+            <!-- Vignette 7 : Rouge brique (illisible / matricule inconnu) -->
+            <button type="button" class="thumb-card text-left rounded-lg border-2 border-danger bg-danger-bg p-2.5 flex flex-col gap-2 hover:ring-1 hover:ring-danger transition-colors" data-status="unreadable" data-anonymat="0054" data-matricule="25EM9910Z" data-nom="Illisible" data-confiance="31 %">
+              <div class="rounded border border-danger/40 bg-surface-card p-2 flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-body text-[9px] text-ink-secondary uppercase">FSEG · ECO1101</span>
+                  <span class="composteur px-1.5 py-0.5 rounded-sm border border-on-surface/50 bg-surface text-[11px] font-bold text-on-surface tabular-nums">0054</span>
+                </div>
+                <div class="border-t border-border-subtle pt-1 flex flex-col gap-0.5">
+                  <span class="handwriting text-[11px] text-danger leading-tight">25EM9910Z</span>
+                  <span class="handwriting text-[11px] text-ink-secondary leading-tight truncate">B... / raturé</span>
+                </div>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <p class="font-body text-[11px] text-on-surface leading-snug tabular-nums">Anonymat 0054 · 25EM9910Z</p>
+                <p class="font-label text-[11px] text-on-danger-bg leading-tight">Matricule inconnu pour cette épreuve</p>
+              </div>
+            </button>
+
+            <!-- Vignette 8 : Sûre -->
+            <button type="button" class="thumb-card text-left rounded-lg border border-border-hairline bg-surface-card p-2.5 flex flex-col gap-2 hover:border-primary transition-colors" data-status="sure" data-anonymat="0051" data-matricule="25EM0278A" data-nom="BELINGA Claire" data-confiance="99 %">
+              <div class="rounded border border-border-hairline bg-surface p-2 flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-body text-[9px] text-ink-secondary uppercase">FSEG · ECO1101</span>
+                  <span class="composteur px-1.5 py-0.5 rounded-sm border border-on-surface/50 bg-surface-card text-[11px] font-bold text-on-surface tabular-nums">0051</span>
+                </div>
+                <div class="border-t border-border-subtle pt-1 flex flex-col gap-0.5">
+                  <span class="handwriting text-[11px] text-on-surface leading-tight">25EM0278A</span>
+                  <span class="handwriting text-[11px] text-ink-secondary leading-tight truncate">BELINGA Claire</span>
+                </div>
+              </div>
+              <div class="flex items-start justify-between gap-1.5">
+                <p class="font-body text-[11px] text-on-surface leading-snug tabular-nums">Anonymat 0051 · Matricule 25EM0278A · BELINGA Claire</p>
+                <span class="material-symbols-outlined text-title-md text-success shrink-0" aria-label="Confirmé">check_circle</span>
+              </div>
+            </button>
+
+          </section>
+
+          <!-- Panneau de droite : Vignette sélectionnée en grand -->
+          <aside aria-label="Détail de l&#39;en-tête sélectionné" class="bg-surface-card border border-border-hairline rounded-lg p-gutter-md flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-border-subtle">
+              <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">En-tête sélectionné</h2>
+              <span id="detail-confidence-badge" class="inline-flex items-center rounded bg-warning-bg border border-warning-border px-2 py-0.5 font-label text-label-sm text-on-warning-bg tabular-nums">Confiance : 62 %</span>
+            </div>
+
+            <!-- Image agrandie avec zones lues encadrées (Tampon, Matricule, Nom) -->
+            <div class="bg-surface border border-border-hairline rounded p-3">
+              <div class="bg-surface-card border border-border-hairline rounded-sm p-3 flex flex-col gap-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <p class="font-label text-[10px] text-ink-secondary uppercase">Université d&#39;Ebolowa · FSEG</p>
+                    <p class="font-body text-[11px] text-ink-secondary">Cahier d&#39;examen · Session normale S1</p>
+                  </div>
+                  <!-- Zone Tampon -->
+                  <div class="relative rounded-sm border-2 border-primary bg-primary-container/20 px-2.5 py-1 text-center">
+                    <span class="block font-label text-[9px] text-primary uppercase leading-none mb-0.5">Tampon</span>
+                    <span id="zoom-anonymat" class="composteur text-title-md font-bold text-on-surface tabular-nums">0052</span>
+                  </div>
+                </div>
+
+                <div class="border-t border-border-subtle pt-2 flex flex-col gap-2">
+                  <!-- Zone Matricule (sans cases, écrit à la main) -->
+                  <div class="rounded-sm border-2 border-gold-accent bg-warning-bg/50 px-2.5 py-1.5 flex items-center justify-between gap-2">
+                    <span class="font-label text-[10px] text-on-warning-bg uppercase">Matricule</span>
+                    <span id="zoom-matricule" class="handwriting text-title-md text-on-surface">25EM0137A</span>
+                  </div>
+                  <!-- Zone Nom (sans cases, écrit à la main) -->
+                  <div class="rounded-sm border-2 border-primary/70 bg-primary-container/10 px-2.5 py-1.5 flex items-center justify-between gap-2">
+                    <span class="font-label text-[10px] text-primary uppercase">Nom</span>
+                    <span id="zoom-nom" class="handwriting text-body-md text-on-surface">NGO BIKOK Esther</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Champs modifiables Anonymat et Matricule + Nom pour contrôle visuel -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="input-anonymat" class="block font-label text-label-sm text-on-surface mb-1">Anonymat</label>
+                <input id="input-anonymat" type="text" value="0052" class="w-full rounded border border-border-hairline bg-surface-card px-2.5 py-1.5 font-label text-label-lg text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+              </div>
+              <div>
+                <label for="input-matricule" class="block font-label text-label-sm text-on-surface mb-1">Matricule</label>
+                <input id="input-matricule" type="text" value="25EM0137A" class="w-full rounded border border-warning-border bg-warning-bg/40 px-2.5 py-1.5 font-label text-label-lg text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+              </div>
+            </div>
+
+            <div class="rounded border border-border-hairline bg-surface px-3 py-2 flex items-center justify-between gap-2">
+              <span class="font-label text-label-sm text-ink-secondary">Nom (contrôle visuel)</span>
+              <span id="detail-nom-display" class="font-label text-label-lg text-on-surface">NGO BIKOK Esther</span>
+            </div>
+
+            <!-- Boutons Confirmer (Entrée) et Passer -->
+            <div class="flex items-center gap-2">
+              <button type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 rounded bg-primary px-3 py-2 font-label text-label-lg text-on-primary hover:bg-primary-hover transition-colors">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">check</span>
+                <span>Confirmer (Entrée)</span>
+              </button>
+              <button type="button" class="inline-flex items-center justify-center rounded border border-border-hairline bg-surface-card px-3 py-2 font-label text-label-lg text-on-surface hover:bg-surface transition-colors">
+                Passer
+              </button>
+            </div>
+
+            <!-- Bloc pour vignette douteuse : Candidats les plus probables -->
+            <div id="probable-candidates-box" class="rounded-lg border border-warning-border bg-warning-bg/50 p-3 flex flex-col gap-2">
+              <p class="font-label text-label-sm text-on-warning-bg">Candidats les plus probables parmi les inscrits de l&#39;épreuve</p>
+              <div class="flex flex-col gap-1.5">
+                <button type="button" class="candidate-pick text-left rounded border border-warning-border bg-surface-card hover:border-primary hover:bg-primary-container/20 px-2.5 py-1.5 font-label text-label-sm text-on-surface tabular-nums transition-colors" data-matricule="25EM0137A" data-nom="NGO BIKOK Esther">
+                  25EM0137A · NGO BIKOK Esther · 62 %
+                </button>
+                <button type="button" class="candidate-pick text-left rounded border border-border-hairline bg-surface-card hover:border-primary hover:bg-primary-container/20 px-2.5 py-1.5 font-label text-label-sm text-on-surface tabular-nums transition-colors" data-matricule="25EM0131A" data-nom="NGO BIKAY Estelle">
+                  25EM0131A · NGO BIKAY Estelle · 21 %
+                </button>
+                <button type="button" class="candidate-pick text-left rounded border border-border-hairline bg-surface-card hover:border-primary hover:bg-primary-container/20 px-2.5 py-1.5 font-label text-label-sm text-on-surface tabular-nums transition-colors" data-matricule="25EM0173B" data-nom="NGOBO Erica">
+                  25EM0173B · NGOBO Erica · 9 %
+                </button>
+              </div>
+              <button id="focus-other-matricule" type="button" class="self-start font-label text-label-sm text-primary hover:text-primary-hover underline underline-offset-2 mt-0.5">
+                Saisir un autre matricule
+              </button>
+            </div>
+
+          </aside>
+        </div>
+
+        <!-- Barre inférieure d'action -->
+        <div class="bg-surface-card border border-border-hairline rounded-lg px-gutter-md py-3 flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-2 text-ink-secondary">
+            <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">verified_user</span>
+            <p class="font-body text-body-sm text-ink-secondary">Le pointage par la commission de contrôle reste obligatoire</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <button type="button" class="inline-flex items-center justify-center gap-1.5 rounded bg-primary px-4 py-2 font-label text-label-lg text-on-primary hover:bg-primary-hover transition-colors">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">done_all</span>
+              <span>Confirmer les 113 valeurs sûres</span>
+            </button>
+            <button type="button" class="inline-flex items-center justify-center gap-1.5 rounded border border-primary bg-surface-card px-4 py-2 font-label text-label-lg text-primary hover:bg-primary-container/30 transition-colors">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">save</span>
+              <span>Enregistrer les associations</span>
+            </button>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Fenêtre modale : Gabarit du cahier -->
+  <div id="gabarit-modal" class="hidden fixed inset-0 z-50 bg-on-surface/50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="gabarit-modal-title">
+    <div class="bg-surface-card border border-border-hairline rounded-lg w-full max-w-xl p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-border-subtle">
+        <h2 id="gabarit-modal-title" class="font-headline text-headline-md text-on-surface">Gabarit du cahier</h2>
+        <button id="close-gabarit-btn" type="button" aria-label="Fermer" class="rounded p-1 text-ink-secondary hover:bg-surface hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <p class="font-body text-body-sm text-ink-secondary">Délimitez une seule fois sur un en-tête numérisé les trois zones à lire automatiquement pour ce modèle de cahier.</p>
+
+      <div class="bg-surface border border-border-hairline rounded p-4">
+        <div class="bg-surface-card border border-border-hairline rounded-sm p-4 flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="font-label text-label-sm text-on-surface uppercase">Université d&#39;Ebolowa · FSEG</p>
+              <p class="font-body text-body-sm text-ink-secondary">Cahier d&#39;examen ordinaire</p>
+            </div>
+            <div class="border-2 border-dashed border-primary bg-primary-container/20 rounded-sm px-3 py-1.5 text-center">
+              <span class="block font-label text-[10px] text-primary uppercase">Zone « Tampon »</span>
+              <span class="composteur text-title-md font-bold text-on-surface">0000</span>
+            </div>
+          </div>
+          <div class="border-t border-border-subtle pt-3 flex flex-col gap-2">
+            <div class="border-2 border-dashed border-gold-accent bg-warning-bg/50 rounded-sm px-3 py-2 flex items-center justify-between">
+              <span class="font-label text-label-sm text-on-warning-bg">Zone « Matricule »</span>
+              <span class="handwriting text-body-sm text-ink-secondary">25EM0000A</span>
+            </div>
+            <div class="border-2 border-dashed border-primary bg-primary-container/10 rounded-sm px-3 py-2 flex items-center justify-between">
+              <span class="font-label text-label-sm text-primary">Zone « Nom »</span>
+              <span class="handwriting text-body-sm text-ink-secondary">NOM Prénom</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-border-subtle">
+        <button id="cancel-gabarit-btn" type="button" class="rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-label text-label-lg text-on-surface hover:bg-surface">Annuler</button>
+        <button id="save-gabarit-btn" type="button" class="rounded bg-primary px-4 py-1.5 font-label text-label-lg text-on-primary hover:bg-primary-hover">Enregistrer le gabarit</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
+      const thumbCards = Array.from(document.querySelectorAll('.thumb-card'));
+      const inputAnonymat = document.getElementById('input-anonymat');
+      const inputMatricule = document.getElementById('input-matricule');
+      const zoomAnonymat = document.getElementById('zoom-anonymat');
+      const zoomMatricule = document.getElementById('zoom-matricule');
+      const zoomNom = document.getElementById('zoom-nom');
+      const detailNomDisplay = document.getElementById('detail-nom-display');
+      const confidenceBadge = document.getElementById('detail-confidence-badge');
+      const probableBox = document.getElementById('probable-candidates-box');
+
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const filter = btn.getAttribute('data-filter');
+          filterBtns.forEach(function (b) {
+            const active = b === btn;
+            b.setAttribute('aria-pressed', String(active));
+            b.className = active
+              ? 'filter-btn rounded px-3 py-1 bg-primary text-on-primary font-label text-label-sm transition-colors'
+              : 'filter-btn rounded px-3 py-1 border border-border-hairline bg-surface-card text-on-surface hover:bg-surface font-label text-label-sm transition-colors';
+          });
+          thumbCards.forEach(function (card) {
+            const status = card.getAttribute('data-status');
+            const visible = filter === 'all' || status === filter;
+            card.classList.toggle('hidden', !visible);
+          });
+        });
+      });
+
+      thumbCards.forEach(function (card) {
+        card.addEventListener('click', function () {
+          thumbCards.forEach(function (c) {
+            c.removeAttribute('aria-current');
+            c.classList.remove('ring-2', 'ring-primary', 'ring-offset-1');
+          });
+          card.setAttribute('aria-current', 'true');
+          card.classList.add('ring-2', 'ring-primary', 'ring-offset-1');
+
+          const anon = card.getAttribute('data-anonymat');
+          const mat = card.getAttribute('data-matricule');
+          const nom = card.getAttribute('data-nom');
+          const conf = card.getAttribute('data-confiance');
+          const status = card.getAttribute('data-status');
+
+          inputAnonymat.value = anon;
+          inputMatricule.value = mat;
+          zoomAnonymat.textContent = anon;
+          zoomMatricule.textContent = mat;
+          zoomNom.textContent = nom;
+          detailNomDisplay.textContent = nom;
+          confidenceBadge.textContent = 'Confiance : ' + conf;
+          probableBox.classList.toggle('hidden', status === 'sure');
+        });
+      });
+
+      document.querySelectorAll('.candidate-pick').forEach(function (pick) {
+        pick.addEventListener('click', function () {
+          const mat = pick.getAttribute('data-matricule');
+          const nom = pick.getAttribute('data-nom');
+          inputMatricule.value = mat;
+          zoomMatricule.textContent = mat;
+          zoomNom.textContent = nom;
+          detailNomDisplay.textContent = nom;
+        });
+      });
+
+      document.getElementById('focus-other-matricule').addEventListener('click', function () {
+        inputMatricule.focus();
+        inputMatricule.select();
+      });
+
+      const modal = document.getElementById('gabarit-modal');
+      document.getElementById('open-gabarit-btn').addEventListener('click', function () {
+        modal.classList.remove('hidden');
+      });
+      ['close-gabarit-btn', 'cancel-gabarit-btn', 'save-gabarit-btn'].forEach(function (id) {
+        document.getElementById(id).addEventListener('click', function () {
+          modal.classList.add('hidden');
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

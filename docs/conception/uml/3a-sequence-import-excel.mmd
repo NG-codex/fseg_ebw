@@ -1,0 +1,24 @@
+%% titre: Séquence — import d'un classeur Excel (analyse, aperçu, application)
+%% legende: Rien n'est écrit en base avant la confirmation ; l'application est tout ou rien, dans une seule transaction (RG-45).
+sequenceDiagram
+  autonumber
+  actor GS as Gestionnaire de scolarité
+  participant API as API (imports)
+  participant T as Travailleur des tâches
+  participant B as PostgreSQL
+  participant F as Stockage des fichiers
+  GS->>API: POST /imports (type, fichier .xlsx ≤ 10 Mo)
+  API->>F: ranger le fichier (empreinte SHA-256)
+  API->>B: LotImport ANALYSE
+  API->>API: ExcelJS : modèle, feuilles, colonnes, macros ignorées
+  API->>API: contrôler chaque ligne (formats, bornes, codes connus, doublons)
+  API->>B: rapport (acceptées, rejetées et motifs, différences)
+  API-->>GS: aperçu
+  alt rejets ou abandon
+    GS->>API: télécharger le classeur annoté, corriger, redéposer
+  else confirmation
+    GS->>API: POST /imports/{id}/executer
+    API->>B: TacheDifferee IMPORT_APPLIQUER
+    T->>B: BEGIN, écrire toutes les lignes, journal, LotImport VALIDE, COMMIT
+    T-->>GS: avancement puis « 1 284 lignes importées »
+  end

@@ -1,0 +1,628 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saisie de secours d&#39;un étudiant — Gestion académique – FSEG</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1A4A2E',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#143B24',
+        'primary-container': '#E9F2EC',
+        'on-primary-container': '#1A4A2E',
+        'action': '#1A4A2E',
+        'on-action': '#FFFFFF',
+        'action-hover': '#143B24',
+        'surface': '#F7F7F7',
+        'on-surface': '#1A1A1A',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#1A1A1A',
+        'surface-login': '#F7F7F7',
+        'surface-muted': '#EFEFEF',
+        'on-surface-muted': '#595959',
+        'ink-secondary': '#595959',
+        'nav-text': '#DCE8E0',
+        'nav-active-bg': '#25633E',
+        'on-nav-active': '#FFFFFF',
+        'gold-accent': '#C9A227',
+        'border-hairline': '#E0E2E0',
+        'border-subtle': '#EDEDEC',
+        'success': '#1A4A2E',
+        'success-bg': '#E9F2EC',
+        'on-success-bg': '#1A4A2E',
+        'success-border': '#7EA68C',
+        'warning-bg': '#FBF6E6',
+        'on-warning-bg': '#6E560B',
+        'warning-border': '#C9A227',
+        'info': '#1A4A2E',
+        'info-bg': '#E9F2EC',
+        'on-info-bg': '#1A4A2E',
+        'info-border': '#7EA68C',
+        'danger': '#A33A2B',
+        'on-danger': '#FFFFFF',
+        'danger-bg': '#FBECE9',
+        'on-danger-bg': '#7D281C',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+        'login-card': '420px',
+      },
+      fontFamily: {
+        'display': ['"Public Sans"', 'sans-serif'],
+        'headline': ['"Public Sans"', 'sans-serif'],
+        'title': ['"Public Sans"', 'sans-serif'],
+        'body': ['"Public Sans"', 'sans-serif'],
+        'label': ['"Public Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Menu latéral gauche vert forêt (240 px = w-60) -->
+    <aside class="w-60 shrink-0 min-h-[1024px] bg-primary text-on-primary flex flex-col border-r border-primary-hover" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="h-16 px-4 flex items-center gap-3 border-b border-primary-hover shrink-0">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCPXyxHm0HTBVmWgGFY6Pe8meZwWeACTcikpfo4CAyljtL1mubkm7zChaPD7ZfGyDtJGSrishmCpeMAR9AjJs45GbQrN17NjBiX5C9tXLLG4u74QXLaAI9JRfoAIwTEN9xrQete0DbAPu9WNaZlw5PSMWGddIFvg1gdhD4VknoXFAI2pxAbQ_bbFUl1bCP2y4EYgF-gPW1f364P8RtWGrSRGpyPW2K3miwRHthnMo3Xp4bFmsrWYUjA9Q5x" alt="Logo de l&#39;Université d&#39;Ebolowa" class="w-10 h-10 shrink-0 rounded-full object-contain bg-white">
+        <div class="min-w-0">
+          <p class="font-title text-title-md text-on-primary leading-tight">FSEG</p>
+          <p class="font-label text-label-sm text-nav-text truncate">Université d&#39;Ebolowa</p>
+        </div>
+      </div>
+
+      <nav aria-label="Navigation principale" class="flex-1 px-2.5 py-3 flex flex-col gap-0.5">
+        <a href="#tableau-de-bord" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">dashboard</span>
+          <span>Tableau de bord</span>
+        </a>
+        <a href="#preinscription" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">assignment_ind</span>
+          <span>Préinscription</span>
+        </a>
+        <a href="#etudiants" aria-current="page" class="flex items-center gap-2.5 rounded px-3 py-1.5 bg-nav-active-bg text-on-nav-active border-l-2 border-gold-accent font-label text-label-lg">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">group</span>
+          <span>Étudiants</span>
+        </a>
+        <a href="#inscriptions-paiements" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">receipt_long</span>
+          <span>Inscriptions et paiements</span>
+        </a>
+        <a href="#parcours" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">school</span>
+          <span>Parcours</span>
+        </a>
+
+        <div class="flex flex-col gap-0.5">
+          <a href="#evaluations" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">grading</span>
+            <span>Évaluations</span>
+          </a>
+          <div class="ml-5 pl-2.5 border-l border-primary-hover flex flex-col gap-0.5">
+            <a href="#notes-td" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm">Notes de TD</a>
+            <a href="#entetes-copies" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm">En-têtes de copies</a>
+            <a href="#saisie-notes" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm">Saisie des notes</a>
+            <a href="#controle-levee-anonymat" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm">Contrôle et levée d&#39;anonymat</a>
+          </div>
+        </div>
+
+        <a href="#sessions-jury" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">event_note</span>
+          <span>Sessions et jury</span>
+        </a>
+        <a href="#resultats" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">fact_check</span>
+          <span>Résultats</span>
+        </a>
+        <a href="#requetes" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">inbox</span>
+          <span>Requêtes</span>
+        </a>
+        <a href="#editions" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">print</span>
+          <span>Éditions</span>
+        </a>
+        <a href="#statistiques" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">bar_chart</span>
+          <span>Statistiques</span>
+        </a>
+
+        <div class="flex flex-col gap-0.5">
+          <a href="#parametrage" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">settings</span>
+            <span>Paramétrage</span>
+          </a>
+          <div class="ml-5 pl-2.5 border-l border-primary-hover flex flex-col gap-0.5">
+            <a href="#etablissement" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm">Établissement</a>
+            <a href="#annees-maquettes" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm">Années et maquettes</a>
+            <a href="#regles" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm">Règles</a>
+            <a href="#enseignants-salles" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm">Enseignants et salles</a>
+            <a href="#parametrage-excel" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm">Paramétrage par fichier Excel</a>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-0.5">
+          <a href="#administration" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">admin_panel_settings</span>
+            <span>Administration</span>
+          </a>
+          <div class="ml-5 pl-2.5 border-l border-primary-hover flex flex-col gap-0.5">
+            <a href="#comptes" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm">Comptes</a>
+            <a href="#journal" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm">Journal</a>
+          </div>
+        </div>
+      </nav>
+
+      <div class="px-4 py-3 border-t border-primary-hover shrink-0">
+        <p class="font-label text-label-sm text-nav-text">Scolarité · FSEG</p>
+      </div>
+    </aside>
+
+    <!-- Colonne principale -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- En-tête blanc (64 px = h-16) -->
+      <header class="h-16 shrink-0 bg-surface-card border-b border-border-hairline px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <span class="font-title text-title-md text-primary" data-design-text-token="title-md">Gestion académique – FSEG</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center gap-2">
+            <label for="annee-academique" class="sr-only">Année académique</label>
+            <select id="annee-academique" name="annee-academique" class="rounded border border-border-hairline bg-surface-card py-1.5 pl-3 pr-8 font-label text-label-lg text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+              <option value="2026-2027" selected>Année 2026-2027</option>
+              <option value="2025-2026">Année 2025-2026</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-1.5 rounded border border-border-hairline bg-surface px-2.5 py-1" role="group" aria-label="Sélecteur de langue">
+            <button type="button" aria-pressed="true" class="font-label text-label-sm text-on-surface border-b-2 border-gold-accent pb-0.5">FR</button>
+            <span class="text-ink-secondary font-body text-body-sm" aria-hidden="true">|</span>
+            <button type="button" aria-pressed="false" class="font-label text-label-sm text-ink-secondary hover:text-on-surface pb-0.5">EN</button>
+          </div>
+
+          <div class="h-6 w-px bg-border-hairline" aria-hidden="true"></div>
+
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-sm">
+              <span data-design-text-token="label-sm">SC</span>
+            </div>
+            <div class="leading-tight">
+              <p class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Scolarité</p>
+              <p class="font-label text-label-sm text-ink-secondary" data-design-text-token="label-sm">Gestion des étudiants</p>
+            </div>
+          </div>
+
+          <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="inline-flex items-center justify-center gap-1.5 rounded border border-danger bg-surface-card px-3 py-1.5 font-label text-label-lg text-danger transition-colors duration-state-change ease-state-change hover:bg-danger-bg whitespace-nowrap">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+            <span data-design-text-token="label-lg">Se déconnecter</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Zone principale : deux vues côte à côte -->
+      <main class="flex-1 p-page-margin flex flex-col gap-gutter-md">
+
+        <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+          <div class="flex flex-col gap-1">
+            <nav aria-label="Fil d&#39;Ariane" class="flex items-center gap-1.5 font-body text-body-sm text-ink-secondary">
+              <a href="#accueil" class="hover:text-primary hover:underline">Accueil</a>
+              <span aria-hidden="true">›</span>
+              <a href="#etudiants" class="hover:text-primary hover:underline">Étudiants</a>
+              <span aria-hidden="true">›</span>
+              <span class="text-on-surface font-medium" aria-current="page">Saisie de secours et coordonnées</span>
+            </nav>
+            <h1 class="font-headline text-headline-lg text-primary" data-design-text-token="headline-lg">Saisie de secours d&#39;un étudiant &amp; Coordonnées</h1>
+          </div>
+          <span class="inline-flex items-center gap-1.5 rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-label text-label-sm text-ink-secondary">
+            <span class="material-symbols-outlined text-body-md text-primary" aria-hidden="true">person_add_alt</span>
+            <span>Bouton source : « Saisir un étudiant manquant »</span>
+          </span>
+        </div>
+
+        <!-- Grille 2 colonnes côte à côte -->
+        <div class="grid grid-cols-2 gap-gutter-lg items-start">
+
+          <!-- VUE 1 : Fenêtre modale plein écran « Saisie de secours d'un étudiant » -->
+          <section aria-labelledby="vue1-titre" class="rounded border border-border-hairline bg-on-surface/75 p-4 flex flex-col gap-3">
+            <!-- Barre de contexte simulant la liste Étudiants en arrière-plan -->
+            <div class="flex items-center justify-between gap-2 text-on-primary px-1">
+              <span class="font-label text-label-sm">Vue 1 · Modale plein écran (« Saisir un étudiant manquant »)</span>
+              <span class="inline-flex items-center whitespace-nowrap rounded border border-warning-border bg-warning-bg px-2 py-0.5 font-label text-label-sm text-on-warning-bg">Secours – à confirmer</span>
+            </div>
+
+            <!-- Cadre de la fenêtre modale plein écran -->
+            <div class="rounded bg-surface-card border border-border-hairline flex flex-col">
+              <!-- En-tête de la modale -->
+              <div class="px-5 py-3.5 border-b border-border-hairline flex items-start justify-between gap-3">
+                <div class="flex flex-col items-start gap-1">
+                  <h2 id="vue1-titre" class="font-headline text-headline-md text-primary whitespace-nowrap">Saisie de secours d&#39;un étudiant</h2>
+                  <span class="inline-flex items-center rounded bg-primary-container px-2 py-0.5 font-label text-label-sm text-on-primary-container">Réservée à la scolarité</span>
+                </div>
+                <button type="button" aria-label="Fermer la fenêtre" class="rounded p-1 text-ink-secondary hover:bg-surface-muted hover:text-on-surface">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+                </button>
+              </div>
+
+              <!-- Indicateur d'étapes en haut -->
+              <nav aria-label="Étapes de la saisie de secours" class="px-5 py-2.5 bg-surface border-b border-border-hairline flex flex-wrap items-center gap-2 font-label text-label-sm">
+                <span class="inline-flex items-center gap-1.5 text-primary">
+                  <span class="w-5 h-5 rounded-full bg-primary text-on-primary inline-flex items-center justify-center text-label-sm">1</span>
+                  <span>Identité</span>
+                </span>
+                <span class="text-ink-secondary" aria-hidden="true">›</span>
+                <span class="inline-flex items-center gap-1.5 text-primary">
+                  <span class="w-5 h-5 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center text-label-sm">2</span>
+                  <span>Origine et diplôme</span>
+                </span>
+                <span class="text-ink-secondary" aria-hidden="true">›</span>
+                <span class="inline-flex items-center gap-1.5 text-primary">
+                  <span class="w-5 h-5 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center text-label-sm">3</span>
+                  <span>Formation et motif</span>
+                </span>
+              </nav>
+
+              <!-- Corps du formulaire -->
+              <div class="p-5 flex flex-col gap-4">
+                <!-- Bandeau or -->
+                <div role="note" class="rounded border border-warning-border bg-warning-bg px-3.5 py-2.5 flex items-start gap-2 text-on-warning-bg font-body text-body-sm">
+                  <span class="material-symbols-outlined text-title-md shrink-0 mt-0.5" aria-hidden="true">info</span>
+                  <span>Les nouveaux étudiants sont créés par la préinscription. Utilisez cette saisie seulement pour un étudiant ancien absent de la reprise des données ; elle sera validée par le responsable des examens.</span>
+                </div>
+
+                <!-- Étape 1 : Identité -->
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="flex flex-col gap-1">
+                    <label for="s-matricule" class="font-label text-label-sm text-on-surface">Matricule <span class="text-danger">*</span></label>
+                    <input id="s-matricule" type="text" value="24EM0215C" class="rounded border border-border-hairline bg-surface-card px-2.5 py-1.5 font-body text-body-sm text-on-surface tabular-nums focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                    <span id="s-matricule-msg" class="font-label text-label-sm text-primary">Format valide · Matricule unique</span>
+                  </div>
+
+                  <div class="flex flex-col gap-1">
+                    <label for="s-sexe" class="font-label text-label-sm text-on-surface">Sexe <span class="text-danger">*</span></label>
+                    <select id="s-sexe" class="rounded border border-border-hairline bg-surface-card py-1.5 pl-2.5 pr-7 font-body text-body-sm text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                      <option value="F" selected>F — Féminin</option>
+                      <option value="M">M — Masculin</option>
+                    </select>
+                  </div>
+
+                  <div class="flex flex-col gap-1">
+                    <label for="s-noms" class="font-label text-label-sm text-on-surface">Noms <span class="text-danger">*</span></label>
+                    <input id="s-noms" type="text" value="NGO MINKO" class="rounded border border-border-hairline bg-surface-card px-2.5 py-1.5 font-body text-body-sm text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                  </div>
+
+                  <div class="flex flex-col gap-1">
+                    <label for="s-prenoms" class="font-label text-label-sm text-on-surface">Prénoms <span class="text-danger">*</span></label>
+                    <input id="s-prenoms" type="text" value="Cécile" class="rounded border border-border-hairline bg-surface-card px-2.5 py-1.5 font-body text-body-sm text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                  </div>
+
+                  <div class="flex flex-col gap-1">
+                    <label for="s-dnaiss" class="font-label text-label-sm text-on-surface">Date de naissance <span class="text-danger">*</span></label>
+                    <input id="s-dnaiss" type="date" value="2004-08-19" class="rounded border border-border-hairline bg-surface-card px-2.5 py-1.5 font-body text-body-sm text-on-surface tabular-nums focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                  </div>
+
+                  <div class="flex flex-col gap-1">
+                    <label for="s-lnaiss" class="font-label text-label-sm text-on-surface">Lieu de naissance <span class="text-danger">*</span></label>
+                    <input id="s-lnaiss" type="text" value="Ebolowa" class="rounded border border-border-hairline bg-surface-card px-2.5 py-1.5 font-body text-body-sm text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                  </div>
+
+                  <div class="flex flex-col gap-1">
+                    <label for="s-nat" class="font-label text-label-sm text-on-surface">Nationalité <span class="text-danger">*</span></label>
+                    <input id="s-nat" type="text" value="Camerounaise" class="rounded border border-border-hairline bg-surface-card px-2.5 py-1.5 font-body text-body-sm text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                  </div>
+
+                  <div class="flex flex-col gap-1">
+                    <label for="s-orig" class="font-label text-label-sm text-on-surface">Région et département d&#39;origine</label>
+                    <input id="s-orig" type="text" value="Sud · Mvila" class="rounded border border-border-hairline bg-surface-card px-2.5 py-1.5 font-body text-body-sm text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                  </div>
+
+                  <div class="flex flex-col gap-1">
+                    <label for="s-diplome" class="font-label text-label-sm text-on-surface">Diplôme d&#39;accès et année</label>
+                    <input id="s-diplome" type="text" value="BAC A4 · 2023" class="rounded border border-border-hairline bg-surface-card px-2.5 py-1.5 font-body text-body-sm text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                  </div>
+
+                  <div class="flex flex-col gap-1">
+                    <label for="s-tel" class="font-label text-label-sm text-on-surface">Téléphone</label>
+                    <input id="s-tel" type="tel" value="+237 6 75 84 19 30" class="rounded border border-border-hairline bg-surface-card px-2.5 py-1.5 font-body text-body-sm text-on-surface tabular-nums focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                  </div>
+
+                  <div class="col-span-2 flex flex-col gap-1">
+                    <label for="s-formation" class="font-label text-label-sm text-on-surface">Formation de l&#39;année <span class="text-danger">*</span></label>
+                    <select id="s-formation" class="rounded border border-border-hairline bg-surface-card py-1.5 pl-2.5 pr-7 font-body text-body-sm text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                      <option selected>Licence 3 SEG</option>
+                      <option>Licence 2 CFIN</option>
+                      <option>Master 1 IES</option>
+                    </select>
+                  </div>
+
+                  <div class="col-span-2 flex flex-col gap-1">
+                    <label for="s-motif" class="font-label text-label-sm text-on-surface">Motif de la saisie <span class="text-danger">*</span></label>
+                    <input id="s-motif" type="text" value="Absent du fichier de reprise du 12/10/2026" class="rounded border border-border-hairline bg-surface-card px-2.5 py-1.5 font-body text-body-sm text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pied de la modale -->
+              <div class="px-5 py-3.5 border-t border-border-hairline bg-surface flex flex-wrap items-center justify-between gap-2">
+                <button type="button" class="inline-flex items-center justify-center rounded border border-border-hairline bg-surface-card px-4 py-2 font-label text-label-lg text-on-surface hover:bg-surface-muted">
+                  Annuler
+                </button>
+                <div class="flex items-center gap-3">
+                  <span class="font-body text-body-sm text-ink-secondary">Badge : <span class="inline-flex items-center rounded border border-warning-border bg-warning-bg px-2 py-0.5 font-label text-label-sm text-on-warning-bg">Secours – à confirmer</span></span>
+                  <button type="button" class="inline-flex items-center gap-1.5 rounded bg-primary px-4 py-2 font-label text-label-lg text-on-primary hover:bg-primary-hover whitespace-nowrap">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">save</span>
+                    <span>Enregistrer (à valider)</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- VUE 2 : Onglet Coordonnées de la fiche étudiant en lecture + modale moyenne 560 px -->
+          <div class="flex flex-col gap-gutter-md">
+            <section aria-labelledby="vue2-titre" class="rounded border border-border-hairline bg-surface-card p-5 flex flex-col gap-4">
+              <div class="flex flex-col gap-2 border-b border-border-hairline pb-2.5">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <span class="font-label text-label-sm text-ink-secondary">Vue 2 · Fiche étudiant · ATANGANA Marie</span>
+                    <h2 id="vue2-titre" class="font-headline text-headline-md text-primary">Onglet « Coordonnées »</h2>
+                  </div>
+                  <div class="flex items-center gap-1.5 rounded border border-border-hairline bg-surface px-2.5 py-1 font-label text-label-sm text-on-surface tabular-nums">
+                    <span class="material-symbols-outlined text-body-md text-ink-secondary" aria-hidden="true">lock</span>
+                    <span>26EM0137A</span>
+                  </div>
+                </div>
+
+                <!-- Onglets simulés -->
+                <div class="flex items-center gap-4 text-xs pt-1">
+                  <span class="font-label text-label-sm text-ink-secondary pb-1">Parcours</span>
+                  <span class="font-label text-label-sm text-ink-secondary pb-1">Paiements</span>
+                  <span class="font-label text-label-sm text-primary border-b-2 border-gold-accent pb-1">Coordonnées</span>
+                  <span class="font-label text-label-sm text-ink-secondary pb-1">Documents</span>
+                </div>
+              </div>
+
+              <!-- Coordonnées en lecture avec bouton « Modifier les coordonnées » -->
+              <div class="flex flex-col gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="font-title text-title-md text-primary">Coordonnées de contact</h3>
+                  <button id="btn-open-coords-modal" type="button" class="inline-flex items-center gap-1.5 rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-label text-label-sm text-primary hover:bg-primary-container">
+                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">edit</span>
+                    <span>Modifier les coordonnées</span>
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-x-4 gap-y-2.5 rounded border border-border-subtle bg-surface p-3.5 font-body text-body-sm">
+                  <div>
+                    <span class="font-label text-label-sm text-ink-secondary">Téléphone</span>
+                    <p id="ro-tel" class="text-on-surface tabular-nums mt-0.5">+237 6 91 22 48 15</p>
+                  </div>
+                  <div>
+                    <span class="font-label text-label-sm text-ink-secondary">Courriel</span>
+                    <p id="ro-mail" class="text-on-surface mt-0.5">marie.atangana@etu-ebolowa.cm</p>
+                  </div>
+                  <div class="col-span-2">
+                    <span class="font-label text-label-sm text-ink-secondary">Adresse</span>
+                    <p id="ro-adr" class="text-on-surface mt-0.5">Quartier Nko&#39;ovos, Ebolowa</p>
+                  </div>
+                  <div>
+                    <span class="font-label text-label-sm text-ink-secondary">Personne à prévenir</span>
+                    <p id="ro-urg-nom" class="text-on-surface mt-0.5">ATANGANA Joseph (Père)</p>
+                  </div>
+                  <div>
+                    <span class="font-label text-label-sm text-ink-secondary">Téléphone de la personne à prévenir</span>
+                    <p id="ro-urg-tel" class="text-on-surface tabular-nums mt-0.5">+237 6 77 10 33 94</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Identité en lecture seule avec cadenas -->
+              <div class="rounded border border-border-hairline bg-surface p-4 flex flex-col gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border-hairline pb-2">
+                  <div class="flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-title-md text-ink-secondary" aria-hidden="true">lock</span>
+                    <h3 class="font-title text-title-md text-on-surface">Identité (lecture seule)</h3>
+                  </div>
+                  <button type="button" class="inline-flex items-center gap-1 rounded border border-border-hairline bg-surface-card px-3 py-1 font-label text-label-sm text-primary hover:bg-primary-container">
+                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">edit_note</span>
+                    <span>Demander une correction</span>
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-x-4 gap-y-2 font-body text-body-sm">
+                  <div>
+                    <span class="font-label text-label-sm text-ink-secondary">Matricule (immuable)</span>
+                    <p class="font-label text-label-sm text-on-surface tabular-nums flex items-center gap-1 mt-0.5">
+                      <span class="material-symbols-outlined text-body-sm text-ink-secondary" aria-hidden="true">lock</span>
+                      <span>26EM0137A</span>
+                    </p>
+                  </div>
+                  <div>
+                    <span class="font-label text-label-sm text-ink-secondary">Sexe</span>
+                    <p class="text-on-surface flex items-center gap-1 mt-0.5">
+                      <span class="material-symbols-outlined text-body-sm text-ink-secondary" aria-hidden="true">lock</span>
+                      <span>Féminin (F)</span>
+                    </p>
+                  </div>
+                  <div>
+                    <span class="font-label text-label-sm text-ink-secondary">Noms</span>
+                    <p class="text-on-surface flex items-center gap-1 mt-0.5">
+                      <span class="material-symbols-outlined text-body-sm text-ink-secondary" aria-hidden="true">lock</span>
+                      <span>ATANGANA</span>
+                    </p>
+                  </div>
+                  <div>
+                    <span class="font-label text-label-sm text-ink-secondary">Prénoms</span>
+                    <p class="text-on-surface flex items-center gap-1 mt-0.5">
+                      <span class="material-symbols-outlined text-body-sm text-ink-secondary" aria-hidden="true">lock</span>
+                      <span>Marie</span>
+                    </p>
+                  </div>
+                  <div>
+                    <span class="font-label text-label-sm text-ink-secondary">Date et lieu de naissance</span>
+                    <p class="text-on-surface tabular-nums flex items-center gap-1 mt-0.5">
+                      <span class="material-symbols-outlined text-body-sm text-ink-secondary" aria-hidden="true">lock</span>
+                      <span>14/03/2007 · Ebolowa</span>
+                    </p>
+                  </div>
+                  <div>
+                    <span class="font-label text-label-sm text-ink-secondary">Nationalité</span>
+                    <p class="text-on-surface flex items-center gap-1 mt-0.5">
+                      <span class="material-symbols-outlined text-body-sm text-ink-secondary" aria-hidden="true">lock</span>
+                      <span>Camerounaise</span>
+                    </p>
+                  </div>
+                </div>
+
+                <p class="font-label text-label-sm text-ink-secondary pt-1 border-t border-border-subtle">Le matricule n&#39;est jamais modifiable.</p>
+              </div>
+            </section>
+
+            <!-- Fenêtre modale moyenne (560 px) : Modifier les coordonnées -->
+            <div class="rounded border border-border-hairline bg-on-surface/75 p-4 flex flex-col gap-2.5">
+              <span class="font-label text-label-sm text-on-primary">Fenêtre modale moyenne (560 px) — ouverte par « Modifier les coordonnées »</span>
+              <div role="dialog" aria-labelledby="modal-coords-title" class="w-full max-w-[560px] mx-auto rounded bg-surface-card border border-border-hairline flex flex-col">
+                <div class="px-5 py-3 border-b border-border-hairline flex items-center justify-between">
+                  <h3 id="modal-coords-title" class="font-headline text-headline-md text-primary">Modifier les coordonnées</h3>
+                  <button type="button" aria-label="Fermer" class="rounded p-1 text-ink-secondary hover:bg-surface-muted hover:text-on-surface">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+                  </button>
+                </div>
+
+                <div class="p-5 grid grid-cols-2 gap-3">
+                  <div class="flex flex-col gap-1">
+                    <label for="c-tel" class="font-label text-label-sm text-on-surface">Téléphone</label>
+                    <input id="c-tel" type="tel" value="+237 6 91 22 48 15" class="rounded border border-border-hairline bg-surface-card px-2.5 py-1.5 font-body text-body-sm text-on-surface tabular-nums focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                  </div>
+
+                  <div class="flex flex-col gap-1">
+                    <label for="c-mail" class="font-label text-label-sm text-on-surface">Courriel</label>
+                    <input id="c-mail" type="email" value="marie.atangana@etu-ebolowa.cm" class="rounded border border-border-hairline bg-surface-card px-2.5 py-1.5 font-body text-body-sm text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                  </div>
+
+                  <div class="col-span-2 flex flex-col gap-1">
+                    <label for="c-adr" class="font-label text-label-sm text-on-surface">Adresse</label>
+                    <input id="c-adr" type="text" value="Quartier Nko&#39;ovos, Ebolowa" class="rounded border border-border-hairline bg-surface-card px-2.5 py-1.5 font-body text-body-sm text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                  </div>
+
+                  <div class="flex flex-col gap-1">
+                    <label for="c-urg-nom" class="font-label text-label-sm text-on-surface">Personne à prévenir</label>
+                    <input id="c-urg-nom" type="text" value="ATANGANA Joseph (Père)" class="rounded border border-border-hairline bg-surface-card px-2.5 py-1.5 font-body text-body-sm text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                  </div>
+
+                  <div class="flex flex-col gap-1">
+                    <label for="c-urg-tel" class="font-label text-label-sm text-on-surface">Son téléphone</label>
+                    <input id="c-urg-tel" type="tel" value="+237 6 77 10 33 94" class="rounded border border-border-hairline bg-surface-card px-2.5 py-1.5 font-body text-body-sm text-on-surface tabular-nums focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                  </div>
+                </div>
+
+                <div class="px-5 py-3 border-t border-border-hairline bg-surface flex items-center justify-between gap-2">
+                  <button type="button" class="inline-flex items-center justify-center rounded border border-border-hairline bg-surface-card px-4 py-1.5 font-label text-label-sm text-on-surface hover:bg-surface-muted">
+                    Annuler
+                  </button>
+                  <button id="btn-save-coords" type="button" class="inline-flex items-center gap-1.5 rounded bg-primary px-4 py-1.5 font-label text-label-sm text-on-primary hover:bg-primary-hover">
+                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">save</span>
+                    <span>Enregistrer</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const matriculeInput = document.getElementById('s-matricule');
+      const matriculeMsg = document.getElementById('s-matricule-msg');
+      const existingMatricules = ['26EM0137A', '24EM0112B'];
+
+      if (matriculeInput && matriculeMsg) {
+        matriculeInput.addEventListener('input', function () {
+          const val = matriculeInput.value.trim().toUpperCase();
+          if (!/^\d{2}[A-Z]{2}\d{4}[A-Z]$/.test(val)) {
+            matriculeMsg.textContent = 'Format attendu : 2 chiffres, 2 lettres, 4 chiffres, 1 lettre (ex. 24EM0215C)';
+            matriculeMsg.className = 'font-label text-label-sm text-danger';
+          } else if (existingMatricules.includes(val)) {
+            matriculeMsg.textContent = 'Ce matricule existe déjà dans la base';
+            matriculeMsg.className = 'font-label text-label-sm text-danger';
+          } else {
+            matriculeMsg.textContent = 'Format valide · Matricule unique';
+            matriculeMsg.className = 'font-label text-label-sm text-primary';
+          }
+        });
+      }
+
+      const saveCoordsBtn = document.getElementById('btn-save-coords');
+      if (saveCoordsBtn) {
+        saveCoordsBtn.addEventListener('click', function () {
+          document.getElementById('ro-tel').textContent = document.getElementById('c-tel').value;
+          document.getElementById('ro-mail').textContent = document.getElementById('c-mail').value;
+          document.getElementById('ro-adr').textContent = document.getElementById('c-adr').value;
+          document.getElementById('ro-urg-nom').textContent = document.getElementById('c-urg-nom').value;
+          document.getElementById('ro-urg-tel').textContent = document.getElementById('c-urg-tel').value;
+        });
+      }
+    })();
+  </script>
+
+</body></html>

@@ -1,0 +1,634 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Éditions — Gestion académique – FSEG</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1A4A2E',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#143B24',
+        'primary-container': '#E9F2EC',
+        'on-primary-container': '#1A4A2E',
+        'action': '#1A4A2E',
+        'on-action': '#FFFFFF',
+        'action-hover': '#143B24',
+        'surface': '#F7F7F7',
+        'on-surface': '#1A1A1A',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#1A1A1A',
+        'surface-login': '#F7F7F7',
+        'surface-muted': '#EFEFEF',
+        'on-surface-muted': '#595959',
+        'ink-secondary': '#595959',
+        'nav-text': '#DCE8E0',
+        'nav-active-bg': '#25633E',
+        'on-nav-active': '#FFFFFF',
+        'gold-accent': '#C9A227',
+        'border-hairline': '#E0E2E0',
+        'border-subtle': '#EDEDEC',
+        'success': '#1A4A2E',
+        'success-bg': '#E9F2EC',
+        'on-success-bg': '#1A4A2E',
+        'success-border': '#7EA68C',
+        'warning-bg': '#FBF6E6',
+        'on-warning-bg': '#6E560B',
+        'warning-border': '#C9A227',
+        'info': '#1A4A2E',
+        'info-bg': '#E9F2EC',
+        'on-info-bg': '#1A4A2E',
+        'info-border': '#7EA68C',
+        'danger': '#A33A2B',
+        'on-danger': '#FFFFFF',
+        'danger-bg': '#FBECE9',
+        'on-danger-bg': '#7D281C',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+        'login-card': '420px',
+      },
+      fontFamily: {
+        'display': ['"Public Sans"', 'sans-serif'],
+        'headline': ['"Public Sans"', 'sans-serif'],
+        'title': ['"Public Sans"', 'sans-serif'],
+        'body': ['"Public Sans"', 'sans-serif'],
+        'label': ['"Public Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Menu latéral gauche vert forêt (240 px = w-60) -->
+    <aside class="w-60 shrink-0 min-h-[1024px] bg-primary text-on-primary flex flex-col border-r border-primary-hover" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="h-16 px-4 flex items-center gap-3 border-b border-primary-hover shrink-0">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCPXyxHm0HTBVmWgGFY6Pe8meZwWeACTcikpfo4CAyljtL1mubkm7zChaPD7ZfGyDtJGSrishmCpeMAR9AjJs45GbQrN17NjBiX5C9tXLLG4u74QXLaAI9JRfoAIwTEN9xrQete0DbAPu9WNaZlw5PSMWGddIFvg1gdhD4VknoXFAI2pxAbQ_bbFUl1bCP2y4EYgF-gPW1f364P8RtWGrSRGpyPW2K3miwRHthnMo3Xp4bFmsrWYUjA9Q5x" alt="Logo de l&#39;Université d&#39;Ebolowa" class="w-10 h-10 shrink-0 rounded-full object-contain bg-white">
+        <div class="min-w-0">
+          <p class="font-title text-title-md text-on-primary leading-tight">FSEG</p>
+          <p class="font-label text-label-sm text-nav-text truncate">Université d&#39;Ebolowa</p>
+        </div>
+      </div>
+
+      <nav aria-label="Navigation principale" class="flex-1 px-2.5 py-3 flex flex-col gap-0.5">
+        <a href="#tableau-de-bord" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="body-md">Tableau de bord</span>
+        </a>
+        <a href="#preinscription" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">assignment_ind</span>
+          <span data-design-text-token="body-md">Préinscription</span>
+        </a>
+        <a href="#etudiants" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">group</span>
+          <span data-design-text-token="body-md">Étudiants</span>
+        </a>
+        <a href="#inscriptions-paiements" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">receipt_long</span>
+          <span data-design-text-token="body-md">Inscriptions et paiements</span>
+        </a>
+        <a href="#parcours" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">school</span>
+          <span data-design-text-token="body-md">Parcours</span>
+        </a>
+
+        <div class="flex flex-col gap-0.5">
+          <a href="#evaluations" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">grading</span>
+            <span data-design-text-token="body-md">Évaluations</span>
+          </a>
+          <div class="ml-5 pl-2.5 border-l border-primary-hover flex flex-col gap-0.5">
+            <a href="#notes-td" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Notes de TD</a>
+            <a href="#entetes-copies" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">En-têtes de copies</a>
+            <a href="#saisie-notes" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Saisie des notes</a>
+            <a href="#controle-levee-anonymat" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Contrôle et levée d&#39;anonymat</a>
+          </div>
+        </div>
+
+        <a href="#sessions-jury" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">event_note</span>
+          <span data-design-text-token="body-md">Sessions et jury</span>
+        </a>
+        <a href="#resultats" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">fact_check</span>
+          <span data-design-text-token="body-md">Résultats</span>
+        </a>
+        <a href="#requetes" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">inbox</span>
+          <span data-design-text-token="body-md">Requêtes</span>
+        </a>
+        <a href="#editions" aria-current="page" class="flex items-center gap-2.5 rounded px-3 py-1.5 bg-nav-active-bg text-on-nav-active border-l-2 border-gold-accent font-label text-label-lg transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">print</span>
+          <span data-design-text-token="label-lg">Éditions</span>
+        </a>
+        <a href="#statistiques" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">bar_chart</span>
+          <span data-design-text-token="body-md">Statistiques</span>
+        </a>
+
+        <div class="flex flex-col gap-0.5">
+          <a href="#parametrage" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">settings</span>
+            <span data-design-text-token="body-md">Paramétrage</span>
+          </a>
+          <div class="ml-5 pl-2.5 border-l border-primary-hover flex flex-col gap-0.5">
+            <a href="#etablissement" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Établissement</a>
+            <a href="#annees-maquettes" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Années et maquettes</a>
+            <a href="#regles" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Règles</a>
+            <a href="#enseignants-salles" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Enseignants et salles</a>
+            <a href="#parametrage-excel" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Paramétrage par fichier Excel</a>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-0.5">
+          <a href="#administration" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">admin_panel_settings</span>
+            <span data-design-text-token="body-md">Administration</span>
+          </a>
+          <div class="ml-5 pl-2.5 border-l border-primary-hover flex flex-col gap-0.5">
+            <a href="#comptes" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Comptes</a>
+            <a href="#journal" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Journal</a>
+          </div>
+        </div>
+      </nav>
+
+      <div class="px-4 py-3 border-t border-primary-hover shrink-0">
+        <p class="font-label text-label-sm text-nav-text">Service des Examens · FSEG</p>
+      </div>
+    </aside>
+
+    <!-- Colonne principale -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- En-tête blanc (64 px = h-16) -->
+      <header class="h-16 shrink-0 bg-surface-card border-b border-border-hairline px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <span class="font-title text-title-md text-primary" data-design-text-token="title-md">Gestion académique – FSEG</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center gap-2">
+            <label for="annee-academique" class="sr-only">Année académique</label>
+            <select id="annee-academique" name="annee-academique" class="rounded border border-border-hairline bg-surface-card py-1.5 pl-3 pr-8 font-label text-label-lg text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+              <option value="2026-2027" selected>Année 2026-2027</option>
+              <option value="2025-2026">Année 2025-2026</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-1.5 rounded border border-border-hairline bg-surface px-2.5 py-1" role="group" aria-label="Sélecteur de langue">
+            <button type="button" aria-pressed="true" class="font-label text-label-sm text-on-surface border-b-2 border-success pb-0.5">FR</button>
+            <span class="text-ink-secondary font-body text-body-sm" aria-hidden="true">|</span>
+            <button type="button" aria-pressed="false" class="font-label text-label-sm text-ink-secondary hover:text-on-surface pb-0.5">EN</button>
+          </div>
+
+          <div class="h-6 w-px bg-border-hairline" aria-hidden="true"></div>
+
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-sm">
+              <span data-design-text-token="label-sm">MN</span>
+            </div>
+            <div class="leading-tight">
+              <p class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">M. Ndongo</p>
+              <p class="font-label text-label-sm text-ink-secondary" data-design-text-token="label-sm">Responsable des examens</p>
+            </div>
+          </div>
+
+          <!-- COMPONENT: button-destructive -->
+          <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="inline-flex items-center justify-center gap-1.5 rounded border border-danger bg-surface-card px-3 py-1.5 font-label text-label-lg text-danger transition-colors duration-state-change ease-state-change hover:bg-danger-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+            <span data-design-text-token="label-lg">Se déconnecter</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Zone principale -->
+      <main class="flex-1 p-page-margin flex flex-col gap-gutter-md">
+
+        <!-- Titre et fil d'Ariane -->
+        <div class="flex flex-col gap-1">
+          <nav aria-label="Fil d&#39;Ariane" class="flex items-center gap-1.5 font-body text-body-sm text-ink-secondary">
+            <a href="#accueil" class="hover:text-primary hover:underline">Accueil</a>
+            <span aria-hidden="true">/</span>
+            <span class="text-on-surface font-medium" aria-current="page">Éditions</span>
+          </nav>
+          <h1 class="font-headline text-headline-lg text-primary" data-design-text-token="headline-lg">Éditions</h1>
+        </div>
+
+        <!-- Espace principal à 3 colonnes : Catalogue (3 cols) + Paramètres (4 cols) + Aperçu PDF (5 cols) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-stretch">
+
+          <!-- Colonne gauche : Catalogue groupé (3 cols) -->
+          <section aria-label="Catalogue des éditions" class="lg:col-span-3 rounded border border-border-hairline bg-surface-card overflow-hidden flex flex-col">
+            <div class="px-3 py-3 border-b border-border-hairline bg-surface">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Catalogue</h2>
+            </div>
+
+            <div class="p-2.5 flex flex-col gap-2.5">
+              <!-- Groupe 1 : Procès-verbaux -->
+              <div class="flex flex-col gap-0.5">
+                <p class="px-2 py-0.5 font-label text-label-sm text-ink-secondary">Procès-verbaux</p>
+                <button type="button" data-doc-title="PV des notes" data-doc-upper="PROCÈS-VERBAL DES NOTES – MATIÈRE" data-doc-format="A4 Paysage" class="edition-cat-item w-full text-left rounded px-2 py-1.5 font-label text-label-sm bg-primary-container text-on-primary-container transition-colors duration-state-change ease-state-change whitespace-nowrap">
+                  PV des notes
+                </button>
+                <button type="button" data-doc-title="PV semestriel de synthèse" data-doc-upper="PROCÈS-VERBAL SEMESTRIEL DE SYNTHÈSE" data-doc-format="A4 Paysage" class="edition-cat-item w-full text-left rounded px-2 py-1.5 font-body text-label-sm text-on-surface hover:bg-surface transition-colors duration-state-change ease-state-change whitespace-nowrap">
+                  PV semestriel de synthèse
+                </button>
+                <button type="button" data-doc-title="PV annuel de synthèse" data-doc-upper="PROCÈS-VERBAL ANNUEL DE SYNTHÈSE" data-doc-format="A4 Paysage" class="edition-cat-item w-full text-left rounded px-2 py-1.5 font-body text-label-sm text-on-surface hover:bg-surface transition-colors duration-state-change ease-state-change whitespace-nowrap">
+                  PV annuel de synthèse
+                </button>
+              </div>
+
+              <!-- Groupe 2 : Documents étudiant -->
+              <div class="flex flex-col gap-0.5 border-t border-border-subtle pt-2">
+                <p class="px-2 py-0.5 font-label text-label-sm text-ink-secondary">Documents étudiant</p>
+                <button type="button" data-doc-title="Relevé de notes" data-doc-upper="RELEVÉ DE NOTES INDIVIDUEL" data-doc-format="A4 Portrait" class="edition-cat-item w-full text-left rounded px-2 py-1.5 font-body text-label-sm text-on-surface hover:bg-surface transition-colors duration-state-change ease-state-change whitespace-nowrap">
+                  Relevé de notes
+                </button>
+                <button type="button" data-doc-title="Fiche de préinscription" data-doc-upper="FICHE DE PRÉINSCRIPTION" data-doc-format="A4 Portrait" class="edition-cat-item w-full text-left rounded px-2 py-1.5 font-body text-label-sm text-on-surface hover:bg-surface transition-colors duration-state-change ease-state-change whitespace-nowrap">
+                  Fiche de préinscription
+                </button>
+              </div>
+
+              <!-- Groupe 3 : Listes -->
+              <div class="flex flex-col gap-0.5 border-t border-border-subtle pt-2">
+                <p class="px-2 py-0.5 font-label text-label-sm text-ink-secondary">Listes</p>
+                <button type="button" data-doc-title="Autorisés" data-doc-upper="LISTE DES ÉTUDIANTS AUTORISÉS À COMPOSER" data-doc-format="A4 Portrait" class="edition-cat-item w-full text-left rounded px-2 py-1.5 font-body text-label-sm text-on-surface hover:bg-surface transition-colors duration-state-change ease-state-change whitespace-nowrap">
+                  Autorisés
+                </button>
+                <button type="button" data-doc-title="Admis" data-doc-upper="LISTE DES ÉTUDIANTS ADMIS" data-doc-format="A4 Portrait" class="edition-cat-item w-full text-left rounded px-2 py-1.5 font-body text-label-sm text-on-surface hover:bg-surface transition-colors duration-state-change ease-state-change whitespace-nowrap">
+                  Admis
+                </button>
+                <button type="button" data-doc-title="Liste des admis Licence" data-doc-upper="LISTE DES ADMIS EN LICENCE" data-doc-format="A4 Portrait" class="edition-cat-item w-full text-left rounded px-2 py-1.5 font-body text-label-sm text-on-surface hover:bg-surface transition-colors duration-state-change ease-state-change whitespace-nowrap">
+                  Liste des admis Licence
+                </button>
+                <button type="button" data-doc-title="Dettes" data-doc-upper="LISTE DES ÉTUDIANTS EN SITUATION DE DETTE" data-doc-format="A4 Portrait" class="edition-cat-item w-full text-left rounded px-2 py-1.5 font-body text-label-sm text-on-surface hover:bg-surface transition-colors duration-state-change ease-state-change whitespace-nowrap">
+                  Dettes
+                </button>
+                <button type="button" data-doc-title="Résultats retenus" data-doc-upper="LISTE DES RÉSULTATS RETENUS – USAGE INTERNE" data-doc-format="A4 Portrait" class="edition-cat-item w-full text-left rounded px-2 py-1.5 font-body text-label-sm text-on-surface hover:bg-surface transition-colors duration-state-change ease-state-change whitespace-nowrap">
+                  Résultats retenus
+                </button>
+              </div>
+
+              <!-- Groupe 4 : Fiches du jury -->
+              <div class="flex flex-col gap-0.5 border-t border-border-subtle pt-2">
+                <p class="px-2 py-0.5 font-label text-label-sm text-ink-secondary">Fiches du jury</p>
+                <button type="button" data-doc-title="Délibération note d&#39;examen" data-doc-upper="FICHE DE DÉLIBÉRATION NOTE D&#39;EXAMEN" data-doc-format="A4 Portrait" class="edition-cat-item w-full text-left rounded px-2 py-1.5 font-body text-label-sm text-on-surface hover:bg-surface transition-colors duration-state-change ease-state-change whitespace-nowrap">
+                  Délibération note d&#39;examen
+                </button>
+                <button type="button" data-doc-title="Statistiques annuelles des crédits" data-doc-upper="STATISTIQUES ANNUELLES DES CRÉDITS" data-doc-format="A4 Portrait" class="edition-cat-item w-full text-left rounded px-2 py-1.5 font-body text-label-sm text-on-surface hover:bg-surface transition-colors duration-state-change ease-state-change whitespace-nowrap">
+                  Statistiques annuelles des crédits
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Colonne centrale : Paramètres du document choisi (4 cols) -->
+          <section aria-label="Paramètres du document" class="lg:col-span-4 rounded border border-border-hairline bg-surface-card overflow-hidden flex flex-col">
+            <div class="px-4 py-3 border-b border-border-hairline bg-surface flex items-center justify-between gap-2">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Paramètres</h2>
+              <span id="selected-doc-badge" class="inline-flex items-center rounded-md border border-border-hairline bg-surface-card px-2 py-0.5 font-label text-label-sm text-primary whitespace-nowrap">PV des notes</span>
+            </div>
+
+            <form class="p-4 flex-1 flex flex-col justify-between gap-4">
+              <div class="flex flex-col gap-3">
+                <div class="flex flex-col gap-1">
+                  <label for="param-annee" class="font-label text-label-sm text-on-surface">Année académique</label>
+                  <select id="param-annee" class="w-full rounded border border-border-hairline bg-surface-card py-2 px-3 font-body text-body-md text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                    <option value="2026-2027" selected>2026-2027</option>
+                    <option value="2025-2026">2025-2026</option>
+                  </select>
+                </div>
+
+                <div class="flex flex-col gap-1">
+                  <label for="param-session" class="font-label text-label-sm text-on-surface">Session</label>
+                  <select id="param-session" class="w-full rounded border border-border-hairline bg-surface-card py-2 px-3 font-body text-body-md text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                    <option value="Session normale – Semestre 1" selected>Normale – Semestre 1</option>
+                    <option value="Session normale – Semestre 2">Normale – Semestre 2</option>
+                    <option value="Session de rattrapage">Rattrapage</option>
+                  </select>
+                </div>
+
+                <div class="flex flex-col gap-1">
+                  <label for="param-formation" class="font-label text-label-sm text-on-surface">Formation</label>
+                  <select id="param-formation" class="w-full rounded border border-border-hairline bg-surface-card py-2 px-3 font-body text-body-md text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                    <option value="L1 SEG – Sciences économiques et gestion" selected>L1 SEG – Sciences éco. et gestion</option>
+                    <option value="L2 SEG – Sciences économiques et gestion">L2 SEG – Sciences éco. et gestion</option>
+                    <option value="L3 SEG – Sciences économiques et gestion">L3 SEG – Sciences éco. et gestion</option>
+                  </select>
+                </div>
+
+                <div class="flex flex-col gap-1">
+                  <label for="param-matiere" class="font-label text-label-sm text-on-surface">Matière</label>
+                  <select id="param-matiere" class="w-full rounded border border-border-hairline bg-surface-card py-2 px-3 font-body text-body-md text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                    <option value="MAE1406 – Macroéconomie" selected>MAE1406 – Macroéconomie</option>
+                    <option value="ECO2401 – Microéconomie">ECO2401 – Microéconomie</option>
+                    <option value="MAT1402 – Mathématiques">MAT1402 – Mathématiques</option>
+                  </select>
+                </div>
+
+                <div class="pt-1 border-t border-border-subtle">
+                  <label for="edition-definitive" class="flex items-start gap-2.5 rounded border border-border-hairline bg-surface p-3 cursor-pointer">
+                    <input id="edition-definitive" type="checkbox" class="mt-0.5 rounded border-border-hairline text-primary focus:ring-info">
+                    <span class="flex flex-col">
+                      <span class="font-label text-label-lg text-on-surface">Édition définitive</span>
+                      <span class="font-body text-body-sm text-ink-secondary">Retire la mention « PROVISOIRE » et horodate le document officiel.</span>
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 pt-2 border-t border-border-subtle">
+                <button type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 rounded bg-action px-3 py-2 font-label text-label-lg text-on-action transition-colors duration-state-change ease-state-change hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info focus-visible:ring-offset-2 whitespace-nowrap">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">picture_as_pdf</span>
+                  <span data-design-text-token="label-lg">Générer le PDF</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 rounded border border-border-hairline bg-surface-card px-3 py-2 font-label text-label-lg text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info focus-visible:ring-offset-2 whitespace-nowrap">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">print</span>
+                  <span data-design-text-token="label-lg">Imprimer</span>
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <!-- Colonne droite : Aperçu de la première page du PDF (5 cols) -->
+          <section aria-label="Aperçu de la première page du PDF" class="lg:col-span-5 rounded border border-border-hairline bg-surface-card overflow-hidden flex flex-col">
+            <div class="px-4 py-3 border-b border-border-hairline bg-surface flex items-center justify-between gap-2">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Aperçu · Page 1</h2>
+              <span id="preview-format-badge" class="inline-flex items-center rounded-md border border-border-hairline bg-surface-card px-2 py-0.5 font-label text-label-sm text-ink-secondary whitespace-nowrap">A4 Paysage</span>
+            </div>
+
+            <div class="p-3 bg-surface-muted flex-1 flex flex-col">
+              <!-- Feuille A4 blanche -->
+              <div class="bg-surface-card border border-border-hairline rounded-sm p-3 flex-1 flex flex-col justify-between gap-3">
+                <div class="flex flex-col gap-2.5">
+                  <!-- En-tête officiel bilingue à 3 colonnes avec logos -->
+                  <div class="grid grid-cols-3 items-center gap-1.5 pb-2 border-b-2 border-action text-center">
+                    <div class="font-body text-[9px] leading-tight text-on-surface uppercase">
+                      <p class="font-semibold">République du Cameroun</p>
+                      <p class="normal-case italic text-ink-secondary">Paix – Travail – Patrie</p>
+                      <p class="font-semibold">Université d&#39;Ebolowa</p>
+                      <p>Faculté des Sciences Éco. et de Gestion</p>
+                    </div>
+
+                    <div class="flex justify-center">
+                      <img src="https://lh3.googleusercontent.com/aida/ALJJyrCPXyxHm0HTBVmWgGFY6Pe8meZwWeACTcikpfo4CAyljtL1mubkm7zChaPD7ZfGyDtJGSrishmCpeMAR9AjJs45GbQrN17NjBiX5C9tXLLG4u74QXLaAI9JRfoAIwTEN9xrQete0DbAPu9WNaZlw5PSMWGddIFvg1gdhD4VknoXFAI2pxAbQ_bbFUl1bCP2y4EYgF-gPW1f364P8RtWGrSRGpyPW2K3miwRHthnMo3Xp4bFmsrWYUjA9Q5x" alt="Logo officiel de l&#39;Université d&#39;Ebolowa" class="w-11 h-11 rounded-full object-contain bg-white">
+                    </div>
+
+                    <div class="font-body text-[9px] leading-tight text-on-surface uppercase">
+                      <p class="font-semibold">Republic of Cameroon</p>
+                      <p class="normal-case italic text-ink-secondary">Peace – Work – Fatherland</p>
+                      <p class="font-semibold">The University of Ebolowa</p>
+                      <p>Faculty of Economics and Management</p>
+                    </div>
+                  </div>
+
+                  <!-- Titre du document et mention provisoire / définitive -->
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <p id="preview-doc-title" class="font-title text-body-md font-bold text-action">PROCÈS-VERBAL DES NOTES – MATIÈRE</p>
+                      <p id="preview-doc-meta" class="font-body text-label-sm text-ink-secondary tabular-nums">2026-2027 · Session normale S1 · L1 SEG · MAE1406</p>
+                    </div>
+                    <span id="preview-status-pill" class="inline-flex items-center rounded border border-warning-border bg-warning-bg px-2 py-0.5 font-label text-label-sm text-on-warning-bg whitespace-nowrap shrink-0">PROVISOIRE</span>
+                  </div>
+
+                  <!-- Extrait du tableau officiel -->
+                  <table class="w-full border-collapse text-left border border-border-hairline tabular-nums">
+                    <thead>
+                      <tr class="bg-surface border-b border-border-hairline font-label text-label-sm text-on-surface">
+                        <th class="px-1.5 py-1 border-r border-border-subtle">Matricule</th>
+                        <th class="px-1.5 py-1 border-r border-border-subtle">Noms et prénoms</th>
+                        <th class="px-1.5 py-1 border-r border-border-subtle text-right">TD</th>
+                        <th class="px-1.5 py-1 border-r border-border-subtle text-right">Exam</th>
+                        <th class="px-1.5 py-1 border-r border-border-subtle text-right">Moy</th>
+                        <th class="px-1.5 py-1 text-center">Déc.</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-border-subtle font-body text-label-sm text-on-surface">
+                      <tr>
+                        <td class="px-1.5 py-1 border-r border-border-subtle whitespace-nowrap">26EM0047A</td>
+                        <td class="px-1.5 py-1 border-r border-border-subtle">AKONO J.-P.</td>
+                        <td class="px-1.5 py-1 border-r border-border-subtle text-right">14,00</td>
+                        <td class="px-1.5 py-1 border-r border-border-subtle text-right">13,50</td>
+                        <td class="px-1.5 py-1 border-r border-border-subtle text-right font-semibold">13,65</td>
+                        <td class="px-1.5 py-1 text-center">VA</td>
+                      </tr>
+                      <tr class="bg-surface">
+                        <td class="px-1.5 py-1 border-r border-border-subtle whitespace-nowrap">26EM0118C</td>
+                        <td class="px-1.5 py-1 border-r border-border-subtle">MBARGA Solange</td>
+                        <td class="px-1.5 py-1 border-r border-border-subtle text-right">12,00</td>
+                        <td class="px-1.5 py-1 border-r border-border-subtle text-right">13,50</td>
+                        <td class="px-1.5 py-1 border-r border-border-subtle text-right font-semibold">13,05</td>
+                        <td class="px-1.5 py-1 text-center">VA</td>
+                      </tr>
+                      <tr>
+                        <td class="px-1.5 py-1 border-r border-border-subtle whitespace-nowrap">26EM0137A</td>
+                        <td class="px-1.5 py-1 border-r border-border-subtle">NGONO Marie</td>
+                        <td class="px-1.5 py-1 border-r border-border-subtle text-right">11,50</td>
+                        <td class="px-1.5 py-1 border-r border-border-subtle text-right">10,00</td>
+                        <td class="px-1.5 py-1 border-r border-border-subtle text-right font-semibold">10,45</td>
+                        <td class="px-1.5 py-1 text-center">VA</td>
+                      </tr>
+                      <tr class="bg-surface">
+                        <td class="px-1.5 py-1 border-r border-border-subtle whitespace-nowrap">26EM0295A</td>
+                        <td class="px-1.5 py-1 border-r border-border-subtle">NDOUMBE Arnaud</td>
+                        <td class="px-1.5 py-1 border-r border-border-subtle text-right">09,00</td>
+                        <td class="px-1.5 py-1 border-r border-border-subtle text-right">07,50</td>
+                        <td class="px-1.5 py-1 border-r border-border-subtle text-right font-semibold">07,95</td>
+                        <td class="px-1.5 py-1 text-center">NV</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Pied de page officiel de l'aperçu -->
+                <div class="pt-2 border-t border-border-subtle flex items-center justify-between font-body text-label-sm text-ink-secondary">
+                  <span>Le Chef de Département</span>
+                  <span>Ébolowa, le 20/02/2027</span>
+                  <span>Le Doyen</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- En bas : Mes dernières éditions -->
+        <section aria-label="Mes dernières éditions" class="rounded border border-border-hairline bg-surface-card overflow-hidden">
+          <div class="px-4 py-3 border-b border-border-hairline bg-surface flex items-center justify-between gap-2">
+            <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Mes dernières éditions</h2>
+            <span class="font-body text-body-sm text-ink-secondary tabular-nums">4 documents récents</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-left">
+              <thead>
+                <tr class="border-b border-border-hairline bg-surface">
+                  <th scope="col" class="px-4 py-2.5 font-label text-label-sm text-primary">Document</th>
+                  <th scope="col" class="px-4 py-2.5 font-label text-label-sm text-primary">Paramètres</th>
+                  <th scope="col" class="px-4 py-2.5 font-label text-label-sm text-primary">Statut</th>
+                  <th scope="col" class="px-4 py-2.5 font-label text-label-sm text-primary whitespace-nowrap">Généré le</th>
+                  <th scope="col" class="px-4 py-2.5 font-label text-label-sm text-primary text-right whitespace-nowrap">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border-subtle font-body text-body-sm text-on-surface tabular-nums">
+                <tr class="odd:bg-surface-card even:bg-surface">
+                  <td class="px-4 py-2.5 font-label text-label-sm text-on-surface whitespace-nowrap">PV des notes</td>
+                  <td class="px-4 py-2.5 text-ink-secondary">2026-2027 · Normale S1 · L1 SEG · MAE1406 Macroéconomie</td>
+                  <td class="px-4 py-2.5 whitespace-nowrap">
+                    <span class="inline-flex items-center rounded-md border border-warning-border bg-warning-bg px-2 py-0.5 font-label text-label-sm text-on-warning-bg">Provisoire</span>
+                  </td>
+                  <td class="px-4 py-2.5 whitespace-nowrap">20/02/2027 à 14:18</td>
+                  <td class="px-4 py-2.5 text-right whitespace-nowrap">
+                    <button type="button" class="inline-flex items-center gap-1 font-label text-label-sm text-action hover:underline whitespace-nowrap">
+                      <span class="material-symbols-outlined text-body-md" aria-hidden="true">download</span>
+                      <span>Télécharger PDF</span>
+                    </button>
+                  </td>
+                </tr>
+                <tr class="odd:bg-surface-card even:bg-surface">
+                  <td class="px-4 py-2.5 font-label text-label-sm text-on-surface whitespace-nowrap">Délibération note d&#39;examen</td>
+                  <td class="px-4 py-2.5 text-ink-secondary">2026-2027 · Normale S3 · L2 SEG · MAT1402 Mathématiques</td>
+                  <td class="px-4 py-2.5 whitespace-nowrap">
+                    <span class="inline-flex items-center rounded-md border border-success-border bg-success-bg px-2 py-0.5 font-label text-label-sm text-on-success-bg">Définitive</span>
+                  </td>
+                  <td class="px-4 py-2.5 whitespace-nowrap">20/02/2027 à 11:05</td>
+                  <td class="px-4 py-2.5 text-right whitespace-nowrap">
+                    <button type="button" class="inline-flex items-center gap-1 font-label text-label-sm text-action hover:underline whitespace-nowrap">
+                      <span class="material-symbols-outlined text-body-md" aria-hidden="true">download</span>
+                      <span>Télécharger PDF</span>
+                    </button>
+                  </td>
+                </tr>
+                <tr class="odd:bg-surface-card even:bg-surface">
+                  <td class="px-4 py-2.5 font-label text-label-sm text-on-surface whitespace-nowrap">Résultats retenus</td>
+                  <td class="px-4 py-2.5 text-ink-secondary">2026-2027 · Normale S1 · Toutes formations (Usage interne)</td>
+                  <td class="px-4 py-2.5 whitespace-nowrap">
+                    <span class="inline-flex items-center rounded-md border border-info-border bg-info-bg px-2 py-0.5 font-label text-label-sm text-on-info-bg">Interne</span>
+                  </td>
+                  <td class="px-4 py-2.5 whitespace-nowrap">19/02/2027 à 16:42</td>
+                  <td class="px-4 py-2.5 text-right whitespace-nowrap">
+                    <button type="button" class="inline-flex items-center gap-1 font-label text-label-sm text-action hover:underline whitespace-nowrap">
+                      <span class="material-symbols-outlined text-body-md" aria-hidden="true">download</span>
+                      <span>Télécharger PDF</span>
+                    </button>
+                  </td>
+                </tr>
+                <tr class="odd:bg-surface-card even:bg-surface">
+                  <td class="px-4 py-2.5 font-label text-label-sm text-on-surface whitespace-nowrap">Relevé de notes</td>
+                  <td class="px-4 py-2.5 text-ink-secondary">2025-2026 · ESSOMBA Luc (25EM0084B) · Licence 1 SEG</td>
+                  <td class="px-4 py-2.5 whitespace-nowrap">
+                    <span class="inline-flex items-center rounded-md border border-success-border bg-success-bg px-2 py-0.5 font-label text-label-sm text-on-success-bg">Définitive</span>
+                  </td>
+                  <td class="px-4 py-2.5 whitespace-nowrap">18/02/2027 à 09:30</td>
+                  <td class="px-4 py-2.5 text-right whitespace-nowrap">
+                    <button type="button" class="inline-flex items-center gap-1 font-label text-label-sm text-action hover:underline whitespace-nowrap">
+                      <span class="material-symbols-outlined text-body-md" aria-hidden="true">download</span>
+                      <span>Télécharger PDF</span>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const items = document.querySelectorAll('.edition-cat-item');
+      const selectedBadge = document.getElementById('selected-doc-badge');
+      const previewTitle = document.getElementById('preview-doc-title');
+      const previewFormat = document.getElementById('preview-format-badge');
+      const defCheckbox = document.getElementById('edition-definitive');
+      const statusPill = document.getElementById('preview-status-pill');
+
+      items.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          items.forEach((el) => {
+            el.classList.remove('bg-primary-container', 'text-on-primary-container', 'font-label');
+            el.classList.add('font-body', 'text-on-surface', 'hover:bg-surface');
+          });
+          btn.classList.remove('font-body', 'text-on-surface', 'hover:bg-surface');
+          btn.classList.add('bg-primary-container', 'text-on-primary-container', 'font-label');
+
+          if (selectedBadge) selectedBadge.textContent = btn.dataset.docTitle || '';
+          if (previewTitle) previewTitle.textContent = btn.dataset.docUpper || '';
+          if (previewFormat) previewFormat.textContent = btn.dataset.docFormat || 'A4 Portrait';
+        });
+      });
+
+      if (defCheckbox && statusPill) {
+        defCheckbox.addEventListener('change', () => {
+          if (defCheckbox.checked) {
+            statusPill.textContent = 'ÉDITION DÉFINITIVE';
+            statusPill.className = 'inline-flex items-center rounded border border-success-border bg-success-bg px-2 py-0.5 font-label text-label-sm text-on-success-bg whitespace-nowrap shrink-0';
+          } else {
+            statusPill.textContent = 'PROVISOIRE';
+            statusPill.className = 'inline-flex items-center rounded border border-warning-border bg-warning-bg px-2 py-0.5 font-label text-label-sm text-on-warning-bg whitespace-nowrap shrink-0';
+          }
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

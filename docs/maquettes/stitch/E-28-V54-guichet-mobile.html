@@ -1,0 +1,537 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guichet mobile de préinscription — Gestion académique – FSEG</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1A4A2E',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#143B24',
+        'primary-container': '#E9F2EC',
+        'on-primary-container': '#1A4A2E',
+        'action': '#1A4A2E',
+        'on-action': '#FFFFFF',
+        'action-hover': '#143B24',
+        'surface': '#F7F7F7',
+        'on-surface': '#1A1A1A',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#1A1A1A',
+        'surface-login': '#F7F7F7',
+        'surface-muted': '#EFEFEF',
+        'on-surface-muted': '#595959',
+        'ink-secondary': '#595959',
+        'nav-text': '#DCE8E0',
+        'nav-active-bg': '#25633E',
+        'on-nav-active': '#FFFFFF',
+        'gold-accent': '#C9A227',
+        'border-hairline': '#E0E2E0',
+        'border-subtle': '#EDEDEC',
+        'success': '#1A4A2E',
+        'success-bg': '#E9F2EC',
+        'on-success-bg': '#1A4A2E',
+        'success-border': '#7EA68C',
+        'warning-bg': '#FBF6E6',
+        'on-warning-bg': '#6E560B',
+        'warning-border': '#C9A227',
+        'info': '#1A4A2E',
+        'info-bg': '#E9F2EC',
+        'on-info-bg': '#1A4A2E',
+        'info-border': '#7EA68C',
+        'danger': '#A33A2B',
+        'on-danger': '#FFFFFF',
+        'danger-bg': '#FBECE9',
+        'on-danger-bg': '#7D281C',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+        'login-card': '420px',
+      },
+      fontFamily: {
+        'display': ['"Public Sans"', 'sans-serif'],
+        'headline': ['"Public Sans"', 'sans-serif'],
+        'title': ['"Public Sans"', 'sans-serif'],
+        'body': ['"Public Sans"', 'sans-serif'],
+        'label': ['"Public Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Barre supérieure verte (sans menu latéral complet) -->
+    <header class="h-16 shrink-0 bg-primary text-on-primary px-gutter-lg flex items-center justify-between gap-gutter-md border-b border-primary-hover">
+      <div class="flex items-center gap-3 min-w-0">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCPXyxHm0HTBVmWgGFY6Pe8meZwWeACTcikpfo4CAyljtL1mubkm7zChaPD7ZfGyDtJGSrishmCpeMAR9AjJs45GbQrN17NjBiX5C9tXLLG4u74QXLaAI9JRfoAIwTEN9xrQete0DbAPu9WNaZlw5PSMWGddIFvg1gdhD4VknoXFAI2pxAbQ_bbFUl1bCP2y4EYgF-gPW1f364P8RtWGrSRGpyPW2K3miwRHthnMo3Xp4bFmsrWYUjA9Q5x" alt="Logo de l&#39;Université d&#39;Ebolowa" class="w-10 h-10 shrink-0 rounded-full object-contain bg-white">
+        <div class="min-w-0">
+          <h1 class="font-title text-title-md text-on-primary leading-tight" data-design-text-token="title-md">Guichet mobile · Préinscription 2026-2027</h1>
+          <p class="font-label text-label-sm text-nav-text" data-design-text-token="label-sm">Faculté des Sciences Économiques et de Gestion · Université d&#39;Ebolowa</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-md shrink-0">
+        <button id="btn-site-jour" type="button" class="inline-flex items-center gap-1.5 rounded border border-gold-accent bg-primary-hover px-3 py-1.5 font-label text-label-sm text-on-primary hover:bg-nav-active-bg transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md text-gold-accent" aria-hidden="true">location_on</span>
+          <span id="header-site-name" data-design-text-token="label-sm">Lycée de Sangmélima</span>
+          <span class="material-symbols-outlined text-body-md text-nav-text" aria-hidden="true">edit</span>
+        </button>
+
+        <div class="h-6 w-px bg-primary-hover" aria-hidden="true"></div>
+
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded bg-nav-active-bg text-on-nav-active flex items-center justify-center font-label text-label-sm">
+            <span data-design-text-token="label-sm">MN</span>
+          </div>
+          <div class="leading-tight">
+            <p class="font-label text-label-lg text-on-primary" data-design-text-token="label-lg">M. Ndongo</p>
+            <p class="font-label text-label-sm text-nav-text" data-design-text-token="label-sm">Agent de préinscription</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Bandeau d'état hors ligne -->
+    <div role="status" class="bg-warning-bg border-b border-warning-border px-gutter-lg py-2.5 flex items-center justify-between gap-gutter-md text-on-warning-bg">
+      <div class="flex items-center gap-2.5">
+        <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">cloud_off</span>
+        <p class="font-label text-label-lg tabular-nums" data-design-text-token="label-lg">
+          Hors ligne · 37 dossiers enregistrés sur ce portable, en attente d&#39;envoi · paquet de campagne valable jusqu&#39;au 18/12/2026
+        </p>
+      </div>
+      <span class="inline-flex items-center rounded-md border border-warning-border bg-surface-card px-2.5 py-0.5 font-label text-label-sm text-on-warning-bg shrink-0" data-design-text-token="label-sm">
+        Mode local actif
+      </span>
+    </div>
+
+    <!-- Contenu principal : liste à gauche, aperçu du récépissé provisoire à droite -->
+    <main class="flex-1 p-page-margin grid grid-cols-12 gap-gutter-lg items-start">
+
+      <!-- Colonne gauche : compteurs, action principale et liste des dossiers -->
+      <div class="col-span-7 flex flex-col gap-gutter-md min-w-0">
+
+        <!-- Compteurs du jour + grand bouton vert Nouveau dossier -->
+        <section aria-label="Synthèse du jour" class="grid grid-cols-12 gap-gutter-md items-stretch">
+          <div class="col-span-8 grid grid-cols-3 gap-gutter-sm items-stretch">
+            <div class="h-full rounded border border-border-hairline bg-surface-card p-3.5 flex flex-col justify-between gap-1">
+              <span class="font-label text-label-sm text-ink-secondary" data-design-text-token="label-sm">Dossiers saisis</span>
+              <span class="font-headline text-headline-lg text-primary tabular-nums" data-design-text-token="headline-lg">37</span>
+            </div>
+            <div class="h-full rounded border border-success-border bg-success-bg p-3.5 flex flex-col justify-between gap-1">
+              <span class="font-label text-label-sm text-on-success-bg" data-design-text-token="label-sm">Prêts à envoyer</span>
+              <span class="font-headline text-headline-lg text-on-success-bg tabular-nums" data-design-text-token="headline-lg">35</span>
+            </div>
+            <div class="h-full rounded border border-border-hairline bg-surface-card p-3.5 flex flex-col justify-between gap-1">
+              <span class="font-label text-label-sm text-ink-secondary" data-design-text-token="label-sm">Brouillons</span>
+              <span class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">2</span>
+            </div>
+          </div>
+
+          <div class="col-span-4 flex">
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full h-full inline-flex items-center justify-center gap-2 rounded bg-action px-4 py-3 font-label text-label-lg text-on-action transition-colors duration-state-change ease-state-change hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">add_circle</span>
+              <span data-design-text-token="label-lg">Nouveau dossier</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Liste des dossiers enregistrés sur le portable -->
+        <section aria-labelledby="titre-liste-dossiers" class="rounded border border-border-hairline bg-surface-card overflow-hidden">
+          <div class="px-4 py-3 border-b border-border-hairline flex items-center justify-between gap-2">
+            <h2 id="titre-liste-dossiers" class="font-title text-title-md text-primary" data-design-text-token="title-md">Dossiers enregistrés sur ce portable</h2>
+            <span class="font-body text-body-sm text-ink-secondary tabular-nums" data-design-text-token="body-sm">Site : Lycée de Sangmélima</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-left">
+              <thead>
+                <tr class="border-b border-border-hairline bg-surface">
+                  <th scope="col" class="px-3 py-2.5 font-label text-label-sm text-primary">N° dépôt</th>
+                  <th scope="col" class="px-3 py-2.5 font-label text-label-sm text-primary">Candidat</th>
+                  <th scope="col" class="px-3 py-2.5 font-label text-label-sm text-primary">Formation</th>
+                  <th scope="col" class="px-3 py-2.5 font-label text-label-sm text-primary">Heure</th>
+                  <th scope="col" class="px-3 py-2.5 font-label text-label-sm text-primary">État</th>
+                  <th scope="col" class="px-3 py-2.5 font-label text-label-sm text-primary text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-dossiers" class="divide-y divide-border-subtle font-body text-body-sm tabular-nums">
+                <tr class="bg-primary-container/50 cursor-pointer" data-num="HL-03-0147" data-nom="ATANGANA Marie" data-formation="Licence 1 – SEG" data-recu="SCB-2026-88412 · 50 000 FCFA" data-heure="14:18">
+                  <td class="px-3 py-2.5 font-label text-label-sm text-primary whitespace-nowrap">HL-03-0147</td>
+                  <td class="px-3 py-2.5 font-medium text-on-surface">ATANGANA Marie</td>
+                  <td class="px-3 py-2.5 text-on-surface whitespace-nowrap">L1 SEG</td>
+                  <td class="px-3 py-2.5 text-ink-secondary whitespace-nowrap">14:18</td>
+                  <td class="px-3 py-2.5 whitespace-nowrap">
+                    <span class="inline-flex items-center rounded-md border border-success-border bg-success-bg px-2 py-0.5 font-label text-label-sm text-on-success-bg">Prêt à envoyer</span>
+                  </td>
+                  <td class="px-3 py-2.5 text-right whitespace-nowrap">
+                    <button type="button" class="inline-flex items-center gap-1 rounded border border-border-hairline bg-surface-card px-2.5 py-1 font-label text-label-sm text-on-surface hover:bg-surface-muted">
+                      <span class="material-symbols-outlined text-body-md" aria-hidden="true">print</span>
+                      <span>Imprimer le récépissé</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <tr class="bg-surface-card hover:bg-surface cursor-pointer" data-num="HL-03-0146" data-nom="MBARGA Jean-Paul" data-formation="Licence 1 – SEG" data-recu="AFR-2026-41209 · 50 000 FCFA" data-heure="14:04">
+                  <td class="px-3 py-2.5 font-label text-label-sm text-primary whitespace-nowrap">HL-03-0146</td>
+                  <td class="px-3 py-2.5 font-medium text-on-surface">MBARGA Jean-Paul</td>
+                  <td class="px-3 py-2.5 text-on-surface whitespace-nowrap">L1 SEG</td>
+                  <td class="px-3 py-2.5 text-ink-secondary whitespace-nowrap">14:04</td>
+                  <td class="px-3 py-2.5 whitespace-nowrap">
+                    <span class="inline-flex items-center rounded-md border border-success-border bg-success-bg px-2 py-0.5 font-label text-label-sm text-on-success-bg">Prêt à envoyer</span>
+                  </td>
+                  <td class="px-3 py-2.5 text-right whitespace-nowrap">
+                    <button type="button" class="inline-flex items-center gap-1 rounded border border-border-hairline bg-surface-card px-2.5 py-1 font-label text-label-sm text-on-surface hover:bg-surface-muted">
+                      <span class="material-symbols-outlined text-body-md" aria-hidden="true">print</span>
+                      <span>Imprimer le récépissé</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <tr class="bg-surface hover:bg-surface-muted/50 cursor-pointer" data-num="HL-03-0145" data-nom="NDZIE Clarisse" data-formation="Licence 3 – CCA" data-recu="En attente de reçu" data-heure="13:51">
+                  <td class="px-3 py-2.5 font-label text-label-sm text-primary whitespace-nowrap">HL-03-0145</td>
+                  <td class="px-3 py-2.5 font-medium text-on-surface">NDZIE Clarisse</td>
+                  <td class="px-3 py-2.5 text-on-surface whitespace-nowrap">L3 CCA</td>
+                  <td class="px-3 py-2.5 text-ink-secondary whitespace-nowrap">13:51</td>
+                  <td class="px-3 py-2.5 whitespace-nowrap">
+                    <span class="inline-flex items-center rounded-md border border-border-hairline bg-surface-muted px-2 py-0.5 font-label text-label-sm text-on-surface-muted">Brouillon</span>
+                  </td>
+                  <td class="px-3 py-2.5 text-right whitespace-nowrap">
+                    <button type="button" class="inline-flex items-center gap-1 rounded border border-border-hairline bg-surface-card px-2.5 py-1 font-label text-label-sm text-on-surface hover:bg-surface-muted">
+                      <span class="material-symbols-outlined text-body-md" aria-hidden="true">print</span>
+                      <span>Imprimer le récépissé</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <tr class="bg-surface-card hover:bg-surface cursor-pointer" data-num="HL-03-0144" data-nom="ESSOMBA Patrick" data-formation="Licence 1 – SEG" data-recu="BIC-2026-19304 · 50 000 FCFA" data-heure="13:37">
+                  <td class="px-3 py-2.5 font-label text-label-sm text-primary whitespace-nowrap">HL-03-0144</td>
+                  <td class="px-3 py-2.5 font-medium text-on-surface">ESSOMBA Patrick</td>
+                  <td class="px-3 py-2.5 text-on-surface whitespace-nowrap">L1 SEG</td>
+                  <td class="px-3 py-2.5 text-ink-secondary whitespace-nowrap">13:37</td>
+                  <td class="px-3 py-2.5 whitespace-nowrap">
+                    <span class="inline-flex items-center rounded-md border border-success-border bg-success-bg px-2 py-0.5 font-label text-label-sm text-on-success-bg">Prêt à envoyer</span>
+                  </td>
+                  <td class="px-3 py-2.5 text-right whitespace-nowrap">
+                    <button type="button" class="inline-flex items-center gap-1 rounded border border-border-hairline bg-surface-card px-2.5 py-1 font-label text-label-sm text-on-surface hover:bg-surface-muted">
+                      <span class="material-symbols-outlined text-body-md" aria-hidden="true">print</span>
+                      <span>Imprimer le récépissé</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <tr class="bg-surface hover:bg-surface-muted/50 cursor-pointer" data-num="HL-03-0143" data-nom="BIKOE Sandrine" data-formation="Master 1 – IES" data-recu="SCB-2026-88375 · 50 000 FCFA" data-heure="13:19">
+                  <td class="px-3 py-2.5 font-label text-label-sm text-primary whitespace-nowrap">HL-03-0143</td>
+                  <td class="px-3 py-2.5 font-medium text-on-surface">BIKOE Sandrine</td>
+                  <td class="px-3 py-2.5 text-on-surface whitespace-nowrap">M1 IES</td>
+                  <td class="px-3 py-2.5 text-ink-secondary whitespace-nowrap">13:19</td>
+                  <td class="px-3 py-2.5 whitespace-nowrap">
+                    <span class="inline-flex items-center rounded-md border border-success-border bg-success-bg px-2 py-0.5 font-label text-label-sm text-on-success-bg">Prêt à envoyer</span>
+                  </td>
+                  <td class="px-3 py-2.5 text-right whitespace-nowrap">
+                    <button type="button" class="inline-flex items-center gap-1 rounded border border-border-hairline bg-surface-card px-2.5 py-1 font-label text-label-sm text-on-surface hover:bg-surface-muted">
+                      <span class="material-symbols-outlined text-body-md" aria-hidden="true">print</span>
+                      <span>Imprimer le récépissé</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <tr class="bg-surface-card hover:bg-surface cursor-pointer" data-num="HL-03-0142" data-nom="ONDOA Fabrice" data-formation="Licence 1 – SEG" data-recu="En attente de reçu" data-heure="12:58">
+                  <td class="px-3 py-2.5 font-label text-label-sm text-primary whitespace-nowrap">HL-03-0142</td>
+                  <td class="px-3 py-2.5 font-medium text-on-surface">ONDOA Fabrice</td>
+                  <td class="px-3 py-2.5 text-on-surface whitespace-nowrap">L1 SEG</td>
+                  <td class="px-3 py-2.5 text-ink-secondary whitespace-nowrap">12:58</td>
+                  <td class="px-3 py-2.5 whitespace-nowrap">
+                    <span class="inline-flex items-center rounded-md border border-border-hairline bg-surface-muted px-2 py-0.5 font-label text-label-sm text-on-surface-muted">Brouillon</span>
+                  </td>
+                  <td class="px-3 py-2.5 text-right whitespace-nowrap">
+                    <button type="button" class="inline-flex items-center gap-1 rounded border border-border-hairline bg-surface-card px-2.5 py-1 font-label text-label-sm text-on-surface hover:bg-surface-muted">
+                      <span class="material-symbols-outlined text-body-md" aria-hidden="true">print</span>
+                      <span>Imprimer le récépissé</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <tr class="bg-surface hover:bg-surface-muted/50 cursor-pointer" data-num="HL-03-0141" data-nom="FOTSO Mireille" data-formation="Licence 2 – CFIN" data-recu="AFR-2026-41180 · 50 000 FCFA" data-heure="12:41">
+                  <td class="px-3 py-2.5 font-label text-label-sm text-primary whitespace-nowrap">HL-03-0141</td>
+                  <td class="px-3 py-2.5 font-medium text-on-surface">FOTSO Mireille</td>
+                  <td class="px-3 py-2.5 text-on-surface whitespace-nowrap">L2 CFIN</td>
+                  <td class="px-3 py-2.5 text-ink-secondary whitespace-nowrap">12:41</td>
+                  <td class="px-3 py-2.5 whitespace-nowrap">
+                    <span class="inline-flex items-center rounded-md border border-success-border bg-success-bg px-2 py-0.5 font-label text-label-sm text-on-success-bg">Prêt à envoyer</span>
+                  </td>
+                  <td class="px-3 py-2.5 text-right whitespace-nowrap">
+                    <button type="button" class="inline-flex items-center gap-1 rounded border border-border-hairline bg-surface-card px-2.5 py-1 font-label text-label-sm text-on-surface hover:bg-surface-muted">
+                      <span class="material-symbols-outlined text-body-md" aria-hidden="true">print</span>
+                      <span>Imprimer le récépissé</span>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- Colonne droite : Aperçu du récépissé provisoire -->
+      <aside aria-labelledby="titre-apercu-recepisse" class="col-span-5 rounded border border-border-hairline bg-surface-card p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="titre-apercu-recepisse" class="font-title text-title-md text-primary" data-design-text-token="title-md">Aperçu — Récépissé provisoire</h2>
+          <span id="preview-badge-num" class="inline-flex items-center rounded-md border border-info-border bg-info-bg px-2 py-0.5 font-label text-label-sm text-on-info-bg tabular-nums" data-design-text-token="label-sm">HL-03-0147</span>
+        </div>
+
+        <!-- Feuille du récépissé provisoire -->
+        <div class="rounded border border-border-hairline bg-surface-card p-4 flex flex-col gap-3">
+
+          <!-- En-tête de l'université -->
+          <div class="grid grid-cols-12 items-center gap-2 pb-2.5 border-b-2 border-primary">
+            <div class="col-span-2 flex justify-center">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCPXyxHm0HTBVmWgGFY6Pe8meZwWeACTcikpfo4CAyljtL1mubkm7zChaPD7ZfGyDtJGSrishmCpeMAR9AjJs45GbQrN17NjBiX5C9tXLLG4u74QXLaAI9JRfoAIwTEN9xrQete0DbAPu9WNaZlw5PSMWGddIFvg1gdhD4VknoXFAI2pxAbQ_bbFUl1bCP2y4EYgF-gPW1f364P8RtWGrSRGpyPW2K3miwRHthnMo3Xp4bFmsrWYUjA9Q5x" alt="Logo de l&#39;Université d&#39;Ebolowa" class="w-12 h-12 rounded-full object-contain bg-white">
+            </div>
+            <div class="col-span-10 text-center">
+              <p class="font-label text-label-sm text-on-surface uppercase">République du Cameroun · Paix – Travail – Patrie</p>
+              <p class="font-label text-label-lg text-primary uppercase">Université d&#39;Ebolowa</p>
+              <p class="font-body text-body-sm text-ink-secondary">Faculté des Sciences Économiques et de Gestion</p>
+            </div>
+          </div>
+
+          <!-- Titre et numéro + QR code -->
+          <div class="flex items-start justify-between gap-3 border-b border-border-subtle pb-2.5">
+            <div>
+              <h3 class="font-headline text-headline-md text-primary uppercase" data-design-text-token="headline-md">RÉCÉPISSÉ PROVISOIRE DE DÉPÔT</h3>
+              <p class="font-body text-body-sm text-ink-secondary mt-0.5" data-design-text-token="body-sm">Campagne de préinscription 2026-2027</p>
+              <p class="font-label text-label-lg text-on-surface mt-1.5 tabular-nums" data-design-text-token="label-lg">
+                N° de dépôt : <span id="preview-num" class="text-primary">HL-03-0147</span>
+              </p>
+            </div>
+
+            <!-- Code QR sobre en SVG -->
+            <div class="shrink-0 flex flex-col items-center gap-1">
+              <svg viewBox="0 0 42 42" class="w-16 h-16 border border-border-hairline p-1 bg-surface-card" role="img" aria-label="Code QR du récépissé HL-03-0147">
+                <rect x="2" y="2" width="12" height="12" fill="#1A1A1A"></rect>
+                <rect x="4" y="4" width="8" height="8" fill="#FFFFFF"></rect>
+                <rect x="6" y="6" width="4" height="4" fill="#1A1A1A"></rect>
+                <rect x="28" y="2" width="12" height="12" fill="#1A1A1A"></rect>
+                <rect x="30" y="4" width="8" height="8" fill="#FFFFFF"></rect>
+                <rect x="32" y="6" width="4" height="4" fill="#1A1A1A"></rect>
+                <rect x="2" y="28" width="12" height="12" fill="#1A1A1A"></rect>
+                <rect x="4" y="30" width="8" height="8" fill="#FFFFFF"></rect>
+                <rect x="6" y="32" width="4" height="4" fill="#1A1A1A"></rect>
+                <rect x="17" y="4" width="3" height="3" fill="#1A1A1A"></rect>
+                <rect x="22" y="7" width="4" height="3" fill="#1A1A1A"></rect>
+                <rect x="17" y="12" width="6" height="3" fill="#1A1A1A"></rect>
+                <rect x="4" y="17" width="4" height="4" fill="#1A1A1A"></rect>
+                <rect x="11" y="18" width="5" height="3" fill="#1A1A1A"></rect>
+                <rect x="19" y="18" width="5" height="5" fill="#1A1A1A"></rect>
+                <rect x="27" y="17" width="4" height="4" fill="#1A1A1A"></rect>
+                <rect x="34" y="18" width="6" height="3" fill="#1A1A1A"></rect>
+                <rect x="17" y="26" width="4" height="4" fill="#1A1A1A"></rect>
+                <rect x="24" y="25" width="5" height="3" fill="#1A1A1A"></rect>
+                <rect x="32" y="25" width="4" height="5" fill="#1A1A1A"></rect>
+                <rect x="20" y="33" width="6" height="4" fill="#1A1A1A"></rect>
+                <rect x="29" y="34" width="4" height="6" fill="#1A1A1A"></rect>
+                <rect x="36" y="32" width="4" height="5" fill="#1A1A1A"></rect>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Informations du candidat -->
+          <dl class="grid grid-cols-2 gap-x-4 gap-y-1.5 font-body text-body-sm">
+            <div>
+              <dt class="text-ink-secondary">Nom du candidat</dt>
+              <dd id="preview-nom" class="font-label text-label-lg text-on-surface">ATANGANA Marie</dd>
+            </div>
+            <div>
+              <dt class="text-ink-secondary">Formation demandée</dt>
+              <dd id="preview-formation" class="font-label text-label-lg text-on-surface">Licence 1 – SEG</dd>
+            </div>
+            <div>
+              <dt class="text-ink-secondary">Reçu bancaire</dt>
+              <dd id="preview-recu" class="font-label text-label-sm text-on-surface tabular-nums">SCB-2026-88412 · 50 000 FCFA</dd>
+            </div>
+            <div>
+              <dt class="text-ink-secondary">Date et lieu de dépôt</dt>
+              <dd id="preview-date-lieu" class="font-label text-label-sm text-on-surface tabular-nums">03/12/2026 · Lycée de Sangmélima</dd>
+            </div>
+          </dl>
+
+          <!-- Pièces reçues cochées -->
+          <div class="rounded border border-border-hairline bg-surface p-2.5">
+            <p class="font-label text-label-sm text-primary mb-1.5" data-design-text-token="label-sm">Pièces reçues</p>
+            <div class="grid grid-cols-2 gap-1.5 font-body text-body-sm text-on-surface">
+              <div class="flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-body-md text-primary" aria-hidden="true">check_box</span>
+                <span>Copie certifiée du BAC</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-body-md text-primary" aria-hidden="true">check_box</span>
+                <span>Acte de naissance</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-body-md text-primary" aria-hidden="true">check_box</span>
+                <span>2 photos d&#39;identité</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-body-md text-primary" aria-hidden="true">check_box</span>
+                <span>Reçu de paiement</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Encadré bien visible : Rendez-vous de retrait -->
+          <div class="rounded border-2 border-primary bg-primary-container px-3.5 py-2.5 text-on-primary-container">
+            <p id="preview-rdv" class="font-label text-label-lg leading-snug" data-design-text-token="label-lg">
+              Rendez-vous de retrait de votre fiche de préinscription : lundi 15/12/2026, 9 h, Lycée de Sangmélima, salle 3
+            </p>
+          </div>
+
+          <!-- Note légale en italique -->
+          <p class="font-body text-body-sm italic text-ink-secondary leading-snug" data-design-text-token="body-sm">
+            Ce récépissé n&#39;est pas une admission. Votre fiche de préinscription, avec votre matricule, vous sera remise au rendez-vous sur présentation de ce récépissé.
+          </p>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Fenêtre modale « Site du jour » (premier lancement de la journée / modification) -->
+  <div id="modal-site-jour" class="hidden fixed inset-0 z-50 bg-on-surface/50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-site-titre">
+    <div class="w-full max-w-md rounded border border-border-hairline bg-surface-card p-5 flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-border-hairline pb-2.5">
+        <h2 id="modal-site-titre" class="font-headline text-headline-md text-primary" data-design-text-token="headline-md">Site du jour</h2>
+        <button id="btn-close-modal" type="button" aria-label="Fermer la fenêtre" class="rounded border border-border-hairline bg-surface-card p-1.5 text-on-surface hover:bg-surface-muted">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <form id="form-site-jour" class="flex flex-col gap-3">
+        <div class="flex flex-col gap-1">
+          <label for="input-site-nom" class="font-label text-label-sm text-on-surface">Nom du site</label>
+          <input id="input-site-nom" type="text" value="Lycée de Sangmélima" class="rounded border border-border-hairline bg-surface-card px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label for="input-rdv-date" class="font-label text-label-sm text-on-surface">Date et heure du rendez-vous de retrait</label>
+          <input id="input-rdv-date" type="text" value="lundi 15/12/2026, 9 h, Lycée de Sangmélima, salle 3" class="rounded border border-border-hairline bg-surface-card px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-border-hairline">
+          <button id="btn-cancel-modal" type="button" class="rounded border border-border-hairline bg-surface-card px-4 py-2 font-label text-label-lg text-on-surface hover:bg-surface-muted">
+            Annuler
+          </button>
+          <button type="submit" class="rounded bg-action px-4 py-2 font-label text-label-lg text-on-action hover:bg-action-hover">
+            Enregistrer le site
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var rows = document.querySelectorAll('#tbody-dossiers tr');
+      var previewBadge = document.getElementById('preview-badge-num');
+      var previewNum = document.getElementById('preview-num');
+      var previewNom = document.getElementById('preview-nom');
+      var previewFormation = document.getElementById('preview-formation');
+      var previewRecu = document.getElementById('preview-recu');
+
+      rows.forEach(function (row) {
+        row.addEventListener('click', function () {
+          rows.forEach(function (r) { r.classList.remove('bg-primary-container/50'); });
+          row.classList.add('bg-primary-container/50');
+          previewBadge.textContent = row.dataset.num;
+          previewNum.textContent = row.dataset.num;
+          previewNom.textContent = row.dataset.nom;
+          previewFormation.textContent = row.dataset.formation;
+          previewRecu.textContent = row.dataset.recu;
+        });
+      });
+
+      var modal = document.getElementById('modal-site-jour');
+      var btnOpen = document.getElementById('btn-site-jour');
+      var btnClose = document.getElementById('btn-close-modal');
+      var btnCancel = document.getElementById('btn-cancel-modal');
+      var formSite = document.getElementById('form-site-jour');
+      var headerSite = document.getElementById('header-site-name');
+      var previewDateLieu = document.getElementById('preview-date-lieu');
+      var previewRdv = document.getElementById('preview-rdv');
+
+      function closeModal() { modal.classList.add('hidden'); }
+      btnOpen.addEventListener('click', function () { modal.classList.remove('hidden'); });
+      btnClose.addEventListener('click', closeModal);
+      btnCancel.addEventListener('click', closeModal);
+
+      formSite.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var siteVal = document.getElementById('input-site-nom').value.trim();
+        var rdvVal = document.getElementById('input-rdv-date').value.trim();
+        if (siteVal) {
+          headerSite.textContent = siteVal;
+          previewDateLieu.textContent = '03/12/2026 · ' + siteVal;
+        }
+        if (rdvVal) {
+          previewRdv.textContent = 'Rendez-vous de retrait de votre fiche de préinscription : ' + rdvVal;
+        }
+        closeModal();
+      });
+    })();
+  </script>
+
+
+</body></html>

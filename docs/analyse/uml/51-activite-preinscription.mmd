@@ -1,0 +1,21 @@
+%% titre: Activité — préinscription au guichet
+%% legende: Circuit proposé (É-23) ; il sera ajusté aux réponses au questionnaire complémentaire QV/2026-02.
+flowchart LR
+  subgraph G1["Dépôt du dossier"]
+    direction TB
+    A([Candidat au guichet]) --> B[Paiement de 11 000 FCFA à la banque]
+    B --> C[Saisie du dossier et des pièces]
+    C --> D{Pièces complètes et bordereau unique ?}
+    D -- non --> E[Dossier incomplet : motif communiqué]
+    E --> C
+  end
+  subgraph G2["Validation"]
+    direction TB
+    F{Doublon possible ?} -- oui --> G[Rattacher à l'étudiant existant ou confirmer nouveau]
+    F -- non --> H[Validation]
+    G --> H
+    H --> I[Matricule attribué, fiche étudiant créée]
+    I --> J[Fiche de préinscription imprimée]
+    J --> K([Inscription et paiement des droits])
+  end
+  D -- oui --> F

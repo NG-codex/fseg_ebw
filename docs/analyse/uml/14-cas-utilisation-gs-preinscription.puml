@@ -1,0 +1,63 @@
+' titre: Cas d'utilisation — gestionnaire de scolarité (2/3) : préinscription et étudiants
+' legende: Écrans É-05, É-06, É-23, É-24. Fiche détaillée : UC-01. Le matricule n'est jamais modifié ; l'identité ne change que par une correction validée.
+@startuml
+skinparam shadowing false
+skinparam dpi 170
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam actorStyle stick
+skinparam packageStyle rectangle
+skinparam ActorBorderColor #1A1A1A
+skinparam ActorBackgroundColor #FFFFFF
+skinparam UsecaseBackgroundColor #FFFFFF
+skinparam UsecaseBorderColor #1A1A1A
+skinparam RectangleBorderColor #1A1A1A
+skinparam PackageBorderColor #777777
+skinparam NoteBackgroundColor #F4F4F4
+skinparam NoteBorderColor #999999
+skinparam ArrowColor #1A1A1A
+left to right direction
+actor "Gestionnaire\nde scolarité" as GS
+actor "Responsable\nde la faculté" as RF
+actor "Responsable\ndes examens" as RE
+  package "Préinscription" {
+    usecase "Préparer et ouvrir\nla campagne (F-66)" as P1
+    usecase "Saisir un dossier\nau guichet (F-63)" as P2
+    usecase "Rechercher les doublons" as P3
+    usecase "Enregistrer et contrôler\nle reçu bancaire" as P4
+    usecase "Déclarer le dossier incomplet\nou le rejeter (motif)" as P5
+    usecase "Valider le dossier et attribuer\nle matricule (F-64)" as P6
+    usecase "Imprimer la fiche\nde préinscription" as P7
+    usecase "Suivre la liste des préinscrits" as P8
+    usecase "Préinscrire hors ligne sur un\nsite éloigné, synchroniser (F-72, 1.1)" as P9
+    usecase "Lire le dossier numérique\ndu candidat (F-73, 1.1)" as P10
+  }
+  package "Étudiants" {
+    usecase "Rechercher et consulter\nun étudiant (F-09)" as S1
+    usecase "Mettre à jour adresse,\ntéléphone, courriel (F-08)" as S2
+    usecase "Demander une correction\nd'identité (F-65)" as S3
+    usecase "Bloquer ou débloquer\nun matricule (F-69, V1.1)" as S4
+    usecase "Saisir un étudiant manquant\n(secours, F-08bis)" as S5
+    usecase "Importer les étudiants\n(reprise SYGETU, F-07)" as S6
+  }
+P1 -- GS
+P2 -- GS
+P6 -- GS
+P8 -- GS
+P9 -- GS
+P10 .> P2 : <<extend>>
+GS -- S1
+GS -- S2
+GS -- S3
+GS -- S4
+GS -- S5
+GS -- S6
+P2 .> P3 : <<include>>
+P2 .> P4 : <<include>>
+P5 .> P2 : <<extend>>
+P6 .> P7 : <<include>>
+P1 -- RF
+S3 -- RF
+S4 -- RF
+S5 -- RE
+@enduml

@@ -1,0 +1,1163 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paramètres de l&#39;établissement — Gestion académique – FSEG</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1A4A2E',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#143B24',
+        'primary-container': '#E9F2EC',
+        'on-primary-container': '#1A4A2E',
+        'action': '#1A4A2E',
+        'on-action': '#FFFFFF',
+        'action-hover': '#143B24',
+        'surface': '#F7F7F7',
+        'on-surface': '#1A1A1A',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#1A1A1A',
+        'surface-login': '#F7F7F7',
+        'surface-muted': '#EFEFEF',
+        'on-surface-muted': '#595959',
+        'ink-secondary': '#595959',
+        'nav-text': '#DCE8E0',
+        'nav-active-bg': '#25633E',
+        'on-nav-active': '#FFFFFF',
+        'gold-accent': '#C9A227',
+        'border-hairline': '#E0E2E0',
+        'border-subtle': '#EDEDEC',
+        'success': '#1A4A2E',
+        'success-bg': '#E9F2EC',
+        'on-success-bg': '#1A4A2E',
+        'success-border': '#7EA68C',
+        'warning-bg': '#FBF6E6',
+        'on-warning-bg': '#6E560B',
+        'warning-border': '#C9A227',
+        'info': '#1A4A2E',
+        'info-bg': '#E9F2EC',
+        'on-info-bg': '#1A4A2E',
+        'info-border': '#7EA68C',
+        'danger': '#A33A2B',
+        'on-danger': '#FFFFFF',
+        'danger-bg': '#FBECE9',
+        'on-danger-bg': '#7D281C',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+        'login-card': '420px',
+      },
+      fontFamily: {
+        'display': ['"Public Sans"', 'sans-serif'],
+        'headline': ['"Public Sans"', 'sans-serif'],
+        'title': ['"Public Sans"', 'sans-serif'],
+        'body': ['"Public Sans"', 'sans-serif'],
+        'label': ['"Public Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Menu latéral gauche vert forêt (240 px = w-60) -->
+    <aside class="w-60 shrink-0 min-h-[1024px] bg-primary text-on-primary flex flex-col border-r border-primary-hover" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="h-16 px-4 flex items-center gap-3 border-b border-primary-hover shrink-0">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCPXyxHm0HTBVmWgGFY6Pe8meZwWeACTcikpfo4CAyljtL1mubkm7zChaPD7ZfGyDtJGSrishmCpeMAR9AjJs45GbQrN17NjBiX5C9tXLLG4u74QXLaAI9JRfoAIwTEN9xrQete0DbAPu9WNaZlw5PSMWGddIFvg1gdhD4VknoXFAI2pxAbQ_bbFUl1bCP2y4EYgF-gPW1f364P8RtWGrSRGpyPW2K3miwRHthnMo3Xp4bFmsrWYUjA9Q5x" alt="Logo de l&#39;Université d&#39;Ebolowa" class="w-10 h-10 shrink-0 rounded-full object-contain bg-white">
+        <div class="min-w-0">
+          <p class="font-title text-title-md text-on-primary leading-tight">FSEG</p>
+          <p class="font-label text-label-sm text-nav-text truncate">Université d&#39;Ebolowa</p>
+        </div>
+      </div>
+
+      <nav aria-label="Navigation principale" class="flex-1 px-2.5 py-3 flex flex-col gap-0.5">
+        <a href="#tableau-de-bord" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="body-md">Tableau de bord</span>
+        </a>
+        <a href="#preinscription" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">assignment_ind</span>
+          <span data-design-text-token="body-md">Préinscription</span>
+        </a>
+        <a href="#etudiants" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">group</span>
+          <span data-design-text-token="body-md">Étudiants</span>
+        </a>
+        <a href="#inscriptions-paiements" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">receipt_long</span>
+          <span data-design-text-token="body-md">Inscriptions et paiements</span>
+        </a>
+        <a href="#parcours" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">school</span>
+          <span data-design-text-token="body-md">Parcours</span>
+        </a>
+
+        <div class="flex flex-col gap-0.5">
+          <a href="#evaluations" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">grading</span>
+            <span data-design-text-token="body-md">Évaluations</span>
+          </a>
+          <div class="ml-5 pl-2.5 border-l border-primary-hover flex flex-col gap-0.5">
+            <a href="#notes-td" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Notes de TD</a>
+            <a href="#entetes-copies" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">En-têtes de copies</a>
+            <a href="#saisie-notes" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Saisie des notes</a>
+            <a href="#controle-levee-anonymat" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Contrôle et levée d&#39;anonymat</a>
+          </div>
+        </div>
+
+        <a href="#sessions-jury" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">event_note</span>
+          <span data-design-text-token="body-md">Sessions et jury</span>
+        </a>
+        <a href="#resultats" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">fact_check</span>
+          <span data-design-text-token="body-md">Résultats</span>
+        </a>
+        <a href="#requetes" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">inbox</span>
+          <span data-design-text-token="body-md">Requêtes</span>
+        </a>
+        <a href="#editions" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">print</span>
+          <span data-design-text-token="body-md">Éditions</span>
+        </a>
+        <a href="#statistiques" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">bar_chart</span>
+          <span data-design-text-token="body-md">Statistiques</span>
+        </a>
+
+        <div class="flex flex-col gap-0.5">
+          <a href="#parametrage" class="flex items-center gap-2.5 rounded px-3 py-1.5 bg-primary-hover text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg">Paramétrage</span>
+          </a>
+          <div class="ml-5 pl-2.5 border-l border-primary-hover flex flex-col gap-0.5">
+            <a href="#etablissement" aria-current="page" class="rounded px-2 py-1 bg-nav-active-bg text-on-nav-active border-l-2 border-gold-accent font-label text-label-sm transition-colors duration-state-change ease-state-change">Établissement</a>
+            <a href="#annees-maquettes" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Années et maquettes</a>
+            <a href="#regles" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Règles</a>
+            <a href="#enseignants-salles" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Enseignants et salles</a>
+            <a href="#parametrage-excel" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Paramétrage par fichier Excel</a>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-0.5">
+          <a href="#administration" class="flex items-center gap-2.5 rounded px-3 py-1.5 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">admin_panel_settings</span>
+            <span data-design-text-token="body-md">Administration</span>
+          </a>
+          <div class="ml-5 pl-2.5 border-l border-primary-hover flex flex-col gap-0.5">
+            <a href="#comptes" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Comptes</a>
+            <a href="#journal" class="rounded px-2 py-1 text-nav-text hover:bg-primary-hover hover:text-on-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">Journal</a>
+          </div>
+        </div>
+      </nav>
+
+      <div class="px-4 py-3 border-t border-primary-hover shrink-0">
+        <p class="font-label text-label-sm text-nav-text">Service des Examens · FSEG</p>
+      </div>
+    </aside>
+
+    <!-- Colonne principale -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- En-tête blanc (64 px = h-16) -->
+      <header class="h-16 shrink-0 bg-surface-card border-b border-border-hairline px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <span class="font-title text-title-md text-primary" data-design-text-token="title-md">Gestion académique – FSEG</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center gap-2">
+            <label for="annee-academique" class="sr-only">Année académique</label>
+            <select id="annee-academique" name="annee-academique" class="rounded border border-border-hairline bg-surface-card py-1.5 pl-3 pr-8 font-label text-label-lg text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+              <option value="2026-2027" selected>Année 2026-2027</option>
+              <option value="2025-2026">Année 2025-2026</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-1.5 rounded border border-border-hairline bg-surface px-2.5 py-1" role="group" aria-label="Sélecteur de langue">
+            <button type="button" aria-pressed="true" class="font-label text-label-sm text-on-surface border-b-2 border-success pb-0.5">FR</button>
+            <span class="text-ink-secondary font-body text-body-sm" aria-hidden="true">|</span>
+            <button type="button" aria-pressed="false" class="font-label text-label-sm text-ink-secondary hover:text-on-surface pb-0.5">EN</button>
+          </div>
+
+          <div class="h-6 w-px bg-border-hairline" aria-hidden="true"></div>
+
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-sm">
+              <span data-design-text-token="label-sm">MN</span>
+            </div>
+            <div class="leading-tight">
+              <p class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">M. Ndongo</p>
+              <p class="font-label text-label-sm text-ink-secondary" data-design-text-token="label-sm">Responsable des examens</p>
+            </div>
+          </div>
+
+          <!-- COMPONENT: button-destructive -->
+          <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="inline-flex items-center justify-center gap-1.5 rounded border border-danger bg-surface-card px-3 py-1.5 font-label text-label-lg text-danger transition-colors duration-state-change ease-state-change hover:bg-danger-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+            <span data-design-text-token="label-lg">Se déconnecter</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Zone principale -->
+      <main class="flex-1 p-page-margin flex flex-col gap-gutter-md">
+
+        <!-- Titre et fil d'Ariane -->
+        <div class="flex flex-col gap-1">
+          <nav aria-label="Fil d&#39;Ariane" class="flex items-center gap-1.5 font-body text-body-sm text-ink-secondary">
+            <a href="#accueil" class="hover:text-primary hover:underline">Accueil</a>
+            <span aria-hidden="true">/</span>
+            <a href="#parametrage" class="hover:text-primary hover:underline">Paramétrage</a>
+            <span aria-hidden="true">/</span>
+            <span class="text-on-surface font-medium" aria-current="page">Paramètres de l&#39;établissement</span>
+          </nav>
+          <h1 class="font-headline text-headline-lg text-primary" data-design-text-token="headline-lg">Paramètres de l&#39;établissement</h1>
+        </div>
+
+        <!-- Onglets de navigation -->
+        <div role="tablist" aria-label="Sections des paramètres de l&#39;établissement" class="flex items-center gap-1 border-b border-border-hairline">
+          <button id="tab-identite" role="tab" type="button" aria-selected="false" aria-controls="panel-identite" class="px-4 py-2.5 font-label text-label-lg text-ink-secondary hover:text-on-surface border-b-2 border-transparent transition-colors duration-state-change ease-state-change">
+            Identité et en-tête
+          </button>
+          <button id="tab-signataires" role="tab" type="button" aria-selected="false" aria-controls="panel-signataires" class="px-4 py-2.5 font-label text-label-lg text-ink-secondary hover:text-on-surface border-b-2 border-transparent transition-colors duration-state-change ease-state-change">
+            Signataires
+          </button>
+          <button id="tab-pied-de-page" role="tab" type="button" aria-selected="true" aria-controls="panel-pied-de-page" class="px-4 py-2.5 font-label text-label-lg text-primary border-b-2 border-primary transition-colors duration-state-change ease-state-change">
+            Pied de page
+          </button>
+        </div>
+
+        <!-- Panneau 1 : Identité et en-tête (contenu existant inchangé) -->
+        <div id="panel-identite" role="tabpanel" aria-labelledby="tab-identite" class="hidden flex-col gap-gutter-md">
+
+        <!-- Bandeau d'information -->
+        <div role="note" class="rounded border border-info-border bg-info-bg px-4 py-3 flex items-center gap-3 text-on-info-bg">
+          <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">info</span>
+          <p class="font-body text-body-md text-on-info-bg" data-design-text-token="body-md">
+            Ces informations apparaissent sur tous les documents imprimés : PV, relevés, listes, fiches.
+          </p>
+        </div>
+
+        <!-- Grille principale : Formulaire à gauche (7 cols), Aperçu A4 Paysage à droite (5 cols) -->
+        <div class="grid grid-cols-12 gap-gutter-lg items-start">
+
+          <!-- Colonne gauche : Formulaire -->
+          <div class="col-span-7 flex flex-col gap-gutter-md">
+
+            <!-- Bloc 1 : Langue de saisie -->
+            <section class="rounded border border-border-hairline bg-surface-card p-5 flex flex-col gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <h2 class="font-title text-title-md text-primary" data-design-text-token="title-md">1. Langue de saisie</h2>
+                <div class="inline-flex rounded border border-border-hairline bg-surface p-0.5" role="group" aria-label="Langue de saisie">
+                  <button type="button" aria-pressed="true" class="rounded-md bg-primary px-3 py-1 font-label text-label-sm text-on-primary">
+                    <span data-design-text-token="label-sm">Français</span>
+                  </button>
+                  <button type="button" aria-pressed="false" class="rounded-md px-3 py-1 font-label text-label-sm text-ink-secondary hover:text-on-surface">
+                    <span data-design-text-token="label-sm">English</span>
+                  </button>
+                </div>
+              </div>
+              <p class="font-body text-body-sm text-ink-secondary" data-design-text-token="body-sm">
+                Saisissez les textes dans une seule langue : la traduction s&#39;affiche automatiquement.
+              </p>
+            </section>
+
+            <!-- Bloc 2 : Identité -->
+            <section class="rounded border border-border-hairline bg-surface-card p-5 flex flex-col gap-4">
+              <h2 class="font-title text-title-md text-primary" data-design-text-token="title-md">2. Identité</h2>
+
+              <!-- Nom de l'université -->
+              <div class="grid grid-cols-12 gap-3 items-end">
+                <div class="col-span-5 flex flex-col gap-1">
+                  <label for="nom-universite" class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Nom de l&#39;université (FR)</label>
+                  <input id="nom-universite" type="text" value="Université d&#39;Ebolowa" class="rounded border border-border-hairline bg-surface-card px-3 py-2 font-body text-body-md text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                </div>
+                <div class="col-span-4 flex flex-col gap-1">
+                  <label for="nom-universite-en" class="font-label text-label-sm text-ink-secondary" data-design-text-token="label-sm">Traduction anglaise</label>
+                  <input id="nom-universite-en" type="text" value="The University of Ebolowa" readonly class="rounded border border-border-hairline bg-surface-muted px-3 py-2 font-body text-body-md text-ink-secondary">
+                </div>
+                <div class="col-span-3">
+                  <button type="button" class="w-full inline-flex items-center justify-center gap-1 rounded border border-border-hairline bg-surface-card px-2.5 py-2 font-label text-label-sm text-action hover:bg-surface-muted">
+                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">edit</span>
+                    <span data-design-text-token="label-sm">Corriger</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Nom de la faculté -->
+              <div class="grid grid-cols-12 gap-3 items-end">
+                <div class="col-span-5 flex flex-col gap-1">
+                  <label for="nom-faculte" class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Nom de la faculté (FR)</label>
+                  <input id="nom-faculte" type="text" value="Faculté des Sciences Économiques et de Gestion" class="rounded border border-border-hairline bg-surface-card px-3 py-2 font-body text-body-md text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                </div>
+                <div class="col-span-4 flex flex-col gap-1">
+                  <label for="nom-faculte-en" class="font-label text-label-sm text-ink-secondary" data-design-text-token="label-sm">Traduction anglaise</label>
+                  <input id="nom-faculte-en" type="text" value="Faculty of Economics and Management" readonly class="rounded border border-border-hairline bg-surface-muted px-3 py-2 font-body text-body-md text-ink-secondary">
+                </div>
+                <div class="col-span-3">
+                  <button type="button" class="w-full inline-flex items-center justify-center gap-1 rounded border border-border-hairline bg-surface-card px-2.5 py-2 font-label text-label-sm text-action hover:bg-surface-muted">
+                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">edit</span>
+                    <span data-design-text-token="label-sm">Corriger</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Sigles -->
+              <div class="grid grid-cols-2 gap-4">
+                <div class="flex flex-col gap-1">
+                  <label for="sigle-univ" class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Sigle université</label>
+                  <input id="sigle-univ" type="text" value="UEb" class="rounded border border-border-hairline bg-surface-card px-3 py-2 font-body text-body-md text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                </div>
+                <div class="flex flex-col gap-1">
+                  <label for="sigle-fac" class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Sigle faculté</label>
+                  <input id="sigle-fac" type="text" value="FSEG" class="rounded border border-border-hairline bg-surface-card px-3 py-2 font-body text-body-md text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                </div>
+              </div>
+            </section>
+
+            <!-- Bloc 3 : En-tête des documents -->
+            <section class="rounded border border-border-hairline bg-surface-card p-5 flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <h2 class="font-title text-title-md text-primary" data-design-text-token="title-md">3. En-tête des documents</h2>
+                <button type="button" class="inline-flex items-center gap-1.5 rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-label text-label-sm text-action hover:bg-surface-muted">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">add</span>
+                  <span data-design-text-token="label-sm">Ajouter une ligne</span>
+                </button>
+              </div>
+
+              <div class="w-full overflow-x-auto rounded border border-border-hairline">
+                <table class="w-full border-collapse text-left">
+                  <thead class="sticky top-0 z-10">
+                    <tr class="border-b border-border-hairline bg-surface">
+                      <th scope="col" class="w-5/12 px-3 py-2.5 font-label text-label-sm text-primary">
+                        <span data-design-text-token="label-sm">Texte saisi (français)</span>
+                      </th>
+                      <th scope="col" class="w-7/12 px-3 py-2.5 font-label text-label-sm text-primary">
+                        <span data-design-text-token="label-sm">Traduction anglaise (automatique)</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-border-subtle">
+                    <tr class="odd:bg-surface-card even:bg-surface">
+                      <td class="px-3 py-2.5">
+                        <input type="text" value="RÉPUBLIQUE DU CAMEROUN" aria-label="Ligne 1 français" class="w-full rounded border border-border-hairline bg-surface-card px-2.5 py-1.5 font-body text-body-sm text-on-surface">
+                      </td>
+                      <td class="px-3 py-2.5">
+                        <div class="flex flex-col gap-1">
+                          <span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">REPUBLIC OF CAMEROON</span>
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="inline-flex items-center rounded-md border border-success-border bg-success-bg px-2 py-0.5 font-label text-label-sm text-on-success-bg" data-design-text-token="label-sm">Glossaire</span>
+                            <button type="button" class="inline-flex items-center gap-1 font-label text-label-sm text-action hover:underline">
+                              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">edit</span>
+                              <span data-design-text-token="label-sm">Corriger</span>
+                            </button>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr class="odd:bg-surface-card even:bg-surface">
+                      <td class="px-3 py-2.5">
+                        <input type="text" value="Paix – Travail – Patrie" aria-label="Ligne 2 français" class="w-full rounded border border-border-hairline bg-surface-card px-2.5 py-1.5 font-body text-body-sm text-on-surface">
+                      </td>
+                      <td class="px-3 py-2.5">
+                        <div class="flex flex-col gap-1">
+                          <span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Peace – Work – Fatherland</span>
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="inline-flex items-center rounded-md border border-success-border bg-success-bg px-2 py-0.5 font-label text-label-sm text-on-success-bg" data-design-text-token="label-sm">Glossaire</span>
+                            <button type="button" class="inline-flex items-center gap-1 font-label text-label-sm text-action hover:underline">
+                              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">edit</span>
+                              <span data-design-text-token="label-sm">Corriger</span>
+                            </button>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr class="odd:bg-surface-card even:bg-surface">
+                      <td class="px-3 py-2.5">
+                        <input type="text" value="UNIVERSITÉ D&#39;EBOLOWA" aria-label="Ligne 3 français" class="w-full rounded border border-border-hairline bg-surface-card px-2.5 py-1.5 font-body text-body-sm text-on-surface">
+                      </td>
+                      <td class="px-3 py-2.5">
+                        <div class="flex flex-col gap-1">
+                          <span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">THE UNIVERSITY OF EBOLOWA</span>
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="inline-flex items-center rounded-md border border-success-border bg-success-bg px-2 py-0.5 font-label text-label-sm text-on-success-bg" data-design-text-token="label-sm">Glossaire</span>
+                            <button type="button" class="inline-flex items-center gap-1 font-label text-label-sm text-action hover:underline">
+                              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">edit</span>
+                              <span data-design-text-token="label-sm">Corriger</span>
+                            </button>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr class="odd:bg-surface-card even:bg-surface">
+                      <td class="px-3 py-2.5">
+                        <input type="text" value="FACULTÉ DES SCIENCES ÉCONOMIQUES ET DE GESTION" aria-label="Ligne 4 français" class="w-full rounded border border-border-hairline bg-surface-card px-2.5 py-1.5 font-body text-body-sm text-on-surface">
+                      </td>
+                      <td class="px-3 py-2.5">
+                        <div class="flex flex-col gap-1">
+                          <span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">FACULTY OF ECONOMICS AND MANAGEMENT</span>
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="inline-flex items-center rounded-md border border-warning-border bg-warning-bg px-2 py-0.5 font-label text-label-sm text-on-warning-bg" data-design-text-token="label-sm">Traduction automatique – à relire</span>
+                            <button type="button" class="inline-flex items-center gap-1 font-label text-label-sm text-action hover:underline">
+                              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">edit</span>
+                              <span data-design-text-token="label-sm">Corriger</span>
+                            </button>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <!-- Bloc 4 : Disposition, Logo central, Pied de page, Date d'effet -->
+            <section class="rounded border border-border-hairline bg-surface-card p-5 flex flex-col gap-4">
+              <h2 class="font-title text-title-md text-primary" data-design-text-token="title-md">4. Disposition et pied de page</h2>
+
+              <!-- Deux vignettes de disposition -->
+              <div class="grid grid-cols-2 gap-3">
+                <button type="button" aria-pressed="true" class="rounded border-2 border-info bg-info-bg p-3 flex flex-col gap-2 text-left">
+                  <div class="w-full h-10 rounded bg-surface-card border border-info-border px-2 flex items-center justify-between gap-2">
+                    <div class="w-14 h-4 rounded-sm bg-surface-muted"></div>
+                    <div class="w-6 h-6 rounded-full bg-primary"></div>
+                    <div class="w-14 h-4 rounded-sm bg-surface-muted"></div>
+                  </div>
+                  <span class="font-label text-label-sm text-on-info-bg" data-design-text-token="label-sm">Français · logo · anglais</span>
+                </button>
+
+                <button type="button" aria-pressed="false" class="rounded border border-border-hairline bg-surface-card p-3 flex flex-col gap-2 text-left hover:bg-surface">
+                  <div class="w-full h-10 rounded bg-surface border border-border-hairline px-2 flex items-center justify-between gap-2">
+                    <div class="w-6 h-6 rounded-full bg-primary"></div>
+                    <div class="w-24 h-4 rounded-sm bg-surface-muted"></div>
+                    <div class="w-6 h-6 rounded-sm bg-action"></div>
+                  </div>
+                  <span class="font-label text-label-sm text-ink-secondary" data-design-text-token="label-sm">Logo · texte · logo</span>
+                </button>
+              </div>
+
+              <!-- Zone de dépôt Logo central -->
+              <div class="rounded border border-border-hairline bg-surface p-3.5 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5">
+                  <div class="w-14 h-14 rounded border border-border-hairline bg-surface-card flex items-center justify-center shrink-0">
+                    <svg class="w-11 h-11" viewBox="0 0 40 40" fill="none" aria-label="Aperçu du logo central">
+                      <circle cx="20" cy="20" r="19" fill="#FFFFFF" stroke="#E4D623" stroke-width="2"></circle>
+                      <circle cx="20" cy="20" r="15" fill="#245D01"></circle>
+                      <path d="M12 16.5C12 15.67 12.67 15 13.5 15H19V25.5H13.5C12.67 25.5 12 24.83 12 24V16.5Z" fill="#FFFFFF"></path>
+                      <path d="M21 15H26.5C27.33 15 28 15.67 28 16.5V24C28 24.83 27.33 25.5 26.5 25.5H21V15Z" fill="#E4D623"></path>
+                      <circle cx="20" cy="11.5" r="2" fill="#4D7C1F"></circle>
+                    </svg>
+                  </div>
+                  <div>
+                    <p class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Logo central</p>
+                    <p class="font-body text-body-sm text-ink-secondary" data-design-text-token="body-sm">PNG ou JPG, 300 × 300 pixels minimum</p>
+                  </div>
+                </div>
+                <button type="button" class="rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-label text-label-sm text-on-surface hover:bg-surface-muted">
+                  <span data-design-text-token="label-sm">Remplacer</span>
+                </button>
+              </div>
+
+              <!-- Adresse, téléphone, courriel, date d'effet -->
+              <div class="grid grid-cols-2 gap-3">
+                <div class="flex flex-col gap-1">
+                  <label for="adresse" class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Adresse</label>
+                  <input id="adresse" type="text" value="BP 118 Ebolowa, Cameroun" class="rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-body text-body-sm text-on-surface">
+                </div>
+                <div class="flex flex-col gap-1">
+                  <label for="telephone" class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Téléphone</label>
+                  <input id="telephone" type="text" value="+237 222 28 41 12" class="rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-body text-body-sm text-on-surface tabular-nums">
+                </div>
+                <div class="flex flex-col gap-1">
+                  <label for="courriel" class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Courriel</label>
+                  <input id="courriel" type="email" value="scolarite@fseg-uebolowa.cm" class="rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-body text-body-sm text-on-surface">
+                </div>
+                <div class="flex flex-col gap-1">
+                  <label for="date-effet" class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Date d&#39;effet</label>
+                  <input id="date-effet" type="text" value="01/10/2026" class="rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-body text-body-sm text-on-surface tabular-nums">
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Colonne droite : Aperçu en direct PV A4 Paysage -->
+          <aside class="col-span-5 sticky top-6 flex flex-col gap-3">
+            <div class="rounded border border-border-hairline bg-surface-card p-4 flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <h2 class="font-title text-title-md text-primary" data-design-text-token="title-md">Aperçu en direct — PV A4 Paysage</h2>
+                <span class="inline-flex items-center rounded-md border border-info-border bg-info-bg px-2 py-0.5 font-label text-label-sm text-on-info-bg" data-design-text-token="label-sm">Temps réel</span>
+              </div>
+
+              <!-- Feuille A4 paysage -->
+              <div class="rounded border border-border-hairline bg-surface-card p-4 flex flex-col gap-3">
+                <!-- En-tête 3 colonnes -->
+                <div class="grid grid-cols-12 items-center gap-2 pb-2 border-b border-border-hairline text-center">
+                  <div class="col-span-5 flex flex-col leading-tight">
+                    <span class="font-label text-label-sm text-on-surface">RÉPUBLIQUE DU CAMEROUN</span>
+                    <span class="font-body text-label-sm text-ink-secondary">Paix – Travail – Patrie</span>
+                    <span class="font-label text-label-sm text-primary">UNIVERSITÉ D&#39;EBOLOWA</span>
+                    <span class="font-body text-label-sm text-on-surface">FACULTÉ DES SCIENCES ÉCONOMIQUES ET DE GESTION</span>
+                  </div>
+                  <div class="col-span-2 flex justify-center">
+                    <svg class="w-10 h-10" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                      <circle cx="20" cy="20" r="19" fill="#FFFFFF" stroke="#E4D623" stroke-width="2"></circle>
+                      <circle cx="20" cy="20" r="15" fill="#245D01"></circle>
+                      <path d="M12 16.5C12 15.67 12.67 15 13.5 15H19V25.5H13.5C12.67 25.5 12 24.83 12 24V16.5Z" fill="#FFFFFF"></path>
+                      <path d="M21 15H26.5C27.33 15 28 15.67 28 16.5V24C28 24.83 27.33 25.5 26.5 25.5H21V15Z" fill="#E4D623"></path>
+                      <circle cx="20" cy="11.5" r="2" fill="#4D7C1F"></circle>
+                    </svg>
+                  </div>
+                  <div class="col-span-5 flex flex-col leading-tight">
+                    <span class="font-label text-label-sm text-on-surface">REPUBLIC OF CAMEROON</span>
+                    <span class="font-body text-label-sm text-ink-secondary">Peace – Work – Fatherland</span>
+                    <span class="font-label text-label-sm text-primary">THE UNIVERSITY OF EBOLOWA</span>
+                    <span class="font-body text-label-sm text-on-surface">FACULTY OF ECONOMICS AND MANAGEMENT</span>
+                  </div>
+                </div>
+
+                <!-- Titre du PV -->
+                <div class="text-center py-1">
+                  <p class="font-headline text-title-md text-primary tracking-wide">PROCÈS VERBAL DES NOTES</p>
+                </div>
+
+                <!-- Cartouche -->
+                <div class="grid grid-cols-3 gap-x-3 gap-y-1 rounded border border-border-hairline bg-surface px-3 py-2 font-body text-label-sm text-on-surface">
+                  <div><span class="text-ink-secondary">Cycle :</span> Licence</div>
+                  <div><span class="text-ink-secondary">Spécialité :</span> Économie</div>
+                  <div><span class="text-ink-secondary">Niveau :</span> Licence 1</div>
+                  <div><span class="text-ink-secondary">Semestre :</span> Semestre 1</div>
+                  <div><span class="text-ink-secondary">Session :</span> Normale</div>
+                  <div><span class="text-ink-secondary">Année :</span> 2026-2027</div>
+                </div>
+
+                <!-- Début de tableau du PV -->
+                <div class="rounded border border-border-hairline overflow-hidden">
+                  <table class="w-full border-collapse text-left">
+                    <thead>
+                      <tr class="border-b border-border-hairline bg-surface font-label text-label-sm text-primary">
+                        <th class="px-2 py-1.5">N°</th>
+                        <th class="px-2 py-1.5">Matricule</th>
+                        <th class="px-2 py-1.5">Nom et prénoms</th>
+                        <th class="px-2 py-1.5 text-right">Moy /20</th>
+                        <th class="px-2 py-1.5 text-right">Décision</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-border-subtle font-body text-label-sm text-on-surface tabular-nums">
+                      <tr class="odd:bg-surface-card even:bg-surface">
+                        <td class="px-2 py-1">1</td>
+                        <td class="px-2 py-1">26E0104</td>
+                        <td class="px-2 py-1">ABENA Claire</td>
+                        <td class="px-2 py-1 text-right">14,25</td>
+                        <td class="px-2 py-1 text-right text-on-success-bg">Admis</td>
+                      </tr>
+                      <tr class="odd:bg-surface-card even:bg-surface">
+                        <td class="px-2 py-1">2</td>
+                        <td class="px-2 py-1">26E0105</td>
+                        <td class="px-2 py-1">ATANGANA Paul</td>
+                        <td class="px-2 py-1 text-right">11,50</td>
+                        <td class="px-2 py-1 text-right text-on-success-bg">Admis</td>
+                      </tr>
+                      <tr class="odd:bg-surface-card even:bg-surface">
+                        <td class="px-2 py-1">3</td>
+                        <td class="px-2 py-1">26E0106</td>
+                        <td class="px-2 py-1">BELLA Mireille</td>
+                        <td class="px-2 py-1 text-right">08,75</td>
+                        <td class="px-2 py-1 text-right text-danger">Rattrapage</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Pied de page du PV -->
+                <div class="pt-1.5 border-t border-border-subtle text-center font-body text-label-sm text-ink-secondary">
+                  BP 118 Ebolowa, Cameroun · +237 222 28 41 12 · scolarite@fseg-uebolowa.cm
+                </div>
+              </div>
+            </div>
+          </aside>
+
+        </div>
+
+        <!-- Bas de page : Historique des versions + Boutons de workflow -->
+        <section aria-labelledby="section-historique" class="rounded border border-border-hairline bg-surface-card p-5 flex flex-col gap-4">
+          <h2 id="section-historique" class="font-title text-title-md text-primary" data-design-text-token="title-md">Historique des versions</h2>
+
+          <div class="w-full overflow-x-auto rounded border border-border-hairline">
+            <table class="w-full border-collapse text-left">
+              <thead class="sticky top-0 z-10">
+                <tr class="border-b border-border-hairline bg-surface">
+                  <th scope="col" class="px-4 py-2.5 font-label text-label-sm text-primary"><span data-design-text-token="label-sm">Version</span></th>
+                  <th scope="col" class="px-4 py-2.5 font-label text-label-sm text-primary"><span data-design-text-token="label-sm">Date d&#39;effet</span></th>
+                  <th scope="col" class="px-4 py-2.5 font-label text-label-sm text-primary"><span data-design-text-token="label-sm">Auteur</span></th>
+                  <th scope="col" class="px-4 py-2.5 font-label text-label-sm text-primary"><span data-design-text-token="label-sm">Validé par</span></th>
+                  <th scope="col" class="px-4 py-2.5 font-label text-label-sm text-primary"><span data-design-text-token="label-sm">Statut</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border-subtle">
+                <tr class="odd:bg-surface-card even:bg-surface">
+                  <td class="px-4 py-2.5 font-label text-label-lg text-on-surface tabular-nums"><span data-design-text-token="label-lg">v2.1</span></td>
+                  <td class="px-4 py-2.5 font-body text-body-md text-on-surface tabular-nums"><span data-design-text-token="body-md">01/10/2026</span></td>
+                  <td class="px-4 py-2.5 font-body text-body-md text-ink-secondary"><span data-design-text-token="body-md">M. Ndongo</span></td>
+                  <td class="px-4 py-2.5 font-body text-body-md text-ink-secondary"><span data-design-text-token="body-md">—</span></td>
+                  <td class="px-4 py-2.5">
+                    <span role="status" class="inline-flex items-center rounded-md border border-warning-border bg-warning-bg px-2.5 py-0.5 font-label text-label-sm text-on-warning-bg" data-design-text-token="label-sm">Brouillon</span>
+                  </td>
+                </tr>
+                <tr class="odd:bg-surface-card even:bg-surface">
+                  <td class="px-4 py-2.5 font-label text-label-lg text-on-surface tabular-nums"><span data-design-text-token="label-lg">v2.0</span></td>
+                  <td class="px-4 py-2.5 font-body text-body-md text-on-surface tabular-nums"><span data-design-text-token="body-md">01/10/2025</span></td>
+                  <td class="px-4 py-2.5 font-body text-body-md text-ink-secondary"><span data-design-text-token="body-md">M. Ndongo</span></td>
+                  <td class="px-4 py-2.5 font-body text-body-md text-ink-secondary"><span data-design-text-token="body-md">Pr. Mvondo (Doyen)</span></td>
+                  <td class="px-4 py-2.5">
+                    <span role="status" class="inline-flex items-center rounded-md border border-success-border bg-success-bg px-2.5 py-0.5 font-label text-label-sm text-on-success-bg" data-design-text-token="label-sm">En vigueur</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Boutons d'action -->
+          <div class="flex flex-wrap items-center justify-end gap-gutter-sm pt-2 border-t border-border-subtle">
+            <!-- Enregistrer le brouillon (gris) -->
+            <button type="button" class="inline-flex items-center justify-center gap-2 rounded border border-border-hairline bg-surface-muted px-4 py-2 font-label text-label-lg text-on-surface transition-colors duration-state-change ease-state-change hover:bg-border-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info">
+              <span data-design-text-token="label-lg">Enregistrer le brouillon</span>
+            </button>
+
+            <!-- Soumettre pour validation (vert) -->
+            <button type="button" class="inline-flex items-center justify-center gap-2 rounded bg-primary px-4 py-2 font-label text-label-lg text-on-primary transition-colors duration-state-change ease-state-change hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info">
+              <span data-design-text-token="label-lg">Soumettre pour validation</span>
+            </button>
+
+            <!-- Pour le Doyen : Valider (bleu profond) -->
+            <div class="flex items-center gap-2 pl-2 border-l border-border-hairline">
+              <span class="font-label text-label-sm text-ink-secondary" data-design-text-token="label-sm">Doyen :</span>
+              <!-- COMPONENT: button-primary -->
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-2 rounded bg-action px-4 py-2 font-label text-label-lg text-on-action transition-colors duration-state-change ease-state-change hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info focus-visible:ring-offset-2">
+                <span data-design-text-token="label-lg">Valider</span>
+              </button>
+            </div>
+          </div>
+        </section>
+        </div><!-- Fin panel-identite -->
+
+        <!-- Panneau 2 : Signataires -->
+        <div id="panel-signataires" role="tabpanel" aria-labelledby="tab-signataires" class="hidden flex-col gap-gutter-md">
+          <section class="rounded border border-border-hairline bg-surface-card p-5 flex items-center justify-between gap-4">
+            <div>
+              <h2 class="font-title text-title-md text-primary">Signataires des documents officiels</h2>
+              <p class="font-body text-body-md text-ink-secondary mt-1">
+                Configurez les signataires (Président de jury, Directeur des affaires académiques, Service des diplômes, Doyen) et leurs délégations de signature.
+              </p>
+            </div>
+            <a href="../parametres-signataires/ParametresSignataires.html" class="inline-flex items-center gap-2 rounded bg-action px-4 py-2 font-label text-label-lg text-on-action hover:bg-action-hover shrink-0">
+              <span>Ouvrir la configuration des signataires</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </a>
+          </section>
+        </div>
+
+        <!-- Panneau 3 : Pied de page -->
+        <div id="panel-pied-de-page" role="tabpanel" aria-labelledby="tab-pied-de-page" class="flex flex-col gap-gutter-md">
+          <div class="grid grid-cols-12 gap-gutter-lg items-start">
+
+            <!-- Colonne gauche : 3 blocs de configuration (7 cols) -->
+            <div class="col-span-7 flex flex-col gap-gutter-md">
+
+              <!-- Bloc 1 : Lignes communes à tous les documents -->
+              <section class="rounded border border-border-hairline bg-surface-card p-5 flex flex-col gap-4">
+                <div class="flex items-center justify-between gap-3">
+                  <div>
+                    <h2 class="font-title text-title-md text-primary">1. Lignes communes à tous les documents</h2>
+                    <p class="font-body text-body-sm text-ink-secondary mt-0.5">3 lignes au plus. Saisissez en français : la traduction anglaise est proposée automatiquement.</p>
+                  </div>
+                  <button id="btn-add-footer-line" type="button" class="inline-flex items-center gap-1.5 rounded border border-border-hairline bg-surface-card px-3 py-1.5 font-label text-label-sm text-action hover:bg-surface-muted shrink-0">
+                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">add</span>
+                    <span>Ajouter une ligne</span>
+                  </button>
+                </div>
+
+                <div class="w-full overflow-x-auto rounded border border-border-hairline">
+                  <table class="w-full border-collapse text-left">
+                    <thead>
+                      <tr class="border-b border-border-hairline bg-surface">
+                        <th scope="col" class="w-1/2 px-3 py-2.5 font-label text-label-sm text-primary">Texte saisi (français)</th>
+                        <th scope="col" class="w-1/2 px-3 py-2.5 font-label text-label-sm text-primary">Traduction anglaise</th>
+                      </tr>
+                    </thead>
+                    <tbody id="footer-lines-body" class="divide-y divide-border-subtle">
+                      <tr class="odd:bg-surface-card even:bg-surface" data-footer-row="1">
+                        <td class="px-3 py-2.5 align-top">
+                          <input type="text" value="BP 755 Ebolowa – Tél. : (+237) 222 00 00 00 – fseg@univ-ebolowa.cm" aria-label="Ligne commune 1 français" class="footer-fr-input w-full rounded border border-border-hairline bg-surface-card px-2.5 py-1.5 font-body text-body-sm text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                        </td>
+                        <td class="px-3 py-2.5 align-top">
+                          <div class="flex flex-col gap-1.5">
+                            <input type="text" value="PO Box 755 Ebolowa – Tel.: (+237) 222 00 00 00 – fseg@univ-ebolowa.cm" readonly aria-label="Ligne commune 1 anglais" class="footer-en-input w-full rounded border border-border-hairline bg-surface-muted px-2.5 py-1.5 font-body text-body-sm text-ink-secondary focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                            <div class="flex items-center justify-between gap-2">
+                              <span class="inline-flex items-center rounded-md border border-warning-border bg-warning-bg px-2 py-0.5 font-label text-label-sm text-on-warning-bg">Traduction automatique – à relire</span>
+                              <button type="button" class="btn-edit-en inline-flex items-center gap-1 font-label text-label-sm text-action hover:underline shrink-0">
+                                <span class="material-symbols-outlined text-body-sm" aria-hidden="true">edit</span>
+                                <span>Corriger</span>
+                              </button>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Choix de disposition -->
+                <div class="flex flex-col gap-2">
+                  <span class="font-label text-label-sm text-on-surface">Choix de disposition</span>
+                  <div class="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Disposition des lignes communes">
+                    <button type="button" data-layout="bilingual" aria-pressed="true" class="footer-layout-btn rounded border-2 border-info bg-info-bg p-3 flex flex-col gap-2 text-left">
+                      <div class="w-full h-7 rounded bg-surface-card border border-info-border px-2 flex items-center justify-between gap-2">
+                        <div class="w-20 h-2.5 rounded-sm bg-surface-muted"></div>
+                        <div class="w-20 h-2.5 rounded-sm bg-surface-muted"></div>
+                      </div>
+                      <span class="font-label text-label-sm text-on-info-bg">Français à gauche · anglais à droite</span>
+                    </button>
+
+                    <button type="button" data-layout="centered" aria-pressed="false" class="footer-layout-btn rounded border border-border-hairline bg-surface-card p-3 flex flex-col gap-2 text-left hover:bg-surface">
+                      <div class="w-full h-7 rounded bg-surface border border-border-hairline px-2 flex items-center justify-center">
+                        <div class="w-32 h-2.5 rounded-sm bg-surface-muted"></div>
+                      </div>
+                      <span class="font-label text-label-sm text-ink-secondary">Une ligne centrée</span>
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Bloc 2 : Mention propre à chaque type de document -->
+              <section class="rounded border border-border-hairline bg-surface-card p-5 flex flex-col gap-3">
+                <div>
+                  <h2 class="font-title text-title-md text-primary">2. Mention propre à chaque type de document</h2>
+                  <p class="font-body text-body-sm text-ink-secondary mt-0.5">Laissez une ligne vide si aucune mention spécifique n&#39;est requise.</p>
+                </div>
+
+                <div class="w-full overflow-x-auto rounded border border-border-hairline">
+                  <table class="w-full border-collapse text-left">
+                    <thead>
+                      <tr class="border-b border-border-hairline bg-surface">
+                        <th scope="col" class="w-3/12 px-3 py-2.5 font-label text-label-sm text-primary">Type de document</th>
+                        <th scope="col" class="w-4/12 px-3 py-2.5 font-label text-label-sm text-primary">Mention (français)</th>
+                        <th scope="col" class="w-5/12 px-3 py-2.5 font-label text-label-sm text-primary">Mention (anglais)</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-border-subtle">
+                      <tr class="odd:bg-surface-card even:bg-surface">
+                        <td class="px-3 py-2 font-label text-label-sm text-on-surface">PV des notes</td>
+                        <td class="px-3 py-2"><input type="text" data-doc-type="PV des notes" data-lang="fr" value="Document officiel – toute rature l&#39;annule." placeholder="Aucune mention" class="mention-input w-full rounded border border-border-hairline bg-surface-card px-2 py-1 font-body text-body-sm text-on-surface"></td>
+                        <td class="px-3 py-2"><input type="text" data-doc-type="PV des notes" data-lang="en" value="Official document – any erasure renders it void." placeholder="No notice" class="mention-input w-full rounded border border-border-hairline bg-surface-card px-2 py-1 font-body text-body-sm text-on-surface"></td>
+                      </tr>
+                      <tr class="odd:bg-surface-card even:bg-surface">
+                        <td class="px-3 py-2 font-label text-label-sm text-on-surface">PV semestriel de synthèse</td>
+                        <td class="px-3 py-2"><input type="text" data-doc-type="PV semestriel de synthèse" data-lang="fr" value placeholder="Aucune mention" class="mention-input w-full rounded border border-border-hairline bg-surface-card px-2 py-1 font-body text-body-sm text-on-surface"></td>
+                        <td class="px-3 py-2"><input type="text" data-doc-type="PV semestriel de synthèse" data-lang="en" value placeholder="No notice" class="mention-input w-full rounded border border-border-hairline bg-surface-card px-2 py-1 font-body text-body-sm text-on-surface"></td>
+                      </tr>
+                      <tr class="odd:bg-surface-card even:bg-surface">
+                        <td class="px-3 py-2 font-label text-label-sm text-on-surface">PV annuel de synthèse</td>
+                        <td class="px-3 py-2"><input type="text" data-doc-type="PV annuel de synthèse" data-lang="fr" value placeholder="Aucune mention" class="mention-input w-full rounded border border-border-hairline bg-surface-card px-2 py-1 font-body text-body-sm text-on-surface"></td>
+                        <td class="px-3 py-2"><input type="text" data-doc-type="PV annuel de synthèse" data-lang="en" value placeholder="No notice" class="mention-input w-full rounded border border-border-hairline bg-surface-card px-2 py-1 font-body text-body-sm text-on-surface"></td>
+                      </tr>
+                      <tr class="odd:bg-surface-card even:bg-surface">
+                        <td class="px-3 py-2 font-label text-label-sm text-on-surface">PV récapitulatif du cycle</td>
+                        <td class="px-3 py-2"><input type="text" data-doc-type="PV récapitulatif du cycle" data-lang="fr" value placeholder="Aucune mention" class="mention-input w-full rounded border border-border-hairline bg-surface-card px-2 py-1 font-body text-body-sm text-on-surface"></td>
+                        <td class="px-3 py-2"><input type="text" data-doc-type="PV récapitulatif du cycle" data-lang="en" value placeholder="No notice" class="mention-input w-full rounded border border-border-hairline bg-surface-card px-2 py-1 font-body text-body-sm text-on-surface"></td>
+                      </tr>
+                      <tr class="odd:bg-surface-card even:bg-surface">
+                        <td class="px-3 py-2 font-label text-label-sm text-on-surface">Relevé de notes</td>
+                        <td class="px-3 py-2"><textarea rows="2" data-doc-type="Relevé de notes" data-lang="fr" class="mention-input w-full rounded border border-border-hairline bg-surface-card px-2 py-1 font-body text-body-sm text-on-surface">Il n&#39;est délivré qu&#39;un seul exemplaire du présent relevé. Toute rature ou surcharge l&#39;annule.</textarea></td>
+                        <td class="px-3 py-2"><textarea rows="2" data-doc-type="Relevé de notes" data-lang="en" class="mention-input w-full rounded border border-border-hairline bg-surface-card px-2 py-1 font-body text-body-sm text-on-surface">Only one copy of this transcript is issued. Any erasure renders it void.</textarea></td>
+                      </tr>
+                      <tr class="odd:bg-surface-card even:bg-surface">
+                        <td class="px-3 py-2 font-label text-label-sm text-on-surface">Attestation</td>
+                        <td class="px-3 py-2"><input type="text" data-doc-type="Attestation" data-lang="fr" value placeholder="Aucune mention" class="mention-input w-full rounded border border-border-hairline bg-surface-card px-2 py-1 font-body text-body-sm text-on-surface"></td>
+                        <td class="px-3 py-2"><input type="text" data-doc-type="Attestation" data-lang="en" value placeholder="No notice" class="mention-input w-full rounded border border-border-hairline bg-surface-card px-2 py-1 font-body text-body-sm text-on-surface"></td>
+                      </tr>
+                      <tr class="odd:bg-surface-card even:bg-surface">
+                        <td class="px-3 py-2 font-label text-label-sm text-on-surface">Listes</td>
+                        <td class="px-3 py-2"><input type="text" data-doc-type="Listes" data-lang="fr" value placeholder="Aucune mention" class="mention-input w-full rounded border border-border-hairline bg-surface-card px-2 py-1 font-body text-body-sm text-on-surface"></td>
+                        <td class="px-3 py-2"><input type="text" data-doc-type="Listes" data-lang="en" value placeholder="No notice" class="mention-input w-full rounded border border-border-hairline bg-surface-card px-2 py-1 font-body text-body-sm text-on-surface"></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <!-- Bloc 3 : Éléments automatiques -->
+              <section class="rounded border border-border-hairline bg-surface-card p-5 flex flex-col gap-3">
+                <h2 class="font-title text-title-md text-primary">3. Éléments automatiques</h2>
+
+                <div class="divide-y divide-border-subtle rounded border border-border-hairline">
+                  <div class="px-3.5 py-2.5 flex items-center justify-between gap-4 bg-surface-card">
+                    <label class="flex items-center gap-2.5 cursor-pointer">
+                      <input type="checkbox" checked data-auto-key="pagination" data-auto-label="Page 1/2" class="auto-check rounded border-border-hairline text-primary focus:ring-info">
+                      <span class="font-body text-body-md text-on-surface">Pagination « Page x/y »</span>
+                    </label>
+                    <select aria-label="Position Pagination" data-auto-pos="pagination" class="auto-pos rounded border border-border-hairline bg-surface-card py-1 pl-2.5 pr-7 font-label text-label-sm text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                      <option value="left">Gauche</option>
+                      <option value="center">Centre</option>
+                      <option value="right" selected>Droite</option>
+                    </select>
+                  </div>
+
+                  <div class="px-3.5 py-2.5 flex items-center justify-between gap-4 bg-surface">
+                    <label class="flex items-center gap-2.5 cursor-pointer">
+                      <input type="checkbox" checked data-auto-key="date" data-auto-label="Édition du : 25/03/2027" class="auto-check rounded border-border-hairline text-primary focus:ring-info">
+                      <span class="font-body text-body-md text-on-surface">Date d&#39;édition</span>
+                    </label>
+                    <select aria-label="Position Date d&#39;édition" data-auto-pos="date" class="auto-pos rounded border border-border-hairline bg-surface-card py-1 pl-2.5 pr-7 font-label text-label-sm text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                      <option value="left" selected>Gauche</option>
+                      <option value="center">Centre</option>
+                      <option value="right">Droite</option>
+                    </select>
+                  </div>
+
+                  <div class="px-3.5 py-2.5 flex items-center justify-between gap-4 bg-surface-card">
+                    <label class="flex items-center gap-2.5 cursor-pointer">
+                      <input type="checkbox" checked data-auto-key="ref" data-auto-label="Réf. calcul : EXE-2027-0325-004" class="auto-check rounded border-border-hairline text-primary focus:ring-info">
+                      <span class="font-body text-body-md text-on-surface">Référence du calcul</span>
+                    </label>
+                    <select aria-label="Position Référence du calcul" data-auto-pos="ref" class="auto-pos rounded border border-border-hairline bg-surface-card py-1 pl-2.5 pr-7 font-label text-label-sm text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                      <option value="left" selected>Gauche</option>
+                      <option value="center">Centre</option>
+                      <option value="right">Droite</option>
+                    </select>
+                  </div>
+
+                  <div class="px-3.5 py-2.5 flex items-center justify-between gap-4 bg-surface">
+                    <label class="flex items-center gap-2.5 cursor-pointer">
+                      <input type="checkbox" data-auto-key="headerVersion" data-auto-label="En-tête v2.1" class="auto-check rounded border-border-hairline text-primary focus:ring-info">
+                      <span class="font-body text-body-md text-on-surface">Version de l&#39;en-tête</span>
+                    </label>
+                    <select aria-label="Position Version de l&#39;en-tête" data-auto-pos="headerVersion" class="auto-pos rounded border border-border-hairline bg-surface-card py-1 pl-2.5 pr-7 font-label text-label-sm text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                      <option value="left">Gauche</option>
+                      <option value="center" selected>Centre</option>
+                      <option value="right">Droite</option>
+                    </select>
+                  </div>
+
+                  <div class="px-3.5 py-2.5 flex items-center justify-between gap-4 bg-surface-card">
+                    <label class="flex items-center gap-2.5 cursor-pointer">
+                      <input type="checkbox" data-auto-key="hash" data-auto-label="Empreinte : 8F4A-9C12-E7B0" class="auto-check rounded border-border-hairline text-primary focus:ring-info">
+                      <span class="font-body text-body-md text-on-surface">Empreinte du document définitif</span>
+                    </label>
+                    <select aria-label="Position Empreinte du document définitif" data-auto-pos="hash" class="auto-pos rounded border border-border-hairline bg-surface-card py-1 pl-2.5 pr-7 font-label text-label-sm text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                      <option value="left">Gauche</option>
+                      <option value="center">Centre</option>
+                      <option value="right" selected>Droite</option>
+                    </select>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <!-- Colonne droite : Aperçu en direct du bas d'une page A4 en noir et blanc (5 cols) -->
+            <aside class="col-span-5 sticky top-6 flex flex-col gap-3">
+              <div class="rounded border border-border-hairline bg-surface-card p-4 flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2">
+                  <h2 class="font-title text-title-md text-primary">Aperçu en direct — Bas de page A4</h2>
+                  <span class="inline-flex items-center rounded-md border border-info-border bg-info-bg px-2 py-0.5 font-label text-label-sm text-on-info-bg">Temps réel</span>
+                </div>
+
+                <!-- Sélecteur de document pour l'aperçu -->
+                <div class="flex items-center gap-2">
+                  <label for="preview-doc-type" class="font-label text-label-sm text-on-surface shrink-0">Aperçu pour :</label>
+                  <select id="preview-doc-type" class="flex-1 rounded border border-border-hairline bg-surface-card py-1.5 pl-3 pr-8 font-label text-label-sm text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+                    <option value="Relevé de notes" selected>Relevé de notes</option>
+                    <option value="PV des notes">PV des notes</option>
+                    <option value="PV semestriel de synthèse">PV semestriel de synthèse</option>
+                    <option value="PV annuel de synthèse">PV annuel de synthèse</option>
+                    <option value="PV récapitulatif du cycle">PV récapitulatif du cycle</option>
+                    <option value="Attestation">Attestation</option>
+                    <option value="Listes">Listes</option>
+                  </select>
+                </div>
+
+                <!-- Bas de page A4 en noir et blanc -->
+                <div class="border border-black bg-white text-black p-4 flex flex-col justify-between min-h-[260px]">
+                  <!-- Contexte bas de page simulé en noir et blanc -->
+                  <div class="flex flex-col gap-3 pb-6">
+                    <div class="border border-black/40 px-2.5 py-2 text-[10px] flex items-center justify-between text-black">
+                      <span>… Fin du relevé / tableau des résultats</span>
+                      <span class="tabular-nums">Moyenne : 12,45 / 20</span>
+                    </div>
+                    <div class="flex items-end justify-end gap-4 text-[10px] pt-2">
+                      <span class="font-bold">LE DOYEN</span>
+                      <div class="w-12 h-12 rounded-full border border-dashed border-black flex items-center justify-center text-[8px]">Cachet</div>
+                    </div>
+                  </div>
+
+                  <!-- Pied de page A4 généré -->
+                  <div class="border-t border-black pt-2 flex flex-col gap-1.5 text-[9px] leading-snug text-black">
+                    <!-- Lignes communes -->
+                    <div id="preview-common-lines" class="flex flex-col gap-0.5"></div>
+
+                    <!-- Mention spécifique -->
+                    <div id="preview-mention" class="text-[8.5px] leading-tight"></div>
+
+                    <!-- Éléments automatiques -->
+                    <div id="preview-auto-elements" class="grid grid-cols-3 gap-2 pt-1 border-t border-black/30 text-[8.5px] tabular-nums">
+                      <div id="preview-auto-left" class="text-left"></div>
+                      <div id="preview-auto-center" class="text-center"></div>
+                      <div id="preview-auto-right" class="text-right"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </aside>
+          </div>
+
+          <!-- Boutons d'action en bas de l'onglet Pied de page -->
+          <section class="rounded border border-border-hairline bg-surface-card p-5">
+            <div class="flex flex-wrap items-center justify-end gap-gutter-sm">
+              <button type="button" class="inline-flex items-center justify-center gap-2 rounded border border-border-hairline bg-surface-muted px-4 py-2 font-label text-label-lg text-on-surface transition-colors duration-state-change ease-state-change hover:bg-border-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info">
+                <span>Enregistrer le brouillon</span>
+              </button>
+              <button type="button" class="inline-flex items-center justify-center gap-2 rounded bg-primary px-4 py-2 font-label text-label-lg text-on-primary transition-colors duration-state-change ease-state-change hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info">
+                <span>Soumettre pour validation</span>
+              </button>
+              <div class="flex items-center gap-2 pl-2 border-l border-border-hairline">
+                <span class="font-label text-label-sm text-ink-secondary">Doyen :</span>
+                <button type="button" class="inline-flex items-center justify-center gap-2 rounded bg-action px-4 py-2 font-label text-label-lg text-on-action transition-colors duration-state-change ease-state-change hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info focus-visible:ring-offset-2">
+                  <span>Valider</span>
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // 1. Navigation par onglets
+      const tabs = [
+        { btn: document.getElementById('tab-identite'), panel: document.getElementById('panel-identite') },
+        { btn: document.getElementById('tab-signataires'), panel: document.getElementById('panel-signataires') },
+        { btn: document.getElementById('tab-pied-de-page'), panel: document.getElementById('panel-pied-de-page') }
+      ];
+
+      function activateTab(activeBtn) {
+        tabs.forEach(({ btn, panel }) => {
+          const isActive = btn === activeBtn;
+          btn.setAttribute('aria-selected', String(isActive));
+          btn.classList.toggle('text-primary', isActive);
+          btn.classList.toggle('border-primary', isActive);
+          btn.classList.toggle('text-ink-secondary', !isActive);
+          btn.classList.toggle('border-transparent', !isActive);
+          panel.classList.toggle('hidden', !isActive);
+          panel.classList.toggle('flex', isActive);
+        });
+      }
+
+      tabs.forEach(({ btn }) => {
+        btn.addEventListener('click', () => activateTab(btn));
+      });
+
+      // 2. Lignes communes (max 3) & correction traduction
+      const footerLinesBody = document.getElementById('footer-lines-body');
+      const addLineBtn = document.getElementById('btn-add-footer-line');
+      let currentLayout = 'bilingual';
+
+      function bindFooterRowEvents(row) {
+        const frInput = row.querySelector('.footer-fr-input');
+        const enInput = row.querySelector('.footer-en-input');
+        const editBtn = row.querySelector('.btn-edit-en');
+        frInput.addEventListener('input', updatePreview);
+        enInput.addEventListener('input', updatePreview);
+        editBtn.addEventListener('click', () => {
+          const isReadOnly = enInput.hasAttribute('readonly');
+          if (isReadOnly) {
+            enInput.removeAttribute('readonly');
+            enInput.classList.remove('bg-surface-muted', 'text-ink-secondary');
+            enInput.classList.add('bg-surface-card', 'text-on-surface');
+            enInput.focus();
+          } else {
+            enInput.setAttribute('readonly', 'readonly');
+            enInput.classList.add('bg-surface-muted', 'text-ink-secondary');
+            enInput.classList.remove('bg-surface-card', 'text-on-surface');
+          }
+        });
+      }
+
+      footerLinesBody.querySelectorAll('tr').forEach(bindFooterRowEvents);
+
+      addLineBtn.addEventListener('click', () => {
+        const count = footerLinesBody.querySelectorAll('tr').length;
+        if (count >= 3) return;
+        const idx = count + 1;
+        const tr = document.createElement('tr');
+        tr.className = 'odd:bg-surface-card even:bg-surface';
+        tr.innerHTML = `
+          <td class="px-3 py-2.5 align-top">
+            <input type="text" value="" placeholder="Nouvelle ligne (français)" aria-label="Ligne commune ${idx} français" class="footer-fr-input w-full rounded border border-border-hairline bg-surface-card px-2.5 py-1.5 font-body text-body-sm text-on-surface focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+          </td>
+          <td class="px-3 py-2.5 align-top">
+            <div class="flex flex-col gap-1.5">
+              <input type="text" value="" placeholder="Automatic English translation" readonly aria-label="Ligne commune ${idx} anglais" class="footer-en-input w-full rounded border border-border-hairline bg-surface-muted px-2.5 py-1.5 font-body text-body-sm text-ink-secondary focus:border-info focus:outline-none focus:ring-1 focus:ring-info">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center rounded-md border border-warning-border bg-warning-bg px-2 py-0.5 font-label text-label-sm text-on-warning-bg">Traduction automatique – à relire</span>
+                <button type="button" class="btn-edit-en inline-flex items-center gap-1 font-label text-label-sm text-action hover:underline shrink-0">
+                  <span class="material-symbols-outlined text-body-sm" aria-hidden="true">edit</span>
+                  <span>Corriger</span>
+                </button>
+              </div>
+            </div>
+          </td>
+        `;
+        footerLinesBody.appendChild(tr);
+        bindFooterRowEvents(tr);
+        if (idx >= 3) {
+          addLineBtn.disabled = true;
+          addLineBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        }
+        updatePreview();
+      });
+
+      // 3. Choix de disposition
+      document.querySelectorAll('.footer-layout-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentLayout = btn.dataset.layout;
+          document.querySelectorAll('.footer-layout-btn').forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-pressed', String(active));
+            b.className = active
+              ? 'footer-layout-btn rounded border-2 border-info bg-info-bg p-3 flex flex-col gap-2 text-left'
+              : 'footer-layout-btn rounded border border-border-hairline bg-surface-card p-3 flex flex-col gap-2 text-left hover:bg-surface';
+            const label = b.querySelector('span');
+            if (label) {
+              label.className = active
+                ? 'font-label text-label-sm text-on-info-bg'
+                : 'font-label text-label-sm text-ink-secondary';
+            }
+          });
+          updatePreview();
+        });
+      });
+
+      // 4. Mise à jour de l'aperçu en direct
+      const previewDocSelect = document.getElementById('preview-doc-type');
+      const previewCommonEl = document.getElementById('preview-common-lines');
+      const previewMentionEl = document.getElementById('preview-mention');
+      const previewAutoLeft = document.getElementById('preview-auto-left');
+      const previewAutoCenter = document.getElementById('preview-auto-center');
+      const previewAutoRight = document.getElementById('preview-auto-right');
+
+      function updatePreview() {
+        // Lignes communes
+        previewCommonEl.innerHTML = '';
+        footerLinesBody.querySelectorAll('tr').forEach((tr) => {
+          const fr = tr.querySelector('.footer-fr-input').value.trim();
+          const en = tr.querySelector('.footer-en-input').value.trim();
+          if (!fr && !en) return;
+          const lineDiv = document.createElement('div');
+          if (currentLayout === 'bilingual') {
+            lineDiv.className = 'flex items-center justify-between gap-2 text-[8px]';
+            lineDiv.innerHTML = `<span>${fr}</span><span class="italic text-right">${en}</span>`;
+          } else {
+            lineDiv.className = 'text-center text-[8px]';
+            lineDiv.textContent = en ? `${fr} · ${en}` : fr;
+          }
+          previewCommonEl.appendChild(lineDiv);
+        });
+
+        // Mention propre au document sélectionné
+        const docType = previewDocSelect.value;
+        const frMentionInput = document.querySelector(`.mention-input[data-doc-type="${docType}"][data-lang="fr"]`);
+        const enMentionInput = document.querySelector(`.mention-input[data-doc-type="${docType}"][data-lang="en"]`);
+        const frMention = frMentionInput ? frMentionInput.value.trim() : '';
+        const enMention = enMentionInput ? enMentionInput.value.trim() : '';
+        if (frMention || enMention) {
+          previewMentionEl.classList.remove('hidden');
+          previewMentionEl.innerHTML = `${frMention ? `<p class="font-bold">${frMention}</p>` : ''}${enMention ? `<p class="italic">${enMention}</p>` : ''}`;
+        } else {
+          previewMentionEl.classList.add('hidden');
+          previewMentionEl.innerHTML = '';
+        }
+
+        // Éléments automatiques
+        const buckets = { left: [], center: [], right: [] };
+        document.querySelectorAll('.auto-check').forEach((chk) => {
+          if (!chk.checked) return;
+          const key = chk.dataset.autoKey;
+          const label = chk.dataset.autoLabel;
+          const posSelect = document.querySelector(`.auto-pos[data-auto-pos="${key}"]`);
+          const pos = posSelect ? posSelect.value : 'left';
+          buckets[pos].push(label);
+        });
+        previewAutoLeft.textContent = buckets.left.join(' · ');
+        previewAutoCenter.textContent = buckets.center.join(' · ');
+        previewAutoRight.textContent = buckets.right.join(' · ');
+      }
+
+      previewDocSelect.addEventListener('change', updatePreview);
+      document.querySelectorAll('.mention-input').forEach((el) => el.addEventListener('input', updatePreview));
+      document.querySelectorAll('.auto-check, .auto-pos').forEach((el) => el.addEventListener('change', updatePreview));
+
+      updatePreview();
+    })();
+  </script>
+
+</body></html>

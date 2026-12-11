@@ -1,0 +1,33 @@
+{
+  "name": "gestion-academique-fseg",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Application web de gestion académique de la FSEG — Université d'Ebolowa (CENADI / DEL)",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "lint": "pnpm -r --if-present run lint",
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "test": "pnpm -r --if-present run test",
+    "test:calcul": "pnpm -r --if-present --filter ./packages/calcul run test",
+    "test:unitaires": "pnpm -r --if-present --filter \"!./apps/api\" run test",
+    "test:api": "pnpm -r --if-present --filter ./apps/api run test",
+    "build": "pnpm -r --if-present run build",
+    "docs:generer": "node scripts/docs/generer.mjs",
+    "docs:verifier": "node scripts/docs/verifier.mjs",
+    "docs:analyse": "node scripts/docs/dossier.mjs analyse",
+    "docs:dossier": "node scripts/docs/dossier.mjs",
+    "ci:commits": "bash scripts/ci/verifier-commits.sh",
+    "ci:secrets": "bash scripts/ci/detecter-secrets.sh"
+  },
+  "devDependencies": {
+    "@mermaid-js/mermaid-cli": "^12.2.0",
+    "docx": "^9.16.2",
+    "node-plantuml": "^0.9.0",
+    "yaml": "^2.9.1"
+  }
+}

@@ -1,0 +1,76 @@
+' titre: Cas d'utilisation — responsable des examens (RE)
+' legende: Écrans É-04, É-09, É-12 à É-17, É-22. Fiches détaillées : UC-05, UC-07, UC-08. Le RE ne traite ni la requête ni la validation d'une matière dont il est enseignant (RG-21).
+@startuml
+skinparam shadowing false
+skinparam dpi 170
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam actorStyle stick
+skinparam packageStyle rectangle
+skinparam ActorBorderColor #1A1A1A
+skinparam ActorBackgroundColor #FFFFFF
+skinparam UsecaseBackgroundColor #FFFFFF
+skinparam UsecaseBorderColor #1A1A1A
+skinparam RectangleBorderColor #1A1A1A
+skinparam PackageBorderColor #777777
+skinparam NoteBackgroundColor #F4F4F4
+skinparam NoteBorderColor #999999
+skinparam ArrowColor #1A1A1A
+left to right direction
+actor "Responsable\ndes examens" as RE
+actor "Responsable\nde la faculté" as RF
+actor "Commission\nde contrôle\n(sur papier)" as COM
+  package "Validations préalables" {
+    usecase "Valider le jeu de règles\n(F-05)" as V1
+    usecase "Valider les programmes\net les acquis (F-58, F-59)" as V2
+    usecase "Valider les notes de TD\n(F-18)" as V3
+    usecase "Valider une saisie de secours\n(F-08bis)" as V4
+  }
+  package "Session d'examen" {
+    usecase "Ouvrir la session,\nsuivre l'avancement" as S1
+    usecase "Contrôler la complétude,\nmarquer contrôlée (F-28)" as S2
+    usecase "Imprimer les listes de contrôle\n(F-22, F-24)" as S3
+    usecase "Enregistrer les pointages\nde la commission (F-25)" as S4
+    usecase "Lever l'anonymat (F-26)" as S5
+    usecase "Calculer les résultats\n(F-27)" as S6
+    usecase "Créer la session\nde rattrapage (F-32)" as S7
+  }
+  package "Délibération et publication" {
+    usecase "Éditer le PV provisoire\n(F-33)" as D1
+    usecase "Produire le PV définitif\n(F-36)" as D2
+    usecase "Demander la publication\n(F-40)" as D3
+    usecase "Verrouiller, rouvrir avec motif" as D4
+    usecase "Traiter une requête (F-38)" as D5
+    usecase "Saisir la note corrigée\n(requête fondée)" as D6
+  }
+  package "Éditions" {
+    usecase "Éditer les PV des notes,\nsemestriels, annuels, du cycle (F-41)" as E1
+    usecase "Créer le jury de synthèse,\néditer listes initiales\net additives (F-43)" as E2
+    usecase "Statistiques des résultats\n(F-46, F-48)" as E3
+    usecase "Consulter le journal\ndes examens (F-55)" as E4
+  }
+V1 -- RE
+V2 -- RE
+V3 -- RE
+V4 -- RE
+S1 -- RE
+S2 -- RE
+S3 -- RE
+S4 -- RE
+S5 -- RE
+S6 -- RE
+S7 -- RE
+RE -- D1
+RE -- D2
+RE -- D3
+RE -- D4
+RE -- D5
+RE -- E1
+RE -- E2
+RE -- E3
+RE -- E4
+S5 .> S4 : <<include>>
+D6 .> D5 : <<extend>>
+COM -- S4
+D3 -- RF
+@enduml

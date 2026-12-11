@@ -1,0 +1,26 @@
+%% titre: Séquence — calcul d'une session par le moteur
+%% legende: Le moteur est une fonction pure : l'API lui donne des entrées normalisées et enregistre ce qu'il renvoie. Une anomalie bloquante n'écrit aucun résultat. L'empreinte des entrées permet de rejouer et de vérifier un calcul.
+sequenceDiagram
+  autonumber
+  actor RE as Responsable des examens
+  participant API as API (sessions)
+  participant T as Travailleur des tâches
+  participant M as Moteur de calcul
+  participant B as PostgreSQL
+  RE->>API: POST /sessions/{id}/calculer
+  API->>B: créer TacheDifferee CALCUL_SESSION
+  API-->>RE: 202, identifiant de la tâche
+  T->>B: prendre la tâche (SKIP LOCKED)
+  T->>B: verrou consultatif, état ANONYMAT_LEVE ou CALCULEE (ou recalcul après décision du jury ou requête) ?
+  T->>B: lire programmes, notes (dernières versions), règles, décisions actives
+  T->>T: normaliser les entrées, calculer l'empreinte SHA-256
+  T->>M: calculerSession(entrées)
+  M-->>T: résultats, statistiques, anomalies, acquis à créer
+  alt anomalie bloquante (note manquante, programme non validé)
+    T->>B: ExecutionCalcul avec anomalies, aucun résultat, tâche TERMINEE
+  else sans anomalie bloquante
+    T->>B: ExecutionCalcul + Resultat (une ligne par matière, UE, semestre)
+    T->>B: Session.etat ← CALCULEE (ou reste DELIBEREE), journal
+  end
+  RE->>API: GET /taches/{id} (toutes les deux secondes)
+  API-->>RE: avancement, puis rapport : résultats, anomalies, admis au rattrapage

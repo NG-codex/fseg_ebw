@@ -18,3 +18,4 @@ export { JeuReglesSchema, type JeuRegles, type TrancheGrille } from './jeu-regle
 export * from './comptes.js';
 export * from './etablissement.js';
 export * from './tableau.js';
+export * from './referentiel.js';

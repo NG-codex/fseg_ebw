@@ -13,6 +13,12 @@ Format d'une entrée :
 - Décision : DA-xx (si une décision d'architecture est prise ou modifiée).
 ```
 
+## 2026-12-13 — Listes du référentiel des formations (contrat de l'interface)
+- Quoi : `GET /referentiel/cycles`, `/referentiel/niveaux`, `/referentiel/filieres`, `/referentiel/specialites` (`@Connecte()`) : code, `libelle`, `libelleEn`, plus l'ordre et le cycle d'un niveau, la filière d'une spécialité, l'ouverture (`actif` : cycle ouvert pour un niveau). Schémas `packages/contrats/src/referentiel.ts`.
+- Pourquoi : listes déroulantes de l'interface (recherche, inscriptions, statistiques, paramétrage) ; données non sensibles, utiles à tous les profils, d'où `@Connecte()` plutôt qu'un droit F-02 que n'ont ni SJ ni ENS ni OSN.
+- Écarts : `GET /specialites` (F-02 L) du catalogue n'est pas implémenté : remplacé par `/referentiel/specialites`.
+- Sections du dossier mises à jour : § 8 ; partie 70.
+
 ## 2026-12-13 — Droit de l'export des autorisations ; attente du journal d'audit sous charge (I1-09, I1-03)
 - Quoi : (1) `GET /autorisations/export.xlsx` exige F-15 L (droit de la liste É-08) au lieu de F-44 E : RF peut exporter la liste qu'il lit ; OSN, sans F-15, n'y a pas accès. (2) `AuditService.ecrireSeul` ouvre sa transaction avec `maxWait` 10 s et `timeout` 15 s.
 - Pourquoi : (1) l'export est une autre forme de la même liste, pas une édition du centre des éditions (É-17) ; demande de l'équipe de l'interface. (2) Sous charge (tests de concurrence), l'attente du verrou consultatif du journal dépassait les 2 s par défaut de Prisma (« Unable to start a transaction »).

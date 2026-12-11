@@ -7,9 +7,10 @@ import { JeuxReglesController } from './jeux-regles.controller.js';
 import { JeuxReglesService } from './jeux-regles.service.js';
 import { MaquetteController } from './maquette.controller.js';
 import { MaquetteService } from './maquette.service.js';
+import { ReferentielController } from './referentiel.controller.js';
 
 @Module({
-  controllers: [AnneesController, MaquetteController, JeuxReglesController],
+  controllers: [AnneesController, MaquetteController, JeuxReglesController, ReferentielController],
   providers: [AnneesService, MaquetteService, JeuxReglesService],
   exports: [AnneesService],
 })

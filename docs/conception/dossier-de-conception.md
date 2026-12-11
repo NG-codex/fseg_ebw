@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.56 – document vivant (dépôt GitHub) |
+| Version | 0.57 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -48,6 +48,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 
 | Version | Date | Auteur | Objet |
 | --- | --- | --- | --- |
+| 0.57 | 12/12/2026 | L. JOEL | Listes du référentiel (cycles, niveaux, filières, spécialités) |
 | 0.56 | 12/12/2026 | L. JOEL | Droit de l'export des autorisations (F-15 L) et attente du verrou du journal d'audit |
 | 0.55 | 12/12/2026 | L. JOEL | Cartes du tableau de bord (I1-11, I2-10) |
 | 0.54 | 12/12/2026 | L. JOEL | Éditions de la session (NOTES_TD, LISTE_ANONYMATS, LISTE_NOTES_ANONYMAT) et aperçu rendu de l'en-tête (I2-09, I1-05) |
@@ -531,6 +532,7 @@ L'interface et le serveur communiquent uniquement par une API REST en JSON, docu
 | `/utilisateurs`, `/utilisateurs/{id}/affectations`, `/affectations-profils`, `/habilitations` | Gestion des comptes (création avec mot de passe provisoire, modification, désactivation, activation, réinitialisation, déblocage, suppression selon RG-46) et des profils (attribution, retrait, validation) | ADM ; RF valide les profils RE et SJ |
 | `/etablissement`, `/etablissement/versions`, `/etablissement/logos`, `/etablissement/apercu`, `/etablissement/apercu/rendu`, `/etablissement/entete-public` | Version en vigueur, brouillons, soumission, validation, logos, données de l'aperçu et aperçu rendu (PNG ou PDF) ; en-tête de la page de connexion sans connexion | GS ; RF valide ; RE en lecture |
 | `/journal` | Consultation filtrée | ADM, RF ; RE pour les examens |
+| `/referentiel/cycles`, `/niveaux`, `/filieres`, `/specialites` | Listes du référentiel (intitulés français et anglais) pour les listes déroulantes | Tout compte connecté |
 | `/tableau-de-bord` | Cartes « À faire » calculées par le serveur, chacune attachée à un droit (DA-49) ; sessions de l'année ; indicateurs clés | Tout compte connecté ; contenu selon ses droits |
 
 ## 9. Sécurité et traçabilité

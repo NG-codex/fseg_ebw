@@ -38,6 +38,7 @@ Toutes les routes sont préfixées par `/api/v1`, échangent du JSON et déclare
 | GET | `/formations?annee=` | Formations (niveau, filière, spécialité) | F-02 L |
 | POST | `/formations` | Créer une formation | F-02 E |
 | GET | `/specialites` | Spécialités par filière | F-02 L |
+| GET | `/referentiel/cycles`, `/referentiel/niveaux`, `/referentiel/filieres`, `/referentiel/specialites` | Listes du référentiel pour les listes déroulantes : code, intitulés français et anglais, ordre et cycle (niveaux), filière (spécialités), ouverture (`actif`) | connecté |
 | POST | `/specialites` | Créer une spécialité | F-02 E |
 | GET | `/formations/{id}/ues` | UE et matières d'une formation | F-03 L |
 | POST | `/formations/{id}/ues` | Créer une UE | F-03 E |

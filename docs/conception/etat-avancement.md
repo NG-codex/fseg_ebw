@@ -8,7 +8,7 @@ Mis à jour par le développeur à la fin de chaque tâche du plan d'incréments
 | I0-01 | En cours | 11/12/2026 | Espace de travail racine créé (`package.json` avec les scripts du guide, `pnpm-workspace.yaml` sur `apps/*` et `packages/*`, `pnpm-lock.yaml`, `.nvmrc` = Node 22, pnpm 12.18.0) ; les quatre paquets restent à créer (journal du 11/12/2026). |
 | I0-02 | À faire | | |
 | I0-03 | À faire | | |
-| I0-04 | En cours | 11/12/2026 | Chaîne en place et testée localement (`.github/workflows/ci.yml`, `scripts/ci/`) ; plateforme GitHub au lieu de Gitea (DA-24). Reste : protection de `main` à poser par le propriétaire du dépôt (`bash scripts/ci/proteger-main.sh`, droit d'administration requis), puis premier passage réel sur une demande de fusion pour constater le critère. |
+| I0-04 | En cours | 11/12/2026 | Chaîne en place (`.github/workflows/ci.yml`, `scripts/ci/`) ; plateforme GitHub au lieu de Gitea (DA-24). Premier passage réel vert sur la demande de fusion n° 2 (API, bout en bout et livraison sautés : pas encore de code). Protection de `main` posée le 11/12/2026 (`scripts/ci/proteger-main.sh`) : demande de fusion, 1 approbation, « Intégration continue verte » exigé, squash. Terminé à la fusion de la demande n° 2. |
 | I0-05 | À faire | | |
 | I0-06 | Terminé | 11/12/2026 | Scripts `docs:*`, contrôle de fin de tâche et modèle de demande de fusion (déplacé dans `.github/`) déjà fournis ; étape « Documentation vivante » ajoutée à la chaîne. Critère vérifié sur un dépôt d'essai : schéma modifié sans la conception → échec ; avec journal et dossier → succès. |
 | I0-07 | À faire | | |

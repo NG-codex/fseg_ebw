@@ -90,7 +90,7 @@ function tracabilite(h) {
 function dictionnaire() {
   const src = lire('prisma/schema.prisma');
   const enums = new Set([...src.matchAll(/^enum (\w+) \{/gm)].map((m) => m[1]));
-  const enumVals = Object.fromEntries([...src.matchAll(/^enum (\w+) \{([\s\S]*?)^\}/gm)].map((e) => [e[1], e[2].split('\n').map((l) => l.replace(/\/\/.*/, '').trim()).filter(Boolean)]));
+  const enumVals = Object.fromEntries([...src.matchAll(/^enum (\w+) \{([\s\S]*?)^\}/gm)].map((e) => [e[1], e[2].split('\n').map((l) => l.replace(/\/\/.*/, '').trim()).filter((v) => v && !v.startsWith('@@'))]));
   const M = [];
   for (const m of src.matchAll(/^model (\w+) \{([\s\S]*?)^\}/gm)) {
     const champs = [], blocs = [];

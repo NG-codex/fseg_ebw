@@ -1,0 +1,17 @@
+{
+  "app": {
+    "titre": "Gestion académique de la FSEG"
+  },
+  "erreurs": {
+    "jeuRegles": {
+      "decimalInvalide": "Saisissez un nombre positif avec au plus deux décimales.",
+      "noteHorsBareme": "Une note doit être comprise entre 0 et 20.",
+      "pointsHorsBareme": "Les points d'une cote doivent être compris entre 0 et 4.",
+      "grilleDebut": "La grille de notation doit commencer à 0.",
+      "grilleOrdre": "Les minimums de la grille de notation doivent être croissants, sans doublon.",
+      "tranchesOrdre": "Les tranches statistiques doivent commencer à 0 et être croissantes.",
+      "droitsIncoherents": "Le seuil du semestre 1 ne peut pas dépasser celui du semestre 2, ni celui-ci le total des droits.",
+      "bordereauIncoherent": "Le montant du bordereau de préinscription doit être égal à la somme des frais de préinscription et des frais médicaux."
+    }
+  }
+}

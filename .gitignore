@@ -15,3 +15,8 @@ dist/
 coverage/
 playwright-report/
 test-results/
+
+# Client Prisma généré (pnpm db:generer), journaux et fichiers de l'API en développement
+apps/api/src/generated/
+logs/
+stockage/

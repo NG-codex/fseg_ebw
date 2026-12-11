@@ -11,3 +11,11 @@ packages:
 allowBuilds:
   node-plantuml: false
   puppeteer: true
+# Prisma : moteur de migration (schema engine) de la plateforme. esbuild (tsx, qui lance le jeu de données) :
+# binaire fourni par @esbuild/linux-x64, le script ne fait que le vérifier.
+  '@prisma/engines': true
+  prisma: true
+  esbuild: false
+# @parcel/watcher (outil en ligne de commande de NestJS) : binaire précompilé fourni par @parcel/watcher-linux-x64-glibc ;
+# le script ne sert qu'à recompiler.
+  '@parcel/watcher': false

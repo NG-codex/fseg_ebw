@@ -1,0 +1,72 @@
+{
+  "name": "@fseg/api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Serveur d'application NestJS (API REST /api/v1)",
+  "type": "module",
+  "scripts": {
+    "build": "nest build",
+    "dev": "nest start --watch",
+    "start": "node dist/main.js",
+    "lint": "eslint . && prettier --check src test --ignore-path ../../.prettierignore",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-vm-modules --no-warnings=ExperimentalWarning node_modules/jest/bin/jest.js --runInBand --coverage",
+    "seed": "tsx src/seed/index.ts"
+  },
+  "dependencies": {
+    "@fseg/calcul": "workspace:*",
+    "@fseg/contrats": "workspace:*",
+    "@nestjs/common": "^12.6.3",
+    "@nestjs/core": "^12.6.3",
+    "@nestjs/platform-express": "^12.6.3",
+    "@node-rs/argon2": "^2.2.2",
+    "@prisma/adapter-pg": "~7.10.1",
+    "@prisma/client": "~7.10.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^12.0.15",
+    "@nestjs/testing": "^12.6.3",
+    "@types/jest": "^30.0.0",
+    "@types/node": "~22.19.11",
+    "@types/pg": "^8.23.1",
+    "jest": "^30.5.2",
+    "pg": "^8.23.1",
+    "ts-jest": "^29.4.15",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3"
+  },
+  "jest": {
+    "preset": "ts-jest/presets/default-esm",
+    "testEnvironment": "node",
+    "rootDir": ".",
+    "roots": [
+      "<rootDir>/src",
+      "<rootDir>/test"
+    ],
+    "testRegex": "\\.spec\\.ts$",
+    "moduleNameMapper": {
+      "^(\\.{1,2}/.*)\\.js$": "$1"
+    },
+    "globalSetup": "<rootDir>/test/base/preparer-base.ts",
+    "coverageProvider": "v8",
+    "collectCoverageFrom": [
+      "src/**/*.service.ts",
+      "src/comptes/mot-de-passe.ts"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "lines": 80,
+        "statements": 80,
+        "functions": 80,
+        "branches": 80
+      }
+    },
+    "coverageReporters": [
+      "text-summary",
+      "lcov"
+    ]
+  }
+}

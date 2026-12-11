@@ -45,15 +45,19 @@ const mmdc = aDispo('mmdc') ? 'mmdc' : aDispo('npx', 'mmdc --version') ? 'npx mm
 const plantuml = aDispo('java', '-version') && existsSync(jar);
 if (!mmdc) console.warn('⚠ mmdc absent : les diagrammes Mermaid resteront en texte.');
 if (!plantuml) console.warn('⚠ Java ou plantuml.jar absent : les cas d\'utilisation resteront en texte.');
+// Chromium de puppeteer (utilisé par mmdc) sans bac à sable : Ubuntu 23.10 et suivants interdisent par AppArmor
+// les espaces de noms utilisateur dont il a besoin. Seuls les diagrammes du dépôt y sont rendus.
+const confPuppeteer = join(cache, 'puppeteer.json');
+writeFileSync(confPuppeteer, JSON.stringify({ args: ['--no-sandbox'] }));
 md = md.replace(/```(mermaid|plantuml)\n([\s\S]*?)```/g, (tout, langage, code) => {
   const base = join(cache, createHash('sha1').update(langage + code).digest('hex').slice(0, 16));
   if (!existsSync(`${base}.png`)) {
     if (langage === 'mermaid' && mmdc) {
       writeFileSync(`${base}.mmd`, code);
-      execSync(`${mmdc} -i "${base}.mmd" -o "${base}.png" -s 2 -b white -w 1400`, { stdio: 'ignore' });
+      execSync(`${mmdc} -p "${confPuppeteer}" -i "${base}.mmd" -o "${base}.png" -s 2 -b white --size 1400`, { stdio: ['ignore', 'ignore', 'inherit'] });
     } else if (langage === 'plantuml' && plantuml) {
       writeFileSync(`${base}.puml`, code);
-      execSync(`java -jar "${jar}" -tpng "${base}.puml"`, { stdio: 'ignore' });
+      execSync(`java -jar "${jar}" -tpng "${base}.puml"`, { stdio: ['ignore', 'ignore', 'inherit'] });
     } else return tout;
   }
   return `@@IMG ${base}.png ${taille(`${base}.png`)}`;

@@ -1,0 +1,17 @@
+{
+  "app": {
+    "titre": "FSEG Academic Management"
+  },
+  "erreurs": {
+    "jeuRegles": {
+      "decimalInvalide": "Enter a positive number with at most two decimal places.",
+      "noteHorsBareme": "A mark must be between 0 and 20.",
+      "pointsHorsBareme": "Grade points must be between 0 and 4.",
+      "grilleDebut": "The grading scale must start at 0.",
+      "grilleOrdre": "The minimums of the grading scale must increase, with no duplicate.",
+      "tranchesOrdre": "Statistical bands must start at 0 and increase.",
+      "droitsIncoherents": "The semester 1 threshold cannot exceed the semester 2 threshold, nor can that exceed the total fees.",
+      "bordereauIncoherent": "The pre-registration slip amount must equal the pre-registration fee plus the medical fee."
+    }
+  }
+}

@@ -26,12 +26,12 @@ Le schéma Prisma ne sait pas exprimer toutes les règles ; les contraintes ci-d
 
 | Rôle | Usage | Droits |
 | --- | --- | --- |
-| `fseg_migrations` | Migrations Prisma | Propriétaire du schéma |
-| `fseg_app` | Application | SELECT, INSERT, UPDATE sur les tables métier ; INSERT seul sur `journal_audit` ; aucun DELETE sur les tables de C10 |
-| `fseg_sauvegarde` | Sauvegarde | Lecture seule, utilisé par `pg_dump` |
-| `fseg_lecture` | Statistiques et contrôles ponctuels | Lecture seule, sans les tables d'identité si non nécessaire |
+| `fseg_admin` | Migrations Prisma (`DATABASE_URL`) | Propriétaire des bases et du schéma ; CREATEDB pour la base fantôme de `prisma migrate dev` ; jamais superutilisateur |
+| `fseg_app` | Application (`DATABASE_URL_APP`) | SELECT, INSERT, UPDATE, DELETE sur les tables créées par les migrations (privilèges par défaut), sauf : sur `journal_audit`, SELECT et INSERT seulement (C9 ; la lecture sert au chaînage et à la consultation F-55) ; sur les tables de C10, ni DELETE ni TRUNCATE ; aucun droit de créer ou modifier la structure |
+| `fseg_sauvegarde` | Sauvegarde (tâche R-03) | Lecture seule, utilisé par `pg_dump` |
+| `fseg_lecture` | Statistiques et contrôles ponctuels (tâche R-03) | Lecture seule, sans les tables d'identité si non nécessaire |
 
-Les tests d'intégration exécutent un UPDATE sur `journal_audit` et un DELETE sur `paiement` avec le rôle `fseg_app` : les deux doivent échouer.
+`fseg_admin` et `fseg_app` sont créés par `scripts/sql/roles.sql`, joué par `envsetting.sh` sur un poste et par `scripts/ci/preparer-base-test.sh` en intégration continue ; les retraits de C9 et C10 et la contrainte C1 sont faits par la première migration (`prisma/migrations/20261211025425_initial/`). Les tests d'intégration (`apps/api/test/base/droits-base.spec.ts`) exécutent, avec le rôle `fseg_app`, un UPDATE et un DELETE sur `journal_audit` et un DELETE sur chaque table de C10 : tous doivent échouer ; ils vérifient aussi qu'un paiement de montant nul ou négatif est refusé.
 
 **Chaînage du journal (DA-20)**
 

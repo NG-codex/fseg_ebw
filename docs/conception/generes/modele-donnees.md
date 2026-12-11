@@ -173,6 +173,7 @@ erDiagram
 | code | TEXT | unique | oui |  | LIC, MAS, DOC |
 | libelle | TEXT |  | oui |  | Libellé en français |
 | libelleEn | TEXT |  | non |  | intitulé anglais (interface bilingue) ; à défaut, le français s'affiche |
+| actif | BOOLEAN |  | oui | true | false = cycle paramétré mais fermé (Doctorat, Q28) : ni formation ni inscription |
 
 **Relations** : est référencée par **Niveau** (un Cycle pour plusieurs Niveau) par `Niveau.cycleId`.
 

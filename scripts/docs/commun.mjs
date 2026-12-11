@@ -47,7 +47,7 @@ export function modelesPrisma() {
     modeles.push({ nom: m[1], champs });
   }
   const enums = [...s.matchAll(/^enum (\w+) \{([\s\S]*?)^\}/gm)].map((e) => ({
-    nom: e[1], valeurs: e[2].split('\n').map((l) => l.replace(/\/\/.*/, '').trim()).filter(Boolean) }));
+    nom: e[1], valeurs: e[2].split('\n').map((l) => l.replace(/\/\/.*/, '').trim()).filter((v) => v && !v.startsWith('@@')) }));
   return { modeles, enums };
 }
 

@@ -5,9 +5,9 @@ Mis à jour par le développeur à la fin de chaque tâche du plan d'incréments
 
 | Tâche | État | Date | Écarts / remarques |
 | --- | --- | --- | --- |
-| I0-01 | En cours | 11/12/2026 | Espace de travail racine créé (`package.json` avec les scripts du guide, `pnpm-workspace.yaml` sur `apps/*` et `packages/*`, `pnpm-lock.yaml`, `.nvmrc` = Node 22, pnpm 12.18.0) ; les quatre paquets restent à créer (journal du 11/12/2026). |
-| I0-02 | À faire | | |
-| I0-03 | À faire | | |
+| I0-01 | En cours | 11/12/2026 | Côté serveur terminé : `apps/api` (NestJS 12 en modules ES, DA-30), `packages/calcul`, `packages/contrats`, configuration TypeScript, ESLint et Prettier de la racine ; espace de travail racine et intégration continue par l'équipe de la chaîne ; reste `apps/web` (équipe de l'interface). Voir le journal du 11/12/2026 |
+| I0-02 | Terminé | 11/12/2026 | Prisma 7, noms physiques en minuscules avec soulignés (DA-25), première migration avec C1, C9 et C10 ; rôles et bases créés par `envsetting.sh` et `scripts/sql/` ; durcissement du serveur reporté à R-03. Voir le journal du 11/12/2026 |
+| I0-03 | Terminé | 11/12/2026 | Maquette L1 de test non créée (la maquette L1 réelle occupe la formation) ; semestre des UE déduit (Q54, Master 1 CCA 40 + 20) ; étudiants inscrits avec paiements et moratoires pour les listes d'autorisation ; `Cycle.actif` ajouté ; `JeuReglesSchema` et hachage argon2id (DA-26) avancés. Voir le journal du 11/12/2026 |
 | I0-04 | Terminé | 11/12/2026 | Chaîne en place (`.github/workflows/ci.yml`, `scripts/ci/`) ; plateforme GitHub au lieu de Gitea (DA-24). Premier passage réel vert sur la demande de fusion n° 2 (API, bout en bout et livraison sautés : pas encore de code). Protection de `main` posée le 11/12/2026 (`scripts/ci/proteger-main.sh`) : demande de fusion, 1 approbation, « Intégration continue verte » exigé, squash. Demande n° 2 fusionnée par exception d'amorçage, revue demandée a posteriori (journal du 11/12/2026). |
 | I0-05 | À faire | | |
 | I0-06 | Terminé | 11/12/2026 | Scripts `docs:*`, contrôle de fin de tâche et modèle de demande de fusion (déplacé dans `.github/`) déjà fournis ; étape « Documentation vivante » ajoutée à la chaîne. Critère vérifié sur un dépôt d'essai : schéma modifié sans la conception → échec ; avec journal et dossier → succès. |

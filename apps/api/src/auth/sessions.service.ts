@@ -29,6 +29,15 @@ export interface UtilisateurConnecte {
 
 type Tx = Prisma.TransactionClient;
 
+export interface RoleAffecte {
+  profil: string;
+  actif: boolean;
+  valideDu: Date | null;
+  valideAu: Date | null;
+  valideParId: string | null;
+  perimetre: Prisma.JsonValue | null;
+}
+
 @Injectable()
 export class SessionsService {
   constructor(
@@ -80,21 +89,20 @@ export class SessionsService {
     };
   }
 
-  // Profils utilisables aujourd'hui : actifs, dans leur période de validité, connus du fichier des habilitations.
-  profilsActifs(
-    roles: {
-      profil: string;
-      actif: boolean;
-      valideDu: Date | null;
-      valideAu: Date | null;
-      perimetre: Prisma.JsonValue | null;
-    }[],
-  ): { code: string; perimetre: Prisma.JsonValue | null }[] {
-    const maintenant = new Date();
-    return roles
-      .filter((r) => r.actif && this.habilitations.existe(r.profil))
-      .filter((r) => (!r.valideDu || r.valideDu <= maintenant) && (!r.valideAu || r.valideAu >= maintenant))
-      .map((r) => ({ code: r.profil, perimetre: r.perimetre }));
+  // Profils utilisables aujourd'hui : actifs, dans leur période de validité, connus du fichier des habilitations
+  // et, pour ceux de `validation_affectation` (RE, SJ), validés par le responsable de la faculté (É-20, F-53 V).
+  profilsActifs(roles: RoleAffecte[]): { code: string; perimetre: Prisma.JsonValue | null }[] {
+    return roles.filter((r) => this.enVigueur(r)).map((r) => ({ code: r.profil, perimetre: r.perimetre }));
+  }
+
+  enVigueur(r: RoleAffecte, maintenant = new Date()): boolean {
+    return (
+      r.actif &&
+      this.habilitations.existe(r.profil) &&
+      (!this.habilitations.aValider(r.profil) || r.valideParId !== null) &&
+      (!r.valideDu || r.valideDu <= maintenant) &&
+      (!r.valideAu || r.valideAu >= maintenant)
+    );
   }
 
   async fermer(sessionId: string, motif: string, tx: Tx = this.prisma.client): Promise<void> {

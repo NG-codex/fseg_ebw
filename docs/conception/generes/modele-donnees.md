@@ -83,7 +83,9 @@ erDiagram
 | Colonne | Type SQL | Clé | Obligatoire | Valeur par défaut | Description |
 | --- | --- | --- | --- | --- | --- |
 | id | UUID (texte) | PK | oui | UUID généré | Identifiant technique de la ligne |
-| version | INTEGER |  | oui |  | Numéro de version de la ligne (contrôle des modifications simultanées : 409 VERSION_PERIMEE) |
+| numero | INTEGER |  | oui |  | numéro de la version de l'identité (1, 2, 3…), affiché dans l'historique |
+| version | INTEGER |  | oui | 1 | contrôle de concurrence (invariant 10) |
+| statut | énumération StatutEtablissement |  | oui | BROUILLON | État de la ligne ; valeurs : BROUILLON, SOUMISE, VALIDEE |
 | nomUniversiteFr | TEXT |  | oui |  |  |
 | nomUniversiteEn | TEXT |  | oui |  |  |
 | nomFaculteFr | TEXT |  | oui |  |  |
@@ -102,18 +104,21 @@ erDiagram
 | logoDroitChemin | TEXT |  | non |  |  |
 | adresse | TEXT |  | non |  |  |
 | contacts | TEXT |  | non |  |  |
-| signataires | JSONB |  | oui |  | { [typeDocument]: { qualite: string, nom?: string }[] } |
+| signataires | JSONB |  | oui |  | { [typeDocument]: { qualite: string, qualiteEn: string, nom: string \| null }[] } (ordre d'impression) |
 | lignesPiedFr | JSONB |  | oui |  | string[] : ex. « BP 1234 Ebolowa – Tél. … – fseg@univ-ebolowa.cm » |
 | lignesPiedEn | JSONB |  | oui |  | string[] |
+| dispositionPied | énumération DispositionPied |  | oui | DEUX_COLONNES | valeurs : DEUX_COLONNES, CENTREE |
 | mentionsPiedParType | JSONB |  | oui |  | { [typeDocument]: { fr: string, en: string } } : ex. RELEVE_NOTES → « Il n'est délivré qu'un seul exemplaire… » |
-| elementsPied | JSONB |  | oui |  | { pagination, dateEdition, referenceCalcul, versionEntete, empreinte : booléens ; position : gauche \| centre \| droite } |
+| elementsPied | JSONB |  | oui |  | { pagination, dateEdition, referenceCalcul, versionEntete, empreinte : { actif: booléen, position: GAUCHE \| CENTRE \| DROITE } } |
 | dateEffet | TIMESTAMP |  | oui |  |  |
 | enVigueur | BOOLEAN |  | oui | false | une seule ligne true (contrôle applicatif + index partiel en migration) |
+| soumiseLe | TIMESTAMP |  | non |  |  |
 | valideParId | TEXT |  | non |  | Utilisateur qui a validé |
+| valideLe | TIMESTAMP |  | non |  | Date de la validation |
 | creeParId | TEXT |  | oui |  |  |
 | creeLe | TIMESTAMP |  | oui | date et heure courantes | Date et heure de création |
 
-**Contraintes d'unicité** : unicité (version).
+**Contraintes d'unicité** : unicité (numero).
 
 **Relations** : est référencée par **DocumentEdite** (un Etablissement pour plusieurs DocumentEdite) par `DocumentEdite.etablissementId`.
 
@@ -1081,6 +1086,7 @@ erDiagram
 | secretTotp | TEXT |  | non |  | double authentification (Q75) : secret chiffré, renseigné à l'activation |
 | totpActif | BOOLEAN |  | oui | false |  |
 | creeLe | TIMESTAMP |  | oui | date et heure courantes | Date et heure de création |
+| version | INTEGER |  | oui | 1 | contrôle de concurrence (invariant 10) |
 
 **Relations** : est référencée par **SessionConnexion** (un Utilisateur pour plusieurs SessionConnexion) par `SessionConnexion.utilisateurId` ; est référencée par **AffectationRole** (un Utilisateur pour plusieurs AffectationRole) par `AffectationRole.utilisateurId`.
 
@@ -1095,8 +1101,9 @@ erDiagram
 | derogation | TEXT |  | non |  | motif si cumul « sous condition » accepté |
 | valideDu | TIMESTAMP |  | non |  | titulaires désignés à la configuration des sessions (H1) : affectation datée |
 | valideAu | TIMESTAMP |  | non |  |  |
-| valideParId | TEXT |  | non |  | RF pour RE et SJ |
-| actif | BOOLEAN |  | oui | true | Faux = élément désactivé (jamais supprimé) |
+| valideParId | TEXT |  | non |  | RF pour les profils de validation_affectation (RE, SJ) : sans effet tant qu'il est vide |
+| valideLe | TIMESTAMP |  | non |  | Date de la validation |
+| actif | BOOLEAN |  | oui | true | false = profil retiré (jamais supprimé) |
 | creeLe | TIMESTAMP |  | oui | date et heure courantes | Date et heure de création |
 
 **Contraintes d'unicité** : unicité (utilisateurId, profil).
@@ -1307,6 +1314,8 @@ erDiagram
 | StatutAffectation | PROPOSEE, VALIDEE, CLOTUREE, ANNULEE |
 | OrigineTraduction | GLOSSAIRE, MOTEUR, SAISIE |
 | DispositionEntete | TEXTE_LOGO_TEXTE, LOGO_TEXTE_LOGO |
+| DispositionPied | DEUX_COLONNES, CENTREE |
+| StatutEtablissement | BROUILLON, SOUMISE, VALIDEE |
 | PorteeJury | NIVEAU, CYCLE |
 | NatureListeJury | INITIALE, ADDITIVE_APRES_REQUETES, ADDITIVE_APRES_REGULARISATION, RECTIFICATIVE |
 | StatutListeJury | BROUILLON, SIGNEE |

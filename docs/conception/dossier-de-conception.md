@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.47 – document vivant (dépôt GitHub) |
+| Version | 0.48 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -48,6 +48,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 
 | Version | Date | Auteur | Objet |
 | --- | --- | --- | --- |
+| 0.48 | 12/12/2026 | L. JOEL | Comptes, profils et identité de l'établissement (I1-04, I1-05) |
 | 0.47 | 12/12/2026 | L. JOEL | Paramétrage de l'année (I1-06, I1-06b) : années (validation, clôture, duplication), formations, UE et matières avec contraintes C4, C5, C7, validation de la maquette, jeux de règles en circuit brouillon, soumission, validation, simulateur, enseignants et affectations aux matières avec un seul responsable validé par matière (C18) (§ 5, § 8, § 14 DA-33 ; partie 60) |
 | 0.1 | 18/11/2026 | J. C. BOKENGUE | Création du document |
 | 0.2 | 23/11/2026 | J. C. BOKENGUE | Redoublants, acquis et dettes (Q16 à Q21) ; profils présentés comme propositions (H7) ; passage en document vivant dans le dépôt |
@@ -401,10 +402,10 @@ erDiagram
 | requete | inscription, matière, session, motif, statut, décision, nouvelle note, dates | Une requête fondée crée une nouvelle version de note |
 | execution_calcul | session, version du jeu de règles, date, empreinte des données d'entrée | Permet de prouver qu'un PV correspond à des données et à des règles précises |
 | session_connexion | utilisateur, empreinte SHA-256 du jeton, création, dernière activité, fermeture (date, motif), adresse IP | Le jeton lui-même n'est jamais en base ; expiration après 30 minutes d'inactivité ; fermée à la déconnexion, au changement de mot de passe (autres sessions) et à la désactivation du compte (DA-29) |
-| utilisateur, affectation_role | identifiant, nom, prénoms, mot de passe haché, statut ; profil (code texte défini dans `habilitations.yaml`), périmètre (niveau, filière, matière) | Incompatibilités vérifiées à l'affectation ; les profils sont des propositions à valider par la FSEG, qui peut en ajouter sans migration (H7) |
+| utilisateur, affectation_role | identifiant, nom, prénoms, courriel, téléphone, mot de passe haché, statut (actif, désactivé, supprimé) avec motif, date et auteur du dernier changement, blocage, version ; profil (code texte défini dans `habilitations.yaml`), périmètre, dates de validité, motif de dérogation, validation (auteur, date), actif | Identifiant unique, jamais réattribué (un compte qui a servi n'est supprimé que logiquement, RG-46) ; incompatibilités et conditions vérifiées à l'affectation selon le mode de séparation (RG-50) ; un profil de `validation_affectation` (RE, SJ) est sans effet tant que le responsable de la faculté ne l'a pas validé ; un profil retiré est désactivé, jamais supprimé ; les profils sont des propositions à valider par la FSEG, qui peut en ajouter sans migration (H7) |
 | journal_audit | date, utilisateur, action, objet, identifiant, ancienne valeur, nouvelle valeur, adresse IP | Ajout seul : aucune mise à jour ni suppression, même par l'administrateur |
 | lot_import | type, fichier, auteur, date, lignes acceptées, lignes rejetées, rapport | Chaque import est rejouable et justifiable |
-| etablissement | nom de l'université, nom de la faculté, sigles, lignes d'en-tête français et anglais, logo gauche, logo droit (fichiers image), adresse, contacts, signataires par type de document (qualité, nom), version, date d'effet | Une version en vigueur ; chaque modification crée une nouvelle version ; un PV archivé référence la version d'en-tête utilisée à son édition (F-57) |
+| etablissement | numéro de version, statut (brouillon, soumise, validée), nom de l'université, nom de la faculté, sigles, lignes d'en-tête français et anglais, disposition, logos (nom du fichier déposé sous `CHEMIN_STOCKAGE/etablissement/`), ligne de coordonnées, pied de page (lignes communes, disposition, mention par type de document, éléments automatiques et leur position), signataires par type de document (qualité en deux langues, nom), date d'effet, en vigueur, auteur, soumission, validation (auteur, date), version (concurrence) | Une seule version en vigueur (C8) ; seul un brouillon se modifie ; une version validée entre en vigueur à sa date d'effet ; un PV archivé référence la version d'en-tête utilisée à son édition (F-57) |
 
 ## 6. Moteur de calcul et règles paramétrables
 
@@ -510,7 +511,8 @@ L'interface et le serveur communiquent uniquement par une API REST en JSON, docu
 | `/requetes` | Enregistrement, traitement | GS, RE |
 | `/editions/{type}` | Génération PDF ou Excel d'un document | Selon le document |
 | `/statistiques` | Tableaux agrégés | GS, RE, RF |
-| `/utilisateurs`, `/roles` | Gestion des comptes et profils | ADM ; RF valide les profils sensibles |
+| `/utilisateurs`, `/utilisateurs/{id}/affectations`, `/affectations-profils`, `/habilitations` | Gestion des comptes (création avec mot de passe provisoire, modification, désactivation, activation, réinitialisation, déblocage, suppression selon RG-46) et des profils (attribution, retrait, validation) | ADM ; RF valide les profils RE et SJ |
+| `/etablissement`, `/etablissement/versions`, `/etablissement/logos`, `/etablissement/apercu`, `/etablissement/entete-public` | Version en vigueur, brouillons, soumission, validation, logos, données de l'aperçu ; en-tête de la page de connexion sans connexion | GS ; RF valide ; RE en lecture |
 | `/journal` | Consultation filtrée | ADM, RF ; RE pour les examens |
 
 ## 9. Sécurité et traçabilité
@@ -522,7 +524,8 @@ La sécurité vise d'abord l'intégrité des notes : personne, administrateur co
 | Authentification | Comptes nominatifs ; mots de passe hachés en argon2id (DA-26) ; 10 caractères minimum, une lettre et un chiffre, différent de l'identifiant ; changement obligatoire à la première connexion, appliqué par le serveur (seules les routes du compte connecté répondent) ; blocage de 15 minutes après 5 échecs consécutifs, même avec le bon mot de passe ; au plus 20 tentatives par minute et par adresse IP ; message d'échec identique pour un identifiant inconnu et un mauvais mot de passe ; session par jeton aléatoire de 256 bits dans un cookie `HttpOnly`, `SameSite=Strict`, `Secure` en production, dont seule l'empreinte est en base, expirant après 30 minutes d'inactivité (DA-29) ; chaque tentative journalisée (CONNEXION_REUSSIE, CONNEXION_ECHOUEE, COMPTE_BLOQUE, CONNEXION_REFUSEE) |
 | Habilitations | Chaque route déclare son accès (`@Droit('F-xx', niveau)`, `@Connecte()` ou `@Public()`, DA-28) ; un garde global, appliqué à toutes les routes, refuse une route sans déclaration, exige la session, puis le droit lu dans `habilitations.yaml` (fichier validé au démarrage) ; les périmètres (ENS : ses matières ; RE : les examens au journal) et l'état de la session d'examen sont vérifiés par chaque service ; un test parcourt toutes les routes de l'application et, pour chaque profil, vérifie l'accès accordé ou le refus 403 |
 | Falsification de requête | Cookie `SameSite=Strict` et refus (403 `ORIGINE_REFUSEE`) de toute écriture dont l'en-tête `Origin` diffère de l'hôte de l'application (DA-29) ; Nginx doit transmettre l'en-tête `Host` d'origine |
-| Incompatibilités | Vérifiées à chaque attribution de profil ; un cumul interdit est refusé, un cumul sous condition est signalé |
+| Incompatibilités | Vérifiées à chaque attribution de profil, d'après `habilitations.yaml` (partie 86) : en mode `STRICTE`, un cumul interdit est refusé (409 `PROFILS_INCOMPATIBLES`) ; en mode `EQUIPE_REDUITE` (RG-50), il est permis, journalisé (`CUMUL_SIGNALE`) et signalé au responsable de la faculté ; un cumul sous condition exige un motif de dérogation et est signalé ; le profil composé « Agent CISI » s'attribue en une fois ; les profils RE et SJ restent sans effet (ni à la connexion ni dans `/moi`) tant que le responsable de la faculté ne les a pas validés (DA-35) |
+| Comptes | Créés par l'administrateur sans mot de passe saisi : mot de passe provisoire tiré au hasard, renvoyé une seule fois, jamais enregistré en clair ni journalisé, changement imposé à la première connexion ; désactivation, réinitialisation et suppression ferment les sessions ouvertes dans la même transaction ; ni son propre compte, ni le dernier administrateur actif (compte qui détient F-52 E) ne peuvent être désactivés ou supprimés ; un compte qui a servi n'est supprimé que logiquement, son identifiant n'est jamais réattribué (RG-46) |
 | Anonymat | Les écrans et l'API de saisie ne renvoient que le numéro de copie ; la correspondance avec l'étudiant n'est servie qu'au responsable des examens |
 | Intégrité | Notes, paiements et décisions en versions successives ; contraintes en base (bornes, unicités) en plus des contrôles applicatifs |
 | Journal d'audit | Écrit dans la même transaction que l'opération ; table en ajout seul, protégée par des droits PostgreSQL qui interdisent la modification et la suppression au compte de l'application ; **chaque ligne chaînée à la précédente par une empreinte SHA-256**, vérifiée chaque nuit et ancrée hors de la base (C17, DA-20) : une modification faite directement en base devient visible |
@@ -744,6 +747,8 @@ Scripts racine : `pnpm dev` (API et interface), `pnpm build`, `pnpm test`, `pnpm
 | DA-26 | Mots de passe hachés en argon2id par la bibliothèque `@node-rs/argon2` (binaires précompilés, aucun script d'installation à autoriser), paramètres OWASP : 19 Mio de mémoire, 2 passes, 1 fil (`apps/api/src/comptes/mot-de-passe.ts`) ; environ 50 ms par vérification | Adoptée | 11/12/2026 |
 | DA-33 | Jeu de règles : le numéro de version de l'année reste dans `jeu_regles.version` ; la concurrence (invariant 10) passe par une colonne `revision`, exposée sous le nom `version` par l'API (le numéro sous `numero`) ; statut enregistré limité au circuit (brouillon, en attente, validé), les statuts affichés « en vigueur », « figée » et « remplacée » étant déduits (version validée la plus récente, note présente dans l'année) | Adoptée | 12/12/2026 |
 | DA-30 | API en modules ES, comme NestJS 12 qui n'est publié que sous cette forme ; tests de l'API sous Jest en mode ESM (`--experimental-vm-modules`, préréglage `ts-jest/presets/default-esm`) ; TypeScript 6.0 tant que l'outillage n'accepte pas la 7 | Adoptée | 11/12/2026 |
+| DA-35 | Comptes et profils sans code de profil : l'« administrateur » (garde-fou du dernier administrateur) est le compte actif qui détient F-52 E ; un profil de `validation_affectation` est sans effet tant que `affectation_role.valide_par_id` est vide (même filtre pour la session et `/moi`) ; les cumuls internes à un profil composé n'exigent pas de motif de dérogation ; mot de passe provisoire tiré par le générateur cryptographique et renvoyé une seule fois | Adoptée | 12/12/2026 |
+| DA-36 | Identité de l'établissement en versions à circuit (brouillon, soumise, validée) : `numero` numérote les versions, `version` sert au contrôle de concurrence ; une version validée dont la date d'effet est arrivée devient la version en vigueur à la première lecture (bascule journalisée, index unique partiel C8), sans tâche planifiée ; logos reconnus et mesurés par la lecture de leurs premiers octets (PNG, JPEG), sans bibliothèque d'image, servis sans connexion sous un nom aléatoire | Adoptée | 12/12/2026 |
 
 **Fiches détaillées des décisions structurantes**
 

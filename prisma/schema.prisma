@@ -66,6 +66,24 @@ enum DispositionEntete {
   @@map("disposition_entete")
 }
 
+// Disposition du pied de page commun (É-21) : français à gauche et anglais à droite, ou une seule ligne centrée
+enum DispositionPied {
+  DEUX_COLONNES
+  CENTREE
+
+  @@map("disposition_pied")
+}
+
+// Circuit d'une version de l'identité de l'établissement (É-21) : brouillon (GS), soumise, validée (RF).
+// Une version validée entre en vigueur à sa date d'effet (indicateur en_vigueur, une seule ligne, C8).
+enum StatutEtablissement {
+  BROUILLON
+  SOUMISE
+  VALIDEE
+
+  @@map("statut_etablissement")
+}
+
 enum PorteeJury {
   NIVEAU // jury de passage : admis au niveau supérieur
   CYCLE // jury de diplomation : admis au terme de la formation
@@ -365,44 +383,49 @@ enum TypeDocument {
 // ─────────────────────────── Établissement (F-57) ───────────────────────────
 
 model Etablissement {
-  id                     String            @id @default(uuid())
-  version                Int
-  nomUniversiteFr        String            @map("nom_universite_fr")
-  nomUniversiteEn        String            @map("nom_universite_en")
-  nomFaculteFr           String            @map("nom_faculte_fr")
-  nomFaculteEn           String            @map("nom_faculte_en")
-  sigleUniversite        String            @map("sigle_universite")
-  sigleFaculte           String            @map("sigle_faculte")
+  id                     String              @id @default(uuid())
+  numero                 Int // numéro de la version de l'identité (1, 2, 3…), affiché dans l'historique
+  version                Int                 @default(1) // contrôle de concurrence (invariant 10)
+  statut                 StatutEtablissement @default(BROUILLON)
+  nomUniversiteFr        String              @map("nom_universite_fr")
+  nomUniversiteEn        String              @map("nom_universite_en")
+  nomFaculteFr           String              @map("nom_faculte_fr")
+  nomFaculteEn           String              @map("nom_faculte_en")
+  sigleUniversite        String              @map("sigle_universite")
+  sigleFaculte           String              @map("sigle_faculte")
   // L'en-tête est saisi dans UNE langue (langueSaisie) ; l'autre colonne est traduite automatiquement (RG-41),
   // affichée aussitôt dans l'aperçu et corrigeable ligne par ligne avant validation de la version.
-  langueSaisie           Langue            @default(FR) @map("langue_saisie")
-  lignesEnteteFr         Json              @map("lignes_entete_fr") // string[] : ex. « RÉPUBLIQUE DU CAMEROUN », « Paix – Travail – Patrie », « UNIVERSITÉ D'EBOLOWA »
-  lignesEnteteEn         Json              @map("lignes_entete_en") // string[] : traduction ligne à ligne (ex. « REPUBLIC OF CAMEROON », « Peace – Work – Fatherland »)
-  origineTraductions     Json              @map("origine_traductions") // { [indexLigne]: OrigineTraduction } : montre dans l'aperçu ce qui vient du glossaire, du moteur ou d'une correction
-  disposition            DispositionEntete @default(TEXTE_LOGO_TEXTE)
-  logoCentreChemin       String?           @map("logo_centre_chemin") // disposition TEXTE_LOGO_TEXTE
-  logoCentreSecondChemin String?           @map("logo_centre_second_chemin") // second logo, à droite du premier, séparé d'un filet (optionnel) : modèle FSEG du 08/12/2026, université à gauche, faculté à droite
-  coordonneesEntete      String?           @map("coordonnees_entete") // ligne sous l'en-tête : « BP 118 Ebolowa | Tél. … | Email : … »
-  logoGaucheChemin       String?           @map("logo_gauche_chemin") // disposition LOGO_TEXTE_LOGO
-  logoDroitChemin        String?           @map("logo_droit_chemin")
+  langueSaisie           Langue              @default(FR) @map("langue_saisie")
+  lignesEnteteFr         Json                @map("lignes_entete_fr") // string[] : ex. « RÉPUBLIQUE DU CAMEROUN », « Paix – Travail – Patrie », « UNIVERSITÉ D'EBOLOWA »
+  lignesEnteteEn         Json                @map("lignes_entete_en") // string[] : traduction ligne à ligne (ex. « REPUBLIC OF CAMEROON », « Peace – Work – Fatherland »)
+  origineTraductions     Json                @map("origine_traductions") // { [indexLigne]: OrigineTraduction } : montre dans l'aperçu ce qui vient du glossaire, du moteur ou d'une correction
+  disposition            DispositionEntete   @default(TEXTE_LOGO_TEXTE)
+  logoCentreChemin       String?             @map("logo_centre_chemin") // disposition TEXTE_LOGO_TEXTE
+  logoCentreSecondChemin String?             @map("logo_centre_second_chemin") // second logo, à droite du premier, séparé d'un filet (optionnel) : modèle FSEG du 08/12/2026, université à gauche, faculté à droite
+  coordonneesEntete      String?             @map("coordonnees_entete") // ligne sous l'en-tête : « BP 118 Ebolowa | Tél. … | Email : … »
+  logoGaucheChemin       String?             @map("logo_gauche_chemin") // disposition LOGO_TEXTE_LOGO
+  logoDroitChemin        String?             @map("logo_droit_chemin")
   adresse                String?
   contacts               String?
-  signataires            Json // { [typeDocument]: { qualite: string, nom?: string }[] }
+  signataires            Json // { [typeDocument]: { qualite: string, qualiteEn: string, nom: string | null }[] } (ordre d'impression)
   // Pied de page des documents, paramétré comme l'en-tête (saisi dans une langue, traduit — RG-41) :
   // lignes communes à tous les documents, puis mentions propres à chaque type de document.
-  lignesPiedFr           Json              @map("lignes_pied_fr") // string[] : ex. « BP 1234 Ebolowa – Tél. … – fseg@univ-ebolowa.cm »
-  lignesPiedEn           Json              @map("lignes_pied_en") // string[]
-  mentionsPiedParType    Json              @map("mentions_pied_par_type") // { [typeDocument]: { fr: string, en: string } } : ex. RELEVE_NOTES → « Il n'est délivré qu'un seul exemplaire… »
-  elementsPied           Json              @map("elements_pied") // { pagination, dateEdition, referenceCalcul, versionEntete, empreinte : booléens ; position : gauche | centre | droite }
-  dateEffet              DateTime          @map("date_effet")
-  enVigueur              Boolean           @default(false) @map("en_vigueur") // une seule ligne true (contrôle applicatif + index partiel en migration)
-  valideParId            String?           @map("valide_par_id")
-  creeParId              String            @map("cree_par_id")
-  creeLe                 DateTime          @default(now()) @map("cree_le")
+  lignesPiedFr           Json                @map("lignes_pied_fr") // string[] : ex. « BP 1234 Ebolowa – Tél. … – fseg@univ-ebolowa.cm »
+  lignesPiedEn           Json                @map("lignes_pied_en") // string[]
+  dispositionPied        DispositionPied     @default(DEUX_COLONNES) @map("disposition_pied")
+  mentionsPiedParType    Json                @map("mentions_pied_par_type") // { [typeDocument]: { fr: string, en: string } } : ex. RELEVE_NOTES → « Il n'est délivré qu'un seul exemplaire… »
+  elementsPied           Json                @map("elements_pied") // { pagination, dateEdition, referenceCalcul, versionEntete, empreinte : { actif: booléen, position: GAUCHE | CENTRE | DROITE } }
+  dateEffet              DateTime            @map("date_effet")
+  enVigueur              Boolean             @default(false) @map("en_vigueur") // une seule ligne true (contrôle applicatif + index partiel en migration)
+  soumiseLe              DateTime?           @map("soumise_le")
+  valideParId            String?             @map("valide_par_id")
+  valideLe               DateTime?           @map("valide_le")
+  creeParId              String              @map("cree_par_id")
+  creeLe                 DateTime            @default(now()) @map("cree_le")
 
   documents DocumentEdite[]
 
-  @@unique([version])
+  @@unique([numero])
   @@map("etablissement")
 }
 
@@ -1085,6 +1108,7 @@ model Utilisateur {
   roles                 AffectationRole[]
   sessions              SessionConnexion[]
   creeLe                DateTime           @default(now()) @map("cree_le")
+  version               Int                @default(1) // contrôle de concurrence (invariant 10)
 
   @@map("utilisateur")
 }
@@ -1116,8 +1140,9 @@ model AffectationRole {
   derogation    String? // motif si cumul « sous condition » accepté
   valideDu      DateTime?   @map("valide_du") // titulaires désignés à la configuration des sessions (H1) : affectation datée
   valideAu      DateTime?   @map("valide_au")
-  valideParId   String?     @map("valide_par_id") // RF pour RE et SJ
-  actif         Boolean     @default(true)
+  valideParId   String?     @map("valide_par_id") // RF pour les profils de validation_affectation (RE, SJ) : sans effet tant qu'il est vide
+  valideLe      DateTime?   @map("valide_le")
+  actif         Boolean     @default(true) // false = profil retiré (jamais supprimé)
   creeLe        DateTime    @default(now()) @map("cree_le")
 
   @@unique([utilisateurId, profil])

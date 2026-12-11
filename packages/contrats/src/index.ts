@@ -9,3 +9,5 @@ export * from './etudiants.js';
 export * from './parametrage.js';
 export * from './enseignants.js';
 export { JeuReglesSchema, type JeuRegles, type TrancheGrille } from './jeu-regles.js';
+export * from './comptes.js';
+export * from './etablissement.js';

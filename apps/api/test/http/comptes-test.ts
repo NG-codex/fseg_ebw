@@ -43,11 +43,12 @@ export async function preparerCompte(db: PrismaClient, identifiant: string, o: O
     create: { identifiant, nom: identifiant.toUpperCase(), prenoms: 'Test', ...etat },
   });
   await db.affectationRole.updateMany({ where: { utilisateurId: u.id }, data: { actif: false } });
+  // Affectations déjà validées (validation par RF simulée : RE et SJ sont sans effet tant qu'elle manque, É-20).
   for (const profil of o.profils) {
     await db.affectationRole.upsert({
       where: { utilisateurId_profil: { utilisateurId: u.id, profil } },
-      update: { actif: true, valideDu: null, valideAu: null },
-      create: { utilisateurId: u.id, profil },
+      update: { actif: true, valideDu: null, valideAu: null, valideParId: u.id, derogation: null },
+      create: { utilisateurId: u.id, profil, valideParId: u.id },
     });
   }
   await db.sessionConnexion.updateMany({

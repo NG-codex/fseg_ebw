@@ -129,15 +129,16 @@ async function semerUtilisateurs(
 
 async function semerEtablissement(tx: Tx, auteur: string, valideur: string): Promise<void> {
   await tx.etablissement.upsert({
-    where: { version: 1 },
+    where: { numero: 1 },
     update: {},
     create: {
-      version: 1,
+      numero: 1,
+      statut: 'VALIDEE',
       nomUniversiteFr: "Université d'Ebolowa",
       nomUniversiteEn: 'University of Ebolowa',
       nomFaculteFr: 'Faculté des sciences économiques et de gestion',
       nomFaculteEn: 'Faculty of Economics and Management',
-      sigleUniversite: 'UEb',
+      sigleUniversite: 'UEB',
       sigleFaculte: 'FSEG',
       lignesEnteteFr: [
         'RÉPUBLIQUE DU CAMEROUN',
@@ -158,17 +159,17 @@ async function semerEtablissement(tx: Tx, auteur: string, valideur: string): Pro
       lignesPiedEn: [],
       mentionsPiedParType: {},
       elementsPied: {
-        pagination: true,
-        dateEdition: true,
-        referenceCalcul: true,
-        versionEntete: true,
-        empreinte: false,
-        position: 'droite',
+        pagination: { actif: true, position: 'DROITE' },
+        dateEdition: { actif: true, position: 'GAUCHE' },
+        referenceCalcul: { actif: true, position: 'GAUCHE' },
+        versionEntete: { actif: true, position: 'CENTRE' },
+        empreinte: { actif: false, position: 'DROITE' },
       },
       dateEffet: new Date('2026-10-01'),
       enVigueur: true,
       creeParId: auteur,
       valideParId: valideur,
+      valideLe: new Date('2026-10-01'),
     },
   });
 }

@@ -76,10 +76,10 @@ Chaque fonction du cahier d'analyse est suivie jusqu'à ses écrans, aux règles
 | F-50 | Gérer les salles | GS E, RE L, RF L | É-19 | RG-40 | 2 | TH-068 ; TR-19-01 à 07 |
 | F-51 | Effectifs par enseignant | GS E, RE L, ENS L, RF L | É-19 | RG-40 | 1 | TH-069 ; TR-19-01 à 07 |
 | F-67 | Affecter les enseignants aux matières | GS E, RF V, RE L, ENS L | É-19 | RG-40 | 6 | TH-070 ; TR-19-01 à 07 |
-| F-52 | Gérer les comptes (créer, modifier, activer, désactiver, supprimer, réinitialiser le mot de passe) | ADM E | É-01, É-20, É-28 | RG-33, RG-34, RG-36, RG-37, RG-46, RG-48 | 9 | TH-071 ; TR-01-01 à 06 ; TR-20-01 à 08 ; TR-28-01 à 08 |
-| F-53 | Gérer les rôles | ADM E, RF V | É-20 | RG-46 | 1 | TH-072 ; TR-20-01 à 08 |
-| F-55 | Consulter le journal | ADM L, RE L, RF L | É-20 | RG-46 | 2 | TH-073 ; TR-20-01 à 08 |
-| F-56 | Sauvegarder et restaurer | ADM E | É-20 | RG-46 | 1 | TH-074 ; TR-20-01 à 08 |
+| F-52 | Gérer les comptes (créer, modifier, activer, désactiver, supprimer, réinitialiser le mot de passe) | ADM E | É-01, É-20, É-28 | RG-33, RG-34, RG-36, RG-37, RG-46, RG-48, RG-50 | 9 | TH-071 ; TR-01-01 à 06 ; TR-20-01 à 08 ; TR-28-01 à 08 |
+| F-53 | Gérer les rôles | ADM E, RF V | É-20 | RG-46, RG-50 | 1 | TH-072 ; TR-20-01 à 08 |
+| F-55 | Consulter le journal | ADM L, RE L, RF L | É-20 | RG-46, RG-50 | 2 | TH-073 ; TR-20-01 à 08 |
+| F-56 | Sauvegarder et restaurer | ADM E | É-20 | RG-46, RG-50 | 1 | TH-074 ; TR-20-01 à 08 |
 
 **Couverture** : fonctions rattachées à un écran 74 / 74 (100,0 %) ; fonctions portées par au moins une route du catalogue 74 / 74 (100,0 %) ; toutes les fonctions ont un test d'habilitation.
 
@@ -87,4 +87,4 @@ Chaque fonction du cahier d'analyse est suivie jusqu'à ses écrans, aux règles
 
 **Sans route au catalogue** : aucune.
 
-**Règles de gestion** : 55 règles ; 41 appliquées par au moins un écran ; les autres relèvent du moteur de calcul ou des éditions : RG-03, RG-04, RG-06, RG-11, RG-14, RG-15, RG-16, RG-17, RG-23b, RG-37b, RG-38, RG-47, RG-50, RG-51.
+**Règles de gestion** : 55 règles ; 42 appliquées par au moins un écran ; les autres relèvent du moteur de calcul ou des éditions : RG-03, RG-04, RG-06, RG-11, RG-14, RG-15, RG-16, RG-17, RG-23b, RG-37b, RG-38, RG-47, RG-51.

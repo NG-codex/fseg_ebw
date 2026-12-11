@@ -45,4 +45,10 @@ export const erreurs = {
   regleMetier: (cle: string, params?: Record<string, unknown>, champ?: string) =>
     new ErreurApi(422, 'REGLE_METIER', { cle, params, champ }),
   tropDeTentatives: (params?: Record<string, unknown>) => new ErreurApi(429, 'TROP_DE_TENTATIVES', { params }),
+  // Comptes (É-20, RG-46)
+  identifiantDejaUtilise: () => new ErreurApi(409, 'IDENTIFIANT_DEJA_UTILISE', { champ: 'identifiant' }),
+  profilsIncompatibles: (cle: string, params: Record<string, unknown>) =>
+    new ErreurApi(409, 'PROFILS_INCOMPATIBLES', { cle, params, champ: 'profil' }),
+  dernierAdministrateur: () => new ErreurApi(409, 'DERNIER_ADMINISTRATEUR'),
+  propreCompte: () => new ErreurApi(409, 'PROPRE_COMPTE'),
 };

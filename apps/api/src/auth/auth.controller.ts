@@ -19,7 +19,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { AuthService } from './auth.service.js';
 import { LimiteurParIp } from './limiteur.js';
 import type { RequeteAuthentifiee } from './garde-acces.js';
-import { COOKIE_SESSION, type UtilisateurConnecte } from './sessions.service.js';
+import { COOKIE_SESSION, SessionsService, type UtilisateurConnecte } from './sessions.service.js';
 
 @Controller()
 export class AuthController {
@@ -30,6 +30,7 @@ export class AuthController {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly habilitations: HabilitationsService,
+    private readonly sessions: SessionsService,
     @Inject(CONFIG) private readonly config: Config,
   ) {
     this.limiteur = new LimiteurParIp(config.CONNEXIONS_PAR_MINUTE_ET_IP);
@@ -105,14 +106,8 @@ export class AuthController {
       where: { id: utilisateurId },
       include: { roles: true },
     });
-    const maintenant = new Date();
-    const roles = u.roles.filter(
-      (r) =>
-        r.actif &&
-        this.habilitations.existe(r.profil) &&
-        (!r.valideDu || r.valideDu <= maintenant) &&
-        (!r.valideAu || r.valideAu >= maintenant),
-    );
+    // Mêmes profils que la session : un profil RE ou SJ non encore validé par RF n'apparaît pas (É-20).
+    const roles = u.roles.filter((r) => this.sessions.enVigueur(r));
     const codes = roles.map((r) => r.profil);
     return {
       id: u.id,

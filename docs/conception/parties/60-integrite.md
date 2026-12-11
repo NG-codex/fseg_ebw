@@ -11,7 +11,7 @@ Le schéma Prisma ne sait pas exprimer toutes les règles ; les contraintes ci-d
 | C5 | matiere, ue | `CHECK (credits > 0)` (`matiere_credits_c5`, `ue_credits_c5`) ; `ue.semestre` dans (1, 2) | RG-05 |
 | C6 | note_td, copie | `CHECK (note BETWEEN 0 AND 20)` ; présence ≤ 8, contrôle continu ≤ 12 (ou ≤ 20 en CC_SEUL, contrôle applicatif) | RG-01 |
 | C7 | formation | Index unique partiel (annee, niveau, filiere) WHERE specialite_id IS NULL (`formation_sans_specialite_c7`) | RG-32 |
-| C8 | etablissement | Index unique partiel WHERE en_vigueur | É-21 |
+| C8 | etablissement | Index unique partiel `etablissement_une_en_vigueur` (en_vigueur) WHERE en_vigueur (migration `comptes_etablissement`) | É-21 |
 | C9 | journal_audit | Rôle applicatif sans droit UPDATE ni DELETE ; table en ajout seul | Invariant 2 |
 | C10 | note_td, copie, paiement, decision_jury, acquis, ligne_programme, dossier_preinscription | Aucune route DELETE ; rôle applicatif sans DELETE sur ces tables | Invariant 1 |
 | C11 | etudiant | Unique (matricule) ; déclencheur refusant toute modification du matricule | RG-34 |

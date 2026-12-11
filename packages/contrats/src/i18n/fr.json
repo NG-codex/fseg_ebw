@@ -40,7 +40,11 @@
       "ERREUR_INTERNE": "Une erreur inattendue s'est produite. Communiquez cette référence à l'administrateur : {{correlation}}.",
       "MOT_DE_PASSE_A_CHANGER": "Vous devez d'abord changer votre mot de passe.",
       "ORIGINE_REFUSEE": "Cette demande ne provient pas de l'application et a été refusée.",
-      "RESPONSABLE_EXISTANT": "Cette matière a déjà un responsable en cours."
+      "RESPONSABLE_EXISTANT": "Cette matière a déjà un responsable en cours.",
+      "IDENTIFIANT_DEJA_UTILISE": "Cet identifiant existe déjà ou a déjà été utilisé : un identifiant n'est jamais réattribué.",
+      "PROFILS_INCOMPATIBLES": "Ces profils ne peuvent pas être attribués à la même personne.",
+      "DERNIER_ADMINISTRATEUR": "Impossible sur le dernier administrateur actif : l'application resterait sans administrateur.",
+      "PROPRE_COMPTE": "Impossible sur votre propre compte."
     },
     "motDePasse": {
       "tropCourt": "Le mot de passe doit contenir au moins 10 caractères.",
@@ -149,6 +153,33 @@
       "dateHorsAnnee": "La date doit être comprise dans l'année académique.",
       "dateFin": "La date de fin ne peut pas précéder la date de début de l'affectation.",
       "responsableExistant": "Cette matière a déjà un responsable ({{nom}}, depuis le {{depuis}}). Clôturez son affectation pour le remplacer."
+    },
+    "compte": {
+      "identifiant": "L'identifiant doit contenir de 3 à 30 caractères : lettres minuscules, chiffres et points.",
+      "courriel": "Saisissez une adresse électronique valide.",
+      "validite": "La fin de validité doit suivre le début.",
+      "profilInconnu": "Le profil « {{profil}} » n'existe pas dans la liste des profils.",
+      "derogationRequise": "Le cumul des profils « {{profil}} » et « {{autre}} » est soumis à condition ({{condition}}) : le motif de la dérogation est obligatoire.",
+      "confirmationIdentifiant": "L'identifiant ressaisi ne correspond pas à celui du compte.",
+      "validationPropre": "Vous ne pouvez pas valider un profil qui vous est attribué.",
+      "incompatibles": {
+        "generique": "Le profil « {{profil}} » est incompatible avec le profil « {{autre}} » : la même personne saisirait et contrôlerait les mêmes données.",
+        "OSE_OSN": "Un même agent ne peut pas saisir les en-têtes et les notes (séparation anonymat / notes)."
+      }
+    },
+    "etablissement": {
+      "ligneVide": "Une ligne ne peut pas être vide : supprimez-la.",
+      "ligneLongue": "Une ligne comporte au plus 80 caractères.",
+      "sigle": "Le sigle s'écrit en majuscules, 15 caractères au plus.",
+      "lignesEntete": "L'en-tête comporte de 1 à 8 lignes.",
+      "lignesPied": "Le pied de page commun comporte au plus 3 lignes.",
+      "lignesAppariees": "Chaque ligne française doit avoir sa traduction anglaise.",
+      "logoInconnu": "Ce logo n'a pas été déposé : déposez-le d'abord.",
+      "logoFormat": "Seules les images PNG et JPG sont acceptées.",
+      "logoTropPetit": "Image trop petite : 300 × 300 pixels minimum pour une impression nette.",
+      "logoAbsent": "Choisissez une image à déposer.",
+      "dateEffetPassee": "La date d'effet ne peut pas être passée.",
+      "aucuneVersion": "Aucune version de l'identité de l'établissement n'est en vigueur."
     }
   },
   "imports": {

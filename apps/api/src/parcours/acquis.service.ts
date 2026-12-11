@@ -1,0 +1,165 @@
+// Acquis d'un étudiant (I1-12 ; RG-20, RG-26, É-22, F-59, F-60) : consultation, saisie d'un acquis historique
+// (repris d'un PV antérieur à l'application, référence du PV obligatoire), validation par le responsable des
+// examens avant tout usage, annulation motivée. Un acquis n'est jamais supprimé.
+import { Injectable } from '@nestjs/common';
+import type { Acquis, AcquisCreation } from '@fseg/contrats';
+import type { Prisma } from '../generated/prisma/client.js';
+import { AuditService } from '../audit/audit.service.js';
+import { contexteCourant } from '../commun/contexte.js';
+import { ErreurApi, erreurs } from '../commun/erreurs.js';
+import { HabilitationsService } from '../comptes/habilitations.service.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+
+// Acquis utilisables (RG-26) : non annulés, calculés par l'application ou historiques validés par RE.
+export const acquisUtilisables: Prisma.AcquisWhereInput = {
+  annule: false,
+  OR: [{ origine: 'CALCUL' }, { valideParId: { not: null } }],
+};
+
+type AcquisLu = Prisma.AcquisGetPayload<{ include: { matiere: true; ue: true } }>;
+
+@Injectable()
+export class AcquisService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+    private readonly habilitations: HabilitationsService,
+  ) {}
+
+  private async vue(a: AcquisLu): Promise<Acquis> {
+    const validePar = a.valideParId
+      ? await this.prisma.client.utilisateur.findUnique({ where: { id: a.valideParId } })
+      : null;
+    return {
+      id: a.id,
+      niveau: a.niveau,
+      code: a.code,
+      intitule: a.matiere?.intitule ?? a.ue?.intitule ?? null,
+      anneeLibelle: a.anneeLibelle,
+      noteFinale: a.noteFinale?.toFixed(2) ?? null,
+      noteTd: a.noteTd?.toFixed(2) ?? null,
+      creditsAcquis: a.creditsAcquis?.toString() ?? null,
+      origine: a.origine,
+      referencePv: a.referencePv,
+      valide: a.origine === 'CALCUL' || a.valideParId !== null,
+      validePar: validePar ? `${validePar.prenoms} ${validePar.nom}`.trim() : null,
+      annule: a.annule,
+      motifAnnulation: a.motifAnnulation,
+      creeLe: a.creeLe.toISOString(),
+    };
+  }
+
+  private async un(id: string): Promise<Acquis> {
+    return this.vue(
+      await this.prisma.client.acquis.findUniqueOrThrow({ where: { id }, include: { matiere: true, ue: true } }),
+    );
+  }
+
+  // GET /etudiants/{id}/acquis (F-60 L) : toutes années ; périmètre ENS : les codes de ses matières (RG-40).
+  async lister(etudiantId: string): Promise<Acquis[]> {
+    if (!(await this.prisma.client.etudiant.findUnique({ where: { id: etudiantId }, select: { id: true } })))
+      throw erreurs.introuvable({ objet: 'Etudiant' });
+    const perimetres = this.habilitations.perimetres(contexteCourant()?.profils ?? [], 'F-60', 'L');
+    let codes: string[] | undefined;
+    if (perimetres !== null) {
+      const matieres = perimetres.has('matieres')
+        ? await this.prisma.client.matiere.findMany({
+            where: {
+              affectations: {
+                some: {
+                  statut: 'VALIDEE',
+                  dateFin: null,
+                  enseignant: { utilisateurId: contexteCourant()!.utilisateurId! },
+                },
+              },
+            },
+            select: { code: true },
+          })
+        : [];
+      codes = matieres.map((m) => m.code);
+    }
+    const acquis = await this.prisma.client.acquis.findMany({
+      where: { etudiantId, ...(codes ? { niveau: 'MATIERE', code: { in: codes } } : {}) },
+      include: { matiere: true, ue: true },
+      orderBy: [{ anneeLibelle: 'asc' }, { niveau: 'asc' }, { code: 'asc' }],
+    });
+    return Promise.all(acquis.map((a) => this.vue(a)));
+  }
+
+  // POST /etudiants/{id}/acquis (F-59 E) : acquis HISTORIQUE, sans effet avant la validation de RE.
+  async creer(etudiantId: string, d: AcquisCreation): Promise<Acquis> {
+    if (!(await this.prisma.client.etudiant.findUnique({ where: { id: etudiantId }, select: { id: true } })))
+      throw erreurs.introuvable({ objet: 'Etudiant' });
+    const id = await this.prisma.client.$transaction(async (tx) => {
+      const existant = await tx.acquis.findFirst({
+        where: { etudiantId, niveau: d.niveau, code: d.code, annule: false },
+      });
+      if (existant)
+        throw erreurs.doublon('code', 'erreurs.acquis.existant', { code: d.code, annee: existant.anneeLibelle });
+      const a = await tx.acquis.create({
+        data: {
+          etudiantId,
+          niveau: d.niveau,
+          code: d.code,
+          anneeLibelle: d.anneeLibelle,
+          noteFinale: d.noteFinale ?? null,
+          noteTd: d.noteTd ?? null,
+          creditsAcquis: d.creditsAcquis ?? null,
+          origine: 'HISTORIQUE',
+          referencePv: d.referencePv,
+          creeParId: contexteCourant()!.utilisateurId!,
+        },
+      });
+      await this.audit.ecrire(tx, {
+        action: 'ACQUIS_HISTORIQUE_SAISI',
+        objet: 'Acquis',
+        objetId: a.id,
+        nouvelleValeur: { etudiantId, ...d },
+      });
+      return a.id;
+    });
+    return this.un(id);
+  }
+
+  // POST /acquis/{id}/valider (F-59 V) : acquis historique, non annulé, non encore validé.
+  async valider(id: string): Promise<Acquis> {
+    await this.prisma.client.$transaction(async (tx) => {
+      const a = await tx.acquis.findUnique({ where: { id } });
+      if (!a) throw erreurs.introuvable({ objet: 'Acquis' });
+      const n = await tx.acquis.updateMany({
+        where: { id, origine: 'HISTORIQUE', annule: false, valideParId: null },
+        data: { valideParId: contexteCourant()!.utilisateurId! },
+      });
+      if (n.count === 0) throw new ErreurApi(409, 'ETAT_INVALIDE', { cle: 'erreurs.acquis.nonValidable' });
+      await this.audit.ecrire(tx, {
+        action: 'ACQUIS_VALIDE',
+        objet: 'Acquis',
+        objetId: id,
+        nouvelleValeur: { code: a.code },
+      });
+    });
+    return this.un(id);
+  }
+
+  // POST /acquis/{id}/annuler (F-59 V, motif) : jamais de suppression (RG-26).
+  async annuler(id: string, motif: string): Promise<Acquis> {
+    await this.prisma.client.$transaction(async (tx) => {
+      const a = await tx.acquis.findUnique({ where: { id } });
+      if (!a) throw erreurs.introuvable({ objet: 'Acquis' });
+      const n = await tx.acquis.updateMany({
+        where: { id, annule: false },
+        data: { annule: true, motifAnnulation: motif },
+      });
+      if (n.count === 0) throw new ErreurApi(409, 'ETAT_INVALIDE', { cle: 'erreurs.acquis.dejaAnnule' });
+      await this.audit.ecrire(tx, {
+        action: 'ACQUIS_ANNULE',
+        objet: 'Acquis',
+        objetId: id,
+        ancienneValeur: { annule: false },
+        nouvelleValeur: { annule: true },
+        motif,
+      });
+    });
+    return this.un(id);
+  }
+}

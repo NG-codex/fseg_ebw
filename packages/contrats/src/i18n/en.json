@@ -252,7 +252,16 @@
     "programme": {
       "perimetreRequis": "Choose a programme or a year.",
       "dejaValide": "This programme has already been validated.",
-      "vide": "This programme has no line: generate it first."
+      "vide": "This programme has no line: generate it first.",
+      "nonValide": "This programme is not validated: there is nothing to reopen.",
+      "copiesExistantes": "Scripts are already recorded for this student: the programme can no longer be reopened.",
+      "detteStatut": "A carried-over course can only be added to the programme of a conditionally promoted student.",
+      "detteNiveau": "Course {{code}} is not a course of a lower level of the same cycle this year.",
+      "ligneExistante": "Course {{code}} is already in the programme.",
+      "detteLimiteUe": "Carried-over course refused: the limit of {{max}} failed units allowed for conditional promotion is reached.",
+      "detteLimiteCredits": "Carried-over course refused: the limit of {{max}} owed credits allowed for conditional promotion is reached.",
+      "ligneDejaRetiree": "This line is already withdrawn or exempted.",
+      "referencePv": "Enter the report reference (80 characters at most)."
     },
     "anonymat": {
       "confirmation": "Type LEVER to confirm lifting anonymity."
@@ -317,6 +326,11 @@
       "derogation": "Combining profiles \"{{profil}}\" and \"{{autre}}\" is subject to a condition: assign it from the accounts screen, with the reason for the exemption.",
       "erreursPresentes": "The file contains errors: correct them and upload it again. Nothing has been written.",
       "rienAAppliquer": "This batch is not a set-up workbook."
+    },
+    "acquis": {
+      "existant": "A credit {{code}} already exists ({{annee}}).",
+      "nonValidable": "Only a non-validated, non-cancelled historical credit can be validated.",
+      "dejaAnnule": "This credit is already cancelled."
     }
   },
   "imports": {

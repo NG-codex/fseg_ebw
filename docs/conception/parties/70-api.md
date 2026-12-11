@@ -81,6 +81,7 @@ Toutes les routes sont préfixées par `/api/v1`, échangent du JSON et déclare
 | GET | `/etudiants/{id}/acquis` | Acquis (parcours) | F-60 L |
 | POST | `/etudiants/{id}/acquis` | Acquis historique | F-59 E |
 | POST | `/acquis/{id}/valider` | Valider un acquis historique | F-59 V |
+| POST | `/acquis/{id}/annuler` | Annuler un acquis (motif) | F-59 V |
 
 ### Inscriptions, paiements, moratoires, parcours
 
@@ -99,6 +100,9 @@ Toutes les routes sont préfixées par `/api/v1`, échangent du JSON et déclare
 | POST | `/inscriptions/{id}/programme/generer` | Générer (RG-19) | F-58 E |
 | POST | `/inscriptions/{id}/programme/lignes` | Ajouter une dette | F-58 E |
 | POST | `/inscriptions/{id}/programme/valider` | Valider le programme | F-58 V |
+| POST | `/inscriptions/{id}/programme/rouvrir` | Rouvrir un programme validé (motif) ; refusé dès qu'une copie existe | F-58 V |
+| POST | `/lignes-programme/{id}/retirer` | Retirer (ANNULER) ou dispenser (DISPENSER) une ligne d'un programme non validé (motif) | F-58 E |
+| POST | `/programmes/generer` | Générer les programmes d'une formation ou d'une année | F-58 E |
 
 ### Évaluations et sessions
 

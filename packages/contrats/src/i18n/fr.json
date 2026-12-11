@@ -252,7 +252,16 @@
     "programme": {
       "perimetreRequis": "Choisissez une formation ou une année.",
       "dejaValide": "Ce programme est déjà validé.",
-      "vide": "Ce programme n'a aucune ligne : générez-le d'abord."
+      "vide": "Ce programme n'a aucune ligne : générez-le d'abord.",
+      "nonValide": "Ce programme n'est pas validé : il n'y a rien à rouvrir.",
+      "copiesExistantes": "Des copies sont déjà enregistrées pour cet étudiant : le programme ne peut plus être rouvert.",
+      "detteStatut": "Une dette ne s'ajoute qu'au programme d'un étudiant en passage conditionnel.",
+      "detteNiveau": "La matière {{code}} n'est pas une matière d'un niveau inférieur du même cycle, cette année.",
+      "ligneExistante": "La matière {{code}} figure déjà au programme.",
+      "detteLimiteUe": "Dette refusée : la limite de {{max}} UE non validées autorisées pour un passage conditionnel est atteinte.",
+      "detteLimiteCredits": "Dette refusée : la limite de {{max}} crédits dus autorisés pour un passage conditionnel est atteinte.",
+      "ligneDejaRetiree": "Cette ligne est déjà retirée ou dispensée.",
+      "referencePv": "Saisissez la référence du PV (80 caractères au plus)."
     },
     "anonymat": {
       "confirmation": "Tapez LEVER pour confirmer la levée de l'anonymat."
@@ -317,6 +326,11 @@
       "derogation": "Le cumul des profils « {{profil}} » et « {{autre}} » est soumis à condition : attribuez-le depuis l'écran des comptes, avec le motif de la dérogation.",
       "erreursPresentes": "Le fichier contient des erreurs : corrigez-les puis rechargez-le. Rien n'a été écrit.",
       "rienAAppliquer": "Ce lot n'est pas un classeur de paramétrage."
+    },
+    "acquis": {
+      "existant": "Un acquis {{code}} existe déjà ({{annee}}).",
+      "nonValidable": "Seul un acquis historique non validé et non annulé se valide.",
+      "dejaAnnule": "Cet acquis est déjà annulé."
     }
   },
   "imports": {

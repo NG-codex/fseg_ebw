@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.58 – document vivant (dépôt GitHub) |
+| Version | 0.59 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -48,6 +48,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 
 | Version | Date | Auteur | Objet |
 | --- | --- | --- | --- |
+| 0.59 | 12/12/2026 | L. JOEL | Reprises, dettes et acquis historiques (I1-12) |
 | 0.58 | 12/12/2026 | L. JOEL | Paramétrage par modèle Excel (I1-13) |
 | 0.57 | 12/12/2026 | L. JOEL | Listes du référentiel (cycles, niveaux, filières, spécialités) |
 | 0.56 | 12/12/2026 | L. JOEL | Droit de l'export des autorisations (F-15 L) et attente du verrou du journal d'audit |
@@ -399,7 +400,7 @@ erDiagram
 | moratoire | inscription, référence de la décision du Doyen, date, échéance, semestres couverts, montant différé, motif, statut (actif, régularisé, expiré, annulé, refusé), validé par et le, motif, auteur et date du dernier changement de statut, version | Autorise à composer, pas à publier (RG-29) ; sans effet avant la validation, ni une fois échu ; unique par (inscription, référence de la décision) |
 | retenue_resultats | inscription, session, motif (non payé, moratoire), montant dû, levée (date, auteur, motif) | Créée à la publication ; levée au paiement ou par le responsable de la faculté (RG-30) |
 | inscription | étudiant, formation, statut (nouveau, redoublant, passage conditionnel), date, validation du programme | Unique (étudiant, année) |
-| ligne_programme | inscription, matière, type (courante, reprise, dette), dispensée, acquis justificatif, note de TD reportée, motif | Unique (inscription, matière) ; les épreuves, anonymats, calculs et PV partent du programme (RG-19) ; jamais supprimée, annulée avec motif |
+| ligne_programme | inscription, matière, type (courante, reprise, dette), dispensée, acquis justificatif, note de TD reportée, motif, référence du PV (dette) | Unique (inscription, matière) ; les épreuves, anonymats, calculs et PV partent du programme (RG-19) ; jamais supprimée, annulée avec motif |
 | acquis | étudiant, niveau (matière, UE), code, année d'acquisition, note retenue, note de TD, crédits, origine (calcul, historique), référence du PV, validé par | Relié à l'année en cours par le **code** de la matière ou de l'UE, stable d'une année à l'autre ; créé au verrouillage (RG-26) ou repris de l'historique et validé par le responsable des examens |
 | paiement | inscription, nature (droits universitaires, frais médicaux), tranche, montant (FCFA entiers), date, n° de reçu, banque, code QR, statut (valide, annulé), certification (date, nom de l'agent du service financier, auteur de la saisie), motif d'un dépassement des droits annuels, annulation (demande : motif, auteur, date ; validation : auteur, date ; refus : motif, auteur, date), version | Unique (banque, n° de reçu) et code QR unique ; montant strictement positif ; jamais supprimé ; une annulation demandée ne prend effet qu'à sa validation par une autre personne (DA-37) |
 | session | année, semestre (1 ou 2), type (normale, rattrapage), statut (voir section 7) | Unique (année, semestre, type) |

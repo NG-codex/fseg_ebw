@@ -4,6 +4,8 @@
 
 | Méthode | Route | Droits | Fichier |
 | --- | --- | --- | --- |
+| POST | `/api/v1/acquis/:id/annuler` | F-59 (V) | apps/api/src/parcours/programme.controller.ts |
+| POST | `/api/v1/acquis/:id/valider` | F-59 (V) | apps/api/src/parcours/programme.controller.ts |
 | GET | `/api/v1/affectations` | F-67 (L) | apps/api/src/enseignants/enseignants.controller.ts |
 | POST | `/api/v1/affectations` | F-67 (E) | apps/api/src/enseignants/enseignants.controller.ts |
 | GET | `/api/v1/affectations-profils` | F-53 (L) | apps/api/src/comptes/comptes.controller.ts |
@@ -23,7 +25,7 @@
 | POST | `/api/v1/auth/deconnexion` | connecté (tout profil) | apps/api/src/auth/auth.controller.ts |
 | POST | `/api/v1/auth/mot-de-passe` | connecté (tout profil) | apps/api/src/auth/auth.controller.ts |
 | GET | `/api/v1/autorisations` | F-15 (L) | apps/api/src/inscriptions/inscriptions.module.ts |
-| GET | `/api/v1/autorisations/export.xlsx` | F-44 (E) | apps/api/src/inscriptions/inscriptions.module.ts |
+| GET | `/api/v1/autorisations/export.xlsx` | F-15 (L) | apps/api/src/inscriptions/inscriptions.module.ts |
 | POST | `/api/v1/copies/:id/annuler` | F-20 (V) | apps/api/src/evaluations/copies.controller.ts |
 | PUT | `/api/v1/copies/:id/note` | F-23 (E) | apps/api/src/evaluations/copies.controller.ts |
 | POST | `/api/v1/copies/:id/rattacher` | F-20 (V) | apps/api/src/evaluations/copies.controller.ts |
@@ -61,6 +63,8 @@
 | GET | `/api/v1/etudiants` | F-09 (L) | apps/api/src/etudiants/etudiants.module.ts |
 | GET | `/api/v1/etudiants/:id` | F-09 (L) | apps/api/src/etudiants/etudiants.module.ts |
 | PATCH | `/api/v1/etudiants/:id` | F-08 (E) | apps/api/src/etudiants/etudiants.module.ts |
+| GET | `/api/v1/etudiants/:id/acquis` | F-60 (L) | apps/api/src/parcours/programme.controller.ts |
+| POST | `/api/v1/etudiants/:id/acquis` | F-59 (E) | apps/api/src/parcours/programme.controller.ts |
 | POST | `/api/v1/etudiants/:id/valider-secours` | F-08bis (V) | apps/api/src/etudiants/etudiants.module.ts |
 | POST | `/api/v1/etudiants/secours` | F-08bis (E) | apps/api/src/etudiants/etudiants.module.ts |
 | GET | `/api/v1/formations` | F-02 (L) | apps/api/src/parametrage/maquette.controller.ts |
@@ -76,6 +80,7 @@
 | POST | `/api/v1/imports/:id/abandonner` | connecté (tout profil) | apps/api/src/imports/imports.module.ts |
 | POST | `/api/v1/imports/:id/correspondance` | connecté (tout profil) | apps/api/src/imports/imports.module.ts |
 | POST | `/api/v1/imports/:id/executer` | connecté (tout profil) | apps/api/src/imports/imports.module.ts |
+| GET | `/api/v1/imports/:id/rapport` | connecté (tout profil) | apps/api/src/imports/imports.module.ts |
 | GET | `/api/v1/imports/:id/rejets.xlsx` | connecté (tout profil) | apps/api/src/imports/imports.module.ts |
 | GET | `/api/v1/imports/modeles/:type` | connecté (tout profil) | apps/api/src/imports/imports.module.ts |
 | POST | `/api/v1/inscriptions` | F-11 (E) | apps/api/src/inscriptions/inscriptions.module.ts |
@@ -84,6 +89,8 @@
 | POST | `/api/v1/inscriptions/:id/paiements` | F-12 (E) | apps/api/src/inscriptions/inscriptions.module.ts |
 | GET | `/api/v1/inscriptions/:id/programme` | F-58 (L) | apps/api/src/parcours/programme.controller.ts |
 | POST | `/api/v1/inscriptions/:id/programme/generer` | F-58 (E) | apps/api/src/parcours/programme.controller.ts |
+| POST | `/api/v1/inscriptions/:id/programme/lignes` | F-58 (E) | apps/api/src/parcours/programme.controller.ts |
+| POST | `/api/v1/inscriptions/:id/programme/rouvrir` | F-58 (V) | apps/api/src/parcours/programme.controller.ts |
 | POST | `/api/v1/inscriptions/:id/programme/valider` | F-58 (V) | apps/api/src/parcours/programme.controller.ts |
 | GET | `/api/v1/jeux-regles` | F-05 (L) | apps/api/src/parametrage/jeux-regles.controller.ts |
 | POST | `/api/v1/jeux-regles` | F-05 (E) | apps/api/src/parametrage/jeux-regles.controller.ts |
@@ -93,6 +100,7 @@
 | GET | `/api/v1/jeux-regles/schema` | F-05 (L) | apps/api/src/parametrage/jeux-regles.controller.ts |
 | POST | `/api/v1/jeux-regles/tester` | F-05 (L) | apps/api/src/parametrage/jeux-regles.controller.ts |
 | GET | `/api/v1/journal` | F-55 (L) | apps/api/src/audit/journal.controller.ts |
+| POST | `/api/v1/lignes-programme/:id/retirer` | F-58 (E) | apps/api/src/parcours/programme.controller.ts |
 | PATCH | `/api/v1/matieres/:id` | F-03 (E) | apps/api/src/parametrage/maquette.controller.ts |
 | GET | `/api/v1/matieres/:id/notes-td` | F-16 (L) | apps/api/src/notes-td/notes-td.controller.ts |
 | PUT | `/api/v1/matieres/:id/notes-td/:inscriptionId` | F-16 (E) | apps/api/src/notes-td/notes-td.controller.ts |
@@ -111,6 +119,7 @@
 | POST | `/api/v1/paiements/:id/certifier` | F-12 (E) | apps/api/src/inscriptions/inscriptions.module.ts |
 | POST | `/api/v1/paiements/:id/refuser-annulation` | F-13 (V) | apps/api/src/inscriptions/inscriptions.module.ts |
 | POST | `/api/v1/paiements/:id/valider-annulation` | F-13 (V) | apps/api/src/inscriptions/inscriptions.module.ts |
+| GET | `/api/v1/parametrage/modele` | F-71 (L) | apps/api/src/imports/imports.module.ts |
 | POST | `/api/v1/programmes/generer` | F-58 (E) | apps/api/src/parcours/programme.controller.ts |
 | GET | `/api/v1/referentiel/cycles` | connecté (tout profil) | apps/api/src/parametrage/referentiel.controller.ts |
 | GET | `/api/v1/referentiel/filieres` | connecté (tout profil) | apps/api/src/parametrage/referentiel.controller.ts |
@@ -130,6 +139,7 @@
 | GET | `/api/v1/sessions/:id/resultats` | F-29 (L) | apps/api/src/resultats/resultats.controller.ts |
 | GET | `/api/v1/sessions/:id/resultats/ue` | F-30 (L) | apps/api/src/resultats/resultats.controller.ts |
 | GET | `/api/v1/sessions/:id/suivi` | F-28 (L) | apps/api/src/resultats/resultats.controller.ts |
+| GET | `/api/v1/tableau-de-bord` | connecté (tout profil) | apps/api/src/tableau/tableau.module.ts |
 | GET | `/api/v1/taches/:id` | connecté (tout profil) | apps/api/src/taches/taches.controller.ts |
 | PATCH | `/api/v1/ues/:id` | F-03 (E) | apps/api/src/parametrage/maquette.controller.ts |
 | POST | `/api/v1/ues/:id/matieres` | F-03 (E) | apps/api/src/parametrage/maquette.controller.ts |

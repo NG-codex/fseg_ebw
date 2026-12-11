@@ -103,7 +103,7 @@ describe('I1-02 habilitations', () => {
         expect([profil, s]).not.toEqual([profil, 403]);
       }
     }
-  });
+  }, 60_000); // le tableau de bord (É-02) calcule toutes les cartes de chaque profil
 
   it('périmètre « examens » : le responsable des examens ne lit au journal que les objets des examens', async () => {
     const re = PROFILS.find((p) => app.get(HabilitationsService).perimetres([p], 'F-55', 'L')?.has('examens'));

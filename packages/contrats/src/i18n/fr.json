@@ -664,5 +664,37 @@
     "retenue": "Résultats retenus — paiement",
     "decisionJury": "Décision du jury du {{date}}",
     "compensee": "(C)"
+  },
+  "tableau": {
+    "vide": "Rien en attente pour vous.",
+    "cartes": {
+      "IMPORTS_EN_ATTENTE": "Imports en attente de validation",
+      "ETUDIANTS_SECOURS_NON_CONFIRMES": "Étudiants de secours non confirmés",
+      "REQUETES_NON_TRANSMISES": "Requêtes reçues non transmises",
+      "DOSSIERS_PREINSCRIPTION": "Dossiers de préinscription à traiter",
+      "PROGRAMMES_A_GENERER": "Programmes de redoublants et passages conditionnels à générer",
+      "EN_TETES_MANQUANTS": "Étudiants sans en-tête de copie",
+      "NOTES_TD_MANQUANTES": "Notes de TD manquantes",
+      "COPIES_SANS_NOTE": "Copies sans note",
+      "EPREUVES_A_CONTROLER": "Épreuves à contrôler",
+      "NOTES_TD_A_VALIDER": "Notes de TD à valider",
+      "REQUETES_A_TRAITER": "Requêtes à traiter",
+      "PROGRAMMES_A_VALIDER": "Programmes à valider",
+      "ACQUIS_A_VALIDER": "Acquis historiques à valider",
+      "SESSIONS_PV_PROVISOIRE": "Sessions en PV provisoire",
+      "ANNULATIONS_PAIEMENT": "Annulations de paiement à valider",
+      "ANNEES_A_VALIDER": "Années académiques à ouvrir",
+      "JEUX_REGLES_A_VALIDER": "Règles d'évaluation à valider",
+      "PROFILS_A_VALIDER": "Affectations de profils à valider",
+      "AFFECTATIONS_A_VALIDER": "Affectations d'enseignants à valider",
+      "ETABLISSEMENT_A_VALIDER": "Identité de l'établissement à valider",
+      "MORATOIRES_A_VALIDER": "Moratoires à valider",
+      "CORRECTIONS_A_VALIDER": "Corrections d'identité à valider"
+    },
+    "indicateurs": {
+      "inscrits": "Inscrits",
+      "payantsS1": "Autorisés S1",
+      "payantsS2": "Autorisés S2"
+    }
   }
 }

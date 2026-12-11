@@ -664,5 +664,37 @@
     "retenue": "Results withheld — payment",
     "decisionJury": "Jury decision of {{date}}",
     "compensee": "(C)"
+  },
+  "tableau": {
+    "vide": "Nothing pending for you.",
+    "cartes": {
+      "IMPORTS_EN_ATTENTE": "Imports awaiting validation",
+      "ETUDIANTS_SECOURS_NON_CONFIRMES": "Unconfirmed emergency student records",
+      "REQUETES_NON_TRANSMISES": "Received complaints not forwarded",
+      "DOSSIERS_PREINSCRIPTION": "Pre-registration files to process",
+      "PROGRAMMES_A_GENERER": "Programmes of repeating and conditionally promoted students to generate",
+      "EN_TETES_MANQUANTS": "Students without a script header",
+      "NOTES_TD_MANQUANTES": "Missing tutorial marks",
+      "COPIES_SANS_NOTE": "Scripts without a mark",
+      "EPREUVES_A_CONTROLER": "Examinations to check",
+      "NOTES_TD_A_VALIDER": "Tutorial marks to validate",
+      "REQUETES_A_TRAITER": "Complaints to process",
+      "PROGRAMMES_A_VALIDER": "Programmes to validate",
+      "ACQUIS_A_VALIDER": "Historical credits to validate",
+      "SESSIONS_PV_PROVISOIRE": "Sessions with a provisional report",
+      "ANNULATIONS_PAIEMENT": "Payment cancellations to validate",
+      "ANNEES_A_VALIDER": "Academic years to open",
+      "JEUX_REGLES_A_VALIDER": "Assessment rules to validate",
+      "PROFILS_A_VALIDER": "Profile assignments to validate",
+      "AFFECTATIONS_A_VALIDER": "Teacher assignments to validate",
+      "ETABLISSEMENT_A_VALIDER": "Institution identity to validate",
+      "MORATOIRES_A_VALIDER": "Payment deferrals to validate",
+      "CORRECTIONS_A_VALIDER": "Identity corrections to validate"
+    },
+    "indicateurs": {
+      "inscrits": "Registered",
+      "payantsS1": "Authorised S1",
+      "payantsS2": "Authorised S2"
+    }
   }
 }

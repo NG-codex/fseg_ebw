@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.54 – document vivant (dépôt GitHub) |
+| Version | 0.55 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -48,6 +48,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 
 | Version | Date | Auteur | Objet |
 | --- | --- | --- | --- |
+| 0.55 | 12/12/2026 | L. JOEL | Cartes du tableau de bord (I1-11, I2-10) |
 | 0.54 | 12/12/2026 | L. JOEL | Éditions de la session (NOTES_TD, LISTE_ANONYMATS, LISTE_NOTES_ANONYMAT) et aperçu rendu de l'en-tête (I2-09, I1-05) |
 | 0.53 | 12/12/2026 | L. JOEL | Calcul de la session, résultats et PV de notes par matière (I2-07, I2-08) |
 | 0.52 | 12/12/2026 | L. JOEL | Notes de TD et import NOTES_TD (I2-03) |
@@ -529,6 +530,7 @@ L'interface et le serveur communiquent uniquement par une API REST en JSON, docu
 | `/utilisateurs`, `/utilisateurs/{id}/affectations`, `/affectations-profils`, `/habilitations` | Gestion des comptes (création avec mot de passe provisoire, modification, désactivation, activation, réinitialisation, déblocage, suppression selon RG-46) et des profils (attribution, retrait, validation) | ADM ; RF valide les profils RE et SJ |
 | `/etablissement`, `/etablissement/versions`, `/etablissement/logos`, `/etablissement/apercu`, `/etablissement/apercu/rendu`, `/etablissement/entete-public` | Version en vigueur, brouillons, soumission, validation, logos, données de l'aperçu et aperçu rendu (PNG ou PDF) ; en-tête de la page de connexion sans connexion | GS ; RF valide ; RE en lecture |
 | `/journal` | Consultation filtrée | ADM, RF ; RE pour les examens |
+| `/tableau-de-bord` | Cartes « À faire » calculées par le serveur, chacune attachée à un droit (DA-49) ; sessions de l'année ; indicateurs clés | Tout compte connecté ; contenu selon ses droits |
 
 ## 9. Sécurité et traçabilité
 
@@ -612,7 +614,7 @@ Les écrans sont conçus pour du personnel non informaticien qui saisit beaucoup
 | N° | Écran | Profils | Fonctions |
 | --- | --- | --- | --- |
 | É-01 | Connexion | Tous | F-52 |
-| É-02 | Tableau de bord | Tous, contenu selon le profil | — |
+| É-02 | Tableau de bord | Tous, contenu selon les droits (DA-49) | — |
 | É-03 | Maquette de l'année : formations, UE, matières | GS | F-01 à F-04, F-06 |
 | É-04 | Règles d'évaluation de l'année | GS, RE | F-05 |
 | É-05 | Assistant d'import (dépôt, aperçu, validation) | GS, OSE | F-06, F-07, F-08, F-17 |
@@ -774,6 +776,7 @@ Scripts racine : `pnpm dev` (API et interface), `pnpm build`, `pnpm test`, `pnpm
 | DA-42 | Anonymat garanti par le serveur : schémas de réponse **stricts** (Zod `.strict()`) vérifiés à chaque réponse servie aux opérateurs ; correspondance au seul droit F-20 V, consultation journalisée ; séparation épreuve par épreuve dans les deux sens (en-têtes, annulation, rattachement ou consultation de la correspondance ⟂ saisie ou lecture des notes), quel que soit le mode de séparation ; journal d'audit du circuit sans identité à côté d'une copie | Adoptée | 12/12/2026 |
 | DA-45 | Calcul de session synchrone dans une transaction, sous le verrou exclusif de la session : le service lit les données, les remet à `calculerSession` (packages/calcul) avec le jeu de règles en vigueur, refuse d'enregistrer en cas d'anomalie bloquante (409 `CALCUL_IMPOSSIBLE`) et sinon range une `execution_calcul` numérotée (référence imprimable, empreintes SHA-256 des entrées — celle du moteur — et des sorties — sérialisation canonique des sorties du moteur —, sorties du moteur en JSON) et ses résultats, en ajout seul ; les résultats en vigueur sont ceux de l'exécution de plus haut numéro ; aucune règle de calcul dans l'API | Adoptée | 12/12/2026 |
 | DA-46 | PV des notes par matière dans le gabarit commun de la famille des PV (`gabarits/pv.html`) : une section par PV, qui porte sa tête (date, en-tête, titre) et son cartouche, chaque PV sur une nouvelle page ; mêmes sections pour l'export Excel (une feuille par matière et par répartition) ; cartouche construit depuis la formation, la session, l'exécution du calcul et l'affectation RESPONSABLE en cours à la date du calcul ; référence du calcul dans le cartouche (et en pied pour un document provisoire) | Adoptée | 12/12/2026 |
+| DA-49 | Tableau de bord : chaque carte « À faire » est attachée à un droit (fonction, niveau) de `habilitations.yaml`, jamais à un profil ; un compte voit l'union des cartes de ses droits ; compteurs agrégés par requête SQL à chaque appel, sans cache ; détail par épreuve ou par matière, sans identité, réponse validée par un schéma strict (DA-42) | Adoptée | 13/12/2026 |
 
 **Fiches détaillées des décisions structurantes**
 

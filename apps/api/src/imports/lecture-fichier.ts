@@ -12,7 +12,7 @@ export interface Classeur {
   lignes: { numero: number; cellules: Cellule[] }[]; // numéro de la ligne dans le fichier (comme Excel l'affiche)
 }
 
-function valeurCellule(v: ExcelJS.CellValue): Cellule {
+export function valeurCellule(v: ExcelJS.CellValue): Cellule {
   if (v === null || v === undefined) return null;
   if (v instanceof Date) return v;
   if (typeof v === 'number' || typeof v === 'string') return typeof v === 'string' ? v.trim() || null : v;

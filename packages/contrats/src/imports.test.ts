@@ -54,6 +54,7 @@ describe('contrats de l’assistant d’import (É-05)', () => {
       champsAttendus: [{ champ: 'matricule', obligatoire: true, libelle: 'MATRICULE' }],
       manquants: [],
       tacheId: null,
+      parametrage: null,
       details: [
         {
           ligne: 2,

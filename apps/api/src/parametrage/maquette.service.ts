@@ -53,6 +53,37 @@ export const intituleFormation = (f: {
   specialite: { code: string } | null;
 }) => `${f.niveau.code} ${f.specialite?.code ?? f.filiere.code}`;
 
+// Structure d'une formation (RG-32), partagée par l'écran (É-03) et le paramétrage par fichier (É-27) : renvoie le
+// premier problème (clé du message, paramètres, champ), ou null.
+export function controleFormation(
+  codes: { niveau: string; filiere: string; specialite: string | null },
+  niveau: { ordre: number; cycle: { code: string; actif: boolean } } | null,
+  filiere: { id: string; code: string } | null,
+  specialite: { code: string; filiereId: string } | null,
+): { cle: string; params: Record<string, unknown>; champ: string } | null {
+  const inconnu = (code: string, champ: string) => ({
+    cle: 'erreurs.formation.referenceInconnue',
+    params: { code },
+    champ,
+  });
+  if (!niveau) return inconnu(codes.niveau, 'niveau');
+  if (!filiere) return inconnu(codes.filiere, 'filiere');
+  if (codes.specialite && !specialite) return inconnu(codes.specialite, 'specialite');
+  if (!niveau.cycle.actif)
+    return { cle: 'erreurs.formation.cycleInactif', params: { cycle: niveau.cycle.code }, champ: 'niveau' };
+  if (niveau.ordre <= DERNIER_NIVEAU_TRONC_COMMUN && specialite)
+    return { cle: 'erreurs.formation.troncCommun', params: { niveau: codes.niveau }, champ: 'specialite' };
+  if (niveau.ordre > DERNIER_NIVEAU_TRONC_COMMUN && !specialite)
+    return { cle: 'erreurs.formation.specialiteRequise', params: { niveau: codes.niveau }, champ: 'specialite' };
+  if (specialite && specialite.filiereId !== filiere.id)
+    return {
+      cle: 'erreurs.formation.specialiteFiliere',
+      params: { specialite: specialite.code, filiere: filiere.code },
+      champ: 'specialite',
+    };
+  return null;
+}
+
 const somme = (valeurs: Prisma.Decimal[]) => valeurs.reduce((s, v) => s.plus(v), new Prisma.Decimal(0));
 
 @Injectable()
@@ -95,28 +126,13 @@ export class MaquetteService {
   async creerFormation(d: FormationCreation): Promise<FormationVue> {
     const annee = await this.annees.anneeOuOuverte(d.anneeId);
     this.annees.exigerModifiable(annee);
-    const inconnu = (code: string, champ: string) =>
-      erreurs.regleMetier('erreurs.formation.referenceInconnue', { code }, champ);
     const niveau = await this.prisma.client.niveau.findUnique({ where: { code: d.niveau }, include: { cycle: true } });
-    if (!niveau) throw inconnu(d.niveau, 'niveau');
     const filiere = await this.prisma.client.filiere.findUnique({ where: { code: d.filiere } });
-    if (!filiere) throw inconnu(d.filiere, 'filiere');
     const specialite = d.specialite
       ? await this.prisma.client.specialite.findUnique({ where: { code: d.specialite } })
       : null;
-    if (d.specialite && !specialite) throw inconnu(d.specialite, 'specialite');
-    if (!niveau.cycle.actif)
-      throw erreurs.regleMetier('erreurs.formation.cycleInactif', { cycle: niveau.cycle.code }, 'niveau');
-    if (niveau.ordre <= DERNIER_NIVEAU_TRONC_COMMUN && specialite)
-      throw erreurs.regleMetier('erreurs.formation.troncCommun', { niveau: niveau.code }, 'specialite');
-    if (niveau.ordre > DERNIER_NIVEAU_TRONC_COMMUN && !specialite)
-      throw erreurs.regleMetier('erreurs.formation.specialiteRequise', { niveau: niveau.code }, 'specialite');
-    if (specialite && specialite.filiereId !== filiere.id)
-      throw erreurs.regleMetier(
-        'erreurs.formation.specialiteFiliere',
-        { specialite: specialite.code, filiere: filiere.code },
-        'specialite',
-      );
+    const probleme = controleFormation({ ...d, specialite: d.specialite ?? null }, niveau, filiere, specialite);
+    if (probleme || !niveau || !filiere) throw erreurs.regleMetier(probleme!.cle, probleme!.params, probleme!.champ);
     const cle = { anneeId: annee.id, niveauId: niveau.id, filiereId: filiere.id, specialiteId: specialite?.id ?? null };
     const nom = intituleFormation({ niveau, filiere, specialite });
     if (await this.prisma.client.formation.findFirst({ where: cle }))

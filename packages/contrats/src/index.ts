@@ -19,3 +19,4 @@ export * from './comptes.js';
 export * from './etablissement.js';
 export * from './tableau.js';
 export * from './referentiel.js';
+export * from './parametrage-fichier.js';

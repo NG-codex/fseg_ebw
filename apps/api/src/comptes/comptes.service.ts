@@ -356,7 +356,8 @@ export class ComptesService {
   //  - cumul sous condition : motif de dérogation obligatoire, journalisé et signalé à RF ; les cumuls internes à un
   //    profil composé en sont dispensés (le profil composé est la dérogation, RG-50) ;
   //  - profil de validation_affectation (RE, SJ) : en attente de validation par RF, sans effet jusque-là.
-  private async affecterDans(tx: Tx, utilisateurId: string, a: AffectationDemande): Promise<void> {
+  // Attribution d'un profil dans une transaction ouverte : réutilisée par le paramétrage par fichier (É-27).
+  async affecterDans(tx: Tx, utilisateurId: string, a: AffectationDemande): Promise<void> {
     const h = this.habilitations;
     const composes = h.profilsComposes();
     const compose = Object.hasOwn(composes, a.profil);

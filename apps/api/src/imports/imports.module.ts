@@ -21,15 +21,19 @@ import {
   DepotImportSchema,
   ListeImportsRequeteSchema,
   ModeleImportRequeteSchema,
+  ModeleParametrageRequeteSchema,
   type LotImportVue,
+  type ModeleParametrageRequete,
   type z,
 } from '@fseg/contrats';
 import { contexteCourant } from '../commun/contexte.js';
 import { corps } from '../commun/validation.js';
-import { Connecte } from '../comptes/droits.js';
+import { ComptesModule } from '../comptes/comptes.module.js';
+import { Connecte, Droit } from '../comptes/droits.js';
 import { NotesTdModule } from '../notes-td/notes-td.controller.js';
 import { ParametrageModule } from '../parametrage/parametrage.module.js';
 import { ImportsService } from './imports.service.js';
+import { ParametrageFichierService } from './parametrage/parametrage-fichier.service.js';
 
 const TAILLE_MAX = 10 * 1024 * 1024; // É-05 : 10 Mo
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
@@ -80,6 +84,13 @@ export class ImportsController {
     res.attachment('rejets.xlsx').type(XLSX).send(contenu);
   }
 
+  @Get(':id/rapport')
+  @Connecte()
+  async rapport(@Param('id', ParseUUIDPipe) id: string, @Res() res: Response): Promise<void> {
+    const contenu = await this.imports.rapport(id, contexteCourant()?.langue ?? 'FR');
+    res.attachment('rapport-parametrage.xlsx').type(XLSX).send(contenu);
+  }
+
   @Post(':id/correspondance')
   @Connecte()
   @HttpCode(200)
@@ -108,5 +119,25 @@ export class ImportsController {
   }
 }
 
-@Module({ imports: [ParametrageModule, NotesTdModule], controllers: [ImportsController], providers: [ImportsService] })
+// Paramétrage par modèle Excel (É-27) : génération du classeur ; le rechargement passe par POST /imports.
+@Controller('parametrage')
+export class ParametrageFichierController {
+  constructor(private readonly parametrage: ParametrageFichierService) {}
+
+  @Get('modele')
+  @Droit('F-71', 'L')
+  async modele(
+    @Query(corps(ModeleParametrageRequeteSchema)) r: ModeleParametrageRequete,
+    @Res() res: Response,
+  ): Promise<void> {
+    const { contenu, nom } = await this.parametrage.generer(r);
+    res.attachment(nom).type(XLSX).send(contenu);
+  }
+}
+
+@Module({
+  imports: [ParametrageModule, NotesTdModule, ComptesModule],
+  controllers: [ImportsController, ParametrageFichierController],
+  providers: [ImportsService, ParametrageFichierService],
+})
 export class ImportsModule {}

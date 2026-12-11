@@ -166,9 +166,9 @@ Toutes les routes sont préfixées par `/api/v1`, échangent du JSON et déclare
 | POST | `/imports` | Déposer un fichier (type) et obtenir l'aperçu | F-06, F-07, F-17 ou F-59 E |
 | POST | `/imports/{id}/correspondance` | Associer les colonnes | même droit |
 | POST | `/imports/{id}/executer` | Importer les lignes valides (transaction) | même droit |
-| GET | `/parametrage/modele?annee=&contenu=VIDE\|ACTUEL&feuilles=&langue=` | Générer le classeur de paramétrage (É-27, RG-45) | F-71 E ou L |
+| GET | `/parametrage/modele?annee=&contenu=VIDE\|ACTUEL&feuilles=&langue=` | Générer le classeur de paramétrage (É-27, RG-45) ; journal `MODELE_PARAMETRAGE_GENERE` | F-71 L |
 | POST | `/imports` (type `PARAMETRAGE`) | Analyser un classeur de paramétrage rempli : rapport par feuille, sans écriture | F-71 E |
-| GET | `/imports/{id}/rapport` | Classeur d'origine avec la colonne « Résultat de l'analyse » | F-71 E ou L |
+| GET | `/imports/{id}/rapport` | Classeur d'origine avec la colonne « Résultat de l'analyse » | droit du type du lot (F-71 L) |
 | GET | `/enseignants`, `/salles` | Référentiels | F-49 L, F-50 L |
 | GET | `/affectations?annee=&formation=&enseignant=` | Affectations des enseignants aux matières | F-67 L |
 | GET | `/enseignants/{id}/effectifs` | Effectifs et volume horaire d'un enseignant | F-51 L |

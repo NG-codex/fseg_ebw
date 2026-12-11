@@ -87,3 +87,10 @@ Les codes et intitulés de ces messages sont des exemples.
 8. Les comptes créés par fichier n'ont pas de mot de passe utilisable : ADM génère un mot de passe provisoire depuis É-20, changé à la première connexion.
 9. Les crédits et pondérations d'une matière d'un semestre où des notes existent sont refusés à la modification par fichier.
 10. Le classeur s'ouvre sans alerte dans Excel 2016 et suivants et dans LibreOffice Calc 7 et suivants ; les listes déroulantes y fonctionnent.
+
+## Réalisation (I1-13)
+- Feuilles livrées : Lisez-moi, Listes (cachée), Formations, UE, Matières, Règles, Enseignants, Affectations, Comptes. Non livrées : Établissement, Signataires, Année, Cycles / Niveaux / Filières / Spécialités (listes déroulantes seulement), Salles, Campagne (voir le journal du 13/12/2026).
+- Clés : Formations « niveau + filière + spécialité » (libellé « L3 CCA ») ; UE « formation + code » ; Matières « formation + UE + code » ; Règles « chemin du paramètre » (ex. `droitsUniversitaires.semestre1Min`, valeur en texte, en nombre ou en JSON pour un tableau) ; Enseignants « identifiant » ; Affectations « formation + matière + enseignant + rôle + groupe » ; Comptes « identifiant ».
+- Droits par feuille : F-02 (Formations), F-03 (UE, Matières), F-05 (Règles), F-49 (Enseignants), F-67 (Affectations), F-52 (Comptes) au niveau E ; sinon la feuille est « ignorée ».
+- Validations après application : jeu de règles EN_ATTENTE (RE), affectations PROPOSEE (RF), profils RE et SJ (RF).
+- Écarts : un cumul de profils « sous condition » est refusé par fichier (motif de dérogation à saisir à l'écran É-20) ; la date de début d'une affectation existante ne se modifie pas par fichier.

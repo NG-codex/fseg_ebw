@@ -1,8 +1,9 @@
 // Assistant d'import (É-05, contrat de l'interface § 2.4).
 import { z } from 'zod';
+import { RapportParametrageSchema } from './parametrage-fichier.js';
 
-// Types d'import disponibles dans cette version (ETUDIANTS, NOTES_TD ; MAQUETTE ensuite).
-export const TypeImportDisponibleSchema = z.enum(['ETUDIANTS', 'NOTES_TD']);
+// Types d'import disponibles dans cette version (ETUDIANTS, NOTES_TD, PARAMETRAGE avec I1-13 ; MAQUETTE ensuite).
+export const TypeImportDisponibleSchema = z.enum(['ETUDIANTS', 'NOTES_TD', 'PARAMETRAGE']);
 export type TypeImportDisponible = z.infer<typeof TypeImportDisponibleSchema>;
 
 export const DepotImportSchema = z.object({
@@ -41,6 +42,7 @@ export const LotImportVueSchema = z.object({
   champsAttendus: z.array(z.object({ champ: z.string(), obligatoire: z.boolean(), libelle: z.string() })),
   manquants: z.array(z.string()), // champs obligatoires qu'aucune colonne n'alimente (libellés traduits)
   tacheId: z.string().nullable(), // analyse et import synchrones en phase 1 (fichiers de 10 Mo au plus)
+  parametrage: RapportParametrageSchema.nullable(), // type PARAMETRAGE : rapport par feuille (É-27) ; null sinon
   details: z.array(
     z.object({
       ligne: z.number().int(),

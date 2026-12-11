@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.57 – document vivant (dépôt GitHub) |
+| Version | 0.58 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -48,6 +48,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 
 | Version | Date | Auteur | Objet |
 | --- | --- | --- | --- |
+| 0.58 | 12/12/2026 | L. JOEL | Paramétrage par modèle Excel (I1-13) |
 | 0.57 | 12/12/2026 | L. JOEL | Listes du référentiel (cycles, niveaux, filières, spécialités) |
 | 0.56 | 12/12/2026 | L. JOEL | Droit de l'export des autorisations (F-15 L) et attente du verrou du journal d'audit |
 | 0.55 | 12/12/2026 | L. JOEL | Cartes du tableau de bord (I1-11, I2-10) |
@@ -574,6 +575,8 @@ La sécurité vise d'abord l'intégrité des notes : personne, administrateur co
 
 La préinscription étant désormais gérée dans l'application (É-23), l'import d'étudiants sert à la reprise des données de SYGETU et, en phase 1, au chargement du registre des inscrits de la faculté. L'exécution refait l'analyse dans sa transaction : si la base a changé depuis l'aperçu, rien n'est écrit et une nouvelle analyse est demandée. Un import ne modifie jamais l'identité d'un étudiant déjà enregistré (invariant 13) : la différence est signalée et se corrige par une correction d'identité (É-24). Les fichiers déposés sont conservés sous `CHEMIN_STOCKAGE/imports/`, nommés par l'identifiant du lot, avec leur empreinte. Le format exact des fichiers de reprise et de la plateforme de TD sera fixé dès réception d'exemples (questions Q11 et Q12). L'import accepte une table de correspondance de colonnes, pour s'adapter à un fichier qui change sans modifier le code.
 
+**Paramétrage par modèle Excel (É-27, RG-45, I1-13)** : le classeur généré (`GET /parametrage/modele`) porte une version de modèle et l'identifiant de l'année dans sa feuille « Lisez-moi » ; au rechargement (`POST /imports`, type `PARAMETRAGE`), la structure est contrôlée (feuilles connues, colonnes du modèle dans l'ordre, en français ou en anglais), puis chaque feuille est analysée si l'utilisateur a le droit E de l'écran qu'elle remplace ; une ligne est reconnue par son code métier ; une cellule facultative vide ne change rien et une ligne absente ne supprime rien. L'exécution applique tout en une transaction, dans l'ordre formations, UE, matières, règles, enseignants, affectations, comptes, après avoir refait l'analyse (DA-50).
+
 **Éditions**
 
 - Chaque document est un gabarit HTML alimenté par les données, converti en PDF par Chromium ; l'en-tête de l'Université d'Ebolowa et de la FSEG, la pagination et les zones de signature font partie du gabarit.
@@ -780,6 +783,7 @@ Scripts racine : `pnpm dev` (API et interface), `pnpm build`, `pnpm test`, `pnpm
 | DA-45 | Calcul de session synchrone dans une transaction, sous le verrou exclusif de la session : le service lit les données, les remet à `calculerSession` (packages/calcul) avec le jeu de règles en vigueur, refuse d'enregistrer en cas d'anomalie bloquante (409 `CALCUL_IMPOSSIBLE`) et sinon range une `execution_calcul` numérotée (référence imprimable, empreintes SHA-256 des entrées — celle du moteur — et des sorties — sérialisation canonique des sorties du moteur —, sorties du moteur en JSON) et ses résultats, en ajout seul ; les résultats en vigueur sont ceux de l'exécution de plus haut numéro ; aucune règle de calcul dans l'API | Adoptée | 12/12/2026 |
 | DA-46 | PV des notes par matière dans le gabarit commun de la famille des PV (`gabarits/pv.html`) : une section par PV, qui porte sa tête (date, en-tête, titre) et son cartouche, chaque PV sur une nouvelle page ; mêmes sections pour l'export Excel (une feuille par matière et par répartition) ; cartouche construit depuis la formation, la session, l'exécution du calcul et l'affectation RESPONSABLE en cours à la date du calcul ; référence du calcul dans le cartouche (et en pied pour un document provisoire) | Adoptée | 12/12/2026 |
 | DA-49 | Tableau de bord : chaque carte « À faire » est attachée à un droit (fonction, niveau) de `habilitations.yaml`, jamais à un profil ; un compte voit l'union des cartes de ses droits ; compteurs agrégés par requête SQL à chaque appel, sans cache ; détail par épreuve ou par matière, sans identité, réponse validée par un schéma strict (DA-42) | Adoptée | 13/12/2026 |
+| DA-50 | Paramétrage par fichier : une seule transaction pour tout le classeur (RG-45 § 4) ; les contrôles des écrans sont réutilisés par leurs schémas Zod partagés et des fonctions de règle communes (structure des formations, semestres verrouillés, attribution d'un profil), les écritures sont faites par le service d'import dans cette transaction, chacune journalisée avec ancienne et nouvelle valeur ; ce qui exige une validation à l'écran reste « proposé » | Adoptée | 13/12/2026 |
 
 **Fiches détaillées des décisions structurantes**
 

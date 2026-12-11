@@ -1,7 +1,8 @@
 // Machine à états de la session d'examen (regles-de-gestion § 5, dossier § 7, invariant 5), écrite UNE fois :
 // pour chaque action, les états où elle est permise, le droit qui l'exécute et l'état d'arrivée. Toute écriture
 // du circuit de l'examen passe par `verifierEtat` (sinon 409 ETAT_SESSION_INVALIDE). Les actions non encore
-// routées (calcul, PV, jury, publication, verrouillage) sont déclarées ici pour que la table reste complète.
+// routées (PV provisoire, jury, publication, requêtes, verrouillage) sont déclarées ici pour que la table reste
+// complète.
 import type { EtatSession } from '../generated/prisma/client.js';
 import { erreurs } from '../commun/erreurs.js';
 import type { NiveauDroit } from '../comptes/droits.js';
@@ -116,13 +117,23 @@ export const ACTIONS_SESSION = {
     vers: 'ANONYMAT_LEVE',
     routee: true,
   },
-  // Suite du cycle (I2-07 et suivants) : déclarée, non routée.
+  // Calcul (I2-07, É-13) : premier calcul ANONYMAT_LEVE → CALCULEE ; recalcul en CALCULEE (nouvelle exécution,
+  // l'ancienne est conservée).
   CALCULER: {
     etats: ['ANONYMAT_LEVE', 'CALCULEE'],
     droit: { fonction: 'F-27', niveau: 'E' },
     vers: 'CALCULEE',
-    routee: false,
+    routee: true,
   },
+  // Création de la session de rattrapage depuis la session normale publiée (§ 7.2, É-13) : l'état de la session
+  // normale ne change pas. Droit V de F-32 : celui du responsable des examens (E est la saisie des opérateurs).
+  CREER_RATTRAPAGE: {
+    etats: ['PUBLIEE'],
+    droit: { fonction: 'F-32', niveau: 'V' },
+    vers: null,
+    routee: true,
+  },
+  // Suite du cycle (incrément 3) : déclarée, non routée.
   EDITER_PV_PROVISOIRE: {
     etats: ['CALCULEE'],
     droit: { fonction: 'F-33', niveau: 'E' },

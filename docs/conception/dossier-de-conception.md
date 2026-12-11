@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.52 – document vivant (dépôt GitHub) |
+| Version | 0.53 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -48,6 +48,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 
 | Version | Date | Auteur | Objet |
 | --- | --- | --- | --- |
+| 0.53 | 12/12/2026 | L. JOEL | Calcul de la session, résultats et PV de notes par matière (I2-07, I2-08) |
 | 0.52 | 12/12/2026 | L. JOEL | Notes de TD et import NOTES_TD (I2-03) |
 | 0.51 | 12/12/2026 | L. JOEL | Moteur d'édition PDF, file des tâches différées et listes (I1-10) ; pied de page selon les éléments positionnés de l'établissement |
 | 0.50 | 12/12/2026 | L. JOEL | Sessions, en-têtes de copies, saisie par anonymat et levée d'anonymat (I2-02, I2-04 à I2-06) |
@@ -404,10 +405,10 @@ erDiagram
 | epreuve | code de matière (et matière représentative), session, date, salle, plages de numéros (générale ou par formation), fins de saisie des en-têtes et des notes (RG-53), contrôle (auteur, date), pointage des associations (référence de la commission) et des notes (référence de la fiche de report), anonymat levé, version | Unique (session, code de matière) : toutes les formations qui partagent la matière composent ensemble ; levée d'anonymat impossible sans les deux pointages (RG-31) ; un pointage s'efface quand la donnée pointée change |
 | copie | épreuve, inscription (nulle si matricule inconnu), numéro d'anonymat, matricule saisi, rattachement, composé sans autorisation, annulation et rattachement motivés (auteur, date), version | Unique (épreuve, numéro) et (épreuve, inscription) parmi les copies **non annulées** (index uniques partiels) ; correspondance servie au seul droit F-20 V |
 | note_examen | copie, note ou statut (absent…), version, auteur, motif | Note de 0 à 20 ; rattachée à la copie, jamais directement à l'étudiant ; ajout seul (ni UPDATE ni DELETE pour le rôle applicatif) |
-| resultat | inscription, session, niveau d'agrégation (matière, UE, semestre, année), référence, note calculée, note délibérée, statut, crédits acquis, cote et points (RG-27), exécution de calcul | Produit uniquement par le moteur ; remplacé à chaque recalcul tant que la session n'est pas verrouillée |
+| resultat | inscription, session, exécution de calcul, niveau d'agrégation (matière, UE, semestre, année), référence, UE et ligne du programme (matière), dispense, notes de TD, de TPE et d'examen (et examen délibéré), note calculée, note délibérée, décision, statut, origine de l'acquisition (note, compensation, dispense, jury), crédits, crédits calculés et acquis, cote, points, mention (fr, en), « (R) », MGP | Produit uniquement par le moteur ; ajout seul : un recalcul crée une nouvelle exécution, les résultats en vigueur sont ceux de l'exécution de plus haut numéro |
 | decision_jury | session, type (collective, individuelle), portée, borne inférieure, borne supérieure, note attribuée, inscription (si individuelle), motif, date du jury, saisie par | Jamais modifiée après verrouillage ; annulée par une nouvelle décision tracée |
 | requete | inscription, matière, session, motif, statut, décision, nouvelle note, dates | Une requête fondée crée une nouvelle version de note |
-| execution_calcul | session, version du jeu de règles, date, empreinte des données d'entrée | Permet de prouver qu'un PV correspond à des données et à des règles précises |
+| execution_calcul | session, numéro, référence imprimable, version du jeu de règles, date, auteur, empreintes SHA-256 des entrées et des sorties du moteur, anomalies non bloquantes, statistiques, classement, admis au rattrapage, acquis à créer | Ajout seul (ni UPDATE ni DELETE pour le rôle applicatif) ; unique (session, numéro) ; permet de prouver qu'un PV correspond à des données et à des règles précises (référence imprimée sur les documents) |
 | session_connexion | utilisateur, empreinte SHA-256 du jeton, création, dernière activité, fermeture (date, motif), adresse IP | Le jeton lui-même n'est jamais en base ; expiration après 30 minutes d'inactivité ; fermée à la déconnexion, au changement de mot de passe (autres sessions) et à la désactivation du compte (DA-29) |
 | utilisateur, affectation_role | identifiant, nom, prénoms, courriel, téléphone, mot de passe haché, statut (actif, désactivé, supprimé) avec motif, date et auteur du dernier changement, blocage, version ; profil (code texte défini dans `habilitations.yaml`), périmètre, dates de validité, motif de dérogation, validation (auteur, date), actif | Identifiant unique, jamais réattribué (un compte qui a servi n'est supprimé que logiquement, RG-46) ; incompatibilités et conditions vérifiées à l'affectation selon le mode de séparation (RG-50) ; un profil de `validation_affectation` (RE, SJ) est sans effet tant que le responsable de la faculté ne l'a pas validé ; un profil retiré est désactivé, jamais supprimé ; les profils sont des propositions à valider par la FSEG, qui peut en ajouter sans migration (H7) |
 | journal_audit | date, utilisateur, action, objet, identifiant, ancienne valeur, nouvelle valeur, adresse IP | Ajout seul : aucune mise à jour ni suppression, même par l'administrateur |
@@ -518,7 +519,8 @@ L'interface et le serveur communiquent uniquement par une API REST en JSON, docu
 | `/epreuves/{id}/notes`, `/copies/{id}/note` | Grille anonyme et saisie des notes d'examen (nouvelle version à chaque correction) | OSN |
 | `/sessions/{id}/controler`, `/renvoyer-saisie`, `/lever-anonymat` | Contrôle et levée d'anonymat (É-12) | RE |
 | `/notes-td`, `/matieres/{id}/notes-td` (`/{inscriptionId}`, `/{inscriptionId}/historique`, `/{inscriptionId}/corriger`, `/terminer`, `/valider`) | Liste des matières avec TD, grille nominative, saisie (nouvelle version à chaque écriture), historique, fin de saisie, validation, correction après validation ; import par `/imports` (type NOTES_TD) | OSE ; RE valide et corrige après validation ; ENS lit ses matières (saisie si `saisieTdParEnseignant`) |
-| `/sessions/{id}/resultats` | Lecture des résultats calculés | RE, SJ, RF ; ENS pour ses matières |
+| `/sessions/{id}/calculer`, `/sessions/{id}/suivi`, `/sessions/{id}/rattrapage` | Calcul (exécution avec empreintes), suivi de la session (É-13), création de la session de rattrapage | RE ; OSE, OSN en lecture du suivi |
+| `/sessions/{id}/resultats`, `/sessions/{id}/resultats/ue` | Lecture des résultats calculés par matière, par UE et semestre | RE, SJ, RF, GS ; ENS pour ses matières |
 | `/sessions/{id}/decisions` | Décisions collectives et individuelles, aperçu de l'effet | SJ |
 | `/requetes` | Enregistrement, traitement | GS, RE |
 | `/editions/{type}` | Génération PDF ou Excel d'un document | Selon le document |
@@ -768,6 +770,8 @@ Scripts racine : `pnpm dev` (API et interface), `pnpm build`, `pnpm test`, `pnpm
 | DA-40 | File des tâches différées en base : prise par `UPDATE … WHERE id = (SELECT … FOR UPDATE SKIP LOCKED)` en une instruction, deux tâches en parallèle, trois tentatives pour une panne imprévue et échec immédiat pour une erreur métier, exécution au nom du demandeur (contexte gardé dans la tâche), suivi réservé au demandeur et aux détenteurs de la fonction de la tâche ; un seul navigateur Chromium par API, un contexte et une page par document | Adoptée | 12/12/2026 |
 | DA-41 | Machine à états de la session écrite une seule fois (`sessions.etats.ts` : action, états permis, droit, état d'arrivée), appliquée sous verrou consultatif de la session (partagé pour les saisies, exclusif pour les transitions) ; historique des états en table d'ajout seul (`historique_etat_session`) plutôt que relu dans le journal d'audit | Adoptée | 12/12/2026 |
 | DA-42 | Anonymat garanti par le serveur : schémas de réponse **stricts** (Zod `.strict()`) vérifiés à chaque réponse servie aux opérateurs ; correspondance au seul droit F-20 V, consultation journalisée ; séparation épreuve par épreuve dans les deux sens (en-têtes, annulation, rattachement ou consultation de la correspondance ⟂ saisie ou lecture des notes), quel que soit le mode de séparation ; journal d'audit du circuit sans identité à côté d'une copie | Adoptée | 12/12/2026 |
+| DA-45 | Calcul de session synchrone dans une transaction, sous le verrou exclusif de la session : le service lit les données, les remet à `calculerSession` (packages/calcul) avec le jeu de règles en vigueur, refuse d'enregistrer en cas d'anomalie bloquante (409 `CALCUL_IMPOSSIBLE`) et sinon range une `execution_calcul` numérotée (référence imprimable, empreintes SHA-256 des entrées — celle du moteur — et des sorties — sérialisation canonique des sorties du moteur —, sorties du moteur en JSON) et ses résultats, en ajout seul ; les résultats en vigueur sont ceux de l'exécution de plus haut numéro ; aucune règle de calcul dans l'API | Adoptée | 12/12/2026 |
+| DA-46 | PV des notes par matière dans le gabarit commun de la famille des PV (`gabarits/pv.html`) : une section par PV, qui porte sa tête (date, en-tête, titre) et son cartouche, chaque PV sur une nouvelle page ; mêmes sections pour l'export Excel (une feuille par matière et par répartition) ; cartouche construit depuis la formation, la session, l'exécution du calcul et l'affectation RESPONSABLE en cours à la date du calcul ; référence du calcul dans le cartouche (et en pied pour un document provisoire) | Adoptée | 12/12/2026 |
 
 **Fiches détaillées des décisions structurantes**
 

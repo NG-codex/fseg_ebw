@@ -1,0 +1,15 @@
+// Calcul de la session, suivi et résultats (I2-07, I2-08) ; le service des résultats sert aussi le PV des notes.
+import { Module } from '@nestjs/common';
+import { ParametrageModule } from '../parametrage/parametrage.module.js';
+import { SessionsModule } from '../sessions/sessions.module.js';
+import { CalculService } from './calcul.service.js';
+import { ResultatsController } from './resultats.controller.js';
+import { ResultatsService } from './resultats.service.js';
+
+@Module({
+  imports: [SessionsModule, ParametrageModule],
+  controllers: [ResultatsController],
+  providers: [CalculService, ResultatsService],
+  exports: [ResultatsService],
+})
+export class ResultatsModule {}

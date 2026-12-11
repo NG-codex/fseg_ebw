@@ -18,6 +18,7 @@ import { TacheSchema } from './taches.js';
 describe('contrats du centre des éditions (É-17)', () => {
   it('TypeEditionDisponibleSchema : les trois listes de l’incrément 1', () => {
     expect(TypeEditionDisponibleSchema.safeParse('LISTE_AUTORISES').success).toBe(true);
+    expect(TypeEditionDisponibleSchema.safeParse('RESULTATS_MATIERE').success).toBe(true);
     expect(TypeEditionDisponibleSchema.safeParse('PV_UE').success).toBe(false);
   });
 

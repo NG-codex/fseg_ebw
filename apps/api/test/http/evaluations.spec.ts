@@ -733,7 +733,8 @@ describe('I2-02 table des états : chaque action routée, dans chaque état (per
       CORRIGER_NOTE_TD_VALIDEE: () =>
         post(`${td}/${jeu.e.E1.inscriptionId}/corriger`, 're', { controleContinu: '11', version: 1, motif }),
       VALIDER_NOTES_TD: () => post(`${td}/valider`, 're'),
-      CALCULER: null,
+      CALCULER: () => post(`/sessions/${id}/calculer`, 'cisi'),
+      CREER_RATTRAPAGE: () => post(`/sessions/${id}/rattrapage`, 'cisi'),
       EDITER_PV_PROVISOIRE: null,
       SAISIR_DECISIONS: null,
       DELIBERER: null,

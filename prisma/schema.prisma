@@ -294,6 +294,16 @@ enum NiveauResultat {
   @@map("niveau_resultat")
 }
 
+// Origine de l'acquisition d'une matière (moteur, RG-05, RG-13, RG-20) ; UE acquise par décision du jury.
+enum Acquisition {
+  NOTE
+  COMPENSATION
+  DISPENSE
+  DECISION_JURY
+
+  @@map("acquisition")
+}
+
 enum TypeDecision {
   COLLECTIVE
   INDIVIDUELLE
@@ -1028,41 +1038,64 @@ model ExecutionCalcul {
   id               String     @id @default(uuid())
   sessionId        String     @map("session_id")
   session          Session    @relation(fields: [sessionId], references: [id])
+  numero           Int // rang de l'exécution dans la session (1, 2…) : la plus haute fait foi, les précédentes sont conservées
+  reference        String     @unique // CALC-<année>-S<semestre><N|R>-<numéro> : référence du calcul imprimée sur les documents
   jeuReglesId      String     @map("jeu_regles_id")
   jeuRegles        JeuRegles  @relation(fields: [jeuReglesId], references: [id])
-  empreinteEntrees String     @map("empreinte_entrees") // SHA-256 des données d'entrée normalisées
-  anomalies        Json // liste renvoyée par le moteur
+  empreinteEntrees String     @map("empreinte_entrees") // SHA-256 des données d'entrée normalisées (moteur, A1)
+  empreinteSorties String     @map("empreinte_sorties") // SHA-256 de la sérialisation canonique des sorties du moteur
+  anomalies        Json // liste renvoyée par le moteur (non bloquantes), complétée par le service (en-têtes non rattachés, copies absentes)
+  // Sorties du moteur conservées telles quelles (décimaux en chaînes) : statistiques par tranches (RG-28), classement
+  // (RG-17), admis au rattrapage (RG-11), acquis à créer au verrouillage (RG-26).
+  statistiques     Json
+  classement       Json
+  admisRattrapage  Json       @map("admis_rattrapage")
+  acquisACreer     Json       @map("acquis_a_creer")
   lanceParId       String     @map("lance_par_id")
   creeLe           DateTime   @default(now()) @map("cree_le")
   resultats        Resultat[]
 
+  @@unique([sessionId, numero])
   @@map("execution_calcul")
 }
 
+// Résultat produit par le moteur pour une exécution (ajout seul : un recalcul crée une nouvelle exécution et ses
+// résultats ; les résultats en vigueur sont ceux de l'exécution de plus haut numéro de la session).
 model Resultat {
-  id            String          @id @default(uuid())
-  inscriptionId String          @map("inscription_id")
-  inscription   Inscription     @relation(fields: [inscriptionId], references: [id])
-  sessionId     String          @map("session_id")
-  session       Session         @relation(fields: [sessionId], references: [id])
-  executionId   String          @map("execution_id")
-  execution     ExecutionCalcul @relation(fields: [executionId], references: [id])
-  niveau        NiveauResultat
-  referenceId   String          @map("reference_id") // id de la matière, de l'UE, ou "S1"/"S2"/"ANNEE"
-  noteTd        Decimal?        @map("note_td") @db.Decimal(5, 2)
-  noteExamen    Decimal?        @map("note_examen") @db.Decimal(5, 2)
-  noteCalculee  Decimal?        @map("note_calculee") @db.Decimal(5, 2)
-  noteDeliberee Decimal?        @map("note_deliberee") @db.Decimal(5, 2)
-  decisionId    String?         @map("decision_id")
-  decision      DecisionJury?   @relation(fields: [decisionId], references: [id])
-  statut        StatutResultat
-  creditsAcquis Decimal?        @map("credits_acquis") @db.Decimal(5, 2)
-  lettre        String? // cote de la moyenne (A+ à F) selon la grille de notation (RG-27)
-  points        Decimal?        @db.Decimal(3, 2) // grade points de la cote (0 à 4), pour la moyenne pondérée sur 4
-  mention       String? // mention de la grille (EXCELLENT … ECHEC)
-  mgp           Decimal?        @db.Decimal(3, 2) // moyenne pondérée sur 4, au niveau semestre, année ou cycle
+  id                  String              @id @default(uuid())
+  inscriptionId       String              @map("inscription_id")
+  inscription         Inscription         @relation(fields: [inscriptionId], references: [id])
+  sessionId           String              @map("session_id")
+  session             Session             @relation(fields: [sessionId], references: [id])
+  executionId         String              @map("execution_id")
+  execution           ExecutionCalcul     @relation(fields: [executionId], references: [id])
+  niveau              NiveauResultat
+  referenceId         String              @map("reference_id") // id de la matière, de l'UE, ou "S1"/"S2"/"ANNEE"
+  ueId                String?             @map("ue_id") // matière : UE de rattachement
+  typeLigne           TypeLigneProgramme? @map("type_ligne") // matière : ligne du programme (COURANTE, REPRISE, DETTE)
+  dispensee           Boolean             @default(false) // matière acquise reprise telle quelle (RG-20)
+  noteTd              Decimal?            @map("note_td") @db.Decimal(5, 2)
+  noteTpe             Decimal?            @map("note_tpe") @db.Decimal(5, 2)
+  noteExamen          Decimal?            @map("note_examen") @db.Decimal(5, 2)
+  noteExamenDeliberee Decimal?            @map("note_examen_deliberee") @db.Decimal(5, 2) // décision NOTE_EXAMEN (RG-13)
+  noteCalculee        Decimal?            @map("note_calculee") @db.Decimal(5, 2)
+  noteDeliberee       Decimal?            @map("note_deliberee") @db.Decimal(5, 2)
+  decisionId          String?             @map("decision_id")
+  decision            DecisionJury?       @relation(fields: [decisionId], references: [id])
+  statut              StatutResultat? // null pour le bilan de l'année (passage RG-12 non défini, Q7)
+  acquisition         Acquisition? // matière (ou UE) acquise : par la note, par compensation, par dispense, par le jury
+  credits             Decimal?            @db.Decimal(5, 2) // crédits de la matière, de l'UE ou du semestre
+  creditsCalcules     Decimal?            @map("credits_calcules") @db.Decimal(5, 2) // année : crédits avant décision du jury
+  creditsAcquis       Decimal?            @map("credits_acquis") @db.Decimal(5, 2)
+  lettre              String? // cote de la moyenne (A+ à F) selon la grille de notation (RG-27)
+  points              Decimal?            @db.Decimal(3, 2) // grade points de la cote (0 à 4), pour la moyenne pondérée sur 4
+  mention             String? // mention de la grille (EXCELLENT … ECHEC)
+  mentionEn           String?             @map("mention_en") // mention de la grille en anglais
+  mentionRattrapage   String?             @map("mention_rattrapage") // « (R) » : matière recomposée en rattrapage (RG-23b)
+  mgp                 Decimal?            @db.Decimal(3, 2) // moyenne pondérée sur 4, au niveau semestre, année ou cycle
 
   @@unique([inscriptionId, sessionId, niveau, referenceId, executionId])
+  @@index([executionId, niveau, referenceId])
   @@map("resultat")
 }
 

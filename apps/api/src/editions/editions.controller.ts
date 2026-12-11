@@ -18,10 +18,12 @@ import { corps } from '../commun/validation.js';
 import { Connecte, Droit } from '../comptes/droits.js';
 import { InscriptionsModule } from '../inscriptions/inscriptions.module.js';
 import { ParametrageModule } from '../parametrage/parametrage.module.js';
+import { ResultatsModule } from '../resultats/resultats.module.js';
 import { TachesModule } from '../taches/taches.controller.js';
 import { EditionsService } from './editions.service.js';
 import { ListesService } from './listes.service.js';
 import { NavigateurPdf } from './navigateur.js';
+import { PvService } from './pv.service.js';
 
 @Controller('editions')
 export class EditionsController {
@@ -70,8 +72,8 @@ export class EditionsController {
 }
 
 @Module({
-  imports: [ParametrageModule, InscriptionsModule, TachesModule],
+  imports: [ParametrageModule, InscriptionsModule, TachesModule, ResultatsModule],
   controllers: [EditionsController],
-  providers: [EditionsService, ListesService, NavigateurPdf],
+  providers: [EditionsService, ListesService, PvService, NavigateurPdf],
 })
 export class EditionsModule {}

@@ -20,6 +20,7 @@ let app: NestExpressApplication;
 let db: PrismaClient;
 const stockage = mkdtempSync(join(tmpdir(), 'fseg-editions-'));
 const cookies: Record<string, string> = {};
+let enteteEnVigueur = 1;
 const http = () => request(app.getHttpServer());
 
 // Réponse binaire (PDF, classeur) lue en Buffer par supertest.
@@ -49,6 +50,10 @@ beforeAll(async () => {
   }
   await preparerCompte(db, 'test.ed.gs.en', { profils: ['GS'], langue: 'EN' });
   cookies.GS_EN = await connecter(app, 'test.ed.gs.en');
+  // Numéro de la version de l'en-tête en vigueur : d'autres suites en valident de nouvelles (ordre des suites libre).
+  enteteEnVigueur = (
+    await db.etablissement.findFirstOrThrow({ where: { enVigueur: true }, orderBy: { version: 'desc' } })
+  ).numero;
 }, 120_000);
 afterAll(async () => {
   await app.close();
@@ -169,7 +174,7 @@ describe('É-17 éditions Excel par la file des tâches (202, suivi, télécharg
       statut: 'PROVISOIRE',
       reference: null,
       fichierDisponible: true,
-      versionEntete: 1,
+      versionEntete: enteteEnVigueur,
       tacheId,
     });
     const f = await telecharger(editionId);
@@ -344,7 +349,7 @@ decrirePdf('É-17 PDF réel (Chromium) : définitif archivé et vérifiable, pro
     expect(journal?.nouvelleValeur).toMatchObject({
       reference: ed.reference,
       empreinte: ed.empreinte,
-      versionEntete: 1,
+      versionEntete: enteteEnVigueur,
     });
     // Non autorisés sur une nouvelle page : au moins deux pages.
     expect((pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []).length).toBeGreaterThanOrEqual(2);

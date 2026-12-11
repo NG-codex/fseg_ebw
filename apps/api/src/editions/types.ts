@@ -4,6 +4,7 @@ import {
   ParametresListeAutorisesSchema,
   ParametresListeEtudiantsSchema,
   ParametresListePaiementsSchema,
+  ParametresResultatsMatiereSchema,
   type EntreeCatalogue,
   type TypeEditionDisponible,
   type z,
@@ -22,7 +23,8 @@ export interface DefinitionType {
   gabarit: string; // fichier de gabarits/
   paysage: boolean;
   // Document publié (résultats affichés, relevés, liste des admis affichée) : les inscriptions dont les résultats
-  // sont retenus en sont exclues (invariant 14, RG-30). Aucune liste de l'incrément 1 n'est publiée.
+  // sont retenus en sont exclues (invariant 14, RG-30). Aucune liste de l'incrément 1 n'est publiée ; le PV des
+  // notes suit le jeu de règles (`retenue.pvJuryInclutRetenus`, RG-30).
   publie: boolean;
   schema: z.ZodType;
   parametres: Declaration[];
@@ -76,6 +78,25 @@ export const TYPES: Record<TypeEditionDisponible, DefinitionType> = {
     phase: 1,
     schema: ParametresListeAutorisesSchema,
     parametres: [{ nom: 'semestre', type: 'semestre', obligatoire: true, source: null }, ...formation],
+  },
+  // PV des notes par matière (partie 50, G1) : un PV par matière, ou par matière d'une UE.
+  RESULTATS_MATIERE: {
+    groupe: 'PV',
+    fonction: 'F-29',
+    formats: ['pdf', 'xlsx'],
+    langues: ['fr', 'en'],
+    definitivePermise: true,
+    phase: 1,
+    codeReference: 'PV',
+    gabarit: 'pv.html',
+    paysage: false,
+    publie: false,
+    schema: ParametresResultatsMatiereSchema,
+    parametres: [
+      { nom: 'session', type: 'session', obligatoire: true, source: '/sessions' },
+      { nom: 'ue', type: 'ue', obligatoire: false, source: null },
+      { nom: 'matiere', type: 'matiere', obligatoire: false, source: null },
+    ],
   },
 };
 

@@ -15,14 +15,19 @@ export type Cellule = string | number | Date | null;
 
 export interface Colonne {
   libelle: string;
-  type?: 'texte' | 'nombre' | 'montant' | 'date';
+  type?: 'texte' | 'nombre' | 'montant' | 'date' | 'note'; // note : deux décimales (« 11,50 »)
   largeur?: string; // ex. « 9mm »
 }
+
+export type Cartouche = { libelle: string; valeur: string }[];
 
 export interface Section {
   titre?: string;
   feuille: string; // nom de la feuille Excel
   nouvellePage: boolean;
+  // PV par matière (partie 50, G1) : la section ouvre un PV, avec la date, l'en-tête, le titre et son propre cartouche.
+  tete?: boolean;
+  cartouche?: Cartouche;
   colonnes: Colonne[];
   lignes: Cellule[][];
   resume: string[]; // lignes sous le tableau : « Effectif : 42 », total…
@@ -32,9 +37,11 @@ export interface Section {
 export interface DocumentListe {
   titre: string;
   libelleType: string;
-  cartouche: { libelle: string; valeur: string }[];
+  cartouche: Cartouche;
   dateEdition: string; // « Édition du : 12/12/2026 » (avec l'heure pour la liste des autorisés)
   sections: Section[];
+  // Document de résultats : exécution du calcul dont il est tiré (référence imprimée en pied de page).
+  execution?: { id: string; reference: string };
 }
 
 export interface DonneesEntete {
@@ -112,9 +119,14 @@ export function formatHeure(d: Date): string {
   return new Intl.DateTimeFormat('fr-FR', { timeZone: FUSEAU, hour: '2-digit', minute: '2-digit' }).format(d);
 }
 
+export function formatNote(n: number, langue: Langue): string {
+  return new Intl.NumberFormat(LOCALE[langue], { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+}
+
 export function formatCellule(c: Cellule, type: Colonne['type'], langue: Langue): string {
   if (c === null) return '';
   if (c instanceof Date) return formatDate(c);
+  if (typeof c === 'number' && type === 'note') return formatNote(c, langue);
   if (typeof c === 'number' && (type === 'nombre' || type === 'montant')) return formatNombre(c, langue);
   return String(c);
 }
@@ -211,7 +223,7 @@ export function htmlPied(p: DonneesPied, langue: Langue): string {
 
 // ─── document (gabarit du type, ex. liste.html) ───
 
-function htmlCartouche(c: DocumentListe['cartouche']): string {
+function htmlCartouche(c: Cartouche): string {
   if (!c.length) return '';
   const lignesC = c
     .map((x) => `<p><span class="libelle">${echapper(x.libelle)}</span> ${echapper(x.valeur)}</p>`)
@@ -219,8 +231,9 @@ function htmlCartouche(c: DocumentListe['cartouche']): string {
   return `<section class="cartouche">${lignesC}</section>`;
 }
 
-function htmlSection(s: Section, langue: Langue): string {
-  const aligner = (c: Colonne) => (c.type === 'nombre' || c.type === 'montant' ? ' class="nombre"' : '');
+function htmlSection(s: Section, langue: Langue, tete: string): string {
+  const aligner = (c: Colonne) =>
+    c.type === 'nombre' || c.type === 'montant' || c.type === 'note' ? ' class="nombre"' : '';
   const tetes = s.colonnes
     .map(
       (c) =>
@@ -238,7 +251,8 @@ function htmlSection(s: Section, langue: Langue): string {
   const titre = s.titre ? `<h2 class="sous-titre">${echapper(s.titre)}</h2>` : '';
   const resume = s.resume.map((r) => `<p>${echapper(r)}</p>`).join('');
   return (
-    `<section class="partie${s.nouvellePage ? ' nouvelle-page' : ''}">${titre}` +
+    `<section class="partie${s.nouvellePage ? ' nouvelle-page' : ''}">${s.tete ? tete : ''}` +
+    `${s.cartouche ? htmlCartouche(s.cartouche) : ''}${titre}` +
     `<table class="liste"><thead><tr>${tetes}</tr></thead><tbody>${corps}</tbody></table>` +
     `<div class="resume">${resume}</div></section>`
   );
@@ -249,6 +263,10 @@ export function htmlDocument(
   doc: DocumentListe,
   o: { entete: string; provisoire: boolean; langue: Langue },
 ): string {
+  // Tête d'un PV (date d'édition, en-tête, titre), répétée en tête de chaque section qui ouvre un PV.
+  const tete =
+    `<p class="date-edition">${echapper(doc.dateEdition)}</p>${o.entete}` +
+    `<h1 class="titre">${echapper(doc.titre)}</h1>`;
   return remplir(
     lireGabarit(gabarit),
     {
@@ -261,7 +279,7 @@ export function htmlDocument(
         ? `<div class="filigrane" aria-hidden="true">${echapper(traduire('editions.filigrane', o.langue))}</div>`
         : '',
       cartouche: htmlCartouche(doc.cartouche),
-      sections: doc.sections.map((s) => htmlSection(s, o.langue)).join(''),
+      sections: doc.sections.map((s) => htmlSection(s, o.langue, tete)).join(''),
     },
     o.langue,
   );

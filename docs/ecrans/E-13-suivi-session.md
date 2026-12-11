@@ -26,3 +26,9 @@
 2. Une note manquante → bouton actif, mais le calcul renvoie l'anomalie et n'enregistre rien.
 3. Chaque transition d'état est journalisée avec auteur et date, et affichée dans la frise.
 4. « Créer la session de rattrapage » ne crée des épreuves que pour les matières ayant au moins un étudiant concerné.
+
+## Réalisation (I2-07, 12/12/2026)
+- Routes : `POST /sessions/{id}/calculer` (F-27 E, `{ version? }`), `GET /sessions/{id}/suivi` (F-28 L : complétude, dernier calcul, historique des exécutions, synthèse, rattrapage), `POST /sessions/{id}/rattrapage` (F-32 V).
+- Calcul synchrone ; anomalies bloquantes → 409 `CALCUL_IMPOSSIBLE` (`params.anomalies`, `params.notesManquantes`), rien n'est enregistré. Anomalies non bloquantes enregistrées avec l'exécution, dont `EN_TETE_NON_RATTACHE` et `SANS_COPIE` (inscrit sans copie, compté absent).
+- Complétude servie par `/suivi` (et non par `GET /sessions/{id}`) ; colonnes ajoutées : sans note, non rattachées, sans copie.
+- Publication, PV provisoire, verrouillage et réouverture : incrément 3 (I3-03) ; la création de la session de rattrapage exige une session normale PUBLIEE.

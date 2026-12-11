@@ -35,6 +35,7 @@ import { classeurListe } from './excel.js';
 import { formatDate, htmlDocument, htmlEntete, htmlPied, type DonneesEntete, type DonneesPied } from './gabarits.js';
 import { ListesService } from './listes.service.js';
 import { NavigateurPdf } from './navigateur.js';
+import { PvService, type ParametresPv } from './pv.service.js';
 import { estTypeDisponible, TYPES } from './types.js';
 
 export const TYPE_TACHE_EDITION = 'EDITION';
@@ -84,7 +85,14 @@ export async function enteteDepuisEtablissement(e: Etablissement, stockage: stri
 
 export function piedDepuisEtablissement(
   e: Etablissement,
-  o: { type: string; libelleType: string; langue: Langue; dateEdition: string; reference: string | null },
+  o: {
+    type: string;
+    libelleType: string;
+    langue: Langue;
+    dateEdition: string;
+    reference: string | null;
+    referenceCalcul?: string | null;
+  },
 ): DonneesPied {
   const mentions = (e.mentionsPiedParType ?? {}) as Record<string, { fr?: string; en?: string } | undefined>;
   const mention = mentions[o.type]?.[o.langue === 'EN' ? 'en' : 'fr'] ?? null;
@@ -98,7 +106,7 @@ export function piedDepuisEtablissement(
     elements: lu.success ? lu.data : ElementsPiedSchema.parse({}),
     dateEdition: o.dateEdition,
     reference: o.reference,
-    referenceCalcul: null,
+    referenceCalcul: o.referenceCalcul ?? null,
     versionEntete: e.numero,
   };
 }
@@ -111,6 +119,7 @@ export class EditionsService implements OnModuleInit {
     private readonly habilitations: HabilitationsService,
     private readonly taches: TachesService,
     private readonly listes: ListesService,
+    private readonly pv: PvService,
     private readonly navigateur: NavigateurPdf,
     @Inject(CONFIG) private readonly config: Config,
   ) {}
@@ -172,6 +181,7 @@ export class EditionsService implements OnModuleInit {
       throw erreurs.regleMetier('erreurs.editions.definitiveIndisponible', {}, 'definitive');
     if (d.definitive && d.format !== 'pdf')
       throw erreurs.regleMetier('erreurs.editions.definitivePdf', {}, 'definitive');
+    if (def.groupe === 'PV') await this.pv.verifierDemande(parametres as unknown as ParametresPv, d.definitive);
     const etablissement = await this.prisma.client.etablissement.findFirst({
       where: { enVigueur: true, dateEffet: { lte: new Date() } },
       orderBy: { version: 'desc' },
@@ -278,10 +288,16 @@ export class EditionsService implements OnModuleInit {
     const langue: Langue = doc.langue === 'EN' ? 'EN' : 'FR';
     const maintenant = new Date();
 
-    const contenu = await this.listes.construire(type, doc.parametres as Record<string, unknown>, langue, {
-      maintenant,
-      publie: def.publie,
-    });
+    const contenu =
+      type === 'RESULTATS_MATIERE'
+        ? await this.pv.construire(doc.parametres as unknown as ParametresPv, langue, {
+            maintenant,
+            definitif: doc.definitif,
+          })
+        : await this.listes.construire(type, doc.parametres as Record<string, unknown>, langue, {
+            maintenant,
+            publie: def.publie,
+          });
     await avancer(40);
 
     // La référence d'un document définitif est attribuée avant l'impression : elle figure dans le pied de page.
@@ -304,6 +320,7 @@ export class EditionsService implements OnModuleInit {
           langue,
           dateEdition: formatDate(maintenant),
           reference: doc.reference,
+          referenceCalcul: contenu.execution?.reference ?? null,
         }),
         langue,
       );
@@ -328,7 +345,10 @@ export class EditionsService implements OnModuleInit {
 
     const final = doc;
     await this.prisma.client.$transaction(async (tx) => {
-      await tx.documentEdite.update({ where: { id: final.id }, data: { fichierChemin: chemin, empreinte } });
+      await tx.documentEdite.update({
+        where: { id: final.id },
+        data: { fichierChemin: chemin, empreinte, executionId: contenu.execution?.id ?? null },
+      });
       if (final.definitif)
         await this.audit.ecrire(tx, {
           action: 'EDITION_DEFINITIVE',
@@ -340,6 +360,7 @@ export class EditionsService implements OnModuleInit {
             empreinte,
             parametres: final.parametres,
             versionEntete: final.etablissement.numero,
+            referenceCalcul: contenu.execution?.reference ?? null,
           },
         });
     });

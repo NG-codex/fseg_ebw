@@ -2,8 +2,14 @@
 // différée), suivi, téléchargement et vérification d'un document définitif par sa référence.
 import { z } from 'zod';
 
-// Types de documents disponibles dans cette version (I1-10) ; les PV, relevés et autres listes suivront.
-export const TypeEditionDisponibleSchema = z.enum(['LISTE_ETUDIANTS', 'LISTE_PAIEMENTS', 'LISTE_AUTORISES']);
+// Types de documents disponibles dans cette version (I1-10 ; PV des notes par matière, I2-08) ; les autres PV,
+// relevés et listes suivront.
+export const TypeEditionDisponibleSchema = z.enum([
+  'LISTE_ETUDIANTS',
+  'LISTE_PAIEMENTS',
+  'LISTE_AUTORISES',
+  'RESULTATS_MATIERE',
+]);
 export type TypeEditionDisponible = z.infer<typeof TypeEditionDisponibleSchema>;
 
 // Format demandé : « pdf » ou « xlsx » (la casse est indifférente : « XLSX » est accepté).
@@ -44,7 +50,17 @@ export const ParametresListePaiementsSchema = z
   .refine((p) => !p.du || !p.au || p.du <= p.au, { message: 'erreurs.editions.periode', path: ['au'] });
 export const ParametresListeAutorisesSchema = z.object({ ...filtresFormation, semestre }).strict();
 
-// POST /editions : le droit est vérifié selon le type (F-43 E pour les listes) et la production (F-44 E).
+// PV des notes par matière (RESULTATS_MATIERE, partie 50 G1) : une matière, ou une UE (un PV par matière de l'UE).
+export const ParametresResultatsMatiereSchema = z
+  .object({ session: z.string().uuid(), matiere: z.string().uuid().optional(), ue: z.string().uuid().optional() })
+  .strict()
+  .refine((p) => (p.matiere === undefined) !== (p.ue === undefined), {
+    message: 'erreurs.editions.matiereOuUe',
+    path: ['matiere'],
+  });
+
+// POST /editions : le droit est vérifié selon le type (F-43 E pour les listes, F-29 E pour le PV des notes par
+// matière) et la production (F-44 E).
 export const DemandeEditionSchema = z.object({
   type: z.string().min(1),
   parametres: z.record(z.string(), z.unknown()).default({}),
@@ -60,7 +76,7 @@ export type EditionCreee = z.infer<typeof EditionCreeeSchema>;
 // Paramètre déclaré par le catalogue : l'interface construit le formulaire à partir de cette déclaration.
 export const ParametreDeclareSchema = z.object({
   nom: z.string(),
-  type: z.enum(['annee', 'formation', 'niveau', 'specialite', 'semestre', 'date', 'texte']),
+  type: z.enum(['annee', 'formation', 'niveau', 'specialite', 'semestre', 'date', 'texte', 'session', 'ue', 'matiere']),
   obligatoire: z.boolean(),
   source: z.string().nullable(), // route du référentiel qui fournit les valeurs, ex. /annees
   libelle: z.string(),
@@ -68,7 +84,7 @@ export const ParametreDeclareSchema = z.object({
 
 export const EntreeCatalogueSchema = z.object({
   type: TypeEditionDisponibleSchema,
-  groupe: z.enum(['LISTES']),
+  groupe: z.enum(['LISTES', 'PV']),
   libelle: z.string(),
   fonction: z.string(), // F-xx qui donne le droit d'éditer ce type
   formats: z.array(z.enum(['pdf', 'xlsx'])),

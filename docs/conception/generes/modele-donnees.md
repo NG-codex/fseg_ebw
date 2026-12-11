@@ -947,11 +947,20 @@ erDiagram
 | --- | --- | --- | --- | --- | --- |
 | id | UUID (texte) | PK | oui | UUID généré | Identifiant technique de la ligne |
 | sessionId | TEXT | FK → Session.id | oui |  | Référence vers la table Session |
+| numero | INTEGER |  | oui |  | rang de l'exécution dans la session (1, 2…) : la plus haute fait foi, les précédentes sont conservées |
+| reference | TEXT | unique | oui |  | CALC-<année>-S<semestre><N\|R>-<numéro> : référence du calcul imprimée sur les documents |
 | jeuReglesId | TEXT | FK → JeuRegles.id | oui |  | Référence vers la table JeuRegles |
-| empreinteEntrees | TEXT |  | oui |  | SHA-256 des données d'entrée normalisées |
-| anomalies | JSONB |  | oui |  | liste renvoyée par le moteur |
+| empreinteEntrees | TEXT |  | oui |  | SHA-256 des données d'entrée normalisées (moteur, A1) |
+| empreinteSorties | TEXT |  | oui |  | SHA-256 de la sérialisation canonique des sorties du moteur |
+| anomalies | JSONB |  | oui |  | liste renvoyée par le moteur (non bloquantes), complétée par le service (en-têtes non rattachés, copies absentes) |
+| statistiques | JSONB |  | oui |  |  |
+| classement | JSONB |  | oui |  |  |
+| admisRattrapage | JSONB |  | oui |  |  |
+| acquisACreer | JSONB |  | oui |  |  |
 | lanceParId | TEXT |  | oui |  |  |
 | creeLe | TIMESTAMP |  | oui | date et heure courantes | Date et heure de création |
+
+**Contraintes d'unicité** : unicité (sessionId, numero).
 
 **Relations** : appartient à **Session** (plusieurs ExecutionCalcul pour un Session) par la clé étrangère `sessionId` ; appartient à **JeuRegles** (plusieurs ExecutionCalcul pour un JeuRegles) par la clé étrangère `jeuReglesId` ; est référencée par **Resultat** (un ExecutionCalcul pour plusieurs Resultat) par `Resultat.executionId`.
 
@@ -965,19 +974,31 @@ erDiagram
 | executionId | TEXT | FK → ExecutionCalcul.id | oui |  | Référence vers la table ExecutionCalcul |
 | niveau | énumération NiveauResultat |  | oui |  | valeurs : MATIERE, UE, SEMESTRE, ANNEE |
 | referenceId | TEXT |  | oui |  | id de la matière, de l'UE, ou "S1"/"S2"/"ANNEE" |
+| ueId | TEXT |  | non |  | matière : UE de rattachement |
+| typeLigne | énumération TypeLigneProgramme |  | non |  | matière : ligne du programme (COURANTE, REPRISE, DETTE) ; valeurs : COURANTE, REPRISE, DETTE |
+| dispensee | BOOLEAN |  | oui | false | matière acquise reprise telle quelle (RG-20) |
 | noteTd | NUMERIC(5,2) |  | non |  |  |
+| noteTpe | NUMERIC(5,2) |  | non |  |  |
 | noteExamen | NUMERIC(5,2) |  | non |  |  |
+| noteExamenDeliberee | NUMERIC(5,2) |  | non |  | décision NOTE_EXAMEN (RG-13) |
 | noteCalculee | NUMERIC(5,2) |  | non |  |  |
 | noteDeliberee | NUMERIC(5,2) |  | non |  |  |
 | decisionId | TEXT | FK → DecisionJury.id | non |  | Référence vers la table DecisionJury |
-| statut | énumération StatutResultat |  | oui |  | État de la ligne ; valeurs : VALIDE, NON_VALIDE, ABSENT, INCOMPLET |
+| statut | énumération StatutResultat |  | non |  | null pour le bilan de l'année (passage RG-12 non défini, Q7) ; valeurs : VALIDE, NON_VALIDE, ABSENT, INCOMPLET |
+| acquisition | énumération Acquisition |  | non |  | matière (ou UE) acquise : par la note, par compensation, par dispense, par le jury ; valeurs : NOTE, COMPENSATION, DISPENSE, DECISION_JURY |
+| credits | NUMERIC(5,2) |  | non |  | crédits de la matière, de l'UE ou du semestre |
+| creditsCalcules | NUMERIC(5,2) |  | non |  | année : crédits avant décision du jury |
 | creditsAcquis | NUMERIC(5,2) |  | non |  |  |
 | lettre | TEXT |  | non |  | cote de la moyenne (A+ à F) selon la grille de notation (RG-27) |
 | points | NUMERIC(3,2) |  | non |  | grade points de la cote (0 à 4), pour la moyenne pondérée sur 4 |
 | mention | TEXT |  | non |  | mention de la grille (EXCELLENT … ECHEC) |
+| mentionEn | TEXT |  | non |  | mention de la grille en anglais |
+| mentionRattrapage | TEXT |  | non |  | « (R) » : matière recomposée en rattrapage (RG-23b) |
 | mgp | NUMERIC(3,2) |  | non |  | moyenne pondérée sur 4, au niveau semestre, année ou cycle |
 
 **Contraintes d'unicité** : unicité (inscriptionId, sessionId, niveau, referenceId, executionId).
+
+**Index** : (executionId, niveau, referenceId).
 
 **Relations** : appartient à **Inscription** (plusieurs Resultat pour un Inscription) par la clé étrangère `inscriptionId` ; appartient à **Session** (plusieurs Resultat pour un Session) par la clé étrangère `sessionId` ; appartient à **ExecutionCalcul** (plusieurs Resultat pour un ExecutionCalcul) par la clé étrangère `executionId` ; appartient à **DecisionJury** (plusieurs Resultat pour un DecisionJury) par la clé étrangère `decisionId`.
 
@@ -1415,6 +1436,7 @@ erDiagram
 | StatutPresence | PRESENT, ABSENT |
 | StatutResultat | VALIDE, NON_VALIDE, ABSENT, INCOMPLET |
 | NiveauResultat | MATIERE, UE, SEMESTRE, ANNEE |
+| Acquisition | NOTE, COMPENSATION, DISPENSE, DECISION_JURY |
 | TypeDecision | COLLECTIVE, INDIVIDUELLE |
 | PorteeDecision | NOTE_EXAMEN, MATIERE, UE, SEMESTRE, CREDITS_ANNUELS |
 | StatutDecision | ACTIVE, ANNULEE |

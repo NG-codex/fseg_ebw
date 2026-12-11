@@ -156,9 +156,16 @@ describe('É-04 circuit d’une version du jeu de règles', () => {
     const execution = await db.executionCalcul.create({
       data: {
         sessionId: session.id,
+        numero: 1,
+        reference: `CALC-${annee.libelle}-S1N-001`,
         jeuReglesId: ancien.id,
         empreinteEntrees: 'test',
+        empreinteSorties: 'test',
         anomalies: [],
+        statistiques: [],
+        classement: [],
+        admisRattrapage: [],
+        acquisACreer: [],
         lanceParId: 'test',
       },
     });

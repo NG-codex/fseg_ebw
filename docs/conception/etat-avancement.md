@@ -33,8 +33,8 @@ Mis à jour par le développeur à la fin de chaque tâche du plan d'incréments
 | I2-04 | Terminé | 12/12/2026 | Critères É-10 couverts sauf l'impression (critères 4 et 11 : clôture enregistrée, PDF avec les éditions) ; plages par formation. Voir le journal du 12/12/2026 |
 | I2-05 | Terminé | 12/12/2026 | Grille servie par `GET /epreuves/{id}/notes` (écart au contrat de l'interface) ; double saisie côté interface. Voir le journal du 12/12/2026 |
 | I2-06 | Terminé | 12/12/2026 | Contrôle par épreuve ou global ; correction par RE via renvoi en saisie ; listes imprimées avec les éditions. Voir le journal du 12/12/2026 |
-| I2-07 | À faire | | |
-| I2-08 | À faire | | |
+| I2-07 | Terminé | 12/12/2026 | Calcul synchrone (DA-45) : `ExecutionCalcul` numérotée, référence imprimable, empreintes des entrées et des sorties ; suivi `GET /sessions/{id}/suivi` ; création de la session de rattrapage (critère 4) depuis la session normale PUBLIEE (la publication est I3-03) ; calcul de la session de rattrapage. Voir le journal du 12/12/2026 |
+| I2-08 | Terminé | 12/12/2026 | Résultats par matière (périmètre ENS) et par UE et semestre ; PV des notes par matière RESULTATS_MATIERE (cartouche complet, tranches RG-28, PDF et Excel, DA-46), qui avance une partie d'I2-09 ; pagination continue pour un PV d'UE. Voir le journal du 12/12/2026 |
 | I2-09 | À faire | | |
 | I2-10 | À faire | | |
 | I3-01 | À faire | | |

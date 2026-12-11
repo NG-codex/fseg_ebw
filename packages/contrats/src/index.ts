@@ -13,6 +13,7 @@ export * from './evaluations.js';
 export * from './notes-td.js';
 export * from './taches.js';
 export * from './editions.js';
+export * from './resultats.js';
 export { JeuReglesSchema, type JeuRegles, type TrancheGrille } from './jeu-regles.js';
 export * from './comptes.js';
 export * from './etablissement.js';

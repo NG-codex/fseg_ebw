@@ -48,7 +48,8 @@
       "SEPARATION_ANONYMAT": "Vous avez saisi les en-têtes de cette épreuve (ou consulté sa correspondance anonymat – étudiant) : vous ne pouvez pas en saisir ni en consulter les notes avant la levée d'anonymat, et inversement.",
       "SAISIE_INCOMPLETE": "Le contrôle est impossible : des épreuves ne sont pas complètes (saisie non terminée ou copies sans note).",
       "CONTROLE_MANQUANT": "La levée d'anonymat est impossible : des épreuves n'ont pas leurs deux pointages (associations et notes).",
-      "MATIERE_ACQUISE": "Cette matière est déjà acquise par l'étudiant : aucune nouvelle copie ne peut être enregistrée."
+      "MATIERE_ACQUISE": "Cette matière est déjà acquise par l'étudiant : aucune nouvelle copie ne peut être enregistrée.",
+      "CALCUL_IMPOSSIBLE": "Calcul impossible : {{n}} anomalie(s) bloquante(s), dont {{notesManquantes}} note(s) manquante(s). Corrigez-les puis relancez le calcul ; rien n'a été enregistré."
     },
     "motDePasse": {
       "tropCourt": "Le mot de passe doit contenir au moins 10 caractères.",
@@ -267,7 +268,9 @@
       "periode": "La date de fin doit suivre la date de début.",
       "date": "Saisissez une date au format AAAA-MM-JJ.",
       "navigateurIndisponible": "Le moteur d'impression PDF n'est pas disponible sur le serveur. Prévenez l'administrateur.",
-      "fichierAbsent": "Le fichier de ce document est introuvable sur le serveur. Prévenez l'administrateur."
+      "fichierAbsent": "Le fichier de ce document est introuvable sur le serveur. Prévenez l'administrateur.",
+      "matiereOuUe": "Choisissez une matière ou une UE (une seule des deux).",
+      "pvDefinitif": "Le PV des notes ne s'édite en définitif qu'après la délibération ou la publication de la session."
     },
     "taches": {
       "echec": "Le traitement a échoué. Relancez-le ou prévenez l'administrateur en citant la référence {{correlation}}.",
@@ -289,6 +292,13 @@
       "aucunEtudiant": "Aucun étudiant n'est inscrit à cette matière.",
       "anneeCloturee": "L'année {{annee}} est clôturée : les notes de TD ne se modifient plus.",
       "matiereRequise": "Choisissez la matière des notes de TD."
+    },
+    "resultats": {
+      "sansJeuRegles": "Aucun jeu de règles validé n'est en vigueur pour cette année : faites valider les règles d'évaluation avant le calcul.",
+      "nonCalcule": "La session n'a pas encore été calculée.",
+      "rattrapageNormale": "La session de rattrapage se crée depuis une session normale.",
+      "sansAdmisRattrapage": "Aucun étudiant n'est admis au rattrapage : la session de rattrapage n'a pas lieu d'être.",
+      "matiereHorsSession": "Cette matière ou cette UE n'appartient pas au semestre de la session."
     }
   },
   "imports": {
@@ -392,15 +402,18 @@
     "libelles": {
       "LISTE_ETUDIANTS": "Liste des étudiants",
       "LISTE_PAIEMENTS": "Liste des paiements",
-      "LISTE_AUTORISES": "Autorisés à composer"
+      "LISTE_AUTORISES": "Autorisés à composer",
+      "RESULTATS_MATIERE": "PV des notes par matière"
     },
     "titres": {
       "LISTE_ETUDIANTS": "LISTE DES ÉTUDIANTS",
       "LISTE_PAIEMENTS": "LISTE DES PAIEMENTS",
-      "LISTE_AUTORISES": "LISTE DES ÉTUDIANTS AUTORISÉS À COMPOSER"
+      "LISTE_AUTORISES": "LISTE DES ÉTUDIANTS AUTORISÉS À COMPOSER",
+      "RESULTATS_MATIERE": "PROCÈS-VERBAL DES NOTES"
     },
     "groupes": {
-      "LISTES": "Listes"
+      "LISTES": "Listes",
+      "PV": "Procès-verbaux"
     },
     "parametres": {
       "annee": "Année académique",
@@ -410,7 +423,10 @@
       "semestre": "Semestre",
       "du": "Du",
       "au": "Au",
-      "banque": "Banque"
+      "banque": "Banque",
+      "session": "Session d'examen",
+      "ue": "UE",
+      "matiere": "Matière"
     },
     "colonnes": {
       "numero": "N°",
@@ -429,7 +445,21 @@
       "totalPaye": "Total payé (FCFA)",
       "seuil": "Seuil (FCFA)",
       "resteAPayer": "Reste à payer (FCFA)",
-      "moratoire": "Moratoire"
+      "moratoire": "Moratoire",
+      "anonymat": "Ano",
+      "examen": "EE /20",
+      "td": "TD /20",
+      "moyenne": "Moy /20",
+      "credit": "Crédit",
+      "decision": "Déc",
+      "cote": "Cote",
+      "mention": "Mention",
+      "niveauInscription": "Niveau d'inscription",
+      "trancheNotes": "Tranche de notes",
+      "effectif": "Effectif",
+      "pourcentage": "% effectif",
+      "effectifCumule": "Effectif cumulé",
+      "pourcentageCumule": "% cumulé"
     },
     "cartouche": {
       "cycle": "Cycle",
@@ -445,7 +475,16 @@
       "du": "à partir du {{date}}",
       "au": "jusqu'au {{date}}",
       "duAu": "du {{du}} au {{au}}",
-      "etiquette": "{{libelle}} :"
+      "etiquette": "{{libelle}} :",
+      "session": "Session",
+      "statut": "Statut",
+      "ue": "UE de rattachement",
+      "matiere": "Matière",
+      "ponderation": "Pondération",
+      "enseignant": "Enseignant responsable",
+      "reference": "Référence",
+      "calcul": "Calcul",
+      "dateJury": "Jury du"
     },
     "editionDu": "Édition du : {{date}}",
     "editionDuHeure": "Édition du : {{date}} à {{heure}}",
@@ -474,7 +513,42 @@
       "nonAutorises": "Non autorisés"
     },
     "logo": "Logo",
-    "nonPublies": "{{n}} résultat(s) non publié(s) (résultats retenus)."
+    "nonPublies": "{{n}} résultat(s) non publié(s) (résultats retenus).",
+    "pv": {
+      "sessions": {
+        "NORMALE": "Normale",
+        "RATTRAPAGE": "Rattrapage"
+      },
+      "sigles": {
+        "NORMALE": "SN",
+        "RATTRAPAGE": "SR"
+      },
+      "statuts": {
+        "PROVISOIRE": "Provisoire",
+        "DEFINITIF": "Définitif"
+      },
+      "decisions": {
+        "VALIDE": "VA",
+        "NON_VALIDE": "NV",
+        "ABSENT": "AB",
+        "INCOMPLET": "IN"
+      },
+      "redoublant": "{{nom}} · R",
+      "semestre": "Semestre {{semestre}}",
+      "ue": "{{code}} – {{intitule}} ({{credits}} crédits)",
+      "matiere": "{{code}} – {{intitule}} · {{credits}} crédit(s) · matière {{rang}} sur {{total}}",
+      "ponderation": "EE {{ee}} % – TD {{td}} %",
+      "ponderationTpe": "EE {{ee}} % – TD {{td}} % – TPE {{tpe}} %",
+      "sansResponsable": "Non affecté",
+      "reference": "PV {{annee}} / {{formation}} / S{{semestre}} / {{matiere}} / {{session}}",
+      "dettes": "ÉTUDIANTS EN DETTE INSCRITS AU NIVEAU SUPÉRIEUR",
+      "repartition": "RÉPARTITION DES NOTES D'EXAMEN PAR TRANCHES",
+      "statistiques": "Inscrits : {{inscrits}} · Présents : {{presents}} · Absents : {{absents}} · Validés : {{valides}} · Taux de réussite : {{taux}} %",
+      "trancheOuverte": "[{{min}} – {{max}}[",
+      "trancheFermee": "[{{min}} – {{max}}]",
+      "feuilleDettes": "{{code}} dettes",
+      "feuilleTranches": "{{code}} tranches"
+    }
   },
   "notesTd": {
     "raisons": {
@@ -485,5 +559,21 @@
       "ETAT_SESSION": "La session est trop avancée ({{etat}}).",
       "ANNEE_CLOTUREE": "L'année est clôturée."
     }
+  },
+  "e13": {
+    "anomalies": {
+      "NOTE_MANQUANTE": "Note manquante",
+      "HORS_BAREME": "Note hors barème",
+      "PROGRAMME_NON_VALIDE": "Programme non validé",
+      "REGLE_NON_DEFINIE": "Capitalisation et passage en attente de la décision de la FSEG (Q7).",
+      "MOYENNE_NON_CALCULEE": "Moyenne du semestre non calculée (matière sans note)",
+      "EN_TETE_NON_RATTACHE": "En-têtes au matricule inconnu, ignorés par le calcul",
+      "SANS_COPIE": "Inscrits sans copie, comptés absents"
+    }
+  },
+  "e14": {
+    "retenue": "Résultats retenus — paiement",
+    "decisionJury": "Décision du jury du {{date}}",
+    "compensee": "(C)"
   }
 }

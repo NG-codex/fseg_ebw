@@ -18,6 +18,7 @@
     "test:api": "pnpm -r --if-present --filter ./apps/api run test",
     "build": "pnpm -r --if-present run build",
     "preparer": "prisma generate && pnpm --filter \"./packages/*\" build",
+    "postinstall": "pnpm preparer",
     "dev": "pnpm preparer && pnpm --parallel --filter \"./apps/*\" dev",
     "format": "prettier --write .",
     "db:generer": "prisma generate",

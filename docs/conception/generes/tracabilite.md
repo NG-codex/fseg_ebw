@@ -26,10 +26,10 @@ Chaque fonction du cahier d'analyse est suivie jusqu'à ses écrans, aux règles
 | F-58 | Gérer le programme d'une inscription (reprises, dettes, dispenses) | GS E, RE V, SJ L, RF L | É-22 | RG-19, RG-20, RG-21, RG-22, RG-25, RG-26 | 4 | TH-018 ; TR-22-01 à 08 |
 | F-59 | Reprendre les acquis antérieurs (historique) | GS E, RE V, RF L | É-05, É-22 | RG-01, RG-08, RG-19, RG-20, RG-21, RG-22, RG-25, RG-26, RG-29, RG-35 | 3 | TH-019 ; TR-05-01 à 05 ; TR-22-01 à 08 |
 | F-60 | Consulter le parcours et les acquis d'un étudiant | GS L, RE L, SJ L, ENS L, RF L | É-22 | RG-19, RG-20, RG-21, RG-22, RG-25, RG-26 | 1 | TH-020 ; TR-22-01 à 08 |
-| F-11 | Inscrire un étudiant pour l'année | GS E, RF L | É-07 | RG-18, RG-24, RG-25, RG-42, RG-52 | 1 | TH-021 ; TR-07-01 à 06 |
-| F-12 | Enregistrer un reçu de paiement | GS E | É-07 | RG-18, RG-24, RG-25, RG-42, RG-52 | 1 | TH-022 ; TR-07-01 à 06 |
-| F-13 | Corriger ou annuler un paiement | GS E, RF V | É-07 | RG-18, RG-24, RG-25, RG-42, RG-52 | 2 | TH-023 ; TR-07-01 à 06 |
-| F-14 | Consulter la situation financière | GS L, RE L, RF L | É-07 | RG-18, RG-24, RG-25, RG-42, RG-52 | 1 | TH-024 ; TR-07-01 à 06 |
+| F-11 | Inscrire un étudiant pour l'année | GS E, RF L | É-07 | RG-18, RG-24, RG-25, RG-29, RG-30, RG-37b, RG-42, RG-52 | 1 | TH-021 ; TR-07-01 à 06 |
+| F-12 | Enregistrer un reçu de paiement | GS E | É-07 | RG-18, RG-24, RG-25, RG-29, RG-30, RG-37b, RG-42, RG-52 | 1 | TH-022 ; TR-07-01 à 06 |
+| F-13 | Corriger ou annuler un paiement | GS E, RF V | É-07 | RG-18, RG-24, RG-25, RG-29, RG-30, RG-37b, RG-42, RG-52 | 2 | TH-023 ; TR-07-01 à 06 |
+| F-14 | Consulter la situation financière | GS L, RE L, RF L | É-07 | RG-18, RG-24, RG-25, RG-29, RG-30, RG-37b, RG-42, RG-52 | 1 | TH-024 ; TR-07-01 à 06 |
 | F-15 | Produire les listes d'autorisation à composer | GS E, OSE L, RE L, RF L | É-08 | RG-08, RG-09, RG-29 | 1 | TH-025 ; TR-08-01 à 05 |
 | F-61 | Enregistrer un moratoire accordé par le Doyen | GS E, RF V, RE L | É-25 | RG-08, RG-09, RG-29, RG-30 | 3 | TH-026 ; TR-25-01 à 04 |
 | F-62 | Suivre et lever les résultats retenus | GS L, RE L, SJ L, RF V | É-25 | RG-08, RG-09, RG-29, RG-30 | 2 | TH-027 ; TR-25-01 à 04 |
@@ -37,13 +37,13 @@ Chaque fonction du cahier d'analyse est suivie jusqu'à ses écrans, aux règles
 | F-17 | Importer les notes de TD depuis Excel | OSE E, RE L | É-05, É-09 | RG-01, RG-07, RG-08, RG-26, RG-29, RG-35, RG-40, RG-53 | 1 | TH-029 ; TR-05-01 à 05 ; TR-09-01 à 07 |
 | F-18 | Valider les notes de TD | RE V | É-09 | RG-01, RG-07, RG-40, RG-53 | 1 | TH-030 ; TR-09-01 à 07 |
 | F-19 | Imprimer les notes de TD | OSE E, RE L, ENS L | É-09 | RG-01, RG-07, RG-40, RG-53 | 1 | TH-031 ; TR-09-01 à 07 |
-| F-20 | Saisir les en-têtes de copies (anonymat + matricule) | OSE E, RE V | É-10 | RG-18, RG-19, RG-31, RG-39, RG-49, RG-53 | 4 | TH-032 ; TR-10-01 à 11 |
-| F-21 | Générer les anonymats (non utilisé : anonymats au composteur, Q14) | RE E | É-10 | RG-18, RG-19, RG-31, RG-39, RG-49, RG-53 | — | TH-033 ; TR-10-01 à 11 |
-| F-22 | Imprimer les listes anonymats-noms (contrôle) | OSE E, RE E | É-10 | RG-18, RG-19, RG-31, RG-39, RG-49, RG-53 | 1 | TH-034 ; TR-10-01 à 11 |
+| F-20 | Saisir les en-têtes de copies (anonymat + matricule) | OSE E, RE V | É-10 | RG-18, RG-19, RG-20, RG-31, RG-39, RG-49, RG-53 | 4 | TH-032 ; TR-10-01 à 11 |
+| F-21 | Générer les anonymats (non utilisé : anonymats au composteur, Q14) | RE E | É-10 | RG-18, RG-19, RG-20, RG-31, RG-39, RG-49, RG-53 | — | TH-033 ; TR-10-01 à 11 |
+| F-22 | Imprimer les listes anonymats-noms (contrôle) | OSE E, RE E | É-10 | RG-18, RG-19, RG-20, RG-31, RG-39, RG-49, RG-53 | 1 | TH-034 ; TR-10-01 à 11 |
 | F-23 | Saisir les notes d'examen | OSN E | É-11 | RG-49, RG-53 | 2 | TH-035 ; TR-11-01 à 06 |
 | F-24 | Imprimer les listes de notes par anonymat | OSN E, RE L | É-11 | RG-49, RG-53 | 2 | TH-036 ; TR-11-01 à 06 |
-| F-25 | Vérifier et corriger | OSE E, OSN E, RE V | É-12 | RG-31 | 4 | TH-037 ; TR-12-01 à 05 |
-| F-26 | Lever l'anonymat | RE E | É-12 | RG-31 | 1 | TH-038 ; TR-12-01 à 05 |
+| F-25 | Vérifier et corriger | OSE E, OSN E, RE V | É-12 | RG-31, RG-53 | 4 | TH-037 ; TR-12-01 à 05 |
+| F-26 | Lever l'anonymat | RE E | É-12 | RG-31, RG-53 | 1 | TH-038 ; TR-12-01 à 05 |
 | F-27 | Calculer les notes finales | RE E, RF L | É-13 | RG-10, RG-12, RG-30 | 2 | TH-039 ; TR-13-01 à 04 |
 | F-28 | Contrôler la complétude | OSE L, OSN L, RE E | É-13 | RG-10, RG-12, RG-30 | 1 | TH-040 ; TR-13-01 à 04 |
 | F-29 | Imprimer les résultats par matière | GS L, RE E, SJ L, ENS L, RF L | É-14 | RG-05, RG-12, RG-27, RG-28, RG-30 | 1 | TH-041 ; TR-14-01 à 06 |
@@ -87,4 +87,4 @@ Chaque fonction du cahier d'analyse est suivie jusqu'à ses écrans, aux règles
 
 **Sans route au catalogue** : aucune.
 
-**Règles de gestion** : 55 règles ; 42 appliquées par au moins un écran ; les autres relèvent du moteur de calcul ou des éditions : RG-03, RG-04, RG-06, RG-11, RG-14, RG-15, RG-16, RG-17, RG-23b, RG-37b, RG-38, RG-47, RG-51.
+**Règles de gestion** : 55 règles ; 43 appliquées par au moins un écran ; les autres relèvent du moteur de calcul ou des éditions : RG-03, RG-04, RG-06, RG-11, RG-14, RG-15, RG-16, RG-17, RG-23b, RG-38, RG-47, RG-51.

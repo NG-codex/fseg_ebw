@@ -678,11 +678,19 @@ erDiagram
 | codeQr | TEXT | unique | non |  | facultatif : contenu du code QR du reçu, s'il en porte un (RG-37b) |
 | certifieLe | TIMESTAMP |  | non |  | certification par le service financier (Q47) |
 | certifieParNom | TEXT |  | non |  |  |
+| certifieSaisiParId | TEXT |  | non |  | compte qui a enregistré la certification |
+| motifDepassement | TEXT |  | non |  | RG-08 : droits au-delà du total annuel, enregistrés avec un motif |
 | motifAnnulation | TEXT |  | non |  |  |
-| annuleParId | TEXT |  | non |  |  |
+| annuleParId | TEXT |  | non |  | auteur de la demande d'annulation |
+| annulationDemandeeLe | TIMESTAMP |  | non |  | non nul = demande en attente de validation |
 | valideAnnulationParId | TEXT |  | non |  |  |
+| annulationValideeLe | TIMESTAMP |  | non |  |  |
+| motifRefusAnnulation | TEXT |  | non |  |  |
+| annulationRefuseeParId | TEXT |  | non |  |  |
+| annulationRefuseeLe | TIMESTAMP |  | non |  |  |
 | saisiParId | TEXT |  | oui |  |  |
 | creeLe | TIMESTAMP |  | oui | date et heure courantes | Date et heure de création |
+| version | INTEGER |  | oui | 1 | invariant 10 : 409 VERSION_PERIMEE sur une version périmée |
 
 **Contraintes d'unicité** : unicité (banque, numeroRecu).
 
@@ -829,7 +837,7 @@ erDiagram
 
 **Contraintes d'unicité** : unicité (anneeId, semestre, type).
 
-**Relations** : appartient à **AnneeAcademique** (plusieurs Session pour un AnneeAcademique) par la clé étrangère `anneeId` ; est référencée par **Epreuve** (un Session pour plusieurs Epreuve) par `Epreuve.sessionId` ; est référencée par **ExecutionCalcul** (un Session pour plusieurs ExecutionCalcul) par `ExecutionCalcul.sessionId` ; est référencée par **Resultat** (un Session pour plusieurs Resultat) par `Resultat.sessionId` ; est référencée par **DecisionJury** (un Session pour plusieurs DecisionJury) par `DecisionJury.sessionId` ; est référencée par **Requete** (un Session pour plusieurs Requete) par `Requete.sessionId`.
+**Relations** : appartient à **AnneeAcademique** (plusieurs Session pour un AnneeAcademique) par la clé étrangère `anneeId` ; est référencée par **HistoriqueEtatSession** (un Session pour plusieurs HistoriqueEtatSession) par `HistoriqueEtatSession.sessionId` ; est référencée par **Epreuve** (un Session pour plusieurs Epreuve) par `Epreuve.sessionId` ; est référencée par **ExecutionCalcul** (un Session pour plusieurs ExecutionCalcul) par `ExecutionCalcul.sessionId` ; est référencée par **Resultat** (un Session pour plusieurs Resultat) par `Resultat.sessionId` ; est référencée par **DecisionJury** (un Session pour plusieurs DecisionJury) par `DecisionJury.sessionId` ; est référencée par **Requete** (un Session pour plusieurs Requete) par `Requete.sessionId`.
 
 ### Table NoteTd
 
@@ -859,18 +867,28 @@ erDiagram
 | --- | --- | --- | --- | --- | --- |
 | id | UUID (texte) | PK | oui | UUID généré | Identifiant technique de la ligne |
 | matiereId | TEXT | FK → Matiere.id | oui |  | Référence vers la table Matiere |
+| codeMatiere | TEXT |  | oui |  | code commun aux matières de l'épreuve (RG-20 : stable) |
 | sessionId | TEXT | FK → Session.id | oui |  | Référence vers la table Session |
 | date | TIMESTAMP |  | non |  | Date de l'opération |
 | salleId | TEXT | FK → Salle.id | non |  | Référence vers la table Salle |
-| notesValidees | BOOLEAN |  | oui | false |  |
+| intervalles | JSONB |  | oui | "[]" |  |
+| enTetesTerminesLe | TIMESTAMP |  | non |  |  |
+| enTetesTerminesParId | TEXT |  | non |  |  |
+| notesTermineesLe | TIMESTAMP |  | non |  |  |
+| notesTermineesParId | TEXT |  | non |  |  |
+| notesValidees | BOOLEAN |  | oui | false | épreuve contrôlée (É-12) |
+| notesValideesParId | TEXT |  | non |  |  |
+| notesValideesLe | TIMESTAMP |  | non |  |  |
 | anonymatLeve | BOOLEAN |  | oui | false |  |
 | associationsPointeesParId | TEXT |  | non |  | liste anonymat + nom + matricule vérifiée |
 | associationsPointeesLe | TIMESTAMP |  | non |  |  |
+| referencePointageAssociations | TEXT |  | non |  | référence de la commission de contrôle |
 | notesPointeesParId | TEXT |  | non |  | notes saisies pointées contre la fiche de report de l'enseignant |
 | notesPointeesLe | TIMESTAMP |  | non |  |  |
 | referenceFicheReport | TEXT |  | non |  | référence de la fiche de report signée par l'enseignant |
+| version | INTEGER |  | oui | 1 | Numéro de version de la ligne (contrôle des modifications simultanées : 409 VERSION_PERIMEE) |
 
-**Contraintes d'unicité** : unicité (matiereId, sessionId).
+**Contraintes d'unicité** : unicité (matiereId, sessionId) ; unicité (sessionId, codeMatiere).
 
 **Relations** : appartient à **Matiere** (plusieurs Epreuve pour un Matiere) par la clé étrangère `matiereId` ; appartient à **Session** (plusieurs Epreuve pour un Session) par la clé étrangère `sessionId` ; appartient à **Salle** (plusieurs Epreuve pour un Salle) par la clé étrangère `salleId` ; est référencée par **Copie** (un Epreuve pour plusieurs Copie) par `Copie.epreuveId`.
 
@@ -889,10 +907,16 @@ erDiagram
 | composeSansAutorisation | BOOLEAN |  | oui | false | étudiant non autorisé (paiement) : copie acceptée, résultats retenus (RG-30) |
 | annulee | BOOLEAN |  | oui | false |  |
 | motifAnnulation | TEXT |  | non |  |  |
+| annuleeParId | TEXT |  | non |  |  |
+| annuleeLe | TIMESTAMP |  | non |  |  |
+| rattacheeParId | TEXT |  | non |  |  |
+| rattacheeLe | TIMESTAMP |  | non |  |  |
+| motifRattachement | TEXT |  | non |  |  |
 | creeParId | TEXT |  | oui |  |  |
 | creeLe | TIMESTAMP |  | oui | date et heure courantes | Date et heure de création |
+| version | INTEGER |  | oui | 1 | Numéro de version de la ligne (contrôle des modifications simultanées : 409 VERSION_PERIMEE) |
 
-**Contraintes d'unicité** : unicité (epreuveId, numeroAnonymat) ; unicité (epreuveId, inscriptionId).
+**Index** : (epreuveId, numeroAnonymat) ; (epreuveId, inscriptionId).
 
 **Relations** : appartient à **Epreuve** (plusieurs Copie pour un Epreuve) par la clé étrangère `epreuveId` ; appartient à **Inscription** (plusieurs Copie pour un Inscription) par la clé étrangère `inscriptionId` ; est référencée par **NoteExamen** (un Copie pour plusieurs NoteExamen) par `NoteExamen.copieId`.
 
@@ -1159,13 +1183,18 @@ erDiagram
 | parametres | JSONB |  | oui |  | filtres utilisés (session, formation, UE…) |
 | definitif | BOOLEAN |  | oui | false |  |
 | langue | énumération Langue |  | non |  | langue d'édition ; null = document bilingue (Q59) ; valeurs : FR, EN |
+| format | énumération FormatEdition |  | oui | PDF | valeurs : PDF, XLSX |
+| reference | TEXT | unique | non |  | document définitif seulement : SIGLE-CODE-AAAA-NNNN, imprimée en pied de page |
+| tacheId | TEXT |  | non |  | tâche différée qui produit le fichier |
 | executionId | TEXT |  | non |  |  |
-| etablissementId | TEXT | FK → Etablissement.id | oui |  | Référence vers la table Etablissement |
-| fichierChemin | TEXT |  | oui |  | Chemin du fichier archivé sur le serveur |
-| empreinte | TEXT |  | oui |  | SHA-256 du PDF |
+| etablissementId | TEXT | FK → Etablissement.id | oui |  | version de l'en-tête utilisée (É-21 critère 2) |
+| fichierChemin | TEXT |  | non |  | null tant que la tâche n'a pas produit le fichier |
+| empreinte | TEXT |  | non |  | SHA-256 du fichier produit |
 | remplaceParId | TEXT |  | non |  | document édité qui le remplace après un recalcul (requête fondée, § 7.3) |
 | editeParId | TEXT |  | oui |  |  |
 | editeLe | TIMESTAMP |  | oui | date et heure courantes |  |
+
+**Index** : (editeParId, editeLe).
 
 **Relations** : appartient à **Etablissement** (plusieurs DocumentEdite pour un Etablissement) par la clé étrangère `etablissementId`.
 
@@ -1173,6 +1202,10 @@ erDiagram
 
 ```mermaid
 erDiagram
+  HistoriqueEtatSession {
+    string id PK
+    string sessionId FK
+  }
   SessionConnexion {
     string id PK
     string utilisateurId FK
@@ -1194,10 +1227,28 @@ erDiagram
     string id PK
     string lotId FK
   }
+  Session ||--o{ HistoriqueEtatSession : "sessionId"
   Utilisateur ||--o{ SessionConnexion : "utilisateurId"
   PosteHorsLigne ||--o{ LotSynchronisation : "posteId"
   LotLecture ||--o{ ChampLu : "lotId"
 ```
+
+### Table HistoriqueEtatSession
+
+| Colonne | Type SQL | Clé | Obligatoire | Valeur par défaut | Description |
+| --- | --- | --- | --- | --- | --- |
+| id | UUID (texte) | PK | oui | UUID généré | Identifiant technique de la ligne |
+| sessionId | TEXT | FK → Session.id | oui |  | Référence vers la table Session |
+| etatAvant | énumération EtatSession |  | non |  | valeurs : OUVERTE, SAISIE, CONTROLEE, ANONYMAT_LEVE, CALCULEE, PV_PROVISOIRE, DELIBEREE, PUBLIEE, VERROUILLEE |
+| etat | énumération EtatSession |  | oui |  | valeurs : OUVERTE, SAISIE, CONTROLEE, ANONYMAT_LEVE, CALCULEE, PV_PROVISOIRE, DELIBEREE, PUBLIEE, VERROUILLEE |
+| action | TEXT |  | oui |  | action de la table des états (sessions.etats.ts) : CREER, SAISIR_EN_TETE, CONTROLER… |
+| motif | TEXT |  | non |  | Motif saisi par l'utilisateur (obligatoire pour une correction ou une annulation) |
+| parId | TEXT |  | oui |  |  |
+| le | TIMESTAMP |  | oui | date et heure courantes |  |
+
+**Index** : (sessionId, le).
+
+**Relations** : appartient à **Session** (plusieurs HistoriqueEtatSession pour un Session) par la clé étrangère `sessionId`.
 
 ### Table SessionConnexion
 
@@ -1228,7 +1279,8 @@ erDiagram
 | tentatives | INTEGER |  | oui | 0 | 3 au plus, puis ECHOUEE |
 | avancement | INTEGER |  | oui | 0 | pourcentage affiché à l'écran |
 | resultat | JSONB |  | non |  | par exemple { documentId } ou { lotImportId } |
-| erreur | TEXT |  | non |  | code d'erreur stable et message |
+| erreur | TEXT |  | non |  | JSON { code, cle, params } : code d'erreur stable, message traduit à la lecture |
+| fonction | TEXT |  | non |  | fonction F-xx de habilitations.yaml : qui la détient peut suivre la tâche (en plus du demandeur) |
 | demandeParId | TEXT |  | oui |  |  |
 | creeLe | TIMESTAMP |  | oui | date et heure courantes | Date et heure de création |
 | debuteLe | TIMESTAMP |  | non |  |  |
@@ -1349,6 +1401,7 @@ erDiagram
 | StatutImport | ANALYSE, VALIDE, ABANDONNE |
 | TypeDocument | LISTE_ETUDIANTS, LISTE_PAIEMENTS, LISTE_AUTORISES, NOTES_TD, LISTE_ANONYMATS, LISTE_NOTES_ANONYMAT, RESULTATS_MATIERE, ADMIS_RATTRAPAGE, PV_UE, PV_RECAPITULATIF, PV_SYNTHESE_SEMESTRIELLE, PV_SYNTHESE_GENERALE, PV_RECAPITULATIF_CYCLE, LISTE_JURY, LISTE_ADMIS, LISTE_REDOUBLANTS, LISTE_DETTES, LISTE_RESULTATS_RETENUS, LISTE_MORATOIRES, FICHE_PREINSCRIPTION, LISTE_DOSSIERS_PREINSCRIPTION, LISTE_PREINSCRITS, PROGRAMME_ETUDIANT, CLASSEMENT, RELEVE_NOTES, PROFIL_ACADEMIQUE, LISTE_MATIERES, GRILLE_MODULES, STATISTIQUES, SYNTHESE_PILOTAGE |
 | StatutCompte | ACTIF, DESACTIVE, SUPPRIME |
+| FormatEdition | PDF, XLSX |
 | StatutTache | EN_ATTENTE, EN_COURS, TERMINEE, ECHOUEE, ANNULEE |
 | OrigineSaisie | SAISIE, LECTURE_CONFIRMEE, LECTURE_CORRIGEE |
 | UsageLecture | DOSSIER_CANDIDAT, EN_TETES, FICHE_REPORT |

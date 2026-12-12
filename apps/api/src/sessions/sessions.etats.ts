@@ -1,0 +1,133 @@
+// Machine à états de la session d'examen (regles-de-gestion § 5, dossier § 7, invariant 5), écrite UNE fois :
+// pour chaque action, les états où elle est permise, le droit qui l'exécute et l'état d'arrivée. Toute écriture
+// du circuit de l'examen passe par `verifierEtat` (sinon 409 ETAT_SESSION_INVALIDE). Les actions non encore
+// routées (calcul, PV, jury, publication, verrouillage) sont déclarées ici pour que la table reste complète.
+import type { EtatSession } from '../generated/prisma/client.js';
+import { erreurs } from '../commun/erreurs.js';
+import type { NiveauDroit } from '../comptes/droits.js';
+
+export const ORDRE_ETATS: readonly EtatSession[] = [
+  'OUVERTE',
+  'SAISIE',
+  'CONTROLEE',
+  'ANONYMAT_LEVE',
+  'CALCULEE',
+  'PV_PROVISOIRE',
+  'DELIBEREE',
+  'PUBLIEE',
+  'VERROUILLEE',
+];
+
+export interface RegleAction {
+  etats: readonly EtatSession[]; // états de la session où l'action est permise
+  droit: { fonction: `F-${string}`; niveau: NiveauDroit }; // droit exigé par la route (habilitations.yaml)
+  vers: EtatSession | null; // état d'arrivée ; null = l'état ne change pas
+  routee: boolean; // false : action déclarée, route à venir (incréments suivants)
+}
+
+export const ACTIONS_SESSION = {
+  // Construction des épreuves depuis les programmes (RG-19), à la création puis à la demande.
+  GENERER_EPREUVES: {
+    etats: ['OUVERTE', 'SAISIE'],
+    droit: { fonction: 'F-27', niveau: 'E' },
+    vers: null,
+    routee: true,
+  },
+  // En-têtes de copies (É-10, RG-39) : le premier en-tête fait passer la session en SAISIE.
+  FIXER_INTERVALLE: {
+    etats: ['OUVERTE', 'SAISIE'],
+    droit: { fonction: 'F-20', niveau: 'E' },
+    vers: null,
+    routee: true,
+  },
+  SAISIR_EN_TETE: {
+    etats: ['OUVERTE', 'SAISIE'],
+    droit: { fonction: 'F-20', niveau: 'E' },
+    vers: 'SAISIE',
+    routee: true,
+  },
+  TERMINER_EN_TETES: {
+    etats: ['OUVERTE', 'SAISIE'],
+    droit: { fonction: 'F-20', niveau: 'E' },
+    vers: null,
+    routee: true,
+  },
+  ANNULER_EN_TETE: { etats: ['OUVERTE', 'SAISIE'], droit: { fonction: 'F-20', niveau: 'V' }, vers: null, routee: true },
+  RATTACHER_EN_TETE: {
+    etats: ['OUVERTE', 'SAISIE', 'CONTROLEE', 'ANONYMAT_LEVE'],
+    droit: { fonction: 'F-20', niveau: 'V' },
+    vers: null,
+    routee: true,
+  },
+  // Notes par anonymat (É-11).
+  SAISIR_NOTE: { etats: ['SAISIE'], droit: { fonction: 'F-23', niveau: 'E' }, vers: null, routee: true },
+  TERMINER_NOTES: { etats: ['SAISIE'], droit: { fonction: 'F-23', niveau: 'E' }, vers: null, routee: true },
+  // Double contrôle (RG-31) et contrôle des épreuves (É-12).
+  POINTER_ASSOCIATIONS: {
+    etats: ['SAISIE', 'CONTROLEE'],
+    droit: { fonction: 'F-25', niveau: 'E' },
+    vers: null,
+    routee: true,
+  },
+  POINTER_NOTES: { etats: ['SAISIE', 'CONTROLEE'], droit: { fonction: 'F-25', niveau: 'V' }, vers: null, routee: true },
+  CONTROLER: { etats: ['SAISIE'], droit: { fonction: 'F-25', niveau: 'V' }, vers: 'CONTROLEE', routee: true },
+  RENVOYER_SAISIE: {
+    etats: ['SAISIE', 'CONTROLEE'],
+    droit: { fonction: 'F-25', niveau: 'V' },
+    vers: 'SAISIE',
+    routee: true,
+  },
+  LEVER_ANONYMAT: {
+    etats: ['CONTROLEE'],
+    droit: { fonction: 'F-26', niveau: 'E' },
+    vers: 'ANONYMAT_LEVE',
+    routee: true,
+  },
+  // Suite du cycle (I2-07 et suivants) : déclarée, non routée.
+  CALCULER: {
+    etats: ['ANONYMAT_LEVE', 'CALCULEE'],
+    droit: { fonction: 'F-27', niveau: 'E' },
+    vers: 'CALCULEE',
+    routee: false,
+  },
+  EDITER_PV_PROVISOIRE: {
+    etats: ['CALCULEE'],
+    droit: { fonction: 'F-33', niveau: 'E' },
+    vers: 'PV_PROVISOIRE',
+    routee: false,
+  },
+  SAISIR_DECISIONS: {
+    etats: ['PV_PROVISOIRE', 'DELIBEREE'],
+    droit: { fonction: 'F-34', niveau: 'E' },
+    vers: null,
+    routee: false,
+  },
+  DELIBERER: { etats: ['PV_PROVISOIRE'], droit: { fonction: 'F-34', niveau: 'E' }, vers: 'DELIBEREE', routee: false },
+  // CALCULEE pour une session sans délibération (normale, RG-10), DELIBEREE pour le rattrapage.
+  PUBLIER: {
+    etats: ['CALCULEE', 'DELIBEREE'],
+    droit: { fonction: 'F-40', niveau: 'E' },
+    vers: 'PUBLIEE',
+    routee: false,
+  },
+  TRAITER_REQUETE: { etats: ['PUBLIEE'], droit: { fonction: 'F-38', niveau: 'V' }, vers: 'PUBLIEE', routee: false },
+  VERROUILLER: { etats: ['PUBLIEE'], droit: { fonction: 'F-36', niveau: 'V' }, vers: 'VERROUILLEE', routee: false },
+  ROUVRIR: { etats: ['VERROUILLEE'], droit: { fonction: 'F-36', niveau: 'V' }, vers: 'DELIBEREE', routee: false },
+} as const satisfies Record<string, RegleAction>;
+
+export type ActionSession = keyof typeof ACTIONS_SESSION;
+
+export function estPermise(action: ActionSession, etat: EtatSession): boolean {
+  return (ACTIONS_SESSION[action].etats as readonly EtatSession[]).includes(etat);
+}
+
+// Refuse l'action hors des états permis : 409 ETAT_SESSION_INVALIDE, avec l'état courant et les états permis.
+export function verifierEtat(action: ActionSession, etat: EtatSession): void {
+  if (!estPermise(action, etat))
+    throw erreurs.etatSessionInvalide({ action, etat, etatsPermis: [...ACTIONS_SESSION[action].etats] });
+}
+
+// Actions permises dans un état (affichées par l'interface ; le serveur revérifie toujours).
+export function actionsPermises(etat: EtatSession): ActionSession[] {
+  return (Object.keys(ACTIONS_SESSION) as ActionSession[]).filter((a) => estPermise(a, etat));
+}

@@ -1,0 +1,320 @@
+// Sessions d'examen (I2-02, É-13) et actions de contrôle de la session (I2-06, É-12) : création avec ses
+// épreuves (une par code de matière, depuis les programmes, RG-19), lecture avec la frise des états, contrôle
+// des épreuves, renvoi en saisie, levée d'anonymat (RG-07, RG-31). Chaque écriture prend le verrou consultatif
+// de la session, relit l'état dans la transaction et le vérifie par la table unique des états (sessions.etats.ts) ;
+// le journal est écrit dans la même transaction (invariant 2).
+import { Injectable } from '@nestjs/common';
+import type { LeveeAnonymatResultat, Session as SessionVue, SessionCreation } from '@fseg/contrats';
+import { Prisma, type EtatSession, type Session } from '../generated/prisma/client.js';
+import { AuditService } from '../audit/audit.service.js';
+import { contexteCourant } from '../commun/contexte.js';
+import { ErreurApi, erreurs } from '../commun/erreurs.js';
+import { completude } from '../evaluations/copies.regles.js';
+import { lignesComposant } from '../parcours/programme.regles.js';
+import { AnneesService } from '../parametrage/annees.service.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { ACTIONS_SESSION, type ActionSession, actionsPermises, ORDRE_ETATS, verifierEtat } from './sessions.etats.js';
+
+type Tx = Prisma.TransactionClient;
+
+// Espace des verrous consultatifs des sessions (le second entier est l'empreinte de l'identifiant de la session).
+const VERROU_SESSIONS = 72_026;
+
+const AVEC_HISTORIQUE = {
+  annee: true,
+  historique: { orderBy: { le: 'asc' as const } },
+} satisfies Prisma.SessionInclude;
+type SessionHistorisee = Prisma.SessionGetPayload<{ include: typeof AVEC_HISTORIQUE }>;
+
+export interface OptionsOuverture {
+  exclusif: boolean; // transition d'état : verrou exclusif ; saisie : verrou partagé (saisies simultanées permises)
+  version?: number;
+}
+
+@Injectable()
+export class SessionsService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+    private readonly annees: AnneesService,
+  ) {}
+
+  // ── Outils communs du circuit de l'examen
+
+  // Prend le verrou de la session, la relit et vérifie que l'action est permise dans son état (invariant 5).
+  async ouvrir(tx: Tx, sessionId: string, action: ActionSession, o: OptionsOuverture): Promise<Session> {
+    if (o.exclusif) await tx.$executeRaw`SELECT pg_advisory_xact_lock(${VERROU_SESSIONS}::int, hashtext(${sessionId}))`;
+    else await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(${VERROU_SESSIONS}::int, hashtext(${sessionId}))`;
+    const session = await tx.session.findUnique({ where: { id: sessionId } });
+    if (!session) throw erreurs.introuvable({ objet: 'Session' });
+    if (o.version !== undefined && o.version !== session.version) throw erreurs.versionPerimee();
+    verifierEtat(action, session.etat);
+    return session;
+  }
+
+  // Applique l'état d'arrivée de l'action (s'il diffère), avec historique et journal ; version vérifiée.
+  // `automatique` (OUVERTE → SAISIE au premier en-tête, sous verrou partagé) : si une saisie simultanée a déjà
+  // fait la transition, rien n'est à faire.
+  async changerEtat(
+    tx: Tx,
+    session: Session,
+    action: ActionSession,
+    motif?: string,
+    automatique = false,
+  ): Promise<EtatSession> {
+    const vers = ACTIONS_SESSION[action].vers;
+    if (vers === null || vers === session.etat) return session.etat;
+    const n = await tx.session.updateMany({
+      where: { id: session.id, etat: session.etat, ...(automatique ? {} : { version: session.version }) },
+      data: { etat: vers, version: { increment: 1 } },
+    });
+    if (n.count === 0) {
+      if (automatique) return vers;
+      throw erreurs.versionPerimee();
+    }
+    await tx.historiqueEtatSession.create({
+      data: {
+        sessionId: session.id,
+        etatAvant: session.etat,
+        etat: vers,
+        action,
+        motif: motif ?? null,
+        parId: this.auteur(),
+      },
+    });
+    await this.audit.ecrire(tx, {
+      action: `SESSION_${vers}`,
+      objet: 'Session',
+      objetId: session.id,
+      ancienneValeur: { etat: session.etat },
+      nouvelleValeur: { etat: vers, action },
+      motif: motif ?? null,
+    });
+    return vers;
+  }
+
+  // ── Création, lecture
+
+  async creer(d: SessionCreation): Promise<SessionVue> {
+    const annee = await this.prisma.client.anneeAcademique.findUnique({ where: { id: d.anneeId } });
+    if (!annee) throw erreurs.introuvable({ objet: 'AnneeAcademique' });
+    if (annee.statut !== 'OUVERTE') throw erreurs.regleMetier('erreurs.session.anneeCloturee', undefined, 'anneeId');
+    // Le rattrapage se crée depuis la session normale publiée (§ 7.2), avec les seuls admis : à venir.
+    if (d.type === 'RATTRAPAGE') throw erreurs.regleMetier('erreurs.session.rattrapage', undefined, 'type');
+    let id: string;
+    try {
+      id = await this.prisma.client.$transaction(async (tx) => {
+        const s = await tx.session.create({ data: { anneeId: d.anneeId, semestre: d.semestre, type: d.type } });
+        await tx.historiqueEtatSession.create({
+          data: { sessionId: s.id, etatAvant: null, etat: s.etat, action: 'CREER', parId: this.auteur() },
+        });
+        const epreuves = await this.creerEpreuves(tx, s);
+        await this.audit.ecrire(tx, {
+          action: 'SESSION_CREEE',
+          objet: 'Session',
+          objetId: s.id,
+          nouvelleValeur: { anneeId: d.anneeId, semestre: d.semestre, type: d.type, epreuves },
+        });
+        return s.id;
+      });
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') throw erreurs.doublon('semestre');
+      throw e;
+    }
+    return this.lire(id);
+  }
+
+  async lister(anneeId?: string): Promise<SessionVue[]> {
+    const annee = await this.annees.anneeOuOuverte(anneeId);
+    const sessions = await this.prisma.client.session.findMany({
+      where: { anneeId: annee.id },
+      include: AVEC_HISTORIQUE,
+      orderBy: [{ semestre: 'asc' }, { type: 'asc' }],
+    });
+    return this.vues(sessions);
+  }
+
+  async lire(id: string): Promise<SessionVue> {
+    const s = await this.prisma.client.session.findUnique({ where: { id }, include: AVEC_HISTORIQUE });
+    if (!s) throw erreurs.introuvable({ objet: 'Session' });
+    return (await this.vues([s]))[0]!;
+  }
+
+  // Épreuves ajoutées pour les matières apparues dans les programmes depuis la création (OUVERTE, SAISIE).
+  async genererEpreuves(id: string): Promise<{ epreuvesCreees: number }> {
+    const creees = await this.prisma.client.$transaction(async (tx) => {
+      const s = await this.ouvrir(tx, id, 'GENERER_EPREUVES', { exclusif: true });
+      const n = await this.creerEpreuves(tx, s);
+      if (n > 0)
+        await this.audit.ecrire(tx, {
+          action: 'EPREUVES_GENEREES',
+          objet: 'Session',
+          objetId: id,
+          nouvelleValeur: { n },
+        });
+      return n;
+    });
+    return { epreuvesCreees: creees };
+  }
+
+  // Une épreuve par code de matière du semestre présent dans un programme utilisable (RG-19) : toutes les
+  // formations qui partagent le code composent ensemble ; la matière représentative est la première par code.
+  private async creerEpreuves(tx: Tx, s: Session): Promise<number> {
+    const lignes = await tx.ligneProgramme.findMany({
+      where: lignesComposant(s.anneeId, s.semestre),
+      select: { matiere: { select: { id: true, code: true } } },
+      orderBy: { matiereId: 'asc' },
+    });
+    const parCode = new Map<string, string>();
+    for (const l of lignes) if (!parCode.has(l.matiere.code)) parCode.set(l.matiere.code, l.matiere.id);
+    const existantes = new Set(
+      (await tx.epreuve.findMany({ where: { sessionId: s.id }, select: { codeMatiere: true } })).map(
+        (e) => e.codeMatiere,
+      ),
+    );
+    const nouvelles = [...parCode].filter(([code]) => !existantes.has(code));
+    if (!nouvelles.length) return 0;
+    const { count } = await tx.epreuve.createMany({
+      data: nouvelles.map(([codeMatiere, matiereId]) => ({ sessionId: s.id, codeMatiere, matiereId })),
+      skipDuplicates: true,
+    });
+    return count;
+  }
+
+  // ── Contrôle et levée d'anonymat (É-12)
+
+  // Marque contrôlée une épreuve (ou toutes) : saisies terminées et une note ou ABSENT sur chaque copie ;
+  // la session passe en CONTROLEE quand toutes ses épreuves le sont.
+  async controler(id: string, epreuveId: string | undefined, version?: number): Promise<SessionVue> {
+    await this.prisma.client.$transaction(async (tx) => {
+      const s = await this.ouvrir(tx, id, 'CONTROLER', { exclusif: true, version });
+      const epreuves = await tx.epreuve.findMany({ where: { sessionId: id }, orderBy: { codeMatiere: 'asc' } });
+      if (epreuveId && !epreuves.some((e) => e.id === epreuveId)) throw erreurs.introuvable({ objet: 'Epreuve' });
+      const cibles = epreuves.filter((e) => !e.notesValidees && (!epreuveId || e.id === epreuveId));
+      const etats = await Promise.all(cibles.map((e) => completude(tx, e.id)));
+      const incompletes = etats.filter((e) => !e.complete);
+      if (!epreuves.length || incompletes.length)
+        throw new ErreurApi(409, 'SAISIE_INCOMPLETE', { params: { epreuves: incompletes } });
+      const auteur = this.auteur();
+      for (const e of cibles) {
+        await tx.epreuve.update({
+          where: { id: e.id },
+          data: {
+            notesValidees: true,
+            notesValideesParId: auteur,
+            notesValideesLe: new Date(),
+            version: { increment: 1 },
+          },
+        });
+        await this.audit.ecrire(tx, { action: 'EPREUVE_CONTROLEE', objet: 'Epreuve', objetId: e.id });
+      }
+      const restantes = await tx.epreuve.count({ where: { sessionId: id, notesValidees: false } });
+      if (restantes === 0) await this.changerEtat(tx, s, 'CONTROLER');
+    });
+    return this.lire(id);
+  }
+
+  // Renvoie en saisie une épreuve contrôlée (ou toutes) avec un motif ; la session revient en SAISIE.
+  async renvoyerSaisie(
+    id: string,
+    motif: string,
+    epreuveId: string | undefined,
+    version?: number,
+  ): Promise<SessionVue> {
+    await this.prisma.client.$transaction(async (tx) => {
+      const s = await this.ouvrir(tx, id, 'RENVOYER_SAISIE', { exclusif: true, version });
+      const cibles = await tx.epreuve.findMany({
+        where: { sessionId: id, notesValidees: true, ...(epreuveId ? { id: epreuveId } : {}) },
+      });
+      if (!cibles.length) throw new ErreurApi(409, 'ETAT_INVALIDE', { cle: 'erreurs.epreuve.nonControlee' });
+      for (const e of cibles) {
+        await tx.epreuve.update({
+          where: { id: e.id },
+          data: { notesValidees: false, notesValideesParId: null, notesValideesLe: null, version: { increment: 1 } },
+        });
+        await this.audit.ecrire(tx, { action: 'EPREUVE_RENVOYEE_EN_SAISIE', objet: 'Epreuve', objetId: e.id, motif });
+      }
+      await this.changerEtat(tx, s, 'RENVOYER_SAISIE', motif);
+    });
+    return this.lire(id);
+  }
+
+  // Levée d'anonymat (RG-07, RG-31) : refusée tant qu'une épreuve n'a pas ses deux pointages ; toutes les
+  // épreuves de la session sont levées ensemble ; la correspondance reste servie au seul droit F-20 V.
+  async leverAnonymat(id: string, motif: string, version?: number): Promise<LeveeAnonymatResultat> {
+    const rapprochement = await this.prisma.client.$transaction(async (tx) => {
+      const s = await this.ouvrir(tx, id, 'LEVER_ANONYMAT', { exclusif: true, version });
+      const epreuves = await tx.epreuve.findMany({
+        where: { sessionId: id },
+        include: { copies: { where: { annulee: false }, select: { rattachement: true } } },
+        orderBy: { codeMatiere: 'asc' },
+      });
+      const manquantes = epreuves
+        .filter((e) => !e.associationsPointeesLe || !e.notesPointeesLe)
+        .map((e) => ({
+          epreuveId: e.id,
+          code: e.codeMatiere,
+          associations: e.associationsPointeesLe !== null,
+          notes: e.notesPointeesLe !== null,
+        }));
+      if (manquantes.length) throw new ErreurApi(409, 'CONTROLE_MANQUANT', { params: { epreuves: manquantes } });
+      await tx.epreuve.updateMany({
+        where: { sessionId: id },
+        data: { anonymatLeve: true, version: { increment: 1 } },
+      });
+      await this.changerEtat(tx, s, 'LEVER_ANONYMAT', motif);
+      return epreuves.map((e) => ({
+        epreuveId: e.id,
+        code: e.codeMatiere,
+        rattachees: e.copies.filter((c) => c.rattachement === 'RATTACHEE').length,
+        nonRattachees: e.copies.filter((c) => c.rattachement === 'MATRICULE_INCONNU').length,
+      }));
+    });
+    return { session: await this.lire(id), epreuves: rapprochement };
+  }
+
+  // ── Forme de l'API
+
+  private auteur(): string {
+    return contexteCourant()!.utilisateurId!;
+  }
+
+  private async vues(sessions: SessionHistorisee[]): Promise<SessionVue[]> {
+    const ids = [...new Set(sessions.flatMap((s) => s.historique.map((h) => h.parId)))];
+    const noms = new Map(
+      (await this.prisma.client.utilisateur.findMany({ where: { id: { in: ids } } })).map((u) => [
+        u.id,
+        `${u.prenoms} ${u.nom}`.trim(),
+      ]),
+    );
+    return sessions.map((s) => {
+      const courant = ORDRE_ETATS.indexOf(s.etat);
+      return {
+        id: s.id,
+        anneeId: s.anneeId,
+        annee: s.annee.libelle,
+        semestre: s.semestre as 1 | 2,
+        type: s.type,
+        etat: s.etat,
+        version: s.version,
+        frise: ORDRE_ETATS.map((etat, k) => {
+          const dernier = k <= courant ? s.historique.findLast((h) => h.etat === etat) : undefined;
+          return {
+            etat,
+            date: dernier?.le.toISOString() ?? null,
+            par: dernier ? (noms.get(dernier.parId) ?? null) : null,
+          };
+        }),
+        historique: s.historique.map((h) => ({
+          etatAvant: h.etatAvant,
+          etat: h.etat,
+          action: h.action,
+          date: h.le.toISOString(),
+          par: noms.get(h.parId) ?? null,
+          motif: h.motif,
+        })),
+        actionsPermises: actionsPermises(s.etat),
+      };
+    });
+  }
+}

@@ -3,7 +3,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import type { LigneEtudiant } from '@fseg/contrats';
 import type { PrismaClient } from '../../src/generated/prisma/client.js';
-import { semer } from '../../src/seed/semer.js';
+import { ANNEE, semer } from '../../src/seed/semer.js';
 import { RACINE } from '../base/connexions.js';
 import { demarrerApplicationTest } from './application-test.js';
 import { clientAdmin, connecter, preparerCompte } from './comptes-test.js';
@@ -91,7 +91,7 @@ describe('É-06 étudiants (I1-08)', () => {
     });
     const matiere = await db.matiere.findFirstOrThrow({
       where: {
-        ue: { formation: { niveau: { code: 'L3' }, specialite: { code: 'CCA' }, annee: { statut: 'OUVERTE' } } },
+        ue: { formation: { niveau: { code: 'L3' }, specialite: { code: 'CCA' }, annee: { libelle: ANNEE } } }, // année du jeu de développement (d'autres tests créent leurs années)
       },
     });
     await db.affectationEnseignement.create({

@@ -20,6 +20,12 @@ export function contexteCourant(): ContexteRequete | undefined {
   return stockage.getStore();
 }
 
+// Exécute `fn` dans un contexte donné, hors de toute requête HTTP : tâches différées, qui agissent au nom du
+// compte qui les a demandées (journal d'audit, langue des messages).
+export function executerDansContexte<T>(contexte: ContexteRequete, fn: () => Promise<T>): Promise<T> {
+  return stockage.run(contexte, fn);
+}
+
 // Requête Express portant son contexte (lu par les journaux techniques à la fin de la réponse).
 export type RequeteAvecContexte = Request & { id?: string; contexte?: ContexteRequete };
 

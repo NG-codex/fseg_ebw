@@ -12,13 +12,13 @@ sequenceDiagram
   CC->>CC: pointer chaque liste contre les en-têtes et la fiche de report
   RE->>API: enregistrer les pointages (associations, notes, référence de la fiche)
   API->>B: Epreuve.associationsPointeesLe, notesPointeesLe, journal
-  RE->>API: POST /sessions/{id}/lever-anonymat (épreuves choisies)
+  RE->>API: POST /sessions/{id}/lever-anonymat (motif, confirmation LEVER)
   API->>B: verrou consultatif de la session, relire l'état
-  alt un pointage manque ou des notes sont absentes
+  alt un pointage manque sur une épreuve
     API-->>RE: 409 CONTROLE_MANQUANT (liste des épreuves et contrôles)
   else contrôles complets
     API->>B: Epreuve.anonymatLeve ← vrai, Copie → Inscription servie
     API->>B: copies au matricule inconnu → MATRICULE_INCONNU
-    API->>B: Session.etat ← ANONYMAT_LEVE si toutes les épreuves levées, journal
+    API->>B: Session.etat ← ANONYMAT_LEVE (toutes les épreuves ensemble), historique, journal
     API-->>RE: 200, rapprochement par épreuve (rattachées, inconnues)
   end

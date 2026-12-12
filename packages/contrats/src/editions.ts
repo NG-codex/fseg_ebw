@@ -1,0 +1,121 @@
+// Centre des éditions (É-17, contrat de l'interface § 2.7) : catalogue des documents, demande d'édition (tâche
+// différée), suivi, téléchargement et vérification d'un document définitif par sa référence.
+import { z } from 'zod';
+
+// Types de documents disponibles dans cette version (I1-10) ; les PV, relevés et autres listes suivront.
+export const TypeEditionDisponibleSchema = z.enum(['LISTE_ETUDIANTS', 'LISTE_PAIEMENTS', 'LISTE_AUTORISES']);
+export type TypeEditionDisponible = z.infer<typeof TypeEditionDisponibleSchema>;
+
+// Format demandé : « pdf » ou « xlsx » (la casse est indifférente : « XLSX » est accepté).
+export const FormatEditionSchema = z.preprocess(
+  (v) => (typeof v === 'string' ? v.toLowerCase() : v),
+  z.enum(['pdf', 'xlsx']),
+);
+export type FormatEdition = z.infer<typeof FormatEditionSchema>;
+
+// Langue du document (Q59) : les listes s'éditent en français ou en anglais ; « bilingue » viendra avec les relevés.
+export const LangueEditionSchema = z.enum(['fr', 'en']);
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const date = z.string().regex(DATE, 'erreurs.editions.date');
+const semestre = z.coerce
+  .number()
+  .int()
+  .pipe(z.union([z.literal(1), z.literal(2)]));
+
+// Filtres communs aux listes d'étudiants : année (défaut : l'année ouverte), formation, ou niveau et spécialité
+// (codes ; « - » = sans spécialité).
+const filtresFormation = {
+  annee: z.string().uuid().optional(),
+  formation: z.string().uuid().optional(),
+  niveau: z.string().trim().min(1).optional(),
+  specialite: z.string().trim().min(1).optional(),
+};
+
+export const ParametresListeEtudiantsSchema = z.object(filtresFormation).strict();
+export const ParametresListePaiementsSchema = z
+  .object({
+    ...filtresFormation,
+    du: date.optional(),
+    au: date.optional(),
+    banque: z.string().trim().min(1).optional(),
+  })
+  .strict()
+  .refine((p) => !p.du || !p.au || p.du <= p.au, { message: 'erreurs.editions.periode', path: ['au'] });
+export const ParametresListeAutorisesSchema = z.object({ ...filtresFormation, semestre }).strict();
+
+// POST /editions : le droit est vérifié selon le type (F-43 E pour les listes) et la production (F-44 E).
+export const DemandeEditionSchema = z.object({
+  type: z.string().min(1),
+  parametres: z.record(z.string(), z.unknown()).default({}),
+  langue: LangueEditionSchema.default('fr'),
+  definitive: z.boolean().default(false),
+  format: FormatEditionSchema.default('pdf'),
+});
+export type DemandeEdition = z.infer<typeof DemandeEditionSchema>;
+
+export const EditionCreeeSchema = z.object({ editionId: z.string(), tacheId: z.string() });
+export type EditionCreee = z.infer<typeof EditionCreeeSchema>;
+
+// Paramètre déclaré par le catalogue : l'interface construit le formulaire à partir de cette déclaration.
+export const ParametreDeclareSchema = z.object({
+  nom: z.string(),
+  type: z.enum(['annee', 'formation', 'niveau', 'specialite', 'semestre', 'date', 'texte']),
+  obligatoire: z.boolean(),
+  source: z.string().nullable(), // route du référentiel qui fournit les valeurs, ex. /annees
+  libelle: z.string(),
+});
+
+export const EntreeCatalogueSchema = z.object({
+  type: TypeEditionDisponibleSchema,
+  groupe: z.enum(['LISTES']),
+  libelle: z.string(),
+  fonction: z.string(), // F-xx qui donne le droit d'éditer ce type
+  formats: z.array(z.enum(['pdf', 'xlsx'])),
+  languesPermises: z.array(LangueEditionSchema),
+  definitivePermise: z.boolean(),
+  phase: z.number().int().min(1).max(3), // phase de livraison prévue par le cahier d'analyse
+  parametres: z.array(ParametreDeclareSchema),
+});
+export type EntreeCatalogue = z.infer<typeof EntreeCatalogueSchema>;
+
+export const EditionSchema = z.object({
+  id: z.string(),
+  type: TypeEditionDisponibleSchema,
+  libelle: z.string(),
+  parametres: z.record(z.string(), z.unknown()),
+  langue: z.enum(['fr', 'en', 'bilingue']),
+  format: z.enum(['pdf', 'xlsx']),
+  definitive: z.boolean(),
+  statut: z.enum(['PROVISOIRE', 'DEFINITIVE', 'INTERNE']),
+  reference: z.string().nullable(),
+  empreinte: z.string().nullable(),
+  versionEntete: z.number().int(),
+  auteur: z.string(),
+  creeLe: z.string(),
+  tacheId: z.string().nullable(),
+  fichierDisponible: z.boolean(),
+});
+export type Edition = z.infer<typeof EditionSchema>;
+
+// GET /editions?auteur=moi&limite=10 (« Mes dernières éditions »).
+export const ListeEditionsRequeteSchema = z.object({
+  auteur: z.enum(['moi']).optional(),
+  limite: z.coerce.number().int().min(1).max(50).default(10),
+});
+
+// GET /editions/verification?reference= (É-17 critère 11, menace M-06).
+export const VerificationRequeteSchema = z.object({ reference: z.string().trim().toUpperCase().min(1) });
+
+export const VerificationEditionSchema = z.object({
+  editionId: z.string(),
+  reference: z.string(),
+  type: TypeEditionDisponibleSchema,
+  libelle: z.string(),
+  parametres: z.record(z.string(), z.unknown()),
+  editeLe: z.string(),
+  auteur: z.string(),
+  empreinte: z.string(),
+  versionEntete: z.number().int(),
+});
+export type VerificationEdition = z.infer<typeof VerificationEditionSchema>;

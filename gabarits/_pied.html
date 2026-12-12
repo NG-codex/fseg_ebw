@@ -1,0 +1,23 @@
+<!-- Pied de page (É-21) : gabarit de pied de Chromium, répété sur chaque page ; styles en ligne obligatoires.
+     Lignes communes, mention du type de document et éléments automatiques (référence, version de l'en-tête, date,
+     pagination « Page x sur y ») viennent de l'établissement et du catalogue. -->
+<div class="pied">
+  <style>
+    .pied { width: 100%; margin: 0 12mm; font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 7pt; color: #000; }
+    .pied p { margin: 0; }
+    .pied-lignes { display: flex; justify-content: space-between; gap: 6mm; border-top: 0.5pt solid #000; padding-top: 1mm; }
+    .pied-lignes .en { text-align: right; }
+    .pied-mention { text-align: center; font-style: italic; margin-top: 0.5mm; }
+    .pied-bas { display: flex; justify-content: space-between; gap: 4mm; margin-top: 1mm; }
+    .pied-bas .colonne { flex: 1; }
+    .pied-bas .centre { text-align: center; }
+    .pied-bas .droite { text-align: right; }
+  </style>
+  {{{lignes}}}
+  {{{mention}}}
+  <div class="pied-bas">
+    <span class="colonne gauche">{{{gauche}}}</span>
+    <span class="colonne centre">{{{centre}}}</span>
+    <span class="colonne droite">{{{droite}}}</span>
+  </div>
+</div>

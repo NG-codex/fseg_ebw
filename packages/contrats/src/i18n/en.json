@@ -44,7 +44,11 @@
       "IDENTIFIANT_DEJA_UTILISE": "This username already exists or has already been used: a username is never reassigned.",
       "PROFILS_INCOMPATIBLES": "These profiles cannot be assigned to the same person.",
       "DERNIER_ADMINISTRATEUR": "Not possible on the last active administrator: the application would be left without an administrator.",
-      "PROPRE_COMPTE": "Not possible on your own account."
+      "PROPRE_COMPTE": "Not possible on your own account.",
+      "SEPARATION_ANONYMAT": "You entered the script headers of this exam (or viewed its anonymity number – student correspondence): you cannot enter or view its marks before anonymity is lifted, and vice versa.",
+      "SAISIE_INCOMPLETE": "The check cannot be done: some exams are incomplete (entry not finished or scripts without a mark).",
+      "CONTROLE_MANQUANT": "Anonymity cannot be lifted: some exams do not have both checks (associations and marks).",
+      "MATIERE_ACQUISE": "The student has already passed this course: no new script can be recorded."
     },
     "motDePasse": {
       "tropCourt": "The password must be at least 10 characters long.",
@@ -180,6 +184,82 @@
       "logoAbsent": "Choose an image to upload.",
       "dateEffetPassee": "The effective date cannot be in the past.",
       "aucuneVersion": "No version of the institution identity is in force."
+    },
+    "paiement": {
+      "montant": "The amount must be a whole number of FCFA greater than 0.",
+      "tranche": "The instalment must be a whole number greater than or equal to 1.",
+      "numeroRecu": "Enter the receipt number (40 characters at most).",
+      "banque": "Enter the bank of the receipt (2 to 60 characters).",
+      "dateFuture": "The date cannot be in the future.",
+      "dateAncienne": "The payment date cannot be earlier than {{date}} (start of the academic year minus {{jours}} days).",
+      "recuExistant": "Receipt no. {{numeroRecu}} from bank {{banque}} is already recorded for {{noms}} {{prenoms}} (student ID {{matricule}}), on {{date}}.",
+      "codeQrExistant": "This QR code is already recorded for another receipt.",
+      "depassement": "With this receipt, the tuition fees paid ({{paye}} FCFA) would exceed the annual fees ({{total}} FCFA). Give a reason (probable entry error or payment of arrears).",
+      "fraisMedicauxDejaPayes": "This year's medical fees are already paid.",
+      "fraisMedicauxNouvel": "A new student pays the medical fees with the pre-registration slip: there is no medical fee receipt to record.",
+      "certifiePar": "Enter the name of the finance officer (3 to 120 characters).",
+      "memeAuteur": "The cancellation request must be reviewed by someone other than the person who made it."
+    },
+    "inscription": {
+      "dejaInscrit": "This student is already enrolled for {{annee}} in {{formation}}.",
+      "formationFermee": "The chosen programme does not belong to the open academic year.",
+      "etudiantBloque": "This student ID is blocked: no new enrolment is possible until it is unblocked."
+    },
+    "copie": {
+      "numeroFormat": "The anonymity number must have four digits (e.g. 0457).",
+      "numeroPris": "Number {{numero}} is already assigned in this exam.",
+      "etudiantDejaSaisi": "This student already has an anonymity number for this exam.",
+      "horsProgramme": "This course is not in the programme of student {{matricule}}: check the registration number.",
+      "programmeNonValide": "Programme not validated: student {{matricule}} cannot receive an anonymity number until the head of examinations validates the programme.",
+      "dejaNotee": "This script already has a mark: the association can no longer be cancelled.",
+      "annulee": "This script has been cancelled.",
+      "dejaRattachee": "This header is already linked to a student.",
+      "rechercheCourte": "Enter at least 3 characters of the registration number."
+    },
+    "note": {
+      "format": "Enter a mark with at most two decimals (e.g. 12.50).",
+      "horsBareme": "The mark must be between 0 and 20.",
+      "requise": "Enter the mark or tick “Absent”.",
+      "absentAvecNote": "An absent student has no mark: leave the mark empty.",
+      "motifCorrection": "A mark correction requires a reason."
+    },
+    "epreuve": {
+      "intervalle": "The last number of the range must follow the first.",
+      "formationHorsEpreuve": "This programme does not sit this exam.",
+      "enTetesNonTermines": "First finish the header entry of the exam.",
+      "notesNonTerminees": "First finish the mark entry of the exam.",
+      "referenceFiche": "Enter the reference of the teacher's mark sheet.",
+      "controlee": "The exam has been checked: entry is closed. Corrections go through the head of examinations.",
+      "nonControlee": "No checked exam to send back to entry."
+    },
+    "session": {
+      "rattrapage": "The resit session is created from the published normal session.",
+      "anneeCloturee": "The academic year is closed."
+    },
+    "programme": {
+      "perimetreRequis": "Choose a programme or a year.",
+      "dejaValide": "This programme has already been validated.",
+      "vide": "This programme has no line: generate it first."
+    },
+    "anonymat": {
+      "confirmation": "Type LEVER to confirm lifting anonymity."
+    },
+    "editions": {
+      "typeIndisponible": "This type of document is not available.",
+      "formatIndisponible": "This format is not offered for this document.",
+      "definitiveIndisponible": "This document cannot be issued as final.",
+      "definitivePdf": "Only a PDF document can be issued as final.",
+      "sansEtablissement": "No version of the institution header is in force: have the header validated in the institution settings.",
+      "nonPret": "The document is not ready yet. Try again in a few moments.",
+      "referenceInconnue": "No document has been issued under this reference.",
+      "periode": "The end date must follow the start date.",
+      "date": "Enter a date in the YYYY-MM-DD format.",
+      "navigateurIndisponible": "The PDF printing engine is not available on the server. Inform the administrator.",
+      "fichierAbsent": "The file of this document cannot be found on the server. Inform the administrator."
+    },
+    "taches": {
+      "echec": "The processing failed. Start it again or inform the administrator, quoting reference {{correlation}}.",
+      "typeInconnu": "This processing is not supported by the server."
     }
   },
   "imports": {
@@ -222,5 +302,126 @@
       "ligne": "ROW",
       "motif": "REASON FOR REJECTION"
     }
+  },
+  "autorisations": {
+    "export": {
+      "feuille": "Semester {{semestre}}",
+      "colonnes": {
+        "matricule": "STUDENT ID",
+        "noms": "SURNAMES",
+        "prenoms": "GIVEN NAMES",
+        "niveau": "LEVEL",
+        "specialite": "SPECIALISATION",
+        "totalDroits": "TOTAL PAID (FCFA)",
+        "seuil": "THRESHOLD (FCFA)",
+        "resteAPayer": "BALANCE DUE (FCFA)",
+        "fraisAnnee": "YEAR FEES",
+        "autorise": "AUTHORISED",
+        "motifs": "REASONS",
+        "moratoire": "MORATORIUM",
+        "echeance": "MORATORIUM DEADLINE"
+      },
+      "oui": "Yes",
+      "non": "No",
+      "motifs": {
+        "DROITS": "Tuition fees",
+        "PREINSCRIPTION": "Pre-registration",
+        "FRAIS_MEDICAUX": "Medical fees"
+      },
+      "frais": {
+        "PAYES_PREINSCRIPTION": "Paid with pre-registration",
+        "PAYES": "Paid",
+        "NON_PAYES": "Not paid"
+      },
+      "moratoireEnAttente": "{{reference}} (awaiting approval)"
+    }
+  },
+  "editions": {
+    "libelles": {
+      "LISTE_ETUDIANTS": "List of students",
+      "LISTE_PAIEMENTS": "List of payments",
+      "LISTE_AUTORISES": "Students allowed to sit examinations"
+    },
+    "titres": {
+      "LISTE_ETUDIANTS": "LIST OF STUDENTS",
+      "LISTE_PAIEMENTS": "LIST OF PAYMENTS",
+      "LISTE_AUTORISES": "LIST OF STUDENTS ALLOWED TO SIT EXAMINATIONS"
+    },
+    "groupes": {
+      "LISTES": "Lists"
+    },
+    "parametres": {
+      "annee": "Academic year",
+      "formation": "Programme",
+      "niveau": "Level",
+      "specialite": "Specialisation",
+      "semestre": "Semester",
+      "du": "From",
+      "au": "To",
+      "banque": "Bank"
+    },
+    "colonnes": {
+      "numero": "No.",
+      "matricule": "Registration no.",
+      "nomsPrenoms": "Names and first names",
+      "sexe": "Sex",
+      "dateNaissance": "Date of birth",
+      "filiere": "Field",
+      "formation": "Programme",
+      "nature": "Type",
+      "tranche": "Instalment",
+      "banque": "Bank",
+      "numeroRecu": "Receipt no.",
+      "datePaiement": "Date",
+      "montant": "Amount (FCFA)",
+      "totalPaye": "Total paid (FCFA)",
+      "seuil": "Threshold (FCFA)",
+      "resteAPayer": "Balance due (FCFA)",
+      "moratoire": "Payment deferral"
+    },
+    "cartouche": {
+      "cycle": "Cycle",
+      "niveau": "Level",
+      "filiere": "Field",
+      "specialite": "Specialisation",
+      "anneeAcademique": "Academic year",
+      "semestre": "Semester",
+      "periode": "Period",
+      "banque": "Bank",
+      "tous": "All",
+      "sansSpecialite": "Common core",
+      "du": "from {{date}}",
+      "au": "until {{date}}",
+      "duAu": "from {{du}} to {{au}}",
+      "etiquette": "{{libelle}}:"
+    },
+    "editionDu": "Printed on: {{date}}",
+    "editionDuHeure": "Printed on: {{date}} at {{heure}}",
+    "effectif": "Number of students: {{n}}",
+    "nombrePaiements": "Number of receipts: {{n}}",
+    "total": "Total: {{montant}} FCFA",
+    "aucun": "No record matches the selected criteria.",
+    "autorises": {
+      "partieNonAutorises": "ADDITIONAL LIST OF STUDENTS NOT ALLOWED",
+      "moratoire": "Deferral no. {{reference}} until {{echeance}}"
+    },
+    "natures": {
+      "DROITS_UNIVERSITAIRES": "University fees",
+      "FRAIS_MEDICAUX": "Medical fees"
+    },
+    "filigrane": "PROVISIONAL",
+    "pied": {
+      "page": "Page {{page}} of {{total}}",
+      "dateEdition": "Printed on {{date}}",
+      "reference": "Ref. {{reference}}",
+      "versionEntete": "Header v{{version}}",
+      "referenceCalcul": "Calculation {{reference}}"
+    },
+    "feuilles": {
+      "liste": "List",
+      "nonAutorises": "Not allowed"
+    },
+    "logo": "Logo",
+    "nonPublies": "{{n}} result(s) not published (results withheld)."
   }
 }

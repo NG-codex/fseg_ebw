@@ -25,7 +25,7 @@ export function produire() {
 
   // 3. Routes de l'API
   const routes = routesApi();
-  let rt = `${ENTETE}# Routes de l'API (générées depuis apps/api/src/**/*.controller.ts)\n\n`;
+  let rt = `${ENTETE}# Routes de l'API (générées depuis les @Controller de apps/api/src)\n\n`;
   if (!routes.length) rt += 'Aucun contrôleur pour l\'instant.\n';
   else {
     rt += '| Méthode | Route | Droits | Fichier |\n| --- | --- | --- | --- |\n';

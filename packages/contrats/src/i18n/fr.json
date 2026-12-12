@@ -44,7 +44,11 @@
       "IDENTIFIANT_DEJA_UTILISE": "Cet identifiant existe déjà ou a déjà été utilisé : un identifiant n'est jamais réattribué.",
       "PROFILS_INCOMPATIBLES": "Ces profils ne peuvent pas être attribués à la même personne.",
       "DERNIER_ADMINISTRATEUR": "Impossible sur le dernier administrateur actif : l'application resterait sans administrateur.",
-      "PROPRE_COMPTE": "Impossible sur votre propre compte."
+      "PROPRE_COMPTE": "Impossible sur votre propre compte.",
+      "SEPARATION_ANONYMAT": "Vous avez saisi les en-têtes de cette épreuve (ou consulté sa correspondance anonymat – étudiant) : vous ne pouvez pas en saisir ni en consulter les notes avant la levée d'anonymat, et inversement.",
+      "SAISIE_INCOMPLETE": "Le contrôle est impossible : des épreuves ne sont pas complètes (saisie non terminée ou copies sans note).",
+      "CONTROLE_MANQUANT": "La levée d'anonymat est impossible : des épreuves n'ont pas leurs deux pointages (associations et notes).",
+      "MATIERE_ACQUISE": "Cette matière est déjà acquise par l'étudiant : aucune nouvelle copie ne peut être enregistrée."
     },
     "motDePasse": {
       "tropCourt": "Le mot de passe doit contenir au moins 10 caractères.",
@@ -180,6 +184,82 @@
       "logoAbsent": "Choisissez une image à déposer.",
       "dateEffetPassee": "La date d'effet ne peut pas être passée.",
       "aucuneVersion": "Aucune version de l'identité de l'établissement n'est en vigueur."
+    },
+    "paiement": {
+      "montant": "Le montant doit être un nombre entier de FCFA supérieur à 0.",
+      "tranche": "La tranche doit être un nombre entier supérieur ou égal à 1.",
+      "numeroRecu": "Saisissez le numéro du reçu (40 caractères au plus).",
+      "banque": "Saisissez la banque du reçu (de 2 à 60 caractères).",
+      "dateFuture": "La date ne peut pas être dans le futur.",
+      "dateAncienne": "La date de paiement ne peut pas précéder le {{date}} (début de l'année académique moins {{jours}} jours).",
+      "recuExistant": "Le reçu n° {{numeroRecu}} de la banque {{banque}} est déjà enregistré pour {{noms}} {{prenoms}} (matricule {{matricule}}), le {{date}}.",
+      "codeQrExistant": "Ce code QR est déjà enregistré pour un autre reçu.",
+      "depassement": "Avec ce reçu, les droits universitaires payés ({{paye}} FCFA) dépasseraient les droits annuels ({{total}} FCFA). Indiquez un motif (erreur de saisie probable ou imputation à un arriéré).",
+      "fraisMedicauxDejaPayes": "Les frais médicaux de cette année sont déjà payés.",
+      "fraisMedicauxNouvel": "Un nouvel étudiant paie ses frais médicaux avec le bordereau de préinscription : aucun reçu de frais médicaux n'est à enregistrer.",
+      "certifiePar": "Saisissez le nom de l'agent du service financier (de 3 à 120 caractères).",
+      "memeAuteur": "La demande d'annulation doit être examinée par une autre personne que celle qui l'a faite."
+    },
+    "inscription": {
+      "dejaInscrit": "Cet étudiant est déjà inscrit pour {{annee}} en {{formation}}.",
+      "formationFermee": "La formation choisie n'appartient pas à l'année académique ouverte.",
+      "etudiantBloque": "Ce matricule est bloqué : aucune nouvelle inscription n'est possible tant qu'il n'est pas débloqué."
+    },
+    "copie": {
+      "numeroFormat": "Le numéro d'anonymat doit comporter quatre chiffres (ex. 0457).",
+      "numeroPris": "Le numéro {{numero}} est déjà attribué dans cette épreuve.",
+      "etudiantDejaSaisi": "Cet étudiant a déjà un numéro d'anonymat pour cette épreuve.",
+      "horsProgramme": "Cette matière ne figure pas au programme de l'étudiant {{matricule}} : vérifiez le matricule.",
+      "programmeNonValide": "Programme non validé : l'étudiant {{matricule}} ne peut pas recevoir de numéro d'anonymat tant que le responsable des examens n'a pas validé son programme.",
+      "dejaNotee": "Cette copie a déjà une note : l'association ne peut plus être annulée.",
+      "annulee": "Cette copie est annulée.",
+      "dejaRattachee": "Cet en-tête est déjà rattaché à un étudiant.",
+      "rechercheCourte": "Saisissez au moins 3 caractères du matricule."
+    },
+    "note": {
+      "format": "Saisissez une note avec au plus deux décimales (ex. 12,50).",
+      "horsBareme": "La note doit être comprise entre 0 et 20.",
+      "requise": "Saisissez la note ou cochez « Absent ».",
+      "absentAvecNote": "Un étudiant absent n'a pas de note : laissez la note vide.",
+      "motifCorrection": "Une correction de note exige un motif."
+    },
+    "epreuve": {
+      "intervalle": "Le dernier numéro de la plage doit suivre le premier.",
+      "formationHorsEpreuve": "Cette formation ne compose pas cette épreuve.",
+      "enTetesNonTermines": "Terminez d'abord la saisie des en-têtes de l'épreuve.",
+      "notesNonTerminees": "Terminez d'abord la saisie des notes de l'épreuve.",
+      "referenceFiche": "Saisissez la référence de la fiche de report.",
+      "controlee": "L'épreuve est contrôlée : la saisie est close. Les corrections passent par le responsable des examens.",
+      "nonControlee": "Aucune épreuve contrôlée à renvoyer en saisie."
+    },
+    "session": {
+      "rattrapage": "La session de rattrapage se crée depuis la session normale publiée.",
+      "anneeCloturee": "L'année académique est clôturée."
+    },
+    "programme": {
+      "perimetreRequis": "Choisissez une formation ou une année.",
+      "dejaValide": "Ce programme est déjà validé.",
+      "vide": "Ce programme n'a aucune ligne : générez-le d'abord."
+    },
+    "anonymat": {
+      "confirmation": "Tapez LEVER pour confirmer la levée de l'anonymat."
+    },
+    "editions": {
+      "typeIndisponible": "Ce type de document n'est pas disponible.",
+      "formatIndisponible": "Ce format n'est pas proposé pour ce document.",
+      "definitiveIndisponible": "Ce document ne peut pas être édité en définitif.",
+      "definitivePdf": "Seul un document PDF peut être édité en définitif.",
+      "sansEtablissement": "Aucune version de l'en-tête de l'établissement n'est en vigueur : faites valider l'en-tête dans les paramètres de l'établissement.",
+      "nonPret": "Le document n'est pas encore prêt. Réessayez dans quelques instants.",
+      "referenceInconnue": "Aucun document édité sous cette référence.",
+      "periode": "La date de fin doit suivre la date de début.",
+      "date": "Saisissez une date au format AAAA-MM-JJ.",
+      "navigateurIndisponible": "Le moteur d'impression PDF n'est pas disponible sur le serveur. Prévenez l'administrateur.",
+      "fichierAbsent": "Le fichier de ce document est introuvable sur le serveur. Prévenez l'administrateur."
+    },
+    "taches": {
+      "echec": "Le traitement a échoué. Relancez-le ou prévenez l'administrateur en citant la référence {{correlation}}.",
+      "typeInconnu": "Ce traitement n'est pas pris en charge par le serveur."
     }
   },
   "imports": {
@@ -222,5 +302,126 @@
       "ligne": "LIGNE",
       "motif": "MOTIF DU REJET"
     }
+  },
+  "autorisations": {
+    "export": {
+      "feuille": "Semestre {{semestre}}",
+      "colonnes": {
+        "matricule": "MATRICULE",
+        "noms": "NOMS",
+        "prenoms": "PRÉNOMS",
+        "niveau": "NIVEAU",
+        "specialite": "SPÉCIALITÉ",
+        "totalDroits": "TOTAL PAYÉ (FCFA)",
+        "seuil": "SEUIL (FCFA)",
+        "resteAPayer": "RESTE À PAYER (FCFA)",
+        "fraisAnnee": "FRAIS DE L'ANNÉE",
+        "autorise": "AUTORISÉ",
+        "motifs": "MOTIFS",
+        "moratoire": "MORATOIRE",
+        "echeance": "ÉCHÉANCE DU MORATOIRE"
+      },
+      "oui": "Oui",
+      "non": "Non",
+      "motifs": {
+        "DROITS": "Droits universitaires",
+        "PREINSCRIPTION": "Préinscription",
+        "FRAIS_MEDICAUX": "Frais médicaux"
+      },
+      "frais": {
+        "PAYES_PREINSCRIPTION": "Payés avec la préinscription",
+        "PAYES": "Payés",
+        "NON_PAYES": "Non payés"
+      },
+      "moratoireEnAttente": "{{reference}} (en attente de validation)"
+    }
+  },
+  "editions": {
+    "libelles": {
+      "LISTE_ETUDIANTS": "Liste des étudiants",
+      "LISTE_PAIEMENTS": "Liste des paiements",
+      "LISTE_AUTORISES": "Autorisés à composer"
+    },
+    "titres": {
+      "LISTE_ETUDIANTS": "LISTE DES ÉTUDIANTS",
+      "LISTE_PAIEMENTS": "LISTE DES PAIEMENTS",
+      "LISTE_AUTORISES": "LISTE DES ÉTUDIANTS AUTORISÉS À COMPOSER"
+    },
+    "groupes": {
+      "LISTES": "Listes"
+    },
+    "parametres": {
+      "annee": "Année académique",
+      "formation": "Formation",
+      "niveau": "Niveau",
+      "specialite": "Spécialité",
+      "semestre": "Semestre",
+      "du": "Du",
+      "au": "Au",
+      "banque": "Banque"
+    },
+    "colonnes": {
+      "numero": "N°",
+      "matricule": "Matricule",
+      "nomsPrenoms": "Noms et prénoms",
+      "sexe": "Sexe",
+      "dateNaissance": "Date de naissance",
+      "filiere": "Filière",
+      "formation": "Formation",
+      "nature": "Nature",
+      "tranche": "Tranche",
+      "banque": "Banque",
+      "numeroRecu": "N° du reçu",
+      "datePaiement": "Date",
+      "montant": "Montant (FCFA)",
+      "totalPaye": "Total payé (FCFA)",
+      "seuil": "Seuil (FCFA)",
+      "resteAPayer": "Reste à payer (FCFA)",
+      "moratoire": "Moratoire"
+    },
+    "cartouche": {
+      "cycle": "Cycle",
+      "niveau": "Niveau",
+      "filiere": "Filière",
+      "specialite": "Spécialité",
+      "anneeAcademique": "Année académique",
+      "semestre": "Semestre",
+      "periode": "Période",
+      "banque": "Banque",
+      "tous": "Tous",
+      "sansSpecialite": "Tronc commun",
+      "du": "à partir du {{date}}",
+      "au": "jusqu'au {{date}}",
+      "duAu": "du {{du}} au {{au}}",
+      "etiquette": "{{libelle}} :"
+    },
+    "editionDu": "Édition du : {{date}}",
+    "editionDuHeure": "Édition du : {{date}} à {{heure}}",
+    "effectif": "Effectif : {{n}}",
+    "nombrePaiements": "Nombre de reçus : {{n}}",
+    "total": "Total : {{montant}} FCFA",
+    "aucun": "Aucun élément ne correspond aux critères choisis.",
+    "autorises": {
+      "partieNonAutorises": "LISTE COMPLÉMENTAIRE DES ÉTUDIANTS NON AUTORISÉS",
+      "moratoire": "Moratoire n° {{reference}} jusqu'au {{echeance}}"
+    },
+    "natures": {
+      "DROITS_UNIVERSITAIRES": "Droits universitaires",
+      "FRAIS_MEDICAUX": "Frais médicaux"
+    },
+    "filigrane": "PROVISOIRE",
+    "pied": {
+      "page": "Page {{page}} sur {{total}}",
+      "dateEdition": "Édité le {{date}}",
+      "reference": "Réf. {{reference}}",
+      "versionEntete": "En-tête v{{version}}",
+      "referenceCalcul": "Calcul {{reference}}"
+    },
+    "feuilles": {
+      "liste": "Liste",
+      "nonAutorises": "Non autorisés"
+    },
+    "logo": "Logo",
+    "nonPublies": "{{n}} résultat(s) non publié(s) (résultats retenus)."
   }
 }

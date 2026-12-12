@@ -46,12 +46,24 @@ describe('C9 : journal d’audit en ajout seul pour le rôle applicatif (fseg_ap
 });
 
 describe('C10 : aucune suppression physique par le rôle applicatif', () => {
-  it.each(['note_td', 'copie', 'paiement', 'decision_jury', 'acquis', 'ligne_programme', 'dossier_preinscription'])(
-    'un DELETE sur %s échoue',
-    async (table) => {
-      expect(await codeErreur(`DELETE FROM ${table}`)).toBe(DROIT_REFUSE);
-    },
-  );
+  it.each([
+    'note_td',
+    'copie',
+    'note_examen',
+    'paiement',
+    'decision_jury',
+    'acquis',
+    'ligne_programme',
+    'dossier_preinscription',
+    'historique_etat_session',
+  ])('un DELETE sur %s échoue', async (table) => {
+    expect(await codeErreur(`DELETE FROM ${table}`)).toBe(DROIT_REFUSE);
+  });
+
+  // Une note d'examen n'est jamais modifiée (nouvelle version) ; l'historique des états est en ajout seul.
+  it.each(['note_examen', 'historique_etat_session'])('un UPDATE sur %s échoue', async (table) => {
+    expect(await codeErreur(`UPDATE ${table} SET id = id`)).toBe(DROIT_REFUSE);
+  });
 });
 
 describe('C1 : le montant d’un paiement est strictement positif', () => {

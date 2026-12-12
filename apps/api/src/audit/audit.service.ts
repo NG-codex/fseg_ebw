@@ -71,9 +71,10 @@ export class AuditService {
     });
   }
 
-  // Raccourci : écrit une ligne dans une transaction à elle seule (opération sans autre écriture).
+  // Raccourci : écrit une ligne dans une transaction à elle seule (opération sans autre écriture). Attente et durée
+  // élargies : sous charge, le verrou du journal fait attendre la transaction au-delà des 2 s par défaut de Prisma.
   async ecrireSeul(e: EntreeAudit): Promise<void> {
-    await this.prisma.client.$transaction((tx) => this.ecrire(tx, e));
+    await this.prisma.client.$transaction((tx) => this.ecrire(tx, e), { maxWait: 10_000, timeout: 15_000 });
   }
 
   // Recalcule toute la chaîne, par lots (F-55 « Vérifier la chaîne », vérification nocturne).

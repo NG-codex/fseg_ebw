@@ -2,8 +2,8 @@
 // données ; correspondance des colonnes modifiable ; aperçu (acceptées, rejetées avec motif, différences) ;
 // exécution en UNE transaction, journalisée, qui refait l'analyse sur l'état courant de la base : si elle ne
 // donne plus le même résultat que l'aperçu validé par l'utilisateur, rien n'est écrit (409, nouvelle analyse).
-// Types disponibles : ETUDIANTS (reprise, F-07) et NOTES_TD (F-17, une matière par fichier, tout ou rien, RG-51).
-// MAQUETTE (F-06) suivra.
+// Types disponibles : ETUDIANTS (reprise, F-07), NOTES_TD (F-17, une matière par fichier, tout ou rien, RG-51) et
+// PARAMETRAGE (classeur de paramétrage, F-71, É-27), confié à ParametrageFichierService. MAQUETTE (F-06) suivra.
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -31,6 +31,7 @@ import {
   type LigneAnalysee,
 } from './etudiants.js';
 import { lireClasseur } from './lecture-fichier.js';
+import { ParametrageFichierService } from './parametrage/parametrage-fichier.service.js';
 import {
   ALTERNATIVES_NOTES_TD,
   analyserLigneNotesTd,
@@ -40,12 +41,18 @@ import {
 } from './notes-td.js';
 
 // Fonction de habilitations.yaml qui donne le droit d'importer chaque type.
-const FONCTION_PAR_TYPE: Record<TypeImportDisponible, string> = { ETUDIANTS: 'F-07', NOTES_TD: 'F-17' };
+const FONCTION_PAR_TYPE: Record<TypeImportDisponible, string> = {
+  ETUDIANTS: 'F-07',
+  NOTES_TD: 'F-17',
+  PARAMETRAGE: 'F-71',
+};
 
 // Champs attendus, groupes alternatifs et clés des libellés de colonnes, par type.
 const DEFINITIONS: Record<TypeImportDisponible, { champs: ChampAttendu[]; alternatives: string[][]; cle: string }> = {
   ETUDIANTS: { champs: CHAMPS_ETUDIANTS, alternatives: ALTERNATIVES_NOMS, cle: 'imports.etudiants' },
   NOTES_TD: { champs: CHAMPS_NOTES_TD, alternatives: ALTERNATIVES_NOTES_TD, cle: 'imports.notesTd' },
+  // Classeur de paramétrage : analysé feuille par feuille par ParametrageFichierService, sans colonnes attendues.
+  PARAMETRAGE: { champs: [], alternatives: [], cle: 'imports.parametrage' },
 };
 
 type Ligne = LigneAnalysee | LigneNotesTd;
@@ -76,6 +83,7 @@ export class ImportsService {
     private readonly annees: AnneesService,
     private readonly habilitations: HabilitationsService,
     private readonly notesTd: NotesTdService,
+    private readonly parametrage: ParametrageFichierService,
     @Inject(CONFIG) private readonly config: Config,
   ) {}
 
@@ -104,6 +112,7 @@ export class ImportsService {
   ): Promise<LotImportVue> {
     const type = this.exigerDroit(typeDemande, 'E');
     if (!fichier) throw erreurs.validation({ champ: 'fichier' });
+    if (type === 'PARAMETRAGE') return this.vue(await this.parametrage.deposer(fichier));
     let annee: { id: string };
     if (type === 'NOTES_TD') {
       if (!matiereId) throw erreurs.validation({ champ: 'matiere', cle: 'erreurs.notesTd.matiereRequise' });
@@ -158,7 +167,7 @@ export class ImportsService {
   async changerCorrespondance(id: string, correspondance: Correspondance): Promise<LotImportVue> {
     const lot = await this.lot(id);
     this.exigerDroit(lot.type, 'E');
-    if (lot.statut !== 'ANALYSE') throw erreurs.etatInvalide({ statut: lot.statut });
+    if (lot.statut !== 'ANALYSE' || lot.type === 'PARAMETRAGE') throw erreurs.etatInvalide({ statut: lot.statut });
     return this.analyserEtEnregistrer(id, correspondance);
   }
 
@@ -195,6 +204,7 @@ export class ImportsService {
     const lot = await this.lot(id);
     const type = this.exigerDroit(lot.type, 'E');
     if (lot.statut !== 'ANALYSE') throw erreurs.etatInvalide({ statut: lot.statut });
+    if (lot.type === 'PARAMETRAGE') return this.executerParametrage(lot);
     const rapport = lot.rapport as unknown as RapportLot;
     if (rapport.manquants.length)
       throw erreurs.regleMetier('erreurs.imports.colonnesManquantes', { champs: rapport.manquants.join(', ') });
@@ -278,6 +288,41 @@ export class ImportsService {
     return this.vue(termine);
   }
 
+  // Paramétrage par fichier (É-27) : une transaction, ou rien ; journal IMPORT_VALIDE en plus du journal par élément.
+  private async executerParametrage(lot: Awaited<ReturnType<ImportsService['lot']>>): Promise<LotImportVue> {
+    const termine = await this.prisma.client.$transaction(
+      async (tx) => {
+        const pris = await tx.lotImport.updateMany({
+          where: { id: lot.id, statut: 'ANALYSE' },
+          data: { statut: 'VALIDE', valideLe: new Date() },
+        });
+        if (pris.count === 0) throw erreurs.etatInvalide({ statut: 'VALIDE' });
+        const { acceptees, rejetees } = await this.parametrage.appliquer(tx, lot);
+        const l = await tx.lotImport.update({
+          where: { id: lot.id },
+          data: { lignesAcceptees: acceptees, lignesRejetees: rejetees },
+        });
+        await this.audit.ecrire(tx, {
+          action: 'IMPORT_VALIDE',
+          objet: 'LotImport',
+          objetId: lot.id,
+          nouvelleValeur: { type: lot.type, acceptees, empreinte: lot.empreinteFichier, anneeId: lot.anneeId },
+        });
+        return l;
+      },
+      { timeout: 300_000, maxWait: 10_000 },
+    );
+    return this.vue(termine);
+  }
+
+  // GET /imports/{id}/rapport (É-27) : le classeur chargé avec la colonne « Résultat de l'analyse ».
+  async rapport(id: string, langue: Langue): Promise<Buffer> {
+    const lot = await this.lot(id);
+    this.exigerDroit(lot.type, 'L');
+    if (lot.type !== 'PARAMETRAGE') throw erreurs.regleMetier('erreurs.parametrage.rienAAppliquer');
+    return this.parametrage.rapportFichier(lot, langue);
+  }
+
   // Modèle à télécharger : vide (ETUDIANTS) ; pour NOTES_TD, fichier pré-rempli de la matière (RG-51).
   async modele(typeDemande: string, langue: Langue, matiereId?: string): Promise<Buffer> {
     const type = this.exigerDroit(typeDemande, 'L');
@@ -297,6 +342,7 @@ export class ImportsService {
   async rejets(id: string, langue: Langue): Promise<Buffer> {
     const lot = await this.lot(id);
     this.exigerDroit(lot.type, 'L');
+    if (lot.type === 'PARAMETRAGE') return this.parametrage.rapportFichier(lot, langue);
     const rapport = lot.rapport as unknown as RapportLot;
     const classeur = await lireClasseur(await readFile(lot.fichierChemin), lot.nomFichier);
     const rejetees = new Map(rapport.lignes.filter((l) => l.statut === 'REJETEE').map((l) => [l.ligne, l]));
@@ -638,6 +684,7 @@ export class ImportsService {
           .join(' | '),
       ),
       tacheId: null,
+      parametrage: lot.type === 'PARAMETRAGE' ? this.parametrage.vue(lot) : null,
       details: avecLignes
         ? (rapport.lignes ?? []).map((l) => ({
             ligne: l.ligne,

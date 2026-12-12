@@ -38,3 +38,35 @@ Aucune écriture. Clic sur une carte → écran cible avec filtres pré-remplis.
 2. Chaque compteur correspond au nombre réel d'éléments (test sur jeu de données).
 3. Une carte à 0 n'est pas affichée ; si aucune carte, message « Rien en attente pour vous. ».
 4. Chargement < 2 s sur le jeu de données de recette.
+
+## Réalisation (I1-11, I2-10)
+- Route `GET /api/v1/tableau-de-bord?annee=` (tout compte connecté ; année ouverte par défaut). Les cartes à 0 ne sont pas servies ; une liste vide correspond au message « Rien en attente pour vous. » (`tableau.vide`).
+- Chaque carte est attachée à un **droit**, jamais à un profil (DA-49) ; un profil ajouté ou modifié dans `habilitations.yaml` reçoit les cartes de ses droits :
+
+| Carte (code) | Droit | Source | Écran |
+| --- | --- | --- | --- |
+| IMPORTS_EN_ATTENTE | F-06, F-07, F-17, F-59 ou F-71 E | `LotImport` ANALYSE de l'utilisateur | É-05 |
+| ETUDIANTS_SECOURS_NON_CONFIRMES | F-08bis E | `Etudiant.confirmeParImport = false` | É-06 |
+| REQUETES_NON_TRANSMISES | F-37 E | `Requete` RECUE de l'année | É-16 |
+| DOSSIERS_PREINSCRIPTION | F-63 E | dossiers SOUMIS de la campagne de l'année ; complément `doublonsPossibles` | É-23 |
+| PROGRAMMES_A_GENERER | F-58 E | inscriptions REDOUBLANT / PASSAGE_CONDITIONNEL sans ligne de programme | É-22 |
+| EN_TETES_MANQUANTS | F-20 E | lignes de programme sans copie, par épreuve, sessions normales OUVERTE ou SAISIE | É-10 |
+| NOTES_TD_MANQUANTES | F-16 E (périmètre ENS : ses matières, si `saisieTdParEnseignant`) | lignes de programme d'une matière avec TD sans note de TD, par matière | É-09 |
+| COPIES_SANS_NOTE | F-23 E | copies non annulées sans note, par épreuve, sessions en SAISIE | É-11 |
+| EPREUVES_A_CONTROLER | F-25 V | épreuves non contrôlées de sessions en SAISIE dont toutes les copies ont une note | É-12 |
+| NOTES_TD_A_VALIDER | F-18 V | version courante non validée, par matière | É-09 |
+| REQUETES_A_TRAITER | F-38 V | `Requete` RECUE ou EN_COURS | É-16 |
+| PROGRAMMES_A_VALIDER | F-58 V | programme généré non validé (REDOUBLANT, PASSAGE_CONDITIONNEL) | É-22 |
+| ACQUIS_A_VALIDER | F-59 V | `Acquis` HISTORIQUE non validé, non annulé | É-22 |
+| SESSIONS_PV_PROVISOIRE | F-34 E | sessions en PV_PROVISOIRE | É-15 |
+| ANNULATIONS_PAIEMENT | F-13 V | demandes d'annulation en attente | É-07 |
+| ANNEES_A_VALIDER | F-01 V | années EN_PREPARATION | É-03 |
+| JEUX_REGLES_A_VALIDER | F-05 V | jeux de règles EN_ATTENTE | É-04 |
+| PROFILS_A_VALIDER | F-53 V | affectations de profils de `validation_affectation` non validées | É-20 |
+| AFFECTATIONS_A_VALIDER | F-67 V | affectations d'enseignants PROPOSEE de l'année | É-19 |
+| ETABLISSEMENT_A_VALIDER | F-57 V | version de l'identité SOUMISE | É-21 |
+| MORATOIRES_A_VALIDER | F-61 V | moratoires ACTIF non validés | É-25 |
+| CORRECTIONS_A_VALIDER | F-65 V | corrections d'identité DEMANDEE | É-24 |
+
+- Indicateurs clés (inscrits, autorisés S1 et S2) servis avec le droit F-47 L. Tableau des sessions : état et progression (rang de l'état dans le cycle de vie, en pourcentage).
+- Écarts : la carte « règles » va au validateur des règles (F-05 V) ; la carte ADM (sauvegarde, espace disque) vient avec la supervision (R-03) ; voir le journal du 12/12/2026.

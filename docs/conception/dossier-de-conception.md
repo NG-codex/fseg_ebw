@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.54 – document vivant (dépôt GitHub) |
+| Version | 0.59 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -48,6 +48,11 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 
 | Version | Date | Auteur | Objet |
 | --- | --- | --- | --- |
+| 0.59 | 12/12/2026 | L. JOEL | Reprises, dettes et acquis historiques (I1-12) |
+| 0.58 | 12/12/2026 | L. JOEL | Paramétrage par modèle Excel (I1-13) |
+| 0.57 | 12/12/2026 | L. JOEL | Listes du référentiel (cycles, niveaux, filières, spécialités) |
+| 0.56 | 12/12/2026 | L. JOEL | Droit de l'export des autorisations (F-15 L) et attente du verrou du journal d'audit |
+| 0.55 | 12/12/2026 | L. JOEL | Cartes du tableau de bord (I1-11, I2-10) |
 | 0.54 | 12/12/2026 | L. JOEL | Éditions de la session (NOTES_TD, LISTE_ANONYMATS, LISTE_NOTES_ANONYMAT) et aperçu rendu de l'en-tête (I2-09, I1-05) |
 | 0.53 | 12/12/2026 | L. JOEL | Calcul de la session, résultats et PV de notes par matière (I2-07, I2-08) |
 | 0.52 | 12/12/2026 | L. JOEL | Notes de TD et import NOTES_TD (I2-03) |
@@ -395,7 +400,7 @@ erDiagram
 | moratoire | inscription, référence de la décision du Doyen, date, échéance, semestres couverts, montant différé, motif, statut (actif, régularisé, expiré, annulé, refusé), validé par et le, motif, auteur et date du dernier changement de statut, version | Autorise à composer, pas à publier (RG-29) ; sans effet avant la validation, ni une fois échu ; unique par (inscription, référence de la décision) |
 | retenue_resultats | inscription, session, motif (non payé, moratoire), montant dû, levée (date, auteur, motif) | Créée à la publication ; levée au paiement ou par le responsable de la faculté (RG-30) |
 | inscription | étudiant, formation, statut (nouveau, redoublant, passage conditionnel), date, validation du programme | Unique (étudiant, année) |
-| ligne_programme | inscription, matière, type (courante, reprise, dette), dispensée, acquis justificatif, note de TD reportée, motif | Unique (inscription, matière) ; les épreuves, anonymats, calculs et PV partent du programme (RG-19) ; jamais supprimée, annulée avec motif |
+| ligne_programme | inscription, matière, type (courante, reprise, dette), dispensée, acquis justificatif, note de TD reportée, motif, référence du PV (dette) | Unique (inscription, matière) ; les épreuves, anonymats, calculs et PV partent du programme (RG-19) ; jamais supprimée, annulée avec motif |
 | acquis | étudiant, niveau (matière, UE), code, année d'acquisition, note retenue, note de TD, crédits, origine (calcul, historique), référence du PV, validé par | Relié à l'année en cours par le **code** de la matière ou de l'UE, stable d'une année à l'autre ; créé au verrouillage (RG-26) ou repris de l'historique et validé par le responsable des examens |
 | paiement | inscription, nature (droits universitaires, frais médicaux), tranche, montant (FCFA entiers), date, n° de reçu, banque, code QR, statut (valide, annulé), certification (date, nom de l'agent du service financier, auteur de la saisie), motif d'un dépassement des droits annuels, annulation (demande : motif, auteur, date ; validation : auteur, date ; refus : motif, auteur, date), version | Unique (banque, n° de reçu) et code QR unique ; montant strictement positif ; jamais supprimé ; une annulation demandée ne prend effet qu'à sa validation par une autre personne (DA-37) |
 | session | année, semestre (1 ou 2), type (normale, rattrapage), statut (voir section 7) | Unique (année, semestre, type) |
@@ -509,7 +514,7 @@ L'interface et le serveur communiquent uniquement par une API REST en JSON, docu
 | `/imports` (étudiants, notes de TD, maquette) | Dépôt du fichier, aperçu et rapport, validation | GS, OSE |
 | `/etudiants` | Lecture, recherche ; création de secours | Tous en lecture ; GS |
 | `/inscriptions`, `/inscriptions/{id}` (situation financière), `/inscriptions/{id}/paiements`, `/paiements/{id}/certifier`, `/annuler`, `/valider-annulation`, `/refuser-annulation` | Inscription annuelle, situation et historique des paiements (RG-42), enregistrement et certification des reçus ; annulation demandée par la scolarité, validée ou refusée par le responsable de la faculté ; un reçu qui atteint le seuil de publication lève les retenues et régularise les moratoires dans sa transaction (DA-37) | GS ; RE et RF en lecture ; RF valide les annulations |
-| `/autorisations`, `/autorisations/export.xlsx` | Listes d'autorisation à composer par semestre (RG-08, RG-09, RG-29) ; export Excel dans la langue de l'utilisateur | GS, OSE, RE, RF en lecture ; export : F-44 E |
+| `/autorisations`, `/autorisations/export.xlsx` | Listes d'autorisation à composer par semestre (RG-08, RG-09, RG-29) ; export Excel dans la langue de l'utilisateur | GS, OSE, RE, RF en lecture ; export : même droit (F-15 L) |
 | `/inscriptions/{id}/programme`, `/etudiants/{id}/acquis` | Génération, ajout de dettes, dispenses, validation ; acquis historiques | GS ; RE valide |
 | `/preinscription/campagnes`, `/preinscription/dossiers`, `/preinscription/dossiers/{id}/pieces`, `/preinscription/dossiers/{id}/valider` | Campagne, saisie et contrôle des dossiers, pièces, validation avec attribution du matricule | GS ; le responsable de la faculté ouvre la campagne |
 | `/etudiants/{id}/corrections` | Demande et validation de correction d'identité | GS ; le responsable de la faculté valide |
@@ -529,6 +534,8 @@ L'interface et le serveur communiquent uniquement par une API REST en JSON, docu
 | `/utilisateurs`, `/utilisateurs/{id}/affectations`, `/affectations-profils`, `/habilitations` | Gestion des comptes (création avec mot de passe provisoire, modification, désactivation, activation, réinitialisation, déblocage, suppression selon RG-46) et des profils (attribution, retrait, validation) | ADM ; RF valide les profils RE et SJ |
 | `/etablissement`, `/etablissement/versions`, `/etablissement/logos`, `/etablissement/apercu`, `/etablissement/apercu/rendu`, `/etablissement/entete-public` | Version en vigueur, brouillons, soumission, validation, logos, données de l'aperçu et aperçu rendu (PNG ou PDF) ; en-tête de la page de connexion sans connexion | GS ; RF valide ; RE en lecture |
 | `/journal` | Consultation filtrée | ADM, RF ; RE pour les examens |
+| `/referentiel/cycles`, `/niveaux`, `/filieres`, `/specialites` | Listes du référentiel (intitulés français et anglais) pour les listes déroulantes | Tout compte connecté |
+| `/tableau-de-bord` | Cartes « À faire » calculées par le serveur, chacune attachée à un droit (DA-49) ; sessions de l'année ; indicateurs clés | Tout compte connecté ; contenu selon ses droits |
 
 ## 9. Sécurité et traçabilité
 
@@ -568,6 +575,8 @@ La sécurité vise d'abord l'intégrité des notes : personne, administrateur co
 4. Validation par l'utilisateur : écriture en une seule transaction, journalisée ; en cas d'erreur, rien n'est écrit.
 
 La préinscription étant désormais gérée dans l'application (É-23), l'import d'étudiants sert à la reprise des données de SYGETU et, en phase 1, au chargement du registre des inscrits de la faculté. L'exécution refait l'analyse dans sa transaction : si la base a changé depuis l'aperçu, rien n'est écrit et une nouvelle analyse est demandée. Un import ne modifie jamais l'identité d'un étudiant déjà enregistré (invariant 13) : la différence est signalée et se corrige par une correction d'identité (É-24). Les fichiers déposés sont conservés sous `CHEMIN_STOCKAGE/imports/`, nommés par l'identifiant du lot, avec leur empreinte. Le format exact des fichiers de reprise et de la plateforme de TD sera fixé dès réception d'exemples (questions Q11 et Q12). L'import accepte une table de correspondance de colonnes, pour s'adapter à un fichier qui change sans modifier le code.
+
+**Paramétrage par modèle Excel (É-27, RG-45, I1-13)** : le classeur généré (`GET /parametrage/modele`) porte une version de modèle et l'identifiant de l'année dans sa feuille « Lisez-moi » ; au rechargement (`POST /imports`, type `PARAMETRAGE`), la structure est contrôlée (feuilles connues, colonnes du modèle dans l'ordre, en français ou en anglais), puis chaque feuille est analysée si l'utilisateur a le droit E de l'écran qu'elle remplace ; une ligne est reconnue par son code métier ; une cellule facultative vide ne change rien et une ligne absente ne supprime rien. L'exécution applique tout en une transaction, dans l'ordre formations, UE, matières, règles, enseignants, affectations, comptes, après avoir refait l'analyse (DA-50).
 
 **Éditions**
 
@@ -612,7 +621,7 @@ Les écrans sont conçus pour du personnel non informaticien qui saisit beaucoup
 | N° | Écran | Profils | Fonctions |
 | --- | --- | --- | --- |
 | É-01 | Connexion | Tous | F-52 |
-| É-02 | Tableau de bord | Tous, contenu selon le profil | — |
+| É-02 | Tableau de bord | Tous, contenu selon les droits (DA-49) | — |
 | É-03 | Maquette de l'année : formations, UE, matières | GS | F-01 à F-04, F-06 |
 | É-04 | Règles d'évaluation de l'année | GS, RE | F-05 |
 | É-05 | Assistant d'import (dépôt, aperçu, validation) | GS, OSE | F-06, F-07, F-08, F-17 |
@@ -774,6 +783,8 @@ Scripts racine : `pnpm dev` (API et interface), `pnpm build`, `pnpm test`, `pnpm
 | DA-42 | Anonymat garanti par le serveur : schémas de réponse **stricts** (Zod `.strict()`) vérifiés à chaque réponse servie aux opérateurs ; correspondance au seul droit F-20 V, consultation journalisée ; séparation épreuve par épreuve dans les deux sens (en-têtes, annulation, rattachement ou consultation de la correspondance ⟂ saisie ou lecture des notes), quel que soit le mode de séparation ; journal d'audit du circuit sans identité à côté d'une copie | Adoptée | 12/12/2026 |
 | DA-45 | Calcul de session synchrone dans une transaction, sous le verrou exclusif de la session : le service lit les données, les remet à `calculerSession` (packages/calcul) avec le jeu de règles en vigueur, refuse d'enregistrer en cas d'anomalie bloquante (409 `CALCUL_IMPOSSIBLE`) et sinon range une `execution_calcul` numérotée (référence imprimable, empreintes SHA-256 des entrées — celle du moteur — et des sorties — sérialisation canonique des sorties du moteur —, sorties du moteur en JSON) et ses résultats, en ajout seul ; les résultats en vigueur sont ceux de l'exécution de plus haut numéro ; aucune règle de calcul dans l'API | Adoptée | 12/12/2026 |
 | DA-46 | PV des notes par matière dans le gabarit commun de la famille des PV (`gabarits/pv.html`) : une section par PV, qui porte sa tête (date, en-tête, titre) et son cartouche, chaque PV sur une nouvelle page ; mêmes sections pour l'export Excel (une feuille par matière et par répartition) ; cartouche construit depuis la formation, la session, l'exécution du calcul et l'affectation RESPONSABLE en cours à la date du calcul ; référence du calcul dans le cartouche (et en pied pour un document provisoire) | Adoptée | 12/12/2026 |
+| DA-49 | Tableau de bord : chaque carte « À faire » est attachée à un droit (fonction, niveau) de `habilitations.yaml`, jamais à un profil ; un compte voit l'union des cartes de ses droits ; compteurs agrégés par requête SQL à chaque appel, sans cache ; détail par épreuve ou par matière, sans identité, réponse validée par un schéma strict (DA-42) | Adoptée | 12/12/2026 |
+| DA-50 | Paramétrage par fichier : une seule transaction pour tout le classeur (RG-45 § 4) ; les contrôles des écrans sont réutilisés par leurs schémas Zod partagés et des fonctions de règle communes (structure des formations, semestres verrouillés, attribution d'un profil), les écritures sont faites par le service d'import dans cette transaction, chacune journalisée avec ancienne et nouvelle valeur ; ce qui exige une validation à l'écran reste « proposé » | Adoptée | 12/12/2026 |
 
 **Fiches détaillées des décisions structurantes**
 

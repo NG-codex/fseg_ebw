@@ -252,7 +252,16 @@
     "programme": {
       "perimetreRequis": "Choisissez une formation ou une année.",
       "dejaValide": "Ce programme est déjà validé.",
-      "vide": "Ce programme n'a aucune ligne : générez-le d'abord."
+      "vide": "Ce programme n'a aucune ligne : générez-le d'abord.",
+      "nonValide": "Ce programme n'est pas validé : il n'y a rien à rouvrir.",
+      "copiesExistantes": "Des copies sont déjà enregistrées pour cet étudiant : le programme ne peut plus être rouvert.",
+      "detteStatut": "Une dette ne s'ajoute qu'au programme d'un étudiant en passage conditionnel.",
+      "detteNiveau": "La matière {{code}} n'est pas une matière d'un niveau inférieur du même cycle, cette année.",
+      "ligneExistante": "La matière {{code}} figure déjà au programme.",
+      "detteLimiteUe": "Dette refusée : la limite de {{max}} UE non validées autorisées pour un passage conditionnel est atteinte.",
+      "detteLimiteCredits": "Dette refusée : la limite de {{max}} crédits dus autorisés pour un passage conditionnel est atteinte.",
+      "ligneDejaRetiree": "Cette ligne est déjà retirée ou dispensée.",
+      "referencePv": "Saisissez la référence du PV (80 caractères au plus)."
     },
     "anonymat": {
       "confirmation": "Tapez LEVER pour confirmer la levée de l'anonymat."
@@ -299,6 +308,29 @@
       "rattrapageNormale": "La session de rattrapage se crée depuis une session normale.",
       "sansAdmisRattrapage": "Aucun étudiant n'est admis au rattrapage : la session de rattrapage n'a pas lieu d'être.",
       "matiereHorsSession": "Cette matière ou cette UE n'appartient pas au semestre de la session."
+    },
+    "parametrage": {
+      "structure": "Ce fichier n'a pas la structure du modèle de paramétrage. Téléchargez un modèle neuf depuis cet écran.",
+      "feuilleInconnue": "Feuille inconnue : choisissez parmi FORMATIONS, UE, MATIERES, REGLES, ENSEIGNANTS, AFFECTATIONS, COMPTES.",
+      "anneeInconnue": "L'année du fichier n'existe pas dans l'application.",
+      "obligatoire": "La colonne « {{colonne}} » est obligatoire.",
+      "doublon": "La clé {{cle}} figure déjà à la ligne {{premiere}}.",
+      "formationInconnue": "La formation {{formation}} n'existe ni dans l'année ni dans la feuille Formations.",
+      "ueInconnue": "L'UE {{ue}} de {{formation}} n'existe ni dans l'année ni dans la feuille UE.",
+      "matiereInconnue": "La matière {{matiere}} de {{formation}} n'existe ni dans l'année ni dans la feuille Matières.",
+      "enseignantInconnu": "L'enseignant {{code}} n'existe ni dans l'application ni dans la feuille Enseignants.",
+      "valeurIllisible": "La valeur « {{valeur}} » n'est pas lisible.",
+      "parametreInconnu": "Le paramètre {{parametre}} n'existe pas dans le jeu de règles.",
+      "dateNonModifiable": "La date de début d'une affectation existante ne se modifie pas par fichier : clôturez-la et créez-en une nouvelle à l'écran.",
+      "responsableEnDouble": "La matière {{matiere}} a déjà un responsable dans ce fichier (ligne {{premiere}}).",
+      "derogation": "Le cumul des profils « {{profil}} » et « {{autre}} » est soumis à condition : attribuez-le depuis l'écran des comptes, avec le motif de la dérogation.",
+      "erreursPresentes": "Le fichier contient des erreurs : corrigez-les puis rechargez-le. Rien n'a été écrit.",
+      "rienAAppliquer": "Ce lot n'est pas un classeur de paramétrage."
+    },
+    "acquis": {
+      "existant": "Un acquis {{code}} existe déjà ({{annee}}).",
+      "nonValidable": "Seul un acquis historique non validé et non annulé se valide.",
+      "dejaAnnule": "Cet acquis est déjà annulé."
     }
   },
   "imports": {
@@ -664,5 +696,98 @@
     "retenue": "Résultats retenus — paiement",
     "decisionJury": "Décision du jury du {{date}}",
     "compensee": "(C)"
+  },
+  "tableau": {
+    "vide": "Rien en attente pour vous.",
+    "cartes": {
+      "IMPORTS_EN_ATTENTE": "Imports en attente de validation",
+      "ETUDIANTS_SECOURS_NON_CONFIRMES": "Étudiants de secours non confirmés",
+      "REQUETES_NON_TRANSMISES": "Requêtes reçues non transmises",
+      "DOSSIERS_PREINSCRIPTION": "Dossiers de préinscription à traiter",
+      "PROGRAMMES_A_GENERER": "Programmes de redoublants et passages conditionnels à générer",
+      "EN_TETES_MANQUANTS": "Étudiants sans en-tête de copie",
+      "NOTES_TD_MANQUANTES": "Notes de TD manquantes",
+      "COPIES_SANS_NOTE": "Copies sans note",
+      "EPREUVES_A_CONTROLER": "Épreuves à contrôler",
+      "NOTES_TD_A_VALIDER": "Notes de TD à valider",
+      "REQUETES_A_TRAITER": "Requêtes à traiter",
+      "PROGRAMMES_A_VALIDER": "Programmes à valider",
+      "ACQUIS_A_VALIDER": "Acquis historiques à valider",
+      "SESSIONS_PV_PROVISOIRE": "Sessions en PV provisoire",
+      "ANNULATIONS_PAIEMENT": "Annulations de paiement à valider",
+      "ANNEES_A_VALIDER": "Années académiques à ouvrir",
+      "JEUX_REGLES_A_VALIDER": "Règles d'évaluation à valider",
+      "PROFILS_A_VALIDER": "Affectations de profils à valider",
+      "AFFECTATIONS_A_VALIDER": "Affectations d'enseignants à valider",
+      "ETABLISSEMENT_A_VALIDER": "Identité de l'établissement à valider",
+      "MORATOIRES_A_VALIDER": "Moratoires à valider",
+      "CORRECTIONS_A_VALIDER": "Corrections d'identité à valider"
+    },
+    "indicateurs": {
+      "inscrits": "Inscrits",
+      "payantsS1": "Autorisés S1",
+      "payantsS2": "Autorisés S2"
+    }
+  },
+  "parametrage": {
+    "colonnes": {
+      "niveau": "Niveau",
+      "filiere": "Filière",
+      "specialite": "Spécialité",
+      "formation": "Formation",
+      "code": "Code",
+      "intitule": "Intitulé",
+      "intituleEn": "Intitulé anglais",
+      "semestre": "Semestre",
+      "credits": "Crédits",
+      "creditsMatieres": "Crédits des matières (calculé)",
+      "controle": "Contrôle (calculé)",
+      "ue": "Code de l'UE",
+      "poidsEe": "% examen",
+      "poidsTd": "% TD",
+      "poidsTpe": "% TPE",
+      "modeTd": "Mode des TD",
+      "parametre": "Paramètre",
+      "valeur": "Valeur",
+      "nom": "Nom",
+      "prenoms": "Prénoms",
+      "grade": "Grade",
+      "departement": "Département",
+      "telephone": "Téléphone",
+      "courriel": "Courriel",
+      "actif": "Actif (O/N)",
+      "matiere": "Code de la matière",
+      "enseignant": "Identifiant de l'enseignant",
+      "role": "Rôle",
+      "groupeTd": "Groupe de TD",
+      "dateDebut": "Date de début",
+      "identifiant": "Identifiant",
+      "profils": "Profils (codes séparés par des virgules)",
+      "resultat": "Résultat de l'analyse"
+    },
+    "lisezMoi": {
+      "titre": "Modèle de paramétrage de l'année — FSEG",
+      "version": "Version du modèle",
+      "annee": "Année académique",
+      "anneeId": "Identifiant de l'année (ne pas modifier)",
+      "genereLe": "Généré le",
+      "mode": "Mode d'emploi : remplissez les cellules jaunes (obligatoires) et blanches (facultatives) ; choisissez les valeurs des cellules vertes dans la liste ; les colonnes grises sont calculées. Ne renommez ni ne supprimez aucune feuille ou colonne. Une ligne supprimée ne supprime rien : mettez « N » dans la colonne Actif pour désactiver. Une cellule facultative vide ne change rien."
+    },
+    "oui": "O",
+    "non": "N",
+    "ok": "OK",
+    "resultat": {
+      "CREATION": "Création",
+      "MODIFICATION": "Modification",
+      "DESACTIVATION": "Désactivation",
+      "INCHANGEE": "Inchangée",
+      "ERREUR": "Erreur",
+      "IGNOREE": "Feuille ignorée : votre profil ne permet pas cette fonction."
+    },
+    "controles": {
+      "ponderation": "Les pourcentages ne font pas 100",
+      "credits": "Crédits différents de la somme des matières"
+    },
+    "motif": "Paramétrage par fichier (lot {{lot}})"
   }
 }

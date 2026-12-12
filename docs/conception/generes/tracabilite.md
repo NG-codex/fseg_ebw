@@ -23,8 +23,8 @@ Chaque fonction du cahier d'analyse est suivie jusqu'à ses écrans, aux règles
 | F-08 | Mettre à jour les étudiants | GS E | É-05, É-06 | RG-01, RG-08, RG-26, RG-29, RG-35, RG-43 | 1 | TH-015 ; TR-05-01 à 05 ; TR-06-01 à 08 |
 | F-08bis | Saisir un étudiant manquant (secours) | GS E, RE V, RF L | É-06 | RG-08, RG-35, RG-43 | 1 | TH-016 ; TR-06-01 à 08 |
 | F-09 | Rechercher et consulter un étudiant | GS L, OSE L, RE L, SJ L, ENS L, RF L | É-06 | RG-08, RG-35, RG-43 | 2 | TH-017 ; TR-06-01 à 08 |
-| F-58 | Gérer le programme d'une inscription (reprises, dettes, dispenses) | GS E, RE V, SJ L, RF L | É-22 | RG-19, RG-20, RG-21, RG-22, RG-25, RG-26 | 4 | TH-018 ; TR-22-01 à 08 |
-| F-59 | Reprendre les acquis antérieurs (historique) | GS E, RE V, RF L | É-05, É-22 | RG-01, RG-08, RG-19, RG-20, RG-21, RG-22, RG-25, RG-26, RG-29, RG-35 | 3 | TH-019 ; TR-05-01 à 05 ; TR-22-01 à 08 |
+| F-58 | Gérer le programme d'une inscription (reprises, dettes, dispenses) | GS E, RE V, SJ L, RF L | É-22 | RG-19, RG-20, RG-21, RG-22, RG-25, RG-26 | 7 | TH-018 ; TR-22-01 à 08 |
+| F-59 | Reprendre les acquis antérieurs (historique) | GS E, RE V, RF L | É-05, É-22 | RG-01, RG-08, RG-19, RG-20, RG-21, RG-22, RG-25, RG-26, RG-29, RG-35 | 4 | TH-019 ; TR-05-01 à 05 ; TR-22-01 à 08 |
 | F-60 | Consulter le parcours et les acquis d'un étudiant | GS L, RE L, SJ L, ENS L, RF L | É-22 | RG-19, RG-20, RG-21, RG-22, RG-25, RG-26 | 1 | TH-020 ; TR-22-01 à 08 |
 | F-11 | Inscrire un étudiant pour l'année | GS E, RF L | É-07 | RG-18, RG-24, RG-25, RG-29, RG-30, RG-37b, RG-42, RG-52 | 1 | TH-021 ; TR-07-01 à 06 |
 | F-12 | Enregistrer un reçu de paiement | GS E | É-07 | RG-18, RG-24, RG-25, RG-29, RG-30, RG-37b, RG-42, RG-52 | 1 | TH-022 ; TR-07-01 à 06 |

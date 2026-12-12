@@ -784,6 +784,7 @@ model LigneProgramme {
   acquisSource   Acquis?            @relation(fields: [acquisId], references: [id])
   noteTdReportee Decimal?           @map("note_td_reportee") @db.Decimal(5, 2) // note de TD de l'année précédente si conservée (RG-21)
   motif          String? // obligatoire pour une ligne ajoutée ou retirée à la main
+  referencePv    String?            @map("reference_pv") // DETTE (RG-22) : référence du PV qui a fixé la dette
   annulee        Boolean            @default(false)
   creeParId      String             @map("cree_par_id")
   creeLe         DateTime           @default(now()) @map("cree_le")

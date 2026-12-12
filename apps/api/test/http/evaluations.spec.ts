@@ -90,7 +90,7 @@ describe('I1-12 programme de l’inscription (RG-19)', () => {
     const r = await get(`/inscriptions/${jeu.e.E3.inscriptionId}/programme`, 're').expect(200);
     expect(r.body).toMatchObject({ statutInscription: 'REDOUBLANT', validationRequise: true, utilisable: false });
     expect(r.body.lignes.map((l: { code: string }) => l.code).sort()).toEqual(['MA1', 'MCOM', 'MS2']);
-    expect(r.body.lignes.every((l: { type: string }) => l.type === 'COURANTE')).toBe(true);
+    expect(r.body.lignes.every((l: { type: string }) => l.type === 'REPRISE')).toBe(true); // redoublant (RG-19)
     const e1 = await get(`/inscriptions/${jeu.e.E1.inscriptionId}/programme`, 'gs').expect(200);
     expect(e1.body).toMatchObject({ validationRequise: false, utilisable: true, validePar: null });
     await get(`/inscriptions/${jeu.e.E1.inscriptionId}/programme`, 'osn').expect(403);

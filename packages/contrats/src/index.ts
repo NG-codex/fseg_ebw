@@ -17,3 +17,6 @@ export * from './resultats.js';
 export { JeuReglesSchema, type JeuRegles, type TrancheGrille } from './jeu-regles.js';
 export * from './comptes.js';
 export * from './etablissement.js';
+export * from './tableau.js';
+export * from './referentiel.js';
+export * from './parametrage-fichier.js';

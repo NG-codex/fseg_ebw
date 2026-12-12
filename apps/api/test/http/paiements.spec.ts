@@ -476,7 +476,7 @@ describe('RG-30 et RG-29 : levée automatique dans la transaction du reçu (É-2
   });
 });
 
-describe('É-08 export Excel des autorisations (F-44)', () => {
+describe('É-08 export Excel des autorisations (F-15 L)', () => {
   const telecharger = (requete: string, cookie: string) =>
     http()
       .get(`/api/v1/autorisations/export.xlsx?${requete}`)
@@ -494,7 +494,7 @@ describe('É-08 export Excel des autorisations (F-44)', () => {
     return classeur.worksheets[0]!;
   }
 
-  it('mêmes lignes que la liste, en-têtes dans la langue de l’utilisateur ; RF (lecture) refusé', async () => {
+  it('mêmes lignes que la liste, en-têtes dans la langue de l’utilisateur ; même droit que la liste', async () => {
     const liste = await http().get('/api/v1/autorisations?semestre=1&niveau=L3').set('Cookie', c.GS!).expect(200);
     const r = await telecharger('semestre=1&niveau=L3', c.GS!)
       .expect(200)
@@ -511,7 +511,7 @@ describe('É-08 export Excel des autorisations (F-44)', () => {
     const valeurs = en.getSheetValues().flat().map(String);
     expect(valeurs.some((v) => v.includes('awaiting approval'))).toBe(true); // moratoire non validé du jeu
 
-    await telecharger('semestre=1', c.RF!).expect(403);
+    await telecharger('semestre=1', c.RF!).expect(200); // F-15 L, comme la liste
     await telecharger('semestre=3', c.GS!).expect(400);
   });
 });

@@ -38,6 +38,7 @@ Toutes les routes sont préfixées par `/api/v1`, échangent du JSON et déclare
 | GET | `/formations?annee=` | Formations (niveau, filière, spécialité) | F-02 L |
 | POST | `/formations` | Créer une formation | F-02 E |
 | GET | `/specialites` | Spécialités par filière | F-02 L |
+| GET | `/referentiel/cycles`, `/referentiel/niveaux`, `/referentiel/filieres`, `/referentiel/specialites` | Listes du référentiel pour les listes déroulantes : code, intitulés français et anglais, ordre et cycle (niveaux), filière (spécialités), ouverture (`actif`) | connecté |
 | POST | `/specialites` | Créer une spécialité | F-02 E |
 | GET | `/formations/{id}/ues` | UE et matières d'une formation | F-03 L |
 | POST | `/formations/{id}/ues` | Créer une UE | F-03 E |
@@ -80,6 +81,7 @@ Toutes les routes sont préfixées par `/api/v1`, échangent du JSON et déclare
 | GET | `/etudiants/{id}/acquis` | Acquis (parcours) | F-60 L |
 | POST | `/etudiants/{id}/acquis` | Acquis historique | F-59 E |
 | POST | `/acquis/{id}/valider` | Valider un acquis historique | F-59 V |
+| POST | `/acquis/{id}/annuler` | Annuler un acquis (motif) | F-59 V |
 
 ### Inscriptions, paiements, moratoires, parcours
 
@@ -98,6 +100,9 @@ Toutes les routes sont préfixées par `/api/v1`, échangent du JSON et déclare
 | POST | `/inscriptions/{id}/programme/generer` | Générer (RG-19) | F-58 E |
 | POST | `/inscriptions/{id}/programme/lignes` | Ajouter une dette | F-58 E |
 | POST | `/inscriptions/{id}/programme/valider` | Valider le programme | F-58 V |
+| POST | `/inscriptions/{id}/programme/rouvrir` | Rouvrir un programme validé (motif) ; refusé dès qu'une copie existe | F-58 V |
+| POST | `/lignes-programme/{id}/retirer` | Retirer (ANNULER) ou dispenser (DISPENSER) une ligne d'un programme non validé (motif) | F-58 E |
+| POST | `/programmes/generer` | Générer les programmes d'une formation ou d'une année | F-58 E |
 
 ### Évaluations et sessions
 
@@ -165,9 +170,9 @@ Toutes les routes sont préfixées par `/api/v1`, échangent du JSON et déclare
 | POST | `/imports` | Déposer un fichier (type) et obtenir l'aperçu | F-06, F-07, F-17 ou F-59 E |
 | POST | `/imports/{id}/correspondance` | Associer les colonnes | même droit |
 | POST | `/imports/{id}/executer` | Importer les lignes valides (transaction) | même droit |
-| GET | `/parametrage/modele?annee=&contenu=VIDE\|ACTUEL&feuilles=&langue=` | Générer le classeur de paramétrage (É-27, RG-45) | F-71 E ou L |
+| GET | `/parametrage/modele?annee=&contenu=VIDE\|ACTUEL&feuilles=&langue=` | Générer le classeur de paramétrage (É-27, RG-45) ; journal `MODELE_PARAMETRAGE_GENERE` | F-71 L |
 | POST | `/imports` (type `PARAMETRAGE`) | Analyser un classeur de paramétrage rempli : rapport par feuille, sans écriture | F-71 E |
-| GET | `/imports/{id}/rapport` | Classeur d'origine avec la colonne « Résultat de l'analyse » | F-71 E ou L |
+| GET | `/imports/{id}/rapport` | Classeur d'origine avec la colonne « Résultat de l'analyse » | droit du type du lot (F-71 L) |
 | GET | `/enseignants`, `/salles` | Référentiels | F-49 L, F-50 L |
 | GET | `/affectations?annee=&formation=&enseignant=` | Affectations des enseignants aux matières | F-67 L |
 | GET | `/enseignants/{id}/effectifs` | Effectifs et volume horaire d'un enseignant | F-51 L |
@@ -190,6 +195,7 @@ Toutes les routes sont préfixées par `/api/v1`, échangent du JSON et déclare
 | POST | `/sauvegardes` | Sauvegarde à la demande | F-56 E |
 | GET | `/sante` | Point de santé sans authentification : statut, base, stockage, traduction, version (aucune donnée métier) | — |
 | GET | `/moi` | Compte connecté : nom, profils, droits, langue | connecté |
+| GET | `/tableau-de-bord?annee=` | Tableau de bord (É-02) : bandeau, cartes « À faire » des droits de l'utilisateur (DA-49), sessions de l'année, indicateurs clés (F-47 L) ; aucune identité d'étudiant | connecté |
 | PATCH | `/moi/langue` | Changer la langue d'interface (FR, EN) | connecté |
 | POST | `/auth/connexion`, `/auth/deconnexion`, `/auth/mot-de-passe` | Authentification | public / connecté |
 

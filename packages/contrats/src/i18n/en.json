@@ -252,7 +252,16 @@
     "programme": {
       "perimetreRequis": "Choose a programme or a year.",
       "dejaValide": "This programme has already been validated.",
-      "vide": "This programme has no line: generate it first."
+      "vide": "This programme has no line: generate it first.",
+      "nonValide": "This programme is not validated: there is nothing to reopen.",
+      "copiesExistantes": "Scripts are already recorded for this student: the programme can no longer be reopened.",
+      "detteStatut": "A carried-over course can only be added to the programme of a conditionally promoted student.",
+      "detteNiveau": "Course {{code}} is not a course of a lower level of the same cycle this year.",
+      "ligneExistante": "Course {{code}} is already in the programme.",
+      "detteLimiteUe": "Carried-over course refused: the limit of {{max}} failed units allowed for conditional promotion is reached.",
+      "detteLimiteCredits": "Carried-over course refused: the limit of {{max}} owed credits allowed for conditional promotion is reached.",
+      "ligneDejaRetiree": "This line is already withdrawn or exempted.",
+      "referencePv": "Enter the report reference (80 characters at most)."
     },
     "anonymat": {
       "confirmation": "Type LEVER to confirm lifting anonymity."
@@ -299,6 +308,29 @@
       "rattrapageNormale": "The resit session is created from a normal session.",
       "sansAdmisRattrapage": "No student is admitted to the resit: there is no resit session to create.",
       "matiereHorsSession": "This course or teaching unit does not belong to the session's semester."
+    },
+    "parametrage": {
+      "structure": "This file does not have the structure of the set-up workbook. Download a new template from this screen.",
+      "feuilleInconnue": "Unknown sheet: choose among FORMATIONS, UE, MATIERES, REGLES, ENSEIGNANTS, AFFECTATIONS, COMPTES.",
+      "anneeInconnue": "The file's academic year does not exist in the application.",
+      "obligatoire": "Column \"{{colonne}}\" is mandatory.",
+      "doublon": "Key {{cle}} already appears on row {{premiere}}.",
+      "formationInconnue": "Programme {{formation}} exists neither in the year nor in the Formations sheet.",
+      "ueInconnue": "Unit {{ue}} of {{formation}} exists neither in the year nor in the UE sheet.",
+      "matiereInconnue": "Course {{matiere}} of {{formation}} exists neither in the year nor in the Matières sheet.",
+      "enseignantInconnu": "Teacher {{code}} exists neither in the application nor in the Enseignants sheet.",
+      "valeurIllisible": "Value \"{{valeur}}\" cannot be read.",
+      "parametreInconnu": "Parameter {{parametre}} does not exist in the rule set.",
+      "dateNonModifiable": "The start date of an existing assignment cannot be changed by file: close it and create a new one on screen.",
+      "responsableEnDouble": "Course {{matiere}} already has a head in this file (row {{premiere}}).",
+      "derogation": "Combining profiles \"{{profil}}\" and \"{{autre}}\" is subject to a condition: assign it from the accounts screen, with the reason for the exemption.",
+      "erreursPresentes": "The file contains errors: correct them and upload it again. Nothing has been written.",
+      "rienAAppliquer": "This batch is not a set-up workbook."
+    },
+    "acquis": {
+      "existant": "A credit {{code}} already exists ({{annee}}).",
+      "nonValidable": "Only a non-validated, non-cancelled historical credit can be validated.",
+      "dejaAnnule": "This credit is already cancelled."
     }
   },
   "imports": {
@@ -664,5 +696,98 @@
     "retenue": "Results withheld — payment",
     "decisionJury": "Jury decision of {{date}}",
     "compensee": "(C)"
+  },
+  "tableau": {
+    "vide": "Nothing pending for you.",
+    "cartes": {
+      "IMPORTS_EN_ATTENTE": "Imports awaiting validation",
+      "ETUDIANTS_SECOURS_NON_CONFIRMES": "Unconfirmed emergency student records",
+      "REQUETES_NON_TRANSMISES": "Received complaints not forwarded",
+      "DOSSIERS_PREINSCRIPTION": "Pre-registration files to process",
+      "PROGRAMMES_A_GENERER": "Programmes of repeating and conditionally promoted students to generate",
+      "EN_TETES_MANQUANTS": "Students without a script header",
+      "NOTES_TD_MANQUANTES": "Missing tutorial marks",
+      "COPIES_SANS_NOTE": "Scripts without a mark",
+      "EPREUVES_A_CONTROLER": "Examinations to check",
+      "NOTES_TD_A_VALIDER": "Tutorial marks to validate",
+      "REQUETES_A_TRAITER": "Complaints to process",
+      "PROGRAMMES_A_VALIDER": "Programmes to validate",
+      "ACQUIS_A_VALIDER": "Historical credits to validate",
+      "SESSIONS_PV_PROVISOIRE": "Sessions with a provisional report",
+      "ANNULATIONS_PAIEMENT": "Payment cancellations to validate",
+      "ANNEES_A_VALIDER": "Academic years to open",
+      "JEUX_REGLES_A_VALIDER": "Assessment rules to validate",
+      "PROFILS_A_VALIDER": "Profile assignments to validate",
+      "AFFECTATIONS_A_VALIDER": "Teacher assignments to validate",
+      "ETABLISSEMENT_A_VALIDER": "Institution identity to validate",
+      "MORATOIRES_A_VALIDER": "Payment deferrals to validate",
+      "CORRECTIONS_A_VALIDER": "Identity corrections to validate"
+    },
+    "indicateurs": {
+      "inscrits": "Registered",
+      "payantsS1": "Authorised S1",
+      "payantsS2": "Authorised S2"
+    }
+  },
+  "parametrage": {
+    "colonnes": {
+      "niveau": "Level",
+      "filiere": "Field",
+      "specialite": "Specialty",
+      "formation": "Programme",
+      "code": "Code",
+      "intitule": "Title",
+      "intituleEn": "English title",
+      "semestre": "Semester",
+      "credits": "Credits",
+      "creditsMatieres": "Course credits (calculated)",
+      "controle": "Check (calculated)",
+      "ue": "Unit code",
+      "poidsEe": "% exam",
+      "poidsTd": "% tutorial",
+      "poidsTpe": "% personal work",
+      "modeTd": "Tutorial mode",
+      "parametre": "Parameter",
+      "valeur": "Value",
+      "nom": "Surname",
+      "prenoms": "First names",
+      "grade": "Grade",
+      "departement": "Department",
+      "telephone": "Telephone",
+      "courriel": "Email",
+      "actif": "Active (Y/N)",
+      "matiere": "Course code",
+      "enseignant": "Teacher identifier",
+      "role": "Role",
+      "groupeTd": "Tutorial group",
+      "dateDebut": "Start date",
+      "identifiant": "Login",
+      "profils": "Profiles (comma-separated codes)",
+      "resultat": "Analysis result"
+    },
+    "lisezMoi": {
+      "titre": "Academic year set-up workbook — FSEG",
+      "version": "Template version",
+      "annee": "Academic year",
+      "anneeId": "Year identifier (do not change)",
+      "genereLe": "Generated on",
+      "mode": "Instructions: fill in the yellow (mandatory) and white (optional) cells; pick the values of green cells from the list; grey columns are calculated. Do not rename or delete any sheet or column. Deleting a row deletes nothing: put \"N\" in the Active column to deactivate. An empty optional cell changes nothing."
+    },
+    "oui": "Y",
+    "non": "N",
+    "ok": "OK",
+    "resultat": {
+      "CREATION": "Creation",
+      "MODIFICATION": "Change",
+      "DESACTIVATION": "Deactivation",
+      "INCHANGEE": "Unchanged",
+      "ERREUR": "Error",
+      "IGNOREE": "Sheet ignored: your profile does not allow this function."
+    },
+    "controles": {
+      "ponderation": "Percentages do not add up to 100",
+      "credits": "Credits differ from the sum of the courses"
+    },
+    "motif": "Set-up by file (batch {{lot}})"
   }
 }

@@ -626,6 +626,7 @@ erDiagram
 | acquisId | TEXT | FK → Acquis.id | non |  | acquis qui justifie la dispense |
 | noteTdReportee | NUMERIC(5,2) |  | non |  | note de TD de l'année précédente si conservée (RG-21) |
 | motif | TEXT |  | non |  | obligatoire pour une ligne ajoutée ou retirée à la main |
+| referencePv | TEXT |  | non |  | DETTE (RG-22) : référence du PV qui a fixé la dette |
 | annulee | BOOLEAN |  | oui | false |  |
 | creeParId | TEXT |  | oui |  |  |
 | creeLe | TIMESTAMP |  | oui | date et heure courantes | Date et heure de création |

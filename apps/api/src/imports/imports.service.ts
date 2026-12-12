@@ -79,11 +79,18 @@ export class ImportsService {
     const classeur = await lireClasseur(fichier.buffer, fichier.originalname);
     const auteurId = contexteCourant()!.utilisateurId!;
 
-    // Correspondance mémorisée : celle du dernier import validé du même type par le même utilisateur (É-05 critère 4),
-    // si ses en-têtes sont les mêmes ; sinon, reconnaissance des en-têtes.
+    // Correspondance mémorisée (É-05 critère 4) : celle du dernier import exécuté, du même type, par le même utilisateur
+    // et avec les mêmes en-têtes ; sinon, reconnaissance des en-têtes. Le plus récent est le dernier exécuté (valideLe),
+    // pas le dernier déposé : un lot déposé plus tôt peut être exécuté plus tard.
     const precedent = await this.prisma.client.lotImport.findFirst({
-      where: { type, auteurId, statut: 'VALIDE' },
-      orderBy: { creeLe: 'desc' },
+      where: {
+        type,
+        auteurId,
+        statut: 'VALIDE',
+        valideLe: { not: null },
+        mappingColonnes: { path: ['entetes'], equals: classeur.entetes },
+      },
+      orderBy: [{ valideLe: 'desc' }, { creeLe: 'desc' }],
     });
     const memorisee = precedent?.mappingColonnes as { entetes?: string[]; correspondance?: Correspondance } | null;
     const correspondance =

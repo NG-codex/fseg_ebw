@@ -22,9 +22,11 @@ RUN pnpm --filter @fseg/api deploy --prod --legacy /sortie/apps/api \
       cible="$(readlink -f /sortie/apps/api/node_modules/@fseg/$p)"; rm -rf "$cible/dist"; cp -r packages/$p/dist "$cible/dist"; \
     done \
  && rm -rf /sortie/apps/api/src /sortie/apps/api/test
-# Outil de migration (CLI Prisma et dotenv, versions du verrou) à la racine, avec le schéma et ses migrations.
+# Outil de migration (CLI Prisma et dotenv, versions du verrou) à la racine, avec le schéma et ses migrations ; même
+# version imposée d'effect que l'espace de travail (overrides de pnpm-workspace.yaml).
 RUN mkdir -p /sortie/migration && cd /sortie/migration \
- && node -e "const v=p=>require('/depot/node_modules/'+p+'/package.json').version;require('fs').writeFileSync('package.json',JSON.stringify({private:true,type:'module',dependencies:{prisma:v('prisma'),dotenv:v('dotenv')}}))" \
+ && export EFFECT="$(sed -n 's/^  effect: *//p' /depot/pnpm-workspace.yaml)" \
+ && node -e "const v=p=>require('/depot/node_modules/'+p+'/package.json').version;require('fs').writeFileSync('package.json',JSON.stringify({private:true,type:'module',dependencies:{prisma:v('prisma'),dotenv:v('dotenv')},overrides:{effect:process.env.EFFECT}}))" \
  && npm install --omit=dev --no-audit --no-fund \
  && cp -r /depot/prisma /depot/prisma.config.ts /sortie/migration/
 
@@ -40,9 +42,13 @@ COPY docs/habilitations.yaml ./docs/habilitations.yaml
 COPY deploiement/docker/api-demarrage.sh /usr/local/bin/api-demarrage
 # Chromium sans interface (« headless shell », le seul qu'utilise le moteur d'édition ; version du verrou), ses
 # bibliothèques système, et OpenSSL pour le moteur de migration de Prisma.
-RUN apt-get update && apt-get install -y --no-install-recommends openssl \
+# Mises à jour de sécurité de Debian (analyse Trivy de l'intégration continue) ; npm et corepack retirés : l'image
+# n'en a pas besoin à l'exécution et ils embarquent leurs propres dépendances vulnérables.
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends openssl \
  && node apps/api/node_modules/playwright/cli.js install --with-deps --only-shell chromium \
  && rm -rf /var/lib/apt/lists/* \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+           /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
  && mkdir -p /var/lib/fseg && chown node:node /var/lib/fseg && chmod 755 /usr/local/bin/api-demarrage
 USER node
 EXPOSE 3000

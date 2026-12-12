@@ -13,7 +13,11 @@ import type { Config } from './config/config.js';
 export async function creerApplication(config: Config): Promise<NestExpressApplication> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule.pour(config), { bufferLogs: true });
   app.useLogger(app.get(Logger));
-  app.set('trust proxy', 'loopback'); // Nginx sur le même serveur : adresse IP réelle du poste (X-Forwarded-For)
+  // Adresse IP réelle du poste (X-Forwarded-For) donnée par les seuls mandataires de confiance (Nginx).
+  app.set(
+    'trust proxy',
+    config.PROXY_DE_CONFIANCE.split(',').map((m) => m.trim()),
+  );
   app.use(helmet());
   app.use(cookieParser());
   app.use(middlewareContexte(config.LANGUE_PAR_DEFAUT)); // avant les journaux : la corrélation est la même partout

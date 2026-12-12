@@ -15,7 +15,7 @@ Deux entrées, même données :
 
 Les actions Remplacer et Annuler ouvrent une fenêtre modale avec motif ; Refuser en lot ouvre `ConfirmationSensible`.
 
-Actions : Proposer (GS) ; Valider / Refuser (RF, en lot) ; Remplacer (GS : date de fin + motif, puis nouvelle affectation) ; Annuler (GS, motif) ; « Reprendre les affectations de l'année précédente » (GS, après duplication de la maquette, toutes proposées) ; Imprimer « Répartition des enseignements » (par département ou par niveau, PDF et Excel).
+Actions : Proposer (GS ; un second responsable validé en cours est refusé dès la proposition) ; Valider / Refuser (RF, en lot, tout ou rien ; un refus motivé annule l'affectation) ; Remplacer (GS : date de fin + motif, puis nouvelle affectation) ; Annuler (GS, motif) ; « Reprendre les affectations de l'année précédente » (GS, après duplication de la maquette, toutes proposées) ; Imprimer « Répartition des enseignements » (par département ou par niveau, PDF et Excel).
 
 ## Salles
 Nom* (unique), capacité* (entier > 0). Utilisées pour planifier les épreuves (`Epreuve.salleId`).
@@ -23,7 +23,8 @@ Nom* (unique), capacité* (entier > 0). Utilisées pour planifier les épreuves 
 ## Règles
 - Un enseignant qui a des affectations n'est jamais supprimé ; il peut être désactivé (ses affectations en cours doivent d'abord être clôturées).
 - Le nom imprimé sur un PV est celui du responsable dont l'affectation était en cours à la date de la session ; un PV déjà archivé ne change pas.
-- Une affectation n'est jamais supprimée : clôture ou annulation motivée, au journal.
+- Une affectation n'est jamais supprimée : clôture ou annulation motivée, au journal. La clôture prend effet aussitôt (statut CLOTUREE, date de fin) : l'affectation ne compte plus dans le périmètre de l'enseignant.
+- Identifiant de l'enseignant : forme `ENS-` suivie de 4 à 8 chiffres.
 
 ## Critères d'acceptation
 1. Effectif d'un enseignant = somme des inscrits des formations de ses matières pour l'année.

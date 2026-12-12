@@ -26,7 +26,7 @@ import {
 import { contexteCourant } from '../commun/contexte.js';
 import { corps } from '../commun/validation.js';
 import { Connecte } from '../comptes/droits.js';
-import { ParametrageModule } from '../parametrage/annees.service.js';
+import { ParametrageModule } from '../parametrage/parametrage.module.js';
 import { ImportsService } from './imports.service.js';
 
 const TAILLE_MAX = 10 * 1024 * 1024; // É-05 : 10 Mo

@@ -9,6 +9,7 @@
 - Gauche : formulaire.
 - Droite : **aperçu en direct** de l'en-tête et du cartouche sur une page de PV fictive (gabarit PV_UE avec données d'exemple).
 - Bas : historique des versions (version, date d'effet, auteur, validé par, « Voir »).
+- Aperçu : `POST /etablissement/apercu` (brouillon en cours et type de document) renvoie en phase 1 les **données** de l'aperçu (en-tête, signataires, pied de page et mention du type, éléments automatiques actifs et leur position) ; l'image rendue par le gabarit viendra avec le moteur d'édition (I1-10).
 
 ## Champs
 | Champ | Règle |
@@ -16,15 +17,15 @@
 | Langue de saisie | français (par défaut) ou anglais : les textes se saisissent dans cette langue, l'autre est traduite automatiquement (RG-41) |
 | Nom de l'université, nom de la faculté | obligatoires, dans la langue de saisie ; traduction affichée aussitôt à côté, corrigeable |
 | Sigles université / faculté | obligatoires, majuscules (non traduits) |
-| Lignes d'en-tête | 1 à 8 lignes dans la langue de saisie, casse conservée. Exemple constaté : « RÉPUBLIQUE DU CAMEROUN », « Paix – Travail – Patrie », « UNIVERSITÉ D'EBOLOWA », « FACULTÉ DES SCIENCES ÉCONOMIQUES ET DE GESTION ». En face de chaque ligne, sa traduction (« REPUBLIC OF CAMEROON », « Peace – Work – Fatherland », « THE UNIVERSITY OF EBOLOWA », « FACULTY OF ECONOMICS AND MANAGEMENT ») avec une pastille d'origine : « Glossaire », « Traduction automatique — à relire » ou « Corrigée » ; bouton « Corriger » sur chaque ligne |
+| Lignes d'en-tête | 1 à 8 lignes dans la langue de saisie, casse conservée, 80 caractères au plus par ligne, chaque ligne avec sa traduction (même nombre de lignes dans les deux langues). Exemple constaté : « RÉPUBLIQUE DU CAMEROUN », « Paix – Travail – Patrie », « UNIVERSITÉ D'EBOLOWA », « FACULTÉ DES SCIENCES ÉCONOMIQUES ET DE GESTION ». En face de chaque ligne, sa traduction (« REPUBLIC OF CAMEROON », « Peace – Work – Fatherland », « THE UNIVERSITY OF EBOLOWA », « FACULTY OF ECONOMICS AND MANAGEMENT ») avec une pastille d'origine : « Glossaire », « Traduction automatique — à relire » ou « Corrigée » ; bouton « Corriger » sur chaque ligne |
 | Disposition | « Français à gauche · logo au centre · anglais à droite » (par défaut, modèle des documents de la faculté) ou « logo · texte · logo » |
-| Logo central (ou logos gauche et droit selon la disposition) | PNG ou JPG, 2 Mo max, 300 × 300 px min ; aperçu ; recadrage carré proposé |
+| Logo central (ou logos gauche et droit selon la disposition) | PNG ou JPG, 2 Mo max, 300 × 300 px min (format et dimensions contrôlés par le serveur sur le contenu du fichier, `POST /etablissement/logos`) ; aperçu ; recadrage carré proposé ; servi sans connexion (page de connexion) |
 | Second logo central (facultatif) | Imprimé à droite du premier, séparé d'un filet vertical (modèle de la FSEG du 08/12/2026 : université à gauche, faculté à droite) ; laisser vide pour un seul logo |
 | Ligne de coordonnées | Imprimée sous l'en-tête : « BP 118 Ebolowa \| Tél. … \| Email : … » |
 | Pied de page commun | 0 à 3 lignes dans la langue de saisie (adresse, boîte postale, téléphone, courriel, site), traduites automatiquement comme l'en-tête ; même disposition (français à gauche, anglais à droite) ou une seule ligne centrée |
 | Mentions de pied par type de document | pour chaque type (PV des notes, PV de synthèse, relevé, attestation, listes…) : une mention facultative, en deux langues ; ex. relevé : « Il n'est délivré qu'un seul exemplaire du présent relevé. Toute rature ou surcharge l'annule. » |
 | Éléments automatiques du pied | cases à cocher et position : pagination « Page x/y », date d'édition, référence de l'exécution de calcul, version de l'en-tête, empreinte du document définitif |
-| Signataires par type de document | pour chaque type de PV et relevé : liste ordonnée de (qualité*, nom) ; ex. PV_UE : « Le Président du jury », « Le Doyen » ; la qualité est traduite automatiquement comme l'en-tête (« The Dean ») |
+| Signataires par type de document | pour chaque type de PV et relevé : liste ordonnée de (qualité*, qualité en anglais*, nom), 6 au plus ; ex. PV_UE : « Le Président du jury », « Le Doyen » ; la qualité sera traduite automatiquement comme l'en-tête (« The Dean ») ; saisie à la main en phase 1 |
 | Date d'effet | ≥ aujourd'hui |
 
 ## Onglet « Glossaire de traduction » (F-68)
@@ -33,9 +34,9 @@ Liste des traductions mémorisées : texte source, langue, traduction, origine, 
 ## Actions
 | Action | Profil | Effet |
 | --- | --- | --- |
-| Enregistrer le brouillon | GS | nouvelle version non en vigueur |
+| Enregistrer le brouillon | GS | nouvelle version non en vigueur (`POST /etablissement/versions`) ; un brouillon se modifie par `PATCH` avec le contenu complet du formulaire et la version lue |
 | Soumettre | GS | en attente de validation |
-| Valider | RF | devient la version en vigueur à la date d'effet ; l'ancienne reste dans l'historique ; un avertissement rappelle les lignes « Traduction automatique — à relire » (non bloquant) |
+| Valider | RF | devient la version en vigueur à la date d'effet (aussitôt si elle est arrivée, sinon à la première consultation qui la suit) ; l'ancienne reste dans l'historique ; un avertissement rappelle les lignes « Traduction automatique — à relire » (non bloquant) |
 | Corriger une traduction | GS | met à jour la ligne et le glossaire (F-68) ; la correction sert ensuite partout |
 
 ## Critères d'acceptation

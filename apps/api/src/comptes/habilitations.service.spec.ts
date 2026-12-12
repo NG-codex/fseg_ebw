@@ -63,4 +63,44 @@ describe('habilitations (invariants 4 et 11)', () => {
     expect(h.perimetres(['RF'], 'F-09', 'L')).toEqual(new Set());
     expect(h.perimetres(['GS'], 'F-99', 'L')).toEqual(new Set());
   });
+
+  it('compatibilité : mode STRICTE sans bloc « separation », cumuls incompatibles et sous condition, profils à valider', () => {
+    const h = service(fichier(YAML_TEST));
+    expect(h.modeSeparation).toBe('STRICTE');
+    expect(h.profilsComposes()).toEqual({});
+    expect(h.cumul('GS', 'RF')).toBeNull();
+    expect(h.aValider('GS')).toBe(false);
+    expect(h.droitsDuProfil('RF')).toEqual([{ fonction: 'F-01', niveau: 'V' }]);
+    expect(h.libelleFonction('F-01')).toBe('Années');
+    expect(h.libelleFonction('F-inconnue')).toBe('F-inconnue');
+
+    const complet = service(
+      fichier(`${YAML_TEST}
+separation: { mode: EQUIPE_REDUITE, profils_composes: { AGENT: [GS, ENS] } }
+incompatibilites: [[GS, ENS]]
+sous_condition: [{ profils: [RF, GS], condition: "Contrôle du journal" }]
+validation_affectation: [RF]
+`),
+    );
+    expect(complet.modeSeparation).toBe('EQUIPE_REDUITE');
+    expect(complet.profilsComposes()).toEqual({ AGENT: ['GS', 'ENS'] });
+    expect(complet.cumul('ENS', 'GS')).toEqual({ nature: 'INCOMPATIBLE' });
+    expect(complet.cumul('GS', 'RF')).toEqual({ nature: 'SOUS_CONDITION', condition: 'Contrôle du journal' });
+    expect(complet.aValider('RF')).toBe(true);
+  });
+
+  it('règles de cumul citant un profil inconnu, ou profil composé portant le nom d’un profil : démarrage refusé', () => {
+    const base = 'profils: [GS]\nlibelles: { GS: G }\nfonctions:\n  F-01: { libelle: x, droits: { GS: E } }\n';
+    expect(() => lireFichierHabilitations(fichier(`${base}incompatibilites: [[GS, XX]]\n`))).toThrow(/XX/);
+    expect(() =>
+      lireFichierHabilitations(fichier(`${base}sous_condition: [{ profils: [YY, GS], condition: c }]\n`)),
+    ).toThrow(/YY/);
+    expect(() => lireFichierHabilitations(fichier(`${base}validation_affectation: [ZZ]\n`))).toThrow(/ZZ/);
+    expect(() =>
+      lireFichierHabilitations(fichier(`${base}separation: { mode: STRICTE, profils_composes: { GS: [GS] } }\n`)),
+    ).toThrow(/déjà un profil/);
+    expect(() =>
+      lireFichierHabilitations(fichier(`${base}separation: { mode: STRICTE, profils_composes: { C: [WW] } }\n`)),
+    ).toThrow(/WW/);
+  });
 });

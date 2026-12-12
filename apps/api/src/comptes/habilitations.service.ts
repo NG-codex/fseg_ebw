@@ -27,18 +27,43 @@ const FichierSchema = z
         condition: z.record(z.string(), z.string()).optional(),
       }),
     ),
+    // RG-50 : mode de séparation des tâches et profils composés (« Agent CISI »). Sans bloc : mode STRICTE.
+    separation: z
+      .object({
+        mode: z.enum(['STRICTE', 'EQUIPE_REDUITE']),
+        profils_composes: z.record(z.string(), z.array(z.string()).min(1)).optional(),
+      })
+      .passthrough()
+      .optional(),
+    incompatibilites: z.array(z.tuple([z.string(), z.string()])).optional(),
+    sous_condition: z.array(z.object({ profils: z.tuple([z.string(), z.string()]), condition: z.string() })).optional(),
+    validation_affectation: z.array(z.string()).optional(),
   })
   .passthrough()
   .superRefine((h, ctx) => {
     const connus = new Set(h.profils);
+    const verifier = (ou: string, p: string) => {
+      if (!connus.has(p)) ctx.addIssue({ code: 'custom', message: `${ou} : profil inconnu ${p}` });
+    };
     for (const [f, def] of Object.entries(h.fonctions)) {
-      for (const p of Object.keys(def.droits ?? {})) {
-        if (!connus.has(p)) ctx.addIssue({ code: 'custom', message: `${f} : profil inconnu ${p}` });
-      }
+      for (const p of Object.keys(def.droits ?? {})) verifier(f, p);
+    }
+    for (const paire of h.incompatibilites ?? []) paire.forEach((p) => verifier('incompatibilites', p));
+    for (const c of h.sous_condition ?? []) c.profils.forEach((p) => verifier('sous_condition', p));
+    for (const p of h.validation_affectation ?? []) verifier('validation_affectation', p);
+    for (const [compose, membres] of Object.entries(h.separation?.profils_composes ?? {})) {
+      if (connus.has(compose))
+        ctx.addIssue({ code: 'custom', message: `profils_composes : ${compose} est déjà un profil` });
+      membres.forEach((p) => verifier(`profils_composes.${compose}`, p));
     }
   });
 
 export type FichierHabilitations = z.infer<typeof FichierSchema>;
+
+export type ModeSeparation = 'STRICTE' | 'EQUIPE_REDUITE';
+
+// Nature d'un cumul de deux profils (matrice de compatibilité, partie 86).
+export type Cumul = { nature: 'INCOMPATIBLE' } | { nature: 'SOUS_CONDITION'; condition: string };
 
 export function lireFichierHabilitations(chemin: string): FichierHabilitations {
   const resultat = FichierSchema.safeParse(YAML.parse(readFileSync(chemin, 'utf8')));
@@ -73,6 +98,49 @@ export class HabilitationsService {
 
   fonctions(): string[] {
     return Object.keys(this.h.fonctions);
+  }
+
+  libelleFonction(fonction: string): string {
+    return this.h.fonctions[fonction]?.libelle ?? fonction;
+  }
+
+  // Droits accordés à un profil, fonction par fonction (GET /habilitations).
+  droitsDuProfil(profil: string): { fonction: string; niveau: NiveauDroit }[] {
+    return Object.entries(this.h.fonctions)
+      .filter(([, def]) => def.droits?.[profil])
+      .map(([fonction, def]) => ({ fonction, niveau: def.droits![profil]! }));
+  }
+
+  // ── Compatibilité des profils (F-53, RG-50, partie 86)
+
+  get modeSeparation(): ModeSeparation {
+    return this.h.separation?.mode ?? 'STRICTE';
+  }
+
+  // Profils composés (ex. AGENT_CISI → GS, OSE, OSN, RE, SJ), attribués en une fois (RG-50, H1).
+  profilsComposes(): Record<string, string[]> {
+    return this.h.separation?.profils_composes ?? {};
+  }
+
+  incompatibilites(): [string, string][] {
+    return this.h.incompatibilites ?? [];
+  }
+
+  sousCondition(): { profils: [string, string]; condition: string }[] {
+    return this.h.sous_condition ?? [];
+  }
+
+  // Le cumul de deux profils est-il interdit (mode STRICTE), soumis à condition, ou libre (null) ?
+  cumul(a: string, b: string): Cumul | null {
+    const paire = (p: readonly string[]) => (p[0] === a && p[1] === b) || (p[0] === b && p[1] === a);
+    if (this.incompatibilites().some(paire)) return { nature: 'INCOMPATIBLE' };
+    const condition = this.sousCondition().find((c) => paire(c.profils));
+    return condition ? { nature: 'SOUS_CONDITION', condition: condition.condition } : null;
+  }
+
+  // L'affectation de ce profil doit-elle être validée (validation_affectation : RE et SJ par RF) ?
+  aValider(profil: string): boolean {
+    return (this.h.validation_affectation ?? []).includes(profil);
   }
 
   // Le niveau demandé est-il accordé par au moins un des profils ? (V ou E accordent aussi L.)

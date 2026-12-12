@@ -19,15 +19,18 @@ export class ValidationZod<S extends z.ZodType> implements PipeTransform<unknown
     const resultat = this.schema.safeParse(valeur, { reportInput: true });
     if (resultat.success) return resultat.data;
     const langue = contexteCourant()?.langue ?? 'FR';
+    // Un problème « custom » peut porter des paramètres du message (ex. code et total des pourcentages, RG-02).
+    const parametres = (i: (typeof resultat.error.issues)[number]) =>
+      (i as { params?: Record<string, unknown> }).params ?? {};
     const problemes = resultat.error.issues.map((i) => ({
       champ: i.path.join('.'),
-      message: traduire(cleDuProbleme(i.message), langue),
+      message: traduire(cleDuProbleme(i.message), langue, parametres(i)),
     }));
     const premier = resultat.error.issues[0];
     throw erreurs.validation({
       champ: problemes[0]?.champ || undefined,
       cle: cleDuProbleme(premier?.message ?? ''),
-      params: { problemes },
+      params: { ...(premier ? parametres(premier) : {}), problemes },
       // La valeur reçue est rangée sous le nom de son champ, pour que le masquage des journaux s'applique
       // (un mot de passe invalide n'apparaît jamais, une note seulement hors production).
       details: resultat.error.issues.map((i) => ({

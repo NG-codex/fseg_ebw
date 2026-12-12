@@ -1,4 +1,5 @@
-import { hacherMotDePasse, verifierMotDePasse } from './mot-de-passe.js';
+import { NouveauMotDePasseSchema } from '@fseg/contrats';
+import { genererMotDePasseProvisoire, hacherMotDePasse, verifierMotDePasse } from './mot-de-passe.js';
 
 describe('mots de passe (É-01 critère 5, dossier § 9)', () => {
   it('hache en argon2id avec les paramètres retenus (DA-26)', async () => {
@@ -19,5 +20,14 @@ describe('mots de passe (É-01 critère 5, dossier § 9)', () => {
 
   it('un hachage illisible est refusé sans lever d’erreur', async () => {
     expect(await verifierMotDePasse('pas-un-hachage', 'Exemple-2026')).toBe(false);
+  });
+
+  it('mot de passe provisoire : conforme à la règle de É-01, différent à chaque tirage', () => {
+    const tirages = new Set(Array.from({ length: 50 }, () => genererMotDePasseProvisoire()));
+    expect(tirages.size).toBe(50);
+    for (const m of tirages) {
+      expect(m).toMatch(/^[A-Za-z2-9]{4}-[A-Za-z2-9]{4}-[A-Za-z2-9]{4}$/);
+      expect(NouveauMotDePasseSchema.safeParse(m).success).toBe(true);
+    }
   });
 });

@@ -23,6 +23,7 @@ export const CHAMPS_SECRETS = new Set([
   'codeTotp',
   'jeton',
   'cookie',
+  'motDePasseProvisoire',
 ]);
 
 // Masqués en mode `masque` (production). Toute donnée nominative ou toute note y figure : le test

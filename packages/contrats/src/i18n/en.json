@@ -11,7 +11,17 @@
       "grilleOrdre": "The minimums of the grading scale must increase, with no duplicate.",
       "tranchesOrdre": "Statistical bands must start at 0 and increase.",
       "droitsIncoherents": "The semester 1 threshold cannot exceed the semester 2 threshold, nor can that exceed the total fees.",
-      "bordereauIncoherent": "The pre-registration slip amount must equal the pre-registration fee plus the medical fee."
+      "bordereauIncoherent": "The pre-registration slip amount must equal the pre-registration fee plus the medical fee.",
+      "seuilHorsBornes": "The threshold must be between 0 and 20.",
+      "totalTd": "Attendance and continuous assessment must add up to 20.",
+      "decimales": "Rounding is to 0, 1 or 2 decimals.",
+      "delaiRequetes": "The deadline must be between 1 and 60 days.",
+      "testPonderation": "Choose a subject or enter its weighting.",
+      "testNoteTd": "Enter the tutorial mark, or attendance and continuous assessment.",
+      "testBornesTd": "Attendance cannot exceed {{presenceMax}} and continuous assessment {{controleContinuMax}}.",
+      "testNoteTpe": "Enter the personal work mark.",
+      "brouillonExistant": "Version {{numero}} is already being prepared: edit it or have it validated.",
+      "aucunJeu": "No rule set is defined for this year."
     },
     "api": {
       "VALIDATION": "Some of the information entered is not valid. Correct the highlighted fields.",
@@ -29,7 +39,12 @@
       "TROP_VOLUMINEUX": "The file or data sent is too large.",
       "ERREUR_INTERNE": "An unexpected error occurred. Give this reference to the administrator: {{correlation}}.",
       "MOT_DE_PASSE_A_CHANGER": "You must change your password first.",
-      "ORIGINE_REFUSEE": "This request does not come from the application and was refused."
+      "ORIGINE_REFUSEE": "This request does not come from the application and was refused.",
+      "RESPONSABLE_EXISTANT": "This subject already has a current lead teacher.",
+      "IDENTIFIANT_DEJA_UTILISE": "This username already exists or has already been used: a username is never reassigned.",
+      "PROFILS_INCOMPATIBLES": "These profiles cannot be assigned to the same person.",
+      "DERNIER_ADMINISTRATEUR": "Not possible on the last active administrator: the application would be left without an administrator.",
+      "PROPRE_COMPTE": "Not possible on your own account."
     },
     "motDePasse": {
       "tropCourt": "The password must be at least 10 characters long.",
@@ -91,6 +106,80 @@
       "matriculeFormat": "The student ID must look like 26EM0001A.",
       "matriculeExistant": "Student ID {{matricule}} already exists.",
       "formationFermee": "This programme does not belong to an open year."
+    },
+    "maquette": {
+      "credits": "Credits must be greater than 0, with at most two decimals.",
+      "code": "The code must have 2 to 12 characters: capital letters, digits or hyphen.",
+      "intitule": "Enter the title (150 characters at most).",
+      "poids": "Each percentage is a whole number between 0 and 100.",
+      "ponderation": "The percentages of {{code}} add up to {{total}} % instead of 100 %.",
+      "ueCodeExistant": "The code {{code}} already exists in this programme.",
+      "matiereCodeExistant": "The code {{code}} already exists in this course unit.",
+      "ueSansMatiere": "A course unit contains at least one subject (without subject: {{ues}}).",
+      "ecartCredits": "Unit {{ue}}: {{declares}} credits declared, {{matieres}} credits in its subjects.",
+      "semestreVerrouille": "Marks have already been entered in semester {{semestre}} of this year: the credits, weightings and semester of its units and subjects can no longer change.",
+      "anneeCloturee": "The year {{annee}} is closed: its settings are read-only."
+    },
+    "formation": {
+      "referenceInconnue": "The code {{code}} matches no level, field or specialty of the reference data.",
+      "existante": "The programme {{formation}} already exists for this year.",
+      "troncCommun": "Level {{niveau}} is a common core: the programme has no specialty.",
+      "specialiteRequise": "From level {{niveau}} onwards, a programme has a specialty.",
+      "specialiteFiliere": "The specialty {{specialite}} does not belong to the field {{filiere}}.",
+      "cycleInactif": "The cycle {{cycle}} is not open: no programme can be created in it."
+    },
+    "annee": {
+      "libelle": "The label must look like 2026-2027, with two consecutive years.",
+      "dates": "The end date must follow the start date.",
+      "existante": "The year {{libelle}} already exists.",
+      "autreOuverte": "The year {{libelle}} is still open: close it before opening a new year.",
+      "sessionsNonVerrouillees": "All sessions must be locked.",
+      "cibleNonVide": "The year {{libelle}} already has a curriculum: duplication is only for a year without programmes.",
+      "memeAnnee": "Choose another year as the source."
+    },
+    "enseignant": {
+      "code": "The identifier must look like ENS-0142.",
+      "codeExistant": "The identifier {{code}} is already in use.",
+      "nom": "Enter the surname.",
+      "prenoms": "Enter the given names.",
+      "courriel": "Invalid email address.",
+      "affectationsEnCours": "First close this teacher's current assignments.",
+      "compteInconnu": "The user account to link cannot be found.",
+      "compteDejaLie": "This user account is already linked to another teacher."
+    },
+    "affectation": {
+      "volume": "Invalid number of hours.",
+      "enseignantInactif": "Choose an active teacher.",
+      "dateHorsAnnee": "The date must fall within the academic year.",
+      "dateFin": "The end date cannot precede the start date of the assignment.",
+      "responsableExistant": "This subject already has a lead teacher ({{nom}}, since {{depuis}}). Close that assignment to replace them."
+    },
+    "compte": {
+      "identifiant": "The username must have 3 to 30 characters: lowercase letters, digits and dots.",
+      "courriel": "Enter a valid email address.",
+      "validite": "The end of validity must follow the start.",
+      "profilInconnu": "The profile “{{profil}}” is not in the list of profiles.",
+      "derogationRequise": "Combining the profiles “{{profil}}” and “{{autre}}” is conditional ({{condition}}): the reason for the exemption is required.",
+      "confirmationIdentifiant": "The username you re-entered does not match the account.",
+      "validationPropre": "You cannot validate a profile assigned to yourself.",
+      "incompatibles": {
+        "generique": "The profile “{{profil}}” is incompatible with the profile “{{autre}}”: the same person would enter and check the same data.",
+        "OSE_OSN": "The same agent cannot enter both script headers and marks (anonymity / marks separation)."
+      }
+    },
+    "etablissement": {
+      "ligneVide": "A line cannot be empty: delete it.",
+      "ligneLongue": "A line has at most 80 characters.",
+      "sigle": "The acronym is written in capital letters, 15 characters at most.",
+      "lignesEntete": "The header has 1 to 8 lines.",
+      "lignesPied": "The common footer has at most 3 lines.",
+      "lignesAppariees": "Each French line must have its English translation.",
+      "logoInconnu": "This logo has not been uploaded: upload it first.",
+      "logoFormat": "Only PNG and JPG images are accepted.",
+      "logoTropPetit": "Image too small: 300 × 300 pixels minimum for sharp printing.",
+      "logoAbsent": "Choose an image to upload.",
+      "dateEffetPassee": "The effective date cannot be in the past.",
+      "aucuneVersion": "No version of the institution identity is in force."
     }
   },
   "imports": {

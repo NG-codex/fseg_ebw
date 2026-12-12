@@ -33,8 +33,22 @@ export const erreurs = {
   versionPerimee: () => new ErreurApi(409, 'VERSION_PERIMEE'),
   etatInvalide: (params?: Record<string, unknown>) => new ErreurApi(409, 'ETAT_INVALIDE', { params }),
   etatSessionInvalide: (params?: Record<string, unknown>) => new ErreurApi(409, 'ETAT_SESSION_INVALIDE', { params }),
-  doublon: (champ?: string) => new ErreurApi(409, 'DOUBLON', { champ }),
+  doublon: (champ?: string, cle?: string, params?: Record<string, unknown>) =>
+    new ErreurApi(409, 'DOUBLON', { champ, cle, params }),
+  // RG-40 : un seul responsable validé en cours par matière (contrat de l'interface § 1.1).
+  responsableExistant: (params: Record<string, unknown>) =>
+    new ErreurApi(409, 'RESPONSABLE_EXISTANT', {
+      champ: 'role',
+      cle: 'erreurs.affectation.responsableExistant',
+      params,
+    }),
   regleMetier: (cle: string, params?: Record<string, unknown>, champ?: string) =>
     new ErreurApi(422, 'REGLE_METIER', { cle, params, champ }),
   tropDeTentatives: (params?: Record<string, unknown>) => new ErreurApi(429, 'TROP_DE_TENTATIVES', { params }),
+  // Comptes (É-20, RG-46)
+  identifiantDejaUtilise: () => new ErreurApi(409, 'IDENTIFIANT_DEJA_UTILISE', { champ: 'identifiant' }),
+  profilsIncompatibles: (cle: string, params: Record<string, unknown>) =>
+    new ErreurApi(409, 'PROFILS_INCOMPATIBLES', { cle, params, champ: 'profil' }),
+  dernierAdministrateur: () => new ErreurApi(409, 'DERNIER_ADMINISTRATEUR'),
+  propreCompte: () => new ErreurApi(409, 'PROPRE_COMPTE'),
 };

@@ -6,7 +6,7 @@
 - **Objectif** : consulter et faire évoluer le jeu de règles (voir `docs/regles-de-gestion.md`).
 
 ## Disposition
-- En-tête : année, version en vigueur, statut (Brouillon / En attente de validation / En vigueur / Figée).
+- En-tête : année, version en vigueur, statut (Brouillon / En attente de validation / En vigueur / Figée) ; dans l'historique, une version validée plus ancienne est « Remplacée ».
 - Formulaire en sections : Notes de TD ; (la pondération examen / TD / TPE n'est plus ici : elle est portée par chaque matière dans la maquette, É-03, RG-02) ; Arrondi ; Seuils de validation ; Absence ; Rattrapage ; Droits universitaires ; Classement ; Délai des requêtes ; Saisie TD par les enseignants.
 - Chaque paramètre PROVISOIRE porte un badge « À confirmer (Qx) ».
 - Bouton « Historique des versions » → fenêtre modale `lg` : historique des versions (version, date, auteur, validé par) avec bouton « Comparer ».
@@ -24,10 +24,10 @@
 ## Actions
 | Action | Profil | Effet |
 | --- | --- | --- |
-| Enregistrer le brouillon | GS | crée une version brouillon |
+| Enregistrer le brouillon | GS | crée une version brouillon (une seule version en préparation à la fois ; sans paramètres, copie de la dernière version), puis la modifie tant qu'elle est en brouillon |
 | Soumettre | GS | statut « En attente de validation » |
 | Valider | RE | version en vigueur ; ancienne version conservée ; `ConfirmationSensible` si le jeu en vigueur est figé (« Les calculs déjà enregistrés gardent l'ancienne version ; les prochains utiliseront la nouvelle. ») |
-| Tester | tous | calcul d'essai, aucun enregistrement |
+| Tester | tous les profils ayant F-05 (L) | calcul d'essai, aucun enregistrement ; règles du formulaire, sinon d'une version, sinon en vigueur |
 
 ## Critères d'acceptation
 1. Seuil de validation hors de [0 ; 20] refusé (« Le seuil doit être compris entre 0 et 20. »).

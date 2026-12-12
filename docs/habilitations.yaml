@@ -22,8 +22,9 @@ libelles:
   SJ: Secrétaire du jury
   ENS: Enseignant
   RF: Responsable de la faculté
+  AGENT_CISI: Agent de la cellule informatique (profil composé, RG-50)
 
-# Libellés anglais des profils (interface bilingue, DA-16) ; à défaut, le libellé français s'affiche.
+# Libellés anglais des profils et des profils composés (interface bilingue, DA-16) ; à défaut, le libellé français s'affiche.
 libelles_en:
   ADM: System administrator
   GS: Registrar
@@ -33,6 +34,7 @@ libelles_en:
   SJ: Jury secretary
   ENS: Teacher
   RF: Head of faculty
+  AGENT_CISI: IT unit agent (composite profile, RG-50)
 
 fonctions:
   # ── Paramétrage académique

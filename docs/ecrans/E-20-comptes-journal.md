@@ -8,10 +8,12 @@
 ## Comptes
 - Liste : identifiant, nom, profils (badges), **statut** (Actif · Désactivé · Bloqué jusqu'à HH:MM · Supprimé), dernière connexion. Filtres : statut (les comptes supprimés n'apparaissent qu'avec le filtre « Comptes supprimés »), profil, sans connexion depuis 90 jours.
 - Création et modification dans une fenêtre modale `FenetreFormulaire` taille `lg` (maquettes V47 et V52, règle 9 du gabarit) ; la consultation aussi, dans une fenêtre `FenetreDetail` qui porte les boutons du cycle de vie. Formulaire : identifiant* (unique), nom complet*, courriel, téléphone, langue de l'interface, actif, enseignant associé (pour le profil ENS) ; aucun champ de mot de passe à la création : un mot de passe provisoire est généré et affiché une seule fois, avec une fiche de remise imprimable ; bouton « Réinitialiser le mot de passe » (génère un mot de passe temporaire affiché une seule fois, `doitChangerMotDePasse = true`).
-- **Profils** : cases à cocher selon `habilitations.yaml` (ADM, GS, OSE, OSN, RE, SJ, ENS, RF) ; périmètre optionnel (niveaux, filières, matières, sessions).
+- **Profils** : cases à cocher selon `habilitations.yaml` (ADM, GS, OSE, OSN, RE, SJ, ENS, RF, et le profil composé « Agent CISI » en mode `EQUIPE_REDUITE`, RG-50) ; périmètre optionnel (niveaux, filières, matières, sessions). Liste, libellés, droits, profils composés et règles de cumul : `GET /habilitations`. Chaque profil s'attribue par `POST /utilisateurs/{id}/affectations` (un profil ou un profil composé à la fois) ou dans la création du compte ; un profil se retire par `DELETE /affectations-profils/{id}` avec motif (l'affectation est désactivée, jamais effacée).
+  - Mode de séparation (`separation.mode`) : en `STRICTE`, la matrice ci-dessous s'applique telle quelle ; en `EQUIPE_REDUITE` (mode retenu pour la FSEG), un cumul incompatible est permis, journalisé et signalé au responsable de la faculté au lieu d'être refusé.
   - Cumul **incompatible** (`habilitations.yaml` → `incompatibilites`) : case désactivée, infobulle « Incompatible avec le profil Opérateur de saisie : la même personne saisirait et validerait les notes. ».
   - Cumul **sous condition** : autorisé avec motif de dérogation obligatoire ; alerte visible par ADM et RF.
-  - Profils RE et SJ : statut « en attente de validation » jusqu'à validation par RF.
+  - Profils RE et SJ : statut « en attente de validation » jusqu'à validation par RF (`POST /affectations-profils/{id}/valider`) ; jusque-là, le profil n'a aucun effet (connexion, droits). RF retrouve les affectations à valider ou signalées (dérogation, cumul incompatible) par `GET /affectations-profils` ; il ne valide pas un profil qui lui est attribué. Les cumuls internes au profil composé « Agent CISI » n'exigent pas de motif de dérogation.
+  - Enseignant associé (profil ENS) : avec la gestion des enseignants (I1-06b).
 - **Cycle de vie du compte (RG-46)** : boutons de la fenêtre de détail du compte (maquette V52) selon le statut :
 
 | Statut | Actions proposées | Effet |
@@ -20,8 +22,9 @@
 | Désactivé | **Activer** · Modifier · **Supprimer** | Activer : connexion de nouveau possible avec les profils encore valides |
 | Supprimé | Consulter seulement | Aucun retour possible |
 
-- Désactiver, activer et supprimer ouvrent `ConfirmationSensible` avec motif obligatoire ; la suppression exige en plus de ressaisir l'identifiant du compte et annonce son effet avant validation : « Ce compte n'a jamais servi : il sera effacé définitivement. » ou « Ce compte a déjà servi (412 opérations au journal) : il sera marqué supprimé, sans possibilité de retour ; son nom reste visible dans le journal et sur les documents qu'il a signés. »
-- Boutons absents (avec infobulle) sur son propre compte et sur le dernier administrateur actif.
+- Désactiver, activer et supprimer ouvrent `ConfirmationSensible` avec motif obligatoire ; la suppression (`DELETE /utilisateurs/{id}` avec `{ motif, confirmationIdentifiant }`) exige en plus de ressaisir l'identifiant du compte et annonce son effet avant validation (la fiche du compte porte `jamaisUtilise` et `operationsJournal`) : « Ce compte n'a jamais servi : il sera effacé définitivement. » ou « Ce compte a déjà servi (412 opérations au journal) : il sera marqué supprimé, sans possibilité de retour ; son nom reste visible dans le journal et sur les documents qu'il a signés. »
+- Boutons absents (avec infobulle) sur son propre compte et sur le dernier administrateur actif (indicateurs `proprecompte` et `dernierAdministrateur` de la fiche ; « administrateur » = compte actif qui détient F-52 E). Le serveur refuse ces actions (409 `PROPRE_COMPTE`, `DERNIER_ADMINISTRATEUR`), ainsi que le retrait du dernier profil administrateur.
+- Refus de supprimer un compte qui détient RE ou SJ sur une session non verrouillée (RG-46 (3)) : avec les sessions d'examen (incrément 2).
 
 ## Journal
 Filtres : période, utilisateur, action, objet (étudiant, matière, session…), identifiant. Colonnes : date, utilisateur, action, objet, ancienne valeur, nouvelle valeur, motif, adresse IP. Export Excel. RE ne voit que les actions sur les sessions, épreuves, copies, notes, décisions et requêtes. Lecture seule pour tous.

@@ -7,10 +7,13 @@ import { CONFIG, type Config } from './config/config.js';
 import { AuditModule } from './audit/audit.service.js';
 import { JournalController } from './audit/journal.controller.js';
 import { AuthModule } from './auth/auth.module.js';
+import { EnseignantsModule } from './enseignants/enseignants.module.js';
+import { ComptesModule } from './comptes/comptes.module.js';
+import { EtablissementModule } from './etablissement/etablissement.module.js';
 import { EtudiantsModule } from './etudiants/etudiants.module.js';
 import { ImportsModule } from './imports/imports.module.js';
 import { InscriptionsModule } from './inscriptions/inscriptions.module.js';
-import { ParametrageModule } from './parametrage/annees.service.js';
+import { ParametrageModule } from './parametrage/parametrage.module.js';
 import { PrismaModule } from './prisma/prisma.service.js';
 import { SanteModule } from './sante/sante.controller.js';
 
@@ -38,6 +41,9 @@ export class AppModule {
         InscriptionsModule,
         ImportsModule,
         EtudiantsModule,
+        EnseignantsModule,
+        ComptesModule,
+        EtablissementModule,
       ],
       controllers: [JournalController],
     };

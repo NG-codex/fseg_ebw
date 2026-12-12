@@ -11,23 +11,25 @@
 - Droite : pour la formation sélectionnée, deux onglets « Semestre 1 » / « Semestre 2 » ; chaque onglet liste les UE (cartes repliables) et, dans chaque UE, le tableau des matières.
 
 ## Champs et validations
-**Année** : libellé `AAAA-AAAA` (années consécutives), date de début < date de fin ; unique.
+**Année** : libellé `AAAA-AAAA` (années consécutives), date de début < date de fin ; unique. Statuts : EN_PREPARATION (« en attente de validation »), OUVERTE (une seule à la fois), CLOTUREE.
 **Formation** : niveau, filière ; unique par année. L1 et L2 utilisent la filière « Tronc commun » par défaut.
-**UE** : code (unique dans la formation, majuscules, 2–12 caractères), intitulé, intitulé anglais (proposé automatiquement à la saisie de l'intitulé, corrigeable — RG-41), semestre (1/2), crédits (> 0, 2 décimales).
+**UE** : code (unique dans la formation, majuscules, chiffres ou tiret, 2–12 caractères), intitulé, intitulé anglais (proposé automatiquement à la saisie de l'intitulé, corrigeable — RG-41), semestre (1/2), crédits (> 0, 2 décimales).
 **Matière** : code (unique dans l'UE), intitulé, intitulé anglais (proposé automatiquement, corrigeable — RG-41), **crédits** (> 0), **%EE / %TD / %TPE** (entiers, somme = 100 ; « avec TD » = %TD > 0), mode de TD. Les enseignants ne se saisissent pas ici : ils sont affectés dans É-19 (RG-40) ; la maquette affiche le responsable de chaque matière et signale les matières sans responsable. Présentation calquée sur la maquette officielle : « CODE · LIBELLÉ · %EE · %TD · %TPE · CRÉDIT », UE en tête de bloc avec « Nbre crédits ».
 
 ## Actions
 | Action | Profil | Condition | Effet |
 | --- | --- | --- | --- |
-| Nouvelle année | GS | — | crée l'année OUVERTE ; RF valide (statut visible « en attente de validation ») |
-| Clôturer l'année | GS, RF valide | toutes les sessions VERROUILLEE | année en lecture seule ; `ConfirmationSensible` |
-| Dupliquer depuis une année | GS | année cible sans formation | copie formations, UE, matières (pas les étudiants ni les notes) ; aperçu avant validation |
-| Ajouter / modifier / retirer UE ou matière | GS | aucune note saisie pour la matière | retirer = possible seulement si aucune note ni épreuve ; sinon message |
+| Nouvelle année | GS | — | crée l'année EN_PREPARATION (« en attente de validation ») ; RF la valide (`POST /annees/{id}/valider`, F-01 V) : elle devient OUVERTE, refusé tant qu'une autre année est ouverte |
+| Clôturer l'année | RF (F-01 V), motif | toutes les sessions VERROUILLEE | année en lecture seule ; `ConfirmationSensible` |
+| Dupliquer depuis une année | GS | année cible sans formation | copie formations, UE, matières (pas les étudiants ni les notes), codes conservés ; aperçu (`apercu: true`) avant validation ; option : proposer les affectations en cours (PROPOSEE) |
+| Ajouter / modifier UE ou matière | GS | aucune note saisie dans le semestre pour les crédits, pondérations, mode de TD, code et semestre (RG-45 § 6) ; l'intitulé reste modifiable | le retrait n'est pas proposé par l'API (aucune suppression) |
+| Valider la maquette | GS | — | refus si une UE est sans matière ; écarts de crédits (RG-05) renvoyés et bloquants ; matières sans responsable signalées sans bloquer |
 | Importer | GS | — | voir É-05 (type MAQUETTE) ; les maquettes 2025-2026 fournies sont dans `docs/referentiel/maquettes-2025-2026.json` |
 
 ## États et conditions
 - Année CLOTUREE → tout en lecture seule.
-- Une matière ayant des notes ne peut plus changer d'UE, de coefficient ou d'option TD sans nouvelle version des règles et motif (afficher `ActionDesactivee` avec la raison).
+- Dès qu'une note existe dans un semestre de l'année, crédits, pondérations, mode de TD, code et semestre de ses UE et matières ne changent plus (RG-45 § 6, refus 422 ; afficher `ActionDesactivee` avec la raison) ; la réponse de `GET /formations/{id}/ues` porte `verrouillee` par UE.
+- Lecture : `GET /formations` relève de F-02 (sans SJ ni ENS dans `habilitations.yaml`) ; l'arbre d'une formation (`GET /formations/{id}/ues`) relève de F-03 (SJ et ENS en lecture).
 
 ## Messages
 - « Le code UE-ECO101 existe déjà dans cette formation. »

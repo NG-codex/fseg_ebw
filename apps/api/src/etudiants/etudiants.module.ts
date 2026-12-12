@@ -11,7 +11,7 @@ import {
 import { corps } from '../commun/validation.js';
 import { Droit } from '../comptes/droits.js';
 import { InscriptionsModule } from '../inscriptions/inscriptions.module.js';
-import { ParametrageModule } from '../parametrage/annees.service.js';
+import { ParametrageModule } from '../parametrage/parametrage.module.js';
 import { EtudiantsService } from './etudiants.service.js';
 
 @Controller('etudiants')

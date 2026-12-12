@@ -13,6 +13,11 @@ Format d'une entrée :
 - Décision : DA-xx (si une décision d'architecture est prise ou modifiée).
 ```
 
+## 2026-12-12 — Construction de l'API (`nest build`)
+- Quoi : `apps/api/tsconfig.build.json` déclare les types `multer` en plus de `node` (fichier reçu par `@UploadedFile()` dans l'import).
+- Pourquoi : la construction de l'intégration continue (`pnpm build`) échouait sur `Express.Multer.File`, que `tsconfig.json` (contrôle des types) connaissait déjà.
+- Sections du dossier mises à jour : aucune : détail d'outillage.
+
 ## 2026-12-12 — Correspondance mémorisée d'un import (É-05 critère 4)
 - Quoi : la correspondance proposée au dépôt d'un fichier est celle du dernier lot **exécuté** (`valide_le`) du même type, du même auteur et aux mêmes en-têtes, au lieu du dernier lot déposé validé.
 - Pourquoi : un lot déposé plus tôt peut être exécuté plus tard ; seul l'ordre d'exécution dit quelle correspondance l'utilisateur a retenue en dernier.

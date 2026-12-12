@@ -68,7 +68,7 @@ export class MoratoiresService {
   }
 
   // Validation par le responsable de la faculté : le moratoire prend effet (RG-29).
-  valider(id: string, version?: number): Promise<Moratoire> {
+  valider(id: string, version: number): Promise<Moratoire> {
     return this.changer(
       id,
       version,
@@ -78,7 +78,7 @@ export class MoratoiresService {
     );
   }
 
-  refuser(id: string, motif: string, version?: number): Promise<Moratoire> {
+  refuser(id: string, motif: string, version: number): Promise<Moratoire> {
     return this.changer(
       id,
       version,
@@ -89,7 +89,7 @@ export class MoratoiresService {
     );
   }
 
-  annuler(id: string, motif: string, version?: number): Promise<Moratoire> {
+  annuler(id: string, motif: string, version: number): Promise<Moratoire> {
     return this.changer(
       id,
       version,
@@ -110,7 +110,7 @@ export class MoratoiresService {
 
   private async changer(
     id: string,
-    version: number | undefined,
+    version: number,
     action: string,
     permis: (m: MoratoireDetaille) => boolean,
     donnees: () => Prisma.MoratoireUpdateInput,
@@ -119,7 +119,7 @@ export class MoratoiresService {
     const m = await this.prisma.client.$transaction(async (tx) => {
       const avant = await tx.moratoire.findUnique({ where: { id }, include: AVEC_DETAILS });
       if (!avant) throw erreurs.introuvable({ objet: 'Moratoire' });
-      if (version !== undefined && version !== avant.version) throw erreurs.versionPerimee();
+      if (version !== avant.version) throw erreurs.versionPerimee();
       if (!permis(avant)) throw erreurs.etatInvalide({ statut: avant.statut });
       // La version lue est la condition de la mise à jour : une écriture concurrente échoue (aucune ligne modifiée).
       const n = await tx.moratoire.updateMany({

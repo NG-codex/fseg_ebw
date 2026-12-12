@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.60 – document vivant (dépôt GitHub) |
+| Version | 0.61 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -48,6 +48,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 
 | Version | Date | Auteur | Objet |
 | --- | --- | --- | --- |
+| 0.61 | 12/12/2026 | L. JOEL | Suites de la revue de la demande #3 : adresse réelle derrière Nginx, journal de l'import, compteur d'échecs, version obligatoire (moratoires, secours) |
 | 0.60 | 12/12/2026 | L. JOEL | Image Docker de l'API et Compose de l'application (R-03 en partie) |
 | 0.59 | 12/12/2026 | L. JOEL | Reprises, dettes et acquis historiques (I1-12) |
 | 0.58 | 12/12/2026 | L. JOEL | Paramétrage par modèle Excel (I1-13) |

@@ -42,6 +42,8 @@
 | Abandonner | lot ABANDONNE |
 | Télécharger le rapport des rejets | Excel des lignes rejetées avec motif, pour correction et nouvel import |
 
+Aide de l'écran : un gros fichier s'importe en une seule transaction ; pendant l'import, les autres opérations de l'application (connexions comprises) attendent qu'il se termine. Importer de gros fichiers hors des heures de service, ou les découper en fichiers de quelques centaines de lignes (partie 95, P5).
+
 ## Messages
 - « Ligne 37 : le matricule 26EM0412A apparaît deux fois dans le fichier (lignes 12 et 37). »
 - « Ligne 58 : contrôle continu 13 supérieur au maximum de 12. »

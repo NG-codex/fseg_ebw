@@ -195,9 +195,25 @@ describe('É-06 étudiants (I1-08)', () => {
     ).toBe(true);
 
     await http().post(`/api/v1/etudiants/${cree.body.id}/valider-secours`).set('Cookie', cookies.GS!).expect(403);
+    // Version lue obligatoire (invariant 10) : absente → 400, périmée → 409.
+    await http()
+      .post(`/api/v1/etudiants/${cree.body.id}/valider-secours`)
+      .set('Cookie', cookies.RE!)
+      .send({})
+      .expect(400);
+    expect(
+      (
+        await http()
+          .post(`/api/v1/etudiants/${cree.body.id}/valider-secours`)
+          .set('Cookie', cookies.RE!)
+          .send({ version: cree.body.version + 5 })
+          .expect(409)
+      ).body.code,
+    ).toBe('VERSION_PERIMEE');
     const valide = await http()
       .post(`/api/v1/etudiants/${cree.body.id}/valider-secours`)
       .set('Cookie', cookies.RE!)
+      .send({ version: cree.body.version })
       .expect(200);
     expect(valide.body.secours.valideLe).toBeTruthy();
   });

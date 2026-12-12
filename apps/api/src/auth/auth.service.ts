@@ -58,15 +58,23 @@ export class AuthService implements OnModuleInit {
       throw erreurs.tropDeTentatives({ jusqua: u.bloqueJusqua.toISOString() });
     }
     if (!(await verifierMotDePasse(u.motDePasseHash, motDePasse))) {
-      const echecs = u.echecsConnexion + 1;
-      const bloque = echecs >= this.config.TENTATIVES_CONNEXION_MAX;
       await db.$transaction(async (tx) => {
-        await tx.utilisateur.update({
+        // Incrément atomique en base, puis décision sur la valeur relue : deux échecs simultanés sur le même compte
+        // comptent pour deux (une lecture suivie d'une réécriture n'en compterait qu'un).
+        const { echecsConnexion: echecs } = await tx.utilisateur.update({
           where: { id: u.id },
-          data: bloque
-            ? { echecsConnexion: 0, bloqueJusqua: new Date(Date.now() + this.config.DUREE_BLOCAGE_MINUTES * 60_000) }
-            : { echecsConnexion: echecs },
+          data: { echecsConnexion: { increment: 1 } },
+          select: { echecsConnexion: true },
         });
+        const bloque = echecs >= this.config.TENTATIVES_CONNEXION_MAX;
+        if (bloque)
+          await tx.utilisateur.update({
+            where: { id: u.id },
+            data: {
+              echecsConnexion: 0,
+              bloqueJusqua: new Date(Date.now() + this.config.DUREE_BLOCAGE_MINUTES * 60_000),
+            },
+          });
         await this.audit.ecrire(tx, {
           action: 'CONNEXION_ECHOUEE',
           objet: 'Utilisateur',

@@ -115,8 +115,9 @@ describe('É-25 moratoires (RG-29)', () => {
     ).toBe('referenceDecision');
     expect((await autorisations(1)).get('26EM0036A')?.autorise).toBe(false); // É-25 critère 1
 
-    // GS ne valide pas ; RF valide.
+    // GS ne valide pas ; RF valide, avec la version lue (invariant 10 : absente → 400).
     await http().post(`/api/v1/moratoires/${cree.body.id}/valider`).set('Cookie', gs).send({}).expect(403);
+    await http().post(`/api/v1/moratoires/${cree.body.id}/valider`).set('Cookie', rf).send({}).expect(400);
     const valide = await http()
       .post(`/api/v1/moratoires/${cree.body.id}/valider`)
       .set('Cookie', rf)
@@ -140,7 +141,7 @@ describe('É-25 moratoires (RG-29)', () => {
         await http()
           .post(`/api/v1/moratoires/${cree.body.id}/refuser`)
           .set('Cookie', rf)
-          .send({ motif: 'Refus de test tardif' })
+          .send({ motif: 'Refus de test tardif', version: valide.body.version })
           .expect(409)
       ).body.code,
     ).toBe('ETAT_INVALIDE');
@@ -154,7 +155,7 @@ describe('É-25 moratoires (RG-29)', () => {
     const annule = await http()
       .post(`/api/v1/moratoires/${cree.body.id}/annuler`)
       .set('Cookie', rf)
-      .send({ motif: 'Décision rapportée par le Doyen' })
+      .send({ motif: 'Décision rapportée par le Doyen', version: valide.body.version })
       .expect(200);
     expect(annule.body).toMatchObject({ statut: 'ANNULE', motifStatut: 'Décision rapportée par le Doyen' });
     expect((await autorisations(1)).get('26EM0036A')?.autorise).toBe(false);
@@ -199,7 +200,7 @@ describe('É-25 moratoires (RG-29)', () => {
     const refuse = await http()
       .post(`/api/v1/moratoires/${cree.body.id}/refuser`)
       .set('Cookie', rf)
-      .send({ motif: 'Pièces justificatives absentes' })
+      .send({ motif: 'Pièces justificatives absentes', version: cree.body.version })
       .expect(200);
     expect(refuse.body.statut).toBe('REFUSE');
     const liste = await http().get('/api/v1/moratoires?statut=REFUSE').set('Cookie', rf).expect(200);

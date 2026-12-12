@@ -46,3 +46,15 @@
 
 ## Phase 3 (Q78)
 En complément de la saisie manuelle, qui reste le mode normal et inchangé : mode « Lecture » (**phase 3**, absent du POC) : dépôt d’un lot d'en-têtes numérisés, valeurs proposées (anonymat, matricule) à vérifier à côté des images, confirmation, puis enregistrement par la saisie habituelle (É-29, F-74, RG-49). Le mode manuel reste toujours disponible.
+
+## Réalisation de l'interface (12/12/2026)
+
+Écran `apps/web/src/pages/e10-en-tetes` (routes `/evaluations/en-tetes` et `/sessions/:sessionId/epreuves/:epreuveId/anonymats`), branché sur `GET /sessions/{id}/epreuves`, `GET /epreuves/{id}/copies`, `GET /epreuves/{id}/inscrits`, `POST /epreuves/{id}/copies`, `PUT /epreuves/{id}/intervalle`, `POST …/terminer-en-tetes`, `POST …/pointage-associations`, `POST /copies/{id}/annuler` et `POST /copies/{id}/rattacher`. En aperçu, l'écran s'affiche vide.
+
+- **Correspondance à la demande** : le droit de contrôle (F-20 V) affiche les associations par un bouton « Afficher les associations ». Chaque lecture est journalisée par le serveur et écarte son lecteur des notes de l'épreuve (RG-39). L'opérateur ne reçoit que les numéros (vue masquée) et garde ses cinq derniers en-têtes sur le poste, sans identité.
+- **Épreuve choisie dans le sélecteur** : une épreuve porte le code de sa matière, pas son identifiant ; la matière choisie est retrouvée par son code dans la maquette.
+- **Intervalle** : général ou par formation de l'épreuve (et non par spécialité), un `PUT …/intervalle` par plage, numéros de quatre chiffres.
+- **Anomalies** : les nombres viennent des compteurs de l'épreuve. Les étudiants sans en-tête sont comptés comme « inscrits moins en-têtes rattachés ». **Manque du serveur** : aucune route ne sert la liste des étudiants sans en-tête, ce bouton reste désactivé. Les listes « sans autorisation » et « non rattachés » sont construites à partir de la correspondance, pour le droit de contrôle seulement.
+- **Rattachement** : la route attend l'inscription. Celle-ci est retrouvée par matricule dans `GET /autorisations` (F-15 L), car `GET /epreuves/{id}/inscrits` ne la donne pas et n'est ouverte qu'à F-20 E. **À prévoir côté serveur** : un rattachement par matricule.
+- **Liste confidentielle** : elle n'est imprimable qu'avec F-22 E **et** F-20 V (catalogue des éditions) ; la dernière liste commandée par « Terminer la saisie » se télécharge depuis la carte.
+- **Séparation des tâches** : l'épreuve n'indique pas qui a saisi quoi ; le refus du serveur (`SEPARATION_ANONYMAT`) s'affiche sous la carte de saisie.

@@ -51,3 +51,13 @@ Liste des traductions mémorisées : texte source, langue, traduction, origine, 
 8. Avec la langue de saisie « anglais », la colonne française est produite par traduction et reste à gauche.
 9. Le pied de page n'est jamais écrit dans un gabarit : modifier une ligne du pied commun ou la mention d'un type de document change toutes les éditions suivantes de ce type ; un document définitif déjà archivé garde son pied d'origine.
 10. L'aperçu montre le pied de page du type de document choisi dans une liste (PV des notes, relevé…), avec ses éléments automatiques.
+
+## Réalisation de l'interface (12/12/2026)
+
+Écran porté sur `/etablissement/versions` (liste, création, `PATCH`, `soumettre`, `valider`), `/etablissement/logos` (dépôt), lecture publique du logo déposé et `/etablissement/entete-public` (en-tête de l'écran de connexion et du menu). Écarts :
+
+- **Onglet « Glossaire de traduction » (F-68)**, pastilles d'origine (glossaire, moteur, saisie) et « Corriger » : absents, le serveur n'a pas de module `traductions` (version 1.1). Les deux langues se saisissent à la main.
+- **Aperçu** construit dans l'interface à partir de la saisie en cours ; les routes d'aperçu du serveur ne sont pas appelées.
+- **Contrôles des logos** (format, taille, dimensions) et de la date d'effet faits par le serveur ; l'interface affiche son message. Seul le contrôle « date d'effet passée » est aussi fait avant l'envoi.
+- Statut affiché : Brouillon, Soumise, Validée, En vigueur, Remplacée (une version validée antérieure à celle en vigueur).
+- Disposition du pied : « Deux colonnes » ou « Centrée ».

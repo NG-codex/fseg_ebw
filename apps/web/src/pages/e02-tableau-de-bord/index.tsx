@@ -1,0 +1,1 @@
+export { PageTableauDeBord } from './PageTableauDeBord';

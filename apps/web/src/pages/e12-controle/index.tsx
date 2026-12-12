@@ -1,0 +1,1 @@
+export { PageControle } from './PageControle';

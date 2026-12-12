@@ -1,0 +1,290 @@
+/* É-10 (mockup V28): entry card on the left, anomalies and control list on the right. Also the épreuve band
+   shared with É-11. */
+.bandeau {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  background: var(--fseg-surface-card);
+  padding: 12px 20px;
+}
+.bandeauTexte {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--fseg-primary);
+}
+
+.resume {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+}
+.compteurs {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--fseg-on-surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.disposition {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 356px;
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 1100px) {
+  .disposition {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.principal,
+.cote {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.carte {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  background: var(--fseg-surface-card);
+  padding: 16px 16px 20px;
+}
+.carteEntete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.carteTitreTexte {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--fseg-on-surface);
+}
+
+.carteSaisie {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border: 2px solid var(--fseg-primary);
+  border-radius: 8px;
+  background: var(--fseg-surface-card);
+  padding: 20px;
+}
+.carteTitre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--fseg-border-hairline);
+}
+.champs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+@media (max-width: 720px) {
+  .champs {
+    grid-template-columns: 1fr;
+  }
+}
+.champGrand {
+  height: 54px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--fseg-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.identifie,
+.identifieAlerte,
+.inconnu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 8px;
+  padding: 12px 16px;
+}
+.identifie {
+  border: 1px solid var(--fseg-success-border);
+  background: var(--fseg-success-bg);
+}
+.identifieAlerte {
+  border: 1px solid var(--fseg-warning-border);
+  background: var(--fseg-warning-bg);
+}
+.inconnu {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  border: 1px solid var(--fseg-danger);
+  background: var(--fseg-danger-bg);
+}
+.identifieLibelle {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--fseg-ink-secondary);
+}
+.identifieNom {
+  margin: 2px 0 0;
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 700;
+  color: var(--fseg-on-surface);
+}
+
+.aide {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--fseg-ink-secondary);
+}
+.ligneRetour {
+  display: block;
+}
+.attenue {
+  color: var(--fseg-ink-secondary);
+}
+.vide {
+  margin: 0;
+  padding: 12px 0;
+  font-size: 14px;
+  color: var(--fseg-ink-secondary);
+}
+.badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.inline {
+  display: inline-block;
+}
+.numero {
+  color: var(--fseg-primary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 20px;
+}
+.table th {
+  text-align: left;
+  padding: 8px 12px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--fseg-ink-secondary);
+  border-bottom: 1px solid var(--fseg-border-hairline);
+}
+.table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--fseg-border-subtle);
+  color: var(--fseg-on-surface);
+}
+
+.anomalie,
+.anomalieAlerte,
+.anomalieDanger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.anomalie {
+  border: 1px solid var(--fseg-border-hairline);
+  background: var(--fseg-surface-muted);
+  color: var(--fseg-on-surface);
+}
+.anomalieAlerte {
+  border: 1px solid var(--fseg-warning-border);
+  background: var(--fseg-warning-bg);
+  color: var(--fseg-on-warning-bg);
+}
+.anomalieDanger {
+  border: 1px solid var(--fseg-danger);
+  background: var(--fseg-danger-bg);
+  color: var(--fseg-on-danger-bg);
+}
+.anomalie:hover,
+.anomalieAlerte:hover,
+.anomalieDanger:hover {
+  filter: brightness(0.97);
+}
+.boutonHaut {
+  height: auto;
+  min-height: 52px;
+  padding-block: 8px;
+}
+.boutonHaut :global(.mantine-Button-label) {
+  white-space: normal;
+  text-align: center;
+}
+
+.plage {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 12px;
+  align-items: end;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.plageLegende {
+  padding: 0;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fseg-on-surface);
+}
+.effectif {
+  margin: 0 0 8px;
+  min-width: 120px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fseg-primary);
+}
+.auteur {
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  line-height: 18px;
+}
+.nowrap {
+  white-space: nowrap;
+}

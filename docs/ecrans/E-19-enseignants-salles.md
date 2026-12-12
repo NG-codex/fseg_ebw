@@ -34,3 +34,12 @@ Nom* (unique), capacité* (entier > 0). Utilisées pour planifier les épreuves 
 5. Affecter ECO3251 (commune à 5 spécialités de L3) avec la case cochée crée 5 affectations, une par formation.
 6. Remplacement au 15/01 : le PV de la session normale du semestre 1 (composée en décembre) porte l'ancien responsable ; celui du semestre 2 le nouveau.
 7. La maquette d'une formation dont une matière n'a pas de responsable validé est signalée dans É-03 (« 3 matières sans responsable »), sans bloquer.
+
+## Réalisation de l'interface (12/12/2026)
+
+Écran porté sur `/enseignants` (liste, détail `?annee=`, création, modification) et `/affectations` (liste, proposition, décision en lot `valider`, `cloturer`, `annuler`, reprise d'une année `reprendre`). Écarts avec la fiche et les maquettes V10, V11, V43, V48 :
+
+- **Salles (V11)** : pas d'écran ni d'onglet, le serveur n'a pas de route `/salles`.
+- **Effectifs** (colonne de la liste, charge de l'enseignant, « 320 étudiants ») : retirés, le serveur ne les fournit pas. La liste montre le nombre de matières et le volume horaire ; le détail, le total annuel en heures.
+- **Impression et export** (liste des enseignants, charge d'un enseignant, répartition des enseignements) : retirés, pas de route d'édition.
+- La reprise des affectations de l'année précédente annonce le nombre d'affectations créées (à valider).

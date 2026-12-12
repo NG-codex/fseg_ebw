@@ -55,3 +55,20 @@ Aide de l'écran : un gros fichier s'importe en une seule transaction ; pendant 
 3. Réimport d'étudiants avec une correction de nom → onglet Différences, avec l'avertissement « faites une correction d'identité » : l'import ne modifie jamais l'identité d'un étudiant déjà enregistré (invariant 13, RG-35 : correction par É-24) ; les autres champs différents (téléphone, région, département, baccalauréat) sont mis à jour, journal avec ancienne et nouvelle valeur.
 4. La correspondance de colonnes est mémorisée et proposée au prochain import.
 5. Un étudiant de secours (F-08 bis) présent dans un import est marqué `confirmeParImport = true`.
+
+## Réalisation de l'interface (12/12/2026)
+
+Interface branchée sur les routes `/api/v1/imports` (contrat `LotImportVue`) ; elle reste vide sans serveur.
+
+Écarts avec la fiche et la maquette V19 :
+
+- **Types proposés** : seuls « Étudiants – reprise » (F-07) et « Notes de TD » (F-17) sont proposés. Le serveur ne sert pas encore d'import de maquette ni d'acquis historiques. Le paramétrage par fichier (PARAMETRAGE) se dépose depuis É-27 ; l'historique liste aussi ses lots.
+- **Notes de TD** : le serveur attend la **matière** (`matiere`), pas une session. Le modèle téléchargé est pré-rempli pour la matière choisie.
+- **Fichier** : une seule feuille est lue. Il n'y a ni choix de feuille ni lecture de plusieurs feuilles, et le serveur ne renvoie pas la taille du fichier. La limite de 10 Mo est contrôlée avant l'envoi.
+- **Correspondance des colonnes** : elle est envoyée en entier, par numéro de colonne (`{ correspondance: { "0": "matricule", … } }`). Une colonne laissée vide est ignorée.
+- **Historique** : il n'est pas paginé côté serveur, donc la liste s'affiche en entier.
+
+Pièces manquantes côté serveur :
+
+- import des maquettes et des acquis historiques ;
+- pagination de `GET /imports`.

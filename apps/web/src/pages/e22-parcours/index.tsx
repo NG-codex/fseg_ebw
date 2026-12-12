@@ -1,0 +1,1 @@
+export { PageParcoursEtudiant } from './PageParcoursEtudiant';

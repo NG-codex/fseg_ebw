@@ -1,0 +1,143 @@
+/* Bulk-entry grid (mockups V27, V28, V29): white card, sticky forest-green headers, zebra rows, 112 px inputs. */
+.card {
+  width: 100%;
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  background: var(--fseg-surface-card);
+  overflow: auto;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.table thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.table th {
+  padding: 12px 20px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--fseg-primary);
+  background: var(--fseg-surface);
+  border-bottom: 1px solid var(--fseg-border-hairline);
+  white-space: nowrap;
+}
+.table td {
+  padding: 10px 20px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--fseg-on-surface);
+  border-bottom: 1px solid var(--fseg-border-subtle);
+  vertical-align: middle;
+}
+.row:nth-child(odd of .row) td {
+  background: var(--fseg-surface-card);
+}
+.row:nth-child(even of .row) td {
+  background: var(--fseg-surface);
+}
+.row:hover td {
+  background: var(--fseg-info-bg);
+}
+.row.invalid td {
+  background: var(--fseg-danger-bg);
+}
+.label {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.right {
+  text-align: right;
+}
+.input,
+.select {
+  width: 112px;
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 4px;
+  background: var(--fseg-surface-card);
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--fseg-on-surface);
+  font-variant-numeric: tabular-nums;
+}
+.select {
+  width: 160px;
+}
+.input:focus,
+.select:focus {
+  outline: none;
+  border-color: var(--fseg-primary);
+  box-shadow: 0 0 0 1px var(--fseg-primary);
+}
+.input:disabled,
+.select:disabled {
+  background: var(--fseg-surface-muted);
+  color: var(--fseg-ink-secondary);
+  cursor: not-allowed;
+}
+.inputInvalid,
+.inputInvalid:focus {
+  border: 2px solid var(--fseg-danger);
+  color: var(--fseg-on-danger-bg);
+  font-weight: 600;
+  box-shadow: 0 0 0 1px var(--fseg-danger);
+  padding: 5px 11px;
+}
+.spacer td {
+  padding: 0;
+  border: 0;
+}
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 4px;
+}
+.error {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--fseg-danger);
+  border-radius: 4px;
+  background: var(--fseg-danger-bg);
+  padding: 6px 12px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--fseg-on-danger-bg);
+  margin: 0;
+}
+.status {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.statusText {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--fseg-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.retry {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fseg-danger);
+  cursor: pointer;
+  text-decoration: underline;
+}

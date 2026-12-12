@@ -41,3 +41,16 @@ Dernière sauvegarde (date, taille, statut), espace disque, bouton « Sauvegarde
 6. Désactiver un compte ferme ses sessions ouvertes dans la minute ; la personne ne peut plus se connecter ; activer le compte lui rend ses profils encore valides.
 7. Supprimer un compte jamais utilisé l'efface de la base ; supprimer un compte déjà utilisé le marque `SUPPRIME`, efface son courriel et son téléphone, garde son nom dans le journal, et son identifiant ne peut plus être réutilisé (409 `IDENTIFIANT_DEJA_UTILISE`).
 8. Un administrateur ne peut ni désactiver ni supprimer son propre compte, ni le dernier compte administrateur actif.
+
+## Réalisation de l'interface (12/12/2026)
+
+`/administration/comptes` branché sur `GET /utilisateurs` (liste complète, sans pagination serveur), `GET /utilisateurs/{id}`, `POST /utilisateurs`, `PATCH /utilisateurs/{id}`, `DELETE /utilisateurs/{id}`, `POST /utilisateurs/{id}/desactiver|activer|mot-de-passe|debloquer`, `POST /utilisateurs/{id}/affectations`, `DELETE /affectations-profils/{id}`, `POST /affectations-profils/{id}/valider`, `GET /affectations-profils` et `GET /habilitations`. Le formulaire propose une ligne par profil puis par profil composé de `GET /habilitations` ; les cumuls incompatibles et sous condition sont calculés à partir de cette réponse seule. Un profil décoché est retiré avec un motif commun saisi dans le formulaire. Les profils à valider ou signalés (F-53) s'affichent sous la liste quand il y en a. `/administration/journal` est branché sur `GET /journal` (pagination serveur de 50 lignes).
+
+Écarts avec la fiche, la maquette et le serveur :
+- Pas de case « Compte actif » à la création ni d'enseignant associé : `CompteCreation` ne porte ni l'un ni l'autre.
+- Le nom complet est saisi en deux champs (nom, prénoms), comme dans `CompteCreation`.
+- Pas de double authentification dans la fiche du compte (V52) : `Compte` ne la porte pas.
+- Pas de description des profils sous leur case (V47) : `GET /habilitations` ne la sert pas.
+- Le panneau latéral « Affecter un profil » de V37 est remplacé par les fenêtres de création et de modification (règle 9 de la fiche).
+- Journal : pas d'export Excel (aucune route) ; pas de liste servie des actions, objets et utilisateurs. Les filtres action et objet proposent les codes connus du catalogue de traduction, le filtre utilisateur la liste des comptes (F-52). L'auteur d'une ligne n'est servi que par son identifiant de compte : il est nommé par la liste des comptes quand elle est lisible, sinon il s'affiche abrégé. Le filtre « Identifiant » porte sur l'identifiant d'objet enregistré (`objetId`), pas sur un matricule ou un numéro de reçu.
+- Pas de page Système en phase 1 (aucune route `/systeme`) : le bouton de la liste des comptes et la page sont retirés.

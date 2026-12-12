@@ -34,3 +34,12 @@
 2. Encart Tester : TD 6/8 + 9/12, examen 10 → 11,50, Validé (règles par défaut).
 3. Valider une nouvelle version alors que des notes existent : ancienne version conservée, `ExecutionCalcul` existantes inchangées.
 4. GS ne peut pas valider ; RE ne peut pas modifier le brouillon.
+
+## Réalisation de l'interface (12/12/2026)
+
+Écran porté sur `/jeux-regles` (liste par année, création, modification, `soumettre`, `valider`) et `/jeux-regles/tester`. Écarts :
+
+- Statuts du serveur : Brouillon, En attente de validation, En vigueur, Figée (pastille avec cadenas), Remplacée. Valider une nouvelle version alors que la version en vigueur est figée demande une confirmation avec motif ; le motif est transmis au serveur.
+- Valeurs proposées par les listes lues du schéma `JeuReglesSchema` de `@fseg/contrats` ; paramètres PROVISOIRES signalés d'après `PARAMETRES_PROVISOIRES`.
+- Encart « Tester » : champ TPE affiché quand la matière en porte ; résultat avec décision (validée, non validée, absent), cote, points et mention renvoyés par le serveur.
+- Sans année choisie (aperçu), l'écran affiche l'état vide « Aucune année académique choisie ».

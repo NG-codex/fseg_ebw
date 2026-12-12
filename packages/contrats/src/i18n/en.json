@@ -49,7 +49,8 @@
       "SAISIE_INCOMPLETE": "The check cannot be done: some exams are incomplete (entry not finished or scripts without a mark).",
       "CONTROLE_MANQUANT": "Anonymity cannot be lifted: some exams do not have both checks (associations and marks).",
       "MATIERE_ACQUISE": "The student has already passed this course: no new script can be recorded.",
-      "CALCUL_IMPOSSIBLE": "Calculation impossible: {{n}} blocking issue(s), including {{notesManquantes}} missing mark(s). Correct them and run the calculation again; nothing was saved."
+      "CALCUL_IMPOSSIBLE": "Calculation impossible: {{n}} blocking issue(s), including {{notesManquantes}} missing mark(s). Correct them and run the calculation again; nothing was saved.",
+      "FICHIER_INVALIDE": "The file does not match the expected template."
     },
     "motDePasse": {
       "tropCourt": "The password must be at least 10 characters long.",
@@ -331,6 +332,17 @@
       "existant": "A credit {{code}} already exists ({{annee}}).",
       "nonValidable": "Only a non-validated, non-cancelled historical credit can be validated.",
       "dejaAnnule": "This credit is already cancelled."
+    },
+    "reseau": "The server is not responding. Check the connection to the faculty network, then try again.",
+    "champ": {
+      "obligatoire": "This field is required.",
+      "noteFormat": "Enter a mark between 0 and 20, with at most 2 decimals.",
+      "noteMax": "The mark cannot exceed 20.",
+      "motifCourt": "The reason must be at least 10 characters long.",
+      "motDePasseCourt": "The password must be at least 10 characters long.",
+      "motDePasseLettre": "The password must contain at least one letter.",
+      "motDePasseChiffre": "The password must contain at least one digit.",
+      "confirmationDifferente": "The confirmation does not match the new password."
     }
   },
   "imports": {
@@ -690,12 +702,279 @@
       "MOYENNE_NON_CALCULEE": "Semester average not calculated (course without mark)",
       "EN_TETE_NON_RATTACHE": "Script headers with an unknown registration number, ignored by the calculation",
       "SANS_COPIE": "Enrolled students without a script, counted as absent"
+    },
+    "titre": "Session follow-up",
+    "libelle": {
+      "court": "{{type}} – S{{semestre}}",
+      "long": "{{type}} – Semester {{semestre}} – {{annee}}"
+    },
+    "liste": {
+      "titre": "Exam sessions",
+      "sousTitre": "Sessions of the {{annee}} academic year",
+      "compte_one": "{{count}} session",
+      "compte_other": "{{count}} sessions",
+      "nouvelle": "New session",
+      "vide": "No session for the {{annee}} academic year.",
+      "videTexte": "Create the normal session of the first semester to start entering the exam scripts.",
+      "resultats": "Session results",
+      "colonnes": {
+        "session": "Session",
+        "type": "Type",
+        "semestre": "Semester",
+        "etat": "Status",
+        "actions": "Open"
+      }
+    },
+    "nouvelleSession": {
+      "titre": "New session",
+      "type": "Session type",
+      "semestre": "Semester",
+      "semestreN": "Semester {{n}}",
+      "creer": "Create the session",
+      "aideRattrapage": "The resit session is created from the published normal session of the same semester; only the courses with at least one student admitted to the resit get an exam.",
+      "existeDeja": "This session already exists for the academic year.",
+      "normaleManquante": "First create the normal session of semester {{n}}.",
+      "normaleNonPubliee": "The normal session of semester {{n}} must be published first (current status: “{{etat}}”).",
+      "creee": "Session created."
+    },
+    "frise": {
+      "aria": "Session life cycle",
+      "etape": "{{n}}. {{etat}}",
+      "courant": "Current status",
+      "aVenir": "Upcoming",
+      "sansObjet": "Not applicable",
+      "sansObjetAide": "No deliberation for a normal session: results are published after the calculation (RG-10)."
+    },
+    "actions": {
+      "jury": "Jury meeting",
+      "pvProvisoire": "Issue the provisional report",
+      "validerPublication": "Approve publication",
+      "publier": "Publish",
+      "verrouiller": "Lock",
+      "rouvrir": "Reopen"
+    },
+    "confirmations": {
+      "effectif_one": "{{count}} student.",
+      "effectif_other": "{{count}} students.",
+      "retenues_one": "{{count}} will have their results withheld for unpaid fees or an unsettled payment extension.",
+      "retenues_other": "{{count}} will have their results withheld for unpaid fees or an unsettled payment extension.",
+      "voirRetenues": "See the list of withheld results",
+      "pvProvisoire": {
+        "titre": "Issue the provisional report?",
+        "consequences": "The session moves to the “Provisional report” status. The provisional report (“PROVISIONAL” watermark) and the deliberation sheets by mark band are produced for the jury meeting, which can then record its decisions. This action is recorded in the audit log.",
+        "bouton": "Issue the provisional report",
+        "succes": "Provisional report issued: the session is ready for the jury meeting."
+      },
+      "validation": {
+        "titre": "Approve publication?",
+        "consequences": "The head of examinations will then be able to publish the results. This approval is recorded in the audit log.",
+        "bouton": "Approve publication",
+        "succes": "Publication approved."
+      },
+      "publier": {
+        "titre": "Publish the results?",
+        "consequences": "The results become official and the period for requests begins. This action is recorded in the audit log.",
+        "bouton": "Publish the results",
+        "mot": "PUBLISH",
+        "succes": "Results published."
+      },
+      "verrouiller": {
+        "titre": "Lock the session?",
+        "consequences": "No mark or decision can be changed any more. The students' acquired credits (validated courses and teaching units) are created. Reopening will require a reason. This action is recorded in the audit log.",
+        "bouton": "Lock the session",
+        "succes": "Session locked."
+      },
+      "rouvrir": {
+        "titre": "Reopen the session?",
+        "consequences": "The session goes back to the “Deliberated” status. The acquired credits created when locking are cancelled with your reason; they will be created again at the next locking.",
+        "bouton": "Reopen the session",
+        "succes": "Session reopened."
+      }
+    },
+    "raisons": {
+      "etatRequis": "Only possible in the “{{requis}}” status (current status: “{{actuel}}”).",
+      "calculAvantLevee": "The calculation can be run once anonymity has been lifted for every exam (“Checks and lifting of anonymity” screen).",
+      "calculApres": "Results can no longer be recalculated in the “{{actuel}}” status: use a request or a reopening.",
+      "normaleSansDeliberation": "No deliberation for a normal session: results are published after the calculation (RG-10).",
+      "publicationDejaValidee": "Publication is already approved; the head of examinations can publish.",
+      "attenteValidation": "Publication must first be approved by the head of the faculty.",
+      "delaiNonFixe": "The deadline for requests has not been set yet.",
+      "delaiRequetes": "The period for requests runs until {{date}}.",
+      "rattrapageApresPublication": "The resit session is created after the normal session has been published.",
+      "aucunAdmis": "No student is admitted to the resit.",
+      "aVenir": "Available in a later increment: the server does not serve this action yet."
+    },
+    "completude": {
+      "titre": "Completeness",
+      "aria": "Completeness by exam",
+      "compte_one": "{{count}} exam shown · {{taux}} entered",
+      "compte_other": "{{count}} exams shown · {{taux}} entered",
+      "colonnes": {
+        "epreuve": "Exam",
+        "td": "Tutorials",
+        "examen": "Exam",
+        "anonymat": "Anonymity",
+        "completude": "Completeness"
+      },
+      "sansTd": "—",
+      "leve": "Lifted",
+      "nonLeve": "Not lifted",
+      "manquantes_one": "{{taux}} · {{count}} missing",
+      "manquantes_other": "{{taux}} · {{count}} missing",
+      "vide": "No exam in this session.",
+      "videTexte": "Exams are created from the students' registered programmes (RG-19).",
+      "tdComplets": "Complete",
+      "tdManquants_one": "{{count}} missing mark",
+      "tdManquants_other": "{{count}} missing marks"
+    },
+    "calcul": {
+      "titre": "Calculation",
+      "aria": "Calculation of the results",
+      "derniere": "Last run: {{date}} at {{heure}}",
+      "jamais": "No calculation run yet",
+      "details": "By {{auteur}} · rules version {{version}} · fingerprint {{empreinte}}",
+      "calculer": "Calculate the results",
+      "recalculer": "Recalculate the results",
+      "aideRecalcul": "A new calculation replaces the results; the previous run is kept.",
+      "impossible": "Calculation impossible: {{resume}}. No result has been saved.",
+      "anomaliesTitre": "Anomalies found: {{resume}}",
+      "reussi": "Calculation complete: results saved.",
+      "reussiAvecSignalements_one": "Calculation complete: results saved, with {{count}} non-blocking warning.",
+      "reussiAvecSignalements_other": "Calculation complete: results saved, with {{count}} non-blocking warnings.",
+      "corriger": "Correct",
+      "etAutres_one": "… and {{count}} more line",
+      "etAutres_other": "… and {{count}} more lines",
+      "codes": {
+        "NOTE_MANQUANTE_one": "{{count}} missing mark",
+        "NOTE_MANQUANTE_other": "{{count}} missing marks",
+        "HORS_BAREME_one": "{{count}} mark out of range",
+        "HORS_BAREME_other": "{{count}} marks out of range",
+        "PROGRAMME_NON_VALIDE_one": "{{count}} programme not approved",
+        "PROGRAMME_NON_VALIDE_other": "{{count}} programmes not approved",
+        "REGLE_NON_DEFINIE_one": "rule not defined",
+        "REGLE_NON_DEFINIE_other": "rules not defined",
+        "EN_TETE_NON_RATTACHE_one": "{{count}} unmatched header",
+        "EN_TETE_NON_RATTACHE_other": "{{count}} unmatched headers"
+      },
+      "detail": {
+        "NOTE_MANQUANTE_one": "{{matiere}} ({{count}} script without an exam mark).",
+        "NOTE_MANQUANTE_other": "{{matiere}} ({{count}} scripts without an exam mark).",
+        "HORS_BAREME_one": "{{matiere}} ({{count}} mark out of range).",
+        "HORS_BAREME_other": "{{matiere}} ({{count}} marks out of range).",
+        "PROGRAMME_NON_VALIDE_one": "{{count}} student programme to approve before the calculation.",
+        "PROGRAMME_NON_VALIDE_other": "{{count}} student programmes to approve before the calculation.",
+        "REGLE_NON_DEFINIE_one": "Credit transfer and progression awaiting the FSEG's decision (Q7).",
+        "REGLE_NON_DEFINIE_other": "Credit transfer and progression awaiting the FSEG's decision (Q7).",
+        "EN_TETE_NON_RATTACHE_one": "{{matiere}} ({{count}} header with an unknown student number, ignored by the calculation).",
+        "EN_TETE_NON_RATTACHE_other": "{{matiere}} ({{count}} headers with an unknown student number, ignored by the calculation)."
+      }
+    },
+    "synthese": {
+      "titre": "Calculation summary",
+      "aria": "Calculation summary by course",
+      "voirResultats": "See the results",
+      "colonnes": {
+        "matiere": "Course",
+        "valides": "Passed",
+        "nonValides": "Not passed",
+        "absents": "Absent",
+        "taux": "Pass rate"
+      }
+    },
+    "rattrapage": {
+      "titre": "Resit",
+      "aria": "Resit session",
+      "effectifs": "{{etudiants}} students, {{matieres}} courses",
+      "texte": "Students with a course not passed, or absent, in a teaching unit not validated are admitted to the resit for that course (RG-11).",
+      "avantCalcul": "Students admitted to the resit are known once the results are calculated.",
+      "creer": "Create the resit session",
+      "ouvrir": "Open the resit session",
+      "confirmationTitre": "Create the resit session?",
+      "confirmationTexte": "The resit session of semester {{semestre}} will be created, with one exam for each of the {{matieres}} courses with at least one admitted student ({{etudiants}} students). This action is recorded in the audit log.",
+      "creeeSession": "Resit session created."
     }
   },
   "e14": {
     "retenue": "Results withheld — payment",
     "decisionJury": "Jury decision of {{date}}",
-    "compensee": "(C)"
+    "compensee": "(C)",
+    "titre": "Results",
+    "imprimer": "Print",
+    "filtres": {
+      "aria": "Choice of the results shown",
+      "session": "Session",
+      "choisirSession": "Choose a session",
+      "formation": "Programme",
+      "ue": "Teaching unit",
+      "ueOption": "{{libelle}} ({{credits}} cr.)",
+      "matiere": "Course",
+      "toutesMatieres": "All the courses of the unit",
+      "vue": "Display"
+    },
+    "vues": {
+      "matiere": "By course",
+      "ue": "By unit",
+      "semestre": "Semester"
+    },
+    "sansSession": {
+      "titre": "Choose a session.",
+      "texte": "Results are shown once the session has been calculated (“Session follow-up” screen)."
+    },
+    "horsPerimetre": {
+      "titre": "No result to show.",
+      "texte": "No course of this session is within your scope, or the results have not been calculated yet."
+    },
+    "statistiques": {
+      "aria": "Head counts",
+      "inscrits": "Registered",
+      "presents": "Present",
+      "valides": "Passed",
+      "tauxReussite": "Pass rate"
+    },
+    "tableau": {
+      "aria": "Results",
+      "matiere": "{{code}} – {{intitule}} ({{credits}} credits)",
+      "ue": "Unit {{code}} – {{intitule}} ({{credits}} credits)",
+      "semestre": "{{formation}} – Semester {{semestre}} ({{credits}} credits)",
+      "vide": "No calculated result.",
+      "videTexte": "Run the calculation from the session follow-up; the results appear here without any data entry."
+    },
+    "colonnes": {
+      "matricule": "Student no.",
+      "noms": "Surname and first names",
+      "td": "Tutorials",
+      "examen": "Exam",
+      "noteFinale": "Final mark",
+      "element": "{{code}} ({{credits}} cr.)",
+      "moyenneUe": "Unit average",
+      "moyenneSemestre": "Semester average",
+      "lettre": "Grade",
+      "credits": "Credits earned",
+      "decision": "Decision"
+    },
+    "credits": "{{acquis}}/{{total}}",
+    "codes": {
+      "VA": "P",
+      "VC": "PC",
+      "NV": "F",
+      "AB": "AB",
+      "INC": "INC",
+      "C": "(C)"
+    },
+    "legende": {
+      "texte": "P: Passed · PC: Passed by compensation · F: Failed · AB: Absent · (C): Earned by compensation",
+      "VA": "Passed",
+      "VC": "Passed by compensation",
+      "NV": "Failed",
+      "AB": "Absent",
+      "INC": "Incomplete: a mark is still missing"
+    },
+    "note": {
+      "jury": "Jury decision of {{date}}",
+      "calculee": "Calculated mark: {{note}}",
+      "aria": "{{note}}, {{jury}} (calculated mark: {{calculee}})",
+      "jurySansDate": "Jury decision"
+    }
   },
   "tableau": {
     "vide": "Nothing pending for you.",
@@ -789,5 +1068,2771 @@
       "credits": "Credits differ from the sum of the courses"
     },
     "motif": "Set-up by file (batch {{lot}})"
+  },
+  "commun": {
+    "actions": {
+      "enregistrer": "Save",
+      "annuler": "Cancel",
+      "fermer": "Close",
+      "modifier": "Edit",
+      "supprimer": "Delete",
+      "desactiver": "Deactivate",
+      "activer": "Activate",
+      "valider": "Approve",
+      "rejeter": "Reject",
+      "rechercher": "Search",
+      "exporterExcel": "Export to Excel",
+      "exporterPdf": "Export to PDF",
+      "imprimer": "Print",
+      "recharger": "Reload",
+      "confirmer": "Confirm",
+      "precedent": "Previous",
+      "suivant": "Next",
+      "nouveau": "New",
+      "consulter": "View",
+      "retour": "Back",
+      "reessayer": "Retry",
+      "filtrer": "Filter",
+      "reinitialiser": "Reset",
+      "telecharger": "Download",
+      "afficher": "Show",
+      "masquer": "Hide"
+    },
+    "etats": {
+      "chargement": "Loading…",
+      "enregistrement": "Saving…",
+      "enregistreA": "Saved at {{heure}}",
+      "erreurReessayer": "Error — retry"
+    },
+    "pagination": {
+      "intervalle": "{{debut}}–{{fin}} of {{total}}",
+      "pagePrecedente": "Previous page",
+      "pageSuivante": "Next page"
+    },
+    "liste": {
+      "vide": "Nothing to display.",
+      "videFiltre": "No item matches the selected filters."
+    },
+    "oui": "Yes",
+    "non": "No",
+    "tous": "All",
+    "toutes": "All",
+    "aucun": "None",
+    "motif": {
+      "libelle": "Reason",
+      "aide": "At least 10 characters. The reason is kept in the audit log."
+    },
+    "confirmation": {
+      "jaiCompris": "I understand the consequences of this action.",
+      "saisirMot": "To confirm, type the word {{mot}}."
+    },
+    "abandon": {
+      "titre": "Discard changes?",
+      "texte": "Unsaved changes will be lost.",
+      "abandonner": "Discard",
+      "continuer": "Keep editing"
+    },
+    "versionPerimee": {
+      "message": "This data has been changed by another user. Reload to see the current version."
+    },
+    "accesRefuse": {
+      "titre": "Access denied",
+      "texte": "Your profile does not allow you to open this screen. Contact the application manager if you think this is a mistake."
+    },
+    "pageAVenir": {
+      "titre": "Coming soon",
+      "texte": "This screen will be available in a later version of the application."
+    },
+    "introuvable": {
+      "titre": "Page not found",
+      "texte": "The requested address does not exist.",
+      "retourAccueil": "Back to the dashboard"
+    },
+    "notifications": {
+      "succes": "Operation completed",
+      "erreur": "Operation failed"
+    }
+  },
+  "contexte": {
+    "recherche": "Unit code, course code or title… (e.g. APE1402)",
+    "cycle": "Cycle",
+    "niveau": "Level",
+    "specialite": "Specialisation",
+    "semestre": "Semester",
+    "ue": "Unit",
+    "matiere": "Course",
+    "session": "Session",
+    "semestreN": "Semester {{n}}",
+    "recents": "Recent:",
+    "groupeUe": "Units",
+    "groupeMatieres": "Courses",
+    "aucunResultat": "No unit or course matches.",
+    "deduit": "Value deduced automatically",
+    "filAriane": "Context breadcrumb",
+    "choisir": "Choose…",
+    "dansUe": "Unit {{code}}"
+  },
+  "menu": {
+    "tableauDeBord": "Dashboard",
+    "pilotage": "Steering",
+    "preinscription": "Pre-registration",
+    "etudiants": "Students",
+    "inscriptions": "Registration and payments",
+    "parcours": "Academic path",
+    "evaluations": "Assessment",
+    "notesTd": "Tutorial marks",
+    "entetes": "Script headers",
+    "saisieNotes": "Mark entry",
+    "controle": "Checks and de-anonymisation",
+    "sessions": "Sessions and board",
+    "resultats": "Results",
+    "requetes": "Complaints",
+    "editions": "Documents",
+    "statistiques": "Statistics",
+    "parametrage": "Settings",
+    "etablissement": "Institution",
+    "anneesMaquettes": "Years and curricula",
+    "regles": "Rules",
+    "enseignantsSalles": "Lecturers and rooms",
+    "parametrageExcel": "Settings by Excel file",
+    "administration": "Administration",
+    "comptes": "Accounts",
+    "journal": "Audit log"
+  },
+  "etatsSession": {
+    "OUVERTE": "Open",
+    "SAISIE": "Entry",
+    "CONTROLEE": "Checked",
+    "ANONYMAT_LEVE": "De-anonymised",
+    "CALCULEE": "Calculated",
+    "PV_PROVISOIRE": "Provisional report",
+    "DELIBEREE": "Deliberated",
+    "PUBLIEE": "Published",
+    "VERROUILLEE": "Locked"
+  },
+  "typesSession": {
+    "NORMALE": "Regular session",
+    "RATTRAPAGE": "Resit session"
+  },
+  "gabarit": {
+    "nomApplication": "Academic management – FSEG",
+    "faculte": "FSEG",
+    "universite": "University of Ebolowa",
+    "logo": "Faculty logo",
+    "pied": "Examinations Office · FSEG",
+    "anneeAcademique": "Academic year",
+    "annee": "Year {{code}}",
+    "seDeconnecter": "Sign out",
+    "selecteurLangue": "Language selector",
+    "navigationPrincipale": "Main navigation",
+    "filAriane": "Breadcrumb",
+    "accueil": "Home"
+  },
+  "e01": {
+    "titre": "Sign in",
+    "logo": "Institution logo",
+    "piedEtablissement": "{{universite}} – {{faculte}}",
+    "identifiant": "Username",
+    "motDePasse": "Password",
+    "motDePasseOublie": "Forgot password?",
+    "aideMotDePasseOublie": "Please contact the administrator of the application.",
+    "afficherMotDePasse": "Show or hide the password",
+    "seConnecter": "Sign in",
+    "sessionExpiree": "Your session has expired. Please sign in again.",
+    "erreurs": {
+      "identifiants": "Incorrect username or password.",
+      "bloque": "Account temporarily locked after several attempts. Try again in a few minutes.",
+      "bloqueJusqua": "Account temporarily locked after several attempts. Try again after {{heure}}.",
+      "inactif": "This account is deactivated. Please contact the administrator."
+    },
+    "motDePasseObligatoire": {
+      "titre": "Choose your password",
+      "texte": "As this is your first sign-in, you must choose a new password.",
+      "nouveau": "New password",
+      "confirmation": "Confirm password",
+      "regles": "Password rules",
+      "criteres": {
+        "longueur": "At least 10 characters",
+        "lettre": "At least one letter",
+        "chiffre": "At least one digit",
+        "identiques": "Both entries match"
+      },
+      "critereRespecte": "(met)",
+      "critereNonRespecte": "(not met)",
+      "enregistrer": "Save"
+    },
+    "faculte": "Faculty of Economics and Management",
+    "faculteSigle": "{{faculte}} ({{sigle}})",
+    "titreApplication": "<b>Academic</b> Management<br/>System <b>of the</b><br/><sigle>{{sigle}}</sigle>",
+    "devise": "Innovate • Manage • Succeed",
+    "bienvenue": "Welcome",
+    "invitation": "Sign in to access your workspace",
+    "placeholderIdentifiant": "University username",
+    "accesSecurise": "Secure access",
+    "logoFaculte": "Faculty logo",
+    "logoUniversite": "University logo"
+  },
+  "e02": {
+    "titre": "Dashboard",
+    "bonjour": "Hello",
+    "aFaire": "To do",
+    "ouvrir": "Open",
+    "ouvrirCarte": "Open: {{libelle}}",
+    "erreurChargement": "The dashboard could not be loaded.",
+    "lancerCalcul": "Run calculation",
+    "cartes": {
+      "IMPORTS_EN_ATTENTE_one": "import awaiting validation",
+      "IMPORTS_EN_ATTENTE_other": "imports awaiting validation",
+      "ETUDIANTS_SECOURS_NON_CONFIRMES_one": "unconfirmed backup student",
+      "ETUDIANTS_SECOURS_NON_CONFIRMES_other": "unconfirmed backup students",
+      "REQUETES_NON_TRANSMISES_one": "complaint received, not forwarded",
+      "REQUETES_NON_TRANSMISES_other": "complaints received, not forwarded",
+      "DOSSIERS_PREINSCRIPTION_one": "pre-registration file to process",
+      "DOSSIERS_PREINSCRIPTION_other": "pre-registration files to process",
+      "PROGRAMMES_A_GENERER_one": "repeater or conditional progression programme to generate",
+      "PROGRAMMES_A_GENERER_other": "repeater or conditional progression programmes to generate",
+      "EN_TETES_MANQUANTS_one": "student without a script header",
+      "EN_TETES_MANQUANTS_other": "students without a script header",
+      "NOTES_TD_MANQUANTES_one": "missing tutorial mark",
+      "NOTES_TD_MANQUANTES_other": "missing tutorial marks",
+      "COPIES_SANS_NOTE_one": "script without a mark",
+      "COPIES_SANS_NOTE_other": "scripts without a mark",
+      "EPREUVES_A_CONTROLER_one": "exam to check",
+      "EPREUVES_A_CONTROLER_other": "exams to check",
+      "NOTES_TD_A_VALIDER_one": "course: tutorial marks to validate",
+      "NOTES_TD_A_VALIDER_other": "courses: tutorial marks to validate",
+      "REQUETES_A_TRAITER_one": "complaint to process",
+      "REQUETES_A_TRAITER_other": "complaints to process",
+      "PROGRAMMES_A_VALIDER_one": "programme to validate",
+      "PROGRAMMES_A_VALIDER_other": "programmes to validate",
+      "ACQUIS_A_VALIDER_one": "historical credit to validate",
+      "ACQUIS_A_VALIDER_other": "historical credits to validate",
+      "SESSIONS_PV_PROVISOIRE_one": "session with a provisional report",
+      "SESSIONS_PV_PROVISOIRE_other": "sessions with a provisional report",
+      "ANNULATIONS_PAIEMENT_one": "payment cancellation request",
+      "ANNULATIONS_PAIEMENT_other": "payment cancellation requests",
+      "ANNEES_A_VALIDER_one": "academic year to validate",
+      "ANNEES_A_VALIDER_other": "academic years to validate",
+      "JEUX_REGLES_A_VALIDER_one": "rule set to validate",
+      "JEUX_REGLES_A_VALIDER_other": "rule sets to validate",
+      "PROFILS_A_VALIDER_one": "profile assignment to validate",
+      "PROFILS_A_VALIDER_other": "profile assignments to validate",
+      "AFFECTATIONS_A_VALIDER_one": "teacher assignment to validate",
+      "AFFECTATIONS_A_VALIDER_other": "teacher assignments to validate",
+      "ETABLISSEMENT_A_VALIDER_one": "institution identity version to validate",
+      "ETABLISSEMENT_A_VALIDER_other": "institution identity versions to validate",
+      "MORATOIRES_A_VALIDER_one": "moratorium to validate",
+      "MORATOIRES_A_VALIDER_other": "moratoriums to validate",
+      "CORRECTIONS_A_VALIDER_one": "identity correction to validate",
+      "CORRECTIONS_A_VALIDER_other": "identity corrections to validate"
+    },
+    "indicateurs": {
+      "titre": "Key figures",
+      "inscrits": "Enrolled students",
+      "payantsS1": "Paid for semester 1",
+      "payantsS2": "Paid for semester 2"
+    },
+    "sessions": {
+      "titre": "Sessions of the year",
+      "titreAnnee": "Sessions {{annee}}",
+      "semestre": "Semester {{numero}}",
+      "progressionDe": "Progress {{semestre}} {{type}}",
+      "aucune": "No session for this year.",
+      "aucuneTexte": "Sessions appear here as soon as they are opened.",
+      "colonnes": {
+        "semestre": "Semester",
+        "type": "Type",
+        "etat": "Status",
+        "progression": "Progress",
+        "action": "Action"
+      }
+    }
+  },
+  "apercu": {
+    "badge": "Screen preview",
+    "aucunEnvoi": "Screen preview: nothing is sent or saved."
+  },
+  "e17": {
+    "titre": "Documents",
+    "catalogue": {
+      "titre": "Catalogue",
+      "vide": "Your rights do not allow you to produce any document.",
+      "choisir": "Choose a document in the catalogue."
+    },
+    "parametres": {
+      "titre": "Parameters",
+      "choisir": "Choose…",
+      "semestreLibelle": "Semester {{semestre}}",
+      "tous": "All",
+      "sansSpecialite": "No speciality",
+      "sessionEpreuves": "Session of the exams",
+      "confidentiel": "Confidential document (anonymous number ↔ student): download reserved to the examinations officer."
+    },
+    "langue": {
+      "titre": "Document language",
+      "fr": "French",
+      "en": "English"
+    },
+    "definitif": {
+      "titre": "Final edition",
+      "aide": "Removes the “PROVISIONAL” watermark and timestamps the official document.",
+      "etatSession": "The session is “{{etat}}”: a final edition is only possible after deliberation (Deliberated, Published or Locked).",
+      "impose": "Always issued as a final document: it receives a reference and a fingerprint, and it is archived."
+    },
+    "production": {
+      "genererPdf": "Generate PDF",
+      "excel": "Export Excel",
+      "enCours": "Producing the document… {{avancement}}%",
+      "avancement": "Production progress",
+      "terminee": "The document “{{document}}” is ready.",
+      "echec": "The document could not be produced",
+      "echecTexte": "Try again; if it keeps failing, report it to the IT unit."
+    },
+    "apercu": {
+      "titre": "Preview · Page 1",
+      "videTitre": "No preview",
+      "videTexte": "The first page of the document appears here after “Generate PDF”.",
+      "cadre": "First page: {{document}}"
+    },
+    "recentes": {
+      "titre": "My recent documents",
+      "compte_one": "{{count}} recent document",
+      "compte_other": "{{count}} recent documents",
+      "vide": "You have not produced any document yet.",
+      "colonnes": {
+        "document": "Document",
+        "parametres": "Parameters",
+        "statut": "Status",
+        "date": "Generated on",
+        "action": "Action"
+      },
+      "dateHeure": "{{date}} at {{heure}}",
+      "telecharger": {
+        "pdf": "Download PDF",
+        "xlsx": "Download Excel"
+      }
+    },
+    "statuts": {
+      "provisoire": "Provisional",
+      "definitive": "Final",
+      "interne": "Internal",
+      "enProduction": "Being produced"
+    },
+    "verification": {
+      "champ": "Reference of the document to check",
+      "placeholder": "Check a document (reference)",
+      "bouton": "Check",
+      "titre": "Checking document {{reference}}",
+      "inconnu": "No document was issued under this reference.",
+      "document": "Document",
+      "parametres": "Parameters",
+      "date": "Issued on",
+      "auteur": "Issued by",
+      "empreinte": "SHA-256 fingerprint",
+      "ouvrir": "Open the archived PDF",
+      "versionEntete": "Header version"
+    }
+  },
+  "e20": {
+    "titre": "Accounts and audit log",
+    "jamaisConnecte": "Never signed in",
+    "comptes": {
+      "titre": "Accounts",
+      "liste": "User accounts",
+      "nouveau": "New account",
+      "vide": "No account yet.",
+      "nombre_one": "{{count}} account",
+      "nombre_other": "{{count}} accounts",
+      "actifs_one": "{{count}} active",
+      "actifs_other": "{{count}} active"
+    },
+    "colonnes": {
+      "identifiant": "Username",
+      "nom": "Name",
+      "profils": "Profiles",
+      "perimetre": "Scope",
+      "derniereConnexion": "Last access",
+      "etat": "Status"
+    },
+    "etats": {
+      "ACTIF": "Active",
+      "DESACTIVE": "Deactivated",
+      "BLOQUE": "Locked until {{heure}}",
+      "SUPPRIME": "Deleted"
+    },
+    "filtres": {
+      "statut": "Status:",
+      "statuts": {
+        "TOUS": "All",
+        "ACTIF": "Active",
+        "DESACTIVE": "Deactivated",
+        "BLOQUE": "Locked",
+        "SUPPRIME": "Deleted"
+      },
+      "profil": "Profile",
+      "tousProfils": "All profiles",
+      "sansConnexion90j": "No sign-in for 90 days"
+    },
+    "perimetre": {
+      "tout": "Whole faculty",
+      "tous": "All",
+      "toutes": "All",
+      "sessions_one": "{{count}} session",
+      "sessions_other": "{{count}} sessions"
+    },
+    "validite": {
+      "duAu": "From {{du}} to {{au}}",
+      "du": "From {{du}}",
+      "au": "Until {{au}}",
+      "sansLimite": "No time limit"
+    },
+    "champs": {
+      "identifiant": "Username",
+      "nomComplet": "Full name",
+      "courriel": "Email",
+      "telephone": "Telephone",
+      "langue": "Interface language",
+      "nom": "Surname",
+      "prenoms": "Given names"
+    },
+    "langues": {
+      "FR": "French",
+      "EN": "English"
+    },
+    "formulaire": {
+      "titreNouveau": "New account",
+      "titreModifier": "Edit account {{identifiant}}",
+      "creer": "Create account",
+      "identite": "Identity",
+      "identifiantAide": "3 to 30 characters: lowercase letters, digits and dots (e.g. jc.mbarga). Unique, never reassigned.",
+      "identifiantFixe": "The username never changes.",
+      "profils": "Profiles",
+      "profilsAide": "Validity dates and scope are optional",
+      "motDePasse": "Password",
+      "motDePasseAide": "A temporary password will be generated and shown only once; the user will change it at first sign-in.",
+      "motifRetrait": "Reason for removing the unticked profiles",
+      "motifRetraitAide_one": "{{count}} profile will be removed: it stays in the account history.",
+      "motifRetraitAide_other": "{{count}} profiles will be removed: they stay in the account history."
+    },
+    "profils": {
+      "validationRequise": "To be approved by the Dean",
+      "sousCondition": "Conditional",
+      "enAttente": "{{profil}} (pending)",
+      "incompatible": "Incompatible with the {{profil}} profile.",
+      "incompatibleRaison": "Incompatible with the {{profil}} profile: {{raison}}",
+      "cumulEquipeReduite": "{{raisons}} Combination allowed in small-team mode: it will be logged and reported to the Dean.",
+      "valideDu": "Valid from",
+      "valideAu": "To",
+      "niveaux": "Levels",
+      "filieres": "Programmes or specialisations",
+      "matieres": "Courses",
+      "derogation": "Reason for the exception",
+      "condition": "Combination with {{profil}} accepted on condition: {{condition}}.",
+      "compose": "Groups: {{profils}}."
+    },
+    "erreurs": {
+      "derogation": "A reason for the exception is required (at least 10 characters) for this combination.",
+      "incompatible": "This profile cannot be combined with a profile already ticked."
+    },
+    "detail": {
+      "titre": "Account {{identifiant}}",
+      "chargement": "Account",
+      "ongletInformations": "Details and profiles",
+      "ongletHistorique": "Account history",
+      "identite": "Identity",
+      "securite": "Sign-in and security",
+      "derniereConnexion": "Last sign-in",
+      "motDePasse": "Password",
+      "motDePasseProvisoire": "Temporary, to be changed at next sign-in",
+      "motDePasseChoisi": "Chosen by the user",
+      "motifStatut": "Reason for the last status change",
+      "profils": "Profiles, validity and scope",
+      "aucunProfil": "No profile assigned.",
+      "enAttenteValidation": "Awaiting approval by the Dean",
+      "profilRetire": "Removed",
+      "perimetre": "Scope: {{perimetre}}",
+      "derogation": "Exception: {{motif}}"
+    },
+    "historique": {
+      "date": "Date",
+      "evenement": "Event",
+      "auteur": "By",
+      "motif": "Reason",
+      "vide": "No operation recorded for this account."
+    },
+    "actions": {
+      "reinitialiser": "Reset password",
+      "debloquer": "Unlock"
+    },
+    "confirmations": {
+      "desactiverTitre": "Deactivate account {{identifiant}}",
+      "desactiver": "The person will no longer be able to sign in and their open sessions will be closed. Their profiles are kept and will be restored on reactivation.",
+      "activerTitre": "Activate account {{identifiant}}",
+      "activer": "The person will be able to sign in again, with their profiles that are still valid.",
+      "supprimerTitre": "Delete account {{identifiant}}",
+      "supprimerJamaisUtilise": "This account has never been used: it will be erased permanently.",
+      "supprimerUtilise_one": "This account has already been used ({{nombre}} operation in the log): it will be marked as deleted, with no way back; its name remains visible in the log and on the documents it signed; its email and telephone will be erased.",
+      "supprimerUtilise_other": "This account has already been used ({{nombre}} operations in the log): it will be marked as deleted, with no way back; its name remains visible in the log and on the documents it signed; its email and telephone will be erased.",
+      "supprimerBouton": "Delete permanently",
+      "reinitialiserTitre": "Reset the password of {{identifiant}}",
+      "reinitialiser": "The old password will stop working. A temporary password will be shown only once; the person must change it at next sign-in."
+    },
+    "notifications": {
+      "compteCree": "Account {{identifiant}} created.",
+      "compteModifie": "Account {{identifiant}} saved.",
+      "desactive": "Account {{identifiant}} deactivated.",
+      "active": "Account {{identifiant}} activated.",
+      "supprime": "Account {{identifiant}} deleted.",
+      "debloque": "Account {{identifiant}} unlocked.",
+      "profilValide": "Profile approved."
+    },
+    "remise": {
+      "titre": "Temporary password",
+      "uneSeuleFois": "This password will never be shown again. Hand it to the person or print the hand-over slip.",
+      "motDePasse": "Temporary password",
+      "copier": "Copy",
+      "copie": "Copied",
+      "aChanger": "It must be changed at first sign-in.",
+      "imprimer": "Print hand-over slip",
+      "termine": "Done",
+      "ficheTitre": "Sign-in credentials hand-over slip",
+      "le": "Handed over on",
+      "confidentiel": "Confidential document: destroy after first sign-in.",
+      "signatureAgent": "Staff member's signature",
+      "signatureAdministrateur": "Administrator's signature"
+    },
+    "journal": {
+      "titre": "Audit log",
+      "tableau": "Operations log (read only)",
+      "nombre_one": "{{nombre}} entry",
+      "nombre_other": "{{nombre}} entries",
+      "systeme": "System",
+      "filtres": {
+        "periode": "Period",
+        "toutePeriode": "Whole period",
+        "utilisateur": "User",
+        "tousUtilisateurs": "All users",
+        "action": "Action type",
+        "toutesActions": "All actions",
+        "objet": "Object",
+        "tousObjets": "All objects",
+        "recherche": "Object identifier",
+        "rechercheExemple": "Recorded identifier"
+      },
+      "colonnes": {
+        "date": "Date and time",
+        "utilisateur": "User",
+        "action": "Action",
+        "objet": "Object",
+        "ancienneValeur": "Old value",
+        "nouvelleValeur": "New value",
+        "motif": "Reason",
+        "adresseIp": "IP address"
+      },
+      "actions": {
+        "MOT_DE_PASSE_REINITIALISE": "Password reset",
+        "MOT_DE_PASSE_CHANGE": "Password changed",
+        "COMPTE_BLOQUE": "Account locked",
+        "COMPTE_DEBLOQUE": "Account unlocked",
+        "COMPTE_DESACTIVE": "Account deactivated",
+        "COMPTE_ACTIVE": "Account reactivated",
+        "COMPTE_SUPPRIME": "Account deleted",
+        "CONNEXION_REUSSIE": "Sign-in",
+        "CONNEXION_ECHOUEE": "Failed sign-in",
+        "NOTE_EXAMEN_CORRIGEE": "Exam mark corrected",
+        "COMPTE_CREE": "Account created",
+        "COMPTE_MODIFIE": "Account edited",
+        "COMPTE_EFFACE": "Account erased",
+        "PROFIL_ATTRIBUE": "Profile assigned",
+        "PROFIL_RETIRE": "Profile removed",
+        "PROFIL_VALIDE": "Profile validated",
+        "CUMUL_SIGNALE": "Profile combination reported",
+        "LANGUE_MODIFIEE": "Language changed",
+        "CONNEXION_REFUSEE": "Sign-in refused",
+        "DECONNEXION": "Sign-out",
+        "SESSION_CREEE": "Session created",
+        "SESSION_RATTRAPAGE_CREEE": "Resit session created",
+        "CALCUL_EXECUTE": "Results calculated",
+        "EDITION_DEFINITIVE": "Final edition",
+        "PAIEMENT_ENREGISTRE": "Payment recorded",
+        "INSCRIPTION_CREEE": "Registration created"
+      },
+      "objets": {
+        "Utilisateur": "Account",
+        "Etudiant": "Student",
+        "Inscription": "Registration",
+        "Paiement": "Payment",
+        "Matiere": "Course",
+        "Session": "Session",
+        "Epreuve": "Exam",
+        "Copie": "Script",
+        "NoteExamen": "Exam mark",
+        "NoteTd": "Tutorial mark",
+        "DecisionJury": "Board decision",
+        "Requete": "Complaint",
+        "Etablissement": "Institution",
+        "AffectationRole": "Account profile",
+        "DocumentEdite": "Edited document",
+        "Enseignant": "Lecturer",
+        "Formation": "Programme",
+        "JeuRegles": "Rule set",
+        "AnneeAcademique": "Academic year"
+      }
+    },
+    "signalees": {
+      "titre": "Profiles to validate or reported",
+      "nombre_one": "{{count}} profile",
+      "nombre_other": "{{count}} profiles",
+      "colonnes": {
+        "compte": "Account",
+        "profil": "Profile",
+        "validite": "Validity",
+        "signalement": "Report"
+      },
+      "cumul": {
+        "INCOMPATIBLE": "Incompatible combination: {{profils}}",
+        "SOUS_CONDITION": "Conditional combination: {{profils}}"
+      }
+    }
+  },
+  "e05": {
+    "titre": "Import a file",
+    "historiqueLien": "Import history",
+    "types": {
+      "ETUDIANTS": "Students – data migration",
+      "NOTES_TD": "Tutorial marks",
+      "PARAMETRAGE": "Settings"
+    },
+    "etapes": {
+      "aria": "Steps of the import wizard",
+      "n": "Step {{n}}",
+      "depot": "File type and Excel upload",
+      "correspondance": "Column mapping and preview",
+      "resume": "Summary and import confirmation"
+    },
+    "depot": {
+      "titre": "1. File type and Excel upload",
+      "typeAria": "File type",
+      "modele": "Download the template",
+      "changer": "Change",
+      "lectureSeule": "Your profile can view imports, not start one of this type.",
+      "choisir": "Choose the file to import",
+      "analyse": "Analysing the file…",
+      "zone": "Drop the file here or click to choose it",
+      "formats": "Excel workbook (.xlsx) or CSV file, 10 MB at most. Nothing is written before you confirm.",
+      "formatRefuse": "The file “{{nom}}” is neither an Excel workbook (.xlsx) nor a CSV file.",
+      "tropVolumineux": "The file “{{nom}}” is larger than the 10 MB limit.",
+      "lotIntrouvable": "This import does not exist or is no longer available.",
+      "lignes_one": "{{n}} line detected",
+      "lignes_other": "{{n}} lines detected",
+      "matiere": "Course of the coursework marks",
+      "matiereChoisir": "Choose the course",
+      "matiereAide": "A file holds the marks of a single course; the downloaded template is pre-filled for it.",
+      "matiereAvant": "First choose the course of the coursework marks."
+    },
+    "correspondance": {
+      "titre": "2. Column mapping and preview",
+      "ignorer": "— Ignore this column —",
+      "colonne": "{{colonne}} →",
+      "champPour": "Field for column {{colonne}}",
+      "enCours": "Analysing the file again…",
+      "manquants": "Mandatory columns not mapped: {{champs}}. Map them to be able to import."
+    },
+    "apercu": {
+      "filtres": "Filter the preview",
+      "toutes": "All ({{n}})",
+      "acceptees": "Accepted ({{n}})",
+      "rejetees": "Rejected ({{n}})",
+      "differences": "Changes ({{n}})",
+      "aria": "Preview of the file rows",
+      "differencesAria": "Changes compared with the data already saved",
+      "ligne": "Row",
+      "formation": "Speciality",
+      "controle": "Check",
+      "motif": "Reason",
+      "acceptee": "Accepted",
+      "rejetee": "Rejected",
+      "reference": "Student ID",
+      "champ": "Field",
+      "ancienne": "Previous value",
+      "nouvelle": "New value",
+      "vide": "No row in this tab."
+    },
+    "resume": {
+      "titre": "3. Summary:",
+      "lignes_one": "{{n}} row:",
+      "lignes_other": "{{n}} rows:",
+      "acceptees_one": "{{n}} accepted",
+      "acceptees_other": "{{n}} accepted",
+      "rejetees_one": "{{n}} rejected",
+      "rejetees_other": "{{n}} rejected",
+      "verifie": "I have checked the preview",
+      "abandonner": "Abandon",
+      "rapport": "Download the rejected lines",
+      "importer_one": "Import the row",
+      "importer_other": "Import the {{n}} rows",
+      "raisonManquants": "First map the mandatory columns (and the course of each sheet).",
+      "raisonAucune": "No row accepted: correct the file, then upload it again.",
+      "raisonVerifier": "Tick “I have checked the preview” before importing.",
+      "succes_one": "{{n}} row imported.",
+      "succes_other": "{{n}} rows imported.",
+      "abandonSucces": "Import abandoned: nothing was written.",
+      "nouveau": "New import",
+      "termineTitre": "Import completed",
+      "termine_one": "{{n}} row written on {{date}}, in a single operation; the import is recorded in the audit log.",
+      "termine_other": "{{n}} rows written on {{date}}, in a single operation; the import is recorded in the audit log.",
+      "abandonne": "This import was abandoned: no row was written."
+    },
+    "abandon": {
+      "titre": "Abandon this import?",
+      "consequences": "The analysis of the file is abandoned. No data was written; you can upload another file.",
+      "confirmer": "Abandon the import"
+    },
+    "apres": {
+      "ETUDIANTS": "See the students",
+      "NOTES_TD": "See the tutorial marks",
+      "PARAMETRAGE": "See the settings"
+    },
+    "historique": {
+      "titre": "Import history",
+      "nouveau": "New import",
+      "liste": "Imports",
+      "compte_one": "{{n}} import",
+      "compte_other": "{{n}} imports",
+      "aria": "Import history",
+      "filtres": {
+        "type": "Type",
+        "statut": "Status",
+        "tousTypes": "All types",
+        "tousStatuts": "All statuses"
+      },
+      "colonnes": {
+        "date": "Uploaded on",
+        "type": "Type",
+        "fichier": "File",
+        "lignes": "Rows",
+        "acceptees": "Accepted",
+        "rejetees": "Rejected",
+        "statut": "Status",
+        "auteur": "By",
+        "valideLe": "Imported on"
+      },
+      "statuts": {
+        "ANALYSE": "Being analysed",
+        "VALIDE": "Imported",
+        "ABANDONNE": "Abandoned"
+      },
+      "vide": {
+        "titre": "No import",
+        "texte": "Files uploaded in the import wizard appear here, with their report."
+      }
+    }
+  },
+  "e06": {
+    "titre": "Students",
+    "liste": "List of students",
+    "compte_one": "{{n}} registered student",
+    "compte_other": "{{n}} registered students",
+    "compteAide": "Click a row to open the record",
+    "ans_one": "{{count}} year",
+    "ans_other": "{{count}} years",
+    "nonInscrit": "Not registered this year",
+    "actions": {
+      "importer": "Import (data migration)",
+      "secours": "Enter a missing student"
+    },
+    "vide": {
+      "titre": "No student",
+      "texte": "Students are created by pre-registration; former students arrive through the data migration import."
+    },
+    "filtres": {
+      "recherche": "Search",
+      "recherchePlaceholder": "Student ID or name",
+      "annee": "Year",
+      "niveau": "Level",
+      "specialite": "Speciality",
+      "statut": "Status",
+      "sexe": "Sex",
+      "troncCommun": "Common core (no speciality)"
+    },
+    "colonnes": {
+      "matricule": "Student ID",
+      "nom": "Surnames and first names",
+      "dateNaissance": "Date of birth",
+      "age": "Age",
+      "sexe": "Sex",
+      "formation": "Programme",
+      "formationAnnee": "Programme {{annee}}",
+      "statut": "Status",
+      "paiement": "Payment status"
+    },
+    "sexes": {
+      "F": "Female",
+      "M": "Male"
+    },
+    "statuts": {
+      "NOUVEAU": "New",
+      "REDOUBLANT": "Repeating",
+      "PASSAGE_CONDITIONNEL": "Conditional progression"
+    },
+    "badges": {
+      "secours": "Emergency entry – to confirm",
+      "bloque": "Student ID blocked"
+    },
+    "paiement": {
+      "aJour": "Up to date",
+      "ficheAJour": "Payment up to date",
+      "partiel": "{{paye}} / {{du}}"
+    },
+    "fiche": {
+      "titre": "Student record",
+      "photo": "Photo of the student",
+      "nomMatricule": "{{nom}} – {{matricule}}",
+      "sousTitre": "{{formation}} · Academic year {{annee}}",
+      "sansInscription": "No registration recorded",
+      "dossier": "Pre-registration file {{numero}}",
+      "onglets": "Sections of the record"
+    },
+    "onglets": {
+      "identite": "Identity",
+      "coordonnees": "Contact details",
+      "inscriptions": "Registrations",
+      "paiements": "Payments",
+      "parcours": "Study record and credits",
+      "resultats": "Marks and results",
+      "requetes": "Requests",
+      "historique": "History"
+    },
+    "champs": {
+      "noms": "Surnames",
+      "prenoms": "First names",
+      "matricule": "Student ID",
+      "dateNaissance": "Date of birth",
+      "lieuNaissance": "Place of birth",
+      "sexe": "Sex",
+      "nationalite": "Nationality",
+      "region": "Region of origin",
+      "departement": "Division of origin",
+      "telephone": "Telephone",
+      "email": "Email",
+      "diplome": "Entry qualification",
+      "adresse": "Address",
+      "personneAPrevenir": "Emergency contact",
+      "telephonePersonneAPrevenir": "Telephone of the emergency contact"
+    },
+    "identite": {
+      "titre": "Identity details (read only)",
+      "sourceDossier": "Data from the validated pre-registration file {{numero}}.",
+      "source": {
+        "PREINSCRIPTION": "Data from the validated pre-registration file.",
+        "IMPORT": "Data from the data migration (import).",
+        "SECOURS": "Data from an emergency entry, to be confirmed by the data migration import."
+      },
+      "demanderCorrection": "Request a correction",
+      "dateAge_one": "{{date}} · {{count}} year",
+      "dateAge_other": "{{date}} · {{count}} years",
+      "matriculeImmuable": "The student ID can never be changed. Any other identity error is corrected through a validated correction request."
+    },
+    "coordonnees": {
+      "titre": "Contact details",
+      "aide": "Only the contact details are edited on the record; each change is recorded in the audit log.",
+      "modifier": "Edit the contact details",
+      "sonTelephone": "Their telephone",
+      "succes": "Contact details saved."
+    },
+    "inscriptions": {
+      "titre": "Registrations by academic year",
+      "vide": "No registration recorded for this student.",
+      "annee": "Year",
+      "formation": "Programme",
+      "regime": "Status",
+      "date": "Date",
+      "programme": "Course programme",
+      "programmeValide": "Validated",
+      "programmeAValider": "To validate",
+      "parcours": "Study record and programme"
+    },
+    "paiements": {
+      "titre": "Payment status {{annee}}",
+      "titreVide": "Payment status",
+      "vide": "No payment recorded for this student.",
+      "resume": "University fees paid: {{paye}} / {{du}}.",
+      "resumeAJour": "University fees paid: {{paye}} / {{du}} (up to date).",
+      "autorise": "Allowed in semester {{n}}",
+      "nonAutorise": "Not allowed in semester {{n}}",
+      "fraisMedicaux": {
+        "PAYES_PREINSCRIPTION": "Medical fees paid at pre-registration",
+        "PAYES": "Medical fees paid",
+        "NON_PAYES": "Medical fees not paid"
+      },
+      "date": "Date",
+      "nature": "Type",
+      "tranche": "Instalment",
+      "recu": "Receipt no.",
+      "banque": "Bank",
+      "montant": "Amount",
+      "statut": "Status",
+      "natures": {
+        "DROITS_UNIVERSITAIRES": "University fees",
+        "FRAIS_MEDICAUX": "Medical fees"
+      },
+      "statuts": {
+        "VALIDE": "Valid",
+        "ANNULE": "Cancelled"
+      },
+      "verse": "University fees paid (valid receipts): {{paye}}."
+    },
+    "parcours": {
+      "titre": "Study record and credits",
+      "aide": "Credits earned year by year; the detail of the credits and the programme of the year are on the study record screen.",
+      "ouvrir": "Open the study record and programme",
+      "vide": "No credit recorded for this student.",
+      "annee": "Year",
+      "ues": "Units passed",
+      "matieres": "Courses passed",
+      "credits": "Credits earned",
+      "validation": "Validation",
+      "valides": "All validated",
+      "enAttente_one": "{{count}} credit awaiting validation",
+      "enAttente_other": "{{count}} credits awaiting validation"
+    },
+    "resultats": {
+      "titre": "Marks and results",
+      "vide": "No result computed for this student.",
+      "session": "Session",
+      "sessionLibelle": "{{annee}} · S{{n}} · {{type}}",
+      "matiere": "Course",
+      "noteTd": "Tutorial mark",
+      "noteExamen": "Exam mark",
+      "noteFinale": "Final mark",
+      "statut": "Result",
+      "statuts": {
+        "VALIDE": "Passed",
+        "NON_VALIDE": "Failed",
+        "ABSENT": "Absent",
+        "INCOMPLET": "Incomplete"
+      },
+      "aVenir": "Marks and results will appear here once the first exam session has been calculated."
+    },
+    "historique": {
+      "titre": "History of operations",
+      "creation": {
+        "PREINSCRIPTION": "Student ID {{matricule}} assigned from file {{numero}}",
+        "IMPORT": "Record created by the data migration import (student ID {{matricule}})",
+        "SECOURS": "Record created by an emergency entry (student ID {{matricule}})"
+      },
+      "inscription": "Administrative registration {{annee}}",
+      "secoursValide": "Emergency entry validated by the head of examinations"
+    },
+    "secours": {
+      "titre": "Emergency entry of a student",
+      "note": "New students are created by pre-registration. Use this entry only for a former student missing from the data migration; it will be validated by the exams officer.",
+      "etapes": {
+        "identite": "Identity",
+        "origine": "Origin and diploma",
+        "formation": "Programme and reason"
+      },
+      "matriculePlaceholder": "E.g. 24EM0215C",
+      "formatAttendu": "Expected format: 2 digits, EM, 4 digits, 1 letter (e.g. 24EM0215C)",
+      "matriculeExiste": "This student ID already exists",
+      "matriculeOk": "Valid format · Unique student ID",
+      "datePlaceholder": "DD/MM/YYYY",
+      "sexes": {
+        "F": "F — Female",
+        "M": "M — Male"
+      },
+      "natureBac": "Entry qualification",
+      "natureBacPlaceholder": "E.g. BAC A4",
+      "anneeBac": "Year of the qualification",
+      "mentionBac": "Grade",
+      "formation": "Programme of the year {{annee}}",
+      "statutInscription": "Registration status",
+      "motif": "Reason for the entry",
+      "motifPlaceholder": "E.g. Missing from the migration file of 12/10/2026",
+      "enregistrer": "Save (to validate)",
+      "succes": "{{nom}} ({{matricule}}) saved as an emergency entry, to be confirmed.",
+      "bandeau": "Emergency entry: this record will be confirmed when the data migration import contains this student ID.",
+      "valider": "Validate the emergency entry",
+      "valide": "Emergency entry validated."
+    },
+    "validation": {
+      "matriculeFormat": "Invalid student ID: 2 digits, EM, 4 digits, 1 letter (e.g. 24EM0215C).",
+      "courriel": "Invalid email address.",
+      "invalide": "Required or invalid value."
+    }
+  },
+  "e07": {
+    "titre": "Registrations and payments",
+    "recherche": {
+      "aria": "Quick student search",
+      "libelle": "Search for a student",
+      "placeholder": "Student ID or name…",
+      "aide": "Select a student to view their receipts or grant a payment extension.",
+      "nonInscrit": "Not registered for {{annee}}"
+    },
+    "vide": {
+      "titre": "No student selected",
+      "texte": "Search for a student by ID or name to display their financial situation and payment receipts."
+    },
+    "liens": {
+      "autorisations": "Permission to sit exams",
+      "moratoires": "Payment extensions"
+    },
+    "actions": {
+      "moratoire": "Payment extension",
+      "enregistrerRecu": "Record a receipt",
+      "inscrire": "Register for {{annee}}"
+    },
+    "identite": {
+      "matricule": "Student ID: {{matricule}}",
+      "formation": "Programme {{annee}}",
+      "statut": "Academic status",
+      "dateNaissance": "Date of birth",
+      "telephone": "Telephone",
+      "nonRenseigne": "—",
+      "dateInscription": "Registration date"
+    },
+    "statuts": {
+      "NOUVEAU": "New",
+      "REDOUBLANT": "Repeating",
+      "PASSAGE_CONDITIONNEL": "Conditional progression"
+    },
+    "situation": {
+      "titre": "Situation {{annee}}",
+      "droitsAnnuels": "Annual fees: {{montant}}",
+      "totalPaye": "Total paid",
+      "autorise": "Allowed to sit exams (S{{semestre}})",
+      "oui": "Yes",
+      "ouiMoratoire": "Yes (payment extension)",
+      "nonReste": "No ({{montant}} outstanding)",
+      "nonMotif": {
+        "DROITS": "No",
+        "PREINSCRIPTION": "No (pre-registration slip not paid)",
+        "FRAIS_MEDICAUX": "No (medical fees not paid)"
+      },
+      "fraisMedicaux": "Medical fees",
+      "frais": {
+        "PAYES_PREINSCRIPTION": "Paid with pre-registration",
+        "PAYES": "Paid — receipt no. {{numero}}",
+        "NON_PAYES": "Not paid"
+      },
+      "moratoire": "Payment extension",
+      "moratoireValeur": "No. {{reference}} until {{date}}",
+      "moratoireNonValide": "No. {{reference}} (not approved)",
+      "retenues": "Withheld results",
+      "retenueSession": "S{{semestre}} – {{session}}",
+      "aucun": "None",
+      "arriere": "Arrears of {{montant}} from previous years. A receipt can be credited to them (\"Year credited\").",
+      "voirHistorique": "View all years",
+      "programme": "Programme to be generated and approved (É-22).",
+      "ouvrirParcours": "Open the academic record",
+      "retenuesNombre_one": "{{count}} session withheld",
+      "retenuesNombre_other": "{{count}} sessions withheld"
+    },
+    "recus": {
+      "titre": "Payment receipts",
+      "compte_one": "{{count}} receipt recorded",
+      "compte_other": "{{count}} receipts recorded",
+      "ongletHistorique": "All years",
+      "colonnes": {
+        "tranche": "Instalment",
+        "montant": "Amount",
+        "date": "Date",
+        "numero": "Receipt no.",
+        "banque": "Bank",
+        "statut": "Status"
+      },
+      "vide": {
+        "titre": "No receipt recorded",
+        "texte": "Payment receipts for {{annee}} will appear here as soon as they are recorded."
+      },
+      "fraisMedicaux": "Medical fees",
+      "trancheSemestre": "{{tranche}} (semester {{semestre}})",
+      "etats": {
+        "VALIDE": "Valid",
+        "ANNULATION_DEMANDEE": "Cancellation requested",
+        "ANNULE": "Cancelled"
+      },
+      "motifAnnulation": "Reason: {{motif}}"
+    },
+    "tranche": {
+      "libelle_ordinal_one": "{{count}}st instalment",
+      "libelle_ordinal_two": "{{count}}nd instalment",
+      "libelle_ordinal_few": "{{count}}rd instalment",
+      "libelle_ordinal_other": "{{count}}th instalment"
+    },
+    "historique": {
+      "colonnes": {
+        "annee": "Year",
+        "formation": "Programme",
+        "droitsDus": "Fees due",
+        "paye": "Paid",
+        "solde": "Balance"
+      },
+      "totalArrieres": "Total arrears: {{montant}}",
+      "recusAnnee": "Receipts {{annee}}",
+      "aucunRecu": "No receipt for this year."
+    },
+    "recu": {
+      "titre": "Record a receipt",
+      "sousTitre": "{{matricule}} · {{nom}} · {{formation}}",
+      "nature": "Type of payment",
+      "natures": {
+        "DROITS_UNIVERSITAIRES": "University fees",
+        "FRAIS_MEDICAUX": "Medical fees"
+      },
+      "banque": "Bank",
+      "banqueRecente": "{{nom}} (recently used)",
+      "autreBanque": "Other bank…",
+      "nomBanque": "Name of the bank",
+      "anneeImputation": "Year credited",
+      "anneeEnCours": "{{annee}} (current)",
+      "anneeArriere": "{{annee}} (arrears)",
+      "numero": "Receipt no.",
+      "montant": "Amount",
+      "fcfa": "FCFA",
+      "date": "Payment date",
+      "trancheImputee": "Instalment credited automatically",
+      "trancheDu": "UF{{tranche}} ({{libelle}})",
+      "nouveauTotal": "New total paid",
+      "totalSurDroits": "{{total}} / {{droits}}",
+      "effet": {
+        "autorise": "After this receipt: allowed to sit semester {{semestre}} exams",
+        "fraisManquants": "After this receipt: semester {{semestre}} threshold reached, but the fees of the year are not paid",
+        "nonAutorise": "After this receipt: still not allowed to sit exams ({{montant}} outstanding for semester 1)",
+        "fraisMedicaux": "After this receipt: medical fees of the year paid",
+        "arriereSolde": "After this receipt: {{annee}} arrears settled; the withheld results of that year will be released",
+        "arriereReste": "After this receipt: {{montant}} will remain outstanding for {{annee}}"
+      },
+      "motifDepassement": "Reason for the excess",
+      "depassement": "The total exceeds the annual fees ({{droits}}): probably a typing error, or a payment of arrears. Give the reason (at least 10 characters).",
+      "succes": "Receipt no. {{numero}} recorded."
+    },
+    "detailRecu": {
+      "titre": "Receipt no. {{numero}}",
+      "champs": {
+        "nature": "Type",
+        "tranche": "Instalment",
+        "montant": "Amount",
+        "date": "Payment date",
+        "numero": "Receipt no.",
+        "banque": "Bank",
+        "statut": "Status",
+        "saisiLe": "Recorded on",
+        "motifAnnulation": "Reason for cancellation"
+      },
+      "demanderAnnulation": "Request cancellation",
+      "validerAnnulation": "Approve cancellation",
+      "raisons": {
+        "dejaDemandee": "A cancellation has already been requested and is awaiting approval.",
+        "dejaAnnule": "This payment is already cancelled.",
+        "aucuneDemande": "No cancellation has been requested for this payment."
+      },
+      "confirmationDemande": {
+        "titre": "Request cancellation of receipt no. {{numero}}",
+        "consequences": "The payment is never deleted: it stays visible, struck through, with the reason. It keeps counting in the student's situation until the cancellation is approved.",
+        "succes": "Cancellation of receipt no. {{numero}} requested."
+      },
+      "confirmationValidation": {
+        "titre": "Approve cancellation of receipt no. {{numero}}",
+        "consequences": "The payment becomes \"Cancelled\" and no longer counts in the situation: the student's permission to sit exams and withheld results are recalculated.",
+        "succes": "Cancellation of receipt no. {{numero}} approved."
+      }
+    },
+    "inscription": {
+      "titre": "Register {{nom}} for {{annee}}",
+      "formation": "Programme",
+      "statut": "Status",
+      "arriere": "This student has arrears of {{montant}} from previous years. Registration is still possible.",
+      "redoublements": "The maximum number of repeated years is exceeded: the registration will be recorded but flagged \"to be approved\", and the student will not sit exams before that approval.",
+      "programme": "Programme to be generated and approved (É-22).",
+      "bouton": "Register",
+      "succes": "Registration for {{annee}} recorded."
+    },
+    "erreurs": {
+      "montantEntier": "Enter a whole amount in FCFA, without decimals.",
+      "montantPositif": "The amount must be greater than 0 FCFA.",
+      "dateTropAncienne": "The payment date cannot be more than 60 days before the start of the academic year.",
+      "dateFuture": "The payment date cannot be later than today."
+    }
+  },
+  "e08": {
+    "titre": "Permission to sit exams",
+    "filtres": {
+      "aria": "Filters of the permission lists",
+      "semestre": "Semester",
+      "semestreN": "Semester {{semestre}}",
+      "semestreSeuil": "Semester {{semestre}} (threshold {{seuil}})",
+      "niveau": "Level",
+      "specialite": "Specialisation",
+      "choisir": "Choose…",
+      "resume_one": "{{count}} registered student · S{{semestre}} threshold: {{seuil}}",
+      "resume_other": "{{count}} registered students · S{{semestre}} threshold: {{seuil}}"
+    },
+    "actions": {
+      "exporter": "Export to Excel",
+      "imprimer": "Print the list of allowed students"
+    },
+    "raisons": {
+      "aucuneListe": "First choose the semester, the level and the specialisation.",
+      "listeVide": "No student is registered in this programme."
+    },
+    "onglets": {
+      "aria": "Lists of permission to sit exams",
+      "autorises": "Allowed ({{count}})",
+      "nonAutorises": "Not allowed ({{count}})"
+    },
+    "colonnes": {
+      "matricule": "Student ID",
+      "noms": "Surname and first names",
+      "totalPaye": "Total paid",
+      "seuil": "Threshold",
+      "reste": "Outstanding",
+      "mention": "Note"
+    },
+    "mention": {
+      "seuilAtteint": "Threshold reached",
+      "moratoire": "Extension no. {{reference}} until {{date}}",
+      "moratoireNonValide": "Extension no. {{reference}} not approved",
+      "aucunPaiement": "No payment",
+      "seuilNonAtteint": "Threshold not reached",
+      "preinscription": "Pre-registration slip not paid",
+      "fraisMedicaux": "Medical fees not paid",
+      "nonAutorise": "Not allowed"
+    },
+    "vide": {
+      "autorises": "No student is allowed to sit exams",
+      "nonAutorises": "All students are allowed to sit exams",
+      "texte": "The list is recalculated with every receipt recorded and every payment extension approved.",
+      "formations": "No programme for this year",
+      "formationsTexte": "The programmes of the year are set up in \"Years and curricula\"."
+    },
+    "detail": {
+      "semestre": "Semester",
+      "autorise": "Allowed to sit exams",
+      "moratoire": "Payment extension",
+      "moratoireValide": "No. {{reference}} until {{date}}",
+      "moratoireNonValide": "No. {{reference}} until {{date}} (not approved: no effect)",
+      "ouvrirSituation": "Open the student's situation"
+    }
+  },
+  "e22": {
+    "titre": "Study record and programme",
+    "etats": {
+      "A_GENERER": "To generate",
+      "A_VALIDER": "To validate",
+      "VALIDE": "Validated"
+    },
+    "types": {
+      "COURANTE": "Current",
+      "REPRISE": "Retake",
+      "DETTE": "Debt"
+    },
+    "etudiant": {
+      "titre": "Study record – {{nom}}",
+      "filAriane": "Study record",
+      "annee": "Academic year",
+      "matricule": "Student ID {{matricule}}",
+      "redoublant": "repeating {{niveau}}",
+      "redoublantN": "repeating {{niveau}} (repeat no. {{n}})",
+      "passage": "conditional progression",
+      "dettes_one": "{{count}} debt from {{niveau}}",
+      "dettes_other": "{{count}} debts from {{niveau}}",
+      "sansInscription": "No registration",
+      "sansInscriptionTexte": "This student has no registration: there is no programme to set up. The credits remain available.",
+      "inscritFormation": "Registered in {{formation}}"
+    },
+    "synthese": {
+      "aComposer_one": "{{count}} course to sit",
+      "aComposer_other": "{{count}} courses to sit",
+      "enNiveau": "{{n}} in {{niveau}}",
+      "dispenses_one": "{{count}} exemption",
+      "dispenses_other": "{{count}} exemptions",
+      "valide": "Validated on {{date}} by {{auteur}}",
+      "aValider": "To validate — reserved for the exams officer",
+      "aGenerer": "Programme to generate",
+      "utilisable": "Programme usable (no validation required)"
+    },
+    "acquis": {
+      "titre": "Credits",
+      "creditsValides": "{{n}} credits validated",
+      "creditsAnnee": "{{n}} credits",
+      "credits": "{{n}} cr.",
+      "ue": "Unit {{code}} – {{intitule}}",
+      "ueCode": "Unit {{code}}",
+      "vide": "No credit recorded.",
+      "origines": {
+        "CALCUL": "Computed",
+        "HISTORIQUE": "Historical"
+      },
+      "annule": "Cancelled",
+      "enAttente": "Awaiting validation",
+      "valider": "Validate",
+      "valideSucces": "Credit {{code}} validated.",
+      "annuler": "Cancel the credit",
+      "annulerTitre": "Cancel the credit {{code}}?",
+      "annulerConsequences": "The credit is not deleted: it stays visible, struck through, with the reason, and no longer exempts from the course in future programmes.",
+      "annuleSucces": "Credit {{code}} cancelled.",
+      "saisir": "Enter a historical credit",
+      "saisirCourt": "Enter",
+      "saisirAide": "Credit from a year before the application (paper minutes). It counts once validated by the exams officer. For many credits, use the “Prior credits” import.",
+      "niveau": "Level of the credit",
+      "niveaux": {
+        "MATIERE": "Course",
+        "UE": "Unit"
+      },
+      "code": "Course or unit code",
+      "codePlaceholder": "E.g. ECO101",
+      "annee": "Year obtained",
+      "anneePlaceholder": "E.g. 2023-2024",
+      "note": "Mark kept (out of 20)",
+      "creditsSaisie": "Credits earned",
+      "referencePv": "Minutes reference",
+      "referencePvPlaceholder": "E.g. PV-L1-2024-007",
+      "ajoutSucces": "Credit saved; it awaits validation by the exams officer.",
+      "matieres": "Courses"
+    },
+    "programme": {
+      "titre": "Course programme {{annee}}",
+      "total_one": "{{count}} course in total · {{aComposer}} to sit",
+      "total_other": "{{count}} courses in total · {{aComposer}} to sit",
+      "vide": "Programme not generated",
+      "videTexte": "The programme of this registration has not yet been generated from the curriculum and the credits.",
+      "blocInscription": "{{niveau}} · level of registration",
+      "blocDettes": "{{niveau}} · debts",
+      "sousTotalInscription_one": "{{count}} course to sit · {{dispenses}} exemptions",
+      "sousTotalInscription_other": "{{count}} courses to sit · {{dispenses}} exemptions",
+      "sousTotalDettes_one": "{{count}} course",
+      "sousTotalDettes_other": "{{count}} courses",
+      "colonnes": {
+        "code": "Code",
+        "matiere": "Course",
+        "ue": "Unit",
+        "semestre": "Semester",
+        "credits": "Credits",
+        "nature": "Type / State",
+        "actions": "Actions"
+      },
+      "semestre": "S{{n}}",
+      "mentionDette": "Sat with {{niveau}}; appears on the {{niveau}} minutes, in the section of students with debts.",
+      "pv": "Minutes: {{reference}}.",
+      "tdReporte": "Tutorial mark carried over: {{note}}",
+      "acquise": "Passed with {{note}} in {{annee}} – locked",
+      "dispensee": "Exempted – {{motif}}",
+      "retiree": "Withdrawn: {{motif}}",
+      "retireeBadge": "Withdrawn"
+    },
+    "actions": {
+      "generer": "Generate the programme",
+      "regenerer": "Generate the programme again",
+      "genereSucces": "Programme of {{nom}} generated.",
+      "ajouterDette": "Add a debt",
+      "raisonDetteStatut": "A debt can only be added to a registration with conditional progression.",
+      "raisonValide": "Programme validated: reopen it to change it.",
+      "valider": "Validate the programme",
+      "raisonValider": {
+        "aGenerer": "Generate the programme first.",
+        "dejaValide": "This programme is already validated."
+      },
+      "rouvrir": "Reopen the programme",
+      "rouvrirTitre": "Reopen the programme of {{nom}}?",
+      "rouvrirConsequences": "The programme goes back to “to validate”: the student cannot receive anonymity numbers until it is validated again.",
+      "rouvertSucces": "Programme of {{nom}} reopened."
+    },
+    "dette": {
+      "titre": "Add a debt",
+      "ajouter": "Add the debt",
+      "formation": "Programme of the lower level",
+      "aucuneFormation": "No programme of a lower level",
+      "matiere": "Course owed",
+      "referencePv": "Reference of the minutes setting the debt",
+      "referencePvPlaceholder": "E.g. PV-L1-2026-012",
+      "succes": "Debt added to the programme.",
+      "limiteServeur": "The number of debts allowed by the rule set is checked when saving."
+    },
+    "retrait": {
+      "titre": "Withdraw or exempt {{code}}",
+      "titreComplet": "Withdraw or exempt {{code}} – {{intitule}}",
+      "mode": "Effect on the line",
+      "modes": {
+        "ANNULEE": "Withdraw from the programme",
+        "DISPENSEE": "Exempt"
+      },
+      "aide": {
+        "ANNULEE": "The line stays visible, struck through, with the reason; the student no longer sits this course.",
+        "DISPENSEE": "The course is marked exempted and locked; it is not sat."
+      },
+      "confirmer": "Save",
+      "succes": "Line {{code}} updated."
+    },
+    "validation": {
+      "titre": "Validate the programme of {{nom}}",
+      "valider": "Validate the programme",
+      "rappel_one": "{{count}} course to sit, {{dispenses}} exemptions, {{dettes}} debts. Once validated, the student can receive anonymity numbers.",
+      "rappel_other": "{{count}} courses to sit, {{dispenses}} exemptions, {{dettes}} debts. Once validated, the student can receive anonymity numbers.",
+      "succes": "Programme of {{nom}} validated.",
+      "credits": "Invalid credits: number with at most 2 decimals (e.g. 3 or 2.5).",
+      "annee": "Invalid year: format YYYY-YYYY (e.g. 2023-2024)."
+    }
+  },
+  "e25": {
+    "titre": "Payment extensions and withheld results",
+    "semestreCourt": "S{{semestre}}",
+    "moratoires": {
+      "titre": "Payment extensions",
+      "aria": "Payment extension decisions of the year",
+      "liste": "Payment extension decisions",
+      "compte_one": "{{count}} file · Year {{annee}}",
+      "compte_other": "{{count}} files · Year {{annee}}",
+      "nouveau": "New payment extension",
+      "annuler": "Cancel the extension",
+      "nonValide": "Not approved",
+      "colonnes": {
+        "matricule": "Student ID",
+        "nom": "Name",
+        "formation": "Programme",
+        "reference": "Decision ref.",
+        "date": "Date",
+        "echeance": "Deadline",
+        "semestres": "Sem.",
+        "montant": "Amount",
+        "statut": "Status",
+        "validePar": "Approved by",
+        "validation": "Approval"
+      },
+      "statuts": {
+        "ACTIF": "Active",
+        "REGULARISE": "Settled",
+        "EXPIRE": "Expired",
+        "ANNULE": "Cancelled",
+        "EN_ATTENTE": "Awaiting validation",
+        "REFUSE": "Refused"
+      },
+      "vide": {
+        "titre": "No payment extension for year {{annee}}",
+        "texte": "The Dean's payment extension decisions recorded for the year will appear here."
+      },
+      "raisons": {
+        "statut": "This extension is \"{{statut}}\": it can no longer be changed.",
+        "dejaValide": "This extension is already approved."
+      },
+      "detail": {
+        "titre": "Payment extension no. {{reference}}",
+        "valideLe": "{{nom}}, on {{date}}"
+      },
+      "confirmationValider": {
+        "titre": "Approve payment extension no. {{reference}}",
+        "consequences": "{{etudiant}} will be allowed to sit exams ({{semestres}}) until {{echeance}}, even without reaching the payment threshold. Their results will remain withheld until the payment is settled.",
+        "succes": "Payment extension no. {{reference}} approved."
+      },
+      "confirmationAnnuler": {
+        "titre": "Cancel payment extension no. {{reference}}",
+        "consequences": "The extension is not deleted: it becomes \"Cancelled\", with the reason, and no longer allows {{etudiant}} to sit exams ({{semestres}}).",
+        "succes": "Payment extension no. {{reference}} cancelled."
+      },
+      "refuser": "Refuse the moratorium",
+      "confirmationRefuser": {
+        "titre": "Refuse moratorium no. {{reference}}",
+        "consequences": "The moratorium of {{etudiant}} will be refused: it will have no effect on the permission to sit. The refusal is justified and kept in the log.",
+        "succes": "Moratorium no. {{reference}} refused."
+      }
+    },
+    "nouveau": {
+      "titre": "New payment extension",
+      "sousTitre": "Exceptional payment deadline granted by the Dean.",
+      "etudiant": "Student",
+      "reference": "Reference of the Dean's decision",
+      "date": "Date",
+      "echeance": "Deadline",
+      "semestres": "Semesters covered",
+      "choixSemestres": {
+        "tous": "S1, S2",
+        "s1": "S1",
+        "s2": "S2"
+      },
+      "montant": "Deferred amount (FCFA)",
+      "motif": "Reason",
+      "succes": "Payment extension no. {{reference}} recorded. It has no effect until it is approved."
+    },
+    "erreurs": {
+      "echeanceAvantDecision": "The deadline cannot be earlier than the date of the decision."
+    }
+  },
+  "e09": {
+    "titre": "Tutorial marks",
+    "actions": {
+      "importer": "Import from Excel",
+      "imprimer": "Print",
+      "enregistrer": "Save",
+      "valider": "Validate tutorial marks",
+      "terminer": "Finish entry"
+    },
+    "attente": {
+      "titre": "Choose a course",
+      "texte": "The tutorial mark grid appears once the course is chosen in the selector above."
+    },
+    "sansTd": "This course has no tutorials.",
+    "vide": {
+      "titre": "No student",
+      "texte": "No student has this course in their validated programme for the year."
+    },
+    "compteur": "{{total}} students · {{notees}} marked · {{manquantes}} unmarked",
+    "ccSeul": "Continuous assessment only (/{{max}})",
+    "manquantesSeulement": "Show missing marks only",
+    "aide": "Keyboard entry: Enter or Tab moves to the next cell · Scale /{{presence}} + /{{cc}} = /20",
+    "aideCcSeul": "\"Continuous assessment only\" course: a single column marked out of {{max}} · Enter or Tab to move on",
+    "colonnes": {
+      "matricule": "Student ID",
+      "noms": "Surname and first names",
+      "presence": "Attendance and participation /{{max}}",
+      "cc": "Continuous assessment /{{max}}",
+      "total": "Total /20",
+      "etat": "Row status"
+    },
+    "total": "{{total}} / 20",
+    "etats": {
+      "enCours": "Being entered",
+      "sansNote": "No mark",
+      "enregistree": "Saved",
+      "validee": "Validated"
+    },
+    "historique": {
+      "version": "v{{n}}",
+      "aria": "History of the mark of {{matricule}}",
+      "importee": "imported"
+    },
+    "erreurs": {
+      "maximum": "Maximum {{max}}.",
+      "effacement": "A saved mark cannot be erased: correct it."
+    },
+    "validee": "Marks validated by {{nom}} on {{date}}.",
+    "correctionApresValidation": "Any correction requires a reason and is kept in the audit log.",
+    "terminee": "Entry finished by {{nom}} on {{date}}: the tutorial mark list has been printed. A correction reopens the entry and requires a new print.",
+    "lectureSeule": {
+      "anonymatLeve": "Anonymity has been lifted for the session of this course: tutorial marks can no longer be changed here.",
+      "validee": "Tutorial marks are validated: only the examinations officer can still correct them, with a reason.",
+      "consultation": "Read only: your profile does not allow entering the tutorial marks of this course."
+    },
+    "raisons": {
+      "manquantes_one": "{{count}} mark is still missing.",
+      "manquantes_other": "{{count}} marks are still missing.",
+      "dejaValidee": "The tutorial marks of this course are already validated.",
+      "choisirMatiere": "First choose a course in the selector."
+    },
+    "validation": {
+      "titre": "Validate the tutorial marks of {{code}}",
+      "consequences": "The {{nombre}} tutorial marks entered will be validated. Only the examinations officer will then be able to change them, with a reason, and the validation is kept in the audit log."
+    },
+    "notifications": {
+      "validee": "Tutorial marks validated.",
+      "terminee": "Entry finished: the tutorial mark list has been generated.",
+      "listeTelechargee": "TD marks list downloaded.",
+      "listeEnPreparation": "The list is being prepared: it will be available in the editions centre."
+    },
+    "aria": {
+      "synthese": "Entry summary",
+      "grille": "Tutorial mark entry grid",
+      "presence": "Attendance and participation of {{matricule}}",
+      "cc": "Continuous assessment of {{matricule}}"
+    }
+  },
+  "e10": {
+    "titre": "Script header entry",
+    "filAriane": {
+      "sessions": "Exam sessions"
+    },
+    "actions": {
+      "plage": "Number range",
+      "terminer": "Finish entry"
+    },
+    "attente": {
+      "titre": "Choose a course and a session",
+      "texte": "Header entry opens once the course and the session are chosen in the selector above."
+    },
+    "sansEpreuve": {
+      "titre": "No exam",
+      "texte": "This course has no exam in the chosen session."
+    },
+    "bandeau": {
+      "ue": "Unit {{code}}",
+      "aria": "Current exam"
+    },
+    "resume": {
+      "aria": "Range and counters of the exam",
+      "intervalle": "Range: {{premier}} to {{dernier}}",
+      "intervalles_one": "{{count}} range per programme",
+      "intervalles_other": "{{count}} ranges per programme",
+      "sansIntervalle": "Range not set",
+      "compteurs": "{{inscrits}} registered · {{saisis}} headers entered · {{restants}} remaining"
+    },
+    "terminee": "Entry finished on {{date}} by {{nom}}: the anonymous number – student ID – name list has been printed. Any new header reopens the entry and requires a new print.",
+    "raisons": {
+      "etat": "Headers can only be entered while the session is open or in entry, before the marks are validated.",
+      "separation": "You entered marks for this exam: its headers must be entered by another operator (separation of duties).",
+      "etatPointage": "Checking is only possible while the session is in entry or checked.",
+      "listeNonImprimee": "Finish the entry first: the control list must be printed before checking."
+    },
+    "notifications": {
+      "terminee": "Entry finished: the confidential list has been generated.",
+      "listeTelechargee": "Control list downloaded.",
+      "listeEnPreparation": "The list is being prepared: it will be available in the editions centre."
+    },
+    "terminer": {
+      "titre": "Finish header entry for {{code}}",
+      "consequences": "The anonymous number – student ID – name list \"CONFIDENTIAL — Examinations officer\" will be generated and downloaded. Entry is closed only after this generation; any reprint is logged. Authorised students still without a header: {{restants}}."
+    },
+    "saisie": {
+      "aria": "Header being entered",
+      "titre": "Script header · {{code}} – {{intitule}}",
+      "rapide": "Fast keyboard entry",
+      "numero": "Anonymous no.",
+      "matricule": "Student ID",
+      "horsPlage": "Number outside the range of the exam: the header will be saved and flagged.",
+      "identifie": "Student identified (compare with the handwritten name on the script)",
+      "autorise": "Authorised to sit",
+      "nonAutorise": "Not authorised to sit",
+      "dejaAssocie": "Already has a number for this exam",
+      "inconnuTitre": "No student matches student ID {{matricule}}",
+      "inconnuTexte": "Check the student ID written on the header. If it is correct, Enter saves it among the unlinked headers.",
+      "consigne": "Number, Enter, student ID, Enter: the student is shown for comparison.",
+      "consigneEnregistrer": "Press Enter to save and move to the next header.",
+      "raisonIdentifier": "Type the student ID then Enter to show the student before saving.",
+      "enregistrer": "Save and move to the next header (Enter)"
+    },
+    "refus": {
+      "numeroPris": "Number {{numero}} is already assigned in this exam.",
+      "dejaAssocie": "Student {{matricule}} already has an anonymous number for this exam."
+    },
+    "retour": {
+      "refus": "Refused: {{message}}",
+      "enregistre": "Header {{numero}} saved.",
+      "NON_AUTORISE": "Header {{numero}} saved: sat without authorisation — results withheld until settled.",
+      "MATRICULE_INCONNU": "Unknown student ID {{matricule}}: header {{numero}} placed among the unlinked headers.",
+      "HORS_PLAGE": "Header {{numero}} saved: number outside the range of the exam."
+    },
+    "signalements": {
+      "NON_AUTORISE": "Not authorised",
+      "MATRICULE_INCONNU": "Unlinked",
+      "HORS_PLAGE": "Out of range",
+      "ANNULEE": "Cancelled"
+    },
+    "derniers": {
+      "titre": "Last 5 headers entered",
+      "aideOperateur": "Numbers entered on this workstation; the link with the students is reserved to the examinations officer.",
+      "vide": "No header entered since the screen was opened."
+    },
+    "colonnes": {
+      "anonymat": "Anonymous no.",
+      "matricule": "Student ID",
+      "matriculeSaisi": "Student ID written on the header",
+      "nom": "Name",
+      "formation": "Programme",
+      "signalement": "Flag",
+      "saisie": "Entered on",
+      "action": "Action"
+    },
+    "associations": {
+      "titre": "Headers entered",
+      "aide": "Cancellation with a mandatory reason (no deletion)",
+      "vide": "No header entered for this exam.",
+      "matriculeInconnu": "Unknown student ID",
+      "afficher": "Show the associations",
+      "journalisee": "The anonymity number – student correspondence is only shown on request: each viewing is recorded in the log, and the person who viewed it can no longer read the marks of the exam before anonymity is lifted."
+    },
+    "annulation": {
+      "bouton": "Cancel",
+      "raisonNote": "The script already has a mark: the link can no longer be cancelled.",
+      "titre": "Cancel header {{numero}}",
+      "consequences": "The link between number {{numero}} and student ID {{matricule}} will be cancelled. It stays visible with its reason and author; the number can be entered again.",
+      "confirmer": "Cancel the link",
+      "faite": "Link of number {{numero}} cancelled."
+    },
+    "anomalies": {
+      "titre": "Anomalies and remaining headers",
+      "sansEnTete": "Students without a header ({{n}})",
+      "sansAutorisation": "Sat without authorisation ({{n}})",
+      "nonRattaches": "Unlinked headers ({{n}})",
+      "aucune": "Nothing in this list.",
+      "aide": {
+        "sansEnTete": "Students registered for the course with no linked header yet (absent or headers remaining).",
+        "sansAutorisation": "Students whose script was saved without authorisation: their results are withheld until settled.",
+        "nonRattaches": "Headers whose written student ID matches no student: to be linked with a reason."
+      },
+      "listeIndisponible": "List not available yet: only the number is known.",
+      "reserve": "The detail of this list is reserved for the control of headers (examinations officer)."
+    },
+    "rattachement": {
+      "bouton": "Link",
+      "titre": "Link header {{numero}}",
+      "texte": "Student ID written on the header: {{matricule}}. Enter the student's exact ID.",
+      "matricule": "Student ID",
+      "enregistrer": "Link",
+      "fait": "Header {{numero}} linked.",
+      "introuvable": "No student of the semester has the student ID {{matricule}}."
+    },
+    "controle": {
+      "titre": "Control list",
+      "confidentiel": "CONFIDENTIAL",
+      "imprimer": "Print the anonymous no. + student ID + name control list",
+      "pointer": "Links checked",
+      "dejaPointe": "Links checked on {{date}} by {{nom}}.",
+      "confirmationTitre": "Links checked for {{code}}",
+      "confirmationTexte": "You confirm that you compared the printed control list with the script headers, one by one. This check is logged under your name.",
+      "pointe": "Link check saved.",
+      "derniere": "Download the list of {{date}}"
+    },
+    "plage": {
+      "titre": "Number range of {{code}}",
+      "texte": "First and last number stamped on the answer books. The range is only used to flag a number outside it: the application never assigns numbers.",
+      "generale": "General",
+      "parSpecialite": "Per specialisation",
+      "premier": "First number",
+      "dernier": "Last number",
+      "effectif_one": "{{count}} script",
+      "effectif_other": "{{count}} scripts",
+      "erreurOrdre": "The last number must be greater than or equal to the first.",
+      "erreurFormat": "Enter a four-digit number (e.g. 0457).",
+      "enregistrer": "Save the range",
+      "enregistree": "Number range saved.",
+      "parFormation": "Per programme"
+    }
+  },
+  "e11": {
+    "titre": "Exam marks entry",
+    "filAriane": {
+      "sessions": "Exam sessions",
+      "page": "Anonymous marks entry"
+    },
+    "actions": {
+      "imprimer": "Print",
+      "exporterExcel": "Export Excel",
+      "terminer": "Finish entry"
+    },
+    "selecteur": {
+      "statut": "{{copies}} scripts · {{sansNote}} unmarked"
+    },
+    "attente": {
+      "titre": "Choose a course and a session",
+      "texte": "The script grid appears once the course and the session are chosen in the selector above."
+    },
+    "sansEpreuve": {
+      "titre": "No exam",
+      "texte": "This course has no exam in the chosen session."
+    },
+    "vide": {
+      "titre": "No script",
+      "texte": "Scripts appear here once the headers of the exam have been entered (\"Script headers\" screen)."
+    },
+    "compteur": "{{copies}} scripts · {{notees}} marked · {{sansNote}} remaining",
+    "sansNoteUniquement": "Unmarked only",
+    "doubleSaisie": "Double entry (marks < 10 or ≥ 18)",
+    "allerA": {
+      "libelle": "Go to no.",
+      "exemple": "e.g. AN-0108",
+      "introuvable": "Number not found."
+    },
+    "colonnes": {
+      "anonymat": "Anonymous no.",
+      "note": "Mark /20",
+      "confirmation": "Mark retyped",
+      "presence": "Status"
+    },
+    "presence": {
+      "PRESENT": "Present",
+      "ABSENT": "Absent"
+    },
+    "aria": {
+      "barre": "Counters, filter and quick navigation",
+      "grille": "Mark entry by anonymous number",
+      "note": "Mark for {{numero}}",
+      "confirmation": "Mark retyped for {{numero}}",
+      "presence": "Status for {{numero}}"
+    },
+    "erreurs": {
+      "absentSansNote": "An absent script carries no mark; a present script carries one.",
+      "saisiesDifferentes": "The two entries differ.",
+      "confirmer": "Retype the mark in the \"Mark retyped\" column.",
+      "effacement": "A saved mark cannot be erased: correct it or mark the script absent."
+    },
+    "lectureSeule": {
+      "close": "Entry is closed. Corrections go through the examinations officer.",
+      "separation": "You entered the headers of this exam: its marks must be entered by another operator (separation of duties).",
+      "consultation": "Read only: your profile does not allow entering marks."
+    },
+    "terminee": "Entry finished: the anonymity number – mark control list has been ordered. A correction reopens the entry and requires a new print.",
+    "raisons": {
+      "sansNote_one": "{{count}} script still has no mark.",
+      "sansNote_other": "{{count}} scripts still have no mark.",
+      "excelIndisponible": "Excel export of this list is not offered yet: use the PDF print."
+    },
+    "notifications": {
+      "terminee": "Entry finished: the anonymous number – mark list has been generated.",
+      "listeTelechargee": "Control list downloaded.",
+      "listeEnPreparation": "The list is being prepared: it will be available in the editions centre."
+    },
+    "correction": {
+      "titre_one": "Correct a saved mark",
+      "titre_other": "Correct {{count}} saved marks",
+      "texte": "Each correction creates a new version of the mark, kept in the audit log with its reason and author.",
+      "liste": "Corrected marks",
+      "enregistrer": "Save the correction"
+    }
+  },
+  "e12": {
+    "titre": "Control and lifting of anonymity",
+    "titreSession": "Control and lifting of anonymity – {{session}} S{{semestre}}",
+    "filAriane": {
+      "sessions": "Exam sessions"
+    },
+    "resume_one": "{{count}} exam · {{pretes}} ready · {{enAttente}} awaiting check",
+    "resume_other": "{{count}} exams · {{pretes}} ready · {{enAttente}} awaiting check",
+    "attente": {
+      "titre": "Choose a session",
+      "texte": "The exams of the session appear once the semester and the session are chosen in the selector above."
+    },
+    "vide": {
+      "titre": "No exam",
+      "texte": "This session has no exam yet."
+    },
+    "aria": {
+      "tableau": "Exams of the session and their checks"
+    },
+    "colonnes": {
+      "matiere": "Course",
+      "copies": "Scripts",
+      "notees": "Marked",
+      "absentes": "Absent",
+      "associations": "Links checked",
+      "notesPointees": "Marks checked against the report sheet",
+      "etat": "Status",
+      "action": "Action",
+      "anonymat": "Anonymous no.",
+      "note": "Mark /20",
+      "versions": "Versions",
+      "signalement": "Flag"
+    },
+    "pointage": {
+      "aPointer": "To check",
+      "fiche": "Sheet {{reference}}",
+      "pointee": "Checked",
+      "enAttente": "Pending",
+      "refRequise": "Sheet ref. required"
+    },
+    "statuts": {
+      "LEVE": "Anonymity lifted",
+      "CONTROLEE": "Checked",
+      "PRETE": "Ready",
+      "INCOMPLET": "Incomplete",
+      "EN_SAISIE": "In entry"
+    },
+    "anomalies_one": "{{count}} anomaly",
+    "anomalies_other": "{{count}} anomalies",
+    "actions": {
+      "imprimerListe": "Print anonymous no. + mark list",
+      "controler": "Mark as checked",
+      "controlerPretes_one": "Mark the ready exam as checked ({{count}})",
+      "controlerPretes_other": "Mark the ready exams as checked ({{count}})",
+      "renvoyer": "Send back to entry",
+      "corriger": "Correct",
+      "pointerNotes": "Marks checked against the report sheet",
+      "lever": "Lift anonymity"
+    },
+    "raisons": {
+      "controle": {
+        "dejaControlee": "This exam is already checked.",
+        "etat": "Checking is only possible while the session is in entry.",
+        "sansNote_one": "{{count}} script still has neither a mark nor \"Absent\".",
+        "sansNote_other": "{{count}} scripts still have neither a mark nor \"Absent\"."
+      },
+      "aucunePrete": "No exam has all its marks and both checks.",
+      "etatPointage": "Checking is only possible while the session is in entry or checked, before anonymity is lifted.",
+      "sansNote_one": "{{count}} script has no mark yet: check the marks once entry is finished.",
+      "sansNote_other": "{{count}} scripts have no mark yet: check the marks once entry is finished."
+    },
+    "detail": {
+      "titre": "{{code}} – {{intitule}}",
+      "compteurs": "{{copies}} scripts · {{notees}} marked · {{absentes}} absent · {{sansNote}} unmarked",
+      "pointages": "Double check",
+      "associationsPointees": "Links checked on {{date}} by {{nom}}.",
+      "associationsAPointer": "Links to be checked by the header operator (\"Script headers\" screen).",
+      "notesPointees": "Marks checked against report sheet {{reference}} on {{date}} by {{nom}}.",
+      "reference": "Reference of the lecturer's report sheet",
+      "referenceExemple": "e.g. FR-2027-014",
+      "anomalies": "Anomalies",
+      "sansNote": "Scripts without a mark: {{numeros}}",
+      "corrigees": "Corrected marks: {{numeros}}",
+      "copies": "Scripts of the exam",
+      "sansNoteBadge": "No mark",
+      "version": "v{{n}} · {{note}} · {{nom}} · {{date}}",
+      "historiqueAria": "History of the mark of {{numero}}",
+      "nonAutorisees": "Scripts of students not authorised to sit: {{numeros}}"
+    },
+    "correction": {
+      "titre": "Correct the mark of script {{numero}}",
+      "avant": "Current mark: {{note}} (version {{version}}). The correction creates a new version, logged with the old mark, the author and the reason.",
+      "note": "New mark /20",
+      "motifPropose": "Discrepancy with report sheet no. {{reference}}",
+      "enregistrer": "Save the correction",
+      "faite": "Mark of script {{numero}} corrected."
+    },
+    "renvoi": {
+      "titre": "Send {{code}} back to entry",
+      "consequences": "The exam can be changed again by the mark operator and the session goes back to entry. Its checks must be done again. The reason is kept in the audit log."
+    },
+    "levee": {
+      "aria": "Lifting of anonymity",
+      "nonControlees_one": "{{count}} exam is not checked: {{liste}}.",
+      "nonControlees_other": "{{count}} exams are not checked: {{liste}}.",
+      "sansPointages_one": "{{count}} exam does not have both checks: {{liste}}.",
+      "sansPointages_other": "{{count}} exams do not have both checks: {{liste}}.",
+      "etat": "Lifting is only possible once the session is checked.",
+      "dejaLevee": "Anonymity has already been lifted for this session.",
+      "titre": "Lift anonymity – {{session}} S{{semestre}}",
+      "consequences": "After this step, the marks will be linked to the students. Any later correction will be logged as a change after lifting of anonymity."
+    },
+    "notifications": {
+      "notesPointees": "Mark check saved.",
+      "controlees_one": "Exam marked as checked.",
+      "controlees_other": "{{count}} exams marked as checked.",
+      "renvoyee": "{{code}} sent back to entry.",
+      "levee": "Anonymity lifted: the marks are linked to the students.",
+      "listeTelechargee": "Anonymity number – mark list downloaded.",
+      "listeEnPreparation": "The list is being prepared: it will be available in the editions centre."
+    }
+  },
+  "e03": {
+    "titre": "Years and curricula",
+    "onglets": {
+      "libelle": "Years and curricula views",
+      "maquettes": "Curricula",
+      "annees": "Academic years"
+    },
+    "champs": {
+      "intituleEnAide": "Optional: when empty, the French title is shown in English."
+    },
+    "annees": {
+      "titre": "Academic years",
+      "liste": "Academic years",
+      "compte_one": "{{n}} year recorded",
+      "compte_other": "{{n}} years recorded",
+      "nouvelle": "New year",
+      "colonnes": {
+        "annee": "Year",
+        "debut": "Start date",
+        "fin": "End date",
+        "statut": "Status",
+        "formations": "Programmes",
+        "inscrits": "Enrolled",
+        "actions": "Actions"
+      },
+      "etats": {
+        "PREPARATION": "In preparation",
+        "OUVERTE": "Open",
+        "CLOTUREE": "Closed"
+      },
+      "reprendre": "Copy the curricula of {{annee}}",
+      "dejaFormations": "Year {{annee}} already has programmes: copying only applies to an empty year.",
+      "validerOuverture": "Validate the opening",
+      "cloturer": "Close the year",
+      "noteValidation": "« Validate the opening » and « Close the year » require the right to validate academic years.",
+      "vide": {
+        "titre": "No academic year",
+        "texte": "Create the first year to enter its curricula."
+      },
+      "champs": {
+        "libelle": "Year (YYYY-YYYY)",
+        "debut": "Start date",
+        "fin": "End date"
+      },
+      "creee": "Year {{annee}} is created, in preparation.",
+      "dupliquee": "The curricula of {{source}} are copied into {{annee}}.",
+      "validee": "The opening of year {{annee}} is validated.",
+      "cloturee": "Year {{annee}} is closed.",
+      "confirmer": {
+        "dupliquer": {
+          "titre": "Copy the curricula of {{source}} into {{annee}}?",
+          "consequences": "The {{formations}} programmes of {{source}}, their units, subjects and weightings are copied into {{annee}}. The curricula of {{source}} do not change; the copies can be edited while the year is in preparation.",
+          "bouton": "Copy the curricula"
+        },
+        "valider": {
+          "titre": "Validate the opening of year {{annee}}?",
+          "consequences": "The year becomes open: enrolments, marks and sessions can be recorded in it.",
+          "bouton": "Validate the opening"
+        },
+        "cloturer": {
+          "titre": "Close year {{annee}}?",
+          "consequences": "No enrolment, mark or curriculum can be changed in {{annee}} any more. Documents and consultation remain available.",
+          "bouton": "Close the year"
+        }
+      }
+    },
+    "maquette": {
+      "titre": "Curricula {{annee}}",
+      "importer": "Import a curriculum",
+      "valider": "Validate the curriculum",
+      "choisirFormation": "Choose a programme first.",
+      "anneeCloturee": "Year {{annee}} is closed: its curricula can no longer be changed.",
+      "aucuneFormation": "No programme in {{annee}}",
+      "aucuneFormationTexte": "Create the programmes of the year, copy those of the previous year (Academic years) or import a curriculum.",
+      "aucuneUe": "No unit in this programme",
+      "aucuneUeTexte": "Add the units of the official curriculum, then their subjects.",
+      "surtitre": "Official curriculum · {{annee}}",
+      "sansResponsable_one": "{{n}} subject without a lead teacher",
+      "sansResponsable_other": "{{n}} subjects without a lead teacher",
+      "totalAnnuel": "Annual total of the curriculum {{formation}} (Semesters {{semestres}})",
+      "et": " and ",
+      "credits": "{{n}} credits",
+      "sansAnnee": "No academic year selected"
+    },
+    "arbre": {
+      "titre": "Programmes offered"
+    },
+    "formation": {
+      "nouvelle": "New programme",
+      "filiere": "Field",
+      "specialiteAide": "Leave empty for a common core (Year 1 and 2).",
+      "sansSpecialite": "None (common core)",
+      "creee": "The programme is created."
+    },
+    "ue": {
+      "titreCarte": "{{code}} – {{intitule}} – {{credits}} credits – Semester {{semestre}}",
+      "creditsCoherents": "Credits consistent",
+      "ecartCredits": "Unit {{code}}: {{declares}} credits declared, {{matieres}} in the subjects",
+      "sansMatiere": "Unit without subjects",
+      "ajouter": "Add a unit",
+      "nouvelle": "New unit",
+      "modifier": "Edit unit {{code}}",
+      "champs": {
+        "code": "Code",
+        "intitule": "Title",
+        "intituleEn": "English title",
+        "semestre": "Semester",
+        "credits": "Credits"
+      },
+      "creee": "Unit {{code}} is added.",
+      "modifiee": "Unit {{code}} is updated.",
+      "verrouillee": "Marks are already entered for a subject of this course unit: its semester and credits can no longer change."
+    },
+    "matiere": {
+      "titre": "Subject",
+      "ajouter": "Add a subject",
+      "ueRattachement": "Teaching unit",
+      "cetteMatiere": "this subject",
+      "sansTd": "No tutorial",
+      "figee": "Marks exist for {{code}}: credits, weighting and tutorial mode can no longer be changed.",
+      "aideTd": "A subject at 100 % exam has no tutorial mark. Teachers are assigned in <lien>Teaching assignments</lien>.",
+      "sansResponsable": "No lead teacher",
+      "colonnes": {
+        "code": "Code",
+        "libelle": "Title",
+        "ee": "%Exam",
+        "td": "%Tut.",
+        "tpe": "%PW",
+        "credits": "Credits",
+        "enseignant": "Teacher"
+      },
+      "champs": {
+        "code": "Code",
+        "intitule": "Title",
+        "intituleEn": "English title",
+        "credits": "Credits",
+        "ee": "% Exam",
+        "td": "% Tutorial",
+        "tpe": "% Personal work",
+        "total": "Total",
+        "mode": "Tutorial mode"
+      },
+      "creee": "Subject {{code}} is added.",
+      "modifiee": "Subject {{code}} is updated."
+    },
+    "modesTd": {
+      "PRESENCE_ET_CC": "Attendance + continuous assessment",
+      "CC_SEUL": "Continuous assessment only"
+    },
+    "controle": {
+      "titre": "Curriculum check",
+      "conforme": "The curriculum {{formation}} is consistent: credits and weightings agree.",
+      "nonConforme_one": "{{count}} issue to fix",
+      "nonConforme_other": "{{count}} issues to fix",
+      "nonConformeTexte": "The curriculum is not validated while these issues remain."
+    },
+    "erreurs": {
+      "invalide": "This value is not valid: check what you entered."
+    }
+  },
+  "e04": {
+    "titre": "Assessment rules",
+    "titreAnnee": "Assessment rules {{annee}}",
+    "aConfirmer": "To be confirmed ({{questions}})",
+    "statuts": {
+      "BROUILLON": "Draft",
+      "EN_VIGUEUR": "In force",
+      "EN_ATTENTE": "Awaiting validation",
+      "FIGEE": "Frozen",
+      "REMPLACEE": "Replaced"
+    },
+    "figeeTexte": "Marks of the year have been computed with this version: any change creates a new version, and computations already recorded keep the old one.",
+    "versionDu": "Version {{version}} · in force from {{date}} · created by {{auteur}}",
+    "revenirVersionCourante": "Back to the current version",
+    "enregistrerBrouillon": "Save the draft",
+    "soumettre": "Submit for validation",
+    "brouillonEnregistre": "The draft is saved.",
+    "soumise": "The version is submitted for validation.",
+    "validee": "Version {{version}} is in force; the previous one is kept.",
+    "aucunJeu": {
+      "titre": "No rule set for {{annee}}",
+      "texte": "The rule set of the year is created with the academic year. Contact the administrator."
+    },
+    "raisons": {
+      "anneeCloturee": "The year is closed: its rules can no longer be changed.",
+      "soumise": "This version awaits validation by the head of examinations: it can no longer be changed.",
+      "brouillonExistant": "A version {{version}} is already in progress: edit it instead of creating another one.",
+      "aucuneModification": "No change to save.",
+      "pasBrouillon": "Only a draft can be submitted: change a rule, then save the draft.",
+      "enregistrerAvant": "Save the draft first.",
+      "pasSoumise": "Only a submitted version can be validated."
+    },
+    "confirmerValidation": {
+      "titre": "Put version {{version}} in force?",
+      "consequences": "Computations already recorded keep the old version; the next ones will use the new one."
+    },
+    "sections": {
+      "td": "Tutorial marks",
+      "arrondi": "Rounding",
+      "seuils": "Pass marks",
+      "absence": "Absence",
+      "rattrapage": "Resit",
+      "droits": "University fees",
+      "bareme": "Letter grades",
+      "statistiques": "Statistical bands",
+      "delai": "Appeal deadline",
+      "classement": "Ranking",
+      "saisieTd": "Tutorial marks entered by teachers"
+    },
+    "resumes": {
+      "td": "Attendance /{{presence}} · CA /{{cc}}",
+      "arrondi_one": "{{count}} decimal",
+      "arrondi_other": "{{count}} decimals",
+      "bareme_one": "{{count}} band ({{premiere}} to {{derniere}})",
+      "bareme_other": "{{count}} bands ({{premiere}} to {{derniere}})",
+      "aucunBareme": "No letter grades",
+      "delai_one": "{{count}} working day",
+      "delai_other": "{{count}} working days"
+    },
+    "champs": {
+      "presenceMax": "Attendance (out of)",
+      "controleContinuMax": "Continuous assessment (out of)",
+      "ccSeulMax": "Continuous assessment only (out of)",
+      "totalTd": "Tutorial mark total",
+      "decimales": "Precision",
+      "modeArrondi": "Rounding rule",
+      "seuilMatiere": "Subject pass mark (/20)",
+      "seuilUe": "Unit pass mark (/20)",
+      "compensation": "Compensation",
+      "ponderationUe": "Weighting of subjects in the unit",
+      "absence": "Absence from the exam",
+      "conserveTd": "Tutorial mark kept",
+      "semestre1": "1st semester (FCFA)",
+      "semestre2": "2nd semester (FCFA)",
+      "cumul": "Cumulative amounts",
+      "tranchesNotes": "Exam marks (/20)",
+      "tranchesCredits": "Annual credits",
+      "delai": "Deadline (working days)",
+      "ordre": "Ranking order",
+      "exAequo": "Ties",
+      "saisieTd": "Teachers enter their tutorial marks"
+    },
+    "valeurs": {
+      "decimales_one": "{{count}} decimal (e.g. {{exemple}})",
+      "decimales_other": "{{count}} decimals (e.g. {{exemple}})",
+      "arrondiMode": {
+        "HALF_UP": "Standard rounding (half up)"
+      },
+      "ponderationUe": {
+        "CREDITS": "By credits",
+        "COEFFICIENTS": "By coefficients"
+      },
+      "validation": {
+        "UE_AVEC_COMPENSATION": "Yes (unit average ≥ {{seuil}})"
+      },
+      "absenceExamen": {
+        "NON_VALIDE_SANS_NOTE": "Empty mark · subject not passed (« Absent »)"
+      },
+      "conserveTd": {
+        "true": "Keep the tutorial mark",
+        "false": "Do not keep the tutorial mark"
+      },
+      "classementOrdre": {
+        "DECROISSANT": "Average, highest first",
+        "CROISSANT": "Average, lowest first"
+      },
+      "exAequo": {
+        "MEME_RANG_ORDRE_ALPHABETIQUE": "Same rank, alphabetical order"
+      }
+    },
+    "bareme": {
+      "lettre": "Letter",
+      "tranche": "Band (/20)",
+      "points": "Points",
+      "mention": "Grade"
+    },
+    "tester": {
+      "titre": "Test a rule",
+      "simulateur": "Simulator",
+      "choisirMatiere": "Choose a subject of the curriculum",
+      "ponderation": "{{ee}} % exam / {{td}} % tutorial",
+      "presence": "Attendance (/{{max}})",
+      "controleContinu": "Continuous assessment (/{{max}})",
+      "examen": "Exam (/20)",
+      "calculer": "Compute",
+      "noteFinale": "Final mark",
+      "noteTd": "Tutorial mark: {{note}} / 20",
+      "decision": "Decision",
+      "statuts": {
+        "VALIDE": "Passed",
+        "NON_VALIDE": "Not passed",
+        "ABSENT": "Absent"
+      },
+      "reglesInvalides": "First correct the rules flagged in the form.",
+      "noteTpe": "Personal work (/20)"
+    },
+    "historique": {
+      "titre": "Version history",
+      "aucune": "No version.",
+      "detail": "See the full history",
+      "colonnes": {
+        "version": "Version",
+        "date": "Date",
+        "auteur": "Author",
+        "validePar": "Validated by",
+        "statut": "Status",
+        "actions": "Actions",
+        "parametre": "Parameter"
+      },
+      "comparer": "Compare",
+      "comparaison": "Differences between {{a}} and {{b}}",
+      "identiques": "Both versions have the same rules.",
+      "liste_one": "{{count}} item",
+      "liste_other": "{{count}} items"
+    },
+    "sansAnnee": {
+      "titre": "No academic year selected",
+      "texte": "Choose a year in the header to display its rule set."
+    }
+  },
+  "e19": {
+    "titre": "Teachers and rooms",
+    "onglets": {
+      "libelle": "Teachers and rooms views",
+      "enseignants": "Teachers",
+      "affectations": "Teaching assignments"
+    },
+    "roles": {
+      "RESPONSABLE": "Lead teacher",
+      "CO_INTERVENANT": "Co-teacher",
+      "CHARGE_TD": "Tutorial teacher"
+    },
+    "rolesCourts": {
+      "RESPONSABLE": "Lead",
+      "CO_INTERVENANT": "Co-t.",
+      "CHARGE_TD": "Tut."
+    },
+    "statuts": {
+      "PROPOSEE": "Proposed",
+      "VALIDEE": "Validated",
+      "CLOTUREE": "Closed",
+      "ANNULEE": "Cancelled"
+    },
+    "unites": {
+      "heure": "h"
+    },
+    "champs": {
+      "code": "Teacher identifier",
+      "codeExemple": "ENS-0142",
+      "nom": "Surname",
+      "prenoms": "First names",
+      "grade": "Rank",
+      "departement": "Department",
+      "telephone": "Phone",
+      "courriel": "Email",
+      "compte": "User account",
+      "actif": "Active"
+    },
+    "enseignants": {
+      "titre": "Teachers",
+      "nouveau": "New teacher",
+      "recherche": "Search by name, rank, department or subject…",
+      "compte_one": "{{n}} teacher · {{actifs}} active",
+      "compte_other": "{{n}} teachers · {{actifs}} active",
+      "actif": "Active",
+      "desactive": "Deactivated",
+      "vide": {
+        "titre": "No teacher",
+        "texte": "Add the faculty's teachers to assign subjects to them."
+      },
+      "colonnes": {
+        "nom": "Name",
+        "grade": "Rank",
+        "departement": "Department",
+        "telephone": "Phone",
+        "matieres": "Subjects of the year",
+        "volume": "Teaching hours",
+        "compte": "Account",
+        "statut": "Status"
+      }
+    },
+    "detail": {
+      "compteLie": "Yes ({{compte}})",
+      "volumeTotal": "Total teaching hours",
+      "charge": "Teaching load · Year {{annee}}",
+      "aucuneCharge": "No assignment this year.",
+      "colonnes": {
+        "matiere": "Subject",
+        "formation": "Programme",
+        "role": "Role",
+        "groupe": "Tutorial group",
+        "volume": "Teaching hours"
+      },
+      "totalVolume": "Annual total: {{volume}}"
+    },
+    "formulaire": {
+      "modifierTitre": "Edit {{nom}}",
+      "cree": "{{nom}} is added to the teachers.",
+      "modifie": "The record of {{nom}} is saved.",
+      "doublon": "A teacher with the same name already exists: {{nom}} ({{code}}). Check that it is not the same person.",
+      "voir": "See {{code}}",
+      "compteLie": "Linked account: {{compte}}",
+      "aucunCompte": "No account",
+      "demanderCompte": "Request an account",
+      "affectationsLectureSeule": "Assignments (read only)",
+      "colonnes": {
+        "groupe": "Group",
+        "volume": "Hours",
+        "etat": "Status"
+      },
+      "noteSuppression": "A teacher with assignments cannot be deleted; deactivate them after closing their assignments."
+    },
+    "affectations": {
+      "titre": "Teaching assignments",
+      "reprendre": "Copy the assignments of {{annee}}",
+      "reprendreConfirmer": "Copy the assignments",
+      "repriseConsequences": "The validated assignments of {{source}} are proposed for the same subjects in {{cible}}. They still have to be validated; the assignments of {{source}} do not change.",
+      "validerSelection": "Validate the selection",
+      "annee": "Year",
+      "choisirFormation": "Choose a specialisation",
+      "choisirFormationTexte": "Select the cycle, level and specialisation to show the subjects and their teachers.",
+      "aucuneMatiere": "No subject",
+      "aucuneMatiereTexte": "The curriculum of this programme has no subject yet (Years and curricula).",
+      "colonnes": {
+        "matiere": "Subject",
+        "credits": "Cr.",
+        "responsable": "Lead teacher",
+        "autres": "Other teachers",
+        "etat": "Status",
+        "action": "Action"
+      },
+      "groupeUe": "Unit {{code}} – {{intitule}} · {{credits}} credits · Semester {{semestre}}",
+      "sansResponsable": "No lead teacher",
+      "tdGroupe": "Tutorial group {{groupe}} · {{nom}}",
+      "intervenant": "{{role}} · {{nom}}",
+      "affecter": "Assign",
+      "selection": "Selection",
+      "compteMatieres_one": "{{n}} subject · {{avec}} with a lead teacher",
+      "compteMatieres_other": "{{n}} subjects · {{avec}} with a lead teacher",
+      "compteSansResponsable_one": "{{n}} without a lead teacher",
+      "compteSansResponsable_other": "{{n}} without a lead teacher",
+      "compteAValider_one": "{{n}} assignment to validate",
+      "compteAValider_other": "{{n}} assignments to validate",
+      "repriseFaite_one": "{{n}} assignment of {{annee}} is copied, to be validated.",
+      "repriseFaite_other": "{{n}} assignments of {{annee}} are copied, to be validated."
+    },
+    "affectation": {
+      "titre": "Assign a teacher",
+      "enregistrer": "Save the assignment",
+      "contexte": "{{formation}} · {{credits}} credits · Unit {{ue}}",
+      "enseignant": "Teacher",
+      "rechercheEnseignant": "Search by name",
+      "aucunEnseignant": "No active teacher matches.",
+      "role": "Role",
+      "responsableExistant": "This subject already has a lead teacher ({{nom}}, since {{date}}). Close their assignment to replace them.",
+      "groupe": "Tutorial group",
+      "tousCm": "All (lectures)",
+      "cm": "Lectures",
+      "volume": "Teaching hours",
+      "dateDebut": "Start date",
+      "autresSpecialites_one": "Also assign in the other {{niveau}} specialisation that has this subject",
+      "autresSpecialites_other": "Also assign in the {{n}} other {{niveau}} specialisations that have this subject",
+      "proposee_one": "The assignment is proposed; it awaits validation.",
+      "proposee_other": "{{n}} assignments are proposed; they await validation."
+    },
+    "matiere": {
+      "aucune": "No teacher assigned to this subject.",
+      "depuis": "Since",
+      "remplacer": "Replace",
+      "remplacerTitre": "Replace {{nom}}",
+      "dateFin": "End date of the assignment",
+      "cloturerEtAffecter": "Close and assign another teacher",
+      "cloturee": "The assignment of {{nom}} is closed.",
+      "annulerTitre": "Cancel the assignment of {{nom}}?",
+      "annulerConsequences": "The assignment is cancelled with your reason; it remains visible in the history.",
+      "annulerConfirmer": "Cancel the assignment",
+      "annulee": "The assignment of {{nom}} is cancelled."
+    },
+    "validation": {
+      "titre": "Validate the proposed assignments",
+      "toutCocher": "Select all",
+      "aucune": "No assignment to validate for this programme.",
+      "refuser": "Reject",
+      "valider_one": "Validate {{n}} assignment",
+      "valider_other": "Validate {{n}} assignments",
+      "refuserTitre_one": "Reject {{n}} assignment?",
+      "refuserTitre_other": "Reject {{n}} assignments?",
+      "refuserConsequences": "Rejected assignments are cancelled with your reason; they remain visible in the history.",
+      "validees_one": "{{n}} assignment validated.",
+      "validees_other": "{{n}} assignments validated.",
+      "refusees_one": "{{n}} assignment rejected.",
+      "refusees_other": "{{n}} assignments rejected."
+    }
+  },
+  "e21": {
+    "titre": "Institution settings",
+    "versionEnCours": "Version {{version}}",
+    "onglets": {
+      "identite": "Identity and header",
+      "signataires": "Signatories",
+      "pied": "Footer"
+    },
+    "bandeaux": {
+      "soumiseTitre": "Version submitted for approval",
+      "soumise": "This version, effective on {{date}}, awaits the Dean's approval.",
+      "soumiseSaisie": "This version, effective on {{date}}, awaits the Dean's approval. It can no longer be edited.",
+      "nouveauBrouillon": "You start from version {{version}} in force: saving creates a new draft, without changing any document until it is approved.",
+      "lecture": "View only: input is reserved for the registrar's office."
+    },
+    "champs": {
+      "nomUniversite": "University name",
+      "nomFaculte": "Faculty name",
+      "enFrancais": "{{libelle}} (French)",
+      "enAnglais": "{{libelle}} (English)",
+      "sigleUniversite": "University acronym",
+      "sigleFaculte": "Faculty acronym",
+      "coordonnees": "Contact line",
+      "dateEffet": "Effective date"
+    },
+    "identite": {
+      "info": "This information appears on every printed document: minutes, transcripts, lists, forms.",
+      "langueSaisie": "1. Input language",
+      "francais": "Français",
+      "anglais": "English",
+      "langueAide": "Type the texts in one language, then their translation opposite. The French column stays on the left.",
+      "identite": "2. Identity",
+      "entete": "3. Document header",
+      "enteteAide": "1 to 8 lines, case kept (e.g. “REPUBLIC OF CAMEROON”).",
+      "disposition": "4. Layout, logos and contact line",
+      "coordonneesAide": "Printed under the header (e.g. PO box, telephone, email)."
+    },
+    "lignes": {
+      "saisiFr": "Text typed (French)",
+      "saisiEn": "Text typed (English)",
+      "traductionFr": "French translation",
+      "traductionEn": "English translation",
+      "ligneFr": "Line {{numero}} in French",
+      "ligneEn": "Line {{numero}} in English",
+      "aucune": "No line.",
+      "ajouter": "Add a line",
+      "compteur": "{{nombre}} line(s) out of {{max}} at most",
+      "monter": "Move up",
+      "descendre": "Move down",
+      "retirer": "Remove the line"
+    },
+    "dispositions": {
+      "TEXTE_LOGO_TEXTE": "French · logo · English",
+      "LOGO_TEXTE_LOGO": "Logo · text · logo"
+    },
+    "logo": {
+      "central": "Central logo",
+      "centralSecond": "Second central logo (optional)",
+      "gauche": "Left logo",
+      "droit": "Right logo",
+      "regles": "PNG or JPG, 2 MB at most, at least 300 × 300 pixels.",
+      "deposer": "Upload",
+      "remplacer": "Replace",
+      "retirer": "Remove"
+    },
+    "signataires": {
+      "type": "Document type",
+      "ordre": "Signatories (display order)",
+      "action": "Action",
+      "aucun": "No signatory.",
+      "enEdition": "Editing",
+      "apercu": "Preview",
+      "qualite": "Title of signatory {{numero}} (French)",
+      "qualiteEn": "Title of signatory {{numero}} (English)",
+      "nom": "Name of signatory {{numero}}",
+      "qualitePlaceholder": "Title (e.g. Le Doyen)",
+      "qualiteEnPlaceholder": "Title in English",
+      "nomPlaceholder": "Name (optional)",
+      "ajouter": "Add a signatory",
+      "cachet": "Official stamp area"
+    },
+    "pied": {
+      "lignesTitre": "1. Lines common to all documents",
+      "lignesAide": "3 lines at most, with their translation opposite.",
+      "disposition": "Layout",
+      "dispositions": {
+        "CENTREE": "Centred",
+        "DEUX_COLONNES": "Two columns"
+      },
+      "mentionsTitre": "2. Notice specific to each document type",
+      "mentionsAide": "Leave empty when no notice is required.",
+      "typeDocument": "Document type",
+      "mentionFr": "Notice (French)",
+      "mentionEn": "Notice (English)",
+      "mentionFrDe": "Notice in French: {{type}}",
+      "mentionEnDe": "Notice in English: {{type}}",
+      "aucuneMention": "No notice",
+      "aucuneMentionEn": "No notice (English)",
+      "elementsTitre": "3. Automatic elements",
+      "elements": {
+        "pagination": "Page numbering “Page x/y”",
+        "dateEdition": "Print date",
+        "referenceCalcul": "Calculation reference",
+        "versionEntete": "Header version",
+        "empreinte": "Fingerprint of the final document"
+      },
+      "positionDe": "Position: {{element}}",
+      "positions": {
+        "GAUCHE": "Left",
+        "CENTRE": "Centre",
+        "DROITE": "Right"
+      }
+    },
+    "typesDocument": {
+      "PV_UE": "Marks report",
+      "PV_RECAPITULATIF": "Summary report",
+      "PV_SYNTHESE_SEMESTRIELLE": "Semester summary report",
+      "PV_SYNTHESE_GENERALE": "Annual summary report",
+      "PV_RECAPITULATIF_CYCLE": "Cycle summary report",
+      "LISTE_JURY": "Board list",
+      "LISTE_ADMIS": "List of passes",
+      "RELEVE_NOTES": "Transcript",
+      "PROFIL_ACADEMIQUE": "Academic profile",
+      "LISTE_ETUDIANTS": "Student lists",
+      "FICHE_PREINSCRIPTION": "Pre-registration form"
+    },
+    "apercu": {
+      "titre": "Live preview",
+      "titres": {
+        "identite": "Live preview — A4 report",
+        "signataires": "Preview — bottom of the report",
+        "pied": "Live preview — bottom of an A4 page"
+      },
+      "tempsReel": "Real time",
+      "pour": "Preview for",
+      "logo": "Logo",
+      "titrePv": "MARKS REPORT",
+      "tableau": "Results table (preview)",
+      "cartouche": {
+        "cycle": "Cycle:",
+        "specialite": "Specialisation:",
+        "niveau": "Level:",
+        "semestre": "Semester:",
+        "session": "Session:",
+        "annee": "Year:"
+      },
+      "colonnes": {
+        "numero": "No.",
+        "matricule": "Student no.",
+        "nom": "Full name",
+        "moyenne": "Avg. /20",
+        "decision": "Decision"
+      },
+      "pied": {
+        "pagination": "Page 1/1",
+        "dateEdition": "Printed on {{date}}",
+        "referenceCalcul": "Calc. ref.: …",
+        "versionEntete": "Header v{{version}}",
+        "versionBrouillon": "Header: draft",
+        "empreinte": "Fingerprint: …"
+      }
+    },
+    "actions": {
+      "enregistrerBrouillon": "Save draft",
+      "soumettre": "Submit for approval",
+      "doyen": "Dean:"
+    },
+    "raisons": {
+      "dejaSoumise": "Version already submitted: it awaits the Dean's approval.",
+      "pasSoumise": "No submitted version to approve."
+    },
+    "validation": {
+      "titre": "Approve version {{version}}",
+      "consequences": "This version will become the header of every document printed from {{date}}. The previous version stays in the history; final documents already archived keep their header."
+    },
+    "notifications": {
+      "brouillon": "Draft saved.",
+      "soumise": "Version submitted for approval.",
+      "validee": "Version {{version}} approved."
+    },
+    "statuts": {
+      "BROUILLON": "Draft",
+      "SOUMISE": "Submitted",
+      "VALIDEE": "Approved",
+      "EN_VIGUEUR": "In force",
+      "REMPLACEE": "Replaced"
+    },
+    "historique": {
+      "titre": "Version history",
+      "titreVersion": "Version {{version}}",
+      "version": "Version",
+      "dateEffet": "Effective date",
+      "auteur": "Author",
+      "validePar": "Approved by",
+      "statut": "Status",
+      "voir": "View",
+      "vide": "No version recorded."
+    },
+    "erreurs": {
+      "tropLong": "Text too long.",
+      "formulaire": "Some fields must be corrected before saving."
+    }
+  },
+  "e27": {
+    "titre": "Settings by Excel file",
+    "info": "Set up the whole year in one workbook: download the template, fill it in Excel, then load it back. Nothing is saved before you have checked the analysis.",
+    "feuilles": {
+      "FORMATIONS": "Programmes",
+      "UE": "Course units",
+      "MATIERES": "Subjects",
+      "REGLES": "Rules",
+      "ENSEIGNANTS": "Teachers",
+      "AFFECTATIONS": "Assignments",
+      "COMPTES": "Accounts"
+    },
+    "generer": {
+      "titre": "Generate the template",
+      "format": "Multi-sheet Excel workbook (.xlsx)",
+      "annee": "Year",
+      "contenu": "Content",
+      "vide": "Empty",
+      "actuel": "Pre-filled with the current settings",
+      "langue": "Column language",
+      "feuilles": "Sheets to include ({{n}})",
+      "ignoree": "No right: ignored on loading",
+      "telecharger": "Download the template (.xlsx)"
+    },
+    "legende": {
+      "titre": "Workbook colours",
+      "obligatoire": "Yellow = required",
+      "liste": "Green = drop-down list",
+      "calcule": "Grey = calculated",
+      "controle": "Each sheet carries its drop-down lists and checks; the « Read me » sheet explains how to fill it."
+    },
+    "etapes": {
+      "libelle": "Loading steps",
+      "depot": "Upload",
+      "analyse": "Analysis",
+      "application": "Application"
+    },
+    "charger": {
+      "titre": "Load a filled template",
+      "deposer": "Drop the filled workbook (.xlsx, 10 MB at most)",
+      "aide": "The analysis checks the codes, drop-down lists and duplicates before anything is written.",
+      "choisir": "Choose an .xlsx file",
+      "format": "The file « {{nom}} » is not an Excel workbook (.xlsx).",
+      "taille": "The file « {{nom}} » is larger than 10 MB."
+    },
+    "compteurs": {
+      "creations_one": "{{n}} creation",
+      "creations_other": "{{n}} creations",
+      "modifications_one": "{{n}} change",
+      "modifications_other": "{{n}} changes",
+      "desactivations_one": "{{n}} deactivation",
+      "desactivations_other": "{{n}} deactivations",
+      "inchangees_one": "{{n}} unchanged",
+      "inchangees_other": "{{n}} unchanged",
+      "erreurs_one": "{{n}} error",
+      "erreurs_other": "{{n}} errors"
+    },
+    "filtres": {
+      "TOUTES": "All",
+      "CREATION": "Creations",
+      "MODIFICATION": "Changes",
+      "DESACTIVATION": "Deactivations",
+      "ERREUR": "Errors ({{n}})",
+      "INCHANGEE": "Unchanged"
+    },
+    "statuts": {
+      "CREATION": "Creation",
+      "MODIFICATION": "Change",
+      "DESACTIVATION": "Deactivation",
+      "INCHANGEE": "Unchanged",
+      "ERREUR": "Error"
+    },
+    "colonnes": {
+      "ligne": "Row",
+      "element": "Item",
+      "changements": "Changes",
+      "resultat": "Result"
+    },
+    "analyse": {
+      "synthese": "Analysis summary",
+      "fichier": "{{nom}} · {{feuilles}} sheets · {{lignes}} rows · Year {{annee}}",
+      "feuilles": "Sheets of the workbook",
+      "feuilleIGNOREE": "{{nom}}: ignored – missing right",
+      "feuilleABSENTE": "{{nom}}: not in the workbook",
+      "filtres": "Filter the rows",
+      "aucuneLigne": "No row for this filter.",
+      "colonne": "{{colonne}}: {{message}}",
+      "actions": "Workbook actions",
+      "rapport": "Download the report (annotated workbook)",
+      "abandonner": "Abandon",
+      "verifie": "I have checked the analysis",
+      "appliquer": "Apply the settings",
+      "corriger_one": "Correct the error in the file, then load it again.",
+      "corriger_other": "Correct the {{n}} errors in the file, then load it again.",
+      "applique_one": "The settings are applied: {{n}} item saved.",
+      "applique_other": "The settings are applied: {{n}} items saved.",
+      "appliqueTitre": "Settings applied",
+      "appliqueTexte_one": "{{n}} item was saved in a single operation. The validations requested await their officers.",
+      "appliqueTexte_other": "{{n}} items were saved in a single operation. The validations requested await their officers.",
+      "abandonne": "This loading was abandoned: nothing was saved.",
+      "nouveau": "Load another workbook",
+      "introuvable": "This loading does not exist or is no longer available.",
+      "sansRapport": "This loading is not a settings workbook."
+    },
+    "validations": {
+      "titre": "Validations that will be requested",
+      "aucune": "No validation will be requested.",
+      "JEU_REGLES": {
+        "objet": "Rule set",
+        "par": "Examinations officer"
+      },
+      "AFFECTATIONS": {
+        "objet": "Teacher assignments",
+        "par": "Faculty officer"
+      },
+      "PROFILS": {
+        "objet": "Account profiles",
+        "par": "Faculty officer"
+      }
+    },
+    "historique": {
+      "titre": "Loading history",
+      "compte_one": "{{n}} loading",
+      "compte_other": "{{n}} loadings",
+      "tout": "Full history",
+      "vide": "No workbook has been loaded yet.",
+      "date": "Date",
+      "auteur": "Author",
+      "fichier": "File",
+      "annee": "Year",
+      "resultat": "Result",
+      "rapport": "Report",
+      "applique_one": "Applied: {{n}} item",
+      "applique_other": "Applied: {{n}} items",
+      "abandonne": "Abandoned",
+      "enAnalyse": "Under analysis"
+    }
   }
 }

@@ -57,3 +57,29 @@ Filtres dans chaque onglet : filière, spécialité, état du programme. Boutons
 - Routes : `GET /inscriptions/{id}/programme` (F-58 L), `POST /inscriptions/{id}/programme/generer` et `POST /programmes/generer` (F-58 E), `POST /inscriptions/{id}/programme/lignes` (dette, F-58 E), `POST /lignes-programme/{id}/retirer` (mode ANNULER ou DISPENSER, F-58 E), `POST /inscriptions/{id}/programme/valider` et `/rouvrir` (F-58 V) ; `GET /etudiants/{id}/acquis` (F-60 L), `POST /etudiants/{id}/acquis` (F-59 E), `POST /acquis/{id}/valider` et `/annuler` (F-59 V).
 - Chaque ligne porte son niveau (regroupement par niveau de la fiche), l'acquis qui justifie une dispense, la note de TD reportée et, pour une dette, la référence du PV ; le programme porte le nombre de redoublements au même niveau et l'alerte RG-25.
 - Non livrés : liste `/parcours?niveau=` et son impression ; import des acquis historiques (É-05) ; validation groupée en un appel (un appel par programme). Voir le journal du 12/12/2026.
+
+## Réalisation de l'interface (12/12/2026)
+
+Interface branchée sur :
+
+- `GET /inscriptions/{id}/programme` ;
+- les actions `generer`, `valider`, `rouvrir` et `lignes` du programme ;
+- `POST /lignes-programme/{id}/retirer` ;
+- `GET/POST /etudiants/{id}/acquis` et `POST /acquis/{id}/valider|annuler`.
+
+L'écran s'ouvre sur `/etudiants/:id/parcours?inscription=<id>`.
+
+Écarts avec la fiche et les maquettes V25, V26 et V53 :
+
+- **Vue par niveau (V25, V53, `/parcours`)** : elle n'est pas réalisée en phase 1, car le serveur n'a ni liste par niveau ni validation groupée. La génération groupée `POST /programmes/generer` existe mais n'est pas encore proposée.
+- **Historique du programme** : il est retiré, faute de route.
+- **Validation** : elle est envoyée sans motif, car la route n'en prend pas. La réouverture exige un motif.
+- **Acquis** :
+  - Ils sont groupés par année : UE acquises, puis matières. Le serveur ne donne ni l'UE d'une matière acquise, ni le niveau ou le parcours de l'année.
+  - L'intitulé est affiché tel que le serveur le renvoie, sans traduction.
+- **Dettes** : la limite du jeu de règles n'est pas affichée. Elle est contrôlée par le serveur à l'enregistrement.
+
+Pièces manquantes côté serveur :
+
+- liste par niveau, validation groupée et historique du programme ;
+- UE de la matière acquise et limite des dettes dans le programme.

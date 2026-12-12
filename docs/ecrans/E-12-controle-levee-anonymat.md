@@ -35,3 +35,13 @@ Règle d'état : la session passe automatiquement de SAISIE à CONTROLEE quand t
 - Pointages : associations F-25 E (opérateurs), notes F-25 V (RE) avec `referenceFicheReport`, conformes au contrat de l'interface.
 - « Imprimer la liste anonymat + note » : `POST /editions` `{ type: 'LISTE_NOTES_ANONYMAT', parametres: { epreuve } }` (F-24 E ou F-25 V), aussi commandée par « Terminer la saisie » des notes (`listesControle.notes`) ; sans identité ; refusée (403 `SEPARATION_ANONYMAT`) à qui a vu la correspondance de l'épreuve avant la levée, y compris par le téléchargement de la liste des anonymats.
 - Levée : toutes les épreuves ensemble, `{ motif, confirmation: 'LEVER' }` ; refus 409 `CONTROLE_MANQUANT` avec la liste des épreuves et des pointages manquants ; réponse : session et rapprochement par épreuve.
+
+## Réalisation de l'interface (12/12/2026)
+
+Écran `apps/web/src/pages/e12-controle` (routes `/evaluations/controle` et `/sessions/:sessionId/controle`), branché sur `GET /sessions/{id}`, `GET /sessions/{id}/epreuves`, `GET /epreuves/{id}/copies`, `POST /epreuves/{id}/pointage-notes`, `POST /sessions/{id}/controler`, `POST /sessions/{id}/renvoyer-saisie`, `POST /sessions/{id}/lever-anonymat` et `POST /editions` (`LISTE_NOTES_ANONYMAT`). En aperçu, l'écran s'affiche vide.
+
+- **Contrôle épreuve par épreuve** : « Marquer contrôlées les épreuves prêtes » envoie une demande par épreuve (`epreuveId`), avec la version de la session renvoyée à chaque réponse.
+- **Levée d'anonymat** : le serveur exige un motif et le mot « LEVER » saisi ; la confirmation les demande tous les deux.
+- **Détail d'une épreuve** : il lit la correspondance (F-20 V), chargée à l'ouverture et journalisée par le serveur. Il montre la note et le numéro de version de chaque copie. **Manque du serveur** : l'historique des versions d'une note n'est pas servi, seul le numéro de version s'affiche.
+- **Correction d'une note** : `PUT /copies/{id}/note` exige F-23 E, que le responsable des examens n'a pas. Le bouton « Corriger » n'apparaît qu'avec ce droit ; sinon l'épreuve est renvoyée en saisie et la note se corrige dans É-11.
+- **Filtre par formation** : une épreuve nomme ses formations (« L1 SEG ») ; le filtre du sélecteur compare ce libellé.

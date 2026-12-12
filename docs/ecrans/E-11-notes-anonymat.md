@@ -46,3 +46,14 @@ Critère supplémentaire : un utilisateur titulaire du profil OSE reçoit 403 su
 
 ## Phase 3 (Q78)
 En complément de la saisie manuelle, qui reste le mode normal et inchangé : mode « Lecture » (**phase 3**, absent du POC) : dépôt des fiches de report pré-imprimées (G11) numérisées, notes proposées à vérifier à côté des cases lues, confirmation, puis enregistrement par la saisie habituelle (É-29, F-75, RG-49). Les images d'en-têtes ne sont jamais accessibles depuis cet écran. Le mode manuel reste toujours disponible.
+
+## Réalisation de l'interface (12/12/2026)
+
+Écran `apps/web/src/pages/e11-notes-examen` (routes `/evaluations/notes` et `/sessions/:sessionId/epreuves/:epreuveId/notes`), branché sur `GET /epreuves/{id}/notes`, `PUT /copies/{id}/note`, `POST /epreuves/{id}/terminer-notes` et `POST /editions` (`LISTE_NOTES_ANONYMAT`). En aperçu, l'écran s'affiche vide.
+
+- **Anonymat (invariant 3)** : la grille vient de `GET /epreuves/{id}/notes`, et l'écran vérifie la réponse avec le schéma strict `VueNotesSchema`. Une réponse qui porterait un champ d'identité est refusée : rien n'en est affiché.
+- **Présence** : le serveur porte `absent` (booléen). La colonne « Présence » de la maquette le traduit ; une copie absente n'a jamais de note.
+- **Numéros** : quatre chiffres (« 0457 »), et non « AN-0001 » comme sur la maquette.
+- **Exporter Excel** : la liste anonymats – notes n'existe qu'en PDF au catalogue des éditions ; le bouton de la maquette reste désactivé avec sa raison.
+- **Séparation** : qui a consulté la correspondance de l'épreuve reçoit le refus du serveur (`SEPARATION_ANONYMAT`), affiché à la place de la grille.
+- **Liste de contrôle** : « Terminer la saisie » commande la liste au serveur, puis l'écran la télécharge dès qu'elle est produite.

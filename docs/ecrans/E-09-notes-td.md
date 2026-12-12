@@ -32,3 +32,13 @@
 5. ENS ne voit que les matières où il a une affectation validée en cours (RG-40) ; si le paramètre `saisieTdParEnseignant` est faux, l'écran est en lecture seule pour ENS.
 6. Matière en mode `CC_SEUL` : la colonne présence n'apparaît pas ; 13,5 saisi → TD 13,50 (E20).
 7. « Terminer la saisie » ouvre l'impression de la liste des notes de TD de la matière (E-04) ; la saisie n'est close qu'après génération du PDF ; une correction ultérieure rouvre la saisie avec motif et impose une nouvelle impression (RG-53).
+
+## Réalisation de l'interface (12/12/2026)
+
+Écran `apps/web/src/pages/e09-notes-td` (route `/evaluations/td`), branché sur `GET /matieres/{id}/notes-td`, `PUT …/notes-td/{inscriptionId}`, `POST …/corriger`, `POST …/terminer`, `POST …/valider`, `GET …/historique` et `POST /editions` (`NOTES_TD`). En aperçu, l'écran s'affiche vide : sélecteur, actions de la maquette désactivées avec leur raison.
+
+- **Enregistrement cellule par cellule** : une cellule saisie part seule (le serveur accepte une ligne partielle) ; la ligne reste « En cours de saisie » tant que le total /20 manque. La fiche gelée attendait la ligne complète.
+- **Droits par matière** : ce que le compte peut faire sur la matière (`droits.saisir`, `terminer`, `valider`, `corrigerApresValidation`) et les raisons de non-validation viennent du serveur avec la grille, au lieu d'être calculés dans l'écran.
+- **Historique** : la version d'une ligne (v2…) se survole ; l'historique est chargé à la demande (`…/historique`). Une version importée est marquée « importée ».
+- **Matière sans TD** : le serveur refuse la grille (`erreurs.notesTd.sansTd`) ; l'écran affiche son message, il n'existe plus d'état « sans TD » côté interface.
+- **Liste de contrôle** : « Terminer la saisie » commande la liste au serveur, puis l'écran la télécharge dès qu'elle est produite ; sinon elle reste au centre des éditions.

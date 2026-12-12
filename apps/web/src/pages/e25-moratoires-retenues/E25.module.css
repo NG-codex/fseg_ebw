@@ -1,0 +1,103 @@
+/* É-25 (mockups V23, V24): moratorium list and withheld results. Stitch tokens only. */
+.matricule {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--fseg-primary);
+  white-space: nowrap;
+}
+.name {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+.secondary {
+  color: var(--fseg-ink-secondary);
+  white-space: nowrap;
+}
+.nowrap {
+  white-space: nowrap;
+}
+.amount {
+  font-weight: 500;
+  white-space: nowrap;
+}
+.paid {
+  font-weight: 600;
+  color: var(--fseg-on-success-bg);
+  white-space: nowrap;
+}
+.count {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--fseg-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.internal {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--fseg-danger);
+  background: var(--fseg-danger-bg);
+  color: var(--fseg-on-danger-bg);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+.notice {
+  border: 1px solid var(--fseg-warning-border);
+  background: var(--fseg-warning-bg);
+  color: var(--fseg-on-warning-bg);
+  border-radius: 8px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  margin: 0;
+}
+.details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+}
+.details dt {
+  color: var(--fseg-ink-secondary);
+}
+.details dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  color: var(--fseg-on-surface);
+  font-variant-numeric: tabular-nums;
+}
+.wide {
+  grid-column: span 2;
+}
+.formRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.subtitle {
+  display: block;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  color: var(--fseg-ink-secondary);
+}
+.modalTitle {
+  display: flex;
+  flex-direction: column;
+  color: var(--fseg-primary);
+}

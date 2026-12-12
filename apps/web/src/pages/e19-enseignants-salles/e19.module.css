@@ -1,0 +1,175 @@
+/* É-19 (mockups V10, V11, V43, V48): search bar card, matière chips, grouped assignment table. */
+.barreRecherche {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  background: var(--fseg-surface-card);
+}
+.recherche {
+  width: 448px;
+}
+.compte {
+  font-size: 13px;
+  color: var(--fseg-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.nom {
+  font-weight: 600;
+  color: var(--fseg-on-surface);
+}
+.puces {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.puce {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: var(--fseg-surface-muted);
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--fseg-on-surface);
+  white-space: nowrap;
+}
+.puceVerte {
+  composes: puce;
+  background: var(--fseg-primary-container);
+  color: var(--fseg-primary);
+}
+.titreModal {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.titreLigne {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--fseg-primary);
+}
+.sousTitre {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  color: var(--fseg-ink-secondary);
+}
+.synthese {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  background: var(--fseg-surface);
+}
+.syntheseLibelle {
+  font-size: 13px;
+  color: var(--fseg-ink-secondary);
+}
+.syntheseValeur {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fseg-on-surface);
+}
+.valeurVerte {
+  composes: syntheseValeur;
+  color: var(--fseg-primary);
+}
+.sectionTitre {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sectionTitre h3 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--fseg-primary);
+}
+.sectionTitre span {
+  font-size: 13px;
+  color: var(--fseg-on-surface);
+}
+.tableau {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.cadreTableau {
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.tableau th {
+  padding: 10px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fseg-primary);
+  background: var(--fseg-surface);
+  border-bottom: 1px solid var(--fseg-border-hairline);
+  text-align: left;
+  white-space: nowrap;
+}
+.tableau td {
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--fseg-on-surface);
+  border-bottom: 1px solid var(--fseg-border-subtle);
+  vertical-align: middle;
+}
+.tableau tbody tr:last-child td {
+  border-bottom: 0;
+}
+.droite {
+  text-align: right !important;
+}
+.lienMatiere,
+.tableau td.lienMatiere {
+  color: var(--fseg-primary);
+}
+.grille3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.span2 {
+  grid-column: span 2;
+}
+.blocCompte {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  background: var(--fseg-surface);
+}
+.blocCompteTitre {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fseg-primary);
+}
+.ongletActif {
+  align-self: flex-start;
+  padding: 6px 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fseg-primary);
+  border-bottom: 2px solid var(--fseg-gold-accent);
+}
+.note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--fseg-ink-secondary);
+}

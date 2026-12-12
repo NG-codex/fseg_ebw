@@ -27,3 +27,24 @@ Liste interne : matricule, nom, formation, motif (`Non payé`, `Moratoire`), mon
 2. Un étudiant retenu n'apparaît ni sur la liste publiée, ni sur son relevé, ni sur la liste des admis affichée ; il apparaît sur le PV du jury.
 3. La levée automatique se produit dans la transaction d'enregistrement du reçu qui atteint le seuil.
 4. Moratoire échu sans paiement → statut EXPIRE à la date d'échéance (tâche quotidienne), retenue maintenue.
+
+## Réalisation de l'interface (12/12/2026)
+
+Interface branchée sur :
+
+- `GET /moratoires` (`Moratoire[]`) ;
+- `POST /inscriptions/{id}/moratoires` ;
+- `POST /moratoires/{id}/valider|refuser|annuler`.
+
+Écarts avec la fiche et les maquettes V23 et V24 :
+
+- **Onglet « Résultats retenus » (V24)** : il n'est pas réalisé, car le serveur ne sert pas de route des retenues.
+- **Statut d'un moratoire non validé** : il s'appelle « En attente de validation ». Le responsable financier le valide ou le **refuse** (avec motif) ; une fois validé, il peut l'annuler (avec motif).
+- **Liste** : elle n'est ni paginée ni exportée (pas d'impression ni d'export Excel côté serveur).
+- **Détail** : la date de saisie n'est pas affichée, car le contrat `Moratoire` ne la renvoie pas.
+- **Recherche de l'étudiant** : elle passe par `GET /etudiants?q=` (F-09 L) et ne garde que les étudiants inscrits pour l'année.
+
+Pièces manquantes côté serveur :
+
+- route des résultats retenus et levée manuelle ;
+- export et impression des moratoires.

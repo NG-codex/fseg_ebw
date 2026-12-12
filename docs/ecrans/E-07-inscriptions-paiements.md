@@ -52,3 +52,30 @@ Onglet « Toutes les années » : une ligne par inscription (année, formation, 
 - **Date de paiement** : la limite « début de l'année − 60 jours » est une règle de saisie de l'écran, écrite dans le service, et non un paramètre du jeu de règles.
 - **Banque** : saisie libre (pas encore de liste paramétrable) ; l'unicité (banque, n° de reçu) ne tient pas compte des majuscules de la banque.
 - **À venir** : message « Programme à générer et à faire valider (É-22) » et alerte RG-25 avec I1-12 ; critère 5 (saisie au clavier) relève de l'interface.
+
+## Réalisation de l'interface (12/12/2026)
+
+Interface branchée sur :
+
+- `GET /inscriptions/{id}` (`SituationFinanciere`) ;
+- `POST /inscriptions` ;
+- `POST /inscriptions/{id}/paiements` ;
+- `POST /paiements/{id}/annuler` et `POST /paiements/{id}/valider-annulation`.
+
+Écarts avec la fiche et les maquettes V20 et V21 :
+
+- **Recherche** : elle passe par `GET /etudiants?q=` (F-09 L), car il n'existe pas de recherche dédiée aux inscriptions. Un compte sans F-09 ne peut pas chercher.
+- **Inscription** : la formation et le statut sont choisis par l'agent. Le serveur ne propose ni formation, ni statut, ni alerte d'arriéré ou de redoublement avant l'inscription.
+- **Carte d'identité** : la date d'inscription remplace la date de naissance et le téléphone, que la situation ne renvoie pas.
+- **Banque** : il n'y a pas de liste des banques sur le serveur. Le formulaire propose les banques déjà utilisées sur les reçus de l'étudiant, la plus récente d'abord, plus « Autre ».
+- **Frais médicaux** : le montant n'est pas proposé, car le serveur ne le renvoie pas.
+- **Résultats retenus** : seul leur nombre est affiché (session non détaillée).
+- **Bandeau « programme à valider »** : il est lu sur `GET /inscriptions/{id}/programme` (F-58).
+- **Refus d'une annulation** : `POST /paiements/{id}/refuser-annulation` et la certification d'un reçu (`POST /paiements/{id}/certifier`) existent côté serveur mais ne sont pas encore proposés à l'écran.
+
+Pièces manquantes côté serveur :
+
+- recherche d'inscriptions ;
+- proposition d'inscription ;
+- liste des banques ;
+- montant des frais médicaux dans la situation.

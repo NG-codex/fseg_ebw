@@ -1,0 +1,491 @@
+/* É-07 (mockups V20, V21): search bar, identity card, situation, receipts table. Stitch tokens only. */
+.searchCard {
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  background: var(--fseg-surface-card);
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.searchField {
+  flex: 1;
+  max-width: 448px;
+  min-width: 280px;
+}
+.hint {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--fseg-ink-secondary);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+.identity {
+  grid-column: span 5;
+}
+.situation {
+  grid-column: span 7;
+}
+.card {
+  height: 100%;
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  background: var(--fseg-surface-card);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.identityHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--fseg-border-subtle);
+}
+.avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  border: 1px solid var(--fseg-border-hairline);
+  background: var(--fseg-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fseg-ink-secondary);
+  flex-shrink: 0;
+}
+.headline {
+  margin: 0;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 700;
+  color: var(--fseg-primary);
+}
+.matricule {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--fseg-on-surface);
+  font-variant-numeric: tabular-nums;
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+}
+.facts dt {
+  color: var(--fseg-ink-secondary);
+}
+.facts dd {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--fseg-on-surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.situationHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--fseg-border-subtle);
+}
+.muted {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--fseg-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.tile {
+  border: 1px solid var(--fseg-border-subtle);
+  border-radius: 8px;
+  background: var(--fseg-surface);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tileLabel {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--fseg-ink-secondary);
+}
+.tileValue {
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 700;
+  color: var(--fseg-primary);
+  font-variant-numeric: tabular-nums;
+}
+.tileValueSmall {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.tileSuccess {
+  border-color: var(--fseg-success-border);
+  background: var(--fseg-success-bg);
+}
+.tileSuccess .tileLabel,
+.tileSuccess .tileValue {
+  color: var(--fseg-on-success-bg);
+}
+.tileWarning {
+  border-color: var(--fseg-warning-border);
+  background: var(--fseg-warning-bg);
+}
+.tileWarning .tileLabel,
+.tileWarning .tileValue,
+.tileWarning .tileValueSmall {
+  color: var(--fseg-on-warning-bg);
+}
+.boxes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 4px;
+  font-size: 13px;
+  line-height: 18px;
+}
+.box {
+  border: 1px solid var(--fseg-border-subtle);
+  border-radius: 8px;
+  background: var(--fseg-surface);
+  padding: 8px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 8px;
+}
+.boxLabel {
+  color: var(--fseg-ink-secondary);
+}
+.boxValue {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--fseg-on-surface);
+  text-align: right;
+}
+.boxDanger {
+  color: var(--fseg-on-danger-bg);
+}
+
+.tableCard {
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  background: var(--fseg-surface-card);
+  overflow: hidden;
+}
+.tableHead {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--fseg-border-hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.count {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--fseg-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  background: var(--fseg-surface);
+  border-bottom: 1px solid var(--fseg-border-hairline);
+}
+.tab {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  padding: 12px;
+  font: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--fseg-ink-secondary);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.tab:hover {
+  color: var(--fseg-on-surface);
+}
+.tabActive {
+  color: var(--fseg-primary);
+  border-bottom-color: var(--fseg-primary);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.table th {
+  padding: 10px 16px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--fseg-primary);
+  background: var(--fseg-surface);
+  border-bottom: 1px solid var(--fseg-border-hairline);
+  white-space: nowrap;
+}
+.table td {
+  padding: 10px 16px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--fseg-on-surface);
+  border-top: 1px solid var(--fseg-border-subtle);
+  vertical-align: middle;
+}
+.table tbody tr:first-child td {
+  border-top: 0;
+}
+.table tbody tr:nth-child(even) td {
+  background: var(--fseg-surface);
+}
+.clickable tbody tr {
+  cursor: pointer;
+}
+.clickable tbody tr:hover td {
+  background: var(--fseg-primary-container);
+}
+.table .highlighted td {
+  background: var(--fseg-warning-bg);
+  transition: background-color 600ms ease-out;
+}
+.right {
+  text-align: right;
+}
+.nowrap {
+  white-space: nowrap;
+}
+.label {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+.strong {
+  font-weight: 600;
+}
+.receiptNumber {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--fseg-primary);
+  white-space: nowrap;
+}
+.cancelled td {
+  color: var(--fseg-ink-secondary);
+}
+.cancelled .receiptNumber {
+  color: var(--fseg-ink-secondary);
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0;
+}
+.struck {
+  text-decoration: line-through;
+}
+.statusCell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.cancelMotif {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--fseg-ink-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 260px;
+}
+.foot {
+  padding: 10px 16px;
+  border-top: 1px solid var(--fseg-border-hairline);
+  display: flex;
+  justify-content: flex-end;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--fseg-on-surface);
+  font-variant-numeric: tabular-nums;
+}
+.yearTitle {
+  padding: 10px 16px;
+  border-top: 1px solid var(--fseg-border-hairline);
+  border-bottom: 1px solid var(--fseg-border-hairline);
+  background: var(--fseg-surface-muted);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--fseg-on-surface);
+}
+.debt {
+  color: var(--fseg-on-warning-bg);
+  font-weight: 600;
+}
+
+/* Receipt form (V21) */
+.modalTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.modalTitleText {
+  display: flex;
+  flex-direction: column;
+}
+.modalTitleMain {
+  color: var(--fseg-primary);
+}
+.modalSubtitle {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  color: var(--fseg-ink-secondary);
+}
+.formRow {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+.span7 {
+  grid-column: span 7;
+}
+.span5 {
+  grid-column: span 5;
+}
+.span6 {
+  grid-column: span 6;
+}
+.span12 {
+  grid-column: span 12;
+}
+.duplicate {
+  border: 1px solid var(--fseg-danger);
+  background: var(--fseg-danger-bg);
+  color: var(--fseg-on-danger-bg);
+  border-radius: 8px;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  margin-top: 6px;
+}
+.preview {
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  background: var(--fseg-surface);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.previewGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.previewItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.previewValue {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--fseg-primary);
+  font-variant-numeric: tabular-nums;
+}
+.effect {
+  border-radius: 8px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.effectSuccess {
+  border: 1px solid var(--fseg-success-border);
+  background: var(--fseg-success-bg);
+  color: var(--fseg-on-success-bg);
+}
+.effectWarning {
+  border: 1px solid var(--fseg-warning-border);
+  background: var(--fseg-warning-bg);
+  color: var(--fseg-on-warning-bg);
+}
+
+/* Receipt detail */
+.details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+}
+.details dt {
+  color: var(--fseg-ink-secondary);
+}
+.details dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  color: var(--fseg-on-surface);
+  font-variant-numeric: tabular-nums;
+}
+.detailsWide {
+  grid-column: span 2;
+}

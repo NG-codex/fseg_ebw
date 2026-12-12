@@ -1,0 +1,191 @@
+import type { Moi } from '@fseg/contrats';
+import { configure, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { mockApi, renderWithProviders, testMoi } from '../../test/render';
+import { PageMoratoires } from '.';
+
+configure({ asyncUtilTimeout: 10_000 });
+
+/** The shared modal frame titles its dialog with a heading: find the dialog through it. */
+const dialogue = async (name: string | RegExp) =>
+  (await screen.findByRole('heading', { name })).closest<HTMLElement>('[role="dialog"]')!;
+
+const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const ANNEE = {
+  id: id(1),
+  libelle: '2026-2027',
+  dateDebut: '2026-10-01T00:00:00.000Z',
+  dateFin: '2027-09-30T00:00:00.000Z',
+  statut: 'OUVERTE',
+};
+const etudiant = (matricule: string, noms: string, prenoms: string) => ({ matricule, noms, prenoms });
+
+const moratoire = (n: number, statut: string, valide: boolean, extra: Record<string, unknown> = {}) => ({
+  id: id(400 + n),
+  inscriptionId: id(200 + n),
+  ...etudiant(`26EM01${n}7A`, 'ATANGANA', 'Marie'),
+  formation: 'L1 SEG',
+  referenceDecision: `DEC-2026-0${80 + n}`,
+  dateDecision: '2026-11-15',
+  echeance: '2027-01-31',
+  semestres: [1, 2],
+  montantDiffere: 25000,
+  motif: 'Difficultés financières de la famille',
+  statut,
+  validePar: valide ? 'Pr. MVONDO' : null,
+  valideLe: valide ? '2026-11-16T10:00:00.000Z' : null,
+  motifStatut: null,
+  version: 1,
+  ...extra,
+});
+const LISTE = [
+  moratoire(1, 'EN_ATTENTE', false),
+  moratoire(2, 'REGULARISE', true, etudiant('25EM0412B', 'ESSOMBA', 'Laure')),
+];
+
+function render(
+  droits: Record<string, 'E' | 'V' | 'L'>,
+  extra: Record<string, unknown> = {},
+  url = '/inscriptions/moratoires',
+) {
+  const calls = mockApi({
+    'GET /moi': testMoi(
+      Object.fromEntries(
+        Object.entries({ 'F-01': 'L', ...droits }).map(([f, n]) => [f, n === 'L' ? ['L'] : [n, 'L']]),
+      ) as Moi['droits'],
+    ),
+    'GET /annees': [ANNEE],
+    'GET /moratoires': LISTE,
+    ...extra,
+  });
+  renderWithProviders(<PageMoratoires />, { url, pattern: '/inscriptions/moratoires' });
+  return calls;
+}
+
+const posts = (calls: ReturnType<typeof mockApi>, path: string) =>
+  calls.mock.calls
+    .filter(
+      ([u, init]) => new URL(String(u), 'http://localhost').pathname === `/api/v1${path}` && init?.method === 'POST',
+    )
+    .map(([, init]) => (typeof init?.body === 'string' ? JSON.parse(init.body) : init?.body));
+
+describe('É-25 Moratoires', { timeout: 60_000 }, () => {
+  it('lists the decisions of the year; recording (E) hidden for a reader, validating (V) hidden for GS', async () => {
+    render({ 'F-61': 'L' });
+    const actif = (await screen.findByText('26EM0117A')).closest('tr')!;
+    expect(screen.getByText('2 dossiers · Année 2026-2027')).toBeInTheDocument();
+    expect(within(actif).getByText('ATANGANA M.')).toBeInTheDocument();
+    expect(within(actif).getByText('L1 SEG')).toBeInTheDocument();
+    expect(within(actif).getByText('S1, S2')).toBeInTheDocument();
+    expect(within(actif).getByText('En attente de validation')).toBeInTheDocument();
+    expect(within(actif).getByText('Non validé')).toBeInTheDocument();
+    expect(within(screen.getByText('25EM0412B').closest('tr')!).getByText('Pr. MVONDO')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Nouveau moratoire/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Valider' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Exporter en Excel/ })).not.toBeInTheDocument();
+  });
+
+  it('records a moratorium for an inscription chosen from É-07 (POST /inscriptions/{id}/moratoires)', async () => {
+    const calls = render(
+      { 'F-61': 'E' },
+      {
+        [`GET /inscriptions/${id(201)}`]: {
+          inscriptionId: id(201),
+          ...etudiant('26EM0137A', 'ATANGANA', 'Marie'),
+          annee: '2026-2027',
+          formation: 'L1 SEG',
+          droits: { total: 50000, paye: 25000, solde: 25000 },
+        },
+        [`POST /inscriptions/${id(201)}/moratoires`]: moratoire(3, 'EN_ATTENTE', false),
+      },
+      `/inscriptions/moratoires?nouveau=${id(201)}`,
+    );
+    const dialog = await dialogue(/Nouveau moratoire/);
+    await waitFor(() =>
+      expect(within(dialog).getByRole('textbox', { name: /Étudiant/ })).toHaveValue(
+        '26EM0137A — ATANGANA Marie (L1 SEG)',
+      ),
+    );
+    expect(within(dialog).getByRole('textbox', { name: /Montant différé/ })).toHaveValue('25000');
+    fireEvent.change(within(dialog).getByRole('textbox', { name: /Référence de la décision/ }), {
+      target: { value: 'DEC-FSEG-2026-091' },
+    });
+    fireEvent.change(within(dialog).getByLabelText(/^Date/), { target: { value: '2026-12-04' } });
+    fireEvent.change(within(dialog).getByLabelText(/Échéance/), { target: { value: '2027-02-28' } });
+    fireEvent.change(within(dialog).getByRole('textbox', { name: /Motif/ }), {
+      target: { value: 'Demande de délai accordée par le Doyen' },
+    });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Enregistrer' }));
+    await waitFor(() =>
+      expect(posts(calls, `/inscriptions/${id(201)}/moratoires`)).toEqual([
+        {
+          referenceDecision: 'DEC-FSEG-2026-091',
+          dateDecision: '2026-12-04',
+          echeance: '2027-02-28',
+          semestres: [1, 2],
+          montantDiffere: 25000,
+          motif: 'Demande de délai accordée par le Doyen',
+        },
+      ]),
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('refuses a deadline before the decision, and a form without student', async () => {
+    const calls = render({ 'F-61': 'E' });
+    fireEvent.click(await screen.findByRole('button', { name: /Nouveau moratoire/ }));
+    const dialog = await dialogue(/Nouveau moratoire/);
+    fireEvent.change(within(dialog).getByRole('textbox', { name: /Référence de la décision/ }), {
+      target: { value: 'DEC-FSEG-2026-100' },
+    });
+    fireEvent.change(within(dialog).getByRole('textbox', { name: /Montant différé/ }), { target: { value: '10000' } });
+    fireEvent.change(within(dialog).getByRole('textbox', { name: /Motif/ }), {
+      target: { value: 'Demande de délai accordée par le Doyen' },
+    });
+    fireEvent.change(within(dialog).getByLabelText(/Échéance/), { target: { value: '2020-01-01' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Enregistrer' }));
+    expect(await within(dialog).findByText("L'échéance doit suivre la date de décision.")).toBeInTheDocument();
+    expect(calls.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false);
+  });
+
+  it('RF validates a moratorium awaiting validation from the list (POST /moratoires/{id}/valider)', async () => {
+    const calls = render({ 'F-61': 'V' }, { [`POST /moratoires/${id(401)}/valider`]: moratoire(1, 'ACTIF', true) });
+    const actif = (await screen.findByText('26EM0117A')).closest('tr')!;
+    expect(screen.queryByRole('button', { name: /Nouveau moratoire/ })).not.toBeInTheDocument();
+    fireEvent.click(within(actif).getByRole('button', { name: 'Valider' }));
+    const confirmation = await dialogue('Valider le moratoire n° DEC-2026-081');
+    fireEvent.click(within(confirmation).getByRole('checkbox'));
+    fireEvent.click(within(confirmation).getByRole('button', { name: 'Valider' }));
+    await waitFor(() => expect(posts(calls, `/moratoires/${id(401)}/valider`)).toHaveLength(1));
+  });
+
+  it('cancels with a motif; a settled moratorium can no longer be validated nor cancelled (reason shown)', async () => {
+    const calls = render(
+      { 'F-61': 'V' },
+      {
+        'GET /moratoires': [moratoire(1, 'ACTIF', true), LISTE[1]],
+        [`POST /moratoires/${id(401)}/annuler`]: moratoire(1, 'ANNULE', true),
+      },
+    );
+    fireEvent.click(await screen.findByText('25EM0412B'));
+    let dialog = await dialogue('Moratoire n° DEC-2026-082');
+    expect(within(dialog).getByRole('button', { name: 'Valider' })).toBeDisabled();
+    expect(within(dialog).getByRole('button', { name: 'Annuler le moratoire' })).toBeDisabled();
+    fireEvent.click(within(dialog).getAllByRole('button', { name: 'Fermer' }).at(-1)!);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+    fireEvent.click(screen.getByText('26EM0117A'));
+    dialog = await dialogue('Moratoire n° DEC-2026-081');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Annuler le moratoire' }));
+    const confirmation = await dialogue('Annuler le moratoire n° DEC-2026-081');
+    fireEvent.change(within(confirmation).getByRole('textbox', { name: /Motif/ }), {
+      target: { value: 'Décision retirée par le Doyen' },
+    });
+    fireEvent.click(within(confirmation).getByRole('button', { name: 'Annuler le moratoire' }));
+    await waitFor(() =>
+      expect(posts(calls, `/moratoires/${id(401)}/annuler`)).toEqual([
+        { motif: 'Décision retirée par le Doyen', version: 1 },
+      ]),
+    );
+  });
+});

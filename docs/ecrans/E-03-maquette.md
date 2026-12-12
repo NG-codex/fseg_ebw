@@ -47,3 +47,14 @@
 9. Import des 10 maquettes 2025-2026 : 60 crédits par formation ; l'UE TDV3412 (L3 MSO) est signalée : 5 crédits déclarés pour 7 crédits de matières (écart réel des documents fournis, Q55).
 10. %EE + %TD + %TPE ≠ 100 refusé : « Les pourcentages de MAT1402 totalisent 90 % au lieu de 100 %. »
 11. (Évolution ultérieure) La saisie de l'intitulé « Introduction au droit » propose aussitôt « Introduction to Law » dans le champ anglais ; une correction de l'intitulé anglais est reprise pour toute matière de même intitulé ; l'intitulé anglais s'affiche dans l'interface et sur les documents édités en anglais.
+
+## Réalisation de l'interface (12/12/2026)
+
+Écran porté sur les routes du module `parametrage` (`/annees` et ses actions `valider`, `cloturer`, `dupliquer` ; `/formations`, `/formations/{id}/ues`, `/ues/{id}`, `/ues/{id}/matieres`, `/matieres/{id}`, `/formations/{id}/valider-maquette`). Écarts avec la fiche et les maquettes V06 à V08 :
+
+- **Impression et export** (année, maquette) : retirés, le serveur n'a pas de route d'export pour ces vues.
+- **Suppression d'une UE ou d'une matière** : retirée, le serveur n'a pas de route DELETE. Quand des notes existent (`verrouillee`), le semestre et les crédits d'une UE, les crédits, pondérations et mode de TD d'une matière ne sont plus modifiables (bandeau d'explication) ; le code ne se modifie jamais.
+- **« Importer une maquette »** : le serveur n'a pas encore de type d'import MAQUETTE (F-06) ; le bouton mène au paramétrage par fichier Excel (É-27, droit F-71 E), qui porte les feuilles Formations, UE et Matières.
+- Cohérence des crédits, nombre de matières sans responsable et contrôle de la maquette lus du serveur (`coherente`, `creditsMatieres`, `ValidationMaquette`), jamais recalculés dans l'interface.
+- Formations créées par codes (niveau, filière, spécialité) ; les listes viennent du référentiel.
+- Sans année choisie (aperçu), l'écran affiche l'état vide « Aucune année académique choisie ».

@@ -68,3 +68,14 @@
 9. Les listes classées par ordre de mérite proposent l'ordre décroissant (par défaut) ou croissant ; les ex aequo partagent le rang et sont triés par ordre alphabétique (E30).
 10. Une matière recomposée en rattrapage porte « (R) » sur la liste des résultats, le relevé de notes et le profil académique (E28).
 11. La vérification d'une référence de document définitif retrouve le PDF archivé et son empreinte ; une référence inconnue affiche « Aucun document édité sous cette référence. » ; chaque vérification est journalisée.
+
+## Réalisation de l'interface (12/12/2026)
+
+Écran `/editions` branché sur `GET /editions/catalogue` (documents permis au compte, libellés et paramètres servis), `POST /editions` (202, tâche différée suivie par `GET /taches/{id}` toutes les 2 s), `GET /editions/{id}/fichier`, `GET /editions?auteur=moi&limite=10` (documents récents) et `GET /editions/verification?reference=…`. L'année de l'en-tête est proposée par défaut ; seuls les paramètres déclarés sont envoyés.
+
+Écarts avec la fiche, la maquette et le serveur :
+- Phase 1 : sept types de documents servis ; les groupes « Documents étudiant » et « Fiches du jury » n'apparaissent pas.
+- Le catalogue ne porte pas l'orientation : le badge « Portrait / Paysage » de l'aperçu est retiré.
+- Une édition ne porte pas de libellé lisible de ses paramètres : l'interface nomme l'année, la session, le semestre et les dates, et omet les autres identifiants.
+- Aucun paramètre de type étudiant : la recherche d'étudiant de la maquette est retirée.
+- Les documents par épreuve demandent une session que le catalogue ne déclare pas : un choix de session auxiliaire, non envoyé, filtre les épreuves (`GET /sessions/{id}/epreuves`, F-28).

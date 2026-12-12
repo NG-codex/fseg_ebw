@@ -26,3 +26,12 @@
 - Routes : `GET /sessions/{id}/resultats?formation=&ue=&matiere=` (F-29 L, périmètre ENS) et `GET /sessions/{id}/resultats/ue?formation=&ue=` (F-30 L, `formation` obligatoire). Valeurs en chaînes décimales, telles que le moteur les a produites. Une session non calculée renvoie `execution: null` et des listes vides.
 - Une matière hors du périmètre de l'enseignant → 403. Les résultats retenus portent `retenue: true`.
 - Le PDF RESULTATS_MATIERE est demandé par `POST /editions` (`{ type: 'RESULTATS_MATIERE', parametres: { session, matiere | ue } }`, F-29 E) ; la pagination est celle du document entier (pas une pagination par matière).
+
+## Réalisation de l'interface (12/12/2026)
+
+Écran `/resultats` et `/sessions/{id}/resultats` branché sur `GET /sessions/{id}/resultats` (vue par matière) et `GET /sessions/{id}/resultats/ue` (vues UE et semestre). Les listes de matières et d'UE viennent des résultats servis, ce qui respecte le périmètre ENS sans droit sur la maquette. L'impression renvoie vers É-17 (`/editions?type=RESULTATS_MATIERE&session=…&matiere=…` ou `&ue=…`), avec F-29 E.
+
+Écarts avec la fiche, la maquette et le serveur :
+- La liste des sessions (`GET /sessions`) et leur libellé exigent F-27 : GS, SJ et ENS ne choisissent pas la session depuis `/resultats` ; ils y arrivent par le lien d'une session.
+- Le sélecteur de session, absent de la maquette, est ajouté quand l'adresse n'en donne pas.
+- Pas de statistiques ni d'impression pour la vue semestre (aucune statistique ni type de document servis pour elle).

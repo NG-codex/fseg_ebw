@@ -1,0 +1,192 @@
+/* É-13 Suivi de session (mockup V31): time line, completeness on the left (7/12), calculation and resit on the right (5/12). */
+.frise {
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  background: var(--fseg-surface-card);
+  padding: 16px;
+}
+.etapes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.etape {
+  border: 1px solid var(--fseg-border-subtle);
+  border-radius: 8px;
+  background: var(--fseg-surface);
+  color: var(--fseg-ink-secondary);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.etapeLibelle {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+.etapeTexte {
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fait {
+  border-color: var(--fseg-success-border);
+  background: var(--fseg-success-bg);
+  color: var(--fseg-on-success-bg);
+}
+.fait .auteur {
+  color: var(--fseg-ink-secondary);
+}
+.courant {
+  border: 2px solid var(--fseg-primary);
+  background: var(--fseg-primary);
+  color: var(--fseg-on-primary);
+  padding: 7px;
+}
+.courant .etapeTexte {
+  color: var(--fseg-nav-text);
+}
+
+.grille {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.gauche {
+  grid-column: span 7;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.droite {
+  grid-column: span 5;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.carte {
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  background: var(--fseg-surface-card);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.carteEntete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.carteTitre {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--fseg-on-surface);
+}
+.meta {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--fseg-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.texte {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--fseg-ink-secondary);
+}
+
+.alerte {
+  border: 1px solid var(--fseg-warning-border);
+  background: var(--fseg-warning-bg);
+  color: var(--fseg-on-warning-bg);
+  border-radius: 8px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.alerteCorps {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.alerteTitre {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+.alerteLigne {
+  font-size: 13px;
+  line-height: 18px;
+}
+.alerteLigne a {
+  color: inherit;
+  font-weight: 600;
+  margin-left: 6px;
+}
+
+.boutonLarge {
+  width: 100%;
+  height: 40px;
+  font-size: 14px;
+}
+.boutonLarge :global(.mantine-Button-label) {
+  font-size: 14px;
+}
+.bouton :global(.mantine-Button-label) {
+  font-size: 14px;
+}
+
+.matiere {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--fseg-primary);
+}
+.formation {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--fseg-ink-secondary);
+}
+.incomplet {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--fseg-on-warning-bg);
+}
+.liste {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.session {
+  font-weight: 600;
+  color: var(--fseg-primary);
+}
+.liens {
+  display: flex;
+  gap: 4px;
+  justify-content: flex-end;
+}

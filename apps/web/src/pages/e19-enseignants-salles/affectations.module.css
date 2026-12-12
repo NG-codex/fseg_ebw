@@ -1,0 +1,177 @@
+/* Assignment of teachers (mockup V43): action row, selection band, table grouped by UE. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: -4px;
+}
+.carte {
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  background: var(--fseg-surface-card);
+  overflow: hidden;
+}
+.bandeau {
+  padding: 14px 16px;
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  background: var(--fseg-surface-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.listes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+.liste {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.libelle {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fseg-ink-secondary);
+}
+.compteurs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--fseg-on-surface);
+  font-variant-numeric: tabular-nums;
+}
+.lien {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--fseg-primary);
+  cursor: pointer;
+}
+.lien:hover {
+  text-decoration: underline;
+}
+.tableau {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.tableau th {
+  padding: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fseg-primary);
+  background: var(--fseg-surface);
+  border-bottom: 1px solid var(--fseg-border-hairline);
+  text-align: left;
+  white-space: nowrap;
+}
+.tableau td {
+  padding: 12px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--fseg-on-surface);
+  border-bottom: 1px solid var(--fseg-border-subtle);
+  vertical-align: middle;
+}
+.groupe td {
+  background: var(--fseg-primary-container);
+  color: var(--fseg-primary);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px 12px;
+}
+.ligne {
+  cursor: pointer;
+}
+.ligne:hover td {
+  background: var(--fseg-surface);
+}
+.selection td {
+  background: var(--fseg-primary-container);
+}
+.selection td:first-child {
+  box-shadow: inset 3px 0 0 var(--fseg-primary);
+}
+.code {
+  font-weight: 600;
+  color: var(--fseg-on-surface);
+}
+.selection .code {
+  color: var(--fseg-primary);
+}
+.intitule {
+  color: var(--fseg-ink-secondary);
+  max-width: 200px;
+}
+.responsable {
+  font-weight: 600;
+}
+.aucun {
+  color: var(--fseg-ink-secondary);
+}
+.intervenants {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.puce {
+  display: inline-flex;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--fseg-surface-muted);
+  color: var(--fseg-ink-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.puceVerte {
+  composes: puce;
+  background: var(--fseg-primary-container);
+  color: var(--fseg-primary);
+  font-weight: 600;
+}
+.centre {
+  text-align: center !important;
+}
+.droite {
+  text-align: right !important;
+}
+.entete {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--fseg-border-hairline);
+}
+.enteteTitre {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fseg-on-surface);
+}
+.enteteSousTitre {
+  font-size: 13px;
+  color: var(--fseg-ink-secondary);
+}
+.grille2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.caseAutres {
+  padding: 12px 14px;
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  background: var(--fseg-surface);
+}
+.caseAutresListe {
+  margin: 4px 0 0 30px;
+  font-size: 13px;
+  color: var(--fseg-ink-secondary);
+}

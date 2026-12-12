@@ -1,0 +1,26 @@
+/* Font and icons served by the application itself: no call to the Internet (faculty local network). */
+@import '@fontsource/public-sans/400.css';
+@import '@fontsource/public-sans/500.css';
+@import '@fontsource/public-sans/600.css';
+@import '@fontsource/public-sans/700.css';
+@import 'material-symbols/outlined.css';
+
+html,
+body {
+  background: var(--fseg-surface);
+  color: var(--fseg-on-surface);
+  min-width: 1366px; /* minimum supported width (common frame): desktop application */
+}
+
+/* Tabular figures in tables (design system). */
+table,
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 100 ms transitions ("state-change" motion). */
+a,
+button {
+  transition-duration: 100ms;
+  transition-timing-function: ease-out;
+}

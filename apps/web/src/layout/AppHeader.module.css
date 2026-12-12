@@ -1,0 +1,129 @@
+/* 64 px header (V00/V03). */
+.header {
+  height: 64px;
+  background: var(--fseg-surface-card);
+  border-bottom: 1px solid var(--fseg-border-hairline);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.appName {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--fseg-primary);
+}
+.right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.year {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fseg-on-surface);
+}
+.languages {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 4px;
+  background: var(--fseg-surface);
+  padding: 4px 10px;
+}
+.language {
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 0 0 2px;
+  font: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--fseg-ink-secondary);
+  cursor: pointer;
+}
+.language:hover {
+  color: var(--fseg-on-surface);
+}
+.languageActive {
+  color: var(--fseg-on-surface);
+  border-bottom-color: var(--fseg-primary);
+}
+.bar {
+  color: var(--fseg-ink-secondary);
+  font-size: 13px;
+}
+.divider {
+  height: 24px;
+  width: 1px;
+  background: var(--fseg-border-hairline);
+}
+.user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.initials {
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  background: var(--fseg-primary-container);
+  color: var(--fseg-on-primary-container);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+}
+.userName {
+  font-size: 14px;
+  line-height: 1.25;
+  font-weight: 600;
+  color: var(--fseg-on-surface);
+  margin: 0;
+}
+.profiles {
+  font-size: 12px;
+  line-height: 1.25;
+  font-weight: 600;
+  color: var(--fseg-ink-secondary);
+  margin: 0;
+}
+.signOut {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--fseg-danger);
+  border-radius: 4px;
+  background: var(--fseg-surface-card);
+  color: var(--fseg-danger);
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.signOut:hover {
+  background: var(--fseg-danger-bg);
+}
+.signOut:focus-visible {
+  outline: 2px solid var(--fseg-danger);
+  outline-offset: 2px;
+}
+/* Preview mode badge (development only): no account, no data. */
+.apercu {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--fseg-on-primary-container);
+  background: var(--fseg-primary-container);
+  border: 1px solid var(--fseg-gold-accent);
+  border-radius: 4px;
+  padding: 4px 10px;
+}

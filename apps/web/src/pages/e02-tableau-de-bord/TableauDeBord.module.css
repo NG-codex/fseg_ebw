@@ -1,0 +1,190 @@
+/* Dashboard (V03, V41). */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.salutation {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--fseg-ink-secondary);
+}
+.salutation strong {
+  font-weight: 600;
+  color: var(--fseg-on-surface);
+}
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.titreSection {
+  margin: 0;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+  color: var(--fseg-primary);
+}
+
+.grille {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+.carte {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 4px;
+  background: var(--fseg-surface-card);
+}
+.carteLarge {
+  grid-column: span 2;
+}
+.carteCorps {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.nombre {
+  font-size: 36px;
+  line-height: 44px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: var(--fseg-primary);
+  font-variant-numeric: tabular-nums;
+}
+.libelle {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--fseg-on-surface);
+}
+.carteTitre {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--fseg-primary);
+}
+.cartePied {
+  padding-top: 12px;
+  border-top: 1px solid var(--fseg-border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.lien {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--fseg-primary);
+  text-decoration: none;
+}
+.lien:hover {
+  color: var(--fseg-primary-hover);
+  text-decoration: underline;
+}
+.lien:focus-visible {
+  outline: 2px solid var(--fseg-gold-accent);
+  outline-offset: 2px;
+}
+.supervision {
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.supervision dt {
+  color: var(--fseg-ink-secondary);
+}
+.supervision dd {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fseg-on-surface);
+  font-variant-numeric: tabular-nums;
+}
+.alerte {
+  color: var(--fseg-danger);
+  font-weight: 600;
+}
+.vide {
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 4px;
+  background: var(--fseg-surface-card);
+}
+
+.indicateurs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.indicateur {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px 20px;
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 4px;
+  background: var(--fseg-surface-card);
+}
+.indicateurValeur {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  color: var(--fseg-primary);
+  font-variant-numeric: tabular-nums;
+}
+.indicateurLibelle {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--fseg-ink-secondary);
+}
+
+.semestre {
+  font-weight: 600;
+}
+.pourcentage {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--fseg-ink-secondary);
+  font-variant-numeric: tabular-nums;
+  min-width: 40px;
+}
+
+@media (max-width: 1100px) {
+  .grille {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media print {
+  .lien,
+  .cartePied {
+    display: none;
+  }
+}
+.enteteSection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+@media print {
+  .enteteSection button {
+    display: none;
+  }
+}

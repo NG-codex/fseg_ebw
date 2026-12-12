@@ -35,3 +35,31 @@ Sur la fiche : bouton « Bloquer » (GS : motif*, référence de la décision) p
 6. Un étudiant bloqué (blocage validé) ne peut être ni inscrit ni rattaché à un en-tête de copie : message « Matricule 26EM0137A bloqué depuis le 12/01/2027 : opération impossible. » ; ses notes et résultats existants restent consultables.
 7. Bloquer puis débloquer laisse deux lignes dans l'historique et deux entrées au journal.
 8. OSN n'a accès ni à la liste ni aux fiches des étudiants (403).
+
+## Réalisation de l'interface (12/12/2026)
+
+Interface branchée sur `GET/PATCH /etudiants`, `POST /etudiants/secours` et `POST /etudiants/{id}/valider-secours` ; elle reste vide sans serveur.
+
+Écarts avec la fiche et les maquettes V16, V17 et V49 :
+
+- **Liste** :
+  - Elle filtre par spécialité ; le choix « tronc commun » envoie `specialite=-`. Le serveur n'offre pas de filtre par filière.
+  - La colonne de paiement s'affiche quand le serveur la renvoie (F-14).
+  - L'âge est calculé par le serveur.
+- **Fiche** :
+  - Le contrat n'a pas encore de schéma pour la fiche : le type `FicheEtudiant` de `apps/web/src/api/etudiants.ts` suit le service.
+  - Il n'y a pas de photo ni de lien vers le dossier de préinscription, car la fiche ne les renvoie pas.
+  - Les onglets Paiements et Notes et résultats n'apparaissent que si le serveur les renvoie (F-14, F-60). Les résultats restent vides jusqu'à la session d'examen.
+  - L'onglet Requêtes est masqué : aucune route.
+  - L'historique montre l'origine, les inscriptions et la validation de secours, sans date de création.
+- **Blocage d'un matricule (F-69, RG-43)** et **historique des corrections (F-65)** : ils sont masqués, faute de routes.
+- **Saisie de secours** :
+  - Elle suit `SaisieSecoursSchema` : ni mention du diplôme, ni courriel, ni statut d'inscription.
+  - Le matricule est contrôlé par `GET /etudiants?matricule=`.
+  - La validation de la saisie de secours (F-08 bis V) est un bouton de la fiche.
+
+Pièces manquantes côté serveur :
+
+- schéma de la fiche dans `@fseg/contrats` ;
+- routes des blocages, des corrections d'identité par étudiant et des requêtes par étudiant ;
+- photo et lien vers le dossier de préinscription.

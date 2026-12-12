@@ -17,6 +17,14 @@ describe('configuration de l’API (dossier § 3.10)', () => {
     });
   });
 
+  it('mandataires de confiance : boucle locale par défaut, sous-réseau du pont Docker en conteneurs', () => {
+    expect(chargerConfig({ DATABASE_URL_APP: 'postgresql://x' }).PROXY_DE_CONFIANCE).toBe('loopback');
+    expect(
+      chargerConfig({ DATABASE_URL_APP: 'postgresql://x', PROXY_DE_CONFIANCE: 'loopback, 172.17.0.0/16' })
+        .PROXY_DE_CONFIANCE,
+    ).toBe('loopback, 172.17.0.0/16');
+  });
+
   it('en production, les journaux masquent les données par défaut', () => {
     expect(chargerConfig({ ...base, NODE_ENV: 'production' }).LOG_PAYLOAD).toBe('masque');
   });

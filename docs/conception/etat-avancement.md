@@ -49,7 +49,7 @@ Mis à jour par le développeur à la fin de chaque tâche du plan d'incréments
 | I3-09 | À faire | | |
 | R-01 | À faire | | |
 | R-02 | À faire | | |
-| R-03 | À faire | | |
+| R-03 | En cours | 12/12/2026 | Fait : image de l'API (`deploiement/docker/api.Dockerfile` : construction figée, dépendances de production, Chromium sans interface, migrations au démarrage) et Compose de l'application (`deploiement/docker-compose.yml`, `production.env.exemple`), essayés avec une base jetable (migrations, connexion, édition PDF). Restent l'image de l'interface (Nginx HTTPS), la sauvegarde quotidienne et la procédure de restauration. Voir le journal du 12/12/2026 |
 | R-04 | À faire | | |
 | R-05 | À faire | | |
 | R-06 | Bloqué (Q30) | | |

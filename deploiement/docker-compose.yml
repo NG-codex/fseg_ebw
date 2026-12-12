@@ -1,0 +1,47 @@
+# Application FSEG sur le serveur (partie 95 du dossier de conception). PostgreSQL n'est pas ici : il tourne sur
+# le serveur (DA-21) et n'écoute que localhost et le pont Docker 172.17.0.1, d'où les conteneurs sur le réseau
+# « bridge » par défaut. Lancer depuis ce dossier :
+#   docker compose --env-file production.env up -d        (images construites ou chargées au préalable)
+#   docker compose --env-file production.env build api    (construction sur place, depuis la racine du dépôt)
+# production.env (jamais versionné) : voir production.env.exemple.
+name: fseg
+
+services:
+  api:
+    image: fseg-api:${ETIQUETTE:-local}
+    build:
+      context: ..
+      dockerfile: deploiement/docker/api.Dockerfile
+    network_mode: bridge
+    extra_hosts:
+      - 'host.docker.internal:host-gateway' # le serveur, vu du conteneur : 172.17.0.1
+    environment:
+      NODE_ENV: production
+      PORT: '3000'
+      # Migrations au démarrage (rôle fseg_admin), puis l'API (rôle fseg_app).
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL manquante}
+      DATABASE_URL_APP: ${DATABASE_URL_APP:?DATABASE_URL_APP manquante}
+      # Nginx (conteneur web) est sur le pont Docker : ses en-têtes X-Forwarded-For sont crus.
+      PROXY_DE_CONFIANCE: loopback, 172.17.0.0/16
+      CHEMIN_STOCKAGE: /var/lib/fseg
+      LOG_NIVEAU: ${LOG_NIVEAU:-info}
+    ports:
+      - '172.17.0.1:3000:3000' # joignable par le conteneur web, jamais depuis le réseau de la faculté
+    volumes:
+      - /var/lib/fseg:/var/lib/fseg # imports, éditions archivées, logos (sauvegardés avec la base)
+    logging:
+      driver: journald # journaux techniques dans journald (partie 96)
+    restart: unless-stopped
+
+  # Interface web : image de l'équipe de l'interface (deploiement/docker/web.Dockerfile), Nginx qui sert
+  # l'application et transmet /api à http://host.docker.internal:3000 avec les en-têtes Host et X-Forwarded-For.
+  # web:
+  #   image: fseg-web:${ETIQUETTE:-local}
+  #   network_mode: bridge
+  #   extra_hosts:
+  #     - 'host.docker.internal:host-gateway'
+  #   ports:
+  #     - '443:443'
+  #   depends_on:
+  #     - api
+  #   restart: unless-stopped

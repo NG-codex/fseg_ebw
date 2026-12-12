@@ -20,3 +20,6 @@ test-results/
 apps/api/src/generated/
 logs/
 stockage/
+
+# Variables de production de deploiement/ (mots de passe)
+deploiement/production.env

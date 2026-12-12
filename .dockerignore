@@ -1,0 +1,14 @@
+# Contexte des images Docker (deploiement/docker/*.Dockerfile, construites depuis la racine du dépôt) : sources
+# seulement ; ni dépendances installées, ni sorties de construction, ni secrets, ni données locales.
+**/node_modules
+**/dist
+**/coverage
+apps/api/src/generated
+.git
+.env
+.env.*
+logs
+stockage
+docs/conception/export
+playwright-report
+test-results

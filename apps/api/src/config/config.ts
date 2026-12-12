@@ -23,6 +23,10 @@ const ConfigSchema = z
     TENTATIVES_CONNEXION_MAX: z.coerce.number().int().positive().default(5),
     DUREE_BLOCAGE_MINUTES: z.coerce.number().int().positive().default(15),
     CONNEXIONS_PAR_MINUTE_ET_IP: z.coerce.number().int().positive().default(20),
+    // Mandataires dont l'API croit l'en-tête X-Forwarded-For (adresse réelle du poste, limite par adresse IP) : noms
+    // ou sous-réseaux d'Express séparés par des virgules. « loopback » : Nginx sur le même hôte ; en conteneurs, le
+    // sous-réseau du pont Docker (partie 95).
+    PROXY_DE_CONFIANCE: z.string().min(1).default('loopback'),
     // Habilitations (invariant 4) : chemin du fichier ; par défaut docs/habilitations.yaml du dépôt.
     HABILITATIONS_FICHIER: z.string().optional(),
     // Fichiers déposés et produits (imports, éditions, pièces) : /var/lib/fseg en production, stockage/ du dépôt en développement.

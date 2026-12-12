@@ -19,3 +19,8 @@ allowBuilds:
 # @parcel/watcher (outil en ligne de commande de NestJS) : binaire précompilé fourni par @parcel/watcher-linux-x64-glibc ;
 # le script ne sert qu'à recompiler.
   '@parcel/watcher': false
+# Versions corrigées imposées aux dépendances indirectes signalées par pnpm audit (niveau « high », bloquant en
+# intégration continue) : effect (ReDoS, via prisma) et unzipper (Zip Slip, via exceljs).
+overrides:
+  effect: ^3.22.1
+  unzipper: ^0.12.5

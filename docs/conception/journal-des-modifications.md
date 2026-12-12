@@ -13,6 +13,11 @@ Format d'une entrée :
 - Décision : DA-xx (si une décision d'architecture est prise ou modifiée).
 ```
 
+## 2026-12-12 — Dépendances indirectes vulnérables (contrôle « pnpm audit » de l'intégration continue)
+- Quoi : `overrides` de `pnpm-workspace.yaml` : `effect` ≥ 3.22.1 (ReDoS, via `prisma` → `@prisma/config`) et `unzipper` ≥ 0.12.5 (Zip Slip, via `exceljs`). Restent deux avis de niveau modéré, non bloquants (`uuid` < 11.1.1 et `glob` ≤ 14.0.5, via `exceljs`), à suivre avec la prochaine version d'ExcelJS.
+- Pourquoi : `pnpm audit --prod --audit-level high` bloque l'intégration continue ; les deux paquets sont des dépendances indirectes que leurs parents n'ont pas encore mises à jour. Imports et exports Excel vérifiés par la suite de tests.
+- Sections du dossier mises à jour : aucune : détail d'implémentation.
+
 ## 2026-12-12 — Préparation automatique à l'installation (intégration continue)
 - Quoi : script racine `postinstall` = `pnpm preparer` (client Prisma généré, paquets `@fseg/contrats` et `@fseg/calcul` construits) : chaque `pnpm install`, au poste comme dans les travaux de l'intégration continue (`.github/actions/preparer`), laisse l'espace de travail prêt pour `pnpm lint`, `pnpm typecheck` et les tests.
 - Pourquoi : les travaux de l'intégration continue n'exécutent que `pnpm install --frozen-lockfile` ; sans client généré ni paquets construits, `pnpm typecheck` échouait sur `apps/api` (modules `../generated/prisma/client.js`, `@fseg/contrats`, `@fseg/calcul` introuvables). `prisma generate` n'ouvre aucune connexion : il fonctionne sans `.env`.

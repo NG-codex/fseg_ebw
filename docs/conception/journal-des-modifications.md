@@ -13,6 +13,11 @@ Format d'une entrée :
 - Décision : DA-xx (si une décision d'architecture est prise ou modifiée).
 ```
 
+## 2026-12-12 — Image de l'API : vulnérabilités relevées par l'analyse Trivy sur main (R-03)
+- Quoi : `deploiement/docker/api.Dockerfile` : mises à jour de sécurité de Debian appliquées à la construction (`apt-get upgrade`) ; npm et corepack retirés de l'image d'exécution (inutiles à l'API, ils embarquent leurs propres dépendances vulnérables) ; l'outil de migration reçoit la même version imposée d'`effect` que l'espace de travail (lue dans les `overrides` de `pnpm-workspace.yaml`).
+- Pourquoi : première analyse de l'image sur `main` après la fusion de #8 : 16 vulnérabilités hautes corrigeables dans les paquets Debian, 36 (dont une critique) dans le npm de l'image de Node, une dans `effect` 3.20.0 de l'outil de migration. Analyse refaite au poste avec `bash scripts/ci/images.sh analyser` : aucune vulnérabilité haute ou critique corrigeable.
+- Sections du dossier mises à jour : § 12 (image de l'API).
+
 ## 2026-12-12 — Suites de la revue de la demande #3 (I1-01, I1-07, I1-08, I1-09 ; invariants 2 et 10)
 - Quoi : (1) `PROXY_DE_CONFIANCE` vaut par défaut `loopback, uniquelocal` (boucle locale et réseaux privés, dont le pont Docker) ; test de l'adresse retenue derrière un mandataire. (2) Import : la modification de `fraisMedicaux` d'une inscription existante écrit `INSCRIPTION_MODIFIEE` (ancienne et nouvelle valeur), seulement si la valeur change. (3) Verrou du journal pendant un import volumineux : documenté (partie 95 P5, aide d'É-05). (4) Compteur d'échecs de connexion incrémenté en base (`increment`) dans la transaction, blocage décidé sur la valeur relue ; test d'échecs simultanés. (5) `version` obligatoire pour valider, refuser ou annuler un moratoire (`ValidationVersionneeSchema`, `DecisionMotiveeVersionneeSchema`) et pour valider une saisie de secours (`POST /etudiants/{id}/valider-secours` reçoit `{ version }`, 409 `VERSION_PERIMEE`).
 - Pourquoi : revue du second développeur sur la demande #3 (points 1 à 5).

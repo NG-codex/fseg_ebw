@@ -17,8 +17,8 @@ describe('configuration de l’API (dossier § 3.10)', () => {
     });
   });
 
-  it('mandataires de confiance : boucle locale par défaut, sous-réseau du pont Docker en conteneurs', () => {
-    expect(chargerConfig({ DATABASE_URL_APP: 'postgresql://x' }).PROXY_DE_CONFIANCE).toBe('loopback');
+  it('mandataires de confiance : boucle locale et réseaux privés par défaut, réglables', () => {
+    expect(chargerConfig({ DATABASE_URL_APP: 'postgresql://x' }).PROXY_DE_CONFIANCE).toBe('loopback, uniquelocal');
     expect(
       chargerConfig({ DATABASE_URL_APP: 'postgresql://x', PROXY_DE_CONFIANCE: 'loopback, 172.17.0.0/16' })
         .PROXY_DE_CONFIANCE,

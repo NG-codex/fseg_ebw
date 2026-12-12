@@ -628,7 +628,22 @@ export class ImportsService {
         },
       });
     } else if (l.fraisAnnee) {
-      await tx.inscription.update({ where: { id: inscriptionId }, data: { fraisMedicaux: l.fraisAnnee } });
+      // Donnée financière : modifiée et journalisée seulement si la valeur change (invariant 2).
+      const avant = await tx.inscription.findUniqueOrThrow({
+        where: { id: inscriptionId },
+        select: { fraisMedicaux: true },
+      });
+      if (avant.fraisMedicaux !== l.fraisAnnee) {
+        await tx.inscription.update({ where: { id: inscriptionId }, data: { fraisMedicaux: l.fraisAnnee } });
+        await this.audit.ecrire(tx, {
+          action: 'INSCRIPTION_MODIFIEE',
+          objet: 'Inscription',
+          objetId: inscriptionId,
+          ancienneValeur: { fraisMedicaux: avant.fraisMedicaux },
+          nouvelleValeur: { fraisMedicaux: l.fraisAnnee, lotImportId: lotId },
+          motif: `Import ${lotId}`,
+        });
+      }
     }
     for (const p of l.paiements ?? []) {
       const cree = await tx.paiement.create({ data: { inscriptionId, ...p, saisiParId: auteurId } });

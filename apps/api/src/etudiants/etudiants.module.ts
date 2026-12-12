@@ -7,6 +7,8 @@ import {
   type CoordonneesEtudiant,
   type EtudiantsRequete,
   type SaisieSecours,
+  ValidationVersionneeSchema,
+  type ValidationVersionnee,
 } from '@fseg/contrats';
 import { corps } from '../commun/validation.js';
 import { Droit } from '../comptes/droits.js';
@@ -48,8 +50,11 @@ export class EtudiantsController {
   @Post(':id/valider-secours')
   @Droit('F-08bis', 'V')
   @HttpCode(200)
-  validerSecours(@Param('id', ParseUUIDPipe) id: string) {
-    return this.etudiants.validerSecours(id);
+  validerSecours(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(corps(ValidationVersionneeSchema)) d: ValidationVersionnee,
+  ) {
+    return this.etudiants.validerSecours(id, d.version);
   }
 }
 

@@ -67,6 +67,12 @@ export type MoratoireCreation = z.infer<typeof MoratoireCreationSchema>;
 
 export const DecisionMotiveeSchema = z.object({ motif: MotifSchema, version: z.number().int().optional() });
 export const ValidationSchema = z.object({ version: z.number().int().optional() }).default({});
+// Décisions sur un moratoire et validation d'une saisie de secours : version lue obligatoire (invariant 10,
+// 409 VERSION_PERIMEE si l'objet a changé depuis sa lecture).
+export const ValidationVersionneeSchema = z.object({ version: z.number().int() });
+export type ValidationVersionnee = z.infer<typeof ValidationVersionneeSchema>;
+export const DecisionMotiveeVersionneeSchema = z.object({ motif: MotifSchema, version: z.number().int() });
+export type DecisionMotiveeVersionnee = z.infer<typeof DecisionMotiveeVersionneeSchema>;
 
 export const MoratoiresRequeteSchema = z.object({
   annee: z.string().uuid().optional(),

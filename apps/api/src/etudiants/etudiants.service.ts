@@ -312,15 +312,21 @@ export class EtudiantsService {
   }
 
   // Validation d'une saisie de secours (F-08 bis V, responsable des examens).
-  async validerSecours(id: string) {
+  async validerSecours(id: string, version: number) {
     await this.prisma.client.$transaction(async (tx) => {
       const e = await tx.etudiant.findUnique({ where: { id } });
       if (!e) throw erreurs.introuvable({ objet: 'Etudiant' });
       if (e.origine !== 'SECOURS' || e.secoursValideParId) throw erreurs.etatInvalide({ origine: e.origine });
-      await tx.etudiant.update({
-        where: { id },
-        data: { secoursValideParId: contexteCourant()!.utilisateurId!, secoursValideLe: new Date() },
+      // Version lue (invariant 10) : condition de la mise à jour, une écriture concurrente n'en modifie aucune ligne.
+      const n = await tx.etudiant.updateMany({
+        where: { id, version },
+        data: {
+          secoursValideParId: contexteCourant()!.utilisateurId!,
+          secoursValideLe: new Date(),
+          version: { increment: 1 },
+        },
       });
+      if (n.count === 0) throw erreurs.versionPerimee();
       await this.audit.ecrire(tx, { action: 'ETUDIANT_SECOURS_VALIDE', objet: 'Etudiant', objetId: id });
     });
     return this.fiche(id);

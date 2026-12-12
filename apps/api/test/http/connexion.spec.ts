@@ -81,6 +81,28 @@ describe('É-01 connexion', () => {
     ).toBeGreaterThan(0);
   });
 
+  it('échecs simultanés : chacun compte (incrément atomique en base)', async () => {
+    const id = await preparerCompte(db, 'test.connexion.simultane', { profils: ['GS'] });
+    const essai = () =>
+      http().post('/api/v1/auth/connexion').send({ identifiant: 'test.connexion.simultane', motDePasse: 'Faux-1234' });
+    await Promise.all([essai(), essai(), essai()]);
+    expect((await db.utilisateur.findUniqueOrThrow({ where: { id } })).echecsConnexion).toBe(3);
+  });
+
+  it('derrière un mandataire de confiance (Nginx) : adresse réelle du poste lue dans X-Forwarded-For', async () => {
+    const id = await preparerCompte(db, 'test.connexion.mandataire', { profils: ['GS'] });
+    await http()
+      .post('/api/v1/auth/connexion')
+      .set('X-Forwarded-For', '10.20.30.40')
+      .send({ identifiant: 'test.connexion.mandataire', motDePasse: MOT_DE_PASSE_TEST })
+      .expect(200);
+    const ligne = await db.journalAudit.findFirstOrThrow({
+      where: { objetId: id, action: 'CONNEXION_REUSSIE' },
+      orderBy: { id: 'desc' },
+    });
+    expect(ligne.adresseIp).toBe('10.20.30.40');
+  });
+
   it('critère 4 : mot de passe à changer → aucun droit tant qu’il n’est pas changé', async () => {
     await preparerCompte(db, 'test.premiere', { profils: ['ADM'], doitChangerMotDePasse: true });
     const cookie = await connecter(app, 'test.premiere');

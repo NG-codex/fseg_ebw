@@ -21,8 +21,8 @@ services:
       # Migrations au démarrage (rôle fseg_admin), puis l'API (rôle fseg_app).
       DATABASE_URL: ${DATABASE_URL:?DATABASE_URL manquante}
       DATABASE_URL_APP: ${DATABASE_URL_APP:?DATABASE_URL_APP manquante}
-      # Nginx (conteneur web) est sur le pont Docker : ses en-têtes X-Forwarded-For sont crus.
-      PROXY_DE_CONFIANCE: loopback, 172.17.0.0/16
+      # Nginx (conteneur web, pont Docker) : ses en-têtes X-Forwarded-For sont crus (réseaux privés).
+      PROXY_DE_CONFIANCE: loopback, uniquelocal
       CHEMIN_STOCKAGE: /var/lib/fseg
       LOG_NIVEAU: ${LOG_NIVEAU:-info}
     ports:

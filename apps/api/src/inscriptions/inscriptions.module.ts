@@ -6,11 +6,15 @@ import {
   AutorisationsRequeteSchema,
   CertificationSchema,
   DecisionMotiveeSchema,
+  DecisionMotiveeVersionneeSchema,
+  type DecisionMotiveeVersionnee,
   InscriptionCreationSchema,
   MoratoireCreationSchema,
   MoratoiresRequeteSchema,
   PaiementCreationSchema,
   ValidationSchema,
+  ValidationVersionneeSchema,
+  type ValidationVersionnee,
   type Autorisations,
   type AutorisationsRequete,
   type Certification,
@@ -141,7 +145,7 @@ export class InscriptionsController {
   @HttpCode(200)
   validerMoratoire(
     @Param('id', ParseUUIDPipe) id: string,
-    @Body(corps(ValidationSchema)) d: { version?: number },
+    @Body(corps(ValidationVersionneeSchema)) d: ValidationVersionnee,
   ): Promise<Moratoire> {
     return this.moratoires.valider(id, d.version);
   }
@@ -151,7 +155,7 @@ export class InscriptionsController {
   @HttpCode(200)
   refuserMoratoire(
     @Param('id', ParseUUIDPipe) id: string,
-    @Body(corps(DecisionMotiveeSchema)) d: { motif: string; version?: number },
+    @Body(corps(DecisionMotiveeVersionneeSchema)) d: DecisionMotiveeVersionnee,
   ): Promise<Moratoire> {
     return this.moratoires.refuser(id, d.motif, d.version);
   }
@@ -161,7 +165,7 @@ export class InscriptionsController {
   @HttpCode(200)
   annulerMoratoire(
     @Param('id', ParseUUIDPipe) id: string,
-    @Body(corps(DecisionMotiveeSchema)) d: { motif: string; version?: number },
+    @Body(corps(DecisionMotiveeVersionneeSchema)) d: DecisionMotiveeVersionnee,
   ): Promise<Moratoire> {
     return this.moratoires.annuler(id, d.motif, d.version);
   }

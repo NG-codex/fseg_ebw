@@ -17,6 +17,14 @@
     "test:unitaires": "pnpm -r --if-present --filter \"!./apps/api\" run test",
     "test:api": "pnpm -r --if-present --filter ./apps/api run test",
     "build": "pnpm -r --if-present run build",
+    "preparer": "prisma generate && pnpm --filter \"./packages/*\" build",
+    "postinstall": "pnpm preparer",
+    "dev": "pnpm preparer && pnpm --parallel --filter \"./apps/*\" dev",
+    "format": "prettier --write .",
+    "db:generer": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "pnpm --filter @fseg/api seed",
     "docs:generer": "node scripts/docs/generer.mjs",
     "docs:verifier": "node scripts/docs/verifier.mjs",
     "docs:analyse": "node scripts/docs/dossier.mjs analyse",
@@ -25,9 +33,18 @@
     "ci:secrets": "bash scripts/ci/detecter-secrets.sh"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@mermaid-js/mermaid-cli": "^12.2.0",
     "docx": "^9.16.2",
+    "dotenv": "^17.4.2",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.0",
     "node-plantuml": "^0.9.0",
+    "prettier": "^3.10.2",
+    "prisma": "~7.10.1",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
     "yaml": "^2.9.1"
   }
 }

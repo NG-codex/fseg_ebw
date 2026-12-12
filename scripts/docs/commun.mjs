@@ -27,7 +27,9 @@ export function fichiersModifies(base) {
   // Nouveaux dossiers de module API (ex. apps/api/src/acquis/…) : signalés comme structurants.
   for (const f of [...fichiers]) {
     const m = f.match(/^(apps\/api\/src\/[^/]+\/)/);
-    if (m && !git(`git ls-tree -d HEAD ${m[1]}`).trim()) fichiers.push(m[1]);
+    // Sans la barre finale : `git ls-tree -d HEAD dossier/` liste les sous-dossiers du dossier, et un module sans
+    // sous-dossier passait pour nouveau ; `dossier` (sans barre) désigne le dossier lui-même.
+    if (m && !git(`git ls-tree -d HEAD ${m[1].replace(/\/$/, '')}`).trim()) fichiers.push(m[1]);
   }
   return fichiers.filter((f) => !IGNORES.some((r) => r.test(f)));
 }
@@ -47,7 +49,7 @@ export function modelesPrisma() {
     modeles.push({ nom: m[1], champs });
   }
   const enums = [...s.matchAll(/^enum (\w+) \{([\s\S]*?)^\}/gm)].map((e) => ({
-    nom: e[1], valeurs: e[2].split('\n').map((l) => l.replace(/\/\/.*/, '').trim()).filter(Boolean) }));
+    nom: e[1], valeurs: e[2].split('\n').map((l) => l.replace(/\/\/.*/, '').trim()).filter((v) => v && !v.startsWith('@@')) }));
   return { modeles, enums };
 }
 
@@ -65,6 +67,9 @@ export function routesApi() {
         const re = /@(Get|Post|Patch|Put|Delete)\(\s*(?:['"`]([^'"`]*)['"`])?\s*\)([\s\S]*?)(?=@(?:Get|Post|Patch|Put|Delete)\(|$)/g;
         for (const r of s.matchAll(re)) {
           const droits = [...r[3].matchAll(/@Droit\(\s*['"`](F-[\w]+)['"`]\s*,\s*['"`](E|V|L)['"`]/g)].map((d) => `${d[1]} (${d[2]})`);
+          // Routes sans fonction F-xx : @Public() (sans connexion) et @Connecte() (tout compte connecté).
+          if (/@Public\(\)/.test(r[3])) droits.push('public (sans connexion)');
+          if (/@Connecte\(\)/.test(r[3])) droits.push('connecté (tout profil)');
           routes.push({ methode: r[1].toUpperCase(), chemin: `/api/v1/${[base, r[2]].filter(Boolean).join('/')}`.replace(/\/+/g, '/'),
             droits: droits.join(', ') || '**AUCUN @Droit**', fichier: relative(RACINE, p) });
         }

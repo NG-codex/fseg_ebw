@@ -1,0 +1,137 @@
+{
+  "app": {
+    "titre": "Gestion académique de la FSEG"
+  },
+  "erreurs": {
+    "jeuRegles": {
+      "decimalInvalide": "Saisissez un nombre positif avec au plus deux décimales.",
+      "noteHorsBareme": "Une note doit être comprise entre 0 et 20.",
+      "pointsHorsBareme": "Les points d'une cote doivent être compris entre 0 et 4.",
+      "grilleDebut": "La grille de notation doit commencer à 0.",
+      "grilleOrdre": "Les minimums de la grille de notation doivent être croissants, sans doublon.",
+      "tranchesOrdre": "Les tranches statistiques doivent commencer à 0 et être croissantes.",
+      "droitsIncoherents": "Le seuil du semestre 1 ne peut pas dépasser celui du semestre 2, ni celui-ci le total des droits.",
+      "bordereauIncoherent": "Le montant du bordereau de préinscription doit être égal à la somme des frais de préinscription et des frais médicaux."
+    },
+    "api": {
+      "VALIDATION": "Certaines informations saisies ne sont pas valides. Corrigez les champs signalés.",
+      "NON_AUTHENTIFIE": "Votre session a expiré ou vous n'êtes pas connecté. Reconnectez-vous.",
+      "IDENTIFIANTS_INVALIDES": "Identifiant ou mot de passe incorrect.",
+      "COMPTE_INACTIF": "Ce compte est désactivé. Adressez-vous à l'administrateur.",
+      "DROIT_INSUFFISANT": "Vous n'avez pas le droit d'effectuer cette action.",
+      "INTROUVABLE": "L'élément demandé est introuvable. Il a peut-être été retiré.",
+      "VERSION_PERIMEE": "Cette donnée a été modifiée par un autre utilisateur. Rechargez pour voir la version actuelle.",
+      "ETAT_INVALIDE": "Cette action n'est pas possible dans l'état actuel de l'élément.",
+      "ETAT_SESSION_INVALIDE": "Cette action n'est pas possible dans l'état actuel de la session d'examen.",
+      "DOUBLON": "Cette valeur existe déjà. Elle doit être unique.",
+      "REGLE_METIER": "Cette opération n'est pas conforme aux règles de gestion.",
+      "TROP_DE_TENTATIVES": "Trop de tentatives. Patientez quelques minutes avant de réessayer.",
+      "TROP_VOLUMINEUX": "Le fichier ou les données envoyés sont trop volumineux.",
+      "ERREUR_INTERNE": "Une erreur inattendue s'est produite. Communiquez cette référence à l'administrateur : {{correlation}}.",
+      "MOT_DE_PASSE_A_CHANGER": "Vous devez d'abord changer votre mot de passe.",
+      "ORIGINE_REFUSEE": "Cette demande ne provient pas de l'application et a été refusée."
+    },
+    "motDePasse": {
+      "tropCourt": "Le mot de passe doit contenir au moins 10 caractères.",
+      "lettreEtChiffre": "Le mot de passe doit contenir au moins une lettre et un chiffre.",
+      "confirmation": "La confirmation ne correspond pas au nouveau mot de passe.",
+      "ancienRequis": "Saisissez votre mot de passe actuel.",
+      "ancienIncorrect": "Le mot de passe actuel est incorrect.",
+      "identiqueIdentifiant": "Le mot de passe ne doit pas être votre identifiant.",
+      "inchange": "Le nouveau mot de passe doit être différent de l'actuel."
+    },
+    "motif": {
+      "tropCourt": "Le motif doit contenir au moins 10 caractères."
+    },
+    "moratoire": {
+      "reference": "La référence de la décision doit contenir de 3 à 40 caractères.",
+      "semestres": "Choisissez au moins un semestre.",
+      "montant": "Le montant doit être supérieur à 0.",
+      "echeance": "L'échéance doit suivre la date de décision.",
+      "dateFuture": "La date de décision ne peut pas être dans le futur.",
+      "referenceExistante": "Cette référence est déjà enregistrée pour cet étudiant."
+    },
+    "autorisations": {
+      "sansJeuRegles": "Aucun jeu de règles validé pour cette année : les seuils ne sont pas définis.",
+      "sansAnnee": "Aucune année académique ouverte."
+    },
+    "imports": {
+      "typeIndisponible": "Ce type d'import n'est pas encore disponible.",
+      "formatFichier": "Seuls les fichiers .xlsx et .csv sont acceptés.",
+      "fichierIlisible": "Le fichier ne peut pas être lu. Vérifiez qu'il s'agit d'un classeur Excel (.xlsx) ou d'un fichier CSV.",
+      "fichierVide": "Le fichier ne contient aucun tableau.",
+      "colonnesManquantes": "Des champs obligatoires ne sont associés à aucune colonne : {{champs}}.",
+      "aReanalyser": "Les données ont changé depuis l'analyse : relancez l'analyse avant d'importer. Rien n'a été écrit.",
+      "ligne": {
+        "matriculeVide": "Le matricule est vide.",
+        "matriculeFormat": "Le matricule {{valeur}} n'a pas le format attendu (ex. 26EM0001A).",
+        "matriculeDouble": "Le matricule {{matricule}} apparaît déjà à la ligne {{premiere}}.",
+        "champObligatoire": "Le champ « {{champ}} » est obligatoire.",
+        "dateIllisible": "La date « {{valeur}} » ({{champ}}) n'est pas lisible : saisissez-la au format JJ/MM/AAAA.",
+        "sexeInvalide": "Le sexe « {{valeur}} » n'est pas reconnu : saisissez M ou F.",
+        "formationInconnue": "Le niveau « {{niveau}} » et la spécialité « {{specialite}} » ne correspondent à aucune formation de la maquette {{annee}}.",
+        "montantIllisible": "Le montant « {{valeur}} » ({{champ}}) n'est pas un nombre entier de FCFA.",
+        "recuManquant": "Un montant est saisi sans numéro de reçu ({{champ}}).",
+        "datePaiementManquante": "Un reçu est saisi sans date de paiement ({{champ}}).",
+        "totalIncoherent": "Le total des droits ({{total}}) diffère de la somme des reçus ({{somme}}).",
+        "depassementDroits": "Les reçus ({{somme}} FCFA) dépassent les droits annuels ({{total}} FCFA) : à enregistrer à l'écran avec un motif.",
+        "recuDouble": "Le reçu {{recu}} apparaît déjà à la ligne {{premiere}}.",
+        "recuDejaUtilise": "Le reçu {{recu}} est déjà enregistré pour un autre étudiant.",
+        "inscriptionAutreFormation": "L'étudiant est déjà inscrit cette année dans une autre formation : changez l'inscription à l'écran.",
+        "nomsAmbigus": "Noms et prénoms « {{valeur}} » : les prénoms n'ont pas pu être distingués (tout est en majuscules).",
+        "anneeBacIgnoree": "Année du baccalauréat « {{valeur}} » ignorée (quatre chiffres attendus).",
+        "montantFraisInattendu": "Frais de l'année de {{montant}} FCFA (attendu : {{attendu}} FCFA).",
+        "moratoireASaisir": "Moratoire signalé (« {{valeur}} ») : à enregistrer dans l'écran des moratoires avec la décision du Doyen.",
+        "identiteACorriger": "L'identité diffère de celle enregistrée : elle n'est pas modifiée par l'import ; faites une correction d'identité."
+      }
+    },
+    "etudiant": {
+      "telephone": "Numéro de téléphone invalide (exemple : +237 6 91 22 48 15).",
+      "email": "Adresse de courriel invalide.",
+      "matriculeFormat": "Le matricule doit avoir la forme 26EM0001A.",
+      "matriculeExistant": "Le matricule {{matricule}} existe déjà.",
+      "formationFermee": "Cette formation n'appartient pas à une année ouverte."
+    }
+  },
+  "imports": {
+    "etudiants": {
+      "feuille": "Étudiants",
+      "colonnes": {
+        "matricule": "MATRICULE",
+        "nomsPrenoms": "NOMS ET PRÉNOMS",
+        "noms": "NOMS",
+        "prenoms": "PRÉNOMS",
+        "dateNaissance": "DATE DE NAISSANCE",
+        "lieuNaissance": "LIEU DE NAISSANCE",
+        "sexe": "SEXE",
+        "nationalite": "NATIONALITÉ",
+        "region": "RÉGION D'ORIGINE",
+        "departement": "DÉPARTEMENT D'ORIGINE",
+        "natureBac": "DIPLÔME",
+        "anneeBac": "ANNÉE DU BAC",
+        "mentionBac": "MENTION DU BAC",
+        "telephone": "TÉLÉPHONE",
+        "niveau": "NIVEAU",
+        "specialite": "SPÉCIALITÉ",
+        "banque": "BANQUE",
+        "du1": "D.U1",
+        "recuDu1": "REÇU DU1",
+        "dateDu1": "DATE DU1",
+        "du2": "D.U2",
+        "recuDu2": "REÇU DU2",
+        "dateDu2": "DATE DU2",
+        "totalDu": "TOTAL D.U",
+        "frais": "PRÉINSC. / F. MÉD.",
+        "recuFrais": "REÇU PI / FM",
+        "dateFrais": "DATE FRAIS",
+        "moratoire": "MORATOIRE",
+        "observations": "OBSERVATIONS"
+      }
+    },
+    "rejets": {
+      "feuille": "Rejets",
+      "ligne": "LIGNE",
+      "motif": "MOTIF DU REJET"
+    }
+  }
+}

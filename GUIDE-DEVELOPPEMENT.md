@@ -55,7 +55,9 @@ Modules API : `etablissement`, `traductions` (glossaire et moteur local), `param
 
 ```bash
 pnpm install
+bash deploiement/postgresql/installer.sh --dev   # PostgreSQL 16 sur le poste, rôles, bases fseg et fseg_test, .env (sudo)
 pnpm db:migrate          # prisma migrate dev (PostgreSQL installé sur le poste, DATABASE_URL dans .env)
+pnpm db:generer          # client Prisma, généré dans apps/api/src/generated/prisma (non versionné)
 pnpm db:seed             # données fictives de développement
 pnpm dev                 # api + web
 pnpm test                # tous les tests
@@ -64,6 +66,7 @@ pnpm lint && pnpm typecheck
 pnpm docs:generer        # reconstruit docs/conception/generes/ (modèle, habilitations, routes)
 pnpm docs:verifier       # échoue si la conception n'a pas suivi le code
 pnpm docs:analyse        # exporte le cahier d'analyse en Word (et PDF) depuis docs/analyse/ (même chaîne que le dossier de conception)
+pnpm docs:tester         # vérifie la chaîne d'export (Mermaid, PlantUML, Word, PDF) sur un document de test, en une demi-minute
 pnpm docs:dossier        # exporte le dossier de conception en Word (et PDF), mise en page officielle, UML et maquettes compris — nécessite mmdc, Java et LibreOffice (PDF)
 ```
 

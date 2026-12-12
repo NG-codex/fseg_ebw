@@ -1,0 +1,29 @@
+import { chargerConfig } from './config.js';
+
+const base = { DATABASE_URL_APP: 'postgresql://fseg_app:x@localhost:5432/fseg' };
+
+describe('configuration de l’API (dossier § 3.10)', () => {
+  it('refuse de démarrer sans adresse de base', () => {
+    expect(() => chargerConfig({})).toThrow(/DATABASE_URL_APP/);
+  });
+
+  it('valeurs par défaut : port 3000, 30 minutes d’inactivité, français, corps complet hors production', () => {
+    const c = chargerConfig({ ...base });
+    expect(c).toMatchObject({
+      PORT: 3000,
+      DUREE_INACTIVITE_MINUTES: 30,
+      LANGUE_PAR_DEFAUT: 'FR',
+      LOG_PAYLOAD: 'complet',
+    });
+  });
+
+  it('en production, les journaux masquent les données par défaut', () => {
+    expect(chargerConfig({ ...base, NODE_ENV: 'production' }).LOG_PAYLOAD).toBe('masque');
+  });
+
+  it('en production, LOG_PAYLOAD=complet empêche le démarrage', () => {
+    expect(() => chargerConfig({ ...base, NODE_ENV: 'production', LOG_PAYLOAD: 'complet' })).toThrow(
+      /interdit en production/,
+    );
+  });
+});

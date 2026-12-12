@@ -1,0 +1,45 @@
+// Module racine, construit à partir de la configuration validée (chargerConfig) : l'API ne démarre pas si elle
+// est invalide. Les modules métier (etablissement, parametrage, etudiants…) y sont importés, un dossier chacun.
+import { type DynamicModule, Global, Module } from '@nestjs/common';
+import { LoggerModule } from 'nestjs-pino';
+import { optionsJournalisation } from './commun/journalisation.js';
+import { CONFIG, type Config } from './config/config.js';
+import { AuditModule } from './audit/audit.service.js';
+import { JournalController } from './audit/journal.controller.js';
+import { AuthModule } from './auth/auth.module.js';
+import { EtudiantsModule } from './etudiants/etudiants.module.js';
+import { ImportsModule } from './imports/imports.module.js';
+import { InscriptionsModule } from './inscriptions/inscriptions.module.js';
+import { ParametrageModule } from './parametrage/annees.service.js';
+import { PrismaModule } from './prisma/prisma.service.js';
+import { SanteModule } from './sante/sante.controller.js';
+
+@Global()
+@Module({})
+class ConfigModule {
+  static pour(config: Config): DynamicModule {
+    return { module: ConfigModule, providers: [{ provide: CONFIG, useValue: config }], exports: [CONFIG] };
+  }
+}
+
+@Module({})
+export class AppModule {
+  static pour(config: Config): DynamicModule {
+    return {
+      module: AppModule,
+      imports: [
+        ConfigModule.pour(config),
+        LoggerModule.forRoot(optionsJournalisation(config)),
+        PrismaModule,
+        AuditModule,
+        AuthModule,
+        SanteModule,
+        ParametrageModule,
+        InscriptionsModule,
+        ImportsModule,
+        EtudiantsModule,
+      ],
+      controllers: [JournalController],
+    };
+  }
+}

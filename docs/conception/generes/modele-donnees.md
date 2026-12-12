@@ -173,6 +173,7 @@ erDiagram
 | code | TEXT | unique | oui |  | LIC, MAS, DOC |
 | libelle | TEXT |  | oui |  | Libellé en français |
 | libelleEn | TEXT |  | non |  | intitulé anglais (interface bilingue) ; à défaut, le français s'affiche |
+| actif | BOOLEAN |  | oui | true | false = cycle paramétré mais fermé (Doctorat, Q28) : ni formation ni inscription |
 
 **Relations** : est référencée par **Niveau** (un Cycle pour plusieurs Niveau) par `Niveau.cycleId`.
 
@@ -473,6 +474,12 @@ erDiagram
 | telephone | TEXT |  | non |  |  |
 | email | TEXT |  | non |  |  |
 | photoChemin | TEXT |  | non |  |  |
+| adresse | TEXT |  | non |  |  |
+| personneAPrevenir | TEXT |  | non |  |  |
+| telephonePrevenir | TEXT |  | non |  |  |
+| motifSecours | TEXT |  | non |  |  |
+| secoursValideParId | TEXT |  | non |  |  |
+| secoursValideLe | TIMESTAMP |  | non |  |  |
 | origine | énumération OrigineEtudiant |  | oui | PREINSCRIPTION | valeurs : PREINSCRIPTION, IMPORT, SECOURS |
 | confirmeParImport | BOOLEAN |  | oui | true | false pour une saisie de secours non encore confirmée (F-08 bis) |
 | version | INTEGER |  | oui | 1 | +1 à chaque correction d'identité validée (RG-35) |
@@ -670,11 +677,17 @@ erDiagram
 | montantDiffere | INTEGER |  | non |  | FCFA |
 | semestres | INTEGER |  | oui |  | semestres couverts : [1], [2] ou [1, 2] |
 | motif | TEXT |  | non |  | Motif saisi par l'utilisateur (obligatoire pour une correction ou une annulation) |
-| statut | énumération StatutMoratoire |  | oui | ACTIF | État de la ligne ; valeurs : ACTIF, REGULARISE, EXPIRE, ANNULE |
+| statut | énumération StatutMoratoire |  | oui | ACTIF | État de la ligne ; valeurs : ACTIF, REGULARISE, EXPIRE, ANNULE, REFUSE |
 | saisiParId | TEXT |  | oui |  | GS |
 | valideParId | TEXT |  | non |  | RF : obligatoire avant effet |
 | valideLe | TIMESTAMP |  | non |  | Date de la validation |
+| motifStatut | TEXT |  | non |  |  |
+| statutParId | TEXT |  | non |  |  |
+| statutLe | TIMESTAMP |  | non |  |  |
+| version | INTEGER |  | oui | 1 | invariant 10 : 409 VERSION_PERIMEE sur une version périmée |
 | creeLe | TIMESTAMP |  | oui | date et heure courantes | Date et heure de création |
+
+**Contraintes d'unicité** : unicité (inscriptionId, referenceDecision).
 
 **Relations** : appartient à **Inscription** (plusieurs Moratoire pour un Inscription) par la clé étrangère `inscriptionId`.
 
@@ -1033,7 +1046,8 @@ erDiagram
 | --- | --- | --- | --- | --- | --- |
 | id | UUID (texte) | PK | oui | UUID généré | Identifiant technique de la ligne |
 | identifiant | TEXT | unique | oui |  |  |
-| nomComplet | TEXT |  | oui |  |  |
+| nom | TEXT |  | oui |  | nom de famille (contrat de l'interface, modèle Excel de paramétrage É-27) |
+| prenoms | TEXT |  | oui | "" | Prénoms |
 | courriel | TEXT |  | non |  |  |
 | telephone | TEXT |  | non |  |  |
 | motDePasseHash | TEXT |  | oui |  | argon2id |
@@ -1050,7 +1064,7 @@ erDiagram
 | totpActif | BOOLEAN |  | oui | false |  |
 | creeLe | TIMESTAMP |  | oui | date et heure courantes | Date et heure de création |
 
-**Relations** : est référencée par **AffectationRole** (un Utilisateur pour plusieurs AffectationRole) par `AffectationRole.utilisateurId`.
+**Relations** : est référencée par **SessionConnexion** (un Utilisateur pour plusieurs SessionConnexion) par `SessionConnexion.utilisateurId` ; est référencée par **AffectationRole** (un Utilisateur pour plusieurs AffectationRole) par `AffectationRole.utilisateurId`.
 
 ### Table AffectationRole
 
@@ -1134,6 +1148,10 @@ erDiagram
 
 ```mermaid
 erDiagram
+  SessionConnexion {
+    string id PK
+    string utilisateurId FK
+  }
   TacheDifferee {
     string id PK
   }
@@ -1151,9 +1169,27 @@ erDiagram
     string id PK
     string lotId FK
   }
+  Utilisateur ||--o{ SessionConnexion : "utilisateurId"
   PosteHorsLigne ||--o{ LotSynchronisation : "posteId"
   LotLecture ||--o{ ChampLu : "lotId"
 ```
+
+### Table SessionConnexion
+
+| Colonne | Type SQL | Clé | Obligatoire | Valeur par défaut | Description |
+| --- | --- | --- | --- | --- | --- |
+| id | UUID (texte) | PK | oui | UUID généré | Identifiant technique de la ligne |
+| utilisateurId | TEXT | FK → Utilisateur.id | oui |  | Référence vers la table Utilisateur |
+| empreinteJeton | CHAR(64) | unique | oui |  |  |
+| creeLe | TIMESTAMP |  | oui | date et heure courantes | Date et heure de création |
+| derniereActivite | TIMESTAMP |  | oui | date et heure courantes |  |
+| fermeeLe | TIMESTAMP |  | non |  |  |
+| motifFermeture | TEXT |  | non |  | DECONNEXION, EXPIRATION, COMPTE_DESACTIVE… |
+| adresseIp | TEXT |  | non |  |  |
+
+**Index** : (utilisateurId).
+
+**Relations** : appartient à **Utilisateur** (plusieurs SessionConnexion pour un Utilisateur) par la clé étrangère `utilisateurId`.
 
 ### Table TacheDifferee
 
@@ -1265,7 +1301,7 @@ erDiagram
 | OrigineAcquis | CALCUL, HISTORIQUE |
 | OrigineEtudiant | PREINSCRIPTION, IMPORT, SECOURS |
 | ModeTd | PRESENCE_ET_CC, CC_SEUL |
-| StatutMoratoire | ACTIF, REGULARISE, EXPIRE, ANNULE |
+| StatutMoratoire | ACTIF, REGULARISE, EXPIRE, ANNULE, REFUSE |
 | StatutRattachement | RATTACHEE, MATRICULE_INCONNU |
 | MotifRetenue | NON_PAYE, MORATOIRE |
 | NaturePaiement | DROITS_UNIVERSITAIRES, FRAIS_MEDICAUX |

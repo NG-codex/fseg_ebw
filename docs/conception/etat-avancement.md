@@ -5,25 +5,25 @@ Mis à jour par le développeur à la fin de chaque tâche du plan d'incréments
 
 | Tâche | État | Date | Écarts / remarques |
 | --- | --- | --- | --- |
-| I0-01 | En cours | 11/12/2026 | Espace de travail racine créé (`package.json` avec les scripts du guide, `pnpm-workspace.yaml` sur `apps/*` et `packages/*`, `pnpm-lock.yaml`, `.nvmrc` = Node 22, pnpm 12.18.0) ; les quatre paquets restent à créer (journal du 11/12/2026). |
-| I0-02 | À faire | | |
-| I0-03 | À faire | | |
+| I0-01 | En cours | 11/12/2026 | Côté serveur terminé : `apps/api` (NestJS 12 en modules ES, DA-30), `packages/calcul`, `packages/contrats`, configuration TypeScript, ESLint et Prettier de la racine ; espace de travail racine et intégration continue par l'équipe de la chaîne ; reste `apps/web` (équipe de l'interface). Voir le journal du 11/12/2026 |
+| I0-02 | Terminé | 11/12/2026 | Prisma 7, noms physiques en minuscules avec soulignés (DA-25), première migration avec C1, C9 et C10 ; rôles et bases créés par `envsetting.sh` et `scripts/sql/` ; durcissement du serveur reporté à R-03. Voir le journal du 11/12/2026 |
+| I0-03 | Terminé | 11/12/2026 | Maquette L1 de test non créée (la maquette L1 réelle occupe la formation) ; semestre des UE déduit (Q54, Master 1 CCA 40 + 20) ; étudiants inscrits avec paiements et moratoires pour les listes d'autorisation ; `Cycle.actif` ajouté ; `JeuReglesSchema` et hachage argon2id (DA-26) avancés. Voir le journal du 11/12/2026 |
 | I0-04 | Terminé | 11/12/2026 | Chaîne en place (`.github/workflows/ci.yml`, `scripts/ci/`) ; plateforme GitHub au lieu de Gitea (DA-24). Premier passage réel vert sur la demande de fusion n° 2 (API, bout en bout et livraison sautés : pas encore de code). Protection de `main` posée le 11/12/2026 (`scripts/ci/proteger-main.sh`) : demande de fusion, 1 approbation, « Intégration continue verte » exigé, squash. Demande n° 2 fusionnée par exception d'amorçage, revue demandée a posteriori (journal du 11/12/2026). |
 | I0-05 | À faire | | |
 | I0-06 | Terminé | 11/12/2026 | Scripts `docs:*`, contrôle de fin de tâche et modèle de demande de fusion (déplacé dans `.github/`) déjà fournis ; étape « Documentation vivante » ajoutée à la chaîne. Critère vérifié sur un dépôt d'essai : schéma modifié sans la conception → échec ; avec journal et dossier → succès. |
-| I0-07 | À faire | | |
-| I1-01 | À faire | | |
-| I1-02 | À faire | | |
-| I1-03 | À faire | | |
+| I0-07 | En cours | 11/12/2026 | Partie serveur faite : catalogue `erreurs.api.*` fr / en, langue par `Accept-Language`, test de complétude des clés ; reste la langue du compte (avec I1-01) et la partie interface (formats, bascule FR / EN, test des textes en dur), à l'équipe de l'interface. Voir le journal du 11/12/2026 |
+| I1-01 | Terminé | 11/12/2026 | Double authentification (Q75) non activée : champs prêts, en attente de la réponse. Voir le journal du 11/12/2026 |
+| I1-02 | Terminé | 11/12/2026 | Fichier lu au démarrage (pas de copie en TypeScript) ; périmètre ENS avec les affectations (I1-06b). Voir le journal du 11/12/2026 |
+| I1-03 | Terminé | 11/12/2026 | Pas d'intercepteur : écriture dans la transaction de chaque service ; vérification nocturne à brancher avec la sauvegarde (R-03). Voir le journal du 11/12/2026 |
 | I1-04 | À faire | | |
 | I1-05 | À faire | | |
 | I1-06 | À faire | | |
 | I1-06b | À faire | | |
-| I1-07 | À faire | | |
+| I1-07 | Terminé | 11/12/2026 | Type ETUDIANTS (reprise et registre de la faculté) ; identité jamais modifiée par un import (contradiction avec le critère 3 d'É-05 relevée au journal) ; modèle v1.3 non transmis (colonnes d'après RG-08) ; types NOTES_TD et MAQUETTE avec I2-03 et I1-06. Voir le journal du 11/12/2026 |
 | I1-07b | À faire | | |
 | I1-07c | À faire | | |
-| I1-08 | À faire | | |
-| I1-09 | À faire | | |
+| I1-08 | Terminé | 11/12/2026 | Coordonnées et validation du secours ajoutées au modèle ; blocage (critères 6 et 7) avec V11-02. Voir le journal du 11/12/2026 |
+| I1-09 | En cours | 11/12/2026 | Faits : autorisations (É-08) et moratoires (É-25, onglet Moratoires) ; restent l'inscription et l'enregistrement des reçus (É-07), l'export Excel et la pièce jointe du moratoire. Voir le journal du 11/12/2026 |
 | I1-10 | À faire | | |
 | I1-11 | À faire | | |
 | I1-12 | À faire | | |

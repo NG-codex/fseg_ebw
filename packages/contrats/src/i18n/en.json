@@ -1,0 +1,137 @@
+{
+  "app": {
+    "titre": "FSEG Academic Management"
+  },
+  "erreurs": {
+    "jeuRegles": {
+      "decimalInvalide": "Enter a positive number with at most two decimal places.",
+      "noteHorsBareme": "A mark must be between 0 and 20.",
+      "pointsHorsBareme": "Grade points must be between 0 and 4.",
+      "grilleDebut": "The grading scale must start at 0.",
+      "grilleOrdre": "The minimums of the grading scale must increase, with no duplicate.",
+      "tranchesOrdre": "Statistical bands must start at 0 and increase.",
+      "droitsIncoherents": "The semester 1 threshold cannot exceed the semester 2 threshold, nor can that exceed the total fees.",
+      "bordereauIncoherent": "The pre-registration slip amount must equal the pre-registration fee plus the medical fee."
+    },
+    "api": {
+      "VALIDATION": "Some of the information entered is not valid. Correct the highlighted fields.",
+      "NON_AUTHENTIFIE": "Your session has expired or you are not signed in. Please sign in again.",
+      "IDENTIFIANTS_INVALIDES": "Incorrect username or password.",
+      "COMPTE_INACTIF": "This account is deactivated. Please contact the administrator.",
+      "DROIT_INSUFFISANT": "You are not allowed to perform this action.",
+      "INTROUVABLE": "The requested item cannot be found. It may have been removed.",
+      "VERSION_PERIMEE": "This data was changed by another user. Reload to see the current version.",
+      "ETAT_INVALIDE": "This action is not possible in the item's current state.",
+      "ETAT_SESSION_INVALIDE": "This action is not possible in the exam session's current state.",
+      "DOUBLON": "This value already exists. It must be unique.",
+      "REGLE_METIER": "This operation does not comply with the management rules.",
+      "TROP_DE_TENTATIVES": "Too many attempts. Wait a few minutes before trying again.",
+      "TROP_VOLUMINEUX": "The file or data sent is too large.",
+      "ERREUR_INTERNE": "An unexpected error occurred. Give this reference to the administrator: {{correlation}}.",
+      "MOT_DE_PASSE_A_CHANGER": "You must change your password first.",
+      "ORIGINE_REFUSEE": "This request does not come from the application and was refused."
+    },
+    "motDePasse": {
+      "tropCourt": "The password must be at least 10 characters long.",
+      "lettreEtChiffre": "The password must contain at least one letter and one digit.",
+      "confirmation": "The confirmation does not match the new password.",
+      "ancienRequis": "Enter your current password.",
+      "ancienIncorrect": "The current password is incorrect.",
+      "identiqueIdentifiant": "The password must not be your username.",
+      "inchange": "The new password must be different from the current one."
+    },
+    "motif": {
+      "tropCourt": "The reason must be at least 10 characters long."
+    },
+    "moratoire": {
+      "reference": "The decision reference must be 3 to 40 characters long.",
+      "semestres": "Choose at least one semester.",
+      "montant": "The amount must be greater than 0.",
+      "echeance": "The due date must be after the decision date.",
+      "dateFuture": "The decision date cannot be in the future.",
+      "referenceExistante": "This reference is already recorded for this student."
+    },
+    "autorisations": {
+      "sansJeuRegles": "No validated rule set for this year: the thresholds are not defined.",
+      "sansAnnee": "No academic year is open."
+    },
+    "imports": {
+      "typeIndisponible": "This import type is not available yet.",
+      "formatFichier": "Only .xlsx and .csv files are accepted.",
+      "fichierIlisible": "The file cannot be read. Check that it is an Excel workbook (.xlsx) or a CSV file.",
+      "fichierVide": "The file contains no table.",
+      "colonnesManquantes": "Some required fields are not linked to any column: {{champs}}.",
+      "aReanalyser": "The data changed since the analysis: run the analysis again before importing. Nothing was written.",
+      "ligne": {
+        "matriculeVide": "The student ID is empty.",
+        "matriculeFormat": "The student ID {{valeur}} does not have the expected format (e.g. 26EM0001A).",
+        "matriculeDouble": "The student ID {{matricule}} already appears on row {{premiere}}.",
+        "champObligatoire": "The field “{{champ}}” is required.",
+        "dateIllisible": "The date “{{valeur}}” ({{champ}}) cannot be read: enter it as DD/MM/YYYY.",
+        "sexeInvalide": "The sex “{{valeur}}” is not recognised: enter M or F.",
+        "formationInconnue": "Level “{{niveau}}” and specialty “{{specialite}}” match no programme of the {{annee}} curriculum.",
+        "montantIllisible": "The amount “{{valeur}}” ({{champ}}) is not a whole number of FCFA.",
+        "recuManquant": "An amount is entered without a receipt number ({{champ}}).",
+        "datePaiementManquante": "A receipt is entered without a payment date ({{champ}}).",
+        "totalIncoherent": "The total fees ({{total}}) differ from the sum of the receipts ({{somme}}).",
+        "depassementDroits": "The receipts ({{somme}} FCFA) exceed the annual fees ({{total}} FCFA): record them on screen with a reason.",
+        "recuDouble": "Receipt {{recu}} already appears on row {{premiere}}.",
+        "recuDejaUtilise": "Receipt {{recu}} is already recorded for another student.",
+        "inscriptionAutreFormation": "The student is already registered this year in another programme: change the registration on screen.",
+        "nomsAmbigus": "Names “{{valeur}}”: the first names could not be told apart (everything is in capitals).",
+        "anneeBacIgnoree": "Diploma year “{{valeur}}” ignored (four digits expected).",
+        "montantFraisInattendu": "Fees for the year of {{montant}} FCFA (expected: {{attendu}} FCFA).",
+        "moratoireASaisir": "Moratorium noted (“{{valeur}}”): record it in the moratoria screen with the Dean's decision.",
+        "identiteACorriger": "The identity differs from the recorded one: the import does not change it; make an identity correction."
+      }
+    },
+    "etudiant": {
+      "telephone": "Invalid telephone number (example: +237 6 91 22 48 15).",
+      "email": "Invalid email address.",
+      "matriculeFormat": "The student ID must look like 26EM0001A.",
+      "matriculeExistant": "Student ID {{matricule}} already exists.",
+      "formationFermee": "This programme does not belong to an open year."
+    }
+  },
+  "imports": {
+    "etudiants": {
+      "feuille": "Students",
+      "colonnes": {
+        "matricule": "STUDENT ID",
+        "nomsPrenoms": "SURNAMES AND FIRST NAMES",
+        "noms": "SURNAMES",
+        "prenoms": "FIRST NAMES",
+        "dateNaissance": "DATE OF BIRTH",
+        "lieuNaissance": "PLACE OF BIRTH",
+        "sexe": "SEX",
+        "nationalite": "NATIONALITY",
+        "region": "REGION OF ORIGIN",
+        "departement": "DIVISION OF ORIGIN",
+        "natureBac": "DIPLOMA",
+        "anneeBac": "DIPLOMA YEAR",
+        "mentionBac": "DIPLOMA GRADE",
+        "telephone": "TELEPHONE",
+        "niveau": "LEVEL",
+        "specialite": "SPECIALTY",
+        "banque": "BANK",
+        "du1": "FEES 1",
+        "recuDu1": "RECEIPT FEES 1",
+        "dateDu1": "DATE FEES 1",
+        "du2": "FEES 2",
+        "recuDu2": "RECEIPT FEES 2",
+        "dateDu2": "DATE FEES 2",
+        "totalDu": "TOTAL FEES",
+        "frais": "PRE-REG. / MEDICAL FEE",
+        "recuFrais": "RECEIPT PRE-REG. / MEDICAL",
+        "dateFrais": "DATE PRE-REG. / MEDICAL",
+        "moratoire": "MORATORIUM",
+        "observations": "REMARKS"
+      }
+    },
+    "rejets": {
+      "feuille": "Rejected",
+      "ligne": "ROW",
+      "motif": "REASON FOR REJECTION"
+    }
+  }
+}

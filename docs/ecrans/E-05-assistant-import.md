@@ -29,13 +29,16 @@
 - Formats (dates, nombres avec virgule ou point, M/F).
 - ETUDIANTS : matricule non vide, unique dans le fichier, au format observé `AAEMNNNNX` (ex. 26EM0001A) ; niveau et spécialité existants dans la maquette de l'année ; AGE recalculé et comparé (écart signalé) ; les colonnes D.U1/D.U2 avec n° de reçu et date créent des paiements (contrôle d'unicité du reçu).
 - NOTES_TD : matricule inscrit dans la formation de la matière ; bornes RG-01 ; session non verrouillée.
-- Mise à jour d'un étudiant existant : seules les différences sont listées ; aucun champ effacé par une cellule vide (cellule vide = « pas de changement »).
+- Mise à jour d'un étudiant existant : seules les différences sont listées ; aucun champ effacé par une cellule vide (cellule vide = « pas de changement ») ; l'identité n'est jamais modifiée (voir critère 3).
+- Modèle d'inscription v1.3 (RG-08) : colonnes D.U, Reçu DU, DATE (une colonne DATE se rattache au reçu qui la précède), PRÉINSC. / F. MÉD. et Reçu PI / FM (nouvel étudiant : bordereau de préinscription, frais de l'année réputés payés ; ancien : paiement de frais médicaux), MORATOIRE (rien n'est créé : l'étudiant est signalé « moratoire à saisir dans É-25 », la décision du Doyen et la validation étant nécessaires, RG-29). Un reçu exige montant, numéro et date ; une somme supérieure aux droits annuels est rejetée (à saisir à l'écran avec un motif, RG-08).
+- Le compteur des matricules reprend au plus grand numéro importé (partie 90, R2).
 
 ## Actions
 | Action | Effet |
 | --- | --- |
-| Analyser | `POST /api/v1/imports` (multipart) → crée `LotImport` ANALYSE + rapport |
-| Importer | `POST /api/v1/imports/{id}/valider` → une transaction : écrit les lignes acceptées, met à jour le lot (VALIDE), journal `IMPORT_VALIDE` ; erreur → rien n'est écrit |
+| Analyser | `POST /api/v1/imports` (multipart : `type`, `fichier`, `annee` facultative) → crée `LotImport` ANALYSE + rapport ; analyse synchrone (10 Mo au plus) |
+| Changer la correspondance | `POST /api/v1/imports/{id}/correspondance` → nouvelle analyse du même fichier |
+| Importer | `POST /api/v1/imports/{id}/executer` → une transaction qui refait l'analyse : si elle ne donne plus le même résultat que l'aperçu (base modifiée entre-temps), rien n'est écrit et une nouvelle analyse est demandée ; sinon écrit les lignes acceptées, met à jour le lot (VALIDE), journal `IMPORT_VALIDE` et une ligne par étudiant, inscription et paiement ; erreur → rien n'est écrit |
 | Abandonner | lot ABANDONNE |
 | Télécharger le rapport des rejets | Excel des lignes rejetées avec motif, pour correction et nouvel import |
 
@@ -47,6 +50,6 @@
 ## Critères d'acceptation
 1. Fichier avec 3 lignes invalides sur 50 → 47 acceptées, 3 rejetées avec motif ; rien en base avant « Importer ».
 2. Échec technique pendant l'écriture → aucune ligne écrite (transaction).
-3. Réimport d'étudiants avec une correction de nom → onglet Différences ; après validation, journal avec ancienne et nouvelle valeur.
+3. Réimport d'étudiants avec une correction de nom → onglet Différences, avec l'avertissement « faites une correction d'identité » : l'import ne modifie jamais l'identité d'un étudiant déjà enregistré (invariant 13, RG-35 : correction par É-24) ; les autres champs différents (téléphone, région, département, baccalauréat) sont mis à jour, journal avec ancienne et nouvelle valeur.
 4. La correspondance de colonnes est mémorisée et proposée au prochain import.
 5. Un étudiant de secours (F-08 bis) présent dans un import est marqué `confirmeParImport = true`.

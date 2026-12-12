@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.39 – document vivant (dépôt GitHub) |
+| Version | 0.45 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -59,6 +59,12 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 | 0.9 | 03/12/2026 | J. C. BOKENGUE | Éditions : un PV des notes par matière signé par l'enseignant responsable, PV semestriel avec pourcentage de crédits, PV annuel portant la décision, PV récapitulatif du cycle, documents du jury de synthèse et listes additives (RG-44), noir sur blanc, pied de page paramétré ; maquettes Stitch intégrées (45 vues) ; tableau de bord de pilotage du Doyen (É-26, F-70) ; matrice de traçabilité générée ; journal d'audit chaîné (DA-20) ; analyse des menaces et protection des données personnelles (loi n° 2024/017) ; fiches de cas d'utilisation ; procédures d'incident ; fiches détaillées des décisions ; correspondance avec IEEE 1016 |
 | 0.10 | 04/12/2026 | J. C. BOKENGUE | Workflows des modules (Livre 2) : vue d'ensemble de l'année et treize workflows (paramétrage, préinscription, inscription et paiements, programmes, notes de TD, session d'examen, délibération et publication, requêtes, fin d'année et jury de synthèse, identité et blocages, comptes, clôture de l'année, reprise), chacun avec son diagramme en couloirs ou ses renvois, et le tableau étape, profil, écran, fonction, état, condition bloquante ; diagrammes de cas d'utilisation refaits : connexion et session, puis un diagramme par profil (douze diagrammes) |
 | 0.11 | 04/12/2026 | J. C. BOKENGUE | Base de données PostgreSQL installée sur le serveur, hors conteneur (DA-21) ; légende des droits E, V, L ; référentiel du Livre 3 présenté comme exemple ; charte du système de design Stitch ; paramétrage par modèle Excel (É-27, F-71, RG-45) ; vues Stitch manquantes (comptes, enseignants, saisie de secours, paramétrage, menu latéral) ; dictionnaire des données en tables, colonnes, clés primaires et étrangères, avec un diagramme entité-association par domaine ; introduction illustrée aux règles de calcul (Livre 4, section 0) |
+| 0.45 | 11/12/2026 | L. JOEL | Référentiel étudiants (É-06, I1-08) : recherche sans accents (extension `unaccent`), fiche selon les droits, coordonnées, saisie de secours et sa validation (§ 5) ; exigences de l'intégration continue (§ 12) |
+| 0.44 | 11/12/2026 | L. JOEL | Import des étudiants de reprise (É-05, I1-07) : lecture .xlsx et .csv, reconnaissance des en-têtes (registre de préinscription et modèle d'inscription v1.3), correspondance mémorisée, exécution en une transaction après une nouvelle analyse, identité jamais modifiée par un import (§ 10) ; stockage des fichiers (`CHEMIN_STOCKAGE`) |
+| 0.43 | 11/12/2026 | L. JOEL | Autorisations à composer (É-08, RG-08, RG-09, RG-24, RG-29, RG-52 dans le moteur de calcul) et moratoires (É-25) : saisie, validation, refus, annulation ; `moratoire` : statut REFUSE, motif, auteur et date du changement de statut, version, une décision par étudiant (§ 5) ; `GET /annees` |
+| 0.42 | 11/12/2026 | L. JOEL | Accès (I1-01 à I1-03) : connexion, sessions en base et cookie strict, blocage, changement de mot de passe, garde global des habilitations, contrôle de l'origine des écritures (§ 9, DA-29) ; `utilisateur.nom` et `prenoms`, table `session_connexion` (§ 5) ; service du journal d'audit chaîné et consultation (partie 60, C17) ; libellés anglais des profils |
+| 0.41 | 11/12/2026 | L. JOEL | Socle de l'API : configuration validée au démarrage, contexte de requête et corrélation, format uniforme des erreurs traduites, validation par les schémas Zod partagés, journaux techniques détaillés avec masquage selon l'environnement (§ 9, partie 96, DA-27), en-têtes de sécurité, point de santé, décorateurs d'accès des routes (§ 12, DA-28) |
+| 0.40 | 11/12/2026 | L. JOEL | Socle du serveur (I0-01 côté serveur, I0-02, I0-03) : API NestJS 12 en modules ES (DA-30), moteur de calcul et contrats partagés, Prisma 7 et noms physiques des tables (§ 5, DA-25), première migration avec les contraintes C1, C9 et C10 (partie 60), `Cycle.actif`, jeu de données de développement `pnpm db:seed` (§ 12), jeu de règles par défaut validé par `JeuReglesSchema` (§ 6), hachage argon2id (§ 14, DA-26), tranches statistiques confirmées ; scripts et seuils de couverture conformes au contrat de l'intégration continue (§ 12) |
 | 0.39 | 11/12/2026 | Équipe de développement | Intégration continue et livraison en place (tâches I0-04 et I0-06) : dépôt GitHub et GitHub Actions, chaîne compatible Gitea Actions sans modification (DA-24) ; base PostgreSQL jetable configurée par le même SQL que les postes ; paquet de livraison sur étiquette ; § 2, § 4, § 12 (12.1 à 12.4) et procédure P4 mis à jour |
 | 0.38 | 10/12/2026 | J. C. BOKENGUE | Enseignants et affectations en phase 1 (tâche I1-06b élargie à la fiche enseignant, I3-07 réduite aux salles et effectifs) ; enseignant responsable dans le cartouche du PV des notes par matière et dans l'en-tête de la liste des notes de TD |
 | 0.37 | 10/12/2026 | J. C. BOKENGUE | RG-53 : impression de la liste en fin de saisie (état `SAISIE_TERMINEE` après génération du PDF, réimpressions journalisées) ; critères ajoutés à É-09, É-10, É-11 ; livrable de la phase 1 : PV des notes par matière |
@@ -278,7 +284,7 @@ flowchart LR
   SRV -.mises à jour, copie hors site.-> NET
 ```
 
-**Base de données hors conteneur (DA-21)** : PostgreSQL est installé sur le système du serveur, ses données sur les disques en miroir (`/var/lib/postgresql`). Les conteneurs de l'application s'y connectent par le pont réseau Docker ; PostgreSQL n'écoute que sur `localhost` et sur l'adresse de ce pont, et `pg_hba.conf` n'accepte que les deux rôles de l'application (`fseg_admin` pour les migrations, `fseg_app` pour l'exploitation, sans UPDATE ni DELETE sur le journal). Arrêter, mettre à jour ou reconstruire les conteneurs ne touche jamais aux données.
+**Base de données hors conteneur (DA-21)** : PostgreSQL est installé sur le système du serveur, ses données sur les disques en miroir (`/var/lib/postgresql`). Les conteneurs de l'application s'y connectent par le pont réseau Docker ; PostgreSQL n'écoute que sur `localhost` et sur l'adresse de ce pont, et `pg_hba.conf` n'accepte que les deux rôles de l'application (`fseg_admin` pour les migrations, `fseg_app` pour l'exploitation, sans UPDATE ni DELETE sur le journal). Arrêter, mettre à jour ou reconstruire les conteneurs ne touche jamais aux données. Les rôles, les bases et leurs droits sont décrits une seule fois dans `scripts/sql/`, joués par `envsetting.sh` sur les postes de développement (bases `fseg` et `fseg_test`) et par l'intégration continue ; l'installation du serveur de recette et de production, et son durcissement du serveur (`pg_hba.conf`, écoute sur le pont Docker, archivage des journaux de transactions) s'y ajoute avec la tâche R-03.
 
 **Traduction locale** : un conteneur LibreTranslate (logiciel libre, modèles français et anglais installés une fois, environ 1 Go de mémoire) traduit les textes paramétrés sans aucun appel à Internet (RG-41). Il n'est consulté qu'après le glossaire de l'application ; s'il est arrêté, l'application continue de fonctionner et signale les textes « À traduire ».
 
@@ -359,23 +365,25 @@ erDiagram
   UTILISATEUR ||--o{ JOURNAL_AUDIT : genere
 ```
 
+**Noms physiques** (DA-25) : les tables, colonnes et types énumérés portent en base des noms en minuscules avec soulignés (`journal_audit`, `numero_recu`, `statut_paiement`), déclarés dans `prisma/schema.prisma` par `@@map` et `@map` ; le code garde les noms Prisma (`JournalAudit`, `numeroRecu`). Les contraintes que Prisma ne sait pas exprimer (partie 60) sont écrites en SQL dans les migrations de `prisma/migrations/`.
+
 **Dictionnaire des tables principales**
 
 | Table | Colonnes principales | Contraintes et remarques |
 | --- | --- | --- |
 | annee_academique | libellé, date de début, date de fin, statut (ouverte, clôturée) | Une seule année ouverte à la saisie |
 | jeu_regles | année, version, paramètres (barèmes, pondérations, seuils, arrondi, règles de passage) au format JSON validé, date d'effet | Figé dès la première saisie de notes ; toute modification crée une nouvelle version (P2) |
-| cycle, niveau, filiere, specialite | code, libellé, rattachements ; la spécialité (option) appartient à une filière | Codes uniques, repris de SYGETU (RG-32) |
+| cycle, niveau, filiere, specialite | code, libellé, rattachements ; la spécialité (option) appartient à une filière ; le cycle porte un indicateur actif | Codes uniques, repris de SYGETU (RG-32) ; un cycle inactif (Doctorat, Q28) reste paramétré mais ne reçoit ni formation ni inscription |
 | formation | année, niveau, filière, spécialité éventuelle | Unique (année, niveau, filière, spécialité) : la maquette d'une année |
 | ue, matiere | UE : code, intitulé (et intitulé anglais), semestre, crédits ; matière : code, intitulé (et intitulé anglais), **crédits**, coefficient (reprise), avec TD, mode de TD (présence + CC ou CC seul) | Code unique par formation ; crédits de l'UE = somme des crédits de ses matières (RG-05) |
 | enseignant, affectation_enseignement | Enseignant : nom, prénoms, grade, département, compte ENS, actif ; affectation : matière, enseignant, rôle (responsable, co-intervenant, chargé de TD), groupe de TD, volume horaire, dates de début et de fin, statut (proposée, validée, clôturée, annulée), motif | Un seul responsable validé en cours par matière ; jamais supprimée ; fixe le périmètre du profil enseignant et le nom imprimé sur les PV (RG-40) |
 | etablissement, traduction | Établissement : versions de l'identité, langue de saisie, lignes d'en-tête françaises et anglaises avec leur origine, disposition, logos, signataires ; traduction : texte source, langue, traduction, origine (glossaire, moteur, saisie), relue | Une seule version en vigueur ; glossaire unique par (langue, texte normalisé, langue cible) (RG-41) |
-| etudiant | matricule, noms et prénoms, date et lieu de naissance, sexe, nationalité, région, département, téléphone, courriel, photo, BAC (nature, année, mention), origine (préinscription, import, secours), version | Matricule unique, jamais modifié ; identité modifiable seulement par correction validée (RG-35) |
+| etudiant | matricule, noms et prénoms, date et lieu de naissance, sexe, nationalité, région, département, téléphone, courriel, photo, BAC (nature, année, mention), origine (préinscription, import, secours), version | Matricule unique, jamais modifié ; identité modifiable seulement par correction validée (RG-35) ; coordonnées modifiables par la scolarité (téléphone, courriel, adresse, personne à prévenir et son téléphone) ; saisie de secours : motif, validation par le responsable des examens (date, auteur) |
 | campagne_preinscription | année, dates, niveaux ouverts, pièces exigées, gabarit du matricule | Une par année ; ouverture validée par le responsable de la faculté |
 | dossier_preinscription, piece_dossier | n° de dossier, canal (guichet, en ligne), identité saisie, diplôme d'accès, choix (niveau, filière, spécialité), statut, motif, doublon possible, étudiant créé ; pièces : type, fichier, empreinte, conformité ; pour le reçu bancaire : banque, n° de bordereau, date, montant (frais de préinscription, jamais rattachés aux droits universitaires) | Jamais supprimé ; validé seulement si les pièces obligatoires sont conformes (RG-33) |
 | compteur_matricule | clé (préfixe), dernier numéro | Incrémenté sous verrou dans la transaction de validation (RG-34) |
 | correction_identite | étudiant, champ, ancienne et nouvelle valeur, motif, justificatif, statut, demandeur, valideur | La validation met à jour l'étudiant ; l'historique reste ici |
-| moratoire | inscription, référence de la décision du Doyen, échéance, semestres couverts, montant différé, statut, validé par | Autorise à composer, pas à publier (RG-29) |
+| moratoire | inscription, référence de la décision du Doyen, date, échéance, semestres couverts, montant différé, motif, statut (actif, régularisé, expiré, annulé, refusé), validé par et le, motif, auteur et date du dernier changement de statut, version | Autorise à composer, pas à publier (RG-29) ; sans effet avant la validation, ni une fois échu ; unique par (inscription, référence de la décision) |
 | retenue_resultats | inscription, session, motif (non payé, moratoire), montant dû, levée (date, auteur, motif) | Créée à la publication ; levée au paiement ou par le responsable de la faculté (RG-30) |
 | inscription | étudiant, formation, statut (nouveau, redoublant, passage conditionnel), date, validation du programme | Unique (étudiant, année) |
 | ligne_programme | inscription, matière, type (courante, reprise, dette), dispensée, acquis justificatif, note de TD reportée, motif | Unique (inscription, matière) ; les épreuves, anonymats, calculs et PV partent du programme (RG-19) ; jamais supprimée, annulée avec motif |
@@ -390,7 +398,8 @@ erDiagram
 | decision_jury | session, type (collective, individuelle), portée, borne inférieure, borne supérieure, note attribuée, inscription (si individuelle), motif, date du jury, saisie par | Jamais modifiée après verrouillage ; annulée par une nouvelle décision tracée |
 | requete | inscription, matière, session, motif, statut, décision, nouvelle note, dates | Une requête fondée crée une nouvelle version de note |
 | execution_calcul | session, version du jeu de règles, date, empreinte des données d'entrée | Permet de prouver qu'un PV correspond à des données et à des règles précises |
-| utilisateur, affectation_role | identifiant, nom, mot de passe haché, actif ; profil (code texte défini dans `habilitations.yaml`), périmètre (niveau, filière, matière) | Incompatibilités vérifiées à l'affectation ; les profils sont des propositions à valider par la FSEG, qui peut en ajouter sans migration (H7) |
+| session_connexion | utilisateur, empreinte SHA-256 du jeton, création, dernière activité, fermeture (date, motif), adresse IP | Le jeton lui-même n'est jamais en base ; expiration après 30 minutes d'inactivité ; fermée à la déconnexion, au changement de mot de passe (autres sessions) et à la désactivation du compte (DA-29) |
+| utilisateur, affectation_role | identifiant, nom, prénoms, mot de passe haché, statut ; profil (code texte défini dans `habilitations.yaml`), périmètre (niveau, filière, matière) | Incompatibilités vérifiées à l'affectation ; les profils sont des propositions à valider par la FSEG, qui peut en ajouter sans migration (H7) |
 | journal_audit | date, utilisateur, action, objet, identifiant, ancienne valeur, nouvelle valeur, adresse IP | Ajout seul : aucune mise à jour ni suppression, même par l'administrateur |
 | lot_import | type, fichier, auteur, date, lignes acceptées, lignes rejetées, rapport | Chaque import est rejouable et justifiable |
 | etablissement | nom de l'université, nom de la faculté, sigles, lignes d'en-tête français et anglais, logo gauche, logo droit (fichiers image), adresse, contacts, signataires par type de document (qualité, nom), version, date d'effet | Une version en vigueur ; chaque modification crée une nouvelle version ; un PV archivé référence la version d'en-tête utilisée à son édition (F-57) |
@@ -412,29 +421,7 @@ Le moteur est une bibliothèque de fonctions pures : à données et règles iden
 
 La publication est une étape distincte du calcul : elle crée les retenues des étudiants qui n'ont pas payé ou sont sous moratoire (RG-30). Le moteur calcule tout le monde ; c'est le service de publication et d'édition qui filtre.
 
-**Exemple de jeu de règles** (seuls les barèmes de TD, la pondération et les seuils de droits viennent de l'état de besoin ; l'arrondi, la matière sans TD, l'absence, le rattrapage et la capitalisation sont des hypothèses en attente du questionnaire)
-
-```json
-{
-  "version": 1,
-  "td": { "presence_max": 8, "controle_continu_max": 12 },
-  "ponderation": "par_matiere",   // %EE / %TD / %TPE lus dans la maquette (RG-02)
-  "matiere_sans_td": "note_examen",
-  "arrondi": { "mode": "demi_superieur", "decimales": 2 },
-  "seuil_validation": { "matiere": 10, "ue": 10 },
-  "absent_examen": "non_compose",
-  "rattrapage": { "conserve_td": true, "remplace": "examen" },
-  "droits_universitaires": { "semestre_1": 25000, "semestre_2": 50000 },
-  "capitalisation": "a_confirmer",
-  "redoublement": { "conserve_acquis": "ue_et_matiere", "td_matiere_reprise": "refait", "pv_matiere_reprise": "niveau_de_la_matiere", "mention_pv": "(R)", "droits": "identiques", "redoublements_max": null },
-  "dettes": { "autorisees": null, "max_ue": null, "max_credits": null },
-  "ponderation_ue": "credits",
-  "validation": "ue_avec_compensation",
-  "grille_notation": [ { "min": 18, "cote": "A+", "points": 4.0, "mention": "EXCELLENT" }, "… 13 tranches, RG-27" ],
-  "statistiques": { "tranches": [0, 5, 8, 10, 12, 14, 16, 20] },
-  "retenue": { "seuil_publication": "droits_annuels", "pv_jury_inclut_retenus": true }
-}
-```
+**Jeu de règles** : les paramètres (seuils, arrondi, grille de notation, tranches statistiques, droits, frais, rattrapage, délibération, redoublement, dettes) et leurs valeurs par défaut sont décrits dans `docs/regles-de-gestion.md`, § 1, qui fait foi. Ils sont stockés en JSON dans `jeu_regles.parametres` et validés par le schéma `JeuReglesSchema` de `packages/contrats` : clés inconnues refusées, notes, seuils et points transmis en chaînes décimales (jamais en nombre à virgule flottante), grille de notation commençant à 0 et strictement croissante (RG-27), tranches statistiques croissantes (RG-28), seuils de droits cohérents (RG-08, RG-09), bordereau de préinscription égal à la somme de ses parts (RG-37). Les messages d'erreur du schéma sont des clés des catalogues `fr.json` et `en.json` (`erreurs.jeuRegles.*`). Les valeurs par défaut ne sont écrites qu'à un seul endroit du code, le jeu de données de développement (`apps/api/src/seed/jeu-regles-defaut.ts`, invariant 7).
 
 **Règles d'implémentation**
 
@@ -526,8 +513,9 @@ La sécurité vise d'abord l'intégrité des notes : personne, administrateur co
 
 | Domaine | Mesure |
 | --- | --- |
-| Authentification | Comptes nominatifs ; mots de passe hachés avec Argon2 ; 10 caractères minimum ; blocage temporaire après 5 échecs ; session par cookie sécurisé (HttpOnly, SameSite) expirant après 30 minutes d'inactivité |
-| Habilitations | Chaque route déclare les profils autorisés ; un garde vérifie le profil, le périmètre (niveau, filière, matière) et l'état de la session ; tests automatisés générés à partir de la matrice DR3 |
+| Authentification | Comptes nominatifs ; mots de passe hachés en argon2id (DA-26) ; 10 caractères minimum, une lettre et un chiffre, différent de l'identifiant ; changement obligatoire à la première connexion, appliqué par le serveur (seules les routes du compte connecté répondent) ; blocage de 15 minutes après 5 échecs consécutifs, même avec le bon mot de passe ; au plus 20 tentatives par minute et par adresse IP ; message d'échec identique pour un identifiant inconnu et un mauvais mot de passe ; session par jeton aléatoire de 256 bits dans un cookie `HttpOnly`, `SameSite=Strict`, `Secure` en production, dont seule l'empreinte est en base, expirant après 30 minutes d'inactivité (DA-29) ; chaque tentative journalisée (CONNEXION_REUSSIE, CONNEXION_ECHOUEE, COMPTE_BLOQUE, CONNEXION_REFUSEE) |
+| Habilitations | Chaque route déclare son accès (`@Droit('F-xx', niveau)`, `@Connecte()` ou `@Public()`, DA-28) ; un garde global, appliqué à toutes les routes, refuse une route sans déclaration, exige la session, puis le droit lu dans `habilitations.yaml` (fichier validé au démarrage) ; les périmètres (ENS : ses matières ; RE : les examens au journal) et l'état de la session d'examen sont vérifiés par chaque service ; un test parcourt toutes les routes de l'application et, pour chaque profil, vérifie l'accès accordé ou le refus 403 |
+| Falsification de requête | Cookie `SameSite=Strict` et refus (403 `ORIGINE_REFUSEE`) de toute écriture dont l'en-tête `Origin` diffère de l'hôte de l'application (DA-29) ; Nginx doit transmettre l'en-tête `Host` d'origine |
 | Incompatibilités | Vérifiées à chaque attribution de profil ; un cumul interdit est refusé, un cumul sous condition est signalé |
 | Anonymat | Les écrans et l'API de saisie ne renvoient que le numéro de copie ; la correspondance avec l'étudiant n'est servie qu'au responsable des examens |
 | Intégrité | Notes, paiements et décisions en versions successives ; contraintes en base (bornes, unicités) en plus des contrôles applicatifs |
@@ -539,6 +527,8 @@ La sécurité vise d'abord l'intégrité des notes : personne, administrateur co
 | Données personnelles | Exports nominatifs réservés aux profils prévus et journalisés ; copie de recette anonymisée ; principes de la loi n° 2024/017 du 23 décembre 2024 appliqués (Livre 9, « Protection des données personnelles ») |
 | Menaces | Quinze menaces analysées et cotées (méthode STRIDE, probabilité × impact) avec leurs mesures et le risque résiduel ; plan de réponse à incident en cinq phases (Livre 9) |
 | Langue | La langue choisie par l'utilisateur n'a aucun effet sur les droits ; un message d'erreur traduit garde le même code, qui seul sert aux contrôles et au journal |
+| En-têtes HTTP | En-têtes de sécurité posés par helmet (type de contenu strict, protection contre l'intégration dans un cadre, politique de sécurité du contenu…), en-tête `X-Powered-By` retiré |
+| Journaux techniques | Une ligne par requête (méthode, route, statut, durée, corrélation, utilisateur, profils, corps, erreur) ; secrets toujours masqués ; notes, noms et matricules masqués en production, en clair en développement sur données fictives ; démarrage refusé si la production est réglée en clair (partie 96, P9, DA-27) |
 | Comptes techniques | La base n'est accessible qu'au conteneur de l'application ; mots de passe techniques hors du code source |
 
 
@@ -553,7 +543,7 @@ La sécurité vise d'abord l'intégrité des notes : personne, administrateur co
 3. Aperçu : lignes acceptées, lignes rejetées avec leur motif, et pour une mise à jour, les différences avec les données existantes.
 4. Validation par l'utilisateur : écriture en une seule transaction, journalisée ; en cas d'erreur, rien n'est écrit.
 
-La préinscription étant désormais gérée dans l'application (É-23), l'import d'étudiants sert à la reprise des données de SYGETU. Le format exact des fichiers de reprise et de la plateforme de TD sera fixé dès réception d'exemples (questions Q11 et Q12). L'import accepte une table de correspondance de colonnes, pour s'adapter à un fichier qui change sans modifier le code.
+La préinscription étant désormais gérée dans l'application (É-23), l'import d'étudiants sert à la reprise des données de SYGETU et, en phase 1, au chargement du registre des inscrits de la faculté. L'exécution refait l'analyse dans sa transaction : si la base a changé depuis l'aperçu, rien n'est écrit et une nouvelle analyse est demandée. Un import ne modifie jamais l'identité d'un étudiant déjà enregistré (invariant 13) : la différence est signalée et se corrige par une correction d'identité (É-24). Les fichiers déposés sont conservés sous `CHEMIN_STOCKAGE/imports/`, nommés par l'identifiant du lot, avec leur empreinte. Le format exact des fichiers de reprise et de la plateforme de TD sera fixé dès réception d'exemples (questions Q11 et Q12). L'import accepte une table de correspondance de colonnes, pour s'adapter à un fichier qui change sans modifier le code.
 
 **Éditions**
 
@@ -664,6 +654,26 @@ gestion-academique-fseg/
   .github/        chaîne d'intégration continue (workflows/ci.yml), action de préparation, modèle de demande de fusion
 ```
 
+**Socle technique** (tâche I0-01)
+
+| Élément | Choix | Remarques |
+| --- | --- | --- |
+| Node.js | 22 LTS, 22.12 au moins (`engines` du `package.json` racine) | Même version en intégration continue |
+| Gestionnaire de paquets | pnpm 12 (`packageManager`), espaces de travail `apps/*` et `packages/*` | Verrou `pnpm-lock.yaml` versionné ; pnpm refuse les paquets publiés depuis moins d'un jour et les scripts d'installation des dépendances non listés dans `allowBuilds` (`pnpm-workspace.yaml`) |
+| TypeScript | 6.0, `strict` et `noUncheckedIndexedAccess` (`tsconfig.base.json`, étendu par chaque paquet) | La 7 attend sa prise en charge par typescript-eslint et ts-jest |
+| API | NestJS 12 en modules ES (DA-30), préfixe `/api/v1`, port 3000 (variable `PORT`) | Construite par `nest build` dans `apps/api/dist/` |
+| Interface | React 19 et Vite 8, port 5173 ; les appels `/api` sont relayés vers l'API en développement | |
+| Paquets partagés | `@fseg/calcul` et `@fseg/contrats`, modules ES compilés dans `dist/` par `tsc` | `pnpm dev` et `pnpm typecheck` les construisent d'abord ; les catalogues `i18n/fr.json` et `en.json` sont servis depuis `src/` |
+| Base de données | Prisma 7 : `prisma.config.ts` (connexion des migrations par `DATABASE_URL`, rôle `fseg_admin`), client généré dans `apps/api/src/generated/prisma` (non versionné) | `pnpm preparer` génère le client et construit les paquets partagés |
+| Tests | Vitest pour les paquets et l'interface ; Jest en mode ESM pour l'API (DA-30), avec la base `fseg_test` : les migrations y sont appliquées avant les tests (`apps/api/test/base/`) | Un test par paquet dès le socle |
+| Qualité | ESLint (typescript-eslint, React Hooks, compatible Prettier) ; Prettier sur `apps/` et `packages/` | `pnpm lint` |
+| Socle de l'API | Configuration lue dans l'environnement et validée par Zod au démarrage (`apps/api/src/config/config.ts`) ; connexion de l'API par le rôle `fseg_app` (`DATABASE_URL_APP`) ; contexte de requête (corrélation, langue, utilisateur) par AsyncLocalStorage ; erreurs `{ code, message, champ?, params?, correlation }` traduites depuis les catalogues (`erreurs.api.*`) ; entrées validées par les schémas Zod de `packages/contrats` (`ValidationZod`) ; journaux pino (nestjs-pino) ; point de santé `GET /api/v1/sante` | Chaque route déclare son accès : `@Droit('F-xx', niveau)`, `@Connecte()` ou `@Public()`, placé sous le décorateur de méthode HTTP (DA-28) ; tests HTTP sur l'application complète (`apps/api/test/http/`) |
+| Intégration continue (exigences de l'API) | Contrat de la chaîne décrit dans GUIDE-DEVELOPPEMENT.md, « Intégration continue » : `lint`, `typecheck`, `test` et `build` dans chaque paquet, seuils de couverture, `db:deploy` et `db:seed` à la racine, base de test préparée par `scripts/ci/preparer-base-test.sh` avec `DATABASE_URL`, `DATABASE_URL_APP` et `DATABASE_URL_TEST` ; les tests de l'API déduisent la connexion du rôle applicatif à la base de test (`apps/api/test/base/connexions.ts`) ; l'extension `unaccent` est créée par une migration (extension de confiance) | Toute fusion dans `main` passe par une demande de fusion : chaîne verte et approbation d'un autre développeur |
+| Jeu de données de développement | `pnpm db:seed` (tâche I0-03) : établissement, année 2026-2027, cycles LIC et MAS (DOC inactif), niveaux L1 à M2, filières et spécialités provisoires (Q29, Q80), les 10 maquettes 2025-2026 de `docs/referentiel/` (semestre des UE déduit, Q54), jeu de règles par défaut, campagne de préinscription, un compte `<profil>.dev` par profil de `habilitations.yaml`, 60 étudiants fictifs inscrits avec des situations de paiement variées (RG-08, RG-29, RG-52) | Idempotent (éléments retrouvés par leur clé métier), en une transaction, refusé si `NODE_ENV=production` ; vérifié par `apps/api/test/base/seed.spec.ts` |
+| Export de la documentation | `docx` (Word), mmdc (`@mermaid-js/mermaid-cli`, avec `puppeteer` 25) pour les diagrammes Mermaid, PlantUML (`plantuml.jar` de `node-plantuml`, Java 17, Graphviz), `playwright` pour les captures des maquettes, LibreOffice pour le PDF | `pnpm docs:analyse`, `pnpm docs:dossier` ; `pnpm docs:tester` vérifie la chaîne sur un document de test ; le Chromium de mmdc est lancé sans bac à sable, qu'Ubuntu 23.10 et suivants empêchent (AppArmor) ; seuls les diagrammes du dépôt y sont rendus |
+
+Scripts racine : `pnpm dev` (API et interface), `pnpm build`, `pnpm test`, `pnpm test:calcul`, `pnpm lint`, `pnpm typecheck`, `pnpm format`, `pnpm preparer`, `pnpm db:generer` (client Prisma), `pnpm db:migrate` (`prisma migrate dev`), `pnpm docs:generer`, `pnpm docs:verifier`, `pnpm docs:analyse`, `pnpm docs:dossier`, `pnpm docs:tester`. `pnpm db:seed` charge le jeu de données fictif de développement (I0-03, `apps/api/src/seed/`), aussi rechargé par `prisma migrate reset`. Un poste neuf est installé par `bash envsetting.sh` (outils, PostgreSQL et `.env`, dépendances, client Prisma, migrations).
+
 **Tests**
 
 | Niveau | Cible | Outil | Exigence |
@@ -721,6 +731,12 @@ gestion-academique-fseg/
 | DA-22 | Préinscription hors ligne par une application web progressive (même code React, chiffrement local, synchronisation idempotente) sur des portables enrôlés ; aucun matricule attribué hors ligne | Proposée (Q77) | 04/12/2026 |
 | DA-23 | Lecture automatique (OCR et lecture manuscrite) par un service local sans Internet, **en complément** de la saisie manuelle qui reste inchangée ; propositions toujours confirmées par l'agent ; fiche de report pré-imprimée à cases et code QR ; en-têtes de copies lus tels qu'ils sont (cahiers achetés, anonymat au composteur), matricule lu par liste fermée des inscrits | Proposée (Q78) | 04/12/2026 |
 | DA-24 | Code source et intégration continue sur GitHub (GitHub Actions) au lieu de Gitea + act_runner hébergés par la DEL, avec une chaîne écrite pour tourner sous Gitea Actions sans modification : logique dans `scripts/ci/`, workflow dans `.github/workflows/` (lu aussi par Gitea), aucune action ni fonction propre à GitHub, publication des versions par l'API de la forge qui exécute | Adoptée (équipe de développement) ; à confirmer par la DEL | 11/12/2026 |
+| DA-25 | Noms physiques des tables, colonnes et types énumérés en minuscules avec soulignés (`@@map`, `@map` dans le schéma Prisma), conformes au dictionnaire du § 5 et à la partie 60 ; noms Prisma inchangés dans le code | Adoptée | 11/12/2026 |
+| DA-27 | Journaux techniques par pino (nestjs-pino), une ligne JSON par requête avec le corps reçu ; deux modes (`LOG_PAYLOAD`) : `complet` hors production (données fictives), `masque` en production (notes, noms, matricules et identité masqués), secrets toujours masqués ; mode complet refusé en production ; fichier tournant en développement | Adoptée | 11/12/2026 |
+| DA-28 | Accès de chaque route déclaré par un décorateur unique placé sous la méthode HTTP : `@Droit('F-xx', E\|V\|L)`, `@Connecte()` (tout compte connecté, ex. `/moi`) ou `@Public()` (connexion, santé) ; `docs:verifier` refuse une route qui n'en porte aucun | Adoptée | 11/12/2026 |
+| DA-29 | Sessions de connexion en base (`session_connexion`), sans Redis : jeton aléatoire de 256 bits dans un cookie `HttpOnly`, `SameSite=Strict`, seule son empreinte SHA-256 étant enregistrée ; expiration à l'inactivité ; protection contre la falsification de requête par le cookie strict et le contrôle de l'en-tête `Origin` des écritures ; limite des tentatives par adresse IP en mémoire (une seule instance de l'API) | Adoptée | 11/12/2026 |
+| DA-26 | Mots de passe hachés en argon2id par la bibliothèque `@node-rs/argon2` (binaires précompilés, aucun script d'installation à autoriser), paramètres OWASP : 19 Mio de mémoire, 2 passes, 1 fil (`apps/api/src/comptes/mot-de-passe.ts`) ; environ 50 ms par vérification | Adoptée | 11/12/2026 |
+| DA-30 | API en modules ES, comme NestJS 12 qui n'est publié que sous cette forme ; tests de l'API sous Jest en mode ESM (`--experimental-vm-modules`, préréglage `ts-jest/presets/default-esm`) ; TypeScript 6.0 tant que l'outillage n'accepte pas la 7 | Adoptée | 11/12/2026 |
 
 **Fiches détaillées des décisions structurantes**
 
@@ -739,6 +755,7 @@ Une décision acceptée n'est pas réécrite : si elle change, une nouvelle déc
 | DA-21 Base hors conteneur | Les données des notes et des paiements doivent survivre à toute opération sur les conteneurs ; l'équipe d'exploitation connaît PostgreSQL, moins Docker | Base dans un conteneur avec volume persistant ; base sur un serveur séparé | Données sur les disques en miroir, indépendantes de Docker ; sauvegarde à chaud et restauration à un instant donné (archivage WAL) ; réglage de la mémoire selon le serveur ; montées de version avec pg_upgrade | Deux modes d'installation à documenter (paquets système et conteneurs) ; la version de PostgreSQL se met à jour par apt, hors période sensible | La FSEG ou le CENADI dispose d'un serveur de bases de données dédié : la base y migre sans changement de l'application |
 | DA-24 Forge GitHub, chaîne compatible Gitea | L'équipe (plusieurs développeurs, dont un dédié à l'API) doit travailler en demandes de fusion contrôlées dès le 11/12/2026 ; le serveur Gitea de la DEL n'est pas encore en place | Attendre Gitea avant tout commit ; chaîne propre à GitHub (actions du marché, artefacts entre travaux, environnements protégés) | Travail en équipe immédiat, contrôles automatiques dès le premier commit ; même chaîne rejouable sur un poste (`scripts/ci/`) ; bascule vers Gitea par simple déplacement du dépôt | Code hébergé hors de l'administration (dépôt public à ce jour : aucune donnée réelle ni secret n'y entre, contrôle gitleaks) ; protection de `main` réservée au propriétaire du dépôt ; travaux qui se répètent (installation à chaque travail, faute d'artefacts partagés) | La DEL met Gitea en service ou exige l'hébergement interne : déplacer le dépôt (historique, étiquettes) et enregistrer un act_runner récent avec accès à Docker ; aucune modification de la chaîne |
 | DA-20 Journal chaîné | Les droits PostgreSQL ne protègent pas le journal contre un administrateur de la base | Signature de chaque ligne par une clé ; journal envoyé vers un serveur externe | Une modification faite directement en base devient visible ; aucune infrastructure de plus | Écritures du journal sérialisées (négligeable aux volumes de la FSEG) ; la vérification nocturne doit être surveillée | Un serveur de journalisation centralisé existe au CENADI |
+| DA-30 API en modules ES | NestJS 12 n'est publié qu'en modules ES ; sous Node 22, Jest ne sait pas charger un module ES par `require` | API en CommonJS (NestJS se charge par `require` à l'exécution sous Node 22, mais pas sous Jest) ; NestJS 11, en CommonJS ; Vitest pour l'API (contraire au guide, et métadonnées des décorateurs à fournir par un greffon) | Même format de modules que le cadre ; Jest et ts-jest conservés, métadonnées des décorateurs comprises (injection de dépendances vérifiée) | Mode ESM de Jest encore expérimental ; `jest.unstable_mockModule` à la place de `jest.mock` ; imports relatifs écrits avec l'extension `.js` | Passage à Node 24.9 ou plus (Jest y charge les modules ES nativement), ou mode ESM de Jest déclaré stable |
 
 **Hypothèses en attente des réponses de la FSEG**
 
@@ -761,7 +778,7 @@ Une décision acceptée n'est pas réécrite : si elle change, une nouvelle déc
 | Redoublements maximum | **Confirmé le 02/12/2026** : aucun | Q21 | Paramètre |
 | Profils | Les sept profils proposés | H7 | `habilitations.yaml`, sans migration |
 | Grille de notation | Grille du 08/12/2026 (13 tranches, A+ à F) ; limite de l'échec à 7 | Q22-bis | Paramètre |
-| Tranches statistiques | 0, 5, 8, 10, 12, 14, 16, 20 | Q23 | Paramètre |
+| Tranches statistiques | **Confirmé** : tranches de 2 points pour les notes, tranches de crédits 0-15 … 60 (RG-28) | Q23 | Paramètre |
 | Moratoire et seuil de publication | Validé par le responsable de la faculté ; publication quand les droits annuels sont soldés | Q24 | Paramètre |
 | Pondération des UE | Par les crédits des matières | Q25 | Paramètre |
 | TD sans présences | Mode CC seul, sur 20, par matière | Q26 | Attribut de la matière |

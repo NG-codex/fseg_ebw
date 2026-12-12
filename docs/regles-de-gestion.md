@@ -129,11 +129,24 @@ Stocké dans `JeuRegles.parametres`, validé par `JeuReglesSchema` (Zod) dans `p
   "ponderation": "PAR_MATIERE",
   "matiereSansTd": "NOTE_EXAMEN",
   "arrondi": { "decimales": 2, "mode": "HALF_UP" },
-  "grilleNotation": "voir RG-27 (13 tranches)",
+  "grilleNotation": [
+    { "min": "0", "cote": "F", "points": "0", "mentionFr": "Échec", "mentionEn": "Failed", "abrege": "E / F" },
+    { "min": "6", "cote": "E", "points": "0", "mentionFr": "Échec", "mentionEn": "Failed", "abrege": "E / F" },
+    { "min": "7", "cote": "D", "points": "1", "mentionFr": "Insuffisant", "mentionEn": "Poor", "abrege": "I / P" },
+    { "min": "8", "cote": "D+", "points": "1.3", "mentionFr": "Insuffisant", "mentionEn": "Poor", "abrege": "I / P" },
+    { "min": "9", "cote": "C-", "points": "1.7", "mentionFr": "Insuffisant", "mentionEn": "Poor", "abrege": "I / P" },
+    { "min": "10", "cote": "C", "points": "2", "mentionFr": "Passable", "mentionEn": "Average", "abrege": "P / A" },
+    { "min": "11", "cote": "C+", "points": "2.3", "mentionFr": "Passable", "mentionEn": "Average", "abrege": "P / A" },
+    { "min": "12", "cote": "B-", "points": "2.7", "mentionFr": "Assez-bien", "mentionEn": "Fairly good", "abrege": "AB / FG" },
+    { "min": "13", "cote": "B", "points": "3", "mentionFr": "Assez-bien", "mentionEn": "Fairly good", "abrege": "AB / FG" },
+    { "min": "14", "cote": "B+", "points": "3.3", "mentionFr": "Bien", "mentionEn": "Good", "abrege": "B / G" },
+    { "min": "15", "cote": "A-", "points": "3.7", "mentionFr": "Bien", "mentionEn": "Good", "abrege": "B / G" },
+    { "min": "16", "cote": "A", "points": "3.8", "mentionFr": "Très bien", "mentionEn": "Very good", "abrege": "TB / VG" },
+    { "min": "18", "cote": "A+", "points": "4", "mentionFr": "Excellent", "mentionEn": "Excellent", "abrege": "Ex" }
+  ],
   "seuilValidation": { "matiere": "10", "ue": "10" },
   "ponderationUe": "CREDITS",
   "validation": "UE_AVEC_COMPENSATION",
-  "baremeLettres": null,
   "statistiques": {
     "tranchesNotes": ["0", "2", "4", "6", "8", "10", "12", "14", "16", "18", "20"],
     "tranchesCredits": ["0", "15", "20", "25", "30", "35", "40", "43", "45", "50", "55", "60"]
@@ -163,7 +176,7 @@ Stocké dans `JeuRegles.parametres`, validé par `JeuReglesSchema` (Zod) dans `p
 }
 ```
 
-Les décimaux sont transmis en chaîne pour éviter toute perte de précision ; ils sont convertis en `Decimal` à la lecture.
+Les décimaux (notes, seuils, points, tranches) sont transmis en chaîne pour éviter toute perte de précision ; ils sont convertis en `Decimal` à la lecture. La grille de notation (RG-27) est ordonnée par minimum croissant et commence à 0 ; la tranche d'une note est celle du plus grand minimum inférieur ou égal à la note. Le schéma `JeuReglesSchema` refuse toute clé inconnue.
 
 Un jeu de règles devient `fige = true` dès la première note saisie dans l'année. Le modifier crée une nouvelle version, qui ne s'applique qu'aux calculs lancés ensuite ; chaque `ExecutionCalcul` garde l'id de la version utilisée.
 
@@ -323,7 +336,7 @@ S'il existe au moins une anomalie `NOTE_MANQUANTE` ou `HORS_BAREME`, le service 
 | E28 | Matière 70/30 ; TD 11 ; SN : examen 6 (NV, 7,50) ; SR : examen 11 | Note finale 11,00 VALIDE ; le relevé et la liste des résultats portent « (R) » à côté de la matière |
 | E29 | Absent à l'examen de SN ; TD 12 | Note d'examen vide (pas 0), statut ABSENT, matière à rattraper ; aucune moyenne d'UE produite tant que la matière n'a pas de note |
 | E30 | Classement : moyennes 14,20 (MBALLA), 13,00 (ABENA), 13,00 (ZOA), 12,10 | Rangs 1, 2 (ABENA), 2 (ZOA), 4 ; en ordre croissant à la demande : 12,10 en tête |
-| E22 | Barème `[{0,10,"F"},{10,12,"D"},{12,14,"C"},{14,16,"B"},{16,20,"A"}]` (exemple de test, pas le barème officiel) ; UE 13,25 | lettre **C** ; `baremeLettres = null` → lettre null |
+| E22 | Grille de test `[{min 0, F}, {min 10, D}, {min 12, C}, {min 14, B}, {min 16, A}]` (exemple de test, pas la grille officielle) ; UE 13,25 | cote **C** (tranche du plus grand minimum ≤ 13,25) ; 10,00 → D ; 9,99 → F |
 
 ## 5. États de session
 

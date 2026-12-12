@@ -11,3 +11,16 @@ packages:
 allowBuilds:
   node-plantuml: false
   puppeteer: true
+# Prisma : moteur de migration (schema engine) de la plateforme. esbuild (tsx, qui lance le jeu de données) :
+# binaire fourni par @esbuild/linux-x64, le script ne fait que le vérifier.
+  '@prisma/engines': true
+  prisma: true
+  esbuild: false
+# @parcel/watcher (outil en ligne de commande de NestJS) : binaire précompilé fourni par @parcel/watcher-linux-x64-glibc ;
+# le script ne sert qu'à recompiler.
+  '@parcel/watcher': false
+# Versions corrigées imposées aux dépendances indirectes signalées par pnpm audit (niveau « high », bloquant en
+# intégration continue) : effect (ReDoS, via prisma) et unzipper (Zip Slip, via exceljs).
+overrides:
+  effect: ^3.22.1
+  unzipper: ^0.12.5

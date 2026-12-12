@@ -1,0 +1,9 @@
+# Prettier ne vérifie que le code de l'application ; la documentation et les scripts existants gardent leur mise en forme.
+*
+!apps/
+!apps/**
+!packages/
+!packages/**
+**/dist/
+**/coverage/
+**/generated/

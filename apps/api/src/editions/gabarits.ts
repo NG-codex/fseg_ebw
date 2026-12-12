@@ -15,14 +15,19 @@ export type Cellule = string | number | Date | null;
 
 export interface Colonne {
   libelle: string;
-  type?: 'texte' | 'nombre' | 'montant' | 'date';
+  type?: 'texte' | 'nombre' | 'montant' | 'date' | 'note'; // note : deux décimales (« 11,50 »)
   largeur?: string; // ex. « 9mm »
 }
+
+export type Cartouche = { libelle: string; valeur: string }[];
 
 export interface Section {
   titre?: string;
   feuille: string; // nom de la feuille Excel
   nouvellePage: boolean;
+  // PV par matière (partie 50, G1) : la section ouvre un PV, avec la date, l'en-tête, le titre et son propre cartouche.
+  tete?: boolean;
+  cartouche?: Cartouche;
   colonnes: Colonne[];
   lignes: Cellule[][];
   resume: string[]; // lignes sous le tableau : « Effectif : 42 », total…
@@ -32,9 +37,21 @@ export interface Section {
 export interface DocumentListe {
   titre: string;
   libelleType: string;
-  cartouche: { libelle: string; valeur: string }[];
+  cartouche: Cartouche;
   dateEdition: string; // « Édition du : 12/12/2026 » (avec l'heure pour la liste des autorisés)
   sections: Section[];
+  // Document de résultats : exécution du calcul dont il est tiré (référence imprimée en pied de page).
+  execution?: { id: string; reference: string };
+  // Mentions imprimées sous le titre : « CONFIDENTIEL — Responsable des examens », « Réimpression n° 2 » (RG-53).
+  mentions?: string[];
+  // Zones de signature : celles de l'établissement pour ce type (É-21), à défaut celles proposées par le document
+  // (notes de TD : l'enseignant responsable, E-04).
+  signatures?: Signature[];
+}
+
+export interface Signature {
+  qualite: string;
+  nom: string | null;
 }
 
 export interface DonneesEntete {
@@ -56,7 +73,8 @@ export interface DonneesPied {
   dateEdition: string;
   reference: string | null; // document définitif
   referenceCalcul: string | null;
-  versionEntete: number;
+  versionEntete: number | null; // null : aperçu d'un brouillon, sans numéro de version
+  disposition?: 'DEUX_COLONNES' | 'CENTREE'; // lignes communes : français à gauche et anglais à droite, ou centrées
 }
 
 const DOSSIER = join(RACINE, 'gabarits');
@@ -112,9 +130,14 @@ export function formatHeure(d: Date): string {
   return new Intl.DateTimeFormat('fr-FR', { timeZone: FUSEAU, hour: '2-digit', minute: '2-digit' }).format(d);
 }
 
+export function formatNote(n: number, langue: Langue): string {
+  return new Intl.NumberFormat(LOCALE[langue], { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+}
+
 export function formatCellule(c: Cellule, type: Colonne['type'], langue: Langue): string {
   if (c === null) return '';
   if (c instanceof Date) return formatDate(c);
+  if (typeof c === 'number' && type === 'note') return formatNote(c, langue);
   if (typeof c === 'number' && (type === 'nombre' || type === 'montant')) return formatNombre(c, langue);
   return String(c);
 }
@@ -188,14 +211,24 @@ export function htmlPied(p: DonneesPied, langue: Langue): string {
       el.referenceCalcul,
       echapper(traduire('editions.pied.referenceCalcul', langue, { reference: p.referenceCalcul })),
     );
-  placer(el.versionEntete, echapper(traduire('editions.pied.versionEntete', langue, { version: p.versionEntete })));
+  placer(
+    el.versionEntete,
+    echapper(
+      p.versionEntete === null
+        ? traduire('editions.pied.versionEnteteBrouillon', langue)
+        : traduire('editions.pied.versionEntete', langue, { version: p.versionEntete }),
+    ),
+  );
   placer(el.dateEdition, echapper(traduire('editions.pied.dateEdition', langue, { date: p.dateEdition })));
   placer(el.pagination, pagination(langue));
   const colonne = (c: string[]) => c.join('<span class="sep"> · </span>');
-  const communes =
-    p.lignesFr.length || p.lignesEn.length
-      ? `<div class="pied-lignes"><div>${lignes(p.lignesFr)}</div><div class="en">${lignes(p.lignesEn)}</div></div>`
-      : '';
+  // Disposition « centrée » (É-21) : les seules lignes de la langue du document, sur une colonne centrée.
+  const centrees = langue === 'EN' && p.lignesEn.length ? p.lignesEn : p.lignesFr;
+  const communes = !(p.lignesFr.length || p.lignesEn.length)
+    ? ''
+    : p.disposition === 'CENTREE'
+      ? `<div class="pied-lignes centree"><div>${lignes(centrees)}</div></div>`
+      : `<div class="pied-lignes"><div>${lignes(p.lignesFr)}</div><div class="en">${lignes(p.lignesEn)}</div></div>`;
   return remplir(
     lireGabarit('_pied.html'),
     {
@@ -211,7 +244,7 @@ export function htmlPied(p: DonneesPied, langue: Langue): string {
 
 // ─── document (gabarit du type, ex. liste.html) ───
 
-function htmlCartouche(c: DocumentListe['cartouche']): string {
+function htmlCartouche(c: Cartouche): string {
   if (!c.length) return '';
   const lignesC = c
     .map((x) => `<p><span class="libelle">${echapper(x.libelle)}</span> ${echapper(x.valeur)}</p>`)
@@ -219,8 +252,27 @@ function htmlCartouche(c: DocumentListe['cartouche']): string {
   return `<section class="cartouche">${lignesC}</section>`;
 }
 
-function htmlSection(s: Section, langue: Langue): string {
-  const aligner = (c: Colonne) => (c.type === 'nombre' || c.type === 'montant' ? ' class="nombre"' : '');
+function htmlMentions(mentions: string[] | undefined): string {
+  if (!mentions?.length) return '';
+  return `<div class="mentions">${mentions.map((m) => `<p class="mention">${echapper(m)}</p>`).join('')}</div>`;
+}
+
+// Zones de signature côte à côte sous le dernier tableau, jamais séparées de leur qualité.
+function htmlSignatures(signatures: Signature[] | undefined): string {
+  if (!signatures?.length) return '';
+  const zones = signatures
+    .map(
+      (s) =>
+        `<div class="signature"><p class="qualite">${echapper(s.qualite)}</p>` +
+        `<p class="nom">${s.nom ? echapper(s.nom) : ''}</p></div>`,
+    )
+    .join('');
+  return `<section class="signatures">${zones}</section>`;
+}
+
+function htmlSection(s: Section, langue: Langue, tete: string): string {
+  const aligner = (c: Colonne) =>
+    c.type === 'nombre' || c.type === 'montant' || c.type === 'note' ? ' class="nombre"' : '';
   const tetes = s.colonnes
     .map(
       (c) =>
@@ -238,7 +290,8 @@ function htmlSection(s: Section, langue: Langue): string {
   const titre = s.titre ? `<h2 class="sous-titre">${echapper(s.titre)}</h2>` : '';
   const resume = s.resume.map((r) => `<p>${echapper(r)}</p>`).join('');
   return (
-    `<section class="partie${s.nouvellePage ? ' nouvelle-page' : ''}">${titre}` +
+    `<section class="partie${s.nouvellePage ? ' nouvelle-page' : ''}">${s.tete ? tete : ''}` +
+    `${s.cartouche ? htmlCartouche(s.cartouche) : ''}${titre}` +
     `<table class="liste"><thead><tr>${tetes}</tr></thead><tbody>${corps}</tbody></table>` +
     `<div class="resume">${resume}</div></section>`
   );
@@ -247,8 +300,12 @@ function htmlSection(s: Section, langue: Langue): string {
 export function htmlDocument(
   gabarit: string,
   doc: DocumentListe,
-  o: { entete: string; provisoire: boolean; langue: Langue },
+  o: { entete: string; provisoire: boolean; langue: Langue; filigrane?: string },
 ): string {
+  // Tête d'un PV (date d'édition, en-tête, titre), répétée en tête de chaque section qui ouvre un PV.
+  const tete =
+    `<p class="date-edition">${echapper(doc.dateEdition)}</p>${o.entete}` +
+    `<h1 class="titre">${echapper(doc.titre)}</h1>`;
   return remplir(
     lireGabarit(gabarit),
     {
@@ -258,10 +315,12 @@ export function htmlDocument(
       dateEdition: doc.dateEdition,
       entete: o.entete,
       filigrane: o.provisoire
-        ? `<div class="filigrane" aria-hidden="true">${echapper(traduire('editions.filigrane', o.langue))}</div>`
+        ? `<div class="filigrane" aria-hidden="true">${echapper(o.filigrane ?? traduire('editions.filigrane', o.langue))}</div>`
         : '',
+      mentions: htmlMentions(doc.mentions),
       cartouche: htmlCartouche(doc.cartouche),
-      sections: doc.sections.map((s) => htmlSection(s, o.langue)).join(''),
+      sections: doc.sections.map((s) => htmlSection(s, o.langue, tete)).join(''),
+      signatures: htmlSignatures(doc.signatures),
     },
     o.langue,
   );

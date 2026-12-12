@@ -1,0 +1,546 @@
+// Calcul de la session (I2-07, É-13), résultats (I2-08, É-14) et PV des notes par matière (RESULTATS_MATIERE) :
+// jeu d'essai propre (année d'examen, UE de 6 crédits à deux matières pour E18 et E19, UE sans TD pour E3), session
+// posée en ANONYMAT_LEVE avec ses copies et notes, notes de TD insérées directement (la saisie des TD est I2-03).
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import ExcelJS from 'exceljs';
+import request from 'supertest';
+import type { PrismaClient } from '../../src/generated/prisma/client.js';
+import { chromiumDisponible } from '../../src/editions/navigateur.js';
+import { semer } from '../../src/seed/semer.js';
+import { RACINE } from '../base/connexions.js';
+import { demarrerApplicationTest } from './application-test.js';
+import { clientAdmin, connecter, preparerCompte } from './comptes-test.js';
+import { creerJeuExamen, type JeuExamen } from './examens-fixture.js';
+
+let app: NestExpressApplication;
+let db: PrismaClient;
+let jeu: JeuExamen;
+const stockage = mkdtempSync(join(tmpdir(), 'fseg-resultats-'));
+const c: Record<string, string> = {};
+const ids: Record<string, string> = {}; // comptes
+const m: Record<string, string> = {}; // matières RM1, RM2, RM3
+const u: Record<string, string> = {}; // UE RU1, RU2
+const ins: Record<string, string> = {}; // inscriptions A, B, C, D, E
+let sessionId = '';
+const ep: Record<string, string> = {}; // épreuves par code
+const http = () => request(app.getHttpServer());
+const api = (chemin: string) => `/api/v1${chemin}`;
+const get = (chemin: string, compte: string) => http().get(api(chemin)).set('Cookie', c[compte]!);
+const post = (chemin: string, compte: string, corps: object = {}) =>
+  http().post(api(chemin)).set('Cookie', c[compte]!).send(corps);
+
+const COMPTES: Record<string, string[]> = { re: ['RE'], ose: ['OSE'], rf: ['RF'], gs: ['GS'], ens: ['ENS'] };
+
+async function noteTd(inscription: string, matiere: string, presence: string, cc: string) {
+  await db.noteTd.create({
+    data: {
+      inscriptionId: inscription,
+      matiereId: matiere,
+      version: 1,
+      presenceParticipation: presence,
+      controleContinu: cc,
+      total: String(Number(presence) + Number(cc)),
+      auteurId: ids.re!,
+    },
+  });
+}
+
+let numero = 0;
+async function copie(epreuve: string, inscription: string | null, note: string | 'ABSENT' | null) {
+  numero += 1;
+  const x = await db.copie.create({
+    data: {
+      epreuveId: epreuve,
+      inscriptionId: inscription,
+      numeroAnonymat: String(numero).padStart(4, '0'),
+      matriculeSaisi: inscription ?? 'INCONNU',
+      rattachement: inscription ? 'RATTACHEE' : 'MATRICULE_INCONNU',
+      creeParId: ids.ose!,
+    },
+  });
+  if (note !== null)
+    await db.noteExamen.create({
+      data: {
+        copieId: x.id,
+        version: 1,
+        presence: note === 'ABSENT' ? 'ABSENT' : 'PRESENT',
+        note: note === 'ABSENT' ? null : note,
+        auteurId: ids.ose!,
+      },
+    });
+}
+
+async function sessionEnAnonymatLeve(type: 'NORMALE' | 'RATTRAPAGE', existante?: string): Promise<string> {
+  const s = existante
+    ? await db.session.update({ where: { id: existante }, data: { etat: 'ANONYMAT_LEVE' } })
+    : await db.session.create({ data: { anneeId: jeu.anneeId, semestre: 1, type, etat: 'ANONYMAT_LEVE' } });
+  if (!existante)
+    await db.historiqueEtatSession.create({
+      data: { sessionId: s.id, etatAvant: null, etat: 'ANONYMAT_LEVE', action: 'CREER', parId: ids.re! },
+    });
+  return s.id;
+}
+
+beforeAll(async () => {
+  db = clientAdmin();
+  await semer(db, { racine: RACINE, motDePasse: 'Test-Semis-2026' });
+  await db.tacheDifferee.updateMany({
+    where: { statut: { in: ['EN_ATTENTE', 'EN_COURS'] } },
+    data: { statut: 'ANNULEE' },
+  });
+  app = await demarrerApplicationTest({
+    CONNEXIONS_PAR_MINUTE_ET_IP: '10000',
+    TACHES_ACTIVES: 'true',
+    TACHES_INTERVALLE_MS: '100',
+    CHEMIN_STOCKAGE: stockage,
+  });
+  for (const [nom, profils] of Object.entries(COMPTES)) {
+    ids[nom] = await preparerCompte(db, `res.${nom}`, { profils });
+    c[nom] = await connecter(app, `res.${nom}`);
+  }
+  jeu = await creerJeuExamen(db, ids.re!);
+  const l1 = jeu.formationL1;
+  const ue = async (code: string, credits: string) =>
+    (await db.ue.create({ data: { formationId: l1, code, intitule: `UE ${code}`, semestre: 1, credits } })).id;
+  u.RU1 = await ue('RU1', '6');
+  u.RU2 = await ue('RU2', '3');
+  const matiere = async (ueId: string, code: string, credits: string, sansTd = false) =>
+    (
+      await db.matiere.create({
+        data: {
+          ueId,
+          code,
+          intitule: `Matière ${code}`,
+          credits,
+          ...(sansTd ? { avecTd: false, poidsEe: 100, poidsTd: 0 } : {}),
+        },
+      })
+    ).id;
+  m.RM1 = await matiere(u.RU1, 'RM1', '4');
+  m.RM2 = await matiere(u.RU1, 'RM2', '2');
+  m.RM3 = await matiere(u.RU2, 'RM3', '3', true);
+  // Enseignant responsable de RM1, compte ENS (périmètre : ses matières, RG-40).
+  const ens = await db.enseignant.upsert({
+    where: { utilisateurId: ids.ens! },
+    update: {},
+    create: { code: `ENS-${Date.now().toString().slice(-8)}`, nom: 'NDONG', prenoms: 'Paul', utilisateurId: ids.ens! },
+  });
+  await db.affectationEnseignement.create({
+    data: {
+      matiereId: m.RM1,
+      enseignantId: ens.id,
+      role: 'RESPONSABLE',
+      dateDebut: new Date('2001-10-01'),
+      statut: 'VALIDEE',
+      creeParId: ids.re!,
+    },
+  });
+  const suffixe = jeu.libelle.slice(3);
+  for (const [k, nom] of [
+    ['A', 'ALPHA'],
+    ['B', 'BETA'],
+    ['C', 'GAMMA'],
+    ['D', 'DELTA'],
+    ['E', 'EPSILON'],
+  ] as const) {
+    const e = await db.etudiant.create({
+      data: {
+        matricule: `R${suffixe}${k}`,
+        noms: nom,
+        prenoms: 'Essai',
+        dateNaissance: new Date('2004-01-01'),
+        lieuNaissance: 'Ebolowa',
+        sexe: 'M',
+        nationalite: 'Camerounaise',
+        origine: 'IMPORT',
+      },
+    });
+    const i = await db.inscription.create({ data: { etudiantId: e.id, formationId: l1, anneeLibelle: jeu.libelle } });
+    ins[k] = i.id;
+    for (const code of k === 'E' ? ['RM3'] : ['RM1', 'RM2', 'RM3'])
+      await db.ligneProgramme.create({
+        data: { inscriptionId: i.id, matiereId: m[code]!, type: 'COURANTE', creeParId: ids.re! },
+      });
+  }
+  sessionId = await sessionEnAnonymatLeve('NORMALE');
+  for (const code of ['RM1', 'RM2', 'RM3'])
+    ep[code] = (
+      await db.epreuve.create({ data: { sessionId, codeMatiere: code, matiereId: m[code]!, anonymatLeve: true } })
+    ).id;
+  // A : E1 (RM1 11,50) et E2 (RM2 9,00), compensée dans RU1 ; B : absent en RM1, E5 en RM2 (10,66) ;
+  // C : E18 (RM1 8,50, RM2 13,00 → UE 10,00) ; D : E19 (RM1 8,50, RM2 11,00 → UE 9,33) ; E : sans copie.
+  const notes: [string, string, string | 'ABSENT'][] = [
+    ['A', 'RM1', '10'],
+    ['A', 'RM2', '9'],
+    ['A', 'RM3', '12.25'],
+    ['B', 'RM1', 'ABSENT'],
+    ['B', 'RM2', '9.33'],
+    ['B', 'RM3', '8'],
+    ['C', 'RM1', '8.5'],
+    ['C', 'RM2', '13'],
+    ['C', 'RM3', '15'],
+    ['D', 'RM1', '8.5'],
+    ['D', 'RM2', '11'],
+    ['D', 'RM3', '10'],
+  ];
+  for (const [k, code, n] of notes) await copie(ep[code]!, ins[k]!, n);
+  await copie(ep.RM1!, null, null); // en-tête au matricule inconnu, ignoré par le calcul
+  const td: [string, string, string, string][] = [
+    ['A', 'RM1', '6', '9'],
+    ['A', 'RM2', '4', '5'],
+    ['B', 'RM1', '7', '11'],
+    ['B', 'RM2', '5.5', '8.25'],
+    ['C', 'RM1', '4', '4.5'],
+    ['C', 'RM2', '5', '8'],
+    ['D', 'RM1', '4', '4.5'],
+  ]; // D/RM2 manquante : critère 2
+  for (const [k, code, p, cc] of td) await noteTd(ins[k]!, m[code]!, p, cc);
+}, 180_000);
+
+afterAll(async () => {
+  await db.anneeAcademique.updateMany({ where: { libelle: { startsWith: 'EX-' } }, data: { statut: 'CLOTUREE' } });
+  await app.close();
+  await db.$disconnect();
+  rmSync(stockage, { recursive: true, force: true });
+});
+
+type Ligne = { inscriptionId: string; matiereId: string } & Record<string, unknown>;
+const ligne = (lignes: Ligne[], k: string, code: string) =>
+  lignes.find((l) => l.inscriptionId === ins[k] && l.matiereId === m[code])!;
+
+describe('É-13 calcul de la session (I2-07)', () => {
+  it('droits : F-27 E (RE) ; l’opérateur et le responsable de la faculté sont refusés', async () => {
+    await post(`/sessions/${sessionId}/calculer`, 'ose').expect(403);
+    await post(`/sessions/${sessionId}/calculer`, 'rf').expect(403);
+    await get(`/sessions/${sessionId}/suivi`, 'gs').expect(403);
+  });
+
+  it('critère 2 : une note manquante → 409 CALCUL_IMPOSSIBLE avec la liste, rien n’est enregistré', async () => {
+    const r = await post(`/sessions/${sessionId}/calculer`, 're');
+    expect(r.status).toBe(409);
+    expect(r.body.code).toBe('CALCUL_IMPOSSIBLE');
+    expect(r.body.message).toContain('1');
+    expect(r.body.params.notesManquantes).toBe(1);
+    expect(r.body.params.anomalies).toEqual([
+      expect.objectContaining({
+        code: 'NOTE_MANQUANTE',
+        bloquante: true,
+        inscriptionId: ins.D,
+        codeMatiere: 'RM2',
+        matricule: expect.stringMatching(/D$/),
+      }),
+    ]);
+    expect(await db.executionCalcul.count({ where: { sessionId } })).toBe(0);
+    expect((await db.session.findUniqueOrThrow({ where: { id: sessionId } })).etat).toBe('ANONYMAT_LEVE');
+    const s = await get(`/sessions/${sessionId}/suivi`, 'ose').expect(200);
+    expect(s.body).toMatchObject({ calcul: null, executions: [], synthese: [], rattrapage: null });
+    const rm1 = s.body.completude.epreuves.find((e: { code: string }) => e.code === 'RM1');
+    expect(rm1).toMatchObject({ copies: 5, notees: 3, absentes: 1, sansNote: 1, nonRattachees: 1, tdManquants: 0 });
+    const rm2 = s.body.completude.epreuves.find((e: { code: string }) => e.code === 'RM2');
+    expect(rm2).toMatchObject({ tdManquants: 1 });
+    expect(s.body.completude.epreuves.find((e: { code: string }) => e.code === 'RM3').sansCopie).toBe(1);
+  });
+
+  it('critères 1 et 3 : calcul enregistré (exécution, empreintes, référence), transition journalisée dans la frise', async () => {
+    await noteTd(ins.D!, m.RM2!, '4', '7');
+    await post(`/sessions/${sessionId}/calculer`, 're', { version: 99 }).expect(409);
+    const r = await post(`/sessions/${sessionId}/calculer`, 're', { version: 1 }).expect(200);
+    expect(r.body.etat).toBe('CALCULEE');
+    const calcul = r.body.calcul;
+    expect(calcul).toMatchObject({ numero: 1, jeuRegles: { numero: 1 }, inscriptions: 5 });
+    expect(calcul.reference).toBe(`CALC-${jeu.libelle}-S1N-001`);
+    expect(calcul.empreinteEntrees).toMatch(/^[0-9a-f]{64}$/);
+    expect(calcul.empreinteSorties).toMatch(/^[0-9a-f]{64}$/);
+    expect(calcul.auteur).toBeTruthy();
+    const codes = calcul.anomalies.map((a: { code: string }) => a.code);
+    expect(codes).toEqual(expect.arrayContaining(['EN_TETE_NON_RATTACHE', 'SANS_COPIE', 'MOYENNE_NON_CALCULEE']));
+    expect(calcul.anomalies.every((a: { bloquante: boolean }) => !a.bloquante)).toBe(true);
+    expect(calcul.anomalies.find((a: { code: string }) => a.code === 'EN_TETE_NON_RATTACHE')).toMatchObject({
+      codeMatiere: 'RM1',
+      nombre: 1,
+    });
+    // Synthèse par matière et rattachement des admis (RG-11) : RM2 n'a aucun admis.
+    expect(r.body.synthese.find((x: { code: string }) => x.code === 'RM2')).toMatchObject({
+      inscrits: 4,
+      valides: 3,
+      nonValides: 1,
+      absents: 0,
+      tauxReussite: '75.00',
+    });
+    expect(r.body.rattrapage).toEqual({
+      etudiants: 3,
+      matieres: 2,
+      parMatiere: [
+        { code: 'RM1', intitule: 'Matière RM1', etudiants: 2 },
+        { code: 'RM3', intitule: 'Matière RM3', etudiants: 2 },
+      ],
+      sessionRattrapageId: null,
+    });
+    // Critère 3 : historique et frise.
+    const s = await get(`/sessions/${sessionId}`, 're').expect(200);
+    expect(s.body.historique.at(-1)).toMatchObject({
+      etatAvant: 'ANONYMAT_LEVE',
+      etat: 'CALCULEE',
+      action: 'CALCULER',
+    });
+    expect(s.body.frise[4]).toMatchObject({ etat: 'CALCULEE', date: expect.any(String), par: expect.any(String) });
+    expect(await db.journalAudit.count({ where: { action: 'CALCUL_EXECUTE', objetId: sessionId } })).toBe(1);
+    expect(await db.journalAudit.count({ where: { action: 'SESSION_CALCULEE', objetId: sessionId } })).toBe(1);
+    expect((await db.jeuRegles.findFirstOrThrow({ where: { anneeId: jeu.anneeId } })).fige).toBe(true);
+  });
+
+  it('L14 : un recalcul sans changement crée une nouvelle exécution de mêmes empreintes, l’ancienne est conservée', async () => {
+    const avant = (await get(`/sessions/${sessionId}/suivi`, 're').expect(200)).body.calcul;
+    const r = await post(`/sessions/${sessionId}/calculer`, 're').expect(200);
+    expect(r.body.calcul).toMatchObject({
+      numero: 2,
+      empreinteEntrees: avant.empreinteEntrees,
+      empreinteSorties: avant.empreinteSorties,
+    });
+    expect(r.body.executions.map((e: { numero: number }) => e.numero)).toEqual([2, 1]);
+    expect(await db.resultat.count({ where: { executionId: avant.id } })).toBeGreaterThan(0);
+  });
+});
+
+describe('É-14 résultats (I2-08)', () => {
+  it('par matière : valeurs du moteur (E1, E2, E5, compensation), anonymat, statistiques', async () => {
+    const r = await get(`/sessions/${sessionId}/resultats?matiere=${m.RM2}`, 're').expect(200);
+    expect(r.body.matieres).toHaveLength(1);
+    expect(r.body.matieres[0]).toMatchObject({ code: 'RM2', credits: '2', avecTd: true, ue: { code: 'RU1' } });
+    expect(ligne(r.body.lignes, 'A', 'RM2')).toMatchObject({
+      noteTd: '9.00',
+      noteExamen: '9.00',
+      noteCalculee: '9.00',
+      noteDeliberee: null,
+      statut: 'NON_VALIDE',
+      acquisition: 'COMPENSATION',
+      creditsAcquis: '2',
+      retenue: false,
+      numeroAnonymat: expect.stringMatching(/^\d{4}$/),
+    });
+    expect(ligne(r.body.lignes, 'B', 'RM2')).toMatchObject({
+      noteTd: '13.75',
+      noteCalculee: '10.66',
+      statut: 'VALIDE',
+    });
+    expect(r.body.statistiques[0]).toMatchObject({ inscrits: 4, presents: 4, valides: 3, tauxReussite: '75.00' });
+    const toutes = await get(`/sessions/${sessionId}/resultats?formation=${jeu.formationL1}`, 'gs').expect(200);
+    expect(toutes.body.matieres.map((x: { code: string }) => x.code)).toEqual(['RM1', 'RM2', 'RM3']);
+    expect(ligne(toutes.body.lignes, 'A', 'RM3')).toMatchObject({ noteTd: null, noteCalculee: '12.25' });
+    expect(ligne(toutes.body.lignes, 'A', 'RM1')).toMatchObject({ noteCalculee: '11.50', cote: expect.any(String) });
+    expect(ligne(toutes.body.lignes, 'B', 'RM1')).toMatchObject({ statut: 'ABSENT', noteCalculee: null });
+    await get(`/sessions/${sessionId}/resultats`, 'ose').expect(403);
+  });
+
+  it('critère 3 : l’enseignant ne voit que ses matières', async () => {
+    const r = await get(`/sessions/${sessionId}/resultats`, 'ens').expect(200);
+    expect(r.body.matieres.map((x: { code: string }) => x.code)).toEqual(['RM1']);
+    expect(new Set(r.body.lignes.map((l: Ligne) => l.matiereId))).toEqual(new Set([m.RM1]));
+    expect((await get(`/sessions/${sessionId}/resultats?matiere=${m.RM2}`, 'ens')).status).toBe(403);
+  });
+
+  it('critère 6 : par UE et semestre, E18 (compensation) et E19 (crédits), rang', async () => {
+    await get(`/sessions/${sessionId}/resultats/ue?formation=${jeu.formationL1}`, 'gs').expect(403);
+    await get(`/sessions/${sessionId}/resultats/ue`, 'rf').expect(400);
+    const r = await get(`/sessions/${sessionId}/resultats/ue?formation=${jeu.formationL1}`, 'rf').expect(200);
+    expect(r.body.ues.map((x: { code: string }) => x.code)).toEqual(['RU1', 'RU2', 'UE1A']);
+    const de = (k: string) => r.body.lignes.find((l: { inscriptionId: string }) => l.inscriptionId === ins[k]);
+    const ru1 = (k: string) => de(k).ues.find((x: { ueId: string }) => x.ueId === u.RU1);
+    expect(ru1('C')).toMatchObject({ moyenneCalculee: '10.00', statut: 'VALIDE', creditsAcquis: '6' });
+    expect(ru1('C').matieres.find((x: { matiereId: string }) => x.matiereId === m.RM1)).toMatchObject({
+      statut: 'NON_VALIDE',
+      compensee: true,
+    });
+    expect(ru1('D')).toMatchObject({ moyenneCalculee: '9.33', statut: 'NON_VALIDE', creditsAcquis: '2' });
+    expect(ru1('D').matieres.find((x: { matiereId: string }) => x.matiereId === m.RM2)).toMatchObject({
+      acquisition: 'NOTE',
+      compensee: false,
+    });
+    expect(de('C').semestre).toMatchObject({
+      credits: '9',
+      creditsAcquis: '9',
+      statut: 'VALIDE',
+      rang: expect.any(Number),
+    });
+    expect(de('B').semestre.moyenneCalculee).toBeNull();
+    expect(r.body.regleNonDefinie).toBe(false);
+    expect(r.body.statistiques.length).toBe(2);
+    const filtre = await get(`/sessions/${sessionId}/resultats/ue?formation=${jeu.formationL1}&ue=${u.RU2}`, 're');
+    expect(filtre.body.ues.map((x: { code: string }) => x.code)).toEqual(['RU2']);
+    await get(`/sessions/${sessionId}/resultats/ue?formation=${jeu.formationL3}`, 're').expect(200);
+    expect(
+      (await get(`/sessions/${sessionId}/resultats/ue?formation=00000000-0000-4000-8000-000000000000`, 're')).status,
+    ).toBe(404);
+  });
+
+  it('critère 2 : une décision du jury donne une note délibérée distincte, la note calculée reste consultable', async () => {
+    const d = await db.decisionJury.create({
+      data: {
+        sessionId,
+        type: 'COLLECTIVE',
+        portee: 'MATIERE',
+        referenceId: m.RM2!,
+        borneInferieure: '8.5',
+        borneSuperieure: '10',
+        noteAttribuee: '10',
+        motif: 'Décision collective de test',
+        dateJury: new Date('2002-02-01'),
+        ordre: 1,
+        saisieParId: ids.re!,
+      },
+    });
+    const avant = (await get(`/sessions/${sessionId}/suivi`, 're').expect(200)).body.calcul.empreinteEntrees;
+    const r = await post(`/sessions/${sessionId}/calculer`, 're').expect(200);
+    expect(r.body.calcul.empreinteEntrees).not.toBe(avant);
+    const l = await get(`/sessions/${sessionId}/resultats?matiere=${m.RM2}`, 're').expect(200);
+    expect(ligne(l.body.lignes, 'A', 'RM2')).toMatchObject({
+      noteCalculee: '9.00',
+      noteDeliberee: '10.00',
+      statut: 'VALIDE',
+      acquisition: 'DECISION_JURY',
+      decision: { id: d.id, dateJury: '2002-02-01T00:00:00.000Z' },
+    });
+  });
+});
+
+async function attendre(tacheId: string): Promise<{ etat: string; erreur?: { code: string } }> {
+  for (let i = 0; i < 300; i++) {
+    const r = await get(`/taches/${tacheId}`, 're').expect(200);
+    if (r.body.etat === 'TERMINEE' || r.body.etat === 'ECHEC') return r.body;
+    await new Promise((f) => setTimeout(f, 100));
+  }
+  throw new Error(`tâche ${tacheId} non terminée`);
+}
+
+const binaire = (res: request.Response, fin: (e: Error | null, corps?: Buffer) => void) => {
+  const morceaux: Buffer[] = [];
+  res.on('data', (x: Buffer) => morceaux.push(x));
+  res.on('end', () => fin(null, Buffer.concat(morceaux)));
+};
+
+describe('RESULTATS_MATIERE : PV des notes par matière (cartouche complet, tranches RG-28)', () => {
+  it('catalogue et contrôles de la demande', async () => {
+    const cat = await get('/editions/catalogue', 're').expect(200);
+    expect(cat.body.find((x: { type: string }) => x.type === 'RESULTATS_MATIERE')).toMatchObject({
+      groupe: 'PV',
+      fonction: 'F-29',
+    });
+    const demande = (compte: string, parametres: object, autres: object = {}) =>
+      post('/editions', compte, { type: 'RESULTATS_MATIERE', parametres, ...autres });
+    await demande('gs', { session: sessionId, matiere: m.RM1 }).expect(403);
+    expect((await demande('re', { session: sessionId, matiere: m.RM1, ue: u.RU1 })).status).toBe(400);
+    expect((await demande('re', { session: sessionId })).status).toBe(400);
+    const definitif = await demande('re', { session: sessionId, matiere: m.RM1 }, { definitive: true });
+    expect(definitif.status).toBe(422);
+    expect(definitif.body.message).toMatch(/définitif/);
+    const s2 = await db.matiere.findFirstOrThrow({ where: { code: 'MS2', ue: { formationId: jeu.formationL1 } } });
+    expect((await demande('re', { session: sessionId, matiere: s2.id })).status).toBe(422);
+    expect((await demande('re', { session: sessionId, ue: '00000000-0000-4000-8000-000000000000' })).status).toBe(404);
+  });
+
+  it('UE en Excel : un PV par matière, cartouche complet, tableau, répartition par tranches à la fin', async () => {
+    const r = await post('/editions', 're', {
+      type: 'RESULTATS_MATIERE',
+      parametres: { session: sessionId, ue: u.RU1 },
+      format: 'xlsx',
+    }).expect(202);
+    expect((await attendre(r.body.tacheId)).etat).toBe('TERMINEE');
+    const doc = await db.documentEdite.findUniqueOrThrow({ where: { id: r.body.editionId } });
+    const execution = await db.executionCalcul.findFirstOrThrow({ where: { sessionId }, orderBy: { numero: 'desc' } });
+    expect(doc.executionId).toBe(execution.id);
+    const f = await http()
+      .get(api(`/editions/${r.body.editionId}/fichier`))
+      .set('Cookie', c.re!)
+      .buffer(true)
+      .parse(binaire)
+      .expect(200);
+    const classeur = new ExcelJS.Workbook();
+    await classeur.xlsx.load(f.body as unknown as ArrayBuffer);
+    expect(classeur.worksheets.map((w) => w.name)).toEqual(['RM1', 'RM1 tranches', 'RM2', 'RM2 tranches']);
+    const lignes: unknown[][] = [];
+    classeur.getWorksheet('RM1')!.eachRow((x) => lignes.push((x.values as unknown[]).slice(1)));
+    const texte = JSON.stringify(lignes);
+    for (const attendu of [
+      'PROCÈS-VERBAL DES NOTES',
+      jeu.libelle,
+      'Semestre 1',
+      'Normale',
+      'Provisoire',
+      'Licence',
+      'UE de rattachement',
+      'RU1 – UE RU1 (6 crédits)',
+      'matière 1 sur 2',
+      'NDONG Paul',
+      'EE 70 % – TD 30 %',
+      execution.reference,
+      `/ RM1 / SN`,
+      'Inscrits : 4',
+    ])
+      expect(texte).toContain(attendu);
+    expect(texte).toContain('ALPHA Essai');
+    expect(texte).toContain('"AB"');
+    const tranches: unknown[][] = [];
+    classeur.getWorksheet('RM1 tranches')!.eachRow((x) => tranches.push((x.values as unknown[]).slice(1)));
+    expect(JSON.stringify(tranches)).toContain('[18 – 20]');
+  });
+
+  const decrirePdf = chromiumDisponible() ? it : it.skip;
+  if (!chromiumDisponible()) console.warn('Chromium absent : test du PV en PDF réel ignoré.');
+  decrirePdf(
+    'PDF définitif après publication : %PDF, référence PV',
+    async () => {
+      await db.session.update({ where: { id: sessionId }, data: { etat: 'PUBLIEE' } });
+      const r = await post('/editions', 're', {
+        type: 'RESULTATS_MATIERE',
+        parametres: { session: sessionId, matiere: m.RM1 },
+        definitive: true,
+      }).expect(202);
+      expect((await attendre(r.body.tacheId)).etat).toBe('TERMINEE');
+      const doc = await db.documentEdite.findUniqueOrThrow({ where: { id: r.body.editionId } });
+      expect(doc.reference).toMatch(/-PV-\d{4}-\d{4}$/);
+      await db.session.update({ where: { id: sessionId }, data: { etat: 'CALCULEE' } });
+    },
+    60_000,
+  );
+});
+
+describe('É-13 critère 4 : session de rattrapage, épreuves des seules matières concernées, calcul SR', () => {
+  let sr = '';
+  it('création depuis la session normale publiée (F-32 V)', async () => {
+    expect((await post(`/sessions/${sessionId}/rattrapage`, 're')).body.code).toBe('ETAT_SESSION_INVALIDE');
+    await db.session.update({ where: { id: sessionId }, data: { etat: 'PUBLIEE' } });
+    await post(`/sessions/${sessionId}/rattrapage`, 'ose').expect(403);
+    const r = await post(`/sessions/${sessionId}/rattrapage`, 're').expect(201);
+    sr = r.body.id;
+    expect(r.body).toMatchObject({ type: 'RATTRAPAGE', etat: 'OUVERTE', semestre: 1 });
+    const epreuves = await db.epreuve.findMany({ where: { sessionId: sr }, orderBy: { codeMatiere: 'asc' } });
+    expect(epreuves.map((e) => e.codeMatiere)).toEqual(['RM1', 'RM3']);
+    expect((await post(`/sessions/${sessionId}/rattrapage`, 're')).body.code).toBe('DOUBLON');
+    expect((await get(`/sessions/${sessionId}/suivi`, 're').expect(200)).body.rattrapage.sessionRattrapageId).toBe(sr);
+    expect((await post(`/sessions/${sr}/rattrapage`, 're')).status).toBe(409);
+  });
+
+  it('calcul de la session de rattrapage (E9 : la note SR remplace l’examen, TD conservé, « (R) »)', async () => {
+    await sessionEnAnonymatLeve('RATTRAPAGE', sr);
+    const e = new Map((await db.epreuve.findMany({ where: { sessionId: sr } })).map((x) => [x.codeMatiere, x.id]));
+    await copie(e.get('RM1')!, ins.B!, '11');
+    await copie(e.get('RM1')!, ins.D!, '11');
+    await copie(e.get('RM3')!, ins.B!, '12');
+    const suivi = await get(`/sessions/${sr}/suivi`, 're').expect(200);
+    expect(suivi.body.completude.epreuves.find((x: { code: string }) => x.code === 'RM3').sansCopie).toBe(1);
+    const r = await post(`/sessions/${sr}/calculer`, 're').expect(200);
+    expect(r.body.calcul.reference).toBe(`CALC-${jeu.libelle}-S1R-001`);
+    expect(r.body.rattrapage).toBeNull();
+    const l = await get(`/sessions/${sr}/resultats?matiere=${m.RM1}`, 're').expect(200);
+    expect(ligne(l.body.lignes, 'B', 'RM1')).toMatchObject({
+      noteExamen: '11.00',
+      noteTd: '18.00',
+      noteCalculee: '13.10',
+      mentionRattrapage: '(R)',
+      statut: 'VALIDE',
+    });
+  });
+});

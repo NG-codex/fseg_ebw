@@ -9,7 +9,7 @@
 - Gauche : formulaire.
 - Droite : **aperçu en direct** de l'en-tête et du cartouche sur une page de PV fictive (gabarit PV_UE avec données d'exemple).
 - Bas : historique des versions (version, date d'effet, auteur, validé par, « Voir »).
-- Aperçu : `POST /etablissement/apercu` (brouillon en cours et type de document) renvoie en phase 1 les **données** de l'aperçu (en-tête, signataires, pied de page et mention du type, éléments automatiques actifs et leur position) ; l'image rendue par le gabarit viendra avec le moteur d'édition (I1-10).
+- Aperçu : `POST /etablissement/apercu` (brouillon en cours et type de document) renvoie en phase 1 les **données** de l'aperçu (en-tête, signataires, pied de page et mention du type, éléments automatiques actifs et leur position) ; l'image rendue vient de `POST /etablissement/apercu/rendu?format=png|pdf` (même corps, F-57 L) : PNG de la première page ou PDF A4 d'une page d'exemple (gabarit des listes en attendant le gabarit PV), avec l'en-tête, le cartouche, les signataires et le pied du type choisi, filigrane « APERÇU ».
 
 ## Champs
 | Champ | Règle |

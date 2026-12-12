@@ -21,6 +21,9 @@ export function chromiumDisponible(): boolean {
   }
 }
 
+// Page A4 à 96 points par pouce (210 × 297 mm).
+const A4_PX = { largeur: 794, hauteur: 1123 };
+
 @Injectable()
 export class NavigateurPdf implements OnApplicationShutdown {
   private navigateur: Promise<Browser> | undefined;
@@ -57,6 +60,33 @@ export class NavigateurPdf implements OnApplicationShutdown {
         footerTemplate: o.pied,
         margin: { top: '10mm', bottom: '22mm', left: '12mm', right: '12mm' },
       });
+    } finally {
+      await contexte.close();
+    }
+  }
+
+  // Image PNG de la première page (aperçu d'É-21) : page A4 à l'écran, marges de l'impression, pied de page posé au
+  // bas de la page (le pied de Chromium n'existe qu'à l'impression) avec « Page 1 sur 1 ».
+  async capturer(html: string, o: OptionsImpression): Promise<Buffer> {
+    const navigateur = await this.ouvrir();
+    const largeur = o.paysage ? A4_PX.hauteur : A4_PX.largeur;
+    const hauteur = o.paysage ? A4_PX.largeur : A4_PX.hauteur;
+    const contexte = await navigateur.newContext({
+      javaScriptEnabled: false,
+      offline: true,
+      viewport: { width: largeur, height: hauteur },
+      deviceScaleFactor: 1.5,
+    });
+    try {
+      const page = await contexte.newPage();
+      await page.emulateMedia({ media: 'print' });
+      const pied = o.pied.replace(/<span class="(pageNumber|totalPages)"><\/span>/g, '1');
+      const cadre =
+        '<style>body { padding: 10mm 12mm 22mm; min-height: 297mm; } ' +
+        '.apercu-pied { position: fixed; left: 0; right: 0; bottom: 4mm; display: flex; }</style>' +
+        `<div class="apercu-pied">${pied}</div>`;
+      await page.setContent(html.replace('</body>', `${cadre}</body>`), { waitUntil: 'load' });
+      return await page.screenshot({ type: 'png', clip: { x: 0, y: 0, width: largeur, height: hauteur } });
     } finally {
       await contexte.close();
     }

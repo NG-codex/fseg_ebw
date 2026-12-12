@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest';
+import { ParametresResultatsMatiereSchema } from './editions.js';
+import {
+  AnomalieCalculSchema,
+  CalculSessionSchema,
+  ResultatsRequeteSchema,
+  ResultatsUeRequeteSchema,
+  SuiviSessionSchema,
+} from './resultats.js';
+
+const id = '00000000-0000-4000-8000-000000000000';
+
+describe('contrats du calcul et des résultats (É-13, É-14)', () => {
+  it('CalculSessionSchema : version facultative, entière et positive', () => {
+    expect(CalculSessionSchema.parse({})).toEqual({});
+    expect(CalculSessionSchema.safeParse({ version: 0 }).success).toBe(false);
+  });
+
+  it('ResultatsRequeteSchema et ResultatsUeRequeteSchema : filtres en identifiants, formation obligatoire par UE', () => {
+    expect(ResultatsRequeteSchema.parse({ matiere: id })).toEqual({ matiere: id });
+    expect(ResultatsRequeteSchema.safeParse({ ue: 'x' }).success).toBe(false);
+    expect(ResultatsUeRequeteSchema.safeParse({}).success).toBe(false);
+    expect(ResultatsUeRequeteSchema.parse({ formation: id })).toEqual({ formation: id });
+  });
+
+  it('AnomalieCalculSchema et SuiviSessionSchema : formes servies au suivi', () => {
+    const anomalie = {
+      code: 'SANS_COPIE',
+      bloquante: false,
+      inscriptionId: null,
+      matricule: null,
+      nomsPrenoms: null,
+      matiereId: null,
+      codeMatiere: 'M1',
+      nombre: 2,
+      detail: 'inscrits sans copie comptés absents',
+    };
+    expect(AnomalieCalculSchema.parse(anomalie)).toEqual(anomalie);
+    expect(AnomalieCalculSchema.safeParse({ ...anomalie, code: 'AUTRE' }).success).toBe(false);
+    const suivi = {
+      sessionId: id,
+      etat: 'ANONYMAT_LEVE',
+      type: 'NORMALE',
+      version: 1,
+      completude: { epreuves: [], anomalies: 0 },
+      calcul: null,
+      executions: [],
+      synthese: [],
+      rattrapage: null,
+    };
+    expect(SuiviSessionSchema.parse(suivi)).toEqual(suivi);
+  });
+
+  it('ParametresResultatsMatiereSchema : une matière ou une UE, pas les deux ni aucune', () => {
+    expect(ParametresResultatsMatiereSchema.parse({ session: id, matiere: id })).toEqual({ session: id, matiere: id });
+    expect(ParametresResultatsMatiereSchema.parse({ session: id, ue: id })).toEqual({ session: id, ue: id });
+    const deux = ParametresResultatsMatiereSchema.safeParse({ session: id, matiere: id, ue: id });
+    expect(deux.success ? [] : deux.error.issues.map((i) => i.message)).toEqual(['erreurs.editions.matiereOuUe']);
+    expect(ParametresResultatsMatiereSchema.safeParse({ session: id }).success).toBe(false);
+  });
+});

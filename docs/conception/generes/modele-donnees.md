@@ -284,7 +284,7 @@ erDiagram
 
 **Contraintes d'unicité** : unicité (ueId, code).
 
-**Relations** : appartient à **Ue** (plusieurs Matiere pour un Ue) par la clé étrangère `ueId` ; est référencée par **AffectationEnseignement** (un Matiere pour plusieurs AffectationEnseignement) par `AffectationEnseignement.matiereId` ; est référencée par **LigneProgramme** (un Matiere pour plusieurs LigneProgramme) par `LigneProgramme.matiereId` ; est référencée par **Acquis** (un Matiere pour plusieurs Acquis) par `Acquis.matiereId` (facultative) ; est référencée par **NoteTd** (un Matiere pour plusieurs NoteTd) par `NoteTd.matiereId` ; est référencée par **Epreuve** (un Matiere pour plusieurs Epreuve) par `Epreuve.matiereId`.
+**Relations** : appartient à **Ue** (plusieurs Matiere pour un Ue) par la clé étrangère `ueId` ; est référencée par **AffectationEnseignement** (un Matiere pour plusieurs AffectationEnseignement) par `AffectationEnseignement.matiereId` ; est référencée par **LigneProgramme** (un Matiere pour plusieurs LigneProgramme) par `LigneProgramme.matiereId` ; est référencée par **Acquis** (un Matiere pour plusieurs Acquis) par `Acquis.matiereId` (facultative) ; est référencée par **NoteTd** (un Matiere pour plusieurs NoteTd) par `NoteTd.matiereId` ; est référencée par **SaisieTd** (un Matiere pour plusieurs SaisieTd) par `SaisieTd.matiereId` ; est référencée par **Epreuve** (un Matiere pour plusieurs Epreuve) par `Epreuve.matiereId`.
 
 ### Table Enseignant
 
@@ -847,10 +847,10 @@ erDiagram
 | inscriptionId | TEXT | FK → Inscription.id | oui |  | Référence vers la table Inscription |
 | matiereId | TEXT | FK → Matiere.id | oui |  | Référence vers la table Matiere |
 | version | INTEGER |  | oui |  | Numéro de version de la ligne (contrôle des modifications simultanées : 409 VERSION_PERIMEE) |
-| presenceParticipation | NUMERIC(4,2) |  | oui |  | 0 à 8 (bornes lues dans le jeu de règles) |
-| controleContinu | NUMERIC(4,2) |  | oui |  | 0 à 12 |
-| total | NUMERIC(5,2) |  | oui |  | calculé |
-| motif | TEXT |  | non |  | obligatoire si version > 1 |
+| presenceParticipation | NUMERIC(4,2) |  | non |  | 0 à presenceMax (8) ; toujours nul en CC_SEUL |
+| controleContinu | NUMERIC(4,2) |  | non |  | 0 à controleContinuMax (12), ou ccSeulMax (20) en CC_SEUL |
+| total | NUMERIC(5,2) |  | non |  | note de TD calculée (RG-01) ; nulle tant que la ligne est incomplète |
+| motif | TEXT |  | non |  | obligatoire pour une correction (valeur déjà saisie modifiée) |
 | validee | BOOLEAN |  | oui | false |  |
 | valideeParId | TEXT |  | non |  |  |
 | auteurId | TEXT |  | oui |  | Utilisateur qui a fait l'opération |
@@ -858,6 +858,8 @@ erDiagram
 | creeLe | TIMESTAMP |  | oui | date et heure courantes | Date et heure de création |
 
 **Contraintes d'unicité** : unicité (inscriptionId, matiereId, version).
+
+**Index** : (matiereId).
 
 **Relations** : appartient à **Inscription** (plusieurs NoteTd pour un Inscription) par la clé étrangère `inscriptionId` ; appartient à **Matiere** (plusieurs NoteTd pour un Matiere) par la clé étrangère `matiereId`.
 
@@ -945,11 +947,20 @@ erDiagram
 | --- | --- | --- | --- | --- | --- |
 | id | UUID (texte) | PK | oui | UUID généré | Identifiant technique de la ligne |
 | sessionId | TEXT | FK → Session.id | oui |  | Référence vers la table Session |
+| numero | INTEGER |  | oui |  | rang de l'exécution dans la session (1, 2…) : la plus haute fait foi, les précédentes sont conservées |
+| reference | TEXT | unique | oui |  | CALC-<année>-S<semestre><N\|R>-<numéro> : référence du calcul imprimée sur les documents |
 | jeuReglesId | TEXT | FK → JeuRegles.id | oui |  | Référence vers la table JeuRegles |
-| empreinteEntrees | TEXT |  | oui |  | SHA-256 des données d'entrée normalisées |
-| anomalies | JSONB |  | oui |  | liste renvoyée par le moteur |
+| empreinteEntrees | TEXT |  | oui |  | SHA-256 des données d'entrée normalisées (moteur, A1) |
+| empreinteSorties | TEXT |  | oui |  | SHA-256 de la sérialisation canonique des sorties du moteur |
+| anomalies | JSONB |  | oui |  | liste renvoyée par le moteur (non bloquantes), complétée par le service (en-têtes non rattachés, copies absentes) |
+| statistiques | JSONB |  | oui |  |  |
+| classement | JSONB |  | oui |  |  |
+| admisRattrapage | JSONB |  | oui |  |  |
+| acquisACreer | JSONB |  | oui |  |  |
 | lanceParId | TEXT |  | oui |  |  |
 | creeLe | TIMESTAMP |  | oui | date et heure courantes | Date et heure de création |
+
+**Contraintes d'unicité** : unicité (sessionId, numero).
 
 **Relations** : appartient à **Session** (plusieurs ExecutionCalcul pour un Session) par la clé étrangère `sessionId` ; appartient à **JeuRegles** (plusieurs ExecutionCalcul pour un JeuRegles) par la clé étrangère `jeuReglesId` ; est référencée par **Resultat** (un ExecutionCalcul pour plusieurs Resultat) par `Resultat.executionId`.
 
@@ -963,19 +974,31 @@ erDiagram
 | executionId | TEXT | FK → ExecutionCalcul.id | oui |  | Référence vers la table ExecutionCalcul |
 | niveau | énumération NiveauResultat |  | oui |  | valeurs : MATIERE, UE, SEMESTRE, ANNEE |
 | referenceId | TEXT |  | oui |  | id de la matière, de l'UE, ou "S1"/"S2"/"ANNEE" |
+| ueId | TEXT |  | non |  | matière : UE de rattachement |
+| typeLigne | énumération TypeLigneProgramme |  | non |  | matière : ligne du programme (COURANTE, REPRISE, DETTE) ; valeurs : COURANTE, REPRISE, DETTE |
+| dispensee | BOOLEAN |  | oui | false | matière acquise reprise telle quelle (RG-20) |
 | noteTd | NUMERIC(5,2) |  | non |  |  |
+| noteTpe | NUMERIC(5,2) |  | non |  |  |
 | noteExamen | NUMERIC(5,2) |  | non |  |  |
+| noteExamenDeliberee | NUMERIC(5,2) |  | non |  | décision NOTE_EXAMEN (RG-13) |
 | noteCalculee | NUMERIC(5,2) |  | non |  |  |
 | noteDeliberee | NUMERIC(5,2) |  | non |  |  |
 | decisionId | TEXT | FK → DecisionJury.id | non |  | Référence vers la table DecisionJury |
-| statut | énumération StatutResultat |  | oui |  | État de la ligne ; valeurs : VALIDE, NON_VALIDE, ABSENT, INCOMPLET |
+| statut | énumération StatutResultat |  | non |  | null pour le bilan de l'année (passage RG-12 non défini, Q7) ; valeurs : VALIDE, NON_VALIDE, ABSENT, INCOMPLET |
+| acquisition | énumération Acquisition |  | non |  | matière (ou UE) acquise : par la note, par compensation, par dispense, par le jury ; valeurs : NOTE, COMPENSATION, DISPENSE, DECISION_JURY |
+| credits | NUMERIC(5,2) |  | non |  | crédits de la matière, de l'UE ou du semestre |
+| creditsCalcules | NUMERIC(5,2) |  | non |  | année : crédits avant décision du jury |
 | creditsAcquis | NUMERIC(5,2) |  | non |  |  |
 | lettre | TEXT |  | non |  | cote de la moyenne (A+ à F) selon la grille de notation (RG-27) |
 | points | NUMERIC(3,2) |  | non |  | grade points de la cote (0 à 4), pour la moyenne pondérée sur 4 |
 | mention | TEXT |  | non |  | mention de la grille (EXCELLENT … ECHEC) |
+| mentionEn | TEXT |  | non |  | mention de la grille en anglais |
+| mentionRattrapage | TEXT |  | non |  | « (R) » : matière recomposée en rattrapage (RG-23b) |
 | mgp | NUMERIC(3,2) |  | non |  | moyenne pondérée sur 4, au niveau semestre, année ou cycle |
 
 **Contraintes d'unicité** : unicité (inscriptionId, sessionId, niveau, referenceId, executionId).
+
+**Index** : (executionId, niveau, referenceId).
 
 **Relations** : appartient à **Inscription** (plusieurs Resultat pour un Inscription) par la clé étrangère `inscriptionId` ; appartient à **Session** (plusieurs Resultat pour un Session) par la clé étrangère `sessionId` ; appartient à **ExecutionCalcul** (plusieurs Resultat pour un ExecutionCalcul) par la clé étrangère `executionId` ; appartient à **DecisionJury** (plusieurs Resultat pour un DecisionJury) par la clé étrangère `decisionId`.
 
@@ -1168,6 +1191,7 @@ erDiagram
 | lignesRejetees | INTEGER |  | oui | 0 |  |
 | rapport | JSONB |  | oui |  | lignes rejetées + motifs, différences ; pour PARAMETRAGE : par feuille |
 | anneeId | TEXT |  | non |  | PARAMETRAGE : année paramétrée |
+| matiereId | TEXT |  | non |  | NOTES_TD : matière dont le fichier porte les notes |
 | versionModele | TEXT |  | non |  | PARAMETRAGE : version du modèle de classeur (contrôle de structure) |
 | empreinteFichier | TEXT |  | non |  | SHA-256 du fichier chargé, archivé avec son rapport |
 | auteurId | TEXT |  | oui |  | Utilisateur qui a fait l'opération |
@@ -1206,6 +1230,10 @@ erDiagram
     string id PK
     string sessionId FK
   }
+  SaisieTd {
+    string id PK
+    string matiereId FK
+  }
   SessionConnexion {
     string id PK
     string utilisateurId FK
@@ -1228,6 +1256,7 @@ erDiagram
     string lotId FK
   }
   Session ||--o{ HistoriqueEtatSession : "sessionId"
+  Matiere ||--o| SaisieTd : "matiereId"
   Utilisateur ||--o{ SessionConnexion : "utilisateurId"
   PosteHorsLigne ||--o{ LotSynchronisation : "posteId"
   LotLecture ||--o{ ChampLu : "lotId"
@@ -1249,6 +1278,20 @@ erDiagram
 **Index** : (sessionId, le).
 
 **Relations** : appartient à **Session** (plusieurs HistoriqueEtatSession pour un Session) par la clé étrangère `sessionId`.
+
+### Table SaisieTd
+
+| Colonne | Type SQL | Clé | Obligatoire | Valeur par défaut | Description |
+| --- | --- | --- | --- | --- | --- |
+| id | UUID (texte) | PK | oui | UUID généré | Identifiant technique de la ligne |
+| matiereId | TEXT | FK → Matiere.id, unique | oui |  | Référence vers la table Matiere |
+| termineeLe | TIMESTAMP |  | non |  |  |
+| termineeParId | TEXT |  | non |  |  |
+| valideeLe | TIMESTAMP |  | non |  |  |
+| valideeParId | TEXT |  | non |  |  |
+| version | INTEGER |  | oui | 1 | Numéro de version de la ligne (contrôle des modifications simultanées : 409 VERSION_PERIMEE) |
+
+**Relations** : appartient à **Matiere** (plusieurs SaisieTd pour un Matiere) par la clé étrangère `matiereId`.
 
 ### Table SessionConnexion
 
@@ -1393,6 +1436,7 @@ erDiagram
 | StatutPresence | PRESENT, ABSENT |
 | StatutResultat | VALIDE, NON_VALIDE, ABSENT, INCOMPLET |
 | NiveauResultat | MATIERE, UE, SEMESTRE, ANNEE |
+| Acquisition | NOTE, COMPENSATION, DISPENSE, DECISION_JURY |
 | TypeDecision | COLLECTIVE, INDIVIDUELLE |
 | PorteeDecision | NOTE_EXAMEN, MATIERE, UE, SEMESTRE, CREDITS_ANNUELS |
 | StatutDecision | ACTIVE, ANNULEE |

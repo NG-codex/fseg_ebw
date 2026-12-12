@@ -8,6 +8,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
   Res,
   UploadedFile,
   UseInterceptors,
@@ -15,6 +16,7 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Response } from 'express';
 import {
+  ApercuRenduRequeteSchema,
   ApercuRequeteSchema,
   EtablissementModificationSchema,
   EtablissementSaisieSchema,
@@ -29,13 +31,17 @@ import {
 } from '@fseg/contrats';
 import { corps } from '../commun/validation.js';
 import { Droit, Public } from '../comptes/droits.js';
+import { ApercuService } from '../editions/apercu.service.js';
 import { EtablissementService } from './etablissement.service.js';
 
 const TAILLE_MAX_LOGO = 2 * 1024 * 1024; // É-21 : 2 Mo
 
 @Controller('etablissement')
 export class EtablissementController {
-  constructor(private readonly etablissement: EtablissementService) {}
+  constructor(
+    private readonly etablissement: EtablissementService,
+    private readonly apercus: ApercuService,
+  ) {}
 
   // Version en vigueur (celle que reçoivent les éditions, invariant 9).
   @Get()
@@ -98,6 +104,20 @@ export class EtablissementController {
   @HttpCode(200)
   apercu(@Body(corps(ApercuRequeteSchema)) r: ApercuRequete): Apercu {
     return this.etablissement.apercu(r);
+  }
+
+  // Aperçu rendu par le moteur d'édition (I1-05) : image PNG de la première page d'exemple, ou PDF A4.
+  @Post('apercu/rendu')
+  @Droit('F-57', 'L')
+  @HttpCode(200)
+  async apercuRendu(
+    @Body(corps(ApercuRequeteSchema)) r: ApercuRequete,
+    @Query(corps(ApercuRenduRequeteSchema)) q: { format: 'png' | 'pdf' },
+    @Res() res: Response,
+  ): Promise<void> {
+    const rendu = await this.apercus.rendre(r, q.format);
+    res.setHeader('Cache-Control', 'no-store');
+    res.type(rendu.type).send(rendu.contenu);
   }
 
   @Post('logos')

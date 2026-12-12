@@ -48,7 +48,8 @@
       "SEPARATION_ANONYMAT": "You entered the script headers of this exam (or viewed its anonymity number – student correspondence): you cannot enter or view its marks before anonymity is lifted, and vice versa.",
       "SAISIE_INCOMPLETE": "The check cannot be done: some exams are incomplete (entry not finished or scripts without a mark).",
       "CONTROLE_MANQUANT": "Anonymity cannot be lifted: some exams do not have both checks (associations and marks).",
-      "MATIERE_ACQUISE": "The student has already passed this course: no new script can be recorded."
+      "MATIERE_ACQUISE": "The student has already passed this course: no new script can be recorded.",
+      "CALCUL_IMPOSSIBLE": "Calculation impossible: {{n}} blocking issue(s), including {{notesManquantes}} missing mark(s). Correct them and run the calculation again; nothing was saved."
     },
     "motDePasse": {
       "tropCourt": "The password must be at least 10 characters long.",
@@ -101,8 +102,20 @@
         "anneeBacIgnoree": "Diploma year “{{valeur}}” ignored (four digits expected).",
         "montantFraisInattendu": "Fees for the year of {{montant}} FCFA (expected: {{attendu}} FCFA).",
         "moratoireASaisir": "Moratorium noted (“{{valeur}}”): record it in the moratoria screen with the Dean's decision.",
-        "identiteACorriger": "The identity differs from the recorded one: the import does not change it; make an identity correction."
-      }
+        "identiteACorriger": "The identity differs from the recorded one: the import does not change it; make an identity correction.",
+        "noteIllisible": "The value \"{{valeur}}\" ({{champ}}) is not a mark (positive number, at most two decimals).",
+        "noteMaximum": "{{champ}} {{valeur}} is above the maximum of {{max}}.",
+        "totalDifferent": "The TD/20 mark ({{total}}) differs from the computed mark ({{somme}}).",
+        "presenceCcSeul": "Continuous assessment only: fill in the TD/20 mark only, not the attendance mark.",
+        "detailTdExige": "Course with attendance: fill in both attendance and continuous assessment marks (TD/20 alone is not enough).",
+        "matriculeNonInscrit": "Registration number {{matricule}} is not enrolled this year.",
+        "horsProgrammeTd": "The course is not in the validated programme of student {{matricule}}.",
+        "matiereAcquise": "Student {{matricule}} has already passed this course.",
+        "sansNote": "No mark on this line: nothing is imported for this student.",
+        "notesInchangees": "Marks identical to those already recorded.",
+        "noteIncomplete": "Incomplete line: the tutorial mark will be computed once both marks are entered."
+      },
+      "toutOuRien": "The file contains {{rejetees}} rejected line(s): correct them and import again. Nothing was written."
     },
     "etudiant": {
       "telephone": "Invalid telephone number (example: +237 6 91 22 48 15).",
@@ -255,11 +268,37 @@
       "periode": "The end date must follow the start date.",
       "date": "Enter a date in the YYYY-MM-DD format.",
       "navigateurIndisponible": "The PDF printing engine is not available on the server. Inform the administrator.",
-      "fichierAbsent": "The file of this document cannot be found on the server. Inform the administrator."
+      "fichierAbsent": "The file of this document cannot be found on the server. Inform the administrator.",
+      "matiereOuUe": "Choose a course or a teaching unit (only one of the two).",
+      "pvDefinitif": "The marks report can only be issued as final after the session has been deliberated or published."
     },
     "taches": {
       "echec": "The processing failed. Start it again or inform the administrator, quoting reference {{correlation}}.",
       "typeInconnu": "This processing is not supported by the server."
+    },
+    "notesTd": {
+      "valeurRequise": "Enter at least one mark.",
+      "maximum": "Maximum {{max}}.",
+      "sansTd": "This course has no tutorials.",
+      "presenceSansObjet": "This course is graded on continuous assessment only: no attendance and participation mark.",
+      "horsProgramme": "This student does not take this course (programme not validated or course not in the programme).",
+      "matiereAcquise": "Student {{matricule}} has already passed course {{code}}: no tutorial mark can be entered.",
+      "motifCorrection": "Changing a mark already entered requires a reason.",
+      "matiereValidee": "The tutorial marks of this course are validated: only the head of examinations can still correct them.",
+      "nonValidee": "The tutorial marks of this course are not validated: correct them through data entry.",
+      "dejaValidee": "The tutorial marks of this course are already validated.",
+      "manquantes": "{{manquants}} tutorial mark(s) missing: validation is not possible.",
+      "nonTerminee": "First finish data entry and print the list of tutorial marks.",
+      "aucunEtudiant": "No student is enrolled in this course.",
+      "anneeCloturee": "Academic year {{annee}} is closed: tutorial marks can no longer be changed.",
+      "matiereRequise": "Choose the course of the tutorial marks."
+    },
+    "resultats": {
+      "sansJeuRegles": "No validated rule set is in force for this year: have the assessment rules validated before the calculation.",
+      "nonCalcule": "The session has not been calculated yet.",
+      "rattrapageNormale": "The resit session is created from a normal session.",
+      "sansAdmisRattrapage": "No student is admitted to the resit: there is no resit session to create.",
+      "matiereHorsSession": "This course or teaching unit does not belong to the session's semester."
     }
   },
   "imports": {
@@ -301,6 +340,29 @@
       "feuille": "Rejected",
       "ligne": "ROW",
       "motif": "REASON FOR REJECTION"
+    },
+    "notesTd": {
+      "colonnes": {
+        "matricule": "REGISTRATION NUMBER",
+        "nomsPrenoms": "SURNAMES AND FIRST NAMES",
+        "presenceParticipation": "AP MARK (attendance and participation)",
+        "controleContinu": "CA MARK (continuous assessment)",
+        "total": "TUTORIAL MARK/20"
+      },
+      "modele": {
+        "numero": "No.",
+        "matricule": "REGISTRATION NUMBER",
+        "nomsPrenoms": "SURNAMES AND FIRST NAMES",
+        "niveau": "LEVEL",
+        "specialite": "SPECIALITY",
+        "matiere": "COURSE TITLE",
+        "presenceParticipation": "AP MARK/{{max}}",
+        "controleContinu": "CA MARK/{{max}}",
+        "total": "TUTORIAL MARK/20",
+        "codeMatiere": "COURSE CODE",
+        "annee": "YEAR",
+        "controle": "CHECK"
+      }
     }
   },
   "autorisations": {
@@ -340,15 +402,24 @@
     "libelles": {
       "LISTE_ETUDIANTS": "List of students",
       "LISTE_PAIEMENTS": "List of payments",
-      "LISTE_AUTORISES": "Students allowed to sit examinations"
+      "LISTE_AUTORISES": "Students allowed to sit examinations",
+      "RESULTATS_MATIERE": "Marks report by course",
+      "NOTES_TD": "Tutorial marks",
+      "LISTE_ANONYMATS": "List of anonymous numbers",
+      "LISTE_NOTES_ANONYMAT": "List of marks by anonymous number"
     },
     "titres": {
       "LISTE_ETUDIANTS": "LIST OF STUDENTS",
       "LISTE_PAIEMENTS": "LIST OF PAYMENTS",
-      "LISTE_AUTORISES": "LIST OF STUDENTS ALLOWED TO SIT EXAMINATIONS"
+      "LISTE_AUTORISES": "LIST OF STUDENTS ALLOWED TO SIT EXAMINATIONS",
+      "RESULTATS_MATIERE": "MARKS REPORT",
+      "NOTES_TD": "LIST OF TUTORIAL MARKS",
+      "LISTE_ANONYMATS": "CHECK LIST OF ANONYMOUS NUMBERS",
+      "LISTE_NOTES_ANONYMAT": "CHECK LIST OF MARKS BY ANONYMOUS NUMBER"
     },
     "groupes": {
-      "LISTES": "Lists"
+      "LISTES": "Lists",
+      "PV": "Reports"
     },
     "parametres": {
       "annee": "Academic year",
@@ -358,7 +429,11 @@
       "semestre": "Semester",
       "du": "From",
       "au": "To",
-      "banque": "Bank"
+      "banque": "Bank",
+      "session": "Examination session",
+      "ue": "Teaching unit",
+      "matiere": "Course",
+      "epreuve": "Examination"
     },
     "colonnes": {
       "numero": "No.",
@@ -377,7 +452,27 @@
       "totalPaye": "Total paid (FCFA)",
       "seuil": "Threshold (FCFA)",
       "resteAPayer": "Balance due (FCFA)",
-      "moratoire": "Payment deferral"
+      "moratoire": "Payment deferral",
+      "anonymat": "Anon.",
+      "examen": "Exam /20",
+      "td": "TD /20",
+      "moyenne": "Avg /20",
+      "credit": "Credit",
+      "decision": "Dec",
+      "cote": "Grade",
+      "mention": "Remark",
+      "niveauInscription": "Level of enrolment",
+      "trancheNotes": "Mark range",
+      "effectif": "Number",
+      "pourcentage": "% of total",
+      "effectifCumule": "Cumulative number",
+      "pourcentageCumule": "Cumulative %",
+      "numeroAnonymat": "Anonymous no.",
+      "note": "Mark /20",
+      "presenceParticipation": "Attendance and participation",
+      "controleContinu": "Continuous assessment",
+      "totalTd": "Tutorial total /20",
+      "observation": "Remark"
     },
     "cartouche": {
       "cycle": "Cycle",
@@ -393,7 +488,31 @@
       "du": "from {{date}}",
       "au": "until {{date}}",
       "duAu": "from {{du}} to {{au}}",
-      "etiquette": "{{libelle}}:"
+      "etiquette": "{{libelle}}:",
+      "session": "Session",
+      "statut": "Status",
+      "ue": "Teaching unit",
+      "matiere": "Course",
+      "ponderation": "Weighting",
+      "enseignant": "Lecturer in charge",
+      "reference": "Reference",
+      "calcul": "Calculation",
+      "dateJury": "Jury of",
+      "sessions": {
+        "NORMALE": "Regular",
+        "RATTRAPAGE": "Resit"
+      },
+      "intitule": "{{code}} — {{intitule}} ({{credits}} credits)",
+      "enseignantResponsable": "Lecturer in charge",
+      "chargesTd": "Tutorial lecturer(s)",
+      "dateEpreuve": "Examination date",
+      "formations": "Programmes",
+      "saisiPar": "Entered by",
+      "controlePar": "Checked by",
+      "finSaisie": "Entry closed",
+      "dateHeure": "{{date}} at {{heure}}",
+      "nonRenseigne": "—",
+      "enCours": "entry in progress"
     },
     "editionDu": "Printed on: {{date}}",
     "editionDuHeure": "Printed on: {{date}} at {{heure}}",
@@ -415,13 +534,135 @@
       "dateEdition": "Printed on {{date}}",
       "reference": "Ref. {{reference}}",
       "versionEntete": "Header v{{version}}",
-      "referenceCalcul": "Calculation {{reference}}"
+      "referenceCalcul": "Calculation {{reference}}",
+      "versionEnteteBrouillon": "Header (draft)"
     },
     "feuilles": {
       "liste": "List",
       "nonAutorises": "Not allowed"
     },
     "logo": "Logo",
-    "nonPublies": "{{n}} result(s) not published (results withheld)."
+    "nonPublies": "{{n}} result(s) not published (results withheld).",
+    "pv": {
+      "sessions": {
+        "NORMALE": "Normal",
+        "RATTRAPAGE": "Resit"
+      },
+      "sigles": {
+        "NORMALE": "NS",
+        "RATTRAPAGE": "RS"
+      },
+      "statuts": {
+        "PROVISOIRE": "Provisional",
+        "DEFINITIF": "Final"
+      },
+      "decisions": {
+        "VALIDE": "P",
+        "NON_VALIDE": "F",
+        "ABSENT": "AB",
+        "INCOMPLET": "INC"
+      },
+      "redoublant": "{{nom}} · R",
+      "semestre": "Semester {{semestre}}",
+      "ue": "{{code}} – {{intitule}} ({{credits}} credits)",
+      "matiere": "{{code}} – {{intitule}} · {{credits}} credit(s) · course {{rang}} of {{total}}",
+      "ponderation": "Exam {{ee}} % – TD {{td}} %",
+      "ponderationTpe": "Exam {{ee}} % – TD {{td}} % – PW {{tpe}} %",
+      "sansResponsable": "Not assigned",
+      "reference": "PV {{annee}} / {{formation}} / S{{semestre}} / {{matiere}} / {{session}}",
+      "dettes": "STUDENTS OWING THIS COURSE, ENROLLED AT A HIGHER LEVEL",
+      "repartition": "DISTRIBUTION OF EXAM MARKS BY RANGE",
+      "statistiques": "Enrolled: {{inscrits}} · Present: {{presents}} · Absent: {{absents}} · Passed: {{valides}} · Pass rate: {{taux}} %",
+      "trancheOuverte": "[{{min}} – {{max}}[",
+      "trancheFermee": "[{{min}} – {{max}}]",
+      "feuilleDettes": "{{code}} owed",
+      "feuilleTranches": "{{code}} ranges"
+    },
+    "observations": {
+      "sansAutorisation": "Sat without authorisation",
+      "matriculeInconnu": "Unknown registration number",
+      "absent": "Absent",
+      "sansNote": "No mark",
+      "corrigee": "Corrected (version {{version}})"
+    },
+    "mentions": {
+      "confidentiel": "CONFIDENTIAL — Head of examinations",
+      "reimpression": "Reprint no. {{n}}"
+    },
+    "resume": {
+      "lignes": "Number of lines: {{n}}",
+      "notees": "Marks entered: {{n}}",
+      "absents": "Absent: {{n}}",
+      "sansNote": "No mark: {{n}}"
+    },
+    "signatures": {
+      "enseignant": "The lecturer in charge"
+    },
+    "typesDocument": {
+      "LISTE_ETUDIANTS": "List of students",
+      "LISTE_PAIEMENTS": "List of payments",
+      "LISTE_AUTORISES": "Students allowed to sit",
+      "NOTES_TD": "Tutorial marks",
+      "LISTE_ANONYMATS": "List of anonymous numbers",
+      "LISTE_NOTES_ANONYMAT": "List of marks by anonymous number",
+      "RESULTATS_MATIERE": "Results by course",
+      "ADMIS_RATTRAPAGE": "Students admitted to the resit",
+      "PV_UE": "Report by course unit",
+      "PV_RECAPITULATIF": "Summary report",
+      "PV_SYNTHESE_SEMESTRIELLE": "Semester summary report",
+      "PV_SYNTHESE_GENERALE": "Annual summary report",
+      "PV_RECAPITULATIF_CYCLE": "Cycle summary report",
+      "LISTE_JURY": "Final board list",
+      "LISTE_ADMIS": "List of successful students",
+      "LISTE_REDOUBLANTS": "List of repeating students",
+      "LISTE_DETTES": "List of outstanding courses",
+      "LISTE_RESULTATS_RETENUS": "Withheld results",
+      "LISTE_MORATOIRES": "Payment extensions",
+      "FICHE_PREINSCRIPTION": "Pre-registration form",
+      "LISTE_DOSSIERS_PREINSCRIPTION": "Pre-registration files",
+      "LISTE_PREINSCRITS": "Pre-registered students",
+      "PROGRAMME_ETUDIANT": "Student's programme",
+      "CLASSEMENT": "Ranking by merit",
+      "RELEVE_NOTES": "Transcript",
+      "PROFIL_ACADEMIQUE": "Academic profile",
+      "LISTE_MATIERES": "List of courses",
+      "GRILLE_MODULES": "Course unit grid",
+      "STATISTIQUES": "Statistical tables"
+    },
+    "apercu": {
+      "filigrane": "PREVIEW",
+      "niveau": "Level 1",
+      "specialite": "Economics and management",
+      "annee": "2026-2027",
+      "matiere": "MAT1101 — Sample course (6 credits)",
+      "etudiant": "SAMPLE STUDENT {{n}}",
+      "referenceCalcul": "SAMPLE"
+    }
+  },
+  "notesTd": {
+    "raisons": {
+      "DEJA_VALIDEE": "The marks are already validated.",
+      "AUCUN_ETUDIANT": "No student is enrolled in this course.",
+      "NOTES_MANQUANTES": "{{manquants}} mark(s) missing.",
+      "SAISIE_NON_TERMINEE": "Data entry is not finished: the list of tutorial marks has not been printed.",
+      "ETAT_SESSION": "The session is too far advanced ({{etat}}).",
+      "ANNEE_CLOTUREE": "The academic year is closed."
+    }
+  },
+  "e13": {
+    "anomalies": {
+      "NOTE_MANQUANTE": "Missing mark",
+      "HORS_BAREME": "Mark out of range",
+      "PROGRAMME_NON_VALIDE": "Programme not validated",
+      "REGLE_NON_DEFINIE": "Credit transfer and progression awaiting the FSEG's decision (Q7).",
+      "MOYENNE_NON_CALCULEE": "Semester average not calculated (course without mark)",
+      "EN_TETE_NON_RATTACHE": "Script headers with an unknown registration number, ignored by the calculation",
+      "SANS_COPIE": "Enrolled students without a script, counted as absent"
+    }
+  },
+  "e14": {
+    "retenue": "Results withheld — payment",
+    "decisionJury": "Jury decision of {{date}}",
+    "compensee": "(C)"
   }
 }

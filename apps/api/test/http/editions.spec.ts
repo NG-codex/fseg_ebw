@@ -109,11 +109,11 @@ describe('É-17 catalogue et droits par type (critère 3)', () => {
     expect(r.body.find((e: { type: string }) => e.type === 'LISTE_PAIEMENTS').phase).toBe(3);
   });
 
-  it('un profil sans droit d’éditer les listes a un catalogue vide ; sans F-44, la route est refusée', async () => {
-    for (const p of ['OSE', 'RF']) {
-      const r = await http().get('/api/v1/editions/catalogue').set('Cookie', cookies[p]!).expect(200);
-      expect(r.body).toEqual([]);
-    }
+  it('un profil sans droit d’éditer les listes n’a pas les listes ; sans F-44, la route est refusée', async () => {
+    const ose = await http().get('/api/v1/editions/catalogue').set('Cookie', cookies.OSE!).expect(200);
+    expect(ose.body.map((e: { type: string }) => e.type)).toEqual(['NOTES_TD']); // sa liste de contrôle (I2-09)
+    const rf = await http().get('/api/v1/editions/catalogue').set('Cookie', cookies.RF!).expect(200);
+    expect(rf.body).toEqual([]);
     await http().get('/api/v1/editions/catalogue').set('Cookie', cookies.ADM!).expect(403);
   });
 
@@ -163,13 +163,15 @@ describe('É-17 éditions Excel par la file des tâches (202, suivi, télécharg
     const tache = await attendre(tacheId);
     expect(tache).toMatchObject({ etat: 'TERMINEE', pourcentage: 100 });
     const ed = await http().get(`/api/v1/editions/${editionId}`).set('Cookie', cookies.GS!).expect(200);
+    // Numéro de la version en vigueur : une autre suite (établissement) peut en avoir validé une nouvelle.
+    const enVigueur = await db.etablissement.findFirstOrThrow({ where: { enVigueur: true } });
     expect(ed.body).toMatchObject({
       type: 'LISTE_AUTORISES',
       format: 'xlsx',
       statut: 'PROVISOIRE',
       reference: null,
       fichierDisponible: true,
-      versionEntete: 1,
+      versionEntete: enVigueur.numero,
       tacheId,
     });
     const f = await telecharger(editionId);
@@ -344,7 +346,7 @@ decrirePdf('É-17 PDF réel (Chromium) : définitif archivé et vérifiable, pro
     expect(journal?.nouvelleValeur).toMatchObject({
       reference: ed.reference,
       empreinte: ed.empreinte,
-      versionEntete: 1,
+      versionEntete: enVigueur.numero,
     });
     // Non autorisés sur une nouvelle page : au moins deux pages.
     expect((pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []).length).toBeGreaterThanOrEqual(2);

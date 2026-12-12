@@ -53,6 +53,9 @@
 - DÉFINITIF : seulement si la session est DELIBEREE, PUBLIEE ou VERROUILLEE ; enregistré dans `DocumentEdite` avec empreinte SHA-256 ; une réédition crée un nouveau document, l'ancien reste archivé.
 - Documents longs (> 20 pages) générés en tâche de fond avec barre d'avancement ; notification à la fin.
 
+## Réalisation des listes de contrôle (I2-09, 12/12/2026)
+- NOTES_TD (F-19 E, paramètre `matiere`), LISTE_ANONYMATS (F-22 E et F-20 V, `epreuve`, confidentielle), LISTE_NOTES_ANONYMAT (F-24 E ou F-25 V, `epreuve`) : PDF, toujours définitives (`definitiveImposee` au catalogue, référence CTL), réimpressions numérotées (DA-47). Écart : listes définitives alors que la case est réservée aux PV et relevés.
+
 ## Critères d'acceptation
 1. Changer le logo dans É-21 → la prochaine édition porte le nouveau logo ; un PV définitif archivé avant garde l'ancien.
 2. Un PV par UE porte tous les éléments du cartouche, contrôlés sur le jeu de recette.

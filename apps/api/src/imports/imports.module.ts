@@ -1,5 +1,5 @@
 // Routes de l'assistant d'import (É-05, contrat de l'interface § 2.4). Le droit dépend du type de fichier
-// (ETUDIANTS : F-07) : les routes sont ouvertes à tout compte connecté et le service vérifie le droit du type.
+// (ETUDIANTS : F-07, NOTES_TD : F-17) : les routes sont ouvertes à tout compte connecté et le service vérifie le droit du type.
 import {
   Body,
   Controller,
@@ -20,12 +20,14 @@ import {
   CorrespondanceSchema,
   DepotImportSchema,
   ListeImportsRequeteSchema,
+  ModeleImportRequeteSchema,
   type LotImportVue,
   type z,
 } from '@fseg/contrats';
 import { contexteCourant } from '../commun/contexte.js';
 import { corps } from '../commun/validation.js';
 import { Connecte } from '../comptes/droits.js';
+import { NotesTdModule } from '../notes-td/notes-td.controller.js';
 import { ParametrageModule } from '../parametrage/parametrage.module.js';
 import { ImportsService } from './imports.service.js';
 
@@ -46,8 +48,12 @@ export class ImportsController {
 
   @Get('modeles/:type')
   @Connecte()
-  async modele(@Param('type') type: string, @Res() res: Response): Promise<void> {
-    const contenu = await this.imports.modele(type, contexteCourant()?.langue ?? 'FR');
+  async modele(
+    @Param('type') type: string,
+    @Query(corps(ModeleImportRequeteSchema)) r: z.infer<typeof ModeleImportRequeteSchema>,
+    @Res() res: Response,
+  ): Promise<void> {
+    const contenu = await this.imports.modele(type, contexteCourant()?.langue ?? 'FR', r.matiere);
     res.attachment(`modele-${type.toLowerCase()}.xlsx`).type(XLSX).send(contenu);
   }
 
@@ -58,7 +64,7 @@ export class ImportsController {
     @UploadedFile() fichier: Express.Multer.File | undefined,
     @Body(corps(DepotImportSchema)) d: z.infer<typeof DepotImportSchema>,
   ): Promise<LotImportVue> {
-    return this.imports.deposer(d.type, fichier, d.annee);
+    return this.imports.deposer(d.type, fichier, d.annee, d.matiere);
   }
 
   @Get(':id')
@@ -102,5 +108,5 @@ export class ImportsController {
   }
 }
 
-@Module({ imports: [ParametrageModule], controllers: [ImportsController], providers: [ImportsService] })
+@Module({ imports: [ParametrageModule, NotesTdModule], controllers: [ImportsController], providers: [ImportsService] })
 export class ImportsModule {}

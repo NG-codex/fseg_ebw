@@ -15,9 +15,11 @@ import { EtudiantsModule } from './etudiants/etudiants.module.js';
 import { EvaluationsModule } from './evaluations/evaluations.module.js';
 import { ImportsModule } from './imports/imports.module.js';
 import { InscriptionsModule } from './inscriptions/inscriptions.module.js';
+import { NotesTdModule } from './notes-td/notes-td.controller.js';
 import { ParametrageModule } from './parametrage/parametrage.module.js';
 import { ParcoursModule } from './parcours/parcours.module.js';
 import { PrismaModule } from './prisma/prisma.service.js';
+import { ResultatsModule } from './resultats/resultats.module.js';
 import { SanteModule } from './sante/sante.controller.js';
 import { SessionsModule } from './sessions/sessions.module.js';
 import { TachesModule } from './taches/taches.controller.js';
@@ -52,6 +54,8 @@ export class AppModule {
         ParcoursModule,
         SessionsModule,
         EvaluationsModule,
+        NotesTdModule,
+        ResultatsModule,
         TachesModule,
         EditionsModule,
       ],

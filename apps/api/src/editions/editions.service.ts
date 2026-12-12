@@ -5,8 +5,12 @@
 // le fichier et son empreinte SHA-256. Un document définitif reçoit d'abord sa référence unique (imprimée en pied de
 // page), est rangé sous editions/AAAA/MM/ et journalisé (EDITION_DEFINITIVE) ; un document provisoire porte le
 // filigrane « PROVISOIRE » et est rangé sous editions/provisoires/.
-// Droits (habilitations.yaml) : éditer = droit E sur la fonction du type (listes : F-43) ET production F-44 E ;
-// consulter, télécharger = F-44 L et être l'auteur ou avoir la fonction du type en lecture ; vérifier = F-44 L.
+// Droits (habilitations.yaml) : éditer = droit E sur la fonction du type (listes : F-43 ; notes de TD : F-19 ;
+// anonymats : F-22 et F-20 V ; notes par anonymat : F-24, ou F-25 V) ET production F-44 E ; consulter, télécharger =
+// F-44 L et être l'auteur ou avoir la fonction du type en lecture ; la liste des anonymats ne se télécharge qu'au
+// droit F-20 V, même par son auteur (DA-42) ; vérifier = F-44 L.
+// Listes de contrôle de la session (I2-09, RG-53) : toujours définitives (référence, empreinte, archive) ; la fin de
+// saisie d'une épreuve commande sa liste dans la même transaction (commanderListeControle).
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, extname, join } from 'node:path';
@@ -21,7 +25,7 @@ import {
   type TypeEditionDisponible,
   type VerificationEdition,
 } from '@fseg/contrats';
-import type { DocumentEdite, Etablissement, Prisma } from '../generated/prisma/client.js';
+import type { DocumentEdite, Etablissement, Prisma, TypeDocument } from '../generated/prisma/client.js';
 import { AuditService } from '../audit/audit.service.js';
 import { contexteCourant } from '../commun/contexte.js';
 import { ErreurApi, erreurs } from '../commun/erreurs.js';
@@ -32,20 +36,36 @@ import { CONFIG, type Config } from '../config/config.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { TachesService, type Avancer } from '../taches/taches.service.js';
 import { classeurListe } from './excel.js';
-import { formatDate, htmlDocument, htmlEntete, htmlPied, type DonneesEntete, type DonneesPied } from './gabarits.js';
+import {
+  formatDate,
+  htmlDocument,
+  htmlEntete,
+  htmlPied,
+  type DonneesEntete,
+  type DonneesPied,
+  type Signature,
+} from './gabarits.js';
+import { estTypeControle, ListesControleService } from './listes-controle.service.js';
 import { ListesService } from './listes.service.js';
 import { NavigateurPdf } from './navigateur.js';
-import { estTypeDisponible, TYPES } from './types.js';
+import { PvService, type ParametresPv } from './pv.service.js';
+import { estTypeDisponible, TYPES, type DefinitionType } from './types.js';
+
+type Tx = Prisma.TransactionClient;
 
 export const TYPE_TACHE_EDITION = 'EDITION';
 const VERROU_REFERENCES = 7_202_612_002n; // verrou consultatif de l'attribution des références (cf. audit : …001)
+// Version de l'établissement en vigueur : celle que reçoit un document demandé maintenant (invariant 9).
+const EN_VIGUEUR = () =>
+  ({ where: { enVigueur: true, dateEffet: { lte: new Date() } }, orderBy: { version: 'desc' } }) as const;
+
 const MIME = { PDF: 'application/pdf', XLSX: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
 
 type DocumentAvecEtablissement = DocumentEdite & { etablissement: Etablissement };
 
 // Logo d'Etablissement → adresse data:, lu dans CHEMIN_STOCKAGE/etablissement (nom de fichier seul : un chemin
 // enregistré ne fait jamais sortir du dossier) ; absent si le fichier n'existe pas.
-async function logoEnDataUri(stockage: string, chemin: string | null): Promise<string | undefined> {
+export async function logoEnDataUri(stockage: string, chemin: string | null): Promise<string | undefined> {
   if (!chemin) return undefined;
   const ext = extname(chemin).toLowerCase();
   const type =
@@ -84,7 +104,14 @@ export async function enteteDepuisEtablissement(e: Etablissement, stockage: stri
 
 export function piedDepuisEtablissement(
   e: Etablissement,
-  o: { type: string; libelleType: string; langue: Langue; dateEdition: string; reference: string | null },
+  o: {
+    type: string;
+    libelleType: string;
+    langue: Langue;
+    dateEdition: string;
+    reference: string | null;
+    referenceCalcul?: string | null;
+  },
 ): DonneesPied {
   const mentions = (e.mentionsPiedParType ?? {}) as Record<string, { fr?: string; en?: string } | undefined>;
   const mention = mentions[o.type]?.[o.langue === 'EN' ? 'en' : 'fr'] ?? null;
@@ -98,9 +125,24 @@ export function piedDepuisEtablissement(
     elements: lu.success ? lu.data : ElementsPiedSchema.parse({}),
     dateEdition: o.dateEdition,
     reference: o.reference,
-    referenceCalcul: null,
+    referenceCalcul: o.referenceCalcul ?? null,
     versionEntete: e.numero,
+    disposition: e.dispositionPied,
   };
+}
+
+// Signataires du type de document dans la version de l'établissement (É-21), dans la langue du document.
+export function signatairesDepuisEtablissement(e: Etablissement, type: string, langue: Langue): Signature[] {
+  const tous = (e.signataires ?? {}) as Record<string, unknown>;
+  const liste = Array.isArray(tous[type])
+    ? (tous[type] as { qualite?: unknown; qualiteEn?: unknown; nom?: unknown }[])
+    : [];
+  return liste
+    .filter((s) => typeof s?.qualite === 'string')
+    .map((s) => ({
+      qualite: String(langue === 'EN' && typeof s.qualiteEn === 'string' && s.qualiteEn ? s.qualiteEn : s.qualite),
+      nom: typeof s.nom === 'string' && s.nom ? s.nom : null,
+    }));
 }
 
 @Injectable()
@@ -111,6 +153,8 @@ export class EditionsService implements OnModuleInit {
     private readonly habilitations: HabilitationsService,
     private readonly taches: TachesService,
     private readonly listes: ListesService,
+    private readonly pv: PvService,
+    private readonly controle: ListesControleService,
     private readonly navigateur: NavigateurPdf,
     @Inject(CONFIG) private readonly config: Config,
   ) {}
@@ -127,16 +171,25 @@ export class EditionsService implements OnModuleInit {
     return contexteCourant()?.langue ?? 'FR';
   }
 
-  private peut(fonction: string, niveau: 'E' | 'L'): boolean {
+  private peut(fonction: string, niveau: 'E' | 'L' | 'V'): boolean {
     return this.habilitations.autorise(this.profils(), fonction, niveau);
+  }
+
+  // Droit d'éditer un type : sa fonction en E (ou le droit alternatif), le droit exigé en plus, la production F-44 E.
+  // Renvoie le premier droit manquant, ou null.
+  private droitManquant(def: DefinitionType): { fonction: string; niveau: 'E' | 'V' } | null {
+    if (!this.peut(def.fonction, 'E') && !(def.ouDroit && this.peut(def.ouDroit.fonction, def.ouDroit.niveau)))
+      return { fonction: def.fonction, niveau: 'E' };
+    if (def.etDroit && !this.peut(def.etDroit.fonction, def.etDroit.niveau)) return def.etDroit;
+    if (!this.peut('F-44', 'E')) return { fonction: 'F-44', niveau: 'E' };
+    return null;
   }
 
   // GET /editions/catalogue : les types que le compte peut éditer (É-17 critère 3).
   catalogue(): EntreeCatalogue[] {
     const langue = this.langue();
-    if (!this.peut('F-44', 'E')) return [];
     return (Object.keys(TYPES) as TypeEditionDisponible[])
-      .filter((type) => this.peut(TYPES[type].fonction, 'E'))
+      .filter((type) => this.droitManquant(TYPES[type]) === null)
       .map((type) => {
         const d = TYPES[type];
         return {
@@ -147,6 +200,8 @@ export class EditionsService implements OnModuleInit {
           formats: d.formats,
           languesPermises: d.langues,
           definitivePermise: d.definitivePermise,
+          definitiveImposee: d.definitiveImposee,
+          confidentiel: d.confidentiel,
           phase: d.phase,
           parametres: d.parametres.map((p) => ({ ...p, libelle: traduire(`editions.parametres.${p.nom}`, langue) })),
         };
@@ -158,8 +213,8 @@ export class EditionsService implements OnModuleInit {
     if (!estTypeDisponible(d.type))
       throw erreurs.regleMetier('erreurs.editions.typeIndisponible', { type: d.type }, 'type');
     const def = TYPES[d.type];
-    for (const fonction of [def.fonction, 'F-44'])
-      if (!this.peut(fonction, 'E')) throw erreurs.droitInsuffisant({ fonction, niveau: 'E' });
+    const manquant = this.droitManquant(def);
+    if (manquant) throw erreurs.droitInsuffisant(manquant);
     const parametres = // Validés sous la clé « parametres » : le champ en erreur se lit « parametres.semestre ».
       (
         new ValidationZod(z.object({ parametres: def.schema })).transform({ parametres: d.parametres }) as {
@@ -168,38 +223,108 @@ export class EditionsService implements OnModuleInit {
       ).parametres;
     if (!def.formats.includes(d.format)) throw erreurs.regleMetier('erreurs.editions.formatIndisponible', {}, 'format');
     if (!def.langues.includes(d.langue)) throw erreurs.validation({ champ: 'langue' });
-    if (d.definitive && !def.definitivePermise)
+    const definitive = d.definitive || def.definitiveImposee;
+    if (definitive && !def.definitivePermise)
       throw erreurs.regleMetier('erreurs.editions.definitiveIndisponible', {}, 'definitive');
-    if (d.definitive && d.format !== 'pdf')
-      throw erreurs.regleMetier('erreurs.editions.definitivePdf', {}, 'definitive');
-    const etablissement = await this.prisma.client.etablissement.findFirst({
-      where: { enVigueur: true, dateEffet: { lte: new Date() } },
-      orderBy: { version: 'desc' },
-    });
+    if (definitive && d.format !== 'pdf') throw erreurs.regleMetier('erreurs.editions.definitivePdf', {}, 'definitive');
+    if (def.groupe === 'PV') await this.pv.verifierDemande(parametres as unknown as ParametresPv, definitive);
+    const etablissement = await this.prisma.client.etablissement.findFirst(EN_VIGUEUR());
     if (!etablissement) throw erreurs.regleMetier('erreurs.editions.sansEtablissement');
-    const auteurId = contexteCourant()!.utilisateurId!;
+    const type = d.type;
 
     return this.prisma.client.$transaction(async (tx) => {
-      const doc = await tx.documentEdite.create({
-        data: {
-          type: d.type as TypeEditionDisponible,
-          parametres: parametres as Prisma.InputJsonValue,
-          definitif: d.definitive,
-          langue: d.langue === 'en' ? 'EN' : 'FR',
-          format: d.format === 'xlsx' ? 'XLSX' : 'PDF',
-          etablissementId: etablissement.id, // version de l'en-tête en vigueur à la demande (É-21 critère 2)
-          editeParId: auteurId,
-        },
+      const enregistres = estTypeControle(type)
+        ? await this.controle.preparer(tx, type, parametres, { automatique: false })
+        : parametres;
+      return this.creerDocument(tx, {
+        type,
+        parametres: enregistres,
+        definitif: definitive,
+        langue: d.langue === 'en' ? 'EN' : 'FR',
+        format: d.format === 'xlsx' ? 'XLSX' : 'PDF',
+        etablissementId: etablissement.id,
       });
-      const tacheId = await this.taches.creer(tx, {
-        type: TYPE_TACHE_EDITION,
-        donnees: { editionId: doc.id },
-        fonction: def.fonction,
-        priorite: d.definitive ? 4 : 5,
-      });
-      await tx.documentEdite.update({ where: { id: doc.id }, data: { tacheId } });
-      return { editionId: doc.id, tacheId };
     });
+  }
+
+  // Liste de contrôle commandée par « Terminer la saisie » (RG-53), dans la transaction de la fin de saisie : la
+  // clôture et l'ordre d'impression sont enregistrés ensemble ; le PDF suit par la file des tâches. La liste des
+  // anonymats commandée par l'opérateur des en-têtes reste téléchargeable au seul droit F-20 V (DA-42).
+  async commanderListeControle(
+    tx: Tx,
+    type: 'LISTE_ANONYMATS' | 'LISTE_NOTES_ANONYMAT',
+    epreuveId: string,
+    depuis: Date,
+  ): Promise<EditionCreee> {
+    const etablissement = await tx.etablissement.findFirst(EN_VIGUEUR());
+    if (!etablissement) throw erreurs.regleMetier('erreurs.editions.sansEtablissement');
+    const parametres = await this.controle.preparer(tx, type, { epreuve: epreuveId }, { automatique: true, depuis });
+    return this.creerDocument(tx, {
+      type,
+      parametres,
+      definitif: true,
+      langue: this.langue(),
+      format: 'PDF',
+      etablissementId: etablissement.id,
+    });
+  }
+
+  private async creerDocument(
+    tx: Tx,
+    d: {
+      type: TypeEditionDisponible;
+      parametres: Record<string, unknown>;
+      definitif: boolean;
+      langue: Langue;
+      format: 'PDF' | 'XLSX';
+      etablissementId: string;
+    },
+  ): Promise<EditionCreee> {
+    const doc = await tx.documentEdite.create({
+      data: {
+        type: d.type as TypeDocument,
+        parametres: d.parametres as Prisma.InputJsonValue,
+        definitif: d.definitif,
+        langue: d.langue,
+        format: d.format,
+        etablissementId: d.etablissementId, // version de l'en-tête en vigueur à la demande (É-21 critère 2)
+        editeParId: contexteCourant()!.utilisateurId!,
+      },
+    });
+    const tacheId = await this.taches.creer(tx, {
+      type: TYPE_TACHE_EDITION,
+      donnees: { editionId: doc.id },
+      fonction: TYPES[d.type].fonction,
+      priorite: d.definitif ? 4 : 5,
+    });
+    await tx.documentEdite.update({ where: { id: doc.id }, data: { tacheId } });
+    return { editionId: doc.id, tacheId };
+  }
+
+  // Dernière liste de contrôle d'un type pour une épreuve (vue de l'épreuve, É-10 et É-12).
+  async derniereListeControle(
+    type: 'LISTE_ANONYMATS' | 'LISTE_NOTES_ANONYMAT',
+    epreuveId: string,
+  ): Promise<{
+    editionId: string;
+    tacheId: string | null;
+    reference: string | null;
+    fichierDisponible: boolean;
+    editeeLe: string;
+  } | null> {
+    const doc = await this.prisma.client.documentEdite.findFirst({
+      where: { type, parametres: { path: ['epreuve'], equals: epreuveId } },
+      orderBy: { editeLe: 'desc' },
+    });
+    return doc
+      ? {
+          editionId: doc.id,
+          tacheId: doc.tacheId,
+          reference: doc.reference,
+          fichierDisponible: doc.fichierChemin !== null,
+          editeeLe: doc.editeLe.toISOString(),
+        }
+      : null;
   }
 
   async consulter(id: string): Promise<Edition> {
@@ -221,6 +346,14 @@ export class EditionsService implements OnModuleInit {
   // GET /editions/{id}/fichier : le fichier produit ; 409 tant que la tâche ne l'a pas écrit.
   async fichier(id: string): Promise<{ contenu: Buffer; nom: string; type: string }> {
     const doc = await this.documentPermis(id);
+    if (estTypeDisponible(doc.type)) {
+      const def = TYPES[doc.type];
+      // Document confidentiel : le droit exigé en plus vaut aussi pour son auteur (DA-42).
+      if (def.etDroit && !this.peut(def.etDroit.fonction, def.etDroit.niveau))
+        throw erreurs.droitInsuffisant({ ...def.etDroit });
+    }
+    if (estTypeControle(doc.type))
+      await this.controle.verifierTelechargement(doc.type, doc.parametres as Record<string, unknown>);
     if (!doc.fichierChemin) throw new ErreurApi(409, 'ETAT_INVALIDE', { cle: 'erreurs.editions.nonPret' });
     let contenu: Buffer;
     try {
@@ -278,10 +411,19 @@ export class EditionsService implements OnModuleInit {
     const langue: Langue = doc.langue === 'EN' ? 'EN' : 'FR';
     const maintenant = new Date();
 
-    const contenu = await this.listes.construire(type, doc.parametres as Record<string, unknown>, langue, {
-      maintenant,
-      publie: def.publie,
-    });
+    const parametres = doc.parametres as Record<string, unknown>;
+    const contenu =
+      type === 'RESULTATS_MATIERE'
+        ? await this.pv.construire(doc.parametres as unknown as ParametresPv, langue, {
+            maintenant,
+            definitif: doc.definitif,
+          })
+        : estTypeControle(type)
+          ? await this.controle.construire(type, parametres, langue, maintenant)
+          : await this.listes.construire(type, parametres, langue, { maintenant, publie: def.publie });
+    // Zones de signature : celles de l'établissement pour ce type, à défaut celles proposées par le document.
+    const signataires = signatairesDepuisEtablissement(doc.etablissement, type, langue);
+    if (signataires.length) contenu.signatures = signataires;
     await avancer(40);
 
     // La référence d'un document définitif est attribuée avant l'impression : elle figure dans le pied de page.
@@ -304,6 +446,7 @@ export class EditionsService implements OnModuleInit {
           langue,
           dateEdition: formatDate(maintenant),
           reference: doc.reference,
+          referenceCalcul: contenu.execution?.reference ?? null,
         }),
         langue,
       );
@@ -328,7 +471,10 @@ export class EditionsService implements OnModuleInit {
 
     const final = doc;
     await this.prisma.client.$transaction(async (tx) => {
-      await tx.documentEdite.update({ where: { id: final.id }, data: { fichierChemin: chemin, empreinte } });
+      await tx.documentEdite.update({
+        where: { id: final.id },
+        data: { fichierChemin: chemin, empreinte, executionId: contenu.execution?.id ?? null },
+      });
       if (final.definitif)
         await this.audit.ecrire(tx, {
           action: 'EDITION_DEFINITIVE',
@@ -340,6 +486,7 @@ export class EditionsService implements OnModuleInit {
             empreinte,
             parametres: final.parametres,
             versionEntete: final.etablissement.numero,
+            referenceCalcul: contenu.execution?.reference ?? null,
           },
         });
     });

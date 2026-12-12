@@ -294,6 +294,16 @@ enum NiveauResultat {
   @@map("niveau_resultat")
 }
 
+// Origine de l'acquisition d'une matière (moteur, RG-05, RG-13, RG-20) ; UE acquise par décision du jury.
+enum Acquisition {
+  NOTE
+  COMPENSATION
+  DISPENSE
+  DECISION_JURY
+
+  @@map("acquisition")
+}
+
 enum TypeDecision {
   COLLECTIVE
   INDIVIDUELLE
@@ -606,6 +616,7 @@ model Matiere {
   affectations AffectationEnseignement[] // enseignants affectés à la matière (RG-40)
 
   notesTd    NoteTd[]
+  saisieTd   SaisieTd?
   epreuves   Epreuve[]
   programmes LigneProgramme[]
   acquis     Acquis[]
@@ -889,7 +900,10 @@ model HistoriqueEtatSession {
   @@map("historique_etat_session")
 }
 
-// Notes de TD : une ligne par version. La version courante = max(version) avec annulee = false.
+// Notes de TD (É-09, I2-03) : une ligne par version, jamais modifiée sauf l'indicateur de validation ; la version
+// courante d'une (inscription, matière) est la plus haute. Une cellule vide = non saisie (null) : la grille s'enregistre
+// cellule par cellule ; la note est complète quand `total` est calculé. Bornes du jeu de règles (RG-01, contrôle
+// applicatif) et C6 en migration (0 à 20).
 model NoteTd {
   id                    String      @id @default(uuid())
   inscriptionId         String      @map("inscription_id")
@@ -897,10 +911,10 @@ model NoteTd {
   matiereId             String      @map("matiere_id")
   matiere               Matiere     @relation(fields: [matiereId], references: [id])
   version               Int
-  presenceParticipation Decimal     @map("presence_participation") @db.Decimal(4, 2) // 0 à 8 (bornes lues dans le jeu de règles)
-  controleContinu       Decimal     @map("controle_continu") @db.Decimal(4, 2) // 0 à 12
-  total                 Decimal     @db.Decimal(5, 2) // calculé
-  motif                 String? // obligatoire si version > 1
+  presenceParticipation Decimal?    @map("presence_participation") @db.Decimal(4, 2) // 0 à presenceMax (8) ; toujours nul en CC_SEUL
+  controleContinu       Decimal?    @map("controle_continu") @db.Decimal(4, 2) // 0 à controleContinuMax (12), ou ccSeulMax (20) en CC_SEUL
+  total                 Decimal?    @db.Decimal(5, 2) // note de TD calculée (RG-01) ; nulle tant que la ligne est incomplète
+  motif                 String? // obligatoire pour une correction (valeur déjà saisie modifiée)
   validee               Boolean     @default(false)
   valideeParId          String?     @map("validee_par_id")
   auteurId              String      @map("auteur_id")
@@ -908,7 +922,24 @@ model NoteTd {
   creeLe                DateTime    @default(now()) @map("cree_le")
 
   @@unique([inscriptionId, matiereId, version])
+  @@index([matiereId])
   @@map("note_td")
+}
+
+// État de la saisie des notes de TD d'une matière (É-09) : fin de saisie (RG-53, effacée par toute écriture
+// ultérieure) et validation par le responsable des examens (F-18). Une ligne par matière, créée à la première
+// écriture ; jamais supprimée.
+model SaisieTd {
+  id            String    @id @default(uuid())
+  matiereId     String    @unique @map("matiere_id")
+  matiere       Matiere   @relation(fields: [matiereId], references: [id])
+  termineeLe    DateTime? @map("terminee_le")
+  termineeParId String?   @map("terminee_par_id")
+  valideeLe     DateTime? @map("validee_le")
+  valideeParId  String?   @map("validee_par_id")
+  version       Int       @default(1)
+
+  @@map("saisie_td")
 }
 
 // Une épreuve par code de matière et par session : toutes les formations qui partagent la matière (même code)
@@ -1007,41 +1038,64 @@ model ExecutionCalcul {
   id               String     @id @default(uuid())
   sessionId        String     @map("session_id")
   session          Session    @relation(fields: [sessionId], references: [id])
+  numero           Int // rang de l'exécution dans la session (1, 2…) : la plus haute fait foi, les précédentes sont conservées
+  reference        String     @unique // CALC-<année>-S<semestre><N|R>-<numéro> : référence du calcul imprimée sur les documents
   jeuReglesId      String     @map("jeu_regles_id")
   jeuRegles        JeuRegles  @relation(fields: [jeuReglesId], references: [id])
-  empreinteEntrees String     @map("empreinte_entrees") // SHA-256 des données d'entrée normalisées
-  anomalies        Json // liste renvoyée par le moteur
+  empreinteEntrees String     @map("empreinte_entrees") // SHA-256 des données d'entrée normalisées (moteur, A1)
+  empreinteSorties String     @map("empreinte_sorties") // SHA-256 de la sérialisation canonique des sorties du moteur
+  anomalies        Json // liste renvoyée par le moteur (non bloquantes), complétée par le service (en-têtes non rattachés, copies absentes)
+  // Sorties du moteur conservées telles quelles (décimaux en chaînes) : statistiques par tranches (RG-28), classement
+  // (RG-17), admis au rattrapage (RG-11), acquis à créer au verrouillage (RG-26).
+  statistiques     Json
+  classement       Json
+  admisRattrapage  Json       @map("admis_rattrapage")
+  acquisACreer     Json       @map("acquis_a_creer")
   lanceParId       String     @map("lance_par_id")
   creeLe           DateTime   @default(now()) @map("cree_le")
   resultats        Resultat[]
 
+  @@unique([sessionId, numero])
   @@map("execution_calcul")
 }
 
+// Résultat produit par le moteur pour une exécution (ajout seul : un recalcul crée une nouvelle exécution et ses
+// résultats ; les résultats en vigueur sont ceux de l'exécution de plus haut numéro de la session).
 model Resultat {
-  id            String          @id @default(uuid())
-  inscriptionId String          @map("inscription_id")
-  inscription   Inscription     @relation(fields: [inscriptionId], references: [id])
-  sessionId     String          @map("session_id")
-  session       Session         @relation(fields: [sessionId], references: [id])
-  executionId   String          @map("execution_id")
-  execution     ExecutionCalcul @relation(fields: [executionId], references: [id])
-  niveau        NiveauResultat
-  referenceId   String          @map("reference_id") // id de la matière, de l'UE, ou "S1"/"S2"/"ANNEE"
-  noteTd        Decimal?        @map("note_td") @db.Decimal(5, 2)
-  noteExamen    Decimal?        @map("note_examen") @db.Decimal(5, 2)
-  noteCalculee  Decimal?        @map("note_calculee") @db.Decimal(5, 2)
-  noteDeliberee Decimal?        @map("note_deliberee") @db.Decimal(5, 2)
-  decisionId    String?         @map("decision_id")
-  decision      DecisionJury?   @relation(fields: [decisionId], references: [id])
-  statut        StatutResultat
-  creditsAcquis Decimal?        @map("credits_acquis") @db.Decimal(5, 2)
-  lettre        String? // cote de la moyenne (A+ à F) selon la grille de notation (RG-27)
-  points        Decimal?        @db.Decimal(3, 2) // grade points de la cote (0 à 4), pour la moyenne pondérée sur 4
-  mention       String? // mention de la grille (EXCELLENT … ECHEC)
-  mgp           Decimal?        @db.Decimal(3, 2) // moyenne pondérée sur 4, au niveau semestre, année ou cycle
+  id                  String              @id @default(uuid())
+  inscriptionId       String              @map("inscription_id")
+  inscription         Inscription         @relation(fields: [inscriptionId], references: [id])
+  sessionId           String              @map("session_id")
+  session             Session             @relation(fields: [sessionId], references: [id])
+  executionId         String              @map("execution_id")
+  execution           ExecutionCalcul     @relation(fields: [executionId], references: [id])
+  niveau              NiveauResultat
+  referenceId         String              @map("reference_id") // id de la matière, de l'UE, ou "S1"/"S2"/"ANNEE"
+  ueId                String?             @map("ue_id") // matière : UE de rattachement
+  typeLigne           TypeLigneProgramme? @map("type_ligne") // matière : ligne du programme (COURANTE, REPRISE, DETTE)
+  dispensee           Boolean             @default(false) // matière acquise reprise telle quelle (RG-20)
+  noteTd              Decimal?            @map("note_td") @db.Decimal(5, 2)
+  noteTpe             Decimal?            @map("note_tpe") @db.Decimal(5, 2)
+  noteExamen          Decimal?            @map("note_examen") @db.Decimal(5, 2)
+  noteExamenDeliberee Decimal?            @map("note_examen_deliberee") @db.Decimal(5, 2) // décision NOTE_EXAMEN (RG-13)
+  noteCalculee        Decimal?            @map("note_calculee") @db.Decimal(5, 2)
+  noteDeliberee       Decimal?            @map("note_deliberee") @db.Decimal(5, 2)
+  decisionId          String?             @map("decision_id")
+  decision            DecisionJury?       @relation(fields: [decisionId], references: [id])
+  statut              StatutResultat? // null pour le bilan de l'année (passage RG-12 non défini, Q7)
+  acquisition         Acquisition? // matière (ou UE) acquise : par la note, par compensation, par dispense, par le jury
+  credits             Decimal?            @db.Decimal(5, 2) // crédits de la matière, de l'UE ou du semestre
+  creditsCalcules     Decimal?            @map("credits_calcules") @db.Decimal(5, 2) // année : crédits avant décision du jury
+  creditsAcquis       Decimal?            @map("credits_acquis") @db.Decimal(5, 2)
+  lettre              String? // cote de la moyenne (A+ à F) selon la grille de notation (RG-27)
+  points              Decimal?            @db.Decimal(3, 2) // grade points de la cote (0 à 4), pour la moyenne pondérée sur 4
+  mention             String? // mention de la grille (EXCELLENT … ECHEC)
+  mentionEn           String?             @map("mention_en") // mention de la grille en anglais
+  mentionRattrapage   String?             @map("mention_rattrapage") // « (R) » : matière recomposée en rattrapage (RG-23b)
+  mgp                 Decimal?            @db.Decimal(3, 2) // moyenne pondérée sur 4, au niveau semestre, année ou cycle
 
   @@unique([inscriptionId, sessionId, niveau, referenceId, executionId])
+  @@index([executionId, niveau, referenceId])
   @@map("resultat")
 }
 
@@ -1235,6 +1289,7 @@ model LotImport {
   lignesRejetees   Int          @default(0) @map("lignes_rejetees")
   rapport          Json // lignes rejetées + motifs, différences ; pour PARAMETRAGE : par feuille
   anneeId          String?      @map("annee_id") // PARAMETRAGE : année paramétrée
+  matiereId        String?      @map("matiere_id") // NOTES_TD : matière dont le fichier porte les notes
   versionModele    String?      @map("version_modele") // PARAMETRAGE : version du modèle de classeur (contrôle de structure)
   empreinteFichier String?      @map("empreinte_fichier") // SHA-256 du fichier chargé, archivé avec son rapport
   auteurId         String       @map("auteur_id")

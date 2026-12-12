@@ -17,6 +17,7 @@ libelles_en: { GS: Registrar }
 fonctions:
   F-01: { libelle: "Années", droits: { GS: E, RF: V } }
   F-09: { libelle: "Étudiants", droits: { GS: L, ENS: L }, perimetre: { ENS: matieres } }
+  F-16: { libelle: "TD", droits: { GS: E, ENS: E }, perimetre: { ENS: matieres }, condition: { ENS: "jeuRegles.x = true" } }
   F-99: { libelle: "Sans droits" }
 `;
 
@@ -44,7 +45,7 @@ describe('habilitations (invariants 4 et 11)', () => {
     expect(h.autorise(['RF'], 'F-01', 'L')).toBe(true);
     expect(h.autorise(['GS'], 'F-01', 'V')).toBe(false);
     expect(h.autorise(['GS'], 'F-inconnue', 'L')).toBe(false);
-    expect(h.droitsEffectifs(['GS'])).toEqual({ 'F-01': ['E', 'L'], 'F-09': ['L'] });
+    expect(h.droitsEffectifs(['GS'])).toEqual({ 'F-01': ['E', 'L'], 'F-09': ['L'], 'F-16': ['E', 'L'] });
   });
 
   it('libellé anglais, à défaut le libellé français, à défaut le code', () => {
@@ -54,6 +55,13 @@ describe('habilitations (invariants 4 et 11)', () => {
     expect(h.libelle('XX', 'FR')).toBe('XX');
     expect(h.profils).toEqual(['GS', 'RF', 'ENS']);
     expect(h.fonctions()).toContain('F-99');
+  });
+
+  it('restriction d’un profil : périmètre et condition, null sinon', () => {
+    const h = service(fichier(YAML_TEST));
+    expect(h.restriction('ENS', 'F-16')).toEqual({ perimetre: 'matieres', condition: 'jeuRegles.x = true' });
+    expect(h.restriction('GS', 'F-16')).toEqual({ perimetre: null, condition: null });
+    expect(h.restriction('GS', 'F-inconnue')).toEqual({ perimetre: null, condition: null });
   });
 
   it('périmètres : null sans restriction, ensemble des périmètres sinon, vide sans droit', () => {

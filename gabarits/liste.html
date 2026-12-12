@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<!-- Gabarit des listes (LISTE_ETUDIANTS, LISTE_PAIEMENTS, LISTE_AUTORISES ; partie 50, G8) : A4 portrait, noir sur blanc.
-     Aucun texte fixe : le titre, le cartouche et les colonnes viennent des données et des catalogues ; l'en-tête
-     (_entete.html) et le pied (_pied.html) viennent de la version de l'établissement enregistrée avec le document. -->
+<!-- Gabarit des listes (LISTE_ETUDIANTS, LISTE_PAIEMENTS, LISTE_AUTORISES ; listes de contrôle NOTES_TD,
+     LISTE_ANONYMATS, LISTE_NOTES_ANONYMAT ; page d'exemple de l'aperçu d'É-21 ; partie 50, G8) : A4 portrait, noir sur
+     blanc. Aucun texte fixe : le titre, les mentions, le cartouche, les colonnes et les signatures viennent des données
+     et des catalogues ; l'en-tête (_entete.html) et le pied (_pied.html) viennent de la version de l'établissement
+     enregistrée avec le document. -->
 <html lang="{{langue}}">
   <head>
     <meta charset="utf-8">
@@ -13,7 +15,9 @@
     <p class="date-edition">{{dateEdition}}</p>
     {{{entete}}}
     <h1 class="titre">{{titre}}</h1>
+    {{{mentions}}}
     {{{cartouche}}}
     {{{sections}}}
+    {{{signatures}}}
   </body>
 </html>

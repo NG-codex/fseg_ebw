@@ -21,3 +21,8 @@
 4. Le PDF porte le cartouche : année, semestre, session, niveau, filière, UE, matière, enseignant, statut provisoire/définitif.
 5. Le PDF se termine par la répartition par tranches (RG-28).
 6. Exemples E18 et E19 affichés conformément (compensation, crédits).
+
+## Réalisation (I2-08, 12/12/2026)
+- Routes : `GET /sessions/{id}/resultats?formation=&ue=&matiere=` (F-29 L, périmètre ENS) et `GET /sessions/{id}/resultats/ue?formation=&ue=` (F-30 L, `formation` obligatoire). Valeurs en chaînes décimales, telles que le moteur les a produites. Une session non calculée renvoie `execution: null` et des listes vides.
+- Une matière hors du périmètre de l'enseignant → 403. Les résultats retenus portent `retenue: true`.
+- Le PDF RESULTATS_MATIERE est demandé par `POST /editions` (`{ type: 'RESULTATS_MATIERE', parametres: { session, matiere | ue } }`, F-29 E) ; la pagination est celle du document entier (pas une pagination par matière).

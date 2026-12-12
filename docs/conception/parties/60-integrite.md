@@ -9,7 +9,7 @@ Le schéma Prisma ne sait pas exprimer toutes les règles ; les contraintes ci-d
 | C3 | piece_dossier | Index unique partiel (banque, numero_recu) WHERE numero_recu IS NOT NULL AND NOT annulee | RG-37 |
 | C4 | matiere | `CHECK (poids_ee + poids_td + poids_tpe = 100)` et chaque poids entre 0 et 100 (`matiere_poids_c4`) | RG-02 |
 | C5 | matiere, ue | `CHECK (credits > 0)` (`matiere_credits_c5`, `ue_credits_c5`) ; `ue.semestre` dans (1, 2) | RG-05 |
-| C6 | note_td, copie | `CHECK (note BETWEEN 0 AND 20)` ; présence ≤ 8, contrôle continu ≤ 12 (ou ≤ 20 en CC_SEUL, contrôle applicatif) | RG-01 |
+| C6 | note_td, copie | `CHECK (note BETWEEN 0 AND 20)` (`note_td_c6` : présence, contrôle continu et note de TD, chacun nul ou entre 0 et 20) ; présence ≤ 8, contrôle continu ≤ 12 (ou ≤ 20 en CC_SEUL, contrôle applicatif) | RG-01 |
 | C7 | formation | Index unique partiel (annee, niveau, filiere) WHERE specialite_id IS NULL (`formation_sans_specialite_c7`) | RG-32 |
 | C8 | etablissement | Index unique partiel `etablissement_une_en_vigueur` (en_vigueur) WHERE en_vigueur (migration `comptes_etablissement`) | É-21 |
 | C9 | journal_audit | Rôle applicatif sans droit UPDATE ni DELETE ; table en ajout seul | Invariant 2 |

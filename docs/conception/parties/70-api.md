@@ -103,8 +103,12 @@ Toutes les routes sont préfixées par `/api/v1`, échangent du JSON et déclare
 
 | Méthode | Route | Objet | Droit |
 | --- | --- | --- | --- |
-| GET | `/matieres/{id}/notes-td` | Grille des notes de TD | F-16 L |
-| PUT | `/matieres/{id}/notes-td/{inscriptionId}` | Saisir ou corriger (nouvelle version) | F-16 E |
+| GET | `/notes-td?annee=&semestre=&formation=` | Matières avec TD, compteurs et état (ENS : ses matières) | F-16 L |
+| GET | `/matieres/{id}/notes-td` | Grille des notes de TD (bandeau, droits du compte, raisons de non-validation) | F-16 L |
+| GET | `/matieres/{id}/notes-td/{inscriptionId}/historique` | Versions d'une ligne (auteurs, motifs) | F-16 L |
+| PUT | `/matieres/{id}/notes-td/{inscriptionId}` | Saisir ou corriger (nouvelle version ; motif pour modifier une valeur saisie) | F-16 E |
+| POST | `/matieres/{id}/notes-td/{inscriptionId}/corriger` | Corriger après validation (motif) | F-18 V |
+| POST | `/matieres/{id}/notes-td/terminer` | Terminer la saisie (RG-53) | F-16 E |
 | POST | `/matieres/{id}/notes-td/valider` | Valider les notes de TD | F-18 V |
 | GET | `/sessions?annee=` | Sessions | F-27 L |
 | GET | `/sessions/{id}` | État, frise, complétude | F-28 L |
@@ -118,11 +122,12 @@ Toutes les routes sont préfixées par `/api/v1`, échangent du JSON et déclare
 | POST | `/sessions/{id}/controler` | Marquer contrôlée | F-25 V |
 | POST | `/sessions/{id}/renvoyer-saisie` | Renvoyer en saisie des épreuves désignées (motif) ; leurs pointages sont annulés | F-25 V |
 | POST | `/sessions/{id}/lever-anonymat` | Lever l'anonymat | F-26 E |
-| POST | `/sessions/{id}/calculer` | Lancer le calcul | F-27 E |
-| GET | `/sessions/{id}/resultats` | Résultats (matière, UE, semestre) | F-29 L |
-| GET | `/sessions/{id}/resultats/ue` | Résultats par UE et par semestre | F-30 L |
+| POST | `/sessions/{id}/calculer` | Lancer le calcul (synchrone) : 409 `CALCUL_IMPOSSIBLE` avec la liste des anomalies bloquantes, rien n'est enregistré ; sinon exécution et résultats, renvoie le suivi | F-27 E |
+| GET | `/sessions/{id}/suivi` | Suivi de la session (É-13) : complétude par épreuve, dernière exécution du calcul (référence, empreintes, version des règles, anomalies non bloquantes), historique des exécutions, synthèse par matière, admis au rattrapage par matière | F-28 L |
+| GET | `/sessions/{id}/resultats?formation=&ue=&matiere=` | Résultats par matière de la dernière exécution (TD, examen, finale, délibérée, décision, statut, crédits, cote, mention, « (R) », retenue) et statistiques du moteur ; périmètre ENS : ses matières | F-29 L |
+| GET | `/sessions/{id}/resultats/ue?formation=&ue=` | Résultats par UE et semestre d'une formation (moyennes, matières compensées, crédits, MGP, rang) | F-30 L |
 | GET | `/sessions/{id}/admis-rattrapage` | Étudiants admis au rattrapage, par matière | F-31 L |
-| POST | `/sessions/{id}/rattrapage` | Créer la session de rattrapage | F-32 E |
+| POST | `/sessions/{id}/rattrapage` | Créer la session de rattrapage depuis la session normale publiée, avec les seules épreuves des matières qui ont un admis | F-32 V |
 | GET | `/sessions/{id}/statistiques-tranches` | Fiches de délibération (RG-28) | F-33 L |
 | POST | `/sessions/{id}/decisions` | Enregistrer une décision du jury | F-34 E |
 | POST | `/decisions/{id}/annuler` | Annuler une décision (motif) | F-34 E |

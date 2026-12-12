@@ -7,6 +7,8 @@ import {
   FormatEditionSchema,
   ListeEditionsRequeteSchema,
   ParametresListeAutorisesSchema,
+  ParametresListeEpreuveSchema,
+  ParametresNotesTdSchema,
   ParametresListeEtudiantsSchema,
   ParametresListePaiementsSchema,
   TypeEditionDisponibleSchema,
@@ -18,7 +20,18 @@ import { TacheSchema } from './taches.js';
 describe('contrats du centre des éditions (É-17)', () => {
   it('TypeEditionDisponibleSchema : les trois listes de l’incrément 1', () => {
     expect(TypeEditionDisponibleSchema.safeParse('LISTE_AUTORISES').success).toBe(true);
+    expect(TypeEditionDisponibleSchema.safeParse('RESULTATS_MATIERE').success).toBe(true);
     expect(TypeEditionDisponibleSchema.safeParse('PV_UE').success).toBe(false);
+  });
+
+  it('listes de contrôle de la session (I2-09) : types et paramètres stricts', () => {
+    for (const t of ['NOTES_TD', 'LISTE_ANONYMATS', 'LISTE_NOTES_ANONYMAT'])
+      expect(TypeEditionDisponibleSchema.safeParse(t).success).toBe(true);
+    const id = '00000000-0000-4000-8000-000000000000';
+    expect(ParametresNotesTdSchema.safeParse({ matiere: id }).success).toBe(true);
+    expect(ParametresNotesTdSchema.safeParse({ matiere: 'MA1' }).success).toBe(false);
+    expect(ParametresListeEpreuveSchema.safeParse({ epreuve: id }).success).toBe(true);
+    expect(ParametresListeEpreuveSchema.safeParse({ epreuve: id, reimpression: 1 }).success).toBe(false);
   });
 
   it('FormatEditionSchema : pdf ou xlsx, casse indifférente', () => {
@@ -82,6 +95,8 @@ describe('contrats du centre des éditions (É-17)', () => {
         formats: ['pdf', 'xlsx'],
         languesPermises: ['fr', 'en'],
         definitivePermise: true,
+        definitiveImposee: false,
+        confidentiel: false,
         phase: 1,
         parametres: [{ nom: 'semestre', type: 'semestre', obligatoire: true, source: null, libelle: 'Semestre' }],
       }).success,

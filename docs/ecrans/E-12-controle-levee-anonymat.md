@@ -33,4 +33,5 @@ Règle d'état : la session passe automatiquement de SAISIE à CONTROLEE quand t
 - « Renvoyer en saisie » : `{ motif, epreuveId? }`, permis en SAISIE (épreuve déjà contrôlée) et en CONTROLEE.
 - « Corriger une note » par RE n'est pas une route : RE renvoie l'épreuve en saisie et l'opérateur des notes corrige (F-23, nouvelle version motivée) ; RE n'a pas F-23 et la saisie des notes n'est permise qu'en SAISIE (regles-de-gestion § 5).
 - Pointages : associations F-25 E (opérateurs), notes F-25 V (RE) avec `referenceFicheReport`, conformes au contrat de l'interface.
+- « Imprimer la liste anonymat + note » : `POST /editions` `{ type: 'LISTE_NOTES_ANONYMAT', parametres: { epreuve } }` (F-24 E ou F-25 V), aussi commandée par « Terminer la saisie » des notes (`listesControle.notes`) ; sans identité ; refusée (403 `SEPARATION_ANONYMAT`) à qui a vu la correspondance de l'épreuve avant la levée, y compris par le téléchargement de la liste des anonymats.
 - Levée : toutes les épreuves ensemble, `{ motif, confirmation: 'LEVER' }` ; refus 409 `CONTROLE_MANQUANT` avec la liste des épreuves et des pointages manquants ; réponse : session et rapprochement par épreuve.

@@ -33,6 +33,7 @@ import { AuditService } from '../audit/audit.service.js';
 import { contexteCourant } from '../commun/contexte.js';
 import { ErreurApi, erreurs } from '../commun/erreurs.js';
 import { HabilitationsService } from '../comptes/habilitations.service.js';
+import { EditionsService } from '../editions/editions.service.js';
 import { AutorisationsService } from '../inscriptions/autorisations.service.js';
 import { libelleFormation, lignesComposant, programmeUtilisable } from '../parcours/programme.regles.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -85,6 +86,7 @@ export class EvaluationsService {
     private readonly sessions: SessionsService,
     private readonly autorisations: AutorisationsService,
     private readonly habilitations: HabilitationsService,
+    private readonly editions: EditionsService,
   ) {}
 
   // ── Lecture des épreuves (É-10 à É-13)
@@ -124,15 +126,20 @@ export class EvaluationsService {
     return this.lireEpreuve(id);
   }
 
-  // « Terminer la saisie » (RG-53) : la clôture est enregistrée ; la liste de contrôle imprimée (E-05, E-06)
-  // viendra avec le service des éditions. Une écriture ultérieure rouvre la saisie (clôture effacée, journal).
+  // « Terminer la saisie » (RG-53) : la clôture et la commande de la liste de contrôle (E-05 anonymats – matricules
+  // – noms, confidentielle ; E-06 anonymats – notes) sont enregistrées dans la même transaction ; le PDF, toujours
+  // définitif, est produit par la file des tâches (listesControle de l'épreuve). La liste E-05 commandée par
+  // l'opérateur des en-têtes ne se télécharge qu'au droit F-20 V (remise sous pli au responsable des examens).
+  // Une écriture ultérieure rouvre la saisie (clôture effacée, journal) et impose une nouvelle fin de saisie.
   async terminerEnTetes(id: string, version?: number): Promise<EpreuveVue> {
     await this.ecrireEpreuve(id, 'TERMINER_EN_TETES', version, async (tx, e) => {
       if (e.notesValidees) throw epreuveControlee();
       const copies = await tx.copie.count({ where: { epreuveId: e.id, annulee: false } });
+      const le = new Date();
+      const liste = await this.editions.commanderListeControle(tx, 'LISTE_ANONYMATS', e.id, le);
       return {
-        data: { enTetesTerminesLe: new Date(), enTetesTerminesParId: this.auteur() },
-        audit: { action: 'EPREUVE_EN_TETES_TERMINES', nouvelleValeur: { copies } },
+        data: { enTetesTerminesLe: le, enTetesTerminesParId: this.auteur() },
+        audit: { action: 'EPREUVE_EN_TETES_TERMINES', nouvelleValeur: { copies, editionId: liste.editionId } },
       };
     });
     return this.lireEpreuve(id);
@@ -143,9 +150,11 @@ export class EvaluationsService {
       if (e.notesValidees) throw epreuveControlee();
       if (await aVuLaCorrespondance(tx, e.id, this.auteur())) throw separation();
       const copies = await tx.copie.count({ where: { epreuveId: e.id, annulee: false } });
+      const le = new Date();
+      const liste = await this.editions.commanderListeControle(tx, 'LISTE_NOTES_ANONYMAT', e.id, le);
       return {
-        data: { notesTermineesLe: new Date(), notesTermineesParId: this.auteur() },
-        audit: { action: 'EPREUVE_NOTES_TERMINEES', nouvelleValeur: { copies } },
+        data: { notesTermineesLe: le, notesTermineesParId: this.auteur() },
+        audit: { action: 'EPREUVE_NOTES_TERMINEES', nouvelleValeur: { copies, editionId: liste.editionId } },
       };
     });
     return this.lireEpreuve(id);
@@ -674,7 +683,7 @@ export class EvaluationsService {
 
   private async vueEpreuve(e: Epreuve, s: Session): Promise<EpreuveVue> {
     const db = this.prisma.client;
-    const [matiere, formations, inscrits, copies] = await Promise.all([
+    const [matiere, formations, inscrits, copies, listeEnTetes, listeNotes] = await Promise.all([
       db.matiere.findUniqueOrThrow({ where: { id: e.matiereId }, include: { ue: true } }),
       this.formationsDe(db, e, s),
       db.ligneProgramme.count({ where: lignesComposant(s.anneeId, s.semestre, e.codeMatiere) }),
@@ -682,6 +691,8 @@ export class EvaluationsService {
         where: { epreuveId: e.id },
         include: { ...NOTE_COURANTE, inscription: { select: { formationId: true } } },
       }),
+      this.editions.derniereListeControle('LISTE_ANONYMATS', e.id),
+      this.editions.derniereListeControle('LISTE_NOTES_ANONYMAT', e.id),
     ]);
     const plages = lirePlages(e.intervalles);
     const actives = copies.filter((c) => !c.annulee);
@@ -730,6 +741,7 @@ export class EvaluationsService {
         ? { ...pointage(e.notesPointeesLe, e.notesPointeesParId), referenceFicheReport: e.referenceFicheReport }
         : null,
       anonymatLeve: e.anonymatLeve,
+      listesControle: { enTetes: listeEnTetes, notes: listeNotes },
       version: e.version,
     };
   }

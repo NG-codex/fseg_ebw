@@ -6,14 +6,19 @@ import type { DocumentListe } from './gabarits.js';
 
 export async function classeurListe(doc: DocumentListe, etablissement: string[]): Promise<Buffer> {
   const classeur = new ExcelJS.Workbook();
+  const noms = new Set<string>();
   for (const s of doc.sections) {
-    const f = classeur.addWorksheet(s.feuille.slice(0, 31), {
+    // Nom de feuille unique, 31 caractères au plus (règle d'Excel).
+    let nom = s.feuille.slice(0, 31);
+    for (let n = 2; noms.has(nom); n += 1) nom = `${s.feuille.slice(0, 26)} (${n})`;
+    noms.add(nom);
+    const f = classeur.addWorksheet(nom, {
       pageSetup: { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0 },
     });
     for (const l of etablissement) f.addRow([l]).font = { bold: true };
     f.addRow([doc.titre]).font = { bold: true, size: 13 };
     if (s.titre) f.addRow([s.titre]).font = { bold: true };
-    for (const c of doc.cartouche) f.addRow([c.libelle, c.valeur]);
+    for (const c of [...doc.cartouche, ...(s.cartouche ?? [])]) f.addRow([c.libelle, c.valeur]);
     f.addRow([doc.dateEdition]);
     f.addRow([]);
     const entete = f.addRow(s.colonnes.map((c) => c.libelle));
@@ -32,6 +37,7 @@ export async function classeurListe(doc: DocumentListe, etablissement: string[])
       const col = f.getColumn(i + 1);
       col.width = c.type === 'texte' || !c.type ? 22 : 14;
       if (c.type === 'montant') col.numFmt = '#,##0';
+      if (c.type === 'note') col.numFmt = '0.00';
       if (c.type === 'date') col.numFmt = 'dd/mm/yyyy';
     });
     f.getColumn(1).width = 8;

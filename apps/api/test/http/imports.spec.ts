@@ -274,12 +274,15 @@ describe('É-05 import des étudiants (I1-07)', () => {
     expect(liste.body.every((l: { statut: string }) => l.statut === 'VALIDE')).toBe(true);
     await http().get(`/api/v1/imports/${liste.body[0].id}`).set('Cookie', gs).expect(200);
     await http().get('/api/v1/imports/00000000-0000-4000-8000-000000000000').set('Cookie', gs).expect(404);
-    expect((await http().get('/api/v1/imports?type=NOTES_TD').set('Cookie', gs).expect(422)).body.champ).toBe('type');
+    expect((await http().get('/api/v1/imports?type=MAQUETTE').set('Cookie', gs).expect(422)).body.champ).toBe('type');
+    await http().get('/api/v1/imports?type=NOTES_TD').set('Cookie', gs).expect(403); // F-17 : OSE et RE
     await http()
       .get('/api/v1/autorisations?semestre=1&annee=00000000-0000-4000-8000-000000000000')
       .set('Cookie', gs)
       .expect(404);
-    expect((await http().get('/api/v1/imports').set('Cookie', ose).expect(200)).body).toEqual([]);
+    // OSE ne voit que les lots NOTES_TD (F-17), jamais ceux des étudiants (F-07).
+    const lotsOse = (await http().get('/api/v1/imports').set('Cookie', ose).expect(200)).body as { type: string }[];
+    expect(lotsOse.filter((l) => l.type !== 'NOTES_TD')).toEqual([]);
   });
 
   it('droits : un profil sans F-07 ne dépose pas d’import d’étudiants (403)', async () => {

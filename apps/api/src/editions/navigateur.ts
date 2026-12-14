@@ -58,7 +58,7 @@ export class NavigateurPdf implements OnApplicationShutdown {
         displayHeaderFooter: true,
         headerTemplate: '<span></span>',
         footerTemplate: o.pied,
-        margin: { top: '10mm', bottom: '22mm', left: '12mm', right: '12mm' },
+        margin: { top: '40px', bottom: '22mm', left: '40px', right: '40px' },
       });
     } finally {
       await contexte.close();

@@ -456,7 +456,7 @@
       "LISTE_ETUDIANTS": "LISTE DES ÉTUDIANTS",
       "LISTE_PAIEMENTS": "LISTE DES PAIEMENTS",
       "LISTE_AUTORISES": "LISTE DES ÉTUDIANTS AUTORISÉS À COMPOSER",
-      "RESULTATS_MATIERE": "PROCÈS-VERBAL DES NOTES",
+      "RESULTATS_MATIERE": "PROCÈS VERBAL DES NOTES",
       "NOTES_TD": "LISTE DES NOTES DE TRAVAUX DIRIGÉS",
       "LISTE_ANONYMATS": "LISTE DE CONTRÔLE DES ANONYMATS",
       "LISTE_NOTES_ANONYMAT": "LISTE DE CONTRÔLE DES NOTES PAR ANONYMAT"
@@ -578,7 +578,7 @@
       "dateEdition": "Édité le {{date}}",
       "reference": "Réf. {{reference}}",
       "versionEntete": "En-tête v{{version}}",
-      "referenceCalcul": "Calcul {{reference}}",
+      "referenceCalcul": "Réf. calcul : {{reference}}",
       "versionEnteteBrouillon": "En-tête (brouillon)"
     },
     "feuilles": {
@@ -620,7 +620,29 @@
       "trancheOuverte": "[{{min}} – {{max}}[",
       "trancheFermee": "[{{min}} – {{max}}]",
       "feuilleDettes": "{{code}} dettes",
-      "feuilleTranches": "{{code}} tranches"
+      "feuilleTranches": "{{code}} tranches",
+      "libellePied": "PV des notes · une page par matière",
+      "credits": {
+        "un": "{{n}} crédit",
+        "plusieurs": "{{n}} crédits"
+      },
+      "matiereTitre": "{{code}} – {{intitule}} · {{credits}} · {{ponderation}}",
+      "ueLigne": "{{code}} – {{intitule}} ({{credits}}) — matière {{rang}} sur {{total}}",
+      "bilan": {
+        "titreStatistiques": "Statistiques",
+        "titreTranches": "Répartition des notes par tranches",
+        "inscrits": "Inscrits",
+        "presents": "Présents",
+        "absents": "Absents",
+        "valides": "Validés",
+        "taux": "Taux de réussite",
+        "moyenne": "Moyenne de la matière",
+        "plusHaute": "Note la plus haute",
+        "plusBasse": "Note la plus basse",
+        "pourcent": "{{valeur}} %",
+        "trancheOuverte": "[{{min}}-{{max}}[",
+        "trancheFermee": "[{{min}}-{{max}}]"
+      }
     },
     "observations": {
       "sansAutorisation": "Composé sans autorisation",

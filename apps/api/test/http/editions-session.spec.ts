@@ -462,7 +462,7 @@ describe('I1-05 : aperçu rendu de l’en-tête (É-21 critères 4, 7, 9, 10)', 
     const requete = ApercuRequeteSchema.parse({ typeDocument: 'PV_UE', contenu });
     const { html, pied } = await app.get(ApercuService).pages(requete, 'FR');
     expect(html).toContain(ligne(8));
-    expect(html).toContain('font-size: 7pt'); // 8 lignes : police réduite, rien n'est coupé
+    expect(html).toContain('font-size: 7px'); // 8 lignes : police réduite, rien n'est coupé
     expect(html).toContain('PV PAR UE');
     expect(html).toContain('Le Président du jury');
     expect(html).toContain('NOM FICTIF');
@@ -471,7 +471,9 @@ describe('I1-05 : aperçu rendu de l’en-tête (É-21 critères 4, 7, 9, 10)', 
     expect(pied).toContain('pied-lignes centree');
     expect(pied).not.toContain('Centred footer');
     expect(pied).toContain('En-tête (brouillon)');
-    expect(pied).toMatch(/<span class="colonne centre">Calcul EXEMPLE/);
+    expect(pied).toMatch(
+      /<span class="centre">Mention du PV par UE<span class="sep"> · <\/span>Réf\. calcul : EXEMPLE/,
+    );
   });
 
   (AVEC_CHROMIUM ? it : it.skip)(

@@ -464,7 +464,7 @@ describe('RESULTATS_MATIERE : PV des notes par matière (cartouche complet, tran
     classeur.getWorksheet('RM1')!.eachRow((x) => lignes.push((x.values as unknown[]).slice(1)));
     const texte = JSON.stringify(lignes);
     for (const attendu of [
-      'PROCÈS-VERBAL DES NOTES',
+      'PROCÈS VERBAL DES NOTES',
       jeu.libelle,
       'Semestre 1',
       'Normale',

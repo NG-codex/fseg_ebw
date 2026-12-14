@@ -3,8 +3,9 @@
 // lit les données (lecture seule), remplit le gabarit avec l'en-tête et le pied de la version de l'établissement
 // enregistrée avec le document (invariant 9), imprime le PDF par Chromium (ou écrit le classeur Excel), enregistre
 // le fichier et son empreinte SHA-256. Un document définitif reçoit d'abord sa référence unique (imprimée en pied de
-// page), est rangé sous editions/AAAA/MM/ et journalisé (EDITION_DEFINITIVE) ; un document provisoire porte le
-// filigrane « PROVISOIRE » et est rangé sous editions/provisoires/.
+// page), est rangé sous editions/AAAA/MM/ et journalisé (EDITION_DEFINITIVE) ; un document provisoire porte en
+// filigrane le sigle de la faculté (« FSEG », version de l'établissement du document) et est rangé sous
+// editions/provisoires/.
 // Droits (habilitations.yaml) : éditer = droit E sur la fonction du type (listes : F-43 ; notes de TD : F-19 ;
 // anonymats : F-22 et F-20 V ; notes par anonymat : F-24, ou F-25 V) ET production F-44 E ; consulter, télécharger =
 // F-44 L et être l'auteur ou avoir la fonction du type en lecture ; la liste des anonymats ne se télécharge qu'au
@@ -438,7 +439,9 @@ export class EditionsService implements OnModuleInit {
         await enteteDepuisEtablissement(doc.etablissement, this.config.CHEMIN_STOCKAGE),
         langue,
       );
-      const html = htmlDocument(def.gabarit, contenu, { entete, provisoire: !doc.definitif, langue });
+      // Filigrane d'un document provisoire : sigle de la faculté (décision du 14/12/2026), à défaut le libellé du catalogue.
+      const filigrane = doc.etablissement.sigleFaculte.trim() || undefined;
+      const html = htmlDocument(def.gabarit, contenu, { entete, provisoire: !doc.definitif, langue, filigrane });
       const pied = htmlPied(
         piedDepuisEtablissement(doc.etablissement, {
           type,

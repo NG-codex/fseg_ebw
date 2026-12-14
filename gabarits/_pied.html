@@ -1,24 +1,24 @@
-<!-- Pied de page (É-21) : gabarit de pied de Chromium, répété sur chaque page ; styles en ligne obligatoires.
+<!-- Pied de page (É-21) : gabarit de pied de Chromium, répété sur chaque page ; styles en ligne obligatoires (police
+     incluse). Disposition des maquettes des éditions : filet, puis trois colonnes (la mention du type au centre).
      Lignes communes, mention du type de document et éléments automatiques (référence, version de l'en-tête, date,
      pagination « Page x sur y ») viennent de l'établissement et du catalogue. -->
 <div class="pied">
   <style>
-    .pied { width: 100%; margin: 0 12mm; font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 7pt; color: #000; }
+    {{{polices}}}
+    .pied { box-sizing: border-box; width: calc(100% - 80px); margin: 0 40px; padding-top: 6px; border-top: 1px solid #000; font-family: 'Public Sans', 'DejaVu Sans', Arial, sans-serif; font-size: 9px; line-height: 1.5; color: #000; font-variant-numeric: tabular-nums; -webkit-print-color-adjust: exact; }
     .pied p { margin: 0; }
-    .pied-lignes { display: flex; justify-content: space-between; gap: 6mm; border-top: 0.5pt solid #000; padding-top: 1mm; }
+    .pied-lignes { display: flex; justify-content: space-between; gap: 6mm; margin-bottom: 2px; }
     .pied-lignes .en { text-align: right; }
     .pied-lignes.centree { justify-content: center; text-align: center; }
-    .pied-mention { text-align: center; font-style: italic; margin-top: 0.5mm; }
-    .pied-bas { display: flex; justify-content: space-between; gap: 4mm; margin-top: 1mm; }
-    .pied-bas .colonne { flex: 1; }
+    .pied-bas { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .pied-bas .gauche { text-align: left; }
     .pied-bas .centre { text-align: center; }
     .pied-bas .droite { text-align: right; }
   </style>
   {{{lignes}}}
-  {{{mention}}}
   <div class="pied-bas">
-    <span class="colonne gauche">{{{gauche}}}</span>
-    <span class="colonne centre">{{{centre}}}</span>
-    <span class="colonne droite">{{{droite}}}</span>
+    <span class="gauche">{{{gauche}}}</span>
+    <span class="centre">{{{centre}}}</span>
+    <span class="droite">{{{droite}}}</span>
   </div>
 </div>

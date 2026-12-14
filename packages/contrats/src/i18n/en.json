@@ -578,7 +578,7 @@
       "dateEdition": "Printed on {{date}}",
       "reference": "Ref. {{reference}}",
       "versionEntete": "Header v{{version}}",
-      "referenceCalcul": "Calculation {{reference}}",
+      "referenceCalcul": "Calc. ref.: {{reference}}",
       "versionEnteteBrouillon": "Header (draft)"
     },
     "feuilles": {
@@ -620,7 +620,29 @@
       "trancheOuverte": "[{{min}} – {{max}}[",
       "trancheFermee": "[{{min}} – {{max}}]",
       "feuilleDettes": "{{code}} owed",
-      "feuilleTranches": "{{code}} ranges"
+      "feuilleTranches": "{{code}} ranges",
+      "libellePied": "Marks report · one page per course",
+      "credits": {
+        "un": "{{n}} credit",
+        "plusieurs": "{{n}} credits"
+      },
+      "matiereTitre": "{{code}} – {{intitule}} · {{credits}} · {{ponderation}}",
+      "ueLigne": "{{code}} – {{intitule}} ({{credits}}) — course {{rang}} of {{total}}",
+      "bilan": {
+        "titreStatistiques": "Statistics",
+        "titreTranches": "Distribution of marks by range",
+        "inscrits": "Enrolled",
+        "presents": "Present",
+        "absents": "Absent",
+        "valides": "Passed",
+        "taux": "Pass rate",
+        "moyenne": "Course average",
+        "plusHaute": "Highest mark",
+        "plusBasse": "Lowest mark",
+        "pourcent": "{{valeur}} %",
+        "trancheOuverte": "[{{min}}-{{max}}[",
+        "trancheFermee": "[{{min}}-{{max}}]"
+      }
     },
     "observations": {
       "sansAutorisation": "Sat without authorisation",

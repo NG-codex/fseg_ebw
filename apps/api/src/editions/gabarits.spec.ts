@@ -13,6 +13,7 @@ import {
 import {
   echapper,
   formatNombre,
+  formatNote,
   htmlDocument,
   htmlEntete,
   htmlPied,
@@ -150,7 +151,7 @@ describe('gabarits : aucun texte écrit en dur (invariants 9 et 15)', () => {
     expect(lateraux).toContain('alt="Logo"');
   });
 
-  it('en-tête : la police diminue jusqu’à 7 pt pour 8 lignes', () => {
+  it('en-tête : 9 px jusqu’à 4 lignes (maquettes), la police diminue jusqu’à 7 px pour 8 lignes', () => {
     expect(taillePoliceEntete(4)).toBe(9);
     expect(taillePoliceEntete(6)).toBe(8);
     expect(taillePoliceEntete(8)).toBe(7);
@@ -175,11 +176,11 @@ describe('gabarits : aucun texte écrit en dur (invariants 9 et 15)', () => {
     expect(fr).toContain('Réf. FF-LST-2026-0001');
     expect(fr).toContain('En-tête v3');
     // Chaque élément dans sa colonne (position paramétrée) ; le type ouvre la colonne de gauche.
-    expect(fr).toContain('<span class="colonne centre">En-tête v3</span>');
-    expect(fr).toMatch(
-      /<span class="colonne gauche">Liste des étudiants<span class="sep"> · <\/span>Réf\. FF-LST-2026-0001/,
-    );
-    expect(fr).toMatch(/<span class="colonne droite">Page /);
+    // La mention du type ouvre la colonne du centre (maquettes des éditions).
+    expect(fr).toContain('<span class="centre">Mention FR<span class="sep"> · </span>En-tête v3</span>');
+    expect(fr).toMatch(/<span class="gauche">Liste des étudiants<span class="sep"> · <\/span>Réf\. FF-LST-2026-0001/);
+    expect(fr).toMatch(/<span class="droite">Page /);
+    expect(fr).toContain("@font-face { font-family: 'Public Sans'");
     expect(fr).toContain('Page <span class="pageNumber"></span> sur <span class="totalPages"></span>');
     const en = htmlPied(
       piedDepuisEtablissement(e, {
@@ -225,8 +226,12 @@ describe('gabarits : aucun texte écrit en dur (invariants 9 et 15)', () => {
         pagination: { actif: false, position: 'DROITE' },
       },
     };
-    expect(htmlPied(calcul, 'FR')).toContain('Calcul EXEC-1');
+    expect(htmlPied(calcul, 'FR')).toContain('Réf. calcul : EXEC-1');
     expect(htmlPied(calcul, 'FR')).not.toContain('pageNumber');
+    // Document définitif tiré d'un calcul : la référence du calcul reste imprimée, suivie de celle du document.
+    expect(htmlPied({ ...calcul, reference: 'FF-PV-2027-0001' }, 'FR')).toContain(
+      'Réf. calcul : EXEC-1<span class="sep"> · </span>Réf. FF-PV-2027-0001',
+    );
   });
 });
 
@@ -258,6 +263,72 @@ describe('gabarits : document, langue et mise en page', () => {
     expect(en).toContain('No record matches the selected criteria.');
     expect(formatNombre(25000, 'EN')).toBe('25,000');
     expect(formatNombre(11.5, 'FR')).toBe('11,5');
+  });
+
+  it('PV (maquette PV-notes-matiere) : cartouche en deux colonnes, cellules vides, notes sur deux chiffres, bilan', () => {
+    const pv: DocumentListe = {
+      titre: 'PROCÈS VERBAL DES NOTES',
+      libelleType: 'PV',
+      cartouche: [],
+      dateEdition: 'Édition du : 18/02/2027',
+      sections: [
+        {
+          feuille: 'MAT1402',
+          nouvellePage: false,
+          tete: true,
+          cartouche: [{ libelle: 'Statut :', valeur: 'Définitif' }],
+          cartoucheColonnes: {
+            gauche: [
+              { parties: [{ libelle: 'Cycle :', valeur: 'LICENCE' }] },
+              {
+                parties: [
+                  { libelle: 'Semestre :', valeur: '2' },
+                  { libelle: 'Session :', valeur: 'NORMALE' },
+                ],
+              },
+            ],
+            droite: [{ style: 'titre', parties: [{ libelle: 'Matière :', valeur: 'MAT1402 – MATHÉMATIQUES I' }] }],
+          },
+          colonnes: [
+            { libelle: 'EE /20', type: 'note', vide: '—', deuxChiffres: true },
+            { libelle: 'Déc', classe: 'centre gras' },
+          ],
+          lignes: [
+            [8, 'NV'],
+            [null, 'AB'],
+          ],
+          resume: ['Inscrits : 2 (Excel)'],
+          bilan: {
+            titreStatistiques: 'Statistiques',
+            statistiques: [{ libelle: 'Inscrits', valeur: '2' }],
+            titreTranches: 'Répartition des notes par tranches',
+            tranches: [{ libelle: '[0-2[', effectif: 0 }],
+          },
+          imprimes: ['1 non publié'],
+        },
+        { feuille: 'Tranches', nouvellePage: false, colonnes: [], lignes: [], resume: [], excelSeulement: true },
+      ],
+    };
+    const html = htmlDocument('pv.html', pv, { entete: '', provisoire: true, langue: 'FR' });
+    expect(html).toContain('<body class="pv">');
+    expect(html).toContain('<section class="cartouche-pv">');
+    expect(html).toContain(
+      '<span class="libelle">Semestre :</span> 2 &nbsp;·&nbsp; <span class="libelle">Session :</span> NORMALE',
+    );
+    expect(html).toContain('<p class="titre-matiere"><span class="libelle">Matière :</span>');
+    expect(html).not.toContain('Statut :'); // le cartouche en liste ne sert qu'à l'export Excel
+    expect(html).toContain('<td class="nombre">08,00</td>');
+    expect(html).toContain('<td class="nombre">—</td>');
+    expect(html).toContain('<td class="centre gras">AB</td>');
+    expect(html).toContain('<p class="titre-bloc">Statistiques</p><p>Inscrits <span class="valeur">2</span></p>');
+    expect(html).toContain('<th>[0-2[</th>');
+    expect(html).toContain('<p>1 non publié</p>');
+    expect(html).not.toContain('(Excel)');
+    expect(html).not.toContain('Tranches');
+    expect(html).toContain('<div class="filigrane" aria-hidden="true"><span>PROVISOIRE</span></div>');
+    expect(html).toContain("font-family: 'Public Sans'; font-style: normal; font-weight: 600;");
+    expect(formatNote(8, 'FR', true)).toBe('08,00');
+    expect(formatNote(8, 'FR')).toBe('8,00');
   });
 
   it('feuille de style : A4, en-tête de tableau répété, aucune ligne coupée, saut de page', () => {

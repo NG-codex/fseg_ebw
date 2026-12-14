@@ -111,13 +111,17 @@ export const api = {
   delete: async <T>(path: string, body?: Body, options?: RequestOptions) =>
     json<T>(await send('DELETE', path, body, options)),
   /** Downloads a file (PDF, Excel) served by the API, with its file name. */
-  download: async (path: string, options?: RequestOptions) => {
-    const response = await send('GET', path, undefined, options);
-    const disposition = response.headers.get('Content-Disposition') ?? '';
-    const name = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition)?.[1];
-    return { blob: await response.blob(), name: name ? decodeURIComponent(name) : undefined };
-  },
+  download: async (path: string, options?: RequestOptions) => fichier(await send('GET', path, undefined, options)),
+  /** Sends a JSON body and receives a file (image, PDF) built from it, such as a document preview. */
+  postFile: async (path: string, body?: Body, options?: RequestOptions) =>
+    fichier(await send('POST', path, body, options)),
 };
+
+async function fichier(response: Response) {
+  const disposition = response.headers.get('Content-Disposition') ?? '';
+  const name = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition)?.[1];
+  return { blob: await response.blob(), name: name ? decodeURIComponent(name) : undefined };
+}
 
 /** Saves a downloaded file on the workstation. */
 export function saveFile(blob: Blob, name: string) {

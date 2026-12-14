@@ -1,11 +1,11 @@
-import { Group, Select, TextInput } from '@mantine/core';
+import { Button, Group, Select, TextInput } from '@mantine/core';
 import { DatePickerInput, DatesProvider } from '@mantine/dates';
 import { useDebouncedValue } from '@mantine/hooks';
 import type { ColumnDef } from '@tanstack/react-table';
 import 'dayjs/locale/fr';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useJournal, type FiltresJournal, type LigneJournal } from '../../api/audit';
+import { useJournal, useVerifierJournal, type FiltresJournal, type LigneJournal } from '../../api/audit';
 import { useComptes } from '../../api/comptes';
 import { Icon } from '../../components/Icon';
 import { StatusBadge } from '../../components/StatusBadge';
@@ -18,13 +18,14 @@ import classes from './Comptes.module.css';
 import { useAuteurs } from './useAuteurs';
 import { nomComplet } from './affichage';
 import { libelleAction, tonAction, valeurJournal } from './valeurJournal';
+import { ResultatVerificationJournal } from './ResultatVerificationJournal';
 
 /** Codes known to the catalogue (`e20.journal.actions`, `e20.journal.objets`): the options of the filters. */
 const codes = (valeur: unknown) => (valeur && typeof valeur === 'object' ? Object.keys(valeur) : []);
 
 /**
  * É-20 Audit journal (`/administration/journal`, F-55), mockup V38: filters and read-only table; no write
- * action exists (criterion 4). RE only receives the examination objects: the server filters. The journal gives
+ * action exists (criterion 4). « Vérifier l'intégrité » asks the server to recompute the fingerprint chain (C17). RE only receives the examination objects: the server filters. The journal gives
  * the author's account id: the accounts list names it when it may be read (F-52).
  */
 export function PageJournal() {
@@ -39,6 +40,7 @@ export function PageJournal() {
   const { can } = useDroits();
   const { data: comptes } = useComptes({}, can('F-52'));
   const auteur = useAuteurs();
+  const verification = useVerifierJournal();
 
   const filtres: FiltresJournal = {
     du: periode[0] ?? undefined,
@@ -124,7 +126,18 @@ export function PageJournal() {
       <PageHeader
         title={t('e20.journal.titre')}
         breadcrumbs={[{ label: t('menu.administration') }, { label: t('e20.journal.titre') }]}
+        actions={
+          <Button
+            variant="default"
+            leftSection={<Icon name="verified_user" size={18} />}
+            loading={verification.isPending}
+            onClick={() => verification.mutate()}
+          >
+            {t('e20.journal.verification.bouton')}
+          </Button>
+        }
       />
+      <ResultatVerificationJournal resultat={verification.data} error={verification.error} />
 
       <div className={classes.filtresJournal}>
         <DatesProvider settings={{ locale: i18n.language }}>

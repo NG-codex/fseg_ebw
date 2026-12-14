@@ -82,7 +82,12 @@ export function FicheEtudiant({ id, onClose, anneeLibelle }: Props) {
               color="forest"
               leftSection={<Icon name="verified" size={18} />}
               loading={validation.isPending}
-              onClick={() => validation.mutate(undefined, { onSuccess: () => notifySuccess(t('e06.secours.valide')) })}
+              onClick={() =>
+                validation.mutate(
+                  { version: etudiant.version },
+                  { onSuccess: () => notifySuccess(t('e06.secours.valide')) },
+                )
+              }
             >
               {t('e06.secours.valider')}
             </Button>

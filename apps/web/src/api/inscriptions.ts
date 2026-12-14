@@ -1,11 +1,13 @@
 import type {
   Autorisations,
   AutorisationsRequete,
+  DecisionMotiveeVersionnee,
   InscriptionCreation,
   Moratoire,
   MoratoireCreation,
   Paiement,
   PaiementCreation,
+  ValidationVersionnee,
   SituationFinanciere,
 } from '@fseg/contrats';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -116,32 +118,32 @@ export function useEnregistrerMoratoire() {
   });
 }
 
-/** `POST /moratoires/{id}/valider` (F-61 V). */
+/** `POST /moratoires/{id}/valider` (F-61 V), with the version read (409 VERSION_PERIMEE). */
 export function useValiderMoratoire() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, version }: { id: string; version?: number }) =>
-      api.post<Moratoire>(`/moratoires/${id}/valider`, { version }),
+    mutationFn: ({ id, ...corps }: { id: string } & ValidationVersionnee) =>
+      api.post<Moratoire>(`/moratoires/${id}/valider`, corps),
     onSuccess: () => client.invalidateQueries({ queryKey: inscriptionsKeys.all }),
   });
 }
 
-/** `POST /moratoires/{id}/refuser` (F-61 V): refusal of a moratorium awaiting validation, with a motif. */
+/** `POST /moratoires/{id}/refuser` (F-61 V): refusal of a moratorium awaiting validation, with a motif and the version. */
 export function useRefuserMoratoire() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, motif, version }: { id: string; motif: string; version?: number }) =>
-      api.post<Moratoire>(`/moratoires/${id}/refuser`, { motif, version }),
+    mutationFn: ({ id, ...corps }: { id: string } & DecisionMotiveeVersionnee) =>
+      api.post<Moratoire>(`/moratoires/${id}/refuser`, corps),
     onSuccess: () => client.invalidateQueries({ queryKey: inscriptionsKeys.all }),
   });
 }
 
-/** `POST /moratoires/{id}/annuler` (F-61 V): cancellation of a moratorium, with a motif. */
+/** `POST /moratoires/{id}/annuler` (F-61 V): cancellation of a moratorium, with a motif and the version. */
 export function useAnnulerMoratoire() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, motif, version }: { id: string; motif: string; version?: number }) =>
-      api.post<Moratoire>(`/moratoires/${id}/annuler`, { motif, version }),
+    mutationFn: ({ id, ...corps }: { id: string } & DecisionMotiveeVersionnee) =>
+      api.post<Moratoire>(`/moratoires/${id}/annuler`, corps),
     onSuccess: () => client.invalidateQueries({ queryKey: inscriptionsKeys.all }),
   });
 }

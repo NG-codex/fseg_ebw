@@ -1,4 +1,11 @@
-import type { EntetePublic, EtablissementSaisieSchema, EtablissementVersion, LogoDepose } from '@fseg/contrats';
+import type {
+  Apercu,
+  EntetePublic,
+  EtablissementSaisieSchema,
+  EtablissementVersion,
+  LogoDepose,
+  TypeDocument,
+} from '@fseg/contrats';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { z } from 'zod';
 import { actif } from '../apercu/apercu';
@@ -94,5 +101,29 @@ export function useDeposerLogo() {
       body.append('fichier', fichier);
       return api.post<LogoDepose>('/etablissement/logos', body);
     },
+  });
+}
+
+/** Body of the two preview routes: the draft being entered and the document type chosen. */
+export type RequeteApercu = { typeDocument: TypeDocument; contenu: SaisieEtablissement };
+
+/**
+ * `POST /etablissement/apercu` (F-57 L, no write): the data the server will print for this type, from the draft
+ * being entered (header, signatories, footer with its mention and its automatic elements).
+ */
+export function useApercuDonnees() {
+  return useMutation({
+    mutationFn: (r: RequeteApercu) => api.post<Apercu>('/etablissement/apercu', r),
+  });
+}
+
+/**
+ * `POST /etablissement/apercu/rendu?format=png|pdf` (F-57 L): sample page rendered by the edition engine with the
+ * draft being entered, as a PNG image of the first page or an A4 PDF, watermarked « APERÇU ».
+ */
+export function useApercuRendu() {
+  return useMutation({
+    mutationFn: ({ format, ...r }: RequeteApercu & { format: 'png' | 'pdf' }) =>
+      api.postFile('/etablissement/apercu/rendu', r, { params: { format } }),
   });
 }

@@ -23,6 +23,7 @@ import { useUrlModal } from '../../components/useUrlModal';
 import { useDroits } from '../../droits/useDroits';
 import { PageHeader } from '../../layout/PageHeader';
 import { ApercuEntete } from './ApercuEntete';
+import { ApercuImprime } from './ApercuImprime';
 import { ApercuPied } from './ApercuPied';
 import { ApercuSignatures } from './ApercuSignatures';
 import classes from './Etablissement.module.css';
@@ -200,6 +201,10 @@ export function PageEtablissement() {
                     <p className={classes.aide}>{t(`e21.typesDocument.${typeSignataires}`)}</p>
                   )}
                   {apercu}
+                  <ApercuImprime
+                    lireContenu={() => saisie(form.values)}
+                    typeInitial={onglet === 'signataires' ? typeSignataires : onglet === 'pied' ? typePied : 'PV_UE'}
+                  />
                 </aside>
               </div>
 

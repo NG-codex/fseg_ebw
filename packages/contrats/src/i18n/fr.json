@@ -1677,6 +1677,16 @@
         "Formation": "Formation",
         "JeuRegles": "Jeu de règles",
         "AnneeAcademique": "Année académique"
+      },
+      "verification": {
+        "bouton": "Vérifier l'intégrité",
+        "valideTitre": "Journal intègre",
+        "valide": "{{lignes}} lignes vérifiées : aucune modification faite en dehors de l'application.",
+        "ruptureTitre": "Journal modifié en dehors de l'application",
+        "rupture": {
+          "EMPREINTE": "La ligne n° {{ligne}} a été modifiée directement en base ({{lignes}} lignes vérifiées). Prévenez l'administrateur.",
+          "CHAINAGE": "La chaîne est rompue à la ligne n° {{ligne}} : une ligne a été supprimée ou insérée directement en base ({{lignes}} lignes vérifiées). Prévenez l'administrateur."
+        }
       }
     },
     "signalees": {
@@ -3695,6 +3705,17 @@
     "erreurs": {
       "tropLong": "Texte trop long.",
       "formulaire": "Certains champs sont à corriger avant l'enregistrement."
+    },
+    "apercuImprime": {
+      "bouton": "Aperçu imprimé",
+      "titre": "Aperçu du document imprimé",
+      "aide": "Page d'exemple produite par le moteur d'édition à partir du brouillon en cours, avec le filigrane « APERÇU ». Rien n'est enregistré.",
+      "pdf": "Télécharger le PDF",
+      "image": "Page d'exemple du document imprimé",
+      "signataires": "Signataires imprimés",
+      "mention": "Mention du pied de page",
+      "elements": "Éléments automatiques du pied",
+      "aucun": "Aucun"
     }
   },
   "e27": {

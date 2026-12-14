@@ -57,7 +57,7 @@ Liste des traductions mémorisées : texte source, langue, traduction, origine, 
 Écran porté sur `/etablissement/versions` (liste, création, `PATCH`, `soumettre`, `valider`), `/etablissement/logos` (dépôt), lecture publique du logo déposé et `/etablissement/entete-public` (en-tête de l'écran de connexion et du menu). Écarts :
 
 - **Onglet « Glossaire de traduction » (F-68)**, pastilles d'origine (glossaire, moteur, saisie) et « Corriger » : absents, le serveur n'a pas de module `traductions` (version 1.1). Les deux langues se saisissent à la main.
-- **Aperçu** construit dans l'interface à partir de la saisie en cours ; les routes d'aperçu du serveur ne sont pas appelées.
+- **Aperçu** en direct construit dans l'interface à partir de la saisie en cours (critère 5 : aussitôt, sans aller-retour). Depuis le 14/12/2026, le bouton « Aperçu imprimé » sous l'aperçu ouvre la page d'exemple rendue par le serveur à partir du brouillon en cours : image de `POST /etablissement/apercu/rendu?format=png`, téléchargement du PDF A4 (`format=pdf`), et données que le serveur imprime pour le type choisi (`POST /etablissement/apercu` : signataires, mention et éléments automatiques du pied).
 - **Contrôles des logos** (format, taille, dimensions) et de la date d'effet faits par le serveur ; l'interface affiche son message. Seul le contrôle « date d'effet passée » est aussi fait avant l'envoi.
 - Statut affiché : Brouillon, Soumise, Validée, En vigueur, Remplacée (une version validée antérieure à celle en vigueur).
 - Disposition du pied : « Deux colonnes » ou « Centrée ».

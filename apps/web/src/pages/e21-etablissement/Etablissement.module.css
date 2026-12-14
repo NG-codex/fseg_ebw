@@ -518,3 +518,24 @@
     position: static;
   }
 }
+
+/* Printed preview (server rendering) */
+.pageImprimee {
+  width: 100%;
+  border: 1px solid var(--fseg-border-hairline);
+}
+
+.donneesImprimees {
+  margin: 0;
+  font-size: 13px;
+  color: var(--fseg-ink-secondary);
+}
+
+.donneesImprimees dt {
+  font-weight: 600;
+  color: var(--fseg-on-surface);
+}
+
+.donneesImprimees dd {
+  margin: 0 0 6px;
+}

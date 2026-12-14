@@ -660,6 +660,7 @@ Les écrans sont conçus pour du personnel non informaticien qui saisit beaucoup
 - Mode aperçu de développement (`pnpm --filter @fseg/web dev:apercu`) : sans serveur ni connexion, chaque écran s'affiche vide (structure, états vides, actions) pour le comparer à sa maquette ; aucune requête ne part, aucune action n'est enregistrée ; ce code est retiré de la version de production.
 - Chaque écran est comparé à l'image de sa maquette (`docs/conception/images/ecrans/`) par une capture d'écran du mode aperçu ; l'aspect des lignes de données se vérifie au branchement sur le serveur.
 - Écrans réalisés (phase 1) : É-01 à É-14, É-17, É-19 à É-22, É-25, É-27. Une action de la maquette sans route au serveur reste visible, désactivée avec sa raison, ou est masquée ; l'écart est noté dans la fiche de l'écran.
+- Toutes les routes du serveur utiles aux écrans réalisés sont appelées (vérification du 14/12/2026), dont la vérification de l'intégrité du journal (É-20, `POST /audit/verification`) et l'aperçu imprimé d'un document rendu par le moteur d'édition (É-21, `POST /etablissement/apercu` et `/apercu/rendu`) ; seules restent sans appel les routes techniques (`/sante`) ou en double (`GET /formations/{id}/maquette`, `GET /jeux-regles/schema`).
 
 **Maquettage**
 

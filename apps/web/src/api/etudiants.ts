@@ -4,6 +4,7 @@ import type {
   LigneAutorisation,
   LigneEtudiant,
   SaisieSecours,
+  ValidationVersionnee,
 } from '@fseg/contrats';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { actif } from '../apercu/apercu';
@@ -110,11 +111,14 @@ export function useSaisieSecours() {
   });
 }
 
-/** `POST /etudiants/{id}/valider-secours` (F-08bis V): the head of exams validates an emergency entry. */
+/**
+ * `POST /etudiants/{id}/valider-secours` (F-08bis V): the head of exams validates an emergency entry, with the
+ * version of the record read (409 VERSION_PERIMEE if it changed meanwhile).
+ */
 export function useValiderSecours(id: string) {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: () => api.post<FicheEtudiant>(`/etudiants/${id}/valider-secours`),
+    mutationFn: (corps: ValidationVersionnee) => api.post<FicheEtudiant>(`/etudiants/${id}/valider-secours`, corps),
     onSuccess: (fiche) => {
       if (fiche) client.setQueryData(etudiantsKeys.detail(id), fiche);
       return client.invalidateQueries({ queryKey: etudiantsKeys.all });

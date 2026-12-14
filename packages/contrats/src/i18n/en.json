@@ -1677,6 +1677,16 @@
         "Formation": "Programme",
         "JeuRegles": "Rule set",
         "AnneeAcademique": "Academic year"
+      },
+      "verification": {
+        "bouton": "Check integrity",
+        "valideTitre": "Journal intact",
+        "valide": "{{lignes}} lines checked: no change made outside the application.",
+        "ruptureTitre": "Journal changed outside the application",
+        "rupture": {
+          "EMPREINTE": "Line no. {{ligne}} was changed directly in the database ({{lignes}} lines checked). Notify the administrator.",
+          "CHAINAGE": "The chain is broken at line no. {{ligne}}: a line was deleted or inserted directly in the database ({{lignes}} lines checked). Notify the administrator."
+        }
       }
     },
     "signalees": {
@@ -3695,6 +3705,17 @@
     "erreurs": {
       "tropLong": "Text too long.",
       "formulaire": "Some fields must be corrected before saving."
+    },
+    "apercuImprime": {
+      "bouton": "Printed preview",
+      "titre": "Preview of the printed document",
+      "aide": "Sample page produced by the document engine from the current draft, watermarked \"PREVIEW\". Nothing is saved.",
+      "pdf": "Download the PDF",
+      "image": "Sample page of the printed document",
+      "signataires": "Printed signatories",
+      "mention": "Footer notice",
+      "elements": "Automatic footer elements",
+      "aucun": "None"
     }
   },
   "e27": {

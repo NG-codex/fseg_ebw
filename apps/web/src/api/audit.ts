@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import { actif } from '../apercu/apercu';
 import { api } from './client';
 
@@ -48,5 +48,23 @@ export function useJournal(filtres: FiltresJournal, enabled = true) {
     queryFn: () => api.get<PageJournal>('/journal', { params: { ...filtres } }),
     placeholderData: keepPreviousData,
     enabled: actif(enabled),
+  });
+}
+
+/** Result of `POST /audit/verification`: first break of the fingerprint chain, if any (C17, DA-20). */
+export type ResultatVerification = {
+  valide: boolean;
+  lignesVerifiees: number;
+  derniereEmpreinte: string;
+  rupture: { id: string; raison: 'EMPREINTE' | 'CHAINAGE' } | null;
+};
+
+/**
+ * `POST /audit/verification` (F-55 L, no write): the server recomputes the fingerprint chain of the whole journal
+ * and gives the first line changed outside the application.
+ */
+export function useVerifierJournal() {
+  return useMutation({
+    mutationFn: () => api.post<ResultatVerification>('/audit/verification'),
   });
 }

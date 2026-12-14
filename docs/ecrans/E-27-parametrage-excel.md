@@ -94,3 +94,19 @@ Les codes et intitulés de ces messages sont des exemples.
 - Droits par feuille : F-02 (Formations), F-03 (UE, Matières), F-05 (Règles), F-49 (Enseignants), F-67 (Affectations), F-52 (Comptes) au niveau E ; sinon la feuille est « ignorée ».
 - Validations après application : jeu de règles EN_ATTENTE (RE), affectations PROPOSEE (RF), profils RE et SJ (RF).
 - Écarts : un cumul de profils « sous condition » est refusé par fichier (motif de dérogation à saisir à l'écran É-20) ; la date de début d'une affectation existante ne se modifie pas par fichier.
+
+## Réalisation de l'interface (12/12/2026)
+
+Écran construit sur `GET /parametrage/modele` (F-71 L) et sur les routes des imports (`POST /imports` type PARAMETRAGE, `GET /imports/{id}`, `GET /imports?type=PARAMETRAGE`, `GET /imports/{id}/rapport`, `POST /imports/{id}/executer`, `POST /imports/{id}/abandonner`). Maquettes V50 et V51. Le chargement en cours d'analyse est désigné dans l'adresse (`?lot=`) ; `/parametrage/fichier/historique` liste tous les chargements, la vue principale les cinq derniers.
+
+Écarts avec la maquette V50 :
+
+- **Feuilles proposées** : les 7 feuilles livrées par le serveur (Formations, UE, Matières, Règles, Enseignants, Affectations, Comptes), pas les 16 de la maquette. Une feuille dont le compte n'a pas le droit E de la fonction remplacée est marquée « Sans droit : ignorée au chargement » (le serveur décide).
+- **Aperçu du classeur** : remplacé par la légende des couleurs (jaune obligatoire, vert liste, gris calculé), sans données d'exemple.
+- **Zone de dépôt** : visible avec le droit F-71 E seulement ; contrôle du format (.xlsx) et de la taille (10 Mo) avant l'envoi, puis analyse du serveur.
+
+Écarts avec la maquette V51 :
+
+- **Tableau d'analyse** : colonnes génériques (ligne, élément, changements « champ ancienne → nouvelle », résultat et erreurs par colonne), le rapport du serveur ne donnant pas les colonnes de chaque feuille.
+- **Validations demandées** : libellés « Responsable des examens » et « Responsable de la faculté » écrits dans les catalogues de textes d'après RG-45 § 5 ; à revoir si la FSEG change les profils.
+- « Appliquer le paramétrage » n'est actif que si le rapport est applicable (aucune erreur) et la case « J'ai vérifié l'analyse » cochée ; « Abandonner » passe le chargement à « Abandonné ».

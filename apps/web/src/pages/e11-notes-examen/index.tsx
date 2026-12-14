@@ -1,0 +1,1 @@
+export { PageNotesExamen } from './PageNotesExamen';

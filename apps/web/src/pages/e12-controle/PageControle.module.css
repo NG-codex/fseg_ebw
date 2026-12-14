@@ -1,0 +1,171 @@
+/* É-12 (mockup V30): table of the épreuves with their two checks, detail modal, lifting footer. */
+.resume {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--fseg-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.matiere {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 260px;
+}
+.matiereTitre {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--fseg-primary);
+}
+.secondaire {
+  display: block;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--fseg-ink-secondary);
+}
+.pointage {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.pointageFait {
+  display: block;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--fseg-on-surface);
+  font-variant-numeric: tabular-nums;
+}
+.pointageAttente {
+  display: block;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--fseg-on-warning-bg);
+}
+.etat {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  background: var(--fseg-surface-card);
+  padding: 16px;
+}
+.avertissements {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.avertissement {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--fseg-warning-border);
+  border-radius: 8px;
+  background: var(--fseg-warning-bg);
+  color: var(--fseg-on-warning-bg);
+  padding: 10px 14px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.compteursDetail {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.bloc {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  background: var(--fseg-surface);
+}
+.blocTitre {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--fseg-on-surface);
+}
+.ligne {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.formPointage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+.formPointage > :first-child {
+  flex: 1 1 240px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 20px;
+}
+.table th {
+  text-align: left;
+  padding: 8px 12px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--fseg-ink-secondary);
+  border-bottom: 1px solid var(--fseg-border-hairline);
+}
+.table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--fseg-border-subtle);
+  font-variant-numeric: tabular-nums;
+}
+.table .droite {
+  text-align: right;
+}
+.droite {
+  text-align: right;
+}
+.numero {
+  color: var(--fseg-primary);
+  font-weight: 600;
+}
+.versions {
+  border: 1px solid var(--fseg-gold-accent);
+  border-radius: 6px;
+  background: var(--fseg-warning-bg);
+  color: var(--fseg-on-warning-bg);
+  padding: 0 8px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: help;
+}
+.historique {
+  margin: 0;
+  padding: 0 0 0 16px;
+  font-size: 12px;
+  line-height: 18px;
+}

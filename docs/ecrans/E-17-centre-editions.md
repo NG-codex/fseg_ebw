@@ -45,11 +45,11 @@
 
 ## Règles d'édition
 - En-tête : bloc commun alimenté par la version en vigueur d'`Etablissement` (jamais dans le gabarit).
-- Cartouche des PV et résultats : année, semestre, session, cycle, niveau, filière, UE (code, intitulé, crédits), matières (code, intitulé, coefficient), enseignants, statut PROVISOIRE/DÉFINITIF, date du jury, effectifs et taux de réussite, date d'édition, référence d'exécution de calcul, version d'en-tête, « Page x sur y », zones de signature selon `Etablissement.signataires`.
+- Cartouche des PV et résultats : année, semestre, session, cycle, niveau, filière, UE (code, intitulé, crédits), matières (code, intitulé, coefficient), enseignants, statut PROVISOIRE/DÉFINITIF, date du jury, effectifs et taux de réussite, date d'édition, référence d'exécution de calcul, version d'en-tête, « Page x sur y », zones de signature selon `Etablissement.signataires`. PDF du PV des notes par matière (14/12/2026) : cartouche de la maquette `PV-notes-matiere` ; le statut se lit au filigrane « PROVISOIRE » et la référence du calcul en pied de page ; le cartouche complet reste dans l'export Excel.
 - Matières reprises et dettes : sur le PV du niveau de la matière, mention `redoublement.mentionPv` après le nom (RG-23) ; ligne de légende en bas du PV (« (R) : matière reprise »).
 - Bas de chaque PV : répartition des notes par tranches et indicateurs (RG-28) ; colonne « Grade » (lettre, RG-27) seulement si le barème est défini.
 - Documents **publiés** (résultats affichés, relevés, liste des admis affichée, classement) : les étudiants à résultats retenus sont exclus (RG-30) ; une ligne de bas de page indique « n résultats non publiés ». Le PV du jury les contient.
-- PROVISOIRE : filigrane « PROVISOIRE » en diagonale.
+- PROVISOIRE : filigrane en diagonale portant le sigle de la faculté (« FSEG », tiré de l'établissement, É-21), décision du 14/12/2026 qui remplace le filigrane « PROVISOIRE » ; l'aperçu d'É-21 garde « APERÇU ».
 - DÉFINITIF : seulement si la session est DELIBEREE, PUBLIEE ou VERROUILLEE ; enregistré dans `DocumentEdite` avec empreinte SHA-256 ; une réédition crée un nouveau document, l'ancien reste archivé.
 - Documents longs (> 20 pages) générés en tâche de fond avec barre d'avancement ; notification à la fin.
 
@@ -68,3 +68,14 @@
 9. Les listes classées par ordre de mérite proposent l'ordre décroissant (par défaut) ou croissant ; les ex aequo partagent le rang et sont triés par ordre alphabétique (E30).
 10. Une matière recomposée en rattrapage porte « (R) » sur la liste des résultats, le relevé de notes et le profil académique (E28).
 11. La vérification d'une référence de document définitif retrouve le PDF archivé et son empreinte ; une référence inconnue affiche « Aucun document édité sous cette référence. » ; chaque vérification est journalisée.
+
+## Réalisation de l'interface (12/12/2026)
+
+Écran `/editions` branché sur `GET /editions/catalogue` (documents permis au compte, libellés et paramètres servis), `POST /editions` (202, tâche différée suivie par `GET /taches/{id}` toutes les 2 s), `GET /editions/{id}/fichier`, `GET /editions?auteur=moi&limite=10` (documents récents) et `GET /editions/verification?reference=…`. L'année de l'en-tête est proposée par défaut ; seuls les paramètres déclarés sont envoyés.
+
+Écarts avec la fiche, la maquette et le serveur :
+- Phase 1 : sept types de documents servis ; les groupes « Documents étudiant » et « Fiches du jury » n'apparaissent pas.
+- Le catalogue ne porte pas l'orientation : le badge « Portrait / Paysage » de l'aperçu est retiré.
+- Une édition ne porte pas de libellé lisible de ses paramètres : l'interface nomme l'année, la session, le semestre et les dates, et omet les autres identifiants.
+- Aucun paramètre de type étudiant : la recherche d'étudiant de la maquette est retirée.
+- Les documents par épreuve demandent une session que le catalogue ne déclare pas : un choix de session auxiliaire, non envoyé, filtre les épreuves (`GET /sessions/{id}/epreuves`, F-28).

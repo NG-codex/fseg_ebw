@@ -1,0 +1,66 @@
+/* FR | EN switch of the sign-in and password screens (V01, V02). */
+.groupe {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 4px;
+  padding: 6px 12px;
+}
+.element {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.langue {
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 0 0 2px;
+  font: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+}
+.barre {
+  font-size: 13px;
+}
+
+.sombre {
+  border: 1px solid color-mix(in srgb, var(--fseg-on-primary) 25%, transparent);
+  background: color-mix(in srgb, var(--fseg-primary) 80%, transparent);
+  backdrop-filter: blur(4px);
+}
+.sombre .langue {
+  color: var(--fseg-nav-text);
+}
+.sombre .langue:hover {
+  color: var(--fseg-on-primary);
+}
+.sombre .active {
+  color: var(--fseg-on-primary);
+  border-bottom-color: var(--fseg-gold-accent);
+}
+.sombre .barre {
+  color: var(--fseg-nav-text);
+}
+
+.clair {
+  border: 1px solid var(--fseg-border-hairline);
+  background: var(--fseg-surface);
+  padding: 4px 10px;
+}
+.clair .langue {
+  color: var(--fseg-ink-secondary);
+}
+.clair .langue:hover {
+  color: var(--fseg-on-surface);
+}
+.clair .active {
+  color: var(--fseg-on-surface);
+  border-bottom-color: var(--fseg-primary);
+}
+.clair .barre {
+  color: var(--fseg-ink-secondary);
+}

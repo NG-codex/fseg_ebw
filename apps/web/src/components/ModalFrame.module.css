@@ -1,0 +1,56 @@
+/* Modals (V39 and rule 9): header and footer on the surface background, 1 px rules, 8 px radius. */
+.content {
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--fseg-border-hairline);
+  background: var(--fseg-surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 700;
+  color: var(--fseg-on-surface);
+}
+.close {
+  border: 0;
+  background: none;
+  border-radius: 4px;
+  padding: 4px;
+  color: var(--fseg-ink-secondary);
+  cursor: pointer;
+  display: inline-flex;
+}
+.close:hover {
+  background: var(--fseg-surface-muted);
+  color: var(--fseg-on-surface);
+}
+.body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+}
+.footer {
+  padding: 14px 20px;
+  border-top: 1px solid var(--fseg-border-hairline);
+  background: var(--fseg-surface);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}

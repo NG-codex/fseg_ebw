@@ -70,3 +70,9 @@ Aucune écriture. Clic sur une carte → écran cible avec filtres pré-remplis.
 
 - Indicateurs clés (inscrits, autorisés S1 et S2) servis avec le droit F-47 L. Tableau des sessions : état et progression (rang de l'état dans le cycle de vie, en pourcentage).
 - Écarts : la carte « règles » va au validateur des règles (F-05 V) ; la carte ADM (sauvegarde, espace disque) vient avec la supervision (R-03) ; voir le journal du 12/12/2026.
+
+## Réalisation de l'interface (en cours, 12/12/2026)
+- Cartes affichées dans l'ordre du serveur : compteur, libellé au pluriel (`e02.cartes.<CODE>`, maquette V03), lien « Ouvrir » vers l'écran cible avec ses filtres en paramètres d'adresse ; une carte dont l'écran n'est pas encore livré n'a pas de lien. Aucune carte : « Rien en attente pour vous. » (`tableau.vide`).
+- Tableau « Sessions de l'année » : semestre, type, état, progression ; bouton « Ouvrir » ou « Consulter » vers le suivi (É-13) pour un compte qui a une fonction de cet écran ; « Imprimer » (impression de la page) et « Lancer le calcul » (F-27 E, vers la liste des sessions).
+- Indicateurs clés (F-47 L) au-dessus des cartes lorsqu'ils sont servis.
+- Non réalisés : bouton « Exporter Excel » de V03 (aucune route) ; carte « session prête pour le calcul » de V03 (non servie). Voir le journal du 12/12/2026.

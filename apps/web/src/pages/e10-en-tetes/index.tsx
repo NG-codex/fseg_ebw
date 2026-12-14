@@ -1,0 +1,1 @@
+export { PageEnTetes } from './PageEnTetes';

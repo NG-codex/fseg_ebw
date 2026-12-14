@@ -1,0 +1,319 @@
+/* Accounts, journal and system (V37, V38, V47, V52). */
+.identifiant {
+  font-weight: 600;
+  color: var(--fseg-primary);
+}
+.secondaire {
+  color: var(--fseg-ink-secondary);
+}
+.nombres {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.objet {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.valeur {
+  font-weight: 600;
+}
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.filtreLibelle {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--fseg-ink-secondary);
+  white-space: nowrap;
+}
+
+/* Form blocks (V47) */
+.bloc {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  background: var(--fseg-surface-card);
+}
+.blocEntete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--fseg-border-subtle);
+}
+.blocTitre {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--fseg-primary);
+}
+.blocAide {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--fseg-ink-secondary);
+}
+.blocTexte {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--fseg-ink-secondary);
+}
+
+.profil {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  background: var(--fseg-surface-card);
+}
+.profilCoche {
+  border-color: var(--fseg-success-border);
+  background: var(--fseg-success-bg);
+}
+.profilAlerte {
+  border-color: var(--fseg-warning-border);
+  background: var(--fseg-warning-bg);
+}
+.profilBloque {
+  background: var(--fseg-surface-muted);
+}
+.profilLibelle {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--fseg-on-surface);
+}
+.profilDetail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-left: 32px;
+}
+.raison,
+.raisonAlerte {
+  margin: 0 0 0 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+}
+.raison {
+  border: 1px solid var(--fseg-border-hairline);
+  background: var(--fseg-surface-card);
+  color: var(--fseg-ink-secondary);
+}
+.raisonAlerte {
+  border: 1px solid var(--fseg-warning-border);
+  background: var(--fseg-surface-card);
+  color: var(--fseg-on-warning-bg);
+}
+
+/* Detail (V52) */
+.detailGrille {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.carteDetail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  background: var(--fseg-surface);
+}
+.carteDetailLarge {
+  grid-column: 1 / -1;
+}
+.carteDetailTitre {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--fseg-primary);
+}
+.definitions {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(140px, max-content) 1fr;
+  gap: 6px 16px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.definitions dt {
+  color: var(--fseg-ink-secondary);
+}
+.definitions dd {
+  margin: 0;
+  color: var(--fseg-on-surface);
+  overflow-wrap: anywhere;
+}
+.listeProfils {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.listeProfils li {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) 2fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--fseg-border-subtle);
+  font-size: 14px;
+  line-height: 20px;
+}
+.listeProfils li:last-child {
+  border-bottom: 0;
+}
+.listeProfilsNom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.listeProfilsInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  color: var(--fseg-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.derogation {
+  font-size: 12px;
+  color: var(--fseg-on-warning-bg);
+}
+.profilInactif {
+  opacity: 0.6;
+}
+.piedDetail {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.tableSimple {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 20px;
+}
+.tableSimple th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fseg-primary);
+  padding: 8px;
+  border-bottom: 1px solid var(--fseg-border-hairline);
+}
+.tableSimple td {
+  padding: 8px;
+  border-bottom: 1px solid var(--fseg-border-subtle);
+}
+
+/* Provisional password and hand-over slip */
+.remise {
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+  align-items: center;
+  font-size: 14px;
+}
+.remise dt {
+  color: var(--fseg-ink-secondary);
+}
+.remise dd {
+  margin: 0;
+  font-weight: 600;
+}
+.motDePasse {
+  font-family: ui-monospace, 'DejaVu Sans Mono', monospace;
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border: 1px dashed var(--fseg-gold-accent);
+  border-radius: 4px;
+  background: var(--fseg-warning-bg);
+  color: var(--fseg-on-surface);
+}
+.fiche {
+  display: none;
+}
+.ficheEtablissement {
+  margin: 0;
+  text-align: center;
+  font-weight: 600;
+}
+.ficheTitre {
+  margin: 24px 0 16px;
+  text-align: center;
+  font-size: 18px;
+}
+.ficheSignatures {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 48px;
+}
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .fiche,
+  .fiche * {
+    visibility: visible;
+  }
+  .fiche {
+    display: block;
+    position: fixed;
+    inset: 0;
+    padding: 32px;
+    background: var(--fseg-surface-card);
+    color: var(--fseg-on-surface);
+  }
+}
+
+/* Journal (V38) */
+.filtresJournal {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  background: var(--fseg-surface-card);
+}
+
+/* System */
+.systeme {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.systeme .carteDetail {
+  background: var(--fseg-surface-card);
+}

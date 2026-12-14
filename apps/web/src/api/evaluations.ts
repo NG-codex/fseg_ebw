@@ -1,0 +1,393 @@
+import {
+  VueNotesSchema,
+  type Autorisations,
+  type CopieAnonyme,
+  type CopieDetaillee,
+  type CopieMasquee,
+  type CorrectionNoteTd,
+  type Edition,
+  type EditionCreee,
+  type EnTeteSaisi,
+  type EnTeteSaisie,
+  type Epreuve,
+  type GrilleNotesTd,
+  type InscritEpreuve,
+  type Intervalle,
+  type LeveeAnonymatResultat,
+  type LigneNoteTd,
+  type ListeMatieresTdRequete,
+  type MatiereTd,
+  type SaisieNote,
+  type SaisieNoteTd,
+  type Session,
+  type TypeEditionDisponible,
+  type VersionNoteTd,
+} from '@fseg/contrats';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { actif } from '../apercu/apercu';
+import i18n from '../i18n';
+import { api, saveFile } from './client';
+
+/**
+ * Client of the evaluations (docs/conception/parties/70-api.md, « Évaluations et sessions »): TD marks (É-09),
+ * copy headers (É-10), exam marks by anonymity number (É-11), control and lifting of anonymity (É-12). Every query
+ * is disabled in the screen preview (`actif`).
+ */
+export const evaluationsKeys = {
+  matieresTd: (filtres: ListeMatieresTdRequete) => ['notes-td', filtres] as const,
+  notesTd: (matiereId: string | undefined) => ['matieres', matiereId ?? null, 'notes-td'] as const,
+  historiqueTd: (matiereId: string | undefined, inscriptionId: string | undefined) =>
+    ['matieres', matiereId ?? null, 'notes-td', inscriptionId ?? null, 'historique'] as const,
+  session: (sessionId: string | undefined) => ['sessions', sessionId ?? null] as const,
+  epreuves: (sessionId: string | undefined) => ['sessions', sessionId ?? null, 'epreuves'] as const,
+  epreuve: (epreuveId: string | undefined) => ['epreuves', epreuveId ?? null] as const,
+  copies: (epreuveId: string | undefined) => ['epreuves', epreuveId ?? null, 'copies'] as const,
+  notes: (epreuveId: string | undefined) => ['epreuves', epreuveId ?? null, 'notes'] as const,
+  inscrits: (epreuveId: string | undefined, matricule: string) =>
+    ['epreuves', epreuveId ?? null, 'inscrits', matricule] as const,
+};
+
+// ─────────────────────────── Printed lists (RG-53) ───────────────────────────
+
+const ATTENTE_MS = 1_000;
+const ESSAIS = 20;
+
+/** Downloads a produced document (`GET /editions/{id}/fichier`) and saves it on the workstation. */
+export async function telechargerEdition(editionId: string, nomParDefaut: string) {
+  const { blob, name } = await api.download(`/editions/${editionId}/fichier`);
+  saveFile(blob, name ?? nomParDefaut);
+}
+
+/**
+ * Waits for a document produced by a deferred task (`GET /editions/{id}`), then downloads it. Returns false if it
+ * is not ready after about twenty seconds: it stays available in the editions centre (É-17).
+ */
+async function attendreEtTelecharger(editionId: string, nom: string): Promise<boolean> {
+  for (let essai = 0; essai < ESSAIS; essai++) {
+    const edition = await api.get<Edition>(`/editions/${editionId}`);
+    if (edition.fichierDisponible) {
+      await telechargerEdition(editionId, nom);
+      return true;
+    }
+    await new Promise((resolve) => setTimeout(resolve, ATTENTE_MS));
+  }
+  return false;
+}
+
+/**
+ * `POST /editions` for a control list (F-19 NOTES_TD, F-22 LISTE_ANONYMATS, F-24 LISTE_NOTES_ANONYMAT), always
+ * final (reference, numbered reprints), then download. Resolves to false if the document is still being produced.
+ */
+export function useCommanderListe() {
+  return useMutation({
+    mutationFn: async ({ type, parametres }: { type: TypeEditionDisponible; parametres: Record<string, string> }) => {
+      const langue = i18n.language === 'en' ? 'en' : 'fr';
+      const { editionId } = await api.post<EditionCreee>('/editions', { type, parametres, langue });
+      return attendreEtTelecharger(editionId, `${type.toLowerCase()}.pdf`);
+    },
+  });
+}
+
+/** Downloads the control list ordered by "Terminer la saisie" of an épreuve, once produced. */
+export function useTelechargerListeEpreuve() {
+  return useMutation({
+    mutationFn: ({ editionId, nom }: { editionId: string; nom: string }) => attendreEtTelecharger(editionId, nom),
+  });
+}
+
+// ─────────────────────────── É-09 Notes de TD ───────────────────────────
+
+/** `GET /notes-td?annee=&semestre=&formation=` (F-16 L): matières with TD and their counters (ENS: its own). */
+export function useMatieresTd(filtres: ListeMatieresTdRequete, enabled = true) {
+  return useQuery({
+    queryKey: evaluationsKeys.matieresTd(filtres),
+    queryFn: () => api.get<MatiereTd[]>('/notes-td', { params: filtres }),
+    enabled: actif(enabled && !!filtres.annee),
+  });
+}
+
+/** `GET /matieres/{id}/notes-td` (F-16 L): nominative grid, state of the entry and what the account may do. */
+export function useNotesTd(matiereId: string | undefined) {
+  return useQuery({
+    queryKey: evaluationsKeys.notesTd(matiereId),
+    queryFn: () => api.get<GrilleNotesTd>(`/matieres/${matiereId}/notes-td`),
+    enabled: actif(!!matiereId),
+  });
+}
+
+/** `GET /matieres/{id}/notes-td/{inscriptionId}/historique`: versions, authors and motifs of a row. */
+export function useHistoriqueNoteTd(matiereId: string | undefined, inscriptionId: string | undefined) {
+  return useQuery({
+    queryKey: evaluationsKeys.historiqueTd(matiereId, inscriptionId),
+    queryFn: () => api.get<VersionNoteTd[]>(`/matieres/${matiereId}/notes-td/${inscriptionId}/historique`),
+    enabled: actif(!!matiereId && !!inscriptionId),
+  });
+}
+
+/** `PUT /matieres/{id}/notes-td/{inscriptionId}` (F-16 E): enters a row (a change of a saved value needs a motif). */
+export function enregistrerNoteTd(matiereId: string, inscriptionId: string, body: SaisieNoteTd) {
+  return api.put<LigneNoteTd>(`/matieres/${matiereId}/notes-td/${inscriptionId}`, body);
+}
+
+/** `POST /matieres/{id}/notes-td/{inscriptionId}/corriger` (F-18 V): correction after validation, with a motif. */
+export function corrigerNoteTd(matiereId: string, inscriptionId: string, body: CorrectionNoteTd) {
+  return api.post<LigneNoteTd>(`/matieres/${matiereId}/notes-td/${inscriptionId}/corriger`, body);
+}
+
+function useActionNotesTd(matiereId: string | undefined, action: 'terminer' | 'valider') {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (version: number | undefined) =>
+      api.post<GrilleNotesTd>(`/matieres/${matiereId}/notes-td/${action}`, version ? { version } : {}),
+    onSuccess: (grille) => client.setQueryData(evaluationsKeys.notesTd(matiereId), grille),
+    onSettled: () => client.invalidateQueries({ queryKey: ['notes-td'] }),
+  });
+}
+
+/** `POST /matieres/{id}/notes-td/terminer` (F-16 E, RG-53): end of the entry, before the printed list. */
+export function useTerminerNotesTd(matiereId: string | undefined) {
+  return useActionNotesTd(matiereId, 'terminer');
+}
+
+/** `POST /matieres/{id}/notes-td/valider` (F-18 V): every mark entered, entry finished. */
+export function useValiderNotesTd(matiereId: string | undefined) {
+  return useActionNotesTd(matiereId, 'valider');
+}
+
+// ─────────────────────────── Sessions and épreuves ───────────────────────────
+
+/** `GET /sessions/{id}` (F-28 L): state, version and actions permitted in that state. */
+export function useSessionExamen(sessionId: string | undefined) {
+  return useQuery({
+    queryKey: evaluationsKeys.session(sessionId),
+    queryFn: () => api.get<Session>(`/sessions/${sessionId}`),
+    enabled: actif(!!sessionId),
+  });
+}
+
+/** `GET /sessions/{id}/epreuves` (F-28 L) */
+export function useEpreuves(sessionId: string | undefined) {
+  return useQuery({
+    queryKey: evaluationsKeys.epreuves(sessionId),
+    queryFn: () => api.get<Epreuve[]>(`/sessions/${sessionId}/epreuves`),
+    enabled: actif(!!sessionId),
+  });
+}
+
+/** `GET /epreuves/{id}` (F-28 L) */
+export function useEpreuve(epreuveId: string | undefined) {
+  return useQuery({
+    queryKey: evaluationsKeys.epreuve(epreuveId),
+    queryFn: () => api.get<Epreuve>(`/epreuves/${epreuveId}`),
+    enabled: actif(!!epreuveId),
+  });
+}
+
+/** Reloads everything a write on an épreuve can change: the épreuve, its copies and marks, the session. */
+function useInvalidateEpreuve() {
+  const client = useQueryClient();
+  return (epreuve: Pick<Epreuve, 'id' | 'sessionId'> | undefined) =>
+    Promise.all([
+      client.invalidateQueries({ queryKey: evaluationsKeys.epreuve(epreuve?.id) }),
+      client.invalidateQueries({ queryKey: evaluationsKeys.epreuves(epreuve?.sessionId) }),
+      client.invalidateQueries({ queryKey: evaluationsKeys.session(epreuve?.sessionId) }),
+    ]);
+}
+
+/** `PUT /epreuves/{id}/intervalle` (F-20 E): range of numbers stamped on the answer books, general or per formation. */
+export function useFixerIntervalle(epreuve: Epreuve | undefined) {
+  const invalidate = useInvalidateEpreuve();
+  return useMutation({
+    mutationFn: (body: Intervalle) => api.put<Epreuve>(`/epreuves/${epreuve?.id}/intervalle`, body),
+    onSuccess: () => invalidate(epreuve),
+  });
+}
+
+// ─────────────────────────── É-10 En-têtes de copies ───────────────────────────
+
+/**
+ * `GET /epreuves/{id}/copies` (F-20 L): numbers and "has a mark" only for the header operator; the full
+ * correspondence is served by the server to the control right (F-20 V) alone.
+ */
+export function useCopies(epreuveId: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: evaluationsKeys.copies(epreuveId),
+    queryFn: () => api.get<CopieDetaillee[] | CopieMasquee[]>(`/epreuves/${epreuveId}/copies`),
+    enabled: actif(!!epreuveId && enabled),
+  });
+}
+
+/** True if the copies served are the full correspondence (control right). */
+export const estDetaillee = (copie: CopieDetaillee | CopieMasquee): copie is CopieDetaillee => 'id' in copie;
+
+/** `GET /epreuves/{id}/inscrits?matricule=` (F-20 E): students of the matière matching the typed matricule. */
+export function useInscritsEpreuve(epreuveId: string | undefined, matricule: string) {
+  return useQuery({
+    queryKey: evaluationsKeys.inscrits(epreuveId, matricule),
+    queryFn: () => api.get<InscritEpreuve[]>(`/epreuves/${epreuveId}/inscrits`, { params: { matricule } }),
+    enabled: actif(!!epreuveId && matricule.trim().length >= 3),
+    staleTime: 60_000,
+  });
+}
+
+/** `POST /epreuves/{id}/copies` (F-20 E): one copy header; the answer shows only that header (RG-39). */
+export function useSaisirEnTete(epreuve: Epreuve | undefined) {
+  const invalidate = useInvalidateEpreuve();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: EnTeteSaisie) => api.post<EnTeteSaisi>(`/epreuves/${epreuve?.id}/copies`, body),
+    onSuccess: () =>
+      Promise.all([invalidate(epreuve), client.invalidateQueries({ queryKey: evaluationsKeys.copies(epreuve?.id) })]),
+  });
+}
+
+/** `POST /copies/{id}/annuler` (F-20 V): cancels a wrong association, with a motif; nothing is deleted. */
+export function useAnnulerCopie(epreuve: Epreuve | undefined) {
+  const invalidate = useInvalidateEpreuve();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ copie, motif }: { copie: CopieDetaillee; motif: string }) =>
+      api.post<CopieDetaillee>(`/copies/${copie.id}/annuler`, { motif, version: copie.version }),
+    onSuccess: () =>
+      Promise.all([invalidate(epreuve), client.invalidateQueries({ queryKey: evaluationsKeys.copies(epreuve?.id) })]),
+  });
+}
+
+/** Error raised when the matricule typed for a link is not among the students of the semester. */
+export class MatriculeIntrouvable extends Error {}
+
+/**
+ * `POST /copies/{id}/rattacher` (F-20 V): links a header with an unknown matricule to a student, with a motif. The
+ * route expects the inscription: it is looked up by matricule in the students of the semester (`GET /autorisations`,
+ * F-15 L), the only list that gives it to the control right.
+ */
+export function useRattacherCopie(epreuve: Epreuve | undefined, anneeId: string | undefined) {
+  const invalidate = useInvalidateEpreuve();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ copie, matricule, motif }: { copie: CopieDetaillee; matricule: string; motif: string }) => {
+      const { elements } = await api.get<Autorisations>('/autorisations', {
+        params: { annee: anneeId, semestre: epreuve?.semestre },
+      });
+      const inscription = elements.find((e) => e.matricule.toUpperCase() === matricule.trim().toUpperCase());
+      if (!inscription) throw new MatriculeIntrouvable(matricule);
+      return api.post<CopieDetaillee>(`/copies/${copie.id}/rattacher`, {
+        inscriptionId: inscription.inscriptionId,
+        motif,
+        version: copie.version,
+      });
+    },
+    onSuccess: () =>
+      Promise.all([invalidate(epreuve), client.invalidateQueries({ queryKey: evaluationsKeys.copies(epreuve?.id) })]),
+  });
+}
+
+/** `POST /epreuves/{id}/terminer-en-tetes` (F-20 E, RG-53): orders the anonymity – matricule – name list. */
+export function useTerminerEnTetes(epreuve: Epreuve | undefined) {
+  const invalidate = useInvalidateEpreuve();
+  return useMutation({
+    mutationFn: () => api.post<Epreuve>(`/epreuves/${epreuve?.id}/terminer-en-tetes`, { version: epreuve?.version }),
+    onSuccess: () => invalidate(epreuve),
+  });
+}
+
+/** `POST /epreuves/{id}/pointage-associations` (F-25 E): associations checked against the printed list (RG-31). */
+export function usePointageAssociations(epreuve: Epreuve | undefined) {
+  const invalidate = useInvalidateEpreuve();
+  return useMutation({
+    mutationFn: (reference?: string) =>
+      api.post<Epreuve>(`/epreuves/${epreuve?.id}/pointage-associations`, {
+        ...(reference ? { reference } : {}),
+        version: epreuve?.version,
+      }),
+    onSuccess: () => invalidate(epreuve),
+  });
+}
+
+// ─────────────────────────── É-11 Notes d'examen ───────────────────────────
+
+/**
+ * `GET /epreuves/{id}/notes` (F-23 L): grid by anonymity number. The answer is checked with the strict
+ * `VueNotesSchema`: an identity field sent by mistake makes it fail, so this screen never holds one (invariant 3).
+ */
+export function useNotesEpreuve(epreuveId: string | undefined) {
+  return useQuery({
+    queryKey: evaluationsKeys.notes(epreuveId),
+    queryFn: async () => {
+      const vue = VueNotesSchema.parse(await api.get<unknown>(`/epreuves/${epreuveId}/notes`));
+      return {
+        ...vue,
+        copies: [...vue.copies].sort((a, b) =>
+          a.numeroAnonymat.localeCompare(b.numeroAnonymat, undefined, { numeric: true }),
+        ),
+      };
+    },
+    enabled: actif(!!epreuveId),
+  });
+}
+
+/** `PUT /copies/{id}/note` (F-23 E): enters or corrects an exam mark (new version, motif from version 1 on). */
+export function enregistrerNoteExamen(copieId: string, body: SaisieNote) {
+  return api.put<CopieAnonyme>(`/copies/${copieId}/note`, body);
+}
+
+/** Reloads the grid and counters of an épreuve after marks were saved. */
+export function useRechargerNotes() {
+  const client = useQueryClient();
+  return (epreuveId: string | undefined) => client.invalidateQueries({ queryKey: evaluationsKeys.notes(epreuveId) });
+}
+
+/** `POST /epreuves/{id}/terminer-notes` (F-23 E, RG-53): orders the anonymity – mark list. */
+export function useTerminerNotes(epreuveId: string | undefined) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (version?: number) =>
+      api.post<Epreuve>(`/epreuves/${epreuveId}/terminer-notes`, version ? { version } : {}),
+    onSuccess: (epreuve) => {
+      client.setQueryData(evaluationsKeys.epreuve(epreuveId), epreuve);
+      return client.invalidateQueries({ queryKey: evaluationsKeys.notes(epreuveId) });
+    },
+  });
+}
+
+// ─────────────────────────── É-12 Contrôle et levée d'anonymat ───────────────────────────
+
+/** `POST /epreuves/{id}/pointage-notes` (F-25 V): marks checked against the teacher's report sheet (RG-31). */
+export function usePointageNotes() {
+  const invalidate = useInvalidateEpreuve();
+  return useMutation({
+    mutationFn: ({ epreuve, referenceFicheReport }: { epreuve: Epreuve; referenceFicheReport: string }) =>
+      api.post<Epreuve>(`/epreuves/${epreuve.id}/pointage-notes`, { referenceFicheReport, version: epreuve.version }),
+    onSuccess: (_, { epreuve }) => invalidate(epreuve),
+  });
+}
+
+/**
+ * Session transitions of É-12: mark one épreuve (or all) checked, send it back to entry with a motif (F-25 V),
+ * lift the anonymity of the session (F-26 E, typed confirmation "LEVER").
+ */
+export function useTransitionsSession(sessionId: string | undefined) {
+  const client = useQueryClient();
+  const onSuccess = () =>
+    Promise.all([
+      client.invalidateQueries({ queryKey: ['sessions'] }),
+      client.invalidateQueries({ queryKey: ['epreuves'] }),
+    ]);
+  return {
+    controler: useMutation({
+      mutationFn: (body: { epreuveId?: string; version?: number }) =>
+        api.post<Session>(`/sessions/${sessionId}/controler`, body),
+      onSuccess,
+    }),
+    renvoyer: useMutation({
+      mutationFn: (body: { epreuveId?: string; motif: string; version?: number }) =>
+        api.post<Session>(`/sessions/${sessionId}/renvoyer-saisie`, body),
+      onSuccess,
+    }),
+    lever: useMutation({
+      mutationFn: (body: { motif: string; version?: number }) =>
+        api.post<LeveeAnonymatResultat>(`/sessions/${sessionId}/lever-anonymat`, { ...body, confirmation: 'LEVER' }),
+      onSuccess,
+    }),
+  };
+}

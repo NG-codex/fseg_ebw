@@ -6,6 +6,7 @@
 // Moy, crédit, décision, cote, mention ; étudiants en dette à part (RG-47) ; répartition par tranches (RG-28) en fin.
 // Les résultats retenus (RG-30) figurent sur le PV si le jeu de règles le prévoit (`retenue.pvJuryInclutRetenus`).
 import { Injectable } from '@nestjs/common';
+import { Decimal } from '@fseg/calcul';
 import { JeuReglesSchema } from '@fseg/contrats';
 import type { Prisma } from '../generated/prisma/client.js';
 import { erreurs } from '../commun/erreurs.js';
@@ -13,7 +14,16 @@ import { traduire, type Langue } from '../commun/i18n.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { nombre, nomComplet, pourcentage } from '../resultats/resultats.outils.js';
 import { ResultatsService, type ResultatDetaille, type StatistiqueStockee } from '../resultats/resultats.service.js';
-import { formatDate, formatNote, type Cartouche, type Cellule, type Colonne, type DocumentListe } from './gabarits.js';
+import {
+  formatDate,
+  formatNote,
+  type Bilan,
+  type Cartouche,
+  type CartoucheColonnes,
+  type Cellule,
+  type Colonne,
+  type DocumentListe,
+} from './gabarits.js';
 import { ListesService } from './listes.service.js';
 
 export interface ParametresPv {
@@ -40,6 +50,7 @@ const intitule = (x: Libelle, langue: Langue) => (langue === 'EN' && x.libelleEn
 const intituleM = (x: { intitule: string; intituleEn: string | null }, langue: Langue) =>
   langue === 'EN' && x.intituleEn ? x.intituleEn : x.intitule;
 const num = (v: Prisma.Decimal | null): number | null => (v === null ? null : Number(v.toString()));
+const majuscules = (texte: string, langue: Langue) => texte.toLocaleUpperCase(langue === 'EN' ? 'en-GB' : 'fr-FR');
 
 @Injectable()
 export class PvService {
@@ -50,7 +61,7 @@ export class PvService {
   ) {}
 
   // Contrôles à la demande (POST /editions) : session calculée, matières du semestre, définitif après délibération
-  // ou publication (« PROVISOIRE » sinon, partie 50).
+  // ou publication (provisoire sinon, avec le sigle de la faculté en filigrane, partie 50).
   async verifierDemande(p: ParametresPv, definitive: boolean): Promise<void> {
     const s = await this.resultats.session(p.session);
     if (!(await this.resultats.derniereExecution(s.id))) throw erreurs.regleMetier('erreurs.resultats.nonCalcule');
@@ -137,6 +148,67 @@ export class PvService {
           : []),
       ];
 
+      // Cartouche imprimé (maquette PV-notes-matiere) ; le cartouche en liste ci-dessus reste celui de l'export Excel.
+      const credits = (n: string | null) =>
+        t(n === '1' ? 'editions.pv.credits.un' : 'editions.pv.credits.plusieurs', { n });
+      const parcours = f.specialite ?? f.filiere;
+      const colonnesCartouche: CartoucheColonnes = {
+        gauche: [
+          { parties: [{ libelle: etiquette('cycle'), valeur: majuscules(intitule(f.niveau.cycle, langue), langue) }] },
+          { parties: [{ libelle: etiquette('niveau'), valeur: f.niveau.code.replace(/\D/g, '') || f.niveau.code }] },
+          {
+            parties: [
+              {
+                libelle: etiquette('specialite'),
+                valeur: `${majuscules(intitule(parcours, langue), langue)} (${parcours.code})`,
+              },
+            ],
+          },
+          {
+            parties: [
+              { libelle: etiquette('semestre'), valeur: String(s.semestre) },
+              { libelle: etiquette('anneeAcademique'), valeur: annee.libelle },
+              { libelle: etiquette('session'), valeur: majuscules(t(`editions.pv.sessions.${s.type}`), langue) },
+            ],
+          },
+        ],
+        droite: [
+          {
+            style: 'titre',
+            parties: [
+              {
+                libelle: etiquette('matiere'),
+                valeur: t('editions.pv.matiereTitre', {
+                  code: m.code,
+                  intitule: majuscules(intituleM(m, langue), langue),
+                  credits: credits(nombre(m.credits)),
+                  ponderation,
+                }),
+              },
+            ],
+          },
+          {
+            style: 'secondaire',
+            parties: [
+              {
+                libelle: etiquette('ue'),
+                valeur: t('editions.pv.ueLigne', {
+                  code: m.ue.code,
+                  intitule: majuscules(intituleM(m.ue, langue), langue),
+                  credits: credits(nombre(m.ue.credits)),
+                  rang: m.ue.matieres.findIndex((x) => x.id === m.id) + 1,
+                  total: m.ue.matieres.length,
+                }),
+              },
+            ],
+          },
+          {
+            style: 'espace',
+            parties: [{ libelle: etiquette('enseignant'), valeur: responsable ?? t('editions.pv.sansResponsable') }],
+          },
+        ],
+      };
+
       const toutes = (await this.resultats.lignesMatieres(e.id, [m.id])).filter((l) => !l.dispensee);
       const { gardees, exclues } = await this.listes.exclureRetenues(
         toutes.map((l) => l.inscriptionId),
@@ -157,7 +229,7 @@ export class PvService {
           num(l.noteTd),
           moyenne === null
             ? null
-            : `${formatNote(moyenne, langue)}${l.mentionRattrapage ? ` ${l.mentionRattrapage}` : ''}`,
+            : `${formatNote(moyenne, langue, true)}${l.mentionRattrapage ? ` ${l.mentionRattrapage}` : ''}`,
           num(l.creditsAcquis),
           l.statut ? t(`editions.pv.decisions.${l.statut}`) : null,
           l.lettre,
@@ -166,31 +238,38 @@ export class PvService {
       };
       const colonnes = this.colonnes(langue);
       const stat = statistiques.find((x) => x.referenceId === m.id);
-      sections.push({
+      const nonPublies = exclues ? [t('editions.nonPublies', { n: exclues })] : [];
+      const principale: DocumentListe['sections'][number] = {
         feuille: m.code,
         nouvellePage: k > 0,
         tete: true,
         cartouche,
+        cartoucheColonnes: colonnesCartouche,
         colonnes,
         lignes: principales.map(ligne),
-        resume: [
-          ...(stat ? [this.ligneStatistiques(stat, langue)] : []),
-          ...(exclues ? [t('editions.nonPublies', { n: exclues })] : []),
-        ],
-      });
-      if (dettes.length)
-        sections.push({
-          titre: t('editions.pv.dettes'),
-          feuille: t('editions.pv.feuilleDettes', { code: m.code }),
-          nouvellePage: false,
-          colonnes: [...colonnes, this.col('niveauInscription', langue, 'texte')],
-          lignes: await Promise.all(dettes.map(async (l, n) => [...ligne(l, n), await this.niveau(l)])),
-          resume: [],
-        });
+        resume: [...(stat ? [this.ligneStatistiques(stat, langue)] : []), ...nonPublies],
+      };
+      sections.push(principale);
+      const derniere: DocumentListe['sections'][number] = dettes.length
+        ? {
+            titre: t('editions.pv.dettes'),
+            feuille: t('editions.pv.feuilleDettes', { code: m.code }),
+            nouvellePage: false,
+            colonnes: [...colonnes, this.col('niveauInscription', langue, 'texte')],
+            lignes: await Promise.all(dettes.map(async (l, n) => [...ligne(l, n), await this.niveau(l)])),
+            resume: [],
+          }
+        : principale;
+      if (derniere !== principale) sections.push(derniere);
+      // Encadrés sous le tableau (et sous la section des dettes) : statistiques du moteur, moyenne et extrêmes des
+      // moyennes de la matière des étudiants du niveau notés, répartition par tranches (RG-28).
+      derniere.bilan = this.bilan(stat, principales, langue);
+      derniere.imprimes = nonPublies;
       sections.push({
         titre: t('editions.pv.repartition'),
         feuille: t('editions.pv.feuilleTranches', { code: m.code }),
         nouvellePage: false,
+        excelSeulement: true,
         colonnes: [
           this.col('trancheNotes', langue, 'texte'),
           this.col('effectif', langue, 'nombre'),
@@ -213,7 +292,7 @@ export class PvService {
     }
     return {
       titre: t('editions.titres.RESULTATS_MATIERE'),
-      libelleType: t('editions.libelles.RESULTATS_MATIERE'),
+      libelleType: t('editions.pv.libellePied'),
       cartouche: [],
       dateEdition: t('editions.editionDu', { date: formatDate(o.maintenant) }),
       sections,
@@ -263,23 +342,75 @@ export class PvService {
     });
   }
 
+  private bilan(stat: StatistiqueStockee | undefined, lignes: ResultatDetaille[], langue: Langue): Bilan {
+    const t = (cle: string, params?: Record<string, unknown>) => traduire(cle, langue, params);
+    const moyennes = lignes
+      .map((l) => l.noteDeliberee ?? l.noteCalculee)
+      .filter((v): v is Prisma.Decimal => v !== null)
+      .map((v) => new Decimal(v.toString()));
+    const note = (d: Decimal | null) => (d === null ? '—' : formatNote(Number(d.toFixed(2)), langue, true));
+    const moyenne = moyennes.length
+      ? moyennes
+          .reduce((a, b) => a.plus(b), new Decimal(0))
+          .div(moyennes.length)
+          .toDecimalPlaces(2, Decimal.ROUND_HALF_UP)
+      : null;
+    const taux = stat ? pourcentage(stat.valides, stat.inscrits) : null;
+    const v = (cle: string, valeur: string | number) => ({
+      libelle: t(`editions.pv.bilan.${cle}`),
+      valeur: String(valeur),
+    });
+    return {
+      titreStatistiques: t('editions.pv.bilan.titreStatistiques'),
+      statistiques: [
+        v('inscrits', stat?.inscrits ?? 0),
+        v('presents', stat?.presents ?? 0),
+        v('absents', stat ? stat.inscrits - stat.presents : 0),
+        v('valides', stat?.valides ?? 0),
+        v('taux', taux === null ? '—' : t('editions.pv.bilan.pourcent', { valeur: formatNote(Number(taux), langue) })),
+        v('moyenne', note(moyenne)),
+        v('plusHaute', note(moyennes.length ? Decimal.max(...moyennes) : null)),
+        v('plusBasse', note(moyennes.length ? Decimal.min(...moyennes) : null)),
+      ],
+      titreTranches: t('editions.pv.bilan.titreTranches'),
+      tranches: (stat?.tranches ?? []).map((x) => ({
+        libelle: t(x.maxInclus ? 'editions.pv.bilan.trancheFermee' : 'editions.pv.bilan.trancheOuverte', {
+          min: formatNombreTranche(x.min, langue),
+          max: formatNombreTranche(x.max, langue),
+        }),
+        effectif: x.effectif,
+      })),
+    };
+  }
+
+  // Colonnes du PV (maquette PV-notes-matiere) : largeurs en pixels CSS de la maquette, notes sur deux chiffres.
   private colonnes(langue: Langue): Colonne[] {
+    const note = (cle: string): Colonne => ({
+      ...this.col(cle, langue, 'note', '64px'),
+      vide: '—',
+      deuxChiffres: true,
+    });
     return [
-      this.col('numero', langue, 'nombre', '8mm'),
-      this.col('matricule', langue, 'texte', '20mm'),
-      this.col('nomsPrenoms', langue),
-      this.col('anonymat', langue, 'texte', '10mm'),
-      this.col('examen', langue, 'note', '12mm'),
-      this.col('td', langue, 'note', '12mm'),
-      this.col('moyenne', langue, 'texte', '15mm'),
-      this.col('credit', langue, 'nombre', '11mm'),
-      this.col('decision', langue, 'texte', '9mm'),
-      this.col('cote', langue, 'texte', '10mm'),
-      this.col('mention', langue, 'texte', '20mm'),
+      this.col('numero', langue, 'nombre', '36px'),
+      this.col('matricule', langue, 'texte', '96px'),
+      { ...this.col('nomsPrenoms', langue), classe: 'moyen' },
+      { ...this.col('anonymat', langue, 'texte', '56px'), classe: 'nombre' },
+      note('examen'),
+      note('td'),
+      { ...this.col('moyenne', langue, 'texte', '64px'), classe: 'nombre gras', vide: '—' },
+      this.col('credit', langue, 'nombre', '56px'),
+      { ...this.col('decision', langue, 'texte', '48px'), classe: 'centre gras' },
+      { ...this.col('cote', langue, 'texte', '96px'), vide: '—' },
+      this.col('mention', langue, 'texte', '96px'),
     ];
   }
 
   private col(cle: string, langue: Langue, type: Colonne['type'] = 'texte', largeur?: string): Colonne {
     return { libelle: traduire(`editions.colonnes.${cle}`, langue), type, ...(largeur ? { largeur } : {}) };
   }
+}
+
+// Borne d'une tranche (« 2 », « 2,5 ») : séparateur décimal de la langue du document.
+function formatNombreTranche(v: string, langue: Langue): string {
+  return new Intl.NumberFormat(langue === 'EN' ? 'en-GB' : 'fr-FR', { maximumFractionDigits: 2 }).format(Number(v));
 }

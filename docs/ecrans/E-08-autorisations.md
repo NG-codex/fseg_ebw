@@ -19,3 +19,15 @@ Filtres : semestre (1/2), niveau, filière. Deux onglets : « Autorisés (n) » 
 3. PDF conforme au gabarit LISTE_AUTORISES avec en-tête et pagination.
 4. Étudiant à 15 000 avec moratoire validé couvrant le S1 → onglet « Autorisés », mention « Moratoire n° … jusqu'au … ».
 5. Moratoire saisi mais non validé par RF → reste « Non autorisé ».
+
+## Réalisation de l'interface (12/12/2026)
+
+Interface branchée sur `GET /autorisations` et `GET /autorisations/export.xlsx` (F-15 L) ; elle reste vide sans serveur.
+
+Écarts avec la fiche et la maquette V22 :
+
+- **Export** : il n'y a qu'un export Excel, ouvert à tout compte qui voit l'écran (F-15). Le serveur ne produit pas encore l'édition PDF des listes, donc le bouton « Imprimer » est retiré.
+- **Seuil** : il n'est affiché que pour le semestre listé, car le serveur ne renvoie que celui-là.
+- **Changement de niveau** : il ouvre la première formation du niveau, par ordre du code de spécialité ou de filière.
+
+Pièce manquante côté serveur : édition PDF des listes d'autorisés et de non autorisés.

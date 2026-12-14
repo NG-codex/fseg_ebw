@@ -17,9 +17,33 @@ export interface Colonne {
   libelle: string;
   type?: 'texte' | 'nombre' | 'montant' | 'date' | 'note'; // note : deux décimales (« 11,50 »)
   largeur?: string; // ex. « 9mm »
+  // Mise en page d'un PV (maquettes des éditions) : classes de la colonne (« centre », « gras », « moyen »), texte d'une
+  // cellule vide (« — ») et notes sur deux chiffres avant la virgule (« 08,00 »). Sans effet sur l'export Excel.
+  classe?: string;
+  vide?: string;
+  deuxChiffres?: boolean;
 }
 
 export type Cartouche = { libelle: string; valeur: string }[];
+
+// Cartouche d'un PV sur deux colonnes (maquette PV-notes-matiere) : chaque ligne réunit une ou plusieurs paires
+// « libellé : valeur » séparées par « · » ; « titre » (matière, en gras), « secondaire » (UE, plus petit), « espace ».
+export interface LigneCartouche {
+  parties: { libelle: string; valeur: string }[];
+  style?: 'titre' | 'secondaire' | 'espace';
+}
+export interface CartoucheColonnes {
+  gauche: LigneCartouche[];
+  droite: LigneCartouche[];
+}
+
+// Bilan d'un PV sous son tableau (maquette PV-notes-matiere) : encadré des statistiques et répartition par tranches.
+export interface Bilan {
+  titreStatistiques: string;
+  statistiques: { libelle: string; valeur: string }[];
+  titreTranches: string;
+  tranches: { libelle: string; effectif: number }[];
+}
 
 export interface Section {
   titre?: string;
@@ -28,9 +52,15 @@ export interface Section {
   // PV par matière (partie 50, G1) : la section ouvre un PV, avec la date, l'en-tête, le titre et son propre cartouche.
   tete?: boolean;
   cartouche?: Cartouche;
+  // PV : cartouche sur deux colonnes à la place du cartouche en liste (qui reste celui de l'export Excel).
+  cartoucheColonnes?: CartoucheColonnes;
   colonnes: Colonne[];
   lignes: Cellule[][];
   resume: string[]; // lignes sous le tableau : « Effectif : 42 », total…
+  // PV : encadrés sous le tableau ; le résumé n'est alors imprimé que dans l'export Excel.
+  bilan?: Bilan;
+  imprimes?: string[]; // lignes imprimées sous le bilan (résultats non publiés…)
+  excelSeulement?: boolean; // partie détaillée propre à l'export Excel (tranches avec pourcentages et cumuls)
 }
 
 // Document de type liste, entièrement résolu dans sa langue : seules les données restent à mettre en forme.
@@ -79,6 +109,21 @@ export interface DonneesPied {
 
 const DOSSIER = join(RACINE, 'gabarits');
 const cache = new Map<string, string>();
+
+// Police des maquettes des éditions (Public Sans, licence OFL, gabarits/polices/) incluse dans le document et dans le
+// pied de page : le serveur l'imprime sans Internet, quelles que soient les polices installées.
+const GRAISSES = [400, 500, 600, 700];
+let polices: string | undefined;
+export function stylePolices(): string {
+  polices ??= GRAISSES.map((g) => {
+    const donnees = readFileSync(join(DOSSIER, 'polices', `public-sans-latin-${g}-normal.woff2`)).toString('base64');
+    return (
+      `@font-face { font-family: 'Public Sans'; font-style: normal; font-weight: ${g}; ` +
+      `src: url(data:font/woff2;base64,${donnees}) format('woff2'); }`
+    );
+  }).join('\n');
+  return polices;
+}
 
 export function lireGabarit(nom: string): string {
   let g = cache.get(nom);
@@ -130,21 +175,26 @@ export function formatHeure(d: Date): string {
   return new Intl.DateTimeFormat('fr-FR', { timeZone: FUSEAU, hour: '2-digit', minute: '2-digit' }).format(d);
 }
 
-export function formatNote(n: number, langue: Langue): string {
-  return new Intl.NumberFormat(LOCALE[langue], { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+export function formatNote(n: number, langue: Langue, deuxChiffres = false): string {
+  return new Intl.NumberFormat(LOCALE[langue], {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+    minimumIntegerDigits: deuxChiffres ? 2 : 1,
+  }).format(n);
 }
 
-export function formatCellule(c: Cellule, type: Colonne['type'], langue: Langue): string {
-  if (c === null) return '';
+export function formatCellule(c: Cellule, type: Colonne['type'], langue: Langue, col?: Colonne): string {
+  if (c === null) return col?.vide ?? '';
   if (c instanceof Date) return formatDate(c);
-  if (typeof c === 'number' && type === 'note') return formatNote(c, langue);
+  if (typeof c === 'number' && type === 'note') return formatNote(c, langue, col?.deuxChiffres);
   if (typeof c === 'number' && (type === 'nombre' || type === 'montant')) return formatNombre(c, langue);
   return String(c);
 }
 
 // ─── en-tête (_entete.html) ───
 
-// La police diminue avec le nombre de lignes, jusqu'à 7 pt pour 8 lignes (partie 50, « Bloc d'en-tête commun »).
+// La police diminue avec le nombre de lignes : 9 px jusqu'à 4 lignes (maquettes des éditions), 7 px pour 8 lignes
+// (partie 50, « Bloc d'en-tête commun »).
 export function taillePoliceEntete(lignes: number): number {
   return lignes <= 4 ? 9 : Math.max(7, 9 - (lignes - 4) * 0.5);
 }
@@ -204,13 +254,15 @@ export function htmlPied(p: DonneesPied, langue: Langue): string {
   const placer = (e: ElementsPied[keyof ElementsPied], html: string, toujours = false) => {
     if (html && (toujours || e.actif)) colonnes[e.position].push(html);
   };
-  if (p.reference)
-    placer(el.referenceCalcul, echapper(traduire('editions.pied.reference', langue, { reference: p.reference })), true);
-  else if (p.referenceCalcul)
+  // La mention du type de document occupe le centre (maquettes des éditions), avant les éléments placés au centre.
+  if (p.mention) colonnes.CENTRE.push(echapper(p.mention));
+  if (p.referenceCalcul)
     placer(
       el.referenceCalcul,
       echapper(traduire('editions.pied.referenceCalcul', langue, { reference: p.referenceCalcul })),
     );
+  if (p.reference)
+    placer(el.referenceCalcul, echapper(traduire('editions.pied.reference', langue, { reference: p.reference })), true);
   placer(
     el.versionEntete,
     echapper(
@@ -232,8 +284,8 @@ export function htmlPied(p: DonneesPied, langue: Langue): string {
   return remplir(
     lireGabarit('_pied.html'),
     {
+      polices: stylePolices(),
       lignes: communes,
-      mention: p.mention ? `<div class="pied-mention">${echapper(p.mention)}</div>` : '',
       gauche: colonne(colonnes.GAUCHE),
       centre: colonne(colonnes.CENTRE),
       droite: colonne(colonnes.DROITE),
@@ -270,9 +322,41 @@ function htmlSignatures(signatures: Signature[] | undefined): string {
   return `<section class="signatures">${zones}</section>`;
 }
 
+function htmlCartoucheColonnes(c: CartoucheColonnes): string {
+  const ligne = (l: LigneCartouche) =>
+    `<p${l.style ? ` class="${l.style === 'titre' ? 'titre-matiere' : l.style}"` : ''}>` +
+    l.parties
+      .map((x) => `<span class="libelle">${echapper(x.libelle)}</span> ${echapper(x.valeur)}`)
+      .join(' &nbsp;·&nbsp; ') +
+    '</p>';
+  return (
+    `<section class="cartouche-pv"><div class="gauche">${c.gauche.map(ligne).join('')}</div>` +
+    `<div class="droite">${c.droite.map(ligne).join('')}</div></section>`
+  );
+}
+
+function htmlBilan(b: Bilan): string {
+  const statistiques = b.statistiques
+    .map((x) => `${echapper(x.libelle)} <span class="valeur">${echapper(x.valeur)}</span>`)
+    .join(' · ');
+  const tetes = b.tranches.map((x) => `<th>${echapper(x.libelle)}</th>`).join('');
+  const effectifs = b.tranches.map((x) => `<td>${x.effectif}</td>`).join('');
+  return (
+    `<section class="bilan">` +
+    `<div class="bloc statistiques"><p class="titre-bloc">${echapper(b.titreStatistiques)}</p><p>${statistiques}</p></div>` +
+    `<div class="bloc tranches"><p class="titre-bloc">${echapper(b.titreTranches)}</p>` +
+    `<table><thead><tr>${tetes}</tr></thead><tbody><tr>${effectifs}</tr></tbody></table></div></section>`
+  );
+}
+
 function htmlSection(s: Section, langue: Langue, tete: string): string {
-  const aligner = (c: Colonne) =>
-    c.type === 'nombre' || c.type === 'montant' || c.type === 'note' ? ' class="nombre"' : '';
+  const aligner = (c: Colonne) => {
+    const classes = [
+      c.type === 'nombre' || c.type === 'montant' || c.type === 'note' ? 'nombre' : '',
+      c.classe ?? '',
+    ].filter(Boolean);
+    return classes.length ? ` class="${classes.join(' ')}"` : '';
+  };
   const tetes = s.colonnes
     .map(
       (c) =>
@@ -283,17 +367,22 @@ function htmlSection(s: Section, langue: Langue, tete: string): string {
     ? s.lignes
         .map(
           (l) =>
-            `<tr>${l.map((v, i) => `<td${aligner(s.colonnes[i]!)}>${echapper(formatCellule(v, s.colonnes[i]?.type, langue))}</td>`).join('')}</tr>`,
+            `<tr>${l.map((v, i) => `<td${aligner(s.colonnes[i]!)}>${echapper(formatCellule(v, s.colonnes[i]?.type, langue, s.colonnes[i]))}</td>`).join('')}</tr>`,
         )
         .join('')
     : `<tr><td class="vide" colspan="${s.colonnes.length}">${echapper(traduire('editions.aucun', langue))}</td></tr>`;
   const titre = s.titre ? `<h2 class="sous-titre">${echapper(s.titre)}</h2>` : '';
-  const resume = s.resume.map((r) => `<p>${echapper(r)}</p>`).join('');
+  const resume = (s.bilan ? (s.imprimes ?? []) : s.resume).map((r) => `<p>${echapper(r)}</p>`).join('');
+  const cartouche = s.cartoucheColonnes
+    ? htmlCartoucheColonnes(s.cartoucheColonnes)
+    : s.cartouche
+      ? htmlCartouche(s.cartouche)
+      : '';
   return (
     `<section class="partie${s.nouvellePage ? ' nouvelle-page' : ''}">${s.tete ? tete : ''}` +
-    `${s.cartouche ? htmlCartouche(s.cartouche) : ''}${titre}` +
+    `${cartouche}${titre}` +
     `<table class="liste"><thead><tr>${tetes}</tr></thead><tbody>${corps}</tbody></table>` +
-    `<div class="resume">${resume}</div></section>`
+    `${s.bilan ? htmlBilan(s.bilan) : ''}<div class="resume">${resume}</div></section>`
   );
 }
 
@@ -310,16 +399,19 @@ export function htmlDocument(
     lireGabarit(gabarit),
     {
       langue: o.langue.toLowerCase(),
-      style: lireGabarit('_style.css'),
+      style: `${stylePolices()}\n${lireGabarit('_style.css')}`,
       titre: doc.titre,
       dateEdition: doc.dateEdition,
       entete: o.entete,
       filigrane: o.provisoire
-        ? `<div class="filigrane" aria-hidden="true">${echapper(o.filigrane ?? traduire('editions.filigrane', o.langue))}</div>`
+        ? `<div class="filigrane" aria-hidden="true"><span>${echapper(o.filigrane ?? traduire('editions.filigrane', o.langue))}</span></div>`
         : '',
       mentions: htmlMentions(doc.mentions),
       cartouche: htmlCartouche(doc.cartouche),
-      sections: doc.sections.map((s) => htmlSection(s, o.langue, tete)).join(''),
+      sections: doc.sections
+        .filter((s) => !s.excelSeulement)
+        .map((s) => htmlSection(s, o.langue, tete))
+        .join(''),
       signatures: htmlSignatures(doc.signatures),
     },
     o.langue,

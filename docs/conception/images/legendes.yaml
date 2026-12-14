@@ -1,6 +1,6 @@
 # Légendes des maquettes insérées dans le dossier de conception (clé = nom du fichier sans extension).
 # Une image sans entrée reçoit une légende tirée de son nom.
-E-01-V01-connexion: "Connexion (carte de connexion translucide sur fond de forêt)"
+E-01-V01-connexion: "Connexion (logos de la faculté et de l'université, carte de connexion sur fond vert et or)"
 E-01-V02-changement-mot-de-passe: "Première connexion : choix du mot de passe"
 E-02-V03-tableau-de-bord: "Tableau de bord (français)"
 E-02-V41-tableau-de-bord-anglais: "Tableau de bord (interface en anglais)"

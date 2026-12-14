@@ -1,0 +1,1 @@
+export { PageParametrageExcel } from './PageParametrageExcel';

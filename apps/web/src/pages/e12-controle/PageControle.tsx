@@ -1,0 +1,199 @@
+import type { CopieDetaillee, Epreuve } from '@fseg/contrats';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useParams } from 'react-router-dom';
+import { errorMessage } from '../../api/client';
+import {
+  estDetaillee,
+  useCommanderListe,
+  useCopies,
+  useEpreuves,
+  useSessionExamen,
+  useTransitionsSession,
+} from '../../api/evaluations';
+import { useFormations } from '../../api/referentiel';
+import { ActionDesactivee } from '../../components/ActionDesactivee';
+import { Banner } from '../../components/Banner';
+import { BadgeEtatSession } from '../../components/BadgeEtatSession';
+import { ConfirmationSensible } from '../../components/ConfirmationSensible';
+import { EmptyState } from '../../components/EmptyState';
+import { Icon } from '../../components/Icon';
+import { Loading } from '../../components/Loading';
+import { notifyError, notifySuccess } from '../../components/notifications';
+import { formationLabel } from '../../components/formationLabel';
+import { SelecteurContexte } from '../../components/SelecteurContexte';
+import { useContextSelection } from '../../components/useContextSelection';
+import { useUrlModal } from '../../components/useUrlModal';
+import { useAnnee } from '../../context/annee';
+import { useDroits } from '../../droits/useDroits';
+import { PageHeader } from '../../layout/PageHeader';
+import { ETATS_PERMIS, etatPermis } from '../e10-en-tetes/useEpreuveCourante';
+import { blocageControle, deuxPointages, resumeSession } from './etatsEpreuve';
+import { FenetreCorrectionNote } from './FenetreCorrectionNote';
+import { FenetreEpreuve } from './FenetreEpreuve';
+import classes from './PageControle.module.css';
+import { PiedLevee } from './PiedLevee';
+import { TableauEpreuves } from './TableauEpreuves';
+
+/**
+ * É-12 — Control and lifting of anonymity (mockup V30): épreuves of the session with their two checks (RG-31),
+ * detail and corrections by the examinations officer (F-25 V), then lifting of anonymity (F-26 E).
+ */
+export function PageControle() {
+  const { t } = useTranslation();
+  const { can } = useDroits();
+  const params = useParams<{ sessionId?: string }>();
+  const { selection } = useContextSelection();
+  const lienDirect = !!params.sessionId;
+  const sessionId = params.sessionId ?? selection.session;
+  const sessionQuery = useSessionExamen(sessionId);
+  const epreuvesQuery = useEpreuves(sessionId);
+  const session = sessionQuery.data;
+  const { annee } = useAnnee();
+  const { data: formations = [] } = useFormations(annee?.id, !lienDirect && !!selection.formation);
+  // Épreuves of the formation chosen in the selector: an épreuve names its formations "L3 CCA" (formationLabel).
+  const libelle = formations.find((f) => f.id === selection.formation);
+  const epreuves = useMemo(
+    () =>
+      (epreuvesQuery.data ?? []).filter(
+        (e) => lienDirect || !libelle || e.formations.includes(formationLabel(libelle)),
+      ),
+    [epreuvesQuery.data, lienDirect, libelle],
+  );
+  const imprimer = useCommanderListe();
+  const [impression, setImpression] = useState<string | null>(null);
+  const transitions = useTransitionsSession(sessionId);
+  const detail = useUrlModal('epreuve');
+  const correction = useUrlModal('corriger');
+  const renvoi = useUrlModal('renvoyer');
+  const controle = can('F-25', 'V');
+  const epreuve = controle ? epreuves.find((e) => e.id === detail.value) : undefined;
+  const copiesDetail = useCopies(epreuve?.id, !!epreuve);
+  const copieCorrigee: CopieDetaillee | undefined = copiesDetail.data
+    ?.filter((c): c is CopieDetaillee => estDetaillee(c))
+    .find((c) => c.id === correction.value);
+  const resume = resumeSession(epreuves);
+  const pretes = epreuves.filter((e) => blocageControle(e, session) === null && deuxPointages(e));
+
+  const imprimerListe = (e: Epreuve) => {
+    setImpression(e.id);
+    imprimer.mutate(
+      { type: 'LISTE_NOTES_ANONYMAT', parametres: { epreuve: e.id } },
+      {
+        onSuccess: (pret) =>
+          notifySuccess(t(pret ? 'e12.notifications.listeTelechargee' : 'e12.notifications.listeEnPreparation')),
+        onError: notifyError,
+        onSettled: () => setImpression(null),
+      },
+    );
+  };
+  // One épreuve at a time (`POST /sessions/{id}/controler` with its id), each answer carrying the new session version.
+  const controler = async (ids: string[]) => {
+    try {
+      let version = session?.version;
+      for (const epreuveId of ids) version = (await transitions.controler.mutateAsync({ epreuveId, version })).version;
+      notifySuccess(t('e12.notifications.controlees', { count: ids.length }));
+    } catch (e) {
+      notifyError(e);
+    }
+  };
+
+  const titre = session
+    ? t('e12.titreSession', { session: t(`typesSession.${session.type}`), semestre: session.semestre })
+    : t('e12.titre');
+
+  return (
+    <>
+      <PageHeader
+        title={titre}
+        breadcrumbs={[{ label: t('e12.filAriane.sessions'), to: '/sessions' }, { label: t('e12.titre') }]}
+        actions={
+          session && (
+            <>
+              <span className={classes.resume}>
+                {t('e12.resume', { count: resume.total, pretes: resume.pretes, enAttente: resume.enAttente })}
+              </span>
+              <BadgeEtatSession etat={session.etat} />
+              {controle && (
+                <ActionDesactivee
+                  variant="default"
+                  reason={
+                    !etatPermis(session.etat, ETATS_PERMIS.controle)
+                      ? t('e12.raisons.controle.etat')
+                      : pretes.length === 0
+                        ? t('e12.raisons.aucunePrete')
+                        : null
+                  }
+                  leftSection={<Icon name="verified" size={18} />}
+                  loading={transitions.controler.isPending}
+                  onClick={() => void controler(pretes.map((e) => e.id))}
+                >
+                  {t('e12.actions.controlerPretes', { count: pretes.length })}
+                </ActionDesactivee>
+              )}
+            </>
+          )
+        }
+      />
+
+      {!lienDirect && <SelecteurContexte depth="semestre" withSession />}
+
+      {!sessionId ? (
+        <EmptyState icon="tune" title={t('e12.attente.titre')} text={t('e12.attente.texte')} />
+      ) : sessionQuery.isLoading || epreuvesQuery.isLoading ? (
+        <Loading />
+      ) : sessionQuery.error || epreuvesQuery.error || !session ? (
+        <Banner tone="danger">{errorMessage(sessionQuery.error ?? epreuvesQuery.error)}</Banner>
+      ) : (
+        <>
+          <TableauEpreuves
+            epreuves={epreuves}
+            loading={false}
+            onOuvrir={controle ? (e) => detail.open(e.id) : undefined}
+            onImprimer={can('F-24') ? imprimerListe : undefined}
+            impressionEnCours={impression}
+          />
+          <PiedLevee session={session} epreuves={epreuves} />
+
+          {epreuve && copieCorrigee ? (
+            <FenetreCorrectionNote epreuve={epreuve} copie={copieCorrigee} onClose={correction.close} />
+          ) : epreuve && renvoi.opened ? (
+            <ConfirmationSensible
+              opened
+              onClose={renvoi.close}
+              title={t('e12.renvoi.titre', { code: epreuve.codeMatiere })}
+              consequences={t('e12.renvoi.consequences')}
+              confirmLabel={t('e12.actions.renvoyer')}
+              confirmIcon="undo"
+              requireMotif
+              submitting={transitions.renvoyer.isPending}
+              error={transitions.renvoyer.error}
+              onConfirm={(motif) =>
+                transitions.renvoyer.mutate(
+                  { epreuveId: epreuve.id, motif, version: session.version },
+                  {
+                    onSuccess: () => {
+                      renvoi.close();
+                      notifySuccess(t('e12.notifications.renvoyee', { code: epreuve.codeMatiere }));
+                    },
+                  },
+                )
+              }
+            />
+          ) : (
+            <FenetreEpreuve
+              key={epreuve?.id}
+              epreuve={epreuve}
+              session={session}
+              onClose={detail.close}
+              onControler={(e) => void controler([e.id])}
+              controleEnCours={transitions.controler.isPending}
+              onRenvoyer={() => renvoi.open()}
+              onCorriger={(c) => correction.open(c.id)}
+            />
+          )}
+        </>
+      )}
+    </>
+  );
+}

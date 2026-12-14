@@ -1,0 +1,157 @@
+import type { Epreuve } from '@fseg/contrats';
+import { Button } from '@mantine/core';
+import type { ColumnDef } from '@tanstack/react-table';
+import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Icon } from '../../components/Icon';
+import { StatusBadge, type Tone } from '../../components/StatusBadge';
+import { TableauListe } from '../../components/TableauListe';
+import { formatDate, localized } from '../../i18n/formats';
+import { nombreAnomalies, statutEpreuve, type StatutEpreuve } from './etatsEpreuve';
+import classes from './PageControle.module.css';
+
+const TONS: Record<StatutEpreuve, Tone> = {
+  LEVE: 'primary',
+  CONTROLEE: 'success',
+  PRETE: 'success',
+  INCOMPLET: 'warning',
+  EN_SAISIE: 'info',
+};
+
+type Props = {
+  epreuves: Epreuve[];
+  loading: boolean;
+  /** Opens the detail of an épreuve (control right only: it shows the marks). */
+  onOuvrir?: (epreuve: Epreuve) => void;
+  /** Prints the anonymity number + mark list (F-24); absent: column hidden. */
+  onImprimer?: (epreuve: Epreuve) => void;
+  impressionEnCours: string | null;
+};
+
+/**
+ * Épreuves of the session (mockup V30): counters, the two checks of RG-31 with date and author, status and the
+ * anonymity number + mark list. No identity is shown in this table.
+ */
+export function TableauEpreuves({ epreuves, loading, onOuvrir, onImprimer, impressionEnCours }: Props) {
+  const { t } = useTranslation();
+  const columns = useMemo<ColumnDef<Epreuve, unknown>[]>(() => {
+    const pointe = (fait: boolean, haut: string, bas: string) => (
+      <span className={classes.pointage}>
+        <Icon
+          name={fait ? 'check_circle' : 'radio_button_unchecked'}
+          size={20}
+          filled={fait}
+          color={fait ? 'var(--fseg-primary)' : 'var(--fseg-border-hairline)'}
+        />
+        <span>
+          <span className={fait ? classes.pointageFait : classes.pointageAttente}>{haut}</span>
+          <span className={classes.secondaire}>{bas}</span>
+        </span>
+      </span>
+    );
+    const colonnes: ColumnDef<Epreuve, unknown>[] = [
+      {
+        id: 'matiere',
+        header: t('e12.colonnes.matiere'),
+        accessorFn: (e) => e.codeMatiere,
+        cell: ({ row: { original: e } }) => (
+          <span className={classes.matiere}>
+            <span className={classes.matiereTitre}>
+              {e.codeMatiere} – {localized(e.intitule, e.intituleEn)}
+            </span>
+            <span className={classes.secondaire}>{e.formations.join(' · ')}</span>
+          </span>
+        ),
+      },
+      {
+        id: 'copies',
+        header: t('e12.colonnes.copies'),
+        accessorFn: (e) => e.compteurs.copies,
+        meta: { alignRight: true },
+      },
+      {
+        id: 'notees',
+        header: t('e12.colonnes.notees'),
+        accessorFn: (e) => e.compteurs.notees,
+        meta: { alignRight: true },
+      },
+      {
+        id: 'absentes',
+        header: t('e12.colonnes.absentes'),
+        accessorFn: (e) => e.compteurs.absentes,
+        meta: { alignRight: true },
+      },
+      {
+        id: 'associations',
+        header: t('e12.colonnes.associations'),
+        enableSorting: false,
+        cell: ({ row: { original: e } }) =>
+          e.associationsPointees
+            ? pointe(true, formatDate(e.associationsPointees.le), e.associationsPointees.par ?? '—')
+            : pointe(false, t('e12.pointage.aPointer'), '—'),
+      },
+      {
+        id: 'notesPointees',
+        header: t('e12.colonnes.notesPointees'),
+        enableSorting: false,
+        cell: ({ row: { original: e } }) =>
+          e.notesPointees
+            ? pointe(
+                true,
+                t('e12.pointage.fiche', { reference: e.notesPointees.referenceFicheReport ?? '—' }),
+                t('e12.pointage.pointee'),
+              )
+            : pointe(false, t('e12.pointage.enAttente'), t('e12.pointage.refRequise')),
+      },
+      {
+        id: 'etat',
+        header: t('e12.colonnes.etat'),
+        accessorFn: (e) => statutEpreuve(e),
+        cell: ({ row: { original: e } }) => {
+          const statut = statutEpreuve(e);
+          const anomalies = nombreAnomalies(e);
+          return (
+            <span className={classes.etat}>
+              <StatusBadge tone={TONS[statut]}>{t(`e12.statuts.${statut}`)}</StatusBadge>
+              {anomalies > 0 && <StatusBadge tone="danger">{t('e12.anomalies', { count: anomalies })}</StatusBadge>}
+            </span>
+          );
+        },
+      },
+    ];
+    if (onImprimer)
+      colonnes.push({
+        id: 'action',
+        header: t('e12.colonnes.action'),
+        enableSorting: false,
+        meta: { alignRight: true },
+        cell: ({ row: { original: e } }) => (
+          <Button
+            size="xs"
+            variant="default"
+            leftSection={<Icon name="print" size={16} />}
+            loading={impressionEnCours === e.id}
+            onClick={(ev) => {
+              ev.stopPropagation();
+              onImprimer(e);
+            }}
+          >
+            {t('e12.actions.imprimerListe')}
+          </Button>
+        ),
+      });
+    return colonnes;
+  }, [t, onImprimer, impressionEnCours]);
+
+  return (
+    <TableauListe
+      columns={columns}
+      data={epreuves}
+      getRowId={(e) => e.id}
+      loading={loading}
+      onRowClick={onOuvrir}
+      empty={{ title: t('e12.vide.titre'), text: t('e12.vide.texte') }}
+      ariaLabel={t('e12.aria.tableau')}
+    />
+  );
+}

@@ -1,0 +1,397 @@
+/* Import wizard (mockup V19): step indicator, three stacked cards, preview of accepted and rejected lines. */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.card {
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  background: var(--fseg-surface-card);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cardTitle {
+  margin: 0;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 700;
+  color: var(--fseg-primary);
+}
+
+/* Step indicator: three columns, done = green check, current = filled number. */
+.steps {
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  background: var(--fseg-surface-card);
+  padding: 12px 16px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 0;
+  list-style: none;
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.stepDot {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+  border: 1px solid var(--fseg-border-hairline);
+  background: var(--fseg-surface);
+  color: var(--fseg-ink-secondary);
+}
+.stepDone .stepDot {
+  background: var(--fseg-success-bg);
+  border-color: var(--fseg-success-border);
+  color: var(--fseg-on-success-bg);
+}
+.stepCurrent .stepDot {
+  background: var(--fseg-primary);
+  border-color: var(--fseg-primary);
+  color: var(--fseg-on-primary);
+}
+.stepText {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.stepLabel {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--fseg-ink-secondary);
+}
+.stepDone .stepLabel {
+  color: var(--fseg-on-success-bg);
+}
+.stepCurrent .stepLabel {
+  color: var(--fseg-primary);
+}
+.stepName {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--fseg-on-surface);
+}
+.stepCurrent .stepName {
+  font-weight: 500;
+}
+
+/* Step 1: file type pills and file card. */
+.depotRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.depotLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.types {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.type {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  background: var(--fseg-surface);
+  padding: 6px 12px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--fseg-on-surface);
+  cursor: pointer;
+}
+.type input {
+  accent-color: var(--fseg-primary);
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+.typeActive {
+  border-color: var(--fseg-primary);
+  background: var(--fseg-primary-container);
+  color: var(--fseg-on-primary-container);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+.typeDisabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.fichier {
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  background: var(--fseg-surface);
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.fichierTexte {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.fichierNom {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--fseg-on-surface);
+}
+.fichierInfo {
+  font-size: 13px;
+  color: var(--fseg-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.modele {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fseg-primary);
+  cursor: pointer;
+}
+.modele:hover {
+  text-decoration: underline;
+}
+.zone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px dashed var(--fseg-success-border);
+  border-radius: 8px;
+  background: var(--fseg-surface);
+  padding: 24px 16px;
+  text-align: center;
+  cursor: pointer;
+}
+.zone:hover,
+.zoneActive {
+  background: var(--fseg-primary-container);
+  border-color: var(--fseg-primary);
+}
+.zoneDisabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.zone input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.zoneTitre {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fseg-on-surface);
+}
+.zoneAide {
+  font-size: 13px;
+  color: var(--fseg-ink-secondary);
+}
+.erreurFichier {
+  font-size: 13px;
+  color: var(--fseg-on-danger-bg);
+}
+
+/* Step 2: compact mapping grid, then the preview table. */
+.mapping {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  border: 1px solid var(--fseg-border-subtle);
+  border-radius: 8px;
+  background: var(--fseg-surface);
+  padding: 12px;
+}
+.mappingItem {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.mappingColonne {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--fseg-ink-secondary);
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.feuilles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.filtres {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.filtre {
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 6px;
+  background: var(--fseg-surface-card);
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--fseg-ink-secondary);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.filtre:hover {
+  color: var(--fseg-on-surface);
+}
+.filtreActif {
+  border-color: var(--fseg-primary);
+  background: var(--fseg-primary-container);
+  color: var(--fseg-on-primary-container);
+}
+.tableWrap {
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  overflow: auto;
+  max-height: 520px;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px 12px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--fseg-primary);
+  background: var(--fseg-surface);
+  border-bottom: 1px solid var(--fseg-border-hairline);
+  white-space: nowrap;
+}
+.table td {
+  padding: 8px 12px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--fseg-on-surface);
+  border-bottom: 1px solid var(--fseg-border-subtle);
+}
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.rowAcceptee td {
+  background: color-mix(in srgb, var(--fseg-success-bg) 40%, transparent);
+}
+.rowRejetee td {
+  background: color-mix(in srgb, var(--fseg-danger-bg) 60%, transparent);
+}
+.numero {
+  color: var(--fseg-ink-secondary);
+}
+.cle {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--fseg-primary);
+  white-space: nowrap;
+}
+.rowRejetee .cle,
+.motif {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--fseg-on-danger-bg);
+}
+.sansMotif {
+  color: var(--fseg-on-success-bg);
+}
+.ancienne {
+  color: var(--fseg-ink-secondary);
+  text-decoration: line-through;
+}
+.note {
+  font-size: 13px;
+  color: var(--fseg-ink-secondary);
+}
+
+/* Step 3: one-line summary and the buttons. */
+.resume {
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  background: var(--fseg-surface-card);
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.resumeTexte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.resumeChiffres {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--fseg-on-surface);
+  font-variant-numeric: tabular-nums;
+}
+.acceptees {
+  color: var(--fseg-on-success-bg);
+}
+.rejetees {
+  color: var(--fseg-on-danger-bg);
+}
+.resumeActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}

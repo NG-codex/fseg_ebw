@@ -1,0 +1,116 @@
+/* É-14 Résultats (mockup V32): filter card, four head counts, table with engine values. */
+.filtres {
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  background: var(--fseg-surface-card);
+  padding: 16px;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.filtre {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.filtre :global(.mantine-Select-label) {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--fseg-ink-secondary);
+  margin-bottom: 6px;
+}
+.mode {
+  margin-left: auto;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.stat {
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  background: var(--fseg-surface-card);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.statReussite {
+  border-color: var(--fseg-success-border);
+  background: var(--fseg-success-bg);
+}
+.statLibelle {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--fseg-ink-secondary);
+}
+.statValeur {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  color: var(--fseg-on-surface);
+  font-variant-numeric: tabular-nums;
+}
+.statValides .statValeur {
+  color: var(--fseg-primary);
+}
+.statReussite .statValeur {
+  color: var(--fseg-on-success-bg);
+}
+
+.matricule {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  color: var(--fseg-primary);
+}
+.nom {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+.legende {
+  font-size: 13px;
+  color: var(--fseg-ink-secondary);
+}
+
+.note {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.deliberee {
+  color: var(--fseg-primary);
+  font-weight: 600;
+}
+.nonValidee {
+  color: var(--fseg-danger);
+}
+.absent {
+  color: var(--fseg-ink-secondary);
+}
+.compensation {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fseg-ink-secondary);
+}
+.lettre {
+  display: block;
+  text-align: center;
+  font-weight: 600;
+}
+.centre {
+  display: block;
+  text-align: center;
+}

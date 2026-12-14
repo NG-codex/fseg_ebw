@@ -1,0 +1,210 @@
+/* É-04 (mockup V09): collapsible sections on the left, trial box and version history on the right. */
+.titreStatut {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.disposition {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 368px;
+  gap: 24px;
+  align-items: start;
+}
+.colonne {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.paire {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.section {
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  background: var(--fseg-surface-card);
+  overflow: hidden;
+}
+.sectionEntete {
+  width: 100%;
+  border: 0;
+  background: none;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+.sectionTitre {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--fseg-primary);
+}
+.sectionResume {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--fseg-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.sectionCorps {
+  padding: 16px 20px 20px;
+  border-top: 1px solid var(--fseg-border-hairline);
+}
+.grille3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.grille2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.etiquetteBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+.totalTd input {
+  background: var(--fseg-surface-muted) !important;
+  font-weight: 600;
+  color: var(--fseg-primary) !important;
+  opacity: 1 !important;
+  letter-spacing: 0.4px;
+}
+.bareme {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.bareme th {
+  padding: 10px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fseg-primary);
+  background: var(--fseg-surface);
+  border-bottom: 1px solid var(--fseg-border-hairline);
+  text-align: left;
+}
+.bareme td {
+  padding: 9px 16px;
+  font-size: 13px;
+  color: var(--fseg-on-surface);
+  border-bottom: 1px solid var(--fseg-border-subtle);
+}
+.bareme tbody tr:nth-child(even) td {
+  background: var(--fseg-surface);
+}
+.cote {
+  font-weight: 600;
+}
+.coteEchec {
+  composes: cote;
+  color: var(--fseg-danger);
+}
+.carte {
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  background: var(--fseg-surface-card);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.carteTitre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.carteTitre h2 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--fseg-primary);
+}
+.resultat {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  background: var(--fseg-surface);
+}
+.resultatLibelle {
+  font-size: 12px;
+  color: var(--fseg-ink-secondary);
+}
+.resultatNote {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  color: var(--fseg-primary);
+  letter-spacing: 0.4px;
+  font-variant-numeric: tabular-nums;
+}
+.resultatDroite {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+.historique {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--fseg-border-hairline);
+  font-variant-numeric: tabular-nums;
+}
+.historique th {
+  padding: 10px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fseg-primary);
+  background: var(--fseg-surface);
+  border-bottom: 1px solid var(--fseg-border-hairline);
+  text-align: left;
+}
+.historique td {
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--fseg-on-surface);
+  border-bottom: 1px solid var(--fseg-border-subtle);
+}
+.historique tbody tr {
+  cursor: pointer;
+}
+.historique tbody tr:hover td {
+  background: var(--fseg-primary-container);
+}
+.versionActive td {
+  background: var(--fseg-primary-container);
+}
+.version {
+  font-weight: 600;
+  color: var(--fseg-primary);
+}
+.liste {
+  font-size: 13px;
+  color: var(--fseg-on-surface);
+  font-variant-numeric: tabular-nums;
+}

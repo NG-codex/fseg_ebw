@@ -32,3 +32,12 @@
 - Calcul synchrone ; anomalies bloquantes → 409 `CALCUL_IMPOSSIBLE` (`params.anomalies`, `params.notesManquantes`), rien n'est enregistré. Anomalies non bloquantes enregistrées avec l'exécution, dont `EN_TETE_NON_RATTACHE` et `SANS_COPIE` (inscrit sans copie, compté absent).
 - Complétude servie par `/suivi` (et non par `GET /sessions/{id}`) ; colonnes ajoutées : sans note, non rattachées, sans copie.
 - Publication, PV provisoire, verrouillage et réouverture : incrément 3 (I3-03) ; la création de la session de rattrapage exige une session normale PUBLIEE.
+
+## Réalisation de l'interface (12/12/2026)
+
+Écrans `/sessions` (liste, création) et `/sessions/{id}` (suivi) branchés sur les routes servies : `GET /sessions`, `POST /sessions`, `GET /sessions/{id}`, `GET /sessions/{id}/suivi`, `POST /sessions/{id}/calculer`, `POST /sessions/{id}/rattrapage`. Les actions proposées suivent `Session.actionsPermises` ; les états hors sujet d'une session normale (PV provisoire, délibérée) sont grisés dans la frise.
+
+Écarts avec la fiche, la maquette et le serveur :
+- « Éditer le PV provisoire », « Publier », « Verrouiller », « Rouvrir » et « Valider la publication » n'ont pas encore de route : boutons visibles mais désactivés, avec la raison « disponible dans une prochaine version ».
+- Pas de champ `dateLimiteRequetes` sur la session : la colonne « Date limite des requêtes » de la liste est retirée.
+- Complétude : pas de formation par épreuve ni d'anonymat par épreuve dans `SuiviSession` ; la colonne « Anonymat » est déduite de l'état de la session (levé à partir de ANONYMAT_LEVE).

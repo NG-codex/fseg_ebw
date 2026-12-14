@@ -1,0 +1,75 @@
+/* É-11 (mockups V29, V42): counter bar above the grid, correction modal. */
+.barre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  background: var(--fseg-surface-card);
+  padding: 12px 20px;
+}
+.compteur {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--fseg-on-surface);
+  font-variant-numeric: tabular-nums;
+}
+.controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+}
+.separateur {
+  width: 1px;
+  height: 20px;
+  background: var(--fseg-border-hairline);
+}
+.allerA {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--fseg-ink-secondary);
+}
+
+.corrections {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+  background: var(--fseg-surface);
+  padding: 10px 14px;
+  max-height: 220px;
+  overflow: auto;
+}
+.corrections li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.correctionLabel {
+  min-width: 96px;
+  font-weight: 600;
+  color: var(--fseg-primary);
+}
+.correctionAvant {
+  color: var(--fseg-ink-secondary);
+  text-decoration: line-through;
+}
+.correctionApres {
+  font-weight: 600;
+  color: var(--fseg-on-surface);
+}

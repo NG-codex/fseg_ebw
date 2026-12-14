@@ -1,0 +1,160 @@
+import type {
+  Autorisations,
+  AutorisationsRequete,
+  DecisionMotiveeVersionnee,
+  InscriptionCreation,
+  Moratoire,
+  MoratoireCreation,
+  Paiement,
+  PaiementCreation,
+  ValidationVersionnee,
+  SituationFinanciere,
+} from '@fseg/contrats';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { actif } from '../apercu/apercu';
+import { api, saveFile } from './client';
+
+export type StatutMoratoire = Moratoire['statut'];
+
+/** Body of `POST /inscriptions/{id}/paiements` as sent: the payment date stays an ISO day (AAAA-MM-JJ). */
+export type PaiementSaisi = Omit<PaiementCreation, 'datePaiement'> & { datePaiement: string };
+
+/** TanStack Query keys of the « inscriptions » module (É-07, É-08, É-25). */
+export const inscriptionsKeys = {
+  all: ['inscriptions'] as const,
+  situation: (id: string | undefined) => ['inscriptions', 'situation', id] as const,
+  autorisations: (params: Partial<AutorisationsRequete>) => ['inscriptions', 'autorisations', params] as const,
+  moratoires: (anneeId: string | undefined, statut: StatutMoratoire | undefined) =>
+    ['inscriptions', 'moratoires', anneeId, statut] as const,
+};
+
+/** `GET /inscriptions/{id}` (F-14 L): financial situation of the inscription, every year included (RG-42). */
+export function useInscription(id: string | undefined) {
+  return useQuery({
+    queryKey: inscriptionsKeys.situation(id),
+    queryFn: () => api.get<SituationFinanciere>(`/inscriptions/${id}`),
+    enabled: actif(!!id),
+  });
+}
+
+/** `POST /inscriptions` (F-11 E): registers an existing student in a formation of the open year. */
+export function useInscrire() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: InscriptionCreation) => api.post<SituationFinanciere>('/inscriptions', body),
+    onSuccess: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: inscriptionsKeys.all }),
+        client.invalidateQueries({ queryKey: ['etudiants'] }),
+      ]),
+  });
+}
+
+/** `POST /inscriptions/{id}/paiements` (F-12 E): bank receipt; returns the recomputed situation. */
+export function useEnregistrerPaiement() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ inscriptionId, body }: { inscriptionId: string; body: PaiementSaisi }) =>
+      api.post<SituationFinanciere>(`/inscriptions/${inscriptionId}/paiements`, body),
+    onSuccess: () => client.invalidateQueries({ queryKey: inscriptionsKeys.all }),
+  });
+}
+
+/** `POST /paiements/{id}/annuler` (F-13 E): cancellation request with its motif; the payment still counts. */
+export function useDemanderAnnulationPaiement() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, motif, version }: { id: string; motif: string; version?: number }) =>
+      api.post<Paiement>(`/paiements/${id}/annuler`, { motif, version }),
+    onSuccess: () => client.invalidateQueries({ queryKey: inscriptionsKeys.all }),
+  });
+}
+
+/** `POST /paiements/{id}/valider-annulation` (F-13 V): validates the cancellation (another person). */
+export function useValiderAnnulationPaiement() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, version }: { id: string; version?: number }) =>
+      api.post<Paiement>(`/paiements/${id}/valider-annulation`, { version }),
+    onSuccess: () => client.invalidateQueries({ queryKey: inscriptionsKeys.all }),
+  });
+}
+
+/** `POST /paiements/{id}/refuser-annulation` (F-13 V): refuses the cancellation, with a motif. */
+export function useRefuserAnnulationPaiement() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, motif, version }: { id: string; motif: string; version?: number }) =>
+      api.post<Paiement>(`/paiements/${id}/refuser-annulation`, { motif, version }),
+    onSuccess: () => client.invalidateQueries({ queryKey: inscriptionsKeys.all }),
+  });
+}
+
+/** `GET /autorisations?annee=&semestre=&formation=|niveau=&specialite=` (F-15 L): lists of RG-08 / RG-09. */
+export function useAutorisations(params: Partial<AutorisationsRequete>, enabled = true) {
+  return useQuery({
+    queryKey: inscriptionsKeys.autorisations(params),
+    queryFn: () => api.get<Autorisations>('/autorisations', { params }),
+    enabled: actif(enabled && !!params.semestre),
+  });
+}
+
+/** `GET /moratoires?annee=&statut=` (F-61 L). */
+export function useMoratoires(anneeId: string | undefined, statut?: StatutMoratoire) {
+  return useQuery({
+    queryKey: inscriptionsKeys.moratoires(anneeId, statut),
+    queryFn: () => api.get<Moratoire[]>('/moratoires', { params: { annee: anneeId, statut } }),
+    enabled: actif(!!anneeId),
+  });
+}
+
+/** `POST /inscriptions/{id}/moratoires` (F-61 E): moratorium granted by the Dean (RG-29), pending validation. */
+export function useEnregistrerMoratoire() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ inscriptionId, body }: { inscriptionId: string; body: MoratoireCreation }) =>
+      api.post<Moratoire>(`/inscriptions/${inscriptionId}/moratoires`, body),
+    onSuccess: () => client.invalidateQueries({ queryKey: inscriptionsKeys.all }),
+  });
+}
+
+/** `POST /moratoires/{id}/valider` (F-61 V), with the version read (409 VERSION_PERIMEE). */
+export function useValiderMoratoire() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...corps }: { id: string } & ValidationVersionnee) =>
+      api.post<Moratoire>(`/moratoires/${id}/valider`, corps),
+    onSuccess: () => client.invalidateQueries({ queryKey: inscriptionsKeys.all }),
+  });
+}
+
+/** `POST /moratoires/{id}/refuser` (F-61 V): refusal of a moratorium awaiting validation, with a motif and the version. */
+export function useRefuserMoratoire() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...corps }: { id: string } & DecisionMotiveeVersionnee) =>
+      api.post<Moratoire>(`/moratoires/${id}/refuser`, corps),
+    onSuccess: () => client.invalidateQueries({ queryKey: inscriptionsKeys.all }),
+  });
+}
+
+/** `POST /moratoires/{id}/annuler` (F-61 V): cancellation of a moratorium, with a motif and the version. */
+export function useAnnulerMoratoire() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...corps }: { id: string } & DecisionMotiveeVersionnee) =>
+      api.post<Moratoire>(`/moratoires/${id}/annuler`, corps),
+    onSuccess: () => client.invalidateQueries({ queryKey: inscriptionsKeys.all }),
+  });
+}
+
+/** `GET /autorisations/export.xlsx` (F-15 L): Excel list of the authorised and not authorised students. */
+export async function exportAutorisations(params: AutorisationsRequete) {
+  const { blob, name } = await api.download('/autorisations/export.xlsx', { params });
+  saveFile(blob, name ?? `autorisations-s${params.semestre}.xlsx`);
+}
+
+/** Mutation wrapper of an export: pending state on the button, error shown by the page. */
+export function useExport<A extends unknown[]>(run: (...args: A) => Promise<void>) {
+  return useMutation({ mutationFn: (args: A) => run(...args) });
+}

@@ -1,0 +1,89 @@
+import type { LigneEtudiant } from '@fseg/contrats';
+import type { ColumnDef } from '@tanstack/react-table';
+import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { StatusBadge } from '../../components/StatusBadge';
+import { formatDate, formatNumber } from '../../i18n/formats';
+import classes from './e06.module.css';
+import { nomComplet, TON_STATUT, tonPaiement } from './libelles';
+
+/** Columns of the list (V16); the payment column appears when the server sends it (F-14). */
+export function useColonnesEtudiants(anneeLibelle: string | undefined, voitPaiements: boolean) {
+  const { t } = useTranslation();
+  return useMemo<ColumnDef<LigneEtudiant, unknown>[]>(() => {
+    const colonnes: ColumnDef<LigneEtudiant, unknown>[] = [
+      {
+        id: 'matricule',
+        header: t('e06.colonnes.matricule'),
+        accessorFn: (e) => e.matricule,
+        cell: ({ row }) => <span className={classes.matricule}>{row.original.matricule}</span>,
+        meta: { width: 120 },
+      },
+      {
+        id: 'nom',
+        header: t('e06.colonnes.nom'),
+        accessorFn: (e) => nomComplet(e),
+        cell: ({ row }) => (
+          <span className={classes.nomCell}>
+            <span className={classes.nom}>{nomComplet(row.original)}</span>
+            {row.original.secoursNonConfirme && <StatusBadge tone="warning">{t('e06.badges.secours')}</StatusBadge>}
+          </span>
+        ),
+      },
+      {
+        id: 'dateNaissance',
+        header: t('e06.colonnes.dateNaissance'),
+        accessorFn: (e) => e.dateNaissance,
+        cell: ({ row }) => <span className={classes.chiffres}>{formatDate(row.original.dateNaissance)}</span>,
+      },
+      {
+        id: 'age',
+        header: t('e06.colonnes.age'),
+        accessorFn: (e) => e.age,
+        cell: ({ row }) => <span className={classes.chiffres}>{t('e06.ans', { count: row.original.age })}</span>,
+        meta: { alignRight: true, width: 70 },
+      },
+      { id: 'sexe', header: t('e06.colonnes.sexe'), accessorFn: (e) => t(`e06.sexes.${e.sexe}`) },
+      {
+        id: 'formation',
+        header: anneeLibelle ? t('e06.colonnes.formationAnnee', { annee: anneeLibelle }) : t('e06.colonnes.formation'),
+        accessorFn: (e) => e.inscription?.formation ?? '',
+        cell: ({ row }) =>
+          row.original.inscription ? (
+            row.original.inscription.formation
+          ) : (
+            <span className={classes.secondaire}>{t('e06.nonInscrit')}</span>
+          ),
+      },
+      {
+        id: 'statut',
+        header: t('e06.colonnes.statut'),
+        accessorFn: (e) => e.inscription?.statut ?? '',
+        cell: ({ row }) =>
+          row.original.inscription ? (
+            <StatusBadge tone={TON_STATUT[row.original.inscription.statut] ?? 'neutral'}>
+              {t(`e06.statuts.${row.original.inscription.statut}`)}
+            </StatusBadge>
+          ) : null,
+      },
+    ];
+    if (voitPaiements)
+      colonnes.push({
+        id: 'paiement',
+        header: t('e06.colonnes.paiement'),
+        accessorFn: (e) => e.paiement?.paye ?? -1,
+        cell: ({ row }) => {
+          const s = row.original.paiement;
+          if (!s) return null;
+          return (
+            <StatusBadge tone={tonPaiement(s)}>
+              {s.paye >= s.total
+                ? t('e06.paiement.aJour')
+                : t('e06.paiement.partiel', { paye: formatNumber(s.paye), du: formatNumber(s.total) })}
+            </StatusBadge>
+          );
+        },
+      });
+    return colonnes;
+  }, [t, voitPaiements, anneeLibelle]);
+}

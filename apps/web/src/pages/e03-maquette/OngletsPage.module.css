@@ -1,0 +1,24 @@
+/* Sub-views of a screen: thin tabs, gold rule under the active one (design system, active tab). */
+.bar {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid var(--fseg-border-hairline);
+  margin-top: -4px;
+}
+.tab {
+  padding: 8px 2px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--fseg-ink-secondary);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.tab:hover {
+  color: var(--fseg-primary);
+}
+.active {
+  color: var(--fseg-primary);
+  border-bottom-color: var(--fseg-gold-accent);
+}

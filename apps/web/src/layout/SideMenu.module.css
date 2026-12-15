@@ -1,141 +1,205 @@
-/* Side menu V00: 240 px, forest green, active entry #25633E with a gold rule on the left. */
+/* Side menu (v3): forest green gradient, headings, active entry in gold, account at the bottom. */
 .menu {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: var(--fseg-primary);
-  color: var(--fseg-on-primary);
-  border-right: 1px solid var(--fseg-primary-hover);
+  color: #fff;
+  background: radial-gradient(
+    130% 100% at 0% 0%,
+    var(--fseg-forest-light) 0%,
+    var(--fseg-primary) 42%,
+    var(--fseg-primary-hover) 100%
+  );
 }
-.brand {
-  height: 64px;
-  padding: 0 16px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  border-bottom: 1px solid var(--fseg-primary-hover);
-  flex-shrink: 0;
-}
-.logo {
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  border-radius: 9999px;
-  object-fit: contain;
-  background: var(--fseg-surface-card);
-}
-.logoPlaceholder {
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  border-radius: 9999px;
-  background: var(--fseg-surface-card);
-}
-.acronym {
-  font-size: 16px;
-  line-height: 1.2;
-  font-weight: 600;
-  color: var(--fseg-on-primary);
-  margin: 0;
-}
-.university {
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 600;
-  letter-spacing: 0.2px;
-  color: var(--fseg-nav-text);
-  margin: 0;
-  white-space: nowrap;
+/* Ndop motifs behind the menu: half size, barely visible, fading towards the account at the bottom. */
+.motifs {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   overflow: hidden;
-  text-overflow: ellipsis;
+  pointer-events: none;
+  opacity: 0.12;
+  mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 100%);
 }
-.nav {
-  flex: 1;
-  padding: 12px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  overflow-y: auto;
+.motifs > svg {
+  width: 200%;
+  height: 200%;
+  transform: scale(0.5);
+  transform-origin: 0 0;
 }
-.group {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.link {
+.marque {
   display: flex;
   align-items: center;
   gap: 10px;
-  border-radius: 4px;
-  padding: 6px 12px;
-  color: var(--fseg-nav-text);
-  text-decoration: none;
-  font-size: 14px;
-  line-height: 20px;
-  border-left: 2px solid transparent;
-  transition:
-    background-color 100ms ease-out,
-    color 100ms ease-out;
+  padding: 18px 16px 14px;
 }
-.link:hover {
-  background: var(--fseg-primary-hover);
-  color: var(--fseg-on-primary);
+.marqueTexte {
+  min-width: 0;
 }
-.link:focus-visible {
-  outline: 2px solid var(--fseg-gold-accent);
-  outline-offset: 1px;
+.disque {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #fff;
 }
-.active,
-.active:hover {
-  background: var(--fseg-nav-active-bg);
-  color: var(--fseg-on-nav-active);
-  border-left-color: var(--fseg-gold-accent);
-  font-weight: 600;
+.disque img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
 }
-.subList {
-  margin-left: 20px;
-  padding-left: 10px;
-  border-left: 1px solid var(--fseg-primary-hover);
+.sigle {
+  margin: 0;
+  font-size: 21px;
+  line-height: 24px;
+}
+.sousTitre {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: rgb(220 232 224 / 80%);
+}
+
+.nav {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 6px 12px 12px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 20%) transparent;
+}
+.section {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
-.subLink {
-  display: block;
-  border-radius: 4px;
-  padding: 4px 8px;
+.titreSection {
+  margin: 6px 10px 4px;
+  font-size: 12px;
+  line-height: 16px;
+  color: rgb(220 232 224 / 62%);
+}
+.lien,
+.sousLien {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 10px;
   color: var(--fseg-nav-text);
   text-decoration: none;
-  font-size: 13px;
+}
+.lien {
+  min-height: 38px;
+  padding: 8px 10px;
+  font-size: 14.5px;
+  line-height: 20px;
+  font-weight: 500;
+}
+.sousLien {
+  min-height: 32px;
+  padding: 6px 10px;
+  font-size: 13.5px;
   line-height: 18px;
-  border-left: 2px solid transparent;
-  transition:
-    background-color 100ms ease-out,
-    color 100ms ease-out;
+  color: rgb(220 232 224 / 85%);
 }
-.subLink:hover {
-  background: var(--fseg-primary-hover);
-  color: var(--fseg-on-primary);
+.sousListe {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 2px 0 4px 32px;
+  padding-left: 10px;
+  border-left: 1px solid rgb(255 255 255 / 12%);
 }
-.subLink:focus-visible {
+.lien:hover,
+.sousLien:hover {
+  background: rgb(255 255 255 / 7%);
+  color: #fff;
+}
+.lien:focus-visible,
+.sousLien:focus-visible,
+.compteBouton:focus-visible {
   outline: 2px solid var(--fseg-gold-accent);
   outline-offset: 1px;
 }
-.subActive,
-.subActive:hover {
-  background: var(--fseg-nav-active-bg);
-  color: var(--fseg-on-nav-active);
-  border-left-color: var(--fseg-gold-accent);
-  font-weight: 600;
+.actif {
+  background: rgb(255 255 255 / 11%);
+  color: #fff;
+  font-weight: 700;
 }
-.footer {
-  padding: 12px 16px;
-  border-top: 1px solid var(--fseg-primary-hover);
+.lien.actif::before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--fseg-gold-accent);
+}
+.lien.actif :global(.material-symbols-outlined) {
+  color: var(--fseg-gold-light);
+}
+
+.compte {
+  padding: 10px 12px 14px;
+  border-top: 1px solid rgb(255 255 255 / 10%);
+}
+.compteBouton {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.compteBouton:hover {
+  background: rgb(255 255 255 / 7%);
+}
+.initiales {
   flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--fseg-gold-accent);
+  color: var(--fseg-forest-dark);
+  font-size: 14px;
+  font-weight: 700;
+}
+.compteTexte {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.compteNom {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.compteProfils {
+  display: -webkit-box;
+  overflow: hidden;
   font-size: 12px;
   line-height: 16px;
-  font-weight: 600;
-  letter-spacing: 0.2px;
-  color: var(--fseg-nav-text);
-  margin: 0;
+  color: rgb(220 232 224 / 78%);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }

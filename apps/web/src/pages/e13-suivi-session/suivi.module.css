@@ -1,103 +1,204 @@
-/* É-13 Suivi de session (mockup V31): time line, completeness on the left (7/12), calculation and resit on the right (5/12). */
+/*
+ * É-13 (v3, « le fil de l'année »): the sessions of the year with their cycle as segments, as on the dashboard;
+ * the follow-up of a session: its cycle step by step, completeness on the left, calculation and resit on the right.
+ */
+
+/* Cycle as segments (CycleSegments): done in green, current step in gold, steps to come in grey. */
+.segments {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+}
+.segments span {
+  height: 6px;
+  border-radius: 6px;
+  background: var(--fseg-border-hairline);
+}
+.segments span.fait {
+  background: var(--fseg-nav-active-bg);
+}
+.segments span.ici {
+  background: var(--fseg-gold-accent);
+}
+
+/* List of the sessions. */
+.sessions {
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+}
+.ligneSession {
+  display: grid;
+  grid-template-columns: minmax(220px, 22%) 1fr auto;
+  gap: clamp(20px, 2.4vw, 48px);
+  align-items: center;
+  padding: 16px 20px;
+  border-radius: 10px;
+  transition: background-color 600ms ease-out;
+}
+.ligneSession + .ligneSession {
+  border-top: 1px solid var(--fseg-border-subtle);
+}
+.surlignee {
+  background: var(--fseg-warning-bg);
+}
+.sessionNom {
+  margin: 0;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.cycle {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.etiquettes {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--fseg-ink-secondary);
+  white-space: nowrap;
+}
+.etiquettes strong {
+  color: var(--fseg-on-surface);
+}
+.liens {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+/* No session yet: the invitation, then the steps of a normal session. */
+.vide {
+  padding-bottom: 24px;
+}
+.apercu {
+  margin: 0 clamp(20px, 2vw, 40px);
+  padding-top: 20px;
+  border-top: 1px solid var(--fseg-border-subtle);
+}
+.apercuTitre {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+  color: var(--fseg-ink-secondary);
+}
+
+/* Cycle of one session, step by step (FriseEtats). */
 .frise {
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
-  background: var(--fseg-surface-card);
-  padding: 16px;
+  padding: 22px clamp(20px, 2vw, 32px) 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 .etapes {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 6px;
   font-variant-numeric: tabular-nums;
 }
 .etape {
-  border: 1px solid var(--fseg-border-subtle);
-  border-radius: 8px;
-  background: var(--fseg-surface);
-  color: var(--fseg-ink-secondary);
-  padding: 8px;
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+  color: var(--fseg-ink-secondary);
+}
+.barre {
+  height: 6px;
+  margin-bottom: 8px;
+  border-radius: 6px;
+  background: var(--fseg-border-hairline);
+}
+.etape.fait .barre {
+  background: var(--fseg-nav-active-bg);
+}
+.etape.ici .barre {
+  background: var(--fseg-gold-accent);
 }
 .etapeLibelle {
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 600;
-  letter-spacing: 0.2px;
-}
-.etapeTexte {
   font-size: 13px;
   line-height: 18px;
+  font-weight: 700;
+  color: var(--fseg-on-surface);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.fait {
-  border-color: var(--fseg-success-border);
-  background: var(--fseg-success-bg);
-  color: var(--fseg-on-success-bg);
-}
-.fait .auteur {
+.etape:not(.fait, .ici) .etapeLibelle {
+  font-weight: 600;
   color: var(--fseg-ink-secondary);
 }
-.courant {
-  border: 2px solid var(--fseg-primary);
-  background: var(--fseg-primary);
-  color: var(--fseg-on-primary);
-  padding: 7px;
+.etapeTexte {
+  font-size: 12px;
+  line-height: 17px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.courant .etapeTexte {
-  color: var(--fseg-nav-text);
+.etapeCourante {
+  font-weight: 700;
+  color: var(--mantine-color-gold-8);
+}
+.note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--fseg-ink-secondary);
 }
 
+/* Blocks of the follow-up. */
 .grille {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) minmax(290px, 28%);
+  gap: clamp(16px, 1.6vw, 24px);
   align-items: start;
 }
 .gauche {
-  grid-column: span 7;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: clamp(16px, 1.6vw, 24px);
   min-width: 0;
 }
 .droite {
-  grid-column: span 5;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: clamp(16px, 1.6vw, 24px);
   min-width: 0;
 }
 
 .carte {
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  box-shadow: var(--fseg-ombre-carte);
+  border-radius: var(--fseg-radius-carte);
   background: var(--fseg-surface-card);
-  padding: 16px;
+  padding: 20px 22px;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 .carteEntete {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 8px;
 }
 .carteTitre {
   margin: 0;
-  font-size: 16px;
-  line-height: 24px;
+  font-size: 22px;
+  line-height: 28px;
   font-weight: 600;
-  color: var(--fseg-on-surface);
+  color: var(--fseg-forest-dark);
+  font-family: var(--fseg-font-titre);
+  letter-spacing: -0.015em;
 }
 .meta {
   font-size: 13px;
@@ -107,8 +208,8 @@
 }
 .texte {
   margin: 0;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: 14px;
+  line-height: 20px;
   color: var(--fseg-ink-secondary);
 }
 
@@ -116,8 +217,8 @@
   border: 1px solid var(--fseg-warning-border);
   background: var(--fseg-warning-bg);
   color: var(--fseg-on-warning-bg);
-  border-radius: 8px;
-  padding: 10px 14px;
+  border-radius: 10px;
+  padding: 12px 14px;
   display: flex;
   align-items: flex-start;
   gap: 10px;
@@ -129,10 +230,9 @@
   min-width: 0;
 }
 .alerteTitre {
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 600;
-  letter-spacing: 0.2px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
 }
 .alerteLigne {
   font-size: 13px;
@@ -140,14 +240,13 @@
 }
 .alerteLigne a {
   color: inherit;
-  font-weight: 600;
+  font-weight: 700;
   margin-left: 6px;
 }
 
 .boutonLarge {
   width: 100%;
-  height: 40px;
-  font-size: 14px;
+  height: 42px;
 }
 .boutonLarge :global(.mantine-Button-label) {
   font-size: 14px;
@@ -158,11 +257,16 @@
 
 .matiere {
   margin: 0;
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 14px;
+  line-height: 20px;
   font-weight: 600;
-  letter-spacing: 0.2px;
-  color: var(--fseg-primary);
+  color: var(--fseg-on-surface);
+}
+.code {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--fseg-ink-secondary);
 }
 .formation {
   margin: 0;
@@ -170,23 +274,13 @@
   line-height: 18px;
   color: var(--fseg-ink-secondary);
 }
+.nombre {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
 .incomplet {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.2px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
   color: var(--fseg-on-warning-bg);
-}
-.liste {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.session {
-  font-weight: 600;
-  color: var(--fseg-primary);
-}
-.liens {
-  display: flex;
-  gap: 4px;
-  justify-content: flex-end;
 }

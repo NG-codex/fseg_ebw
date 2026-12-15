@@ -6,10 +6,13 @@
 - **Objectif** : montrer d'abord ce qui attend une action de l'utilisateur.
 
 ## Disposition
-1. Bandeau : « Bonjour [nom] », année académique, profils.
-2. Rangée de cartes « À faire » (une carte par élément, cliquable vers l'écran concerné).
-3. Tableau « Sessions de l'année » : semestre, type, état (`BadgeEtatSession`), progression.
-4. Pour GS : indicateurs clés (inscrits, payants S1/S2). Le profil RF arrive sur le tableau de bord de pilotage (É-26).
+« Où en est l'année » (parcours « le fil de l'année », proposition v3 retenue le 14/12/2026 ; remplace la maquette V03). La page occupe toute la largeur et toute la hauteur sous l'en-tête.
+1. Titre « Où en est l'année » ; date du jour et semaine de l'année académique (« Le 15/12/2026, semaine 11 de l'année académique 2026-2027. ») ; actions « Imprimer » et « Lancer le calcul » (F-27 E).
+2. Carte « En ce moment » : la session en cours, définie comme la première, par semestre puis normale avant rattrapage, qui n'est pas encore publiée ; à défaut, la dernière non verrouillée. Elle montre son état (`BadgeEtatSession`) et l'étape suivante de son cycle (« Étape suivante : Contrôlée »), ou « Aucune session en cours pour cette année. ». Si le compte lit les années (F-01), le fil de l'année s'affiche à droite : mois, part écoulée, « Aujourd'hui ».
+3. Côte à côte, de même hauteur : **« À faire »** (une ligne par carte : nombre, libellé au pluriel, écran où la traiter, lien vers cet écran avec ses filtres ; nombre de sujets à côté du titre) et, pour un compte qui a F-47, **« Paiements »** : inscrits, puis pour chaque semestre le nombre et la part de payants (payé ou sous moratoire) en barre, et le nombre d'inscrits qui n'ont pas payé le semestre 1.
+4. « Sessions 2026-2027 » : une ligne par session, son cycle en segments (fait en vert, en cours en or), « Étape n sur 7 » (normale) ou « sur 9 » (rattrapage) et la dernière étape ; « Ouvrir » ou « Consulter » vers le suivi (É-13) pour un compte qui a F-27, F-28, F-31 ou F-32.
+
+Le profil RF arrive sur le tableau de bord de pilotage (É-26).
 
 ## Données — cartes « À faire » par profil
 | Profil | Carte | Source | Lien |
@@ -72,6 +75,7 @@ Aucune écriture. Clic sur une carte → écran cible avec filtres pré-remplis.
 - Écarts : la carte « règles » va au validateur des règles (F-05 V) ; la carte ADM (sauvegarde, espace disque) vient avec la supervision (R-03) ; voir le journal du 12/12/2026.
 
 ## Réalisation de l'interface (en cours, 12/12/2026)
+- 15/12/2026 : page refaite en « Où en est l'année » (voir « Disposition » et DA-53), sur la même réponse de `GET /tableau-de-bord` ; une carte sans écran à adresse propre (É-22) nomme son écran sans lien. Non réalisés, faute de donnée servie : dates d'examen sur le fil de l'année, copies notées, compte à rebours avant une échéance. Voir le journal du 15/12/2026.
 - Cartes affichées dans l'ordre du serveur : compteur, libellé au pluriel (`e02.cartes.<CODE>`, maquette V03), lien « Ouvrir » vers l'écran cible avec ses filtres en paramètres d'adresse ; une carte dont l'écran n'est pas encore livré n'a pas de lien. Aucune carte : « Rien en attente pour vous. » (`tableau.vide`).
 - Tableau « Sessions de l'année » : semestre, type, état, progression ; bouton « Ouvrir » ou « Consulter » vers le suivi (É-13) pour un compte qui a une fonction de cet écran ; « Imprimer » (impression de la page) et « Lancer le calcul » (F-27 E, vers la liste des sessions).
 - Indicateurs clés (F-47 L) au-dessus des cartes lorsqu'ils sont servis.

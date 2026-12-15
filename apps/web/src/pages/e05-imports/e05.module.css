@@ -1,0 +1,20 @@
+/* É-05 imports (v3): filters on one line inside the list card, short values never wrapped. */
+.filtres {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.segments {
+  padding: 3px;
+  border-radius: var(--fseg-radius-champ);
+  background: var(--fseg-surface);
+  box-shadow: inset 0 0 0 1px var(--fseg-border-hairline);
+}
+.segmentLabel {
+  padding: 5px 11px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.nowrap {
+  white-space: nowrap;
+}

@@ -82,12 +82,12 @@ export function OngletPaiements({ etudiant }: { etudiant: FicheEtudiant }) {
                   <tbody>
                     {lignes.map((p) => (
                       <tr key={p.id} className={p.statut === 'ANNULE' ? classes.annule : undefined}>
-                        <td>{formatDate(p.datePaiement)}</td>
+                        <td className={classes.court}>{formatDate(p.datePaiement)}</td>
                         <td>{t(`e06.paiements.natures.${p.nature}`)}</td>
                         <td>{p.tranche}</td>
-                        <td>{p.numeroRecu}</td>
+                        <td className={`fseg-code ${classes.court}`}>{p.numeroRecu}</td>
                         <td>{p.banque}</td>
-                        <td className={classes.droite}>{formatAmount(p.montant)}</td>
+                        <td className={`${classes.droite} ${classes.court}`}>{formatAmount(p.montant)}</td>
                         <td>
                           <StatusBadge tone={p.statut === 'VALIDE' ? 'success' : 'neutral'}>
                             {t(`e06.paiements.statuts.${p.statut}`)}

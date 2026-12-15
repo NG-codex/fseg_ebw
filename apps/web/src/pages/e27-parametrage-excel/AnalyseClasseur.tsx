@@ -153,7 +153,7 @@ export function AnalyseClasseur({ lot, onNouveau }: Props) {
                 {lignes.map((l) => (
                   <tr key={l.ligne} data-statut={l.statut}>
                     <td className={classes.colLigne}>{l.ligne}</td>
-                    <td className={classes.cle}>{l.cle}</td>
+                    <td className={`fseg-code ${classes.cle}`}>{l.cle}</td>
                     <td>
                       {l.differences.length === 0 ? (
                         <span className={classes.tiret}>—</span>

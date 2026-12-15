@@ -1,12 +1,11 @@
 import type { Formation, Ue } from '@fseg/contrats';
-import { Select } from '@mantine/core';
-import { useEffect, useState } from 'react';
+import { SegmentedControl, Select } from '@mantine/core';
+import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '../../components/Icon';
-import { StatusBadge } from '../../components/StatusBadge';
 import { useContextSelection } from '../../components/useContextSelection';
 import { useAnnee } from '../../context/annee';
-import { formatNumber, localized } from '../../i18n/formats';
+import { localized } from '../../i18n/formats';
 import classes from './affectations.module.css';
 
 type Props = {
@@ -14,9 +13,6 @@ type Props = {
   ues: Ue[];
   filtreUe: string | null;
   onFiltreUe: (ueId: string | null) => void;
-  compteurs: { matieres: number; avecResponsable: number; sansResponsable: number; aValider: number } | null;
-  /** Opens the batch validation (validation right only). */
-  onAValider?: () => void;
 };
 
 /** Value of the « All » item of the UE list. */
@@ -24,9 +20,13 @@ const TOUTES = '*';
 
 const parCode = <T extends { code: string }>(items: T[]) => [...new Map(items.map((i) => [i.code, i])).values()];
 
-/** Selection band of V43: year, cycle, level, speciality, UE, then counters of the formation. */
-export function FiltresAffectations({ formations, ues, filtreUe, onFiltreUe, compteurs, onAValider }: Props) {
+/**
+ * Selection bar of V43, at the top of the list card: year, cycle and level (segmented, a few exclusive choices),
+ * speciality, UE. The counters of the formation are in the sentence under the title.
+ */
+export function FiltresAffectations({ formations, ues, filtreUe, onFiltreUe }: Props) {
   const { t } = useTranslation();
+  const id = useId();
   const { annee, annees, select: choisirAnnee } = useAnnee();
   const { selection, select } = useContextSelection();
   const formation = formations.find((f) => f.id === selection.formation);
@@ -71,8 +71,30 @@ export function FiltresAffectations({ formations, ues, filtreUe, onFiltreUe, com
     </label>
   );
 
+  const segments = (
+    cle: string,
+    label: string,
+    value: string | null,
+    data: { value: string; label: string }[],
+    onChange: (v: string) => void,
+  ) => (
+    <div className={classes.liste}>
+      <span className={classes.libelle} id={`${id}-${cle}`}>
+        {label}
+      </span>
+      <SegmentedControl
+        size="sm"
+        aria-labelledby={`${id}-${cle}`}
+        // No item is active until a choice is made (nothing is chosen in the user's place).
+        value={value ?? ''}
+        data={data}
+        onChange={onChange}
+      />
+    </div>
+  );
+
   return (
-    <section className={classes.bandeau} aria-label={t('e19.affectations.selection')}>
+    <div className={classes.bandeau} role="group" aria-label={t('e19.affectations.selection')}>
       <div className={classes.listes}>
         {liste(
           t('e19.affectations.annee'),
@@ -84,27 +106,29 @@ export function FiltresAffectations({ formations, ues, filtreUe, onFiltreUe, com
           },
           120,
         )}
-        {liste(
-          t('contexte.cycle'),
-          cycleId,
-          cycles.map((c) => ({ value: c.code, label: localized(c.libelle, c.libelleEn) })),
-          (v) => {
-            setCycleId(v);
-            setNiveauId(null);
-            select({ formation: undefined });
-          },
-          110,
-        )}
-        {liste(
-          t('contexte.niveau'),
-          niveauId,
-          niveaux.map((n) => ({ value: n.code, label: localized(n.libelle, n.libelleEn) })),
-          (v) => {
-            setNiveauId(v);
-            select({ formation: undefined });
-          },
-          120,
-        )}
+        {cycles.length > 0 &&
+          segments(
+            'cycle',
+            t('contexte.cycle'),
+            cycleId,
+            cycles.map((c) => ({ value: c.code, label: localized(c.libelle, c.libelleEn) })),
+            (v) => {
+              setCycleId(v);
+              setNiveauId(null);
+              select({ formation: undefined });
+            },
+          )}
+        {niveaux.length > 0 &&
+          segments(
+            'niveau',
+            t('contexte.niveau'),
+            niveauId,
+            niveaux.map((n) => ({ value: n.code, label: localized(n.libelle, n.libelleEn) })),
+            (v) => {
+              setNiveauId(v);
+              select({ formation: undefined });
+            },
+          )}
         {liste(
           t('contexte.specialite'),
           selection.formation ?? null,
@@ -116,7 +140,7 @@ export function FiltresAffectations({ formations, ues, filtreUe, onFiltreUe, com
             onFiltreUe(null);
             select({ formation: v ?? undefined });
           },
-          360,
+          300,
         )}
         {liste(
           t('contexte.ue'),
@@ -126,48 +150,6 @@ export function FiltresAffectations({ formations, ues, filtreUe, onFiltreUe, com
           110,
         )}
       </div>
-      {compteurs && (
-        <div className={classes.compteurs}>
-          <span>
-            {t('e19.affectations.compteMatieres', {
-              count: compteurs.matieres,
-              n: formatNumber(compteurs.matieres),
-              avec: formatNumber(compteurs.avecResponsable),
-            })}
-          </span>
-          {compteurs.sansResponsable > 0 && (
-            <>
-              <span aria-hidden="true">·</span>
-              <StatusBadge tone="warning">
-                {t('e19.affectations.compteSansResponsable', {
-                  count: compteurs.sansResponsable,
-                  n: formatNumber(compteurs.sansResponsable),
-                })}
-              </StatusBadge>
-            </>
-          )}
-          {compteurs.aValider > 0 && (
-            <>
-              <span aria-hidden="true">·</span>
-              {onAValider ? (
-                <button type="button" className={classes.lien} onClick={onAValider}>
-                  {t('e19.affectations.compteAValider', {
-                    count: compteurs.aValider,
-                    n: formatNumber(compteurs.aValider),
-                  })}
-                </button>
-              ) : (
-                <span>
-                  {t('e19.affectations.compteAValider', {
-                    count: compteurs.aValider,
-                    n: formatNumber(compteurs.aValider),
-                  })}
-                </span>
-              )}
-            </>
-          )}
-        </div>
-      )}
-    </section>
+    </div>
   );
 }

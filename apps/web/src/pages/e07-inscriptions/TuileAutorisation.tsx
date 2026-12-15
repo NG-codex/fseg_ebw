@@ -16,7 +16,7 @@ export function TuileAutorisation({ semestre, autorisation }: { semestre: number
   return (
     <div className={`${classes.tile} ${autorise ? classes.tileSuccess : classes.tileWarning}`}>
       <span className={classes.tileLabel}>{t('e07.situation.autorise', { semestre })}</span>
-      <span className={autorise ? classes.tileValue : classes.tileValueSmall}>{valeur}</span>
+      <span className={autorise ? `fseg-titre ${classes.tileValue}` : classes.tileValueSmall}>{valeur}</span>
     </div>
   );
 }

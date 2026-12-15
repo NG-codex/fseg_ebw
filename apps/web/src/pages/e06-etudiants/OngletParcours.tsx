@@ -2,32 +2,27 @@ import { Button } from '@mantine/core';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import type { FicheEtudiant } from '../../api/etudiants';
 import { useAcquis } from '../../api/parcours';
 import { EmptyState } from '../../components/EmptyState';
 import { Icon } from '../../components/Icon';
 import { Loading } from '../../components/Loading';
 import { ModalError } from '../../components/ModalError';
-import { formatNote } from '../../i18n/formats';
+import { formatCredits } from '../e22-parcours/programme';
 import classes from './e06.module.css';
+import { anneesParcours } from './parcours';
 import { PanneauOnglet } from './PanneauOnglet';
 
-/** Study record tab (F-60): credits acquired year by year; the detail and the programme are on É-22. */
-export function OngletParcours({ etudiantId }: { etudiantId: string }) {
+type Props = { etudiantId: string; inscriptions: FicheEtudiant['inscriptions'] };
+
+/**
+ * Study record tab (F-60), as the v3 thread: one point per year, oldest first, the year under way in gold; credits
+ * earned each year. The detail of the credits and the programme are on É-22.
+ */
+export function OngletParcours({ etudiantId, inscriptions }: Props) {
   const { t } = useTranslation();
   const { data = [], isLoading, error } = useAcquis(etudiantId);
-  const annees = useMemo(() => {
-    const parAnnee = new Map<string, { credits: number; matieres: number; ues: number; enAttente: number }>();
-    for (const a of data) {
-      if (a.annule) continue;
-      const ligne = parAnnee.get(a.anneeLibelle) ?? { credits: 0, matieres: 0, ues: 0, enAttente: 0 };
-      ligne.credits += Number(a.creditsAcquis ?? 0);
-      if (a.niveau === 'UE') ligne.ues += 1;
-      else ligne.matieres += 1;
-      if (!a.valide) ligne.enAttente += 1;
-      parAnnee.set(a.anneeLibelle, ligne);
-    }
-    return [...parAnnee].sort(([a], [b]) => b.localeCompare(a));
-  }, [data]);
+  const annees = useMemo(() => anneesParcours(data, inscriptions), [data, inscriptions]);
   return (
     <PanneauOnglet
       titre={t('e06.parcours.titre')}
@@ -49,38 +44,29 @@ export function OngletParcours({ etudiantId }: { etudiantId: string }) {
       ) : annees.length === 0 ? (
         <EmptyState title={t('e06.parcours.vide')} />
       ) : (
-        <div className={classes.tableCadre}>
-          <table className={classes.table}>
-            <thead>
-              <tr>
-                <th scope="col">{t('e06.parcours.annee')}</th>
-                <th scope="col" className={classes.droite}>
-                  {t('e06.parcours.ues')}
-                </th>
-                <th scope="col" className={classes.droite}>
-                  {t('e06.parcours.matieres')}
-                </th>
-                <th scope="col" className={classes.droite}>
-                  {t('e06.parcours.credits')}
-                </th>
-                <th scope="col">{t('e06.parcours.validation')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {annees.map(([annee, l]) => (
-                <tr key={annee}>
-                  <td>{annee}</td>
-                  <td className={classes.droite}>{l.ues}</td>
-                  <td className={classes.droite}>{l.matieres}</td>
-                  <td className={classes.droite}>{formatNote(String(l.credits))}</td>
-                  <td className={classes.secondaire}>
-                    {l.enAttente > 0 ? t('e06.parcours.enAttente', { count: l.enAttente }) : t('e06.parcours.valides')}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ol className={classes.parcours} aria-label={t('e06.parcours.frise')}>
+          {annees.map((a) => (
+            <li key={a.annee} className={a.enCours ? classes.parcoursEnCours : undefined}>
+              <span className={classes.parcoursAn}>{a.annee}</span>
+              <span className={classes.parcoursNiv}>
+                {a.formation ?? t('e06.parcours.sansInscription')}
+                {a.statut && <span className={classes.parcoursStatut}>{t(`e06.statuts.${a.statut}`)}</span>}
+              </span>
+              <span className={classes.parcoursDec}>
+                {a.enCours
+                  ? t('e06.parcours.enCours')
+                  : a.elements === 0
+                    ? t('e06.parcours.aucunAcquis')
+                    : [
+                        t('e06.parcours.creditsAnnee', { count: a.credits, n: formatCredits(a.credits) }),
+                        a.enAttente > 0
+                          ? t('e06.parcours.enAttente', { count: a.enAttente })
+                          : t('e06.parcours.valides'),
+                      ].join(' · ')}
+              </span>
+            </li>
+          ))}
+        </ol>
       )}
     </PanneauOnglet>
   );

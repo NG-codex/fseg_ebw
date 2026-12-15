@@ -127,12 +127,18 @@ describe('É-13 Suivi de session', { timeout: 60_000 }, () => {
     expect(
       await screen.findByRole('heading', { name: 'Session normale – Semestre 1 – 2026-2027' }),
     ).toBeInTheDocument();
+    expect(screen.getByText('Étape 4 sur 7 : « Anonymat levé ». Prochaine étape : « Calculée ».')).toBeInTheDocument();
     const frise = screen.getByRole('region', { name: 'Cycle de vie de la session' });
     expect(within(frise).getByText('2. Saisie')).toBeInTheDocument();
     expect(within(frise).getByText('Mme Eyenga')).toBeInTheDocument();
     expect(within(frise).getByText('État courant')).toBeInTheDocument();
     // Normal session: no provisional report nor deliberation (RG-10).
-    expect(within(frise).getAllByText('Sans objet')).toHaveLength(2);
+    expect(within(frise).queryByText(/PV provisoire|Délibérée/)).not.toBeInTheDocument();
+    expect(
+      within(frise).getByText(
+        'Pas de délibération en session normale : les résultats se publient après le calcul (RG-10).',
+      ),
+    ).toBeInTheDocument();
     expect(await screen.findByText('98 % · 5 manquantes')).toBeInTheDocument();
     expect(screen.getByText('2 épreuves affichées · 99,1 % saisies')).toBeInTheDocument();
     expect(screen.getAllByText('Levé')).toHaveLength(2);
@@ -240,7 +246,9 @@ describe('É-13 Suivi de session', { timeout: 60_000 }, () => {
       },
     ];
     render(session('CALCULEE'), suivi('CALCULEE', { calcul: execution() as SuiviSession['calcul'], synthese }));
-    expect(await screen.findByText('MAE1406 – Macroéconomie')).toBeInTheDocument();
+    expect(
+      await screen.findByText((_, el) => el?.tagName === 'P' && el.textContent === 'MAE1406 – Macroéconomie'),
+    ).toBeInTheDocument();
     expect(screen.getByText('Licence 1 · SEG')).toBeInTheDocument();
     expect(screen.getByText('68,0 %')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Voir les résultats' })).toHaveAttribute(

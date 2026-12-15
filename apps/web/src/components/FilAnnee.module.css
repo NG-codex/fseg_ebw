@@ -1,0 +1,77 @@
+/* Thread of the academic year: rail, gold part already gone, today, one notch per month. */
+.fil {
+  position: relative;
+  padding-top: 26px;
+}
+.rail {
+  position: relative;
+  height: 3px;
+  border-radius: 3px;
+}
+.fait {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+  background: var(--fseg-gold-accent);
+}
+.jour {
+  position: absolute;
+  top: 50%;
+  width: 15px;
+  height: 15px;
+  margin: -7.5px 0 0 -7.5px;
+  border-radius: 50%;
+  background: var(--fseg-gold-accent);
+  box-shadow:
+    0 0 0 5px rgb(201 162 39 / 24%),
+    0 0 0 1.5px #fff inset;
+}
+.aujourdhui {
+  position: absolute;
+  bottom: 14px;
+  transform: translateX(-50%);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.mois {
+  list-style: none;
+  display: grid;
+  margin: 12px 0 0;
+  padding: 0;
+  font-size: 12px;
+  line-height: 16px;
+}
+.mois li {
+  padding-left: 5px;
+  border-left: 1px solid;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.sombre .rail {
+  background: rgb(255 255 255 / 16%);
+}
+.sombre .aujourdhui {
+  color: var(--fseg-gold-light);
+}
+.sombre .mois {
+  color: rgb(220 232 224 / 72%);
+}
+.sombre .mois li {
+  border-color: rgb(255 255 255 / 14%);
+}
+
+.clair .rail {
+  background: var(--fseg-border-hairline);
+}
+.clair .aujourdhui {
+  color: var(--mantine-color-gold-8);
+}
+.clair .mois {
+  color: var(--fseg-ink-secondary);
+}
+.clair .mois li {
+  border-color: var(--fseg-border-hairline);
+}

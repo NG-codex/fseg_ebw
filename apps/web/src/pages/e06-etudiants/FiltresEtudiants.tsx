@@ -1,4 +1,4 @@
-import { Select, TextInput } from '@mantine/core';
+import { SegmentedControl, Select, TextInput } from '@mantine/core';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFormations } from '../../api/referentiel';
@@ -10,7 +10,10 @@ import type { useFiltresEtudiants } from './useFiltresEtudiants';
 
 type Props = { filtres: ReturnType<typeof useFiltresEtudiants> };
 
-/** Filter card of the list (V16): search (matricule or name), year, level, speciality, status, sex. */
+/**
+ * Filters of the list (V16, v3), on one line inside the list card: search (matricule or name) first, the levels as a
+ * segmented control, then speciality, status and sex; the year, rarely changed, on the right.
+ */
 export function FiltresEtudiants({ filtres }: Props) {
   const { t } = useTranslation();
   const { annees } = useAnnee();
@@ -46,37 +49,29 @@ export function FiltresEtudiants({ filtres }: Props) {
     <div className={classes.filtres} role="search">
       <TextInput
         className={classes.recherche}
-        size="sm"
-        label={t('e06.filtres.recherche')}
+        aria-label={t('e06.filtres.recherche')}
         placeholder={t('e06.filtres.recherchePlaceholder')}
         leftSection={<Icon name="search" size={18} />}
         value={texte}
         onChange={(e) => setTexte(e.currentTarget.value)}
       />
+      {niveaux.length > 0 && (
+        <SegmentedControl
+          size="xs"
+          classNames={{ root: classes.niveaux, label: classes.niveauLabel }}
+          aria-label={t('e06.filtres.niveau')}
+          data={[
+            { value: '', label: t('commun.tous') },
+            ...niveaux.map((n) => ({ value: n.value, label: <span title={n.label}>{n.value}</span> })),
+          ]}
+          value={recherche.niveau ?? ''}
+          onChange={(v) => set('niveau', v || null)}
+        />
+      )}
       <Select
-        size="sm"
         w={130}
-        label={t('e06.filtres.annee')}
-        data={annees.map((a) => ({ value: a.id, label: a.libelle }))}
-        value={recherche.annee ?? null}
-        onChange={(v) => set('annee', v)}
-        allowDeselect={false}
-      />
-      <Select
-        size="sm"
-        w={150}
-        label={t('e06.filtres.niveau')}
-        placeholder={t('commun.tous')}
-        data={niveaux}
-        value={recherche.niveau ?? null}
-        onChange={(v) => set('niveau', v)}
-        clearable
-      />
-      <Select
-        size="sm"
-        w={130}
-        label={t('e06.filtres.specialite')}
-        placeholder={t('commun.toutes')}
+        aria-label={t('e06.filtres.specialite')}
+        placeholder={t('e06.filtres.specialite')}
         data={specialites}
         value={valeur('specialite')}
         onChange={(v) => set('specialite', v)}
@@ -84,10 +79,9 @@ export function FiltresEtudiants({ filtres }: Props) {
         searchable
       />
       <Select
-        size="sm"
-        w={200}
-        label={t('e06.filtres.statut')}
-        placeholder={t('commun.tous')}
+        w={170}
+        aria-label={t('e06.filtres.statut')}
+        placeholder={t('e06.filtres.statut')}
         data={(['NOUVEAU', 'REDOUBLANT', 'PASSAGE_CONDITIONNEL'] as const).map((s) => ({
           value: s,
           label: t(`e06.statuts.${s}`),
@@ -97,14 +91,22 @@ export function FiltresEtudiants({ filtres }: Props) {
         clearable
       />
       <Select
-        size="sm"
-        w={130}
-        label={t('e06.filtres.sexe')}
-        placeholder={t('commun.tous')}
+        w={112}
+        aria-label={t('e06.filtres.sexe')}
+        placeholder={t('e06.filtres.sexe')}
         data={(['F', 'M'] as const).map((s) => ({ value: s, label: t(`e06.sexes.${s}`) }))}
         value={recherche.sexe ?? null}
         onChange={(v) => set('sexe', v)}
         clearable
+      />
+      <Select
+        className={classes.annee}
+        w={112}
+        aria-label={t('e06.filtres.annee')}
+        data={annees.map((a) => ({ value: a.id, label: a.libelle }))}
+        value={recherche.annee ?? null}
+        onChange={(v) => set('annee', v)}
+        allowDeselect={false}
       />
     </div>
   );

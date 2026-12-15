@@ -4,11 +4,13 @@ import { useLotImport } from '../../api/imports';
 import { Banner } from '../../components/Banner';
 import { Loading } from '../../components/Loading';
 import { SiDroit } from '../../droits/SiDroit';
+import { formatDateTime } from '../../i18n/formats';
 import { PageHeader } from '../../layout/PageHeader';
 import { AnalyseClasseur } from './AnalyseClasseur';
 import { etapeParametrage } from './analyse';
 import { ChargerModele } from './ChargerModele';
 import classes from './e27.module.css';
+import { EnteteHistorique } from './EnteteHistorique';
 import { Etapes } from './Etapes';
 import { GenererModele } from './GenererModele';
 import { HistoriqueChargements } from './HistoriqueChargements';
@@ -39,15 +41,8 @@ export function PageParametrageExcel() {
   if (historique)
     return (
       <>
-        <PageHeader
-          title={t('e27.historique.titre')}
-          breadcrumbs={[
-            { label: t('menu.parametrage') },
-            { label: titre, to: '/parametrage/fichier' },
-            { label: t('e27.historique.titre') },
-          ]}
-        />
-        <HistoriqueChargements onOuvrir={ouvrir} />
+        <EnteteHistorique />
+        <HistoriqueChargements onOuvrir={ouvrir} sansTitre />
       </>
     );
 
@@ -55,6 +50,16 @@ export function PageParametrageExcel() {
     <>
       <PageHeader
         title={titre}
+        subtitle={
+          lotId
+            ? lot.data &&
+              t('e27.sousTitreLot', {
+                nom: lot.data.nomFichier,
+                date: formatDateTime(lot.data.creeLe),
+                auteur: lot.data.auteur,
+              })
+            : t('e27.sousTitre')
+        }
         breadcrumbs={[{ label: t('menu.parametrage') }, { label: titre }]}
         actions={
           lot.data && (
@@ -75,9 +80,6 @@ export function PageParametrageExcel() {
           )
         ) : (
           <>
-            <Banner tone="success" icon="info">
-              {t('e27.info')}
-            </Banner>
             <GenererModele />
             <SiDroit fonction="F-71" niveau="E">
               <ChargerModele onLot={ouvrir} />

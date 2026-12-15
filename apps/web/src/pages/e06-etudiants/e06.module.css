@@ -1,58 +1,141 @@
 /* É-06 students: list (V16), record (V17), emergency entry and contact details (V49). */
-.compte {
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--fseg-ink-secondary);
-  font-variant-numeric: tabular-nums;
-}
 .page {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-/* Filter card above the list (V16). */
+/* Filters on one line inside the list card (v3): search first, levels as a segmented control, year on the right. */
 .filtres {
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
-  background: var(--fseg-surface-card);
-  padding: 16px;
+  flex: 1;
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 12px;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
 }
 .recherche {
-  flex: 1 1 280px;
-  max-width: 320px;
+  flex: 1 1 200px;
+  max-width: 340px;
 }
-
-/* List cells. */
-.matricule {
+.niveaux {
+  flex-shrink: 0;
+  padding: 3px;
+  border-radius: var(--fseg-radius-champ);
+  background: var(--fseg-surface);
+  box-shadow: inset 0 0 0 1px var(--fseg-border-hairline);
+}
+.niveauLabel {
+  padding: 5px 9px;
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.4px;
-  color: var(--fseg-primary);
-  font-variant-numeric: tabular-nums;
 }
-.nom {
-  font-weight: 600;
-  color: var(--fseg-on-surface);
+.annee {
+  margin-left: auto;
 }
+
+/* List cells: short values (dates, ages, formations) never wrap. */
 .nomCell {
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
 }
-.chiffres {
-  font-variant-numeric: tabular-nums;
+.court {
+  white-space: nowrap;
 }
 .secondaire {
   color: var(--fseg-ink-secondary);
+  white-space: nowrap;
 }
 
-/* Record header card (V17). */
+/* List and record side by side (v3): the record opens on the right, the list keeps its identifying columns. */
+.listeEtFiche {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.avecFiche {
+  grid-template-columns: minmax(0, 1fr) 460px;
+}
+@media (max-width: 1100px) {
+  .avecFiche {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* With the record open, the filters keep their width and wrap onto a second line. */
+.avecFiche .filtres {
+  flex-wrap: wrap;
+}
+.avecFiche .filtres > * {
+  flex-shrink: 0;
+}
+.avecFiche .recherche {
+  flex: 1 1 220px;
+  max-width: none;
+}
+
+/* In the side panel, header and tabs sit flat in the panel card: no card inside the card. */
+.ficheLaterale .enteteSous {
+  flex-direction: column;
+  gap: 2px;
+}
+.ficheLaterale .enteteSous > [aria-hidden='true'] {
+  display: none;
+}
+.ficheLaterale .panneauTete {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.ficheLaterale .grille {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ficheLaterale .entete {
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0;
+  gap: 14px;
+}
+.ficheLaterale .photo {
+  width: 56px;
+  height: 56px;
+}
+.ficheLaterale .enteteNom {
+  font-size: 24px;
+  line-height: 30px;
+}
+.ficheLaterale .onglets {
+  box-shadow: none;
+  border-radius: 0;
+  overflow: visible;
+}
+.ficheLaterale .ongletsListe {
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 0 12px;
+  overflow: visible;
+}
+.ficheLaterale .onglet {
+  border-bottom: 0;
+  border-radius: 999px;
+  padding: 6px 12px;
+  box-shadow: 0 0 0 1px var(--fseg-border-hairline);
+}
+.ficheLaterale .ongletActif {
+  background: var(--fseg-primary);
+  box-shadow: none;
+  color: var(--fseg-on-primary);
+}
+.ficheLaterale [role='tabpanel'] {
+  overflow-x: auto;
+}
+.ficheLaterale .panneau {
+  padding: 4px 0 0;
+}
+
+/* Record header card (V17, v3): the card that matters, lifted; the name in serif, the matricule in mono. */
 .fiche {
   display: flex;
   flex-direction: column;
@@ -60,32 +143,23 @@
   padding: 4px 0;
 }
 .entete {
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  box-shadow: var(--fseg-ombre-haute);
+  border-radius: var(--fseg-radius-carte);
   background: var(--fseg-surface-card);
-  padding: 16px;
+  padding: 20px 22px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-.enteteGauche {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  min-width: 0;
+  gap: 18px;
 }
 .photo {
-  width: 64px;
-  height: 64px;
-  border-radius: 8px;
-  border: 1px solid var(--fseg-border-hairline);
-  background: var(--fseg-surface);
+  width: 72px;
+  height: 72px;
+  border-radius: 12px;
+  background: var(--fseg-primary-container);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--fseg-ink-secondary);
+  color: var(--fseg-primary);
   flex-shrink: 0;
   overflow: hidden;
 }
@@ -94,36 +168,40 @@
   height: 100%;
   object-fit: cover;
 }
-.enteteTitre {
+.enteteTexte {
+  min-width: 0;
+}
+.enteteBadges {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 6px;
+}
+.enteteBadges:empty {
+  display: none;
 }
 .enteteNom {
-  margin: 0;
-  font-size: 24px;
-  line-height: 32px;
-  font-weight: 700;
-  letter-spacing: -0.25px;
-  color: var(--fseg-primary);
+  margin: 4px 0 0;
+  font-size: 28px;
+  line-height: 34px;
+  color: var(--fseg-forest-dark);
 }
 .enteteSous {
   margin: 4px 0 0;
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--fseg-ink-secondary);
-}
-.enteteActions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--fseg-ink-secondary);
+}
+.enteteMatricule {
+  color: var(--fseg-on-surface);
 }
 
 /* Tabs card. */
 .onglets {
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  box-shadow: var(--fseg-ombre-carte);
+  border-radius: var(--fseg-radius-carte);
   background: var(--fseg-surface-card);
   overflow: hidden;
 }
@@ -131,8 +209,8 @@
   display: flex;
   gap: 4px;
   padding: 0 16px;
-  border-bottom: 1px solid var(--fseg-border-hairline);
-  background: var(--fseg-surface);
+  border-bottom: 1px solid var(--fseg-border-subtle);
+  background: var(--fseg-surface-card);
   overflow-x: auto;
 }
 .onglet {
@@ -170,13 +248,15 @@
 }
 .panneauTitre {
   margin: 0;
-  font-size: 18px;
+  font-size: 20px;
   line-height: 26px;
-  font-weight: 700;
-  color: var(--fseg-primary);
+  font-weight: 600;
+  color: var(--fseg-forest-dark);
   display: flex;
   align-items: center;
   gap: 8px;
+  font-family: var(--fseg-font-titre);
+  letter-spacing: -0.01em;
 }
 .panneauAide {
   margin: 2px 0 0;
@@ -225,9 +305,9 @@
   font-variant-numeric: tabular-nums;
 }
 .champMatricule {
-  color: var(--fseg-primary);
+  font-family: var(--fseg-font-code);
   font-weight: 600;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.02em;
 }
 .verrou {
   color: var(--fseg-ink-secondary);
@@ -255,18 +335,17 @@
 }
 .table th {
   padding: 8px 12px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 16px;
-  font-weight: 600;
-  letter-spacing: 0.2px;
-  color: var(--fseg-primary);
-  background: var(--fseg-surface);
+  font-weight: 700;
+  color: var(--fseg-ink-secondary);
+  background: var(--fseg-surface-card);
   border-bottom: 1px solid var(--fseg-border-hairline);
   white-space: nowrap;
 }
 .table td {
   padding: 10px 12px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 18px;
   color: var(--fseg-on-surface);
   border-bottom: 1px solid var(--fseg-border-subtle);
@@ -276,7 +355,7 @@
 }
 .tableCadre {
   border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  border-radius: 10px;
   overflow: hidden;
 }
 .droite {
@@ -310,14 +389,82 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Study record thread (v3): one point per year, joined by a line; the year under way in gold. */
+.parcours {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 4px;
+}
+.parcours li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 0 0 18px 26px;
+}
+.parcours li::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 8px;
+  bottom: -8px;
+  width: 2px;
+  background: var(--fseg-border-hairline);
+}
+.parcours li:last-child {
+  padding-bottom: 0;
+}
+.parcours li:last-child::before {
+  display: none;
+}
+.parcours li::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--fseg-primary);
+}
+.parcours li.parcoursEnCours::after {
+  background: var(--fseg-gold-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--fseg-gold-accent) 22%, transparent);
+}
+.parcoursAn {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--fseg-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.parcoursNiv {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 15px;
+  line-height: 21px;
+  font-weight: 700;
+  color: var(--fseg-on-surface);
+}
+.parcoursStatut {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--fseg-ink-secondary);
+}
+.parcoursDec {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--fseg-on-surface);
+}
+
 /* Emergency entry: step header and info note (V49). */
 .etapes {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 12px 24px;
-  border-bottom: 1px solid var(--fseg-border-hairline);
-  background: var(--fseg-surface);
+  border-bottom: 1px solid var(--fseg-border-subtle);
+  background: var(--fseg-surface-card);
   flex-wrap: wrap;
 }
 .etape {
@@ -367,7 +514,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  max-width: 960px;
+  max-width: 1120px;
   width: 100%;
   margin: 0 auto;
 }

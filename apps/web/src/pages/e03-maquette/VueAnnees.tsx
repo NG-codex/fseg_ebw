@@ -73,12 +73,12 @@ export function VueAnnees() {
       {
         accessorKey: 'dateDebut',
         header: t('e03.annees.colonnes.debut'),
-        cell: ({ row }) => formatDate(row.original.dateDebut),
+        cell: ({ row }) => <span className={classes.nowrap}>{formatDate(row.original.dateDebut)}</span>,
       },
       {
         accessorKey: 'dateFin',
         header: t('e03.annees.colonnes.fin'),
-        cell: ({ row }) => formatDate(row.original.dateFin),
+        cell: ({ row }) => <span className={classes.nowrap}>{formatDate(row.original.dateFin)}</span>,
       },
       {
         id: 'statut',
@@ -181,10 +181,22 @@ export function VueAnnees() {
     else cloturer.mutate({ id: annee.id, version: annee.version, motif }, { onSuccess: fini('e03.annees.cloturee') });
   };
 
+  // Summary sentence (v3): years recorded, and the open one.
+  const ouverte = annees.find((a) => etatAnnee(a) === 'OUVERTE');
+  const sousTitre = isLoading
+    ? undefined
+    : [
+        t('e03.annees.sousTitre', { count: annees.length, n: formatNumber(annees.length) }),
+        ouverte ? t('e03.annees.ouverte', { annee: ouverte.libelle }) : null,
+      ]
+        .filter(Boolean)
+        .join(' ');
+
   return (
     <>
       <PageHeader
         title={t('e03.annees.titre')}
+        subtitle={sousTitre}
         breadcrumbs={[{ label: t('menu.parametrage') }, { label: t('e03.annees.titre') }]}
         actions={
           <SiDroit fonction="F-01" niveau="E">
@@ -198,9 +210,6 @@ export function VueAnnees() {
       <div className={classes.carteListe}>
         <TableauListe
           ariaLabel={t('e03.annees.liste')}
-          title={t('e03.annees.liste')}
-          count={t('e03.annees.compte', { count: annees.length, n: formatNumber(annees.length) })}
-          striped
           columns={columns}
           data={annees}
           getRowId={(a) => a.id}

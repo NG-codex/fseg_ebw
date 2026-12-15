@@ -32,3 +32,14 @@ export function codeDecision(statut: StatutResultat, parCompensation: boolean) {
   if (statut === 'VALIDE') return parCompensation ? 'VC' : 'VA';
   return ({ NON_VALIDE: 'NV', ABSENT: 'AB', INCOMPLET: 'INC' } as const)[statut];
 }
+
+/**
+ * « EKANI NDONGO Paul » → the name in capitals and the first names, for a list where the NAME is in bold (v3).
+ * Without a leading word in capitals, everything is taken as given.
+ */
+export function separerNom(nomsPrenoms: string): { nom: string; prenoms: string } {
+  const mots = nomsPrenoms.trim().split(/\s+/);
+  const premierPrenom = mots.findIndex((m) => m !== m.toLocaleUpperCase());
+  if (premierPrenom === -1) return { nom: mots.join(' '), prenoms: '' };
+  return { nom: mots.slice(0, premierPrenom).join(' '), prenoms: mots.slice(premierPrenom).join(' ') };
+}

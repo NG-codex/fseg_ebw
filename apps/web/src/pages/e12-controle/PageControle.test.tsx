@@ -111,12 +111,12 @@ const posted = (spy: ReturnType<typeof mockApi>, suffix: string) =>
 describe('É-12 Contrôle et levée d’anonymat', { timeout: 60_000 }, () => {
   it('lists the épreuves with their two checks and status (mockup V30)', async () => {
     setup([prete, sansPointage, enSaisie]);
-    await screen.findByText('3 épreuves · 1 prêtes · 2 en attente de pointage');
-    await waitFor(() => expect(screen.getByText('MAE1406 – Matière MAE1406')).toBeInTheDocument());
+    await screen.findByText('Épreuves prêtes : 1 sur 3 ; en attente de pointage : 2.');
+    await waitFor(() => expect(screen.getByText('Matière MAE1406')).toBeInTheDocument());
     expect(
       screen.getByRole('heading', { name: "Contrôle et levée d'anonymat – Session normale S1" }),
     ).toBeInTheDocument();
-    expect(screen.getByText('3 épreuves · 1 prêtes · 2 en attente de pointage')).toBeInTheDocument();
+    expect(screen.getByText('Épreuves prêtes : 1 sur 3 ; en attente de pointage : 2.')).toBeInTheDocument();
     expect(screen.getByText('Fiche FR-2027-014')).toBeInTheDocument();
     expect(screen.getByText('Prête')).toBeInTheDocument();
     expect(screen.getByText('Incomplet')).toBeInTheDocument();
@@ -126,7 +126,7 @@ describe('É-12 Contrôle et levée d’anonymat', { timeout: 60_000 }, () => {
 
   it('"Lever l’anonymat" is disabled with the list of épreuves not checked or without both checks (criteria 1 and 4)', async () => {
     setup([prete, sansPointage, enSaisie]);
-    await screen.findByText('MAE1406 – Matière MAE1406');
+    await screen.findByText('Matière MAE1406');
     expect(screen.getByText('3 épreuves ne sont pas contrôlées : MAE1406, CPT1404, MAT2405.')).toBeInTheDocument();
     expect(screen.getByText("2 épreuves n'ont pas leurs deux pointages : CPT1404, MAT2405.")).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Lever l'anonymat/ })).toBeDisabled();
@@ -142,7 +142,7 @@ describe('É-12 Contrôle et levée d’anonymat', { timeout: 60_000 }, () => {
       [`GET /sessions/${SESSION}`]: { ...session, etat: 'CONTROLEE' },
       [`POST /sessions/${SESSION}/lever-anonymat`]: { session, epreuves: [] },
     });
-    await screen.findByText('MAE1406 – Matière MAE1406');
+    await screen.findByText('Matière MAE1406');
     fireEvent.click(screen.getByRole('button', { name: /Lever l'anonymat/ }));
     const modal = await screen.findByRole('dialog');
     expect(within(modal).getByText(/les notes seront rattachées aux étudiants/)).toBeInTheDocument();
@@ -158,10 +158,10 @@ describe('É-12 Contrôle et levée d’anonymat', { timeout: 60_000 }, () => {
 
   it('hides the lifting without F-26 and the detail without F-25 V (operators)', async () => {
     setup([prete], {}, { 'F-25': ['E'], 'F-24': ['E'] });
-    await screen.findByText('MAE1406 – Matière MAE1406');
+    await screen.findByText('Matière MAE1406');
     expect(screen.queryByRole('button', { name: /Lever l'anonymat/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Marquer contrôlées/ })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByText('MAE1406 – Matière MAE1406'));
+    fireEvent.click(screen.getByText('Matière MAE1406'));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
@@ -169,7 +169,7 @@ describe('É-12 Contrôle et levée d’anonymat', { timeout: 60_000 }, () => {
     const spy = setup([prete, sansPointage, enSaisie], {
       [`POST /sessions/${SESSION}/controler`]: { ...session, version: 5 },
     });
-    await screen.findByText('MAE1406 – Matière MAE1406');
+    await screen.findByText('Matière MAE1406');
     fireEvent.click(screen.getByRole('button', { name: /Marquer contrôlée l'épreuve prête \(1\)/ }));
     await waitFor(() => expect(posted(spy, '/controler')).toEqual([{ epreuveId: prete.id, version: 4 }]));
   });

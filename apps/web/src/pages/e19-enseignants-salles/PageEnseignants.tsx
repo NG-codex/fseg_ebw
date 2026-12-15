@@ -1,5 +1,5 @@
 import type { Enseignant } from '@fseg/contrats';
-import { Button, Group, TextInput } from '@mantine/core';
+import { Button, TextInput } from '@mantine/core';
 import type { ColumnDef } from '@tanstack/react-table';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -48,7 +48,11 @@ export function PageEnseignants() {
         id: 'nom',
         accessorFn: nomComplet,
         header: t('e19.enseignants.colonnes.nom'),
-        cell: ({ row }) => <span className={classes.nom}>{nomComplet(row.original)}</span>,
+        cell: ({ row }) => (
+          <span className={classes.nomComplet}>
+            <strong className={classes.nom}>{row.original.nom}</strong> {row.original.prenoms}
+          </span>
+        ),
       },
       {
         accessorKey: 'grade',
@@ -63,7 +67,7 @@ export function PageEnseignants() {
       {
         accessorKey: 'telephone',
         header: t('e19.enseignants.colonnes.telephone'),
-        cell: ({ row }) => row.original.telephone ?? '—',
+        cell: ({ row }) => <span className={classes.nowrap}>{row.original.telephone ?? '—'}</span>,
       },
       {
         accessorKey: 'matieres',
@@ -76,7 +80,9 @@ export function PageEnseignants() {
         accessorFn: (e) => Number(e.volumeHoraire ?? 0),
         header: t('e19.enseignants.colonnes.volume'),
         meta: { alignRight: true },
-        cell: ({ row }) => <strong>{heures(row.original.volumeHoraire, t('e19.unites.heure'))}</strong>,
+        cell: ({ row }) => (
+          <strong className={classes.nowrap}>{heures(row.original.volumeHoraire, t('e19.unites.heure'))}</strong>
+        ),
       },
       {
         id: 'compte',
@@ -107,6 +113,15 @@ export function PageEnseignants() {
     <>
       <PageHeader
         title={t('e19.enseignants.titre')}
+        subtitle={
+          isLoading
+            ? undefined
+            : t('e19.enseignants.sousTitre', {
+                count: enseignants.length,
+                n: formatNumber(enseignants.length),
+                actifs: formatNumber(actifs),
+              })
+        }
         breadcrumbs={[{ label: t('menu.parametrage') }, { label: t('e19.enseignants.titre') }]}
         actions={
           <SiDroit fonction="F-49" niveau="E">
@@ -117,25 +132,18 @@ export function PageEnseignants() {
         }
       />
       <OngletsE19 />
-      <div className={classes.barreRecherche}>
-        <TextInput
-          className={classes.recherche}
-          leftSection={<Icon name="search" size={18} />}
-          placeholder={t('e19.enseignants.recherche')}
-          aria-label={t('e19.enseignants.recherche')}
-          value={recherche}
-          onChange={(e) => setRecherche(e.currentTarget.value)}
-        />
-        <Group gap={4} className={classes.compte}>
-          {t('e19.enseignants.compte', {
-            count: enseignants.length,
-            n: formatNumber(enseignants.length),
-            actifs: formatNumber(actifs),
-          })}
-        </Group>
-      </div>
       <TableauListe
         ariaLabel={t('e19.enseignants.titre')}
+        filters={
+          <TextInput
+            className={classes.recherche}
+            leftSection={<Icon name="search" size={18} />}
+            placeholder={t('e19.enseignants.recherche')}
+            aria-label={t('e19.enseignants.recherche')}
+            value={recherche}
+            onChange={(e) => setRecherche(e.currentTarget.value)}
+          />
+        }
         columns={columns}
         data={filtres}
         getRowId={(e) => e.id}

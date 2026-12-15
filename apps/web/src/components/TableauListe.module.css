@@ -1,14 +1,12 @@
-/* Design-system list (V37, V16…): white card, title bar on the surface background, forest-green headers, thin rules. */
+/* List (v3): white card outlined by a ring, serif title, filters on a line, light headers, roomy rows. */
 .card {
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  border-radius: var(--fseg-radius-carte);
   background: var(--fseg-surface-card);
+  box-shadow: var(--fseg-ombre-carte);
   overflow: hidden;
 }
 .bar {
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--fseg-border-hairline);
-  background: var(--fseg-surface);
+  padding: 16px 20px 12px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -17,23 +15,32 @@
 }
 .title {
   margin: 0;
-  font-size: 16px;
-  line-height: 24px;
+  font-family: var(--fseg-font-titre);
+  font-size: 20px;
+  line-height: 26px;
   font-weight: 600;
-  color: var(--fseg-on-surface);
+  letter-spacing: -0.01em;
+  color: var(--fseg-forest-dark);
 }
 .count {
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--fseg-ink-secondary);
   font-variant-numeric: tabular-nums;
 }
 .filters {
-  padding: 10px 16px;
+  padding: 12px 20px 14px;
   border-bottom: 1px solid var(--fseg-border-subtle);
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+  align-items: flex-end;
+  gap: 12px;
+}
+.bar + .filters {
+  padding-top: 0;
+}
+.bar:not(:has(+ .filters)) {
+  border-bottom: 1px solid var(--fseg-border-subtle);
 }
 .scroll {
   overflow-x: auto;
@@ -45,20 +52,19 @@
   font-variant-numeric: tabular-nums;
 }
 .table th {
-  padding: 10px 12px;
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 600;
-  letter-spacing: 0.2px;
-  color: var(--fseg-primary);
-  background: var(--fseg-surface);
+  padding: 10px 16px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 700;
+  color: var(--fseg-ink-secondary);
+  background: var(--fseg-surface-card);
   border-bottom: 1px solid var(--fseg-border-hairline);
   white-space: nowrap;
 }
 .table td {
-  padding: 10px 12px;
-  font-size: 13px;
-  line-height: 18px;
+  padding: 11px 16px;
+  font-size: 14px;
+  line-height: 20px;
   color: var(--fseg-on-surface);
   border-bottom: 1px solid var(--fseg-border-subtle);
   vertical-align: middle;
@@ -66,8 +72,13 @@
 .table tbody tr:last-child td {
   border-bottom: 0;
 }
+.dense th,
+.dense td {
+  padding-left: 12px;
+  padding-right: 12px;
+}
 .striped tbody tr:nth-child(even) td {
-  background: var(--fseg-surface);
+  background: #fbfbfa;
 }
 .clickable tbody tr {
   cursor: pointer;
@@ -75,9 +86,16 @@
 .clickable tbody tr:hover td {
   background: var(--fseg-primary-container);
 }
+.clickable tbody tr:focus-visible {
+  outline: 2px solid var(--fseg-primary);
+  outline-offset: -2px;
+}
 .selected td,
 .striped tbody tr.selected td {
   background: var(--fseg-info-bg);
+}
+.selected td:first-child {
+  box-shadow: inset 3px 0 0 var(--fseg-gold-accent);
 }
 .highlighted td {
   background: var(--fseg-warning-bg) !important;
@@ -94,9 +112,12 @@
   align-items: center;
   gap: 2px;
 }
+.sort:hover {
+  color: var(--fseg-primary);
+}
 .footer {
-  padding: 10px 16px;
-  border-top: 1px solid var(--fseg-border-hairline);
+  padding: 10px 20px;
+  border-top: 1px solid var(--fseg-border-subtle);
   display: flex;
   align-items: center;
   justify-content: space-between;

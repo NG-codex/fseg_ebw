@@ -34,16 +34,23 @@ export function AssociationsEnTetes({ epreuve, copies, loading, peutAnnuler }: P
         id: 'anonymat',
         header: t('e10.colonnes.anonymat'),
         accessorFn: (c) => c.numeroAnonymat,
-        cell: ({ row }) => <span className={classes.numero}>{row.original.numeroAnonymat}</span>,
+        cell: ({ row }) => <span className={`fseg-code ${classes.numero}`}>{row.original.numeroAnonymat}</span>,
       },
-      { id: 'matricule', header: t('e10.colonnes.matricule'), accessorFn: (c) => c.matriculeSaisi },
+      {
+        id: 'matricule',
+        header: t('e10.colonnes.matricule'),
+        accessorFn: (c) => c.matriculeSaisi,
+        cell: ({ row }) => <span className="fseg-code">{row.original.matriculeSaisi}</span>,
+      },
       {
         id: 'nom',
         header: t('e10.colonnes.nom'),
         accessorFn: (c) => nomComplet(c),
         cell: ({ row }) =>
           row.original.rattachement === 'RATTACHEE' ? (
-            nomComplet(row.original)
+            <span>
+              <strong>{row.original.noms}</strong> {row.original.prenoms}
+            </span>
           ) : (
             <span className={classes.attenue}>{t('e10.associations.matriculeInconnu')}</span>
           ),

@@ -732,20 +732,17 @@
     },
     "liste": {
       "titre": "Exam sessions",
-      "sousTitre": "Sessions of the {{annee}} academic year",
-      "compte_one": "{{count}} session",
-      "compte_other": "{{count}} sessions",
       "nouvelle": "New session",
       "vide": "No session for the {{annee}} academic year.",
       "videTexte": "Create the normal session of the first semester to start entering the exam scripts.",
       "resultats": "Session results",
-      "colonnes": {
-        "session": "Session",
-        "type": "Type",
-        "semestre": "Semester",
-        "etat": "Status",
-        "actions": "Open"
-      }
+      "resume_one": "{{count}} session for the {{annee}} academic year.",
+      "resume_other": "{{count}} sessions for the {{annee}} academic year.",
+      "resumeVide": "No session has been opened yet for the {{annee}} academic year.",
+      "etape": "Step {{rang}} of {{total}}:",
+      "ouvrir": "Open",
+      "resultatsCourt": "Results",
+      "cycleNormale": "The steps of a normal session"
     },
     "nouvelleSession": {
       "titre": "New session",
@@ -764,7 +761,6 @@
       "etape": "{{n}}. {{etat}}",
       "courant": "Current status",
       "aVenir": "Upcoming",
-      "sansObjet": "Not applicable",
       "sansObjetAide": "No deliberation for a normal session: results are published after the calculation (RG-10)."
     },
     "actions": {
@@ -914,6 +910,11 @@
       "confirmationTitre": "Create the resit session?",
       "confirmationTexte": "The resit session of semester {{semestre}} will be created, with one exam for each of the {{matieres}} courses with at least one admitted student ({{etudiants}} students). This action is recorded in the audit log.",
       "creeeSession": "Resit session created."
+    },
+    "resume": {
+      "etape": "Step {{rang}} of {{total}}: “{{etat}}”.",
+      "suivante": "Next step: “{{etat}}”.",
+      "derniere": "The session has gone through its whole cycle."
     }
   },
   "e14": {
@@ -996,7 +997,11 @@
       "calculee": "Calculated mark: {{note}}",
       "aria": "{{note}}, {{jury}} (calculated mark: {{calculee}})",
       "jurySansDate": "Jury decision"
-    }
+    },
+    "sousTitre": "{{session}}: results produced by the calculation, read only.",
+    "sousTitreChoix_one": "{{count}} session for the {{annee}} academic year: choose it to show its results.",
+    "sousTitreChoix_other": "{{count}} sessions for the {{annee}} academic year: choose one to show its results.",
+    "sousTitreAucune": "No exam session has been opened yet for the {{annee}} academic year."
   },
   "tableau": {
     "vide": "Nothing pending for you.",
@@ -1219,7 +1224,11 @@
     "parametrageExcel": "Settings by Excel file",
     "administration": "Administration",
     "comptes": "Accounts",
-    "journal": "Audit log"
+    "journal": "Audit log",
+    "sections": {
+      "scolarite": "Student records",
+      "examens": "Examinations"
+    }
   },
   "etatsSession": {
     "OUVERTE": "Open",
@@ -1248,7 +1257,29 @@
     "selecteurLangue": "Language selector",
     "navigationPrincipale": "Main navigation",
     "filAriane": "Breadcrumb",
-    "accueil": "Home"
+    "accueil": "Home",
+    "demarrage": "Loading the application",
+    "gestionAcademique": "Academic management",
+    "aujourdhui": "Today",
+    "calendrierAnnee": "Calendar of the {{annee}} academic year",
+    "sessionEnCours": "{{session}}, semester {{semestre}}: {{etat}}",
+    "menuCompte": "Account menu of {{nom}}",
+    "recherche": {
+      "titre": "Quick search",
+      "bouton": "Search",
+      "raccourci": "Ctrl K",
+      "champ": "Search for a screen",
+      "champEtudiants": "Search for a student or a screen",
+      "echap": "Esc",
+      "etudiants": "Students",
+      "ecrans": "Screens",
+      "aucun": "No result for “{{saisie}}”.",
+      "aide": "Type the name of a screen, or the name or matricule of a student (at least two letters).",
+      "choisir": "choose",
+      "entree": "Enter",
+      "ouvrir": "open",
+      "droits": "Results follow the rights of your profile."
+    }
   },
   "e01": {
     "titre": "Sign in",
@@ -1292,7 +1323,12 @@
     "placeholderIdentifiant": "University username",
     "accesSecurise": "Secure access",
     "logoFaculte": "Faculty logo",
-    "logoUniversite": "University logo"
+    "logoUniversite": "University logo",
+    "intro": "With the user name given by the application administrator.",
+    "majActivee": "Caps Lock is on.",
+    "deconnecte": "You are signed out. On a shared computer, also close the browser.",
+    "accesReserve": "For faculty staff only, from the faculty network.",
+    "bloqueBouton": "Blocked until {{heure}}"
   },
   "e02": {
     "titre": "Dashboard",
@@ -1367,7 +1403,29 @@
         "etat": "Status",
         "progression": "Progress",
         "action": "Action"
-      }
+      },
+      "nom": "{{session}}, semester {{semestre}}",
+      "etape": "Step {{rang}} of {{total}}: {{etat}}"
+    },
+    "ouEnEst": "Where the year stands",
+    "semaine": "Today, {{date}}: week {{semaine}} of the {{annee}} academic year.",
+    "dateDuJour": "Today, {{date}}.",
+    "moment": {
+      "titre": "Right now",
+      "session": "{{session}}, semester {{semestre}}",
+      "suivante": "Next step: {{etat}}",
+      "terminee": "Every step of this session is done.",
+      "aucune": "No session in progress this year."
+    },
+    "sujets_one": "{{count}} subject",
+    "sujets_other": "{{count}} subjects",
+    "paiements": {
+      "titre": "Payments",
+      "inscrits_one": "student enrolled",
+      "inscrits_other": "students enrolled",
+      "payants": "{{nombre}} paid, {{pourcentage}}",
+      "restants_one": "{{count}} enrolled student has not paid semester 1.",
+      "restants_other": "{{count}} enrolled students have not paid semester 1."
     }
   },
   "apercu": {
@@ -1453,7 +1511,9 @@
       "empreinte": "SHA-256 fingerprint",
       "ouvrir": "Open the archived PDF",
       "versionEntete": "Header version"
-    }
+    },
+    "sousTitre_one": "{{count}} document can be produced with your rights.",
+    "sousTitre_other": "{{count}} documents can be produced with your rights."
   },
   "e20": {
     "titre": "Accounts and audit log",
@@ -1466,7 +1526,10 @@
       "nombre_one": "{{count}} account",
       "nombre_other": "{{count}} accounts",
       "actifs_one": "{{count}} active",
-      "actifs_other": "{{count}} active"
+      "actifs_other": "{{count}} active",
+      "sousTitre": "{{comptes}}, {{actifs}}.",
+      "sousTitreFiltre_one": "{{n}} account matches the filters.",
+      "sousTitreFiltre_other": "{{n}} accounts match the filters."
     },
     "colonnes": {
       "identifiant": "Username",
@@ -1709,7 +1772,11 @@
           "EMPREINTE": "Line no. {{ligne}} was changed directly in the database ({{lignes}} lines checked). Notify the administrator.",
           "CHAINAGE": "The chain is broken at line no. {{ligne}}: a line was deleted or inserted directly in the database ({{lignes}} lines checked). Notify the administrator."
         }
-      }
+      },
+      "sousTitre_one": "{{n}} operation recorded, read only: the log is never changed.",
+      "sousTitre_other": "{{n}} operations recorded, read only: the log is never changed.",
+      "sousTitreFiltre_one": "{{n}} operation matches the filters.",
+      "sousTitreFiltre_other": "{{n}} operations match the filters."
     },
     "signalees": {
       "titre": "Profiles to validate or reported",
@@ -1857,8 +1924,11 @@
       "vide": {
         "titre": "No import",
         "texte": "Files uploaded in the import wizard appear here, with their report."
-      }
-    }
+      },
+      "sousTitre_one": "{{n}} import uploaded. Click a row to see its report.",
+      "sousTitre_other": "{{n}} imports uploaded. Click a row to see its report."
+    },
+    "sousTitre": "Three steps: upload the file, check the columns, confirm. Nothing is saved before the confirmation."
   },
   "e06": {
     "titre": "Students",
@@ -2026,7 +2096,13 @@
       "validation": "Validation",
       "valides": "All validated",
       "enAttente_one": "{{count}} credit awaiting validation",
-      "enAttente_other": "{{count}} credits awaiting validation"
+      "enAttente_other": "{{count}} credits awaiting validation",
+      "frise": "Study record year by year",
+      "creditsAnnee_one": "{{n}} credit earned",
+      "creditsAnnee_other": "{{n}} credits earned",
+      "enCours": "Current year",
+      "aucunAcquis": "No credit this year",
+      "sansInscription": "Year before the application"
     },
     "resultats": {
       "titre": "Marks and results",
@@ -2091,7 +2167,11 @@
       "matriculeFormat": "Invalid student ID: 2 digits, EM, 4 digits, 1 letter (e.g. 24EM0215C).",
       "courriel": "Invalid email address.",
       "invalide": "Required or invalid value."
-    }
+    },
+    "sousTitre_one": "{{n}} student registered in {{annee}}. Click a row to open the record.",
+    "sousTitre_other": "{{n}} students registered in {{annee}}. Click a row to open the record.",
+    "sousTitreFiltre_one": "{{n}} student found in {{annee}}. Click a row to open the record.",
+    "sousTitreFiltre_other": "{{n}} students found in {{annee}}. Click a row to open the record."
   },
   "e07": {
     "titre": "Registrations and payments",
@@ -2286,7 +2366,8 @@
       "montantPositif": "The amount must be greater than 0 FCFA.",
       "dateTropAncienne": "The payment date cannot be more than 60 days before the start of the academic year.",
       "dateFuture": "The payment date cannot be later than today."
-    }
+    },
+    "sousTitre": "{{paye}} paid out of {{du}} of university fees in {{annee}}."
   },
   "e08": {
     "titre": "Permission to sit exams",
@@ -2346,7 +2427,9 @@
       "moratoireValide": "No. {{reference}} until {{date}}",
       "moratoireNonValide": "No. {{reference}} until {{date}} (not approved: no effect)",
       "ouvrirSituation": "Open the student's situation"
-    }
+    },
+    "sousTitre_one": "{{count}} student registered in {{formation}}; semester {{semestre}} threshold: {{seuil}}.",
+    "sousTitre_other": "{{count}} students registered in {{formation}}; semester {{semestre}} threshold: {{seuil}}."
   },
   "e22": {
     "titre": "Study record and programme",
@@ -2422,7 +2505,8 @@
       "referencePv": "Minutes reference",
       "referencePvPlaceholder": "E.g. PV-L1-2024-007",
       "ajoutSucces": "Credit saved; it awaits validation by the exams officer.",
-      "matieres": "Courses"
+      "matieres": "Courses",
+      "frise": "Years and credits"
     },
     "programme": {
       "titre": "Course programme {{annee}}",
@@ -2567,7 +2651,12 @@
         "titre": "Refuse moratorium no. {{reference}}",
         "consequences": "The moratorium of {{etudiant}} will be refused: it will have no effect on the permission to sit. The refusal is justified and kept in the log.",
         "succes": "Moratorium no. {{reference}} refused."
-      }
+      },
+      "sousTitre_one": "{{count}} payment extension file in {{annee}}.",
+      "sousTitre_other": "{{count}} payment extension files in {{annee}}.",
+      "sousTitreAttente_one": "{{count}} payment extension file in {{annee}}, {{attente}} awaiting validation.",
+      "sousTitreAttente_other": "{{count}} payment extension files in {{annee}}, {{attente}} of them awaiting validation.",
+      "duDate": "of {{date}}"
     },
     "nouveau": {
       "titre": "New payment extension",
@@ -2666,6 +2755,16 @@
       "grille": "Tutorial mark entry grid",
       "presence": "Attendance and participation of {{matricule}}",
       "cc": "Continuous assessment of {{matricule}}"
+    },
+    "sousTitre": {
+      "attente": "Attendance, participation and continuous assessment marks, entered course by course.",
+      "saisies": "Marks entered: {{notees}} of {{total}}, {{manquantes}} missing.",
+      "completes_one": "The student's tutorial mark is entered.",
+      "completes_other": "All {{count}} tutorial marks are entered.",
+      "clavier": "Enter or Tab moves to the next cell."
+    },
+    "puces": {
+      "bareme": "Scale /{{presence}} + /{{cc}} = /20"
     }
   },
   "e10": {
@@ -2687,7 +2786,8 @@
     },
     "bandeau": {
       "ue": "Unit {{code}}",
-      "aria": "Current exam"
+      "aria": "Current exam",
+      "session": "{{session}}, semester {{n}}"
     },
     "resume": {
       "aria": "Range and counters of the exam",
@@ -2827,6 +2927,10 @@
       "enregistrer": "Save the range",
       "enregistree": "Number range saved.",
       "parFormation": "Per programme"
+    },
+    "sousTitre": {
+      "attente": "Each detached header receives its anonymity number and the matricule written by the student.",
+      "compteurs": "Headers entered: {{saisis}} of {{inscrits}} registered; still to enter: {{restants}}."
     }
   },
   "e11": {
@@ -2908,6 +3012,13 @@
       "texte": "Each correction creates a new version of the mark, kept in the audit log with its reason and author.",
       "liste": "Corrected marks",
       "enregistrer": "Save the correction"
+    },
+    "sousTitre": {
+      "anonyme": "Anonymous scripts: no identity appears on this screen.",
+      "compteurs": "Scripts marked: {{notees}} of {{copies}}, {{sansNote}} remaining. No identity appears on this screen."
+    },
+    "puces": {
+      "anonyme": "Anonymous entry"
     }
   },
   "e12": {
@@ -3030,6 +3141,13 @@
       "levee": "Anonymity lifted: the marks are linked to the students.",
       "listeTelechargee": "Anonymity number – mark list downloaded.",
       "listeEnPreparation": "The list is being prepared: it will be available in the editions centre."
+    },
+    "sousTitre": {
+      "attente": "The two checks of each exam, then the lifting of the session's anonymity.",
+      "resume": "Exams ready: {{pretes}} of {{total}}; awaiting check: {{enAttente}}."
+    },
+    "tableau": {
+      "titre": "Exams of the session"
     }
   },
   "e03": {
@@ -3096,7 +3214,10 @@
           "consequences": "No enrolment, mark or curriculum can be changed in {{annee}} any more. Documents and consultation remain available.",
           "bouton": "Close the year"
         }
-      }
+      },
+      "sousTitre_one": "{{n}} academic year recorded.",
+      "sousTitre_other": "{{n}} academic years recorded.",
+      "ouverte": "{{annee}} is open."
     },
     "maquette": {
       "titre": "Curricula {{annee}}",
@@ -3114,7 +3235,14 @@
       "totalAnnuel": "Annual total of the curriculum {{formation}} (Semesters {{semestres}})",
       "et": " and ",
       "credits": "{{n}} credits",
-      "sansAnnee": "No academic year selected"
+      "sansAnnee": "No academic year selected",
+      "sousTitre_one": "{{n}} programme in {{annee}}.",
+      "sousTitre_other": "{{n}} programmes in {{annee}}.",
+      "resume": "{{formation}}: {{ues}} and {{matieres}}, {{credits}} over the year.",
+      "nbUes_one": "{{n}} unit",
+      "nbUes_other": "{{n}} units",
+      "nbMatieres_one": "{{n}} subject",
+      "nbMatieres_other": "{{n}} subjects"
     },
     "arbre": {
       "titre": "Programmes offered"
@@ -3143,7 +3271,8 @@
       },
       "creee": "Unit {{code}} is added.",
       "modifiee": "Unit {{code}} is updated.",
-      "verrouillee": "Marks are already entered for a subject of this course unit: its semester and credits can no longer change."
+      "verrouillee": "Marks are already entered for a subject of this course unit: its semester and credits can no longer change.",
+      "meta": "{{credits}} credits · Semester {{semestre}}"
     },
     "matiere": {
       "titre": "Subject",
@@ -3204,7 +3333,6 @@
       "REMPLACEE": "Replaced"
     },
     "figeeTexte": "Marks of the year have been computed with this version: any change creates a new version, and computations already recorded keep the old one.",
-    "versionDu": "Version {{version}} · in force from {{date}} · created by {{auteur}}",
     "revenirVersionCourante": "Back to the current version",
     "enregistrerBrouillon": "Save the draft",
     "soumettre": "Submit for validation",
@@ -3350,7 +3478,8 @@
     "sansAnnee": {
       "titre": "No academic year selected",
       "texte": "Choose a year in the header to display its rule set."
-    }
+    },
+    "sousTitre": "Version {{version}}, applicable from {{date}}, created by {{auteur}}."
   },
   "e19": {
     "titre": "Teachers and rooms",
@@ -3411,7 +3540,9 @@
         "volume": "Teaching hours",
         "compte": "Account",
         "statut": "Status"
-      }
+      },
+      "sousTitre_one": "{{n}} teacher in the faculty, {{actifs}} of them active.",
+      "sousTitre_other": "{{n}} teachers in the faculty, {{actifs}} of them active."
     },
     "detail": {
       "compteLie": "Yes ({{compte}})",
@@ -3476,7 +3607,15 @@
       "compteAValider_one": "{{n}} assignment to validate",
       "compteAValider_other": "{{n}} assignments to validate",
       "repriseFaite_one": "{{n}} assignment of {{annee}} is copied, to be validated.",
-      "repriseFaite_other": "{{n}} assignments of {{annee}} are copied, to be validated."
+      "repriseFaite_other": "{{n}} assignments of {{annee}} are copied, to be validated.",
+      "sousTitre_one": "{{n}} subject in {{formation}}; {{avec}} with a lead teacher.",
+      "sousTitre_other": "{{n}} subjects in {{formation}}; {{avec}} with a lead teacher.",
+      "sousTitreSans_one": "{{n}} still has no lead teacher.",
+      "sousTitreSans_other": "{{n}} still have no lead teacher.",
+      "sousTitreAValider_one": "{{n}} assignment awaits validation.",
+      "sousTitreAValider_other": "{{n}} assignments await validation.",
+      "sousTitreFormations_one": "{{n}} programme in {{annee}}.",
+      "sousTitreFormations_other": "{{n}} programmes in {{annee}}."
     },
     "affectation": {
       "titre": "Assign a teacher",
@@ -3738,6 +3877,12 @@
       "mention": "Footer notice",
       "elements": "Automatic footer elements",
       "aucun": "None"
+    },
+    "sousTitre": {
+      "enVigueur": "Version {{version}} has been in force since {{date}}.",
+      "enCours": "Version {{version}} is being prepared; version {{vigueur}} stays in force until it is approved.",
+      "premiere": "Version {{version}} is being prepared: no version is in force yet.",
+      "aucune": "No version saved yet: the header and footer of the documents are entered here."
     }
   },
   "e27": {
@@ -3875,7 +4020,11 @@
       "applique_one": "Applied: {{n}} item",
       "applique_other": "Applied: {{n}} items",
       "abandonne": "Abandoned",
-      "enAnalyse": "Under analysis"
-    }
+      "enAnalyse": "Under analysis",
+      "sousTitre_one": "{{n}} workbook loaded. A loading still under analysis reopens with a click.",
+      "sousTitre_other": "{{n}} workbooks loaded. A loading still under analysis reopens with a click."
+    },
+    "sousTitre": "Download the template, fill it in Excel, then load it back: nothing is saved before you have checked the analysis.",
+    "sousTitreLot": "Workbook {{nom}}, loaded on {{date}} by {{auteur}}."
   }
 }

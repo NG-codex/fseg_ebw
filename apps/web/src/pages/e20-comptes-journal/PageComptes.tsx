@@ -1,5 +1,5 @@
 import type { Compte } from '@fseg/contrats';
-import { Button, Checkbox, Chip, Group, Select } from '@mantine/core';
+import { Button, Checkbox, SegmentedControl, Select } from '@mantine/core';
 import type { ColumnDef } from '@tanstack/react-table';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +11,7 @@ import { TableauListe } from '../../components/TableauListe';
 import { useUrlModal } from '../../components/useUrlModal';
 import { SiDroit } from '../../droits/SiDroit';
 import { useDroits } from '../../droits/useDroits';
+import { formatNumber } from '../../i18n/formats';
 import { PageHeader } from '../../layout/PageHeader';
 import { AffectationsSignalees } from './AffectationsSignalees';
 import {
@@ -60,9 +61,18 @@ export function PageComptes() {
         id: 'identifiant',
         header: t('e20.colonnes.identifiant'),
         accessorFn: (u) => u.identifiant,
-        cell: ({ row }) => <span className={classes.identifiant}>{row.original.identifiant}</span>,
+        cell: ({ row }) => <span className={`fseg-code ${classes.identifiant}`}>{row.original.identifiant}</span>,
       },
-      { id: 'nom', header: t('e20.colonnes.nom'), accessorFn: (u) => nomComplet(u) },
+      {
+        id: 'nom',
+        header: t('e20.colonnes.nom'),
+        accessorFn: (u) => nomComplet(u),
+        cell: ({ row }) => (
+          <>
+            <strong className={classes.nom}>{row.original.nom}</strong> {row.original.prenoms}
+          </>
+        ),
+      },
       {
         id: 'profils',
         header: t('e20.colonnes.profils'),
@@ -85,7 +95,11 @@ export function PageComptes() {
         id: 'perimetre',
         header: t('e20.colonnes.perimetre'),
         enableSorting: false,
-        cell: ({ row }) => <span className={classes.secondaire}>{perimetreCompte(row.original.affectations, t)}</span>,
+        cell: ({ row }) => (
+          <span className={`${classes.secondaire} ${classes.nombres}`}>
+            {perimetreCompte(row.original.affectations, t)}
+          </span>
+        ),
       },
       {
         id: 'derniereConnexion',
@@ -118,11 +132,21 @@ export function PageComptes() {
 
   const actifs = data?.filter((u) => etatAffiche(u) === 'ACTIF').length ?? 0;
   const filtre = !!(filtres.statut || filtres.profil || filtres.sansConnexionDepuis);
+  // Summary sentence (v3): accounts and active ones, or what the filters keep.
+  const sousTitre = data
+    ? filtre
+      ? t('e20.comptes.sousTitreFiltre', { count: data.length, n: formatNumber(data.length) })
+      : t('e20.comptes.sousTitre', {
+          comptes: t('e20.comptes.nombre', { count: data.length }),
+          actifs: t('e20.comptes.actifs', { count: actifs }),
+        })
+    : undefined;
 
   return (
     <>
       <PageHeader
         title={t('e20.comptes.titre')}
+        subtitle={lireComptes ? sousTitre : undefined}
         breadcrumbs={[{ label: t('menu.administration') }, { label: t('e20.comptes.titre') }]}
         actions={
           <SiDroit fonction="F-52" niveau="E">
@@ -142,38 +166,24 @@ export function PageComptes() {
           columns={columns}
           data={data ?? []}
           getRowId={(u) => u.id}
-          title={t('e20.comptes.liste')}
-          count={
-            data && `${t('e20.comptes.nombre', { count: data.length })} · ${t('e20.comptes.actifs', { count: actifs })}`
-          }
           loading={isLoading}
           filters={
-            <Group gap="lg" wrap="wrap">
-              <Group gap="xs" wrap="nowrap" role="group" aria-label={t('e20.filtres.statut')}>
-                <span className={classes.filtreLibelle}>{t('e20.filtres.statut')}</span>
-                <Chip.Group
-                  multiple={false}
-                  value={filtres.statut ?? 'TOUS'}
-                  onChange={(v) =>
-                    changerFiltres({ statut: v === 'TOUS' ? undefined : (v as NonNullable<FiltresComptes['statut']>) })
-                  }
-                >
-                  <Group gap={6}>
-                    {STATUTS.map((s) => (
-                      <Chip key={s} value={s} size="xs" variant="outline" color="forest">
-                        {t(`e20.filtres.statuts.${s}`)}
-                      </Chip>
-                    ))}
-                  </Group>
-                </Chip.Group>
-              </Group>
+            <div className={classes.filtres}>
+              <SegmentedControl
+                aria-label={t('e20.filtres.statut')}
+                size="sm"
+                value={filtres.statut ?? 'TOUS'}
+                onChange={(v) =>
+                  changerFiltres({ statut: v === 'TOUS' ? undefined : (v as NonNullable<FiltresComptes['statut']>) })
+                }
+                data={STATUTS.map((s) => ({ value: s, label: t(`e20.filtres.statuts.${s}`) }))}
+              />
               {habilitations && (
                 <Select
                   aria-label={t('e20.filtres.profil')}
                   placeholder={t('e20.filtres.tousProfils')}
                   clearable
-                  size="xs"
-                  w={220}
+                  w={300}
                   value={filtres.profil ?? null}
                   onChange={(v) => changerFiltres({ profil: v ?? undefined })}
                   data={habilitations.profils.map((p) => ({
@@ -183,14 +193,14 @@ export function PageComptes() {
                 />
               )}
               <Checkbox
-                size="xs"
+                size="sm"
                 label={t('e20.filtres.sansConnexion90j')}
                 checked={!!filtres.sansConnexionDepuis}
                 onChange={(e) =>
                   changerFiltres({ sansConnexionDepuis: e.currentTarget.checked ? JOURS_SANS_CONNEXION : undefined })
                 }
               />
-            </Group>
+            </div>
           }
           empty={{ title: filtre ? t('commun.liste.videFiltre') : t('e20.comptes.vide') }}
           onRowClick={(u) => detail.open(u.id)}

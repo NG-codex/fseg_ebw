@@ -73,12 +73,19 @@ describe('É-25 Moratoires', { timeout: 60_000 }, () => {
   it('lists the decisions of the year; recording (E) hidden for a reader, validating (V) hidden for GS', async () => {
     render({ 'F-61': 'L' });
     const actif = (await screen.findByText('26EM0117A')).closest('tr')!;
-    expect(screen.getByText('2 dossiers · Année 2026-2027')).toBeInTheDocument();
-    expect(within(actif).getByText('ATANGANA M.')).toBeInTheDocument();
+    expect(
+      screen.getByText('2 dossiers de moratoire en 2026-2027, dont 1 en attente de validation.'),
+    ).toBeInTheDocument();
+    expect(
+      within(actif).getByText(
+        (_, el) => el?.firstElementChild?.tagName === 'STRONG' && el.textContent === 'ATANGANA M.',
+      ),
+    ).toBeInTheDocument();
     expect(within(actif).getByText('L1 SEG')).toBeInTheDocument();
     expect(within(actif).getByText('S1, S2')).toBeInTheDocument();
     expect(within(actif).getByText('En attente de validation')).toBeInTheDocument();
-    expect(within(actif).getByText('Non validé')).toBeInTheDocument();
+    // A moratorium awaiting validation shows no validator under its status.
+    expect(within(actif).queryByText('Pr. MVONDO')).not.toBeInTheDocument();
     expect(within(screen.getByText('25EM0412B').closest('tr')!).getByText('Pr. MVONDO')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Nouveau moratoire/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Valider' })).not.toBeInTheDocument();

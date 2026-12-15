@@ -27,6 +27,8 @@ export type GridColumn<T> = {
   header: ReactNode;
   width?: number | string;
   alignRight?: boolean;
+  /** Read-only cell holding a code (matricule, anonymity number): fixed-width face (v3). */
+  code?: boolean;
   /** Read-only cell content. */
   render?: (row: T) => ReactNode;
   /** Editable cell. */
@@ -343,7 +345,11 @@ export function GrilleSaisie<T>({
                   {columns.map((column) => (
                     <td
                       key={column.id}
-                      className={[column.alignRight ? classes.right : '', column.editor ? '' : classes.label].join(' ')}
+                      className={[
+                        column.alignRight ? classes.right : '',
+                        column.editor ? '' : classes.label,
+                        column.code ? classes.code : '',
+                      ].join(' ')}
                     >
                       {renderCell(row, index, column)}
                     </td>

@@ -66,7 +66,8 @@ export function ArbreFormations({ formations, selectionnee, onSelect, onNouvelle
                                 aria-current={f.id === selectionnee ? 'true' : undefined}
                                 onClick={() => onSelect(f.id)}
                               >
-                                {`${localized(branche.libelle, branche.libelleEn)} (${branche.code})`}
+                                {localized(branche.libelle, branche.libelleEn)}{' '}
+                                <span className={`fseg-code ${classes.codeBranche}`}>{branche.code}</span>
                               </button>
                             );
                           })}

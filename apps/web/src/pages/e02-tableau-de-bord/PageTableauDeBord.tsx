@@ -1,58 +1,60 @@
-import { Button } from '@mantine/core';
+import { Button, Skeleton } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { errorMessage } from '../../api/client';
-import { useMoi } from '../../api/moi';
 import { useTableauDeBord } from '../../api/tableauDeBord';
 import { Banner } from '../../components/Banner';
-import { EmptyState } from '../../components/EmptyState';
+import { semaineDeLAnnee } from '../../components/calendrierAnnee';
 import { Icon } from '../../components/Icon';
-import { Loading } from '../../components/Loading';
 import { useAnnee } from '../../context/annee';
 import { useDroits } from '../../droits/useDroits';
-import { formatNumber } from '../../i18n/formats';
-import { localized } from '../../i18n/formats';
-import { PageHeader } from '../../layout/PageHeader';
-import { nomCourt } from '../../layout/nomUtilisateur';
-import { CarteAFaire } from './CarteAFaire';
-import { TableauSessions } from './TableauSessions';
+import { formatDate } from '../../i18n/formats';
+import { CarteMoment } from './CarteMoment';
+import { CartePaiements } from './CartePaiements';
+import { ListeAFaire } from './ListeAFaire';
+import { SessionsAnnee } from './SessionsAnnee';
 import classes from './TableauDeBord.module.css';
 
 /**
- * É-02 Dashboard (`/`), mockups V03 and V41: what awaits an action of the account first. Read only: the cards
- * come from the server according to the account's rights (criterion 1); a card at 0 is never shown (criterion 3).
+ * É-02 Dashboard (`/`), "Where the year stands" (v3): the session the year is at and the thread of the year, what
+ * awaits the account, payments (F-47) and the sessions of the year, filling the screen. Read only: the cards come
+ * from the server according to the account's rights (criterion 1); a card at 0 is never shown (criterion 3).
  */
 export function PageTableauDeBord() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { data: moi } = useMoi();
   const { can } = useDroits();
-  const { annee, label } = useAnnee();
-  const { data, isLoading, error, refetch } = useTableauDeBord(annee?.id);
+  const { annees, annee, label } = useAnnee();
+  // A year chosen in the header (F-01) is asked for; otherwise the server's open year, the query the year provider made.
+  const { data, isLoading, error, refetch } = useTableauDeBord(annees.length > 0 ? annee?.id : undefined);
 
-  // A card at 0 is never served (criterion 3); without data (preview, before loading) every list is empty.
-  const cartes = data?.cartes ?? [];
-  const sessions = data?.sessions ?? [];
-  const indicateurs = data?.indicateurs;
-  const profils = (moi?.profils ?? []).map((p) => localized(p.libelle, p.libelleEn)).join(', ');
-  const nom = moi?.nom ? nomCourt(moi) : '';
+  const anneeServie = data?.annee;
+
+  const aujourdhui = new Date();
+  const semaine =
+    annee?.dateDebut && annee.dateFin ? semaineDeLAnnee(annee.dateDebut, annee.dateFin, aujourdhui) : null;
+  const date = formatDate(aujourdhui.toISOString());
+  const sousTitre =
+    semaine && label ? t('e02.semaine', { date, semaine, annee: label }) : t('e02.dateDuJour', { date });
+  const libelleAnnee = label ?? anneeServie?.libelle;
 
   return (
     <div className={classes.page}>
-      <PageHeader
-        title={t('e02.titre')}
-        breadcrumbs={[{ label: t('e02.titre') }]}
-        actions={
-          nom && (
-            <p className={classes.salutation}>
-              {t('e02.bonjour')} <strong>{profils ? `${nom} – ${profils}` : nom}</strong>
-            </p>
-          )
-        }
-      />
+      <header className={classes.tete}>
+        <div>
+          <h1 className={`fseg-titre ${classes.titre}`}>{t('e02.ouEnEst')}</h1>
+          <p className={classes.sousTitre}>{sousTitre}</p>
+        </div>
+        <div className={classes.actions}>
+          <Button variant="default" leftSection={<Icon name="print" size={18} />} onClick={() => window.print()}>
+            {t('commun.actions.imprimer')}
+          </Button>
+          {can('F-27', 'E') && <Button onClick={() => navigate('/sessions')}>{t('e02.lancerCalcul')}</Button>}
+        </div>
+      </header>
 
       {isLoading ? (
-        <Loading />
+        <Silhouettes />
       ) : error ? (
         <Banner
           tone="danger"
@@ -67,53 +69,35 @@ export function PageTableauDeBord() {
         </Banner>
       ) : (
         <>
-          {indicateurs && (
-            <section aria-labelledby="e02-indicateurs" className={classes.section}>
-              <h2 id="e02-indicateurs" className={classes.titreSection}>
-                {t('e02.indicateurs.titre')}
-              </h2>
-              <div className={classes.indicateurs}>
-                {(['inscrits', 'payantsS1', 'payantsS2'] as const).map((cle) => (
-                  <div key={cle} className={classes.indicateur}>
-                    <span className={classes.indicateurValeur}>{formatNumber(indicateurs[cle])}</span>
-                    <span className={classes.indicateurLibelle}>{t(`e02.indicateurs.${cle}`)}</span>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          <section aria-labelledby="e02-a-faire" className={classes.section}>
-            <h2 id="e02-a-faire" className={classes.titreSection}>
-              {t('e02.aFaire')}
-            </h2>
-            {cartes.length === 0 ? (
-              <div className={classes.vide}>
-                <EmptyState icon="task_alt" title={t('tableau.vide')} />
-              </div>
-            ) : (
-              <div className={classes.grille}>
-                {cartes.map((c) => (
-                  <CarteAFaire key={c.code} carte={c} />
-                ))}
-              </div>
-            )}
-          </section>
-
-          <TableauSessions
-            sessions={sessions}
-            titre={label ? t('e02.sessions.titreAnnee', { annee: label }) : t('e02.sessions.titre')}
-            actions={
-              <>
-                <Button variant="default" leftSection={<Icon name="print" size={16} />} onClick={() => window.print()}>
-                  {t('commun.actions.imprimer')}
-                </Button>
-                {can('F-27', 'E') && <Button onClick={() => navigate('/sessions')}>{t('e02.lancerCalcul')}</Button>}
-              </>
-            }
+          <CarteMoment sessions={data?.sessions ?? []} annee={annee} />
+          <div className={data?.indicateurs ? classes.deux : classes.un}>
+            <ListeAFaire cartes={data?.cartes ?? []} />
+            {data?.indicateurs && <CartePaiements indicateurs={data.indicateurs} />}
+          </div>
+          <SessionsAnnee
+            sessions={data?.sessions ?? []}
+            titre={libelleAnnee ? t('e02.sessions.titreAnnee', { annee: libelleAnnee }) : t('e02.sessions.titre')}
           />
         </>
       )}
     </div>
+  );
+}
+
+/** Shapes of the blocks while the dashboard loads: the page does not jump when the data arrive. */
+function Silhouettes() {
+  const { t } = useTranslation();
+  return (
+    <>
+      <p className={classes.sr} role="status">
+        {t('commun.etats.chargement')}
+      </p>
+      <Skeleton height={150} radius={14} />
+      <div className={classes.deux}>
+        <Skeleton height={230} radius={14} />
+        <Skeleton height={230} radius={14} />
+      </div>
+      <Skeleton height={150} radius={14} />
+    </>
   );
 }

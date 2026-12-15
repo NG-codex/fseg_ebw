@@ -1,0 +1,38 @@
+/* Content: the whole height under the header, margins that grow with the screen. */
+.contenu {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: calc(100dvh - var(--app-shell-header-height, 64px));
+  padding: 28px clamp(24px, 2.4vw, 48px) 32px;
+}
+
+/* The green panel of the sign-in screen folds into the side menu, then fades. */
+.rideau {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 300;
+  width: 100vw;
+  pointer-events: none;
+  background: radial-gradient(
+    130% 100% at 0% 0%,
+    var(--fseg-forest-light) 0%,
+    var(--fseg-primary) 42%,
+    var(--fseg-primary-hover) 100%
+  );
+  animation: replier 760ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+@keyframes replier {
+  0% {
+    width: 100vw;
+    opacity: 1;
+  }
+  75% {
+    width: 248px;
+    opacity: 1;
+  }
+  100% {
+    width: 248px;
+    opacity: 0;
+  }
+}

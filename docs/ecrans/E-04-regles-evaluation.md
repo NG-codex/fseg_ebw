@@ -37,6 +37,8 @@
 
 ## Réalisation de l'interface (12/12/2026)
 
+Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, titres en serif, badges en pastilles, champs arrondis ; statut et version passent dans la phrase-résumé, avec « Revenir à la version courante » ; titres de section et étiquettes sans coupure ; barème, historique et simulateur au style commun (note du simulateur en serif).
+
 Écran porté sur `/jeux-regles` (liste par année, création, modification, `soumettre`, `valider`) et `/jeux-regles/tester`. Écarts :
 
 - Statuts du serveur : Brouillon, En attente de validation, En vigueur, Figée (pastille avec cadenas), Remplacée. Valider une nouvelle version alors que la version en vigueur est figée demande une confirmation avec motif ; le motif est transmis au serveur.

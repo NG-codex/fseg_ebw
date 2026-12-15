@@ -12,7 +12,7 @@ export function colonnesEtudiant<T extends Etudiant>(t: TFunction): ColumnDef<T,
       id: 'matricule',
       header: t('e14.colonnes.matricule'),
       accessorFn: (l) => l.matricule,
-      cell: ({ row }) => <span className={classes.matricule}>{row.original.matricule}</span>,
+      cell: ({ row }) => <span className={`fseg-code ${classes.matricule}`}>{row.original.matricule}</span>,
       meta: { width: 120 },
     },
     {

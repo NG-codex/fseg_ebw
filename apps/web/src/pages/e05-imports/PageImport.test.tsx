@@ -65,7 +65,7 @@ describe('É-05 Imports', { timeout: 30_000 }, () => {
     expect(await screen.findByText('reprise_test.xlsx')).toBeInTheDocument();
     expect(within(screen.getByText('reprise_test.xlsx').closest('tr')!).getByText('Importé')).toBeInTheDocument();
     expect(within(screen.getByText('fichier_2.xlsx').closest('tr')!).getByText('Abandonné')).toBeInTheDocument();
-    expect(screen.getByText('2 imports')).toBeInTheDocument();
+    expect(screen.getByText(/^2 imports déposés\./)).toBeInTheDocument();
     await waitFor(() =>
       expect(
         spy.mock.calls.some(([u]) => String(u).includes('/imports?') && String(u).includes('type=ETUDIANTS')),

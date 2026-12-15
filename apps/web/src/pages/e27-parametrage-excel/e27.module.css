@@ -5,8 +5,8 @@
   gap: 16px;
 }
 .carte {
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  box-shadow: var(--fseg-ombre-carte);
+  border-radius: var(--fseg-radius-carte);
   background: var(--fseg-surface-card);
   padding: 20px;
   display: flex;
@@ -23,15 +23,20 @@
 }
 .carteEntete h2 {
   margin: 0;
-  font-size: 18px;
+  font-size: 20px;
   line-height: 26px;
   font-weight: 600;
-  color: var(--fseg-primary);
+  color: var(--fseg-forest-dark);
+  font-family: var(--fseg-font-titre);
+  letter-spacing: -0.01em;
 }
 .aide {
   font-size: 13px;
   color: var(--fseg-ink-secondary);
   margin: 0;
+}
+.nowrap {
+  white-space: nowrap;
 }
 
 /* Generation (V50) */
@@ -71,7 +76,7 @@
   margin-top: 8px;
   padding: 14px 16px;
   border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--fseg-surface);
 }
 .feuille {
@@ -86,7 +91,7 @@
   gap: 12px;
   padding: 16px;
   border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--fseg-surface);
 }
 .legendeTitre {
@@ -136,7 +141,7 @@
 .pastille {
   width: 16px;
   height: 16px;
-  border-radius: 4px;
+  border-radius: 6px;
   border: 1px solid var(--fseg-border-hairline);
 }
 .pastille[data-type='obligatoire'] {
@@ -159,8 +164,8 @@
 }
 .etapesEntete {
   padding: 8px 16px;
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  box-shadow: var(--fseg-ombre-carte);
+  border-radius: var(--fseg-radius-carte);
   background: var(--fseg-surface-card);
 }
 .etape {
@@ -205,7 +210,7 @@
   gap: 6px;
   min-height: 200px;
   border: 2px dashed var(--fseg-border-hairline);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--fseg-surface);
   padding: 28px 16px;
   text-align: center;
@@ -240,8 +245,8 @@
   justify-content: space-between;
   gap: 12px;
   padding: 14px 20px;
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  box-shadow: var(--fseg-ombre-carte);
+  border-radius: var(--fseg-radius-carte);
   background: var(--fseg-surface-card);
 }
 .fichier {
@@ -277,9 +282,9 @@
   cursor: pointer;
 }
 .onglet[aria-current='page'] {
-  border-bottom-color: var(--fseg-primary);
-  color: var(--fseg-primary);
-  font-weight: 600;
+  border-bottom-color: var(--fseg-gold-accent);
+  color: var(--fseg-forest-dark);
+  font-weight: 700;
 }
 .onglet:disabled {
   cursor: default;
@@ -294,39 +299,44 @@
   align-items: start;
 }
 .carteTableau {
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  box-shadow: var(--fseg-ombre-carte);
+  border-radius: var(--fseg-radius-carte);
   background: var(--fseg-surface-card);
   overflow: hidden;
   min-width: 0;
 }
+/* Filters of the lines: exclusive choices in a segmented bar (v3 ".niveaux"). */
 .filtres {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--fseg-border-hairline);
+  gap: 2px;
+  margin: 14px 16px;
+  padding: 3px;
+  width: fit-content;
+  border-radius: 10px;
   background: var(--fseg-surface);
+  box-shadow: inset 0 0 0 1px var(--fseg-border-hairline);
 }
 .filtre {
-  padding: 5px 10px;
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 6px;
-  background: var(--fseg-surface-card);
+  padding: 6px 11px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
   font: inherit;
   font-size: 13px;
-  font-weight: 500;
-  color: var(--fseg-on-surface);
+  font-weight: 600;
+  color: var(--fseg-ink-secondary);
   cursor: pointer;
 }
 .filtre[data-erreur] {
-  border-color: var(--fseg-danger);
   color: var(--fseg-danger);
 }
 .filtre[aria-pressed='true'] {
-  background: var(--fseg-primary);
-  border-color: var(--fseg-primary);
-  color: var(--fseg-on-primary);
+  background: var(--fseg-surface-card);
+  color: var(--fseg-primary);
+  box-shadow:
+    0 0 0 1px var(--fseg-border-hairline),
+    0 1px 2px rgb(13 42 25 / 10%);
 }
 .tableau {
   width: 100%;
@@ -335,15 +345,16 @@
   font-variant-numeric: tabular-nums;
 }
 .tableau th {
-  padding: 10px 12px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--fseg-primary);
+  padding: 10px 16px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--fseg-ink-secondary);
   text-align: left;
   border-bottom: 1px solid var(--fseg-border-hairline);
 }
 .tableau td {
-  padding: 10px 12px;
+  padding: 11px 16px;
   vertical-align: top;
   color: var(--fseg-on-surface);
   border-bottom: 1px solid var(--fseg-border-subtle);
@@ -358,7 +369,8 @@
   color: var(--fseg-danger);
 }
 .cle {
-  font-weight: 500;
+  font-weight: 600;
+  white-space: nowrap;
 }
 .differences {
   list-style: none;
@@ -387,9 +399,9 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 16px;
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  padding: 20px;
+  box-shadow: var(--fseg-ombre-carte);
+  border-radius: var(--fseg-radius-carte);
   background: var(--fseg-surface-card);
 }
 .validations h2 {
@@ -399,9 +411,12 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  font-family: var(--fseg-font-titre);
+  font-size: 20px;
+  line-height: 26px;
   font-weight: 600;
-  color: var(--fseg-primary);
+  letter-spacing: -0.01em;
+  color: var(--fseg-forest-dark);
 }
 .validation {
   display: flex;
@@ -409,7 +424,7 @@
   gap: 2px;
   padding: 12px;
   border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--fseg-surface);
   font-size: 13px;
 }
@@ -422,8 +437,8 @@
   align-items: center;
   gap: 12px;
   padding: 16px 20px;
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  box-shadow: var(--fseg-ombre-carte);
+  border-radius: var(--fseg-radius-carte);
   background: var(--fseg-surface-card);
 }
 .espace {

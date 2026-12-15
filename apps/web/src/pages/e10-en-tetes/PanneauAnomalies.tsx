@@ -23,7 +23,7 @@ const STYLES: Record<TypeAnomalie, string | undefined> = {
 /**
  * "Anomalies and remaining headers" (mockup V28), counted from the épreuve. The lists of copies without
  * authorisation and of unlinked headers open for the control right; the server serves no list of the students
- * without a header: that button stays disabled.
+ * without a header: that button stays disabled. A list is tinted only when it holds something (v3: one salient thing).
  */
 export function PanneauAnomalies({ epreuve, controle, onOuvrir }: Props) {
   const { t } = useTranslation();
@@ -38,7 +38,7 @@ export function PanneauAnomalies({ epreuve, controle, onOuvrir }: Props) {
         return (
           <Tooltip key={type} label={raison} disabled={!raison} multiline maw={300}>
             <UnstyledButton
-              className={STYLES[type]}
+              className={nombres[type] > 0 ? STYLES[type] : classes.anomalie}
               onClick={() => !raison && onOuvrir(type)}
               aria-disabled={!!raison}
               data-disabled={raison ? true : undefined}

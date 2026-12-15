@@ -7,16 +7,19 @@ import { useFormations } from '../../api/referentiel';
 import { ActionDesactivee } from '../../components/ActionDesactivee';
 import { Banner } from '../../components/Banner';
 import { EmptyState } from '../../components/EmptyState';
+import { formationLabel } from '../../components/formationLabel';
 import { Icon } from '../../components/Icon';
 import { Loading } from '../../components/Loading';
 import { notifyError } from '../../components/notifications';
 import { useUrlModal } from '../../components/useUrlModal';
 import { useAnnee } from '../../context/annee';
 import { useDroits } from '../../droits/useDroits';
+import { formatAmount } from '../../i18n/formats';
 import { PageHeader } from '../../layout/PageHeader';
 import { DetailAutorisation } from './DetailAutorisation';
 import { FiltresAutorisations } from './FiltresAutorisations';
 import { ListesAutorisations, type OngletAutorisations } from './ListesAutorisations';
+import classes from './PageAutorisations.module.css';
 
 /**
  * É-08 Autorisations à composer (`/inscriptions/autorisations`): per semester and formation, students allowed and not
@@ -68,6 +71,16 @@ export function PageAutorisations() {
     <>
       <PageHeader
         title={t('e08.titre')}
+        subtitle={
+          liste &&
+          formation &&
+          t('e08.sousTitre', {
+            count: liste.elements.length,
+            formation: formationLabel(formation),
+            semestre: liste.semestre,
+            seuil: formatAmount(liste.seuil),
+          })
+        }
         breadcrumbs={[
           { label: t('e07.titre'), to: can('F-14') ? '/inscriptions' : undefined },
           { label: t('e08.titre') },
@@ -86,30 +99,33 @@ export function PageAutorisations() {
           </>
         }
       />
-      <FiltresAutorisations
-        formations={formations}
-        semestre={semestre}
-        formation={formation}
-        liste={liste}
-        onSemestre={(s) => setParam('semestre', String(s))}
-        onFormation={(id) => setParam('formation', id)}
-      />
-      {formationsLoading || isLoading ? (
-        <Loading />
-      ) : error ? (
-        <Banner tone="danger">{errorMessage(error)}</Banner>
-      ) : !formation ? (
-        <EmptyState icon="school" title={t('e08.vide.formations')} text={t('e08.vide.formationsTexte')} />
-      ) : (
-        liste && (
-          <ListesAutorisations
-            liste={liste}
-            onglet={onglet}
-            onOnglet={(o) => setParam('onglet', o === 'autorises' ? null : o)}
-            onOpen={(l) => detail.open(l.inscriptionId)}
-          />
-        )
-      )}
+      <section className={classes.card}>
+        <FiltresAutorisations
+          formations={formations}
+          semestre={semestre}
+          formation={formation}
+          onSemestre={(s) => setParam('semestre', String(s))}
+          onFormation={(id) => setParam('formation', id)}
+        />
+        {formationsLoading || isLoading ? (
+          <Loading />
+        ) : error ? (
+          <div className={classes.banner}>
+            <Banner tone="danger">{errorMessage(error)}</Banner>
+          </div>
+        ) : !formation ? (
+          <EmptyState icon="school" title={t('e08.vide.formations')} text={t('e08.vide.formationsTexte')} />
+        ) : (
+          liste && (
+            <ListesAutorisations
+              liste={liste}
+              onglet={onglet}
+              onOnglet={(o) => setParam('onglet', o === 'autorises' ? null : o)}
+              onOpen={(l) => detail.open(l.inscriptionId)}
+            />
+          )
+        )}
+      </section>
       {ligneOuverte && <DetailAutorisation ligne={ligneOuverte} semestre={semestre} onClose={detail.close} />}
     </>
   );

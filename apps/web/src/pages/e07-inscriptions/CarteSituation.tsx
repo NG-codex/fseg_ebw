@@ -20,7 +20,7 @@ export function CarteSituation({ situation }: { situation: SituationFinanciere }
   return (
     <section aria-labelledby={titleId} className={`${classes.card} ${classes.situation}`}>
       <div className={classes.situationHead}>
-        <h2 id={titleId} className={classes.headline}>
+        <h2 id={titleId} className={`fseg-titre ${classes.headline}`}>
           {t('e07.situation.titre', { annee: situation.annee })}
         </h2>
         <span className={classes.muted}>
@@ -31,7 +31,7 @@ export function CarteSituation({ situation }: { situation: SituationFinanciere }
       <div className={classes.tiles}>
         <div className={classes.tile}>
           <span className={classes.tileLabel}>{t('e07.situation.totalPaye')}</span>
-          <span className={classes.tileValue}>{formatAmount(situation.droits.paye)}</span>
+          <span className={`fseg-titre ${classes.tileValue}`}>{formatAmount(situation.droits.paye)}</span>
         </div>
         <TuileAutorisation semestre={1} autorisation={situation.autorisations.semestre1} />
         <TuileAutorisation semestre={2} autorisation={situation.autorisations.semestre2} />

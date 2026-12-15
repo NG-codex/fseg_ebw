@@ -248,5 +248,8 @@ describe('É-14 Résultats', { timeout: 60_000 }, () => {
   it('without session, asks to choose one', async () => {
     render({ 'F-27': ['L'], 'F-29': ['L'] }, '/resultats');
     expect(await screen.findByText('Choisissez une session.')).toBeInTheDocument();
+    expect(
+      await screen.findByText("1 session pour l'année 2026-2027 : choisissez-la pour afficher ses résultats."),
+    ).toBeInTheDocument();
   });
 });

@@ -57,7 +57,8 @@ export function TableauEpreuves({ epreuves, loading, onOuvrir, onImprimer, impre
         cell: ({ row: { original: e } }) => (
           <span className={classes.matiere}>
             <span className={classes.matiereTitre}>
-              {e.codeMatiere} – {localized(e.intitule, e.intituleEn)}
+              <span className={`fseg-code ${classes.code}`}>{e.codeMatiere}</span>
+              <span>{localized(e.intitule, e.intituleEn)}</span>
             </span>
             <span className={classes.secondaire}>{e.formations.join(' · ')}</span>
           </span>
@@ -148,6 +149,7 @@ export function TableauEpreuves({ epreuves, loading, onOuvrir, onImprimer, impre
       columns={columns}
       data={epreuves}
       getRowId={(e) => e.id}
+      title={t('e12.tableau.titre')}
       loading={loading}
       onRowClick={onOuvrir}
       empty={{ title: t('e12.vide.titre'), text: t('e12.vide.texte') }}

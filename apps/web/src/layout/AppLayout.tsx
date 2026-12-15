@@ -2,13 +2,22 @@ import { AppShell } from '@mantine/core';
 import { useEffect } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { onUnauthenticated } from '../api/client';
+import classes from './AppLayout.module.css';
 import { AppHeader } from './AppHeader';
 import { SideMenu } from './SideMenu';
 
-/** Layout of signed-in screens: full-height 240 px side menu, 64 px header, content. */
+/** Width of the side menu: the green panel of the sign-in screen, folded. */
+const LARGEUR_MENU = 248;
+
+/**
+ * Layout of signed-in screens (v3): full-height green side menu, 64 px header, content. Just after signing in, the
+ * green panel of the sign-in screen folds into the side menu once (the only motion of the path; none when the
+ * workstation asks for reduced motion).
+ */
 export function AppLayout() {
   const navigate = useNavigate();
-  const { pathname, search } = useLocation();
+  const { pathname, search, state } = useLocation();
+  const depuisConnexion = (state as { depuisConnexion?: boolean } | null)?.depuisConnexion === true;
 
   // Session expired (401): back to sign-in with a message, then to the requested page.
   useEffect(
@@ -20,18 +29,28 @@ export function AppLayout() {
   );
 
   return (
-    <AppShell layout="alt" navbar={{ width: 240, breakpoint: 0 }} header={{ height: 64 }} padding={0}>
-      <AppShell.Navbar withBorder={false}>
-        <SideMenu />
-      </AppShell.Navbar>
-      <AppShell.Header withBorder={false}>
-        <AppHeader />
-      </AppShell.Header>
-      <AppShell.Main>
-        <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <Outlet />
-        </div>
-      </AppShell.Main>
-    </AppShell>
+    <>
+      {depuisConnexion && (
+        <div
+          className={classes.rideau}
+          aria-hidden="true"
+          // Forgets the flag, so that reloading the page does not play the motion again.
+          onAnimationEnd={() => navigate(pathname + search, { replace: true, state: null })}
+        />
+      )}
+      <AppShell layout="alt" navbar={{ width: LARGEUR_MENU, breakpoint: 0 }} header={{ height: 64 }} padding={0}>
+        <AppShell.Navbar withBorder={false}>
+          <SideMenu />
+        </AppShell.Navbar>
+        <AppShell.Header withBorder={false}>
+          <AppHeader />
+        </AppShell.Header>
+        <AppShell.Main>
+          <div className={classes.contenu}>
+            <Outlet />
+          </div>
+        </AppShell.Main>
+      </AppShell>
+    </>
   );
 }

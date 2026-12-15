@@ -732,20 +732,17 @@
     },
     "liste": {
       "titre": "Sessions d'examen",
-      "sousTitre": "Sessions de l'année {{annee}}",
-      "compte_one": "{{count}} session",
-      "compte_other": "{{count}} sessions",
       "nouvelle": "Nouvelle session",
       "vide": "Aucune session pour l'année {{annee}}.",
       "videTexte": "Créez la session normale du premier semestre pour commencer la saisie des copies.",
       "resultats": "Résultats de la session",
-      "colonnes": {
-        "session": "Session",
-        "type": "Type",
-        "semestre": "Semestre",
-        "etat": "État",
-        "actions": "Accès"
-      }
+      "resume_one": "{{count}} session pour l'année {{annee}}.",
+      "resume_other": "{{count}} sessions pour l'année {{annee}}.",
+      "resumeVide": "Aucune session n'est encore ouverte pour l'année {{annee}}.",
+      "etape": "Étape {{rang}} sur {{total}} :",
+      "ouvrir": "Ouvrir",
+      "resultatsCourt": "Résultats",
+      "cycleNormale": "Les étapes d'une session normale"
     },
     "nouvelleSession": {
       "titre": "Nouvelle session",
@@ -764,7 +761,6 @@
       "etape": "{{n}}. {{etat}}",
       "courant": "État courant",
       "aVenir": "À venir",
-      "sansObjet": "Sans objet",
       "sansObjetAide": "Pas de délibération en session normale : les résultats se publient après le calcul (RG-10)."
     },
     "actions": {
@@ -914,6 +910,11 @@
       "confirmationTitre": "Créer la session de rattrapage ?",
       "confirmationTexte": "La session de rattrapage du semestre {{semestre}} sera créée, avec une épreuve pour chacune des {{matieres}} matières ayant au moins un étudiant admis ({{etudiants}} étudiants). Cette action est enregistrée au journal.",
       "creeeSession": "Session de rattrapage créée."
+    },
+    "resume": {
+      "etape": "Étape {{rang}} sur {{total}} : « {{etat}} ».",
+      "suivante": "Prochaine étape : « {{etat}} ».",
+      "derniere": "La session a parcouru tout son cycle."
     }
   },
   "e14": {
@@ -996,7 +997,11 @@
       "calculee": "Note calculée : {{note}}",
       "aria": "{{note}}, {{jury}} (note calculée : {{calculee}})",
       "jurySansDate": "Décision du jury"
-    }
+    },
+    "sousTitre": "{{session}} : résultats produits par le calcul, en lecture seule.",
+    "sousTitreChoix_one": "{{count}} session pour l'année {{annee}} : choisissez-la pour afficher ses résultats.",
+    "sousTitreChoix_other": "{{count}} sessions pour l'année {{annee}} : choisissez-en une pour afficher ses résultats.",
+    "sousTitreAucune": "Aucune session d'examen n'est encore ouverte pour l'année {{annee}}."
   },
   "tableau": {
     "vide": "Rien en attente pour vous.",
@@ -1219,7 +1224,11 @@
     "parametrageExcel": "Paramétrage par fichier Excel",
     "administration": "Administration",
     "comptes": "Comptes",
-    "journal": "Journal"
+    "journal": "Journal",
+    "sections": {
+      "scolarite": "Scolarité",
+      "examens": "Examens"
+    }
   },
   "etatsSession": {
     "OUVERTE": "Ouverte",
@@ -1248,7 +1257,29 @@
     "selecteurLangue": "Sélecteur de langue",
     "navigationPrincipale": "Navigation principale",
     "filAriane": "Fil d'Ariane",
-    "accueil": "Accueil"
+    "accueil": "Accueil",
+    "demarrage": "Chargement de l'application",
+    "gestionAcademique": "Gestion académique",
+    "aujourdhui": "Aujourd'hui",
+    "calendrierAnnee": "Calendrier de l'année académique {{annee}}",
+    "sessionEnCours": "{{session}}, semestre {{semestre}} : {{etat}}",
+    "menuCompte": "Menu du compte de {{nom}}",
+    "recherche": {
+      "titre": "Recherche rapide",
+      "bouton": "Rechercher",
+      "raccourci": "Ctrl K",
+      "champ": "Rechercher un écran",
+      "champEtudiants": "Rechercher un étudiant ou un écran",
+      "echap": "Échap",
+      "etudiants": "Étudiants",
+      "ecrans": "Écrans",
+      "aucun": "Aucun résultat pour « {{saisie}} ».",
+      "aide": "Tapez le nom d'un écran, ou le nom ou le matricule d'un étudiant (deux lettres au moins).",
+      "choisir": "choisir",
+      "entree": "Entrée",
+      "ouvrir": "ouvrir",
+      "droits": "Les résultats respectent les droits de votre profil."
+    }
   },
   "e01": {
     "titre": "Connexion",
@@ -1292,7 +1323,12 @@
     "placeholderIdentifiant": "Identifiant universitaire",
     "accesSecurise": "Accès sécurisé",
     "logoFaculte": "Logo de la faculté",
-    "logoUniversite": "Logo de l'université"
+    "logoUniversite": "Logo de l'université",
+    "intro": "Avec l'identifiant remis par l'administrateur de l'application.",
+    "majActivee": "La touche Majuscule est activée.",
+    "deconnecte": "Vous êtes déconnecté. Sur un poste partagé, fermez aussi le navigateur.",
+    "accesReserve": "Accès réservé au personnel de la faculté, depuis son réseau.",
+    "bloqueBouton": "Bloqué jusqu'à {{heure}}"
   },
   "e02": {
     "titre": "Tableau de bord",
@@ -1367,7 +1403,29 @@
         "etat": "État",
         "progression": "Progression",
         "action": "Action"
-      }
+      },
+      "nom": "{{session}}, semestre {{semestre}}",
+      "etape": "Étape {{rang}} sur {{total}} : {{etat}}"
+    },
+    "ouEnEst": "Où en est l'année",
+    "semaine": "Le {{date}}, semaine {{semaine}} de l'année académique {{annee}}.",
+    "dateDuJour": "Le {{date}}.",
+    "moment": {
+      "titre": "En ce moment",
+      "session": "{{session}} du semestre {{semestre}}",
+      "suivante": "Étape suivante : {{etat}}",
+      "terminee": "Toutes les étapes de cette session sont franchies.",
+      "aucune": "Aucune session en cours pour cette année."
+    },
+    "sujets_one": "{{count}} sujet",
+    "sujets_other": "{{count}} sujets",
+    "paiements": {
+      "titre": "Paiements",
+      "inscrits_one": "étudiant inscrit",
+      "inscrits_other": "étudiants inscrits",
+      "payants": "{{nombre}} payants, {{pourcentage}}",
+      "restants_one": "{{count}} inscrit n'a pas payé le semestre 1.",
+      "restants_other": "{{count}} inscrits n'ont pas payé le semestre 1."
     }
   },
   "apercu": {
@@ -1453,7 +1511,9 @@
       "empreinte": "Empreinte SHA-256",
       "ouvrir": "Ouvrir le PDF archivé",
       "versionEntete": "Version de l'en-tête"
-    }
+    },
+    "sousTitre_one": "{{count}} document peut être édité avec vos droits.",
+    "sousTitre_other": "{{count}} documents peuvent être édités avec vos droits."
   },
   "e20": {
     "titre": "Comptes et journal",
@@ -1466,7 +1526,10 @@
       "nombre_one": "{{count}} compte",
       "nombre_other": "{{count}} comptes",
       "actifs_one": "{{count}} actif",
-      "actifs_other": "{{count}} actifs"
+      "actifs_other": "{{count}} actifs",
+      "sousTitre": "{{comptes}}, dont {{actifs}}.",
+      "sousTitreFiltre_one": "{{n}} compte correspond aux filtres.",
+      "sousTitreFiltre_other": "{{n}} comptes correspondent aux filtres."
     },
     "colonnes": {
       "identifiant": "Identifiant",
@@ -1709,7 +1772,11 @@
           "EMPREINTE": "La ligne n° {{ligne}} a été modifiée directement en base ({{lignes}} lignes vérifiées). Prévenez l'administrateur.",
           "CHAINAGE": "La chaîne est rompue à la ligne n° {{ligne}} : une ligne a été supprimée ou insérée directement en base ({{lignes}} lignes vérifiées). Prévenez l'administrateur."
         }
-      }
+      },
+      "sousTitre_one": "{{n}} opération enregistrée, en lecture seule : le journal ne se modifie jamais.",
+      "sousTitre_other": "{{n}} opérations enregistrées, en lecture seule : le journal ne se modifie jamais.",
+      "sousTitreFiltre_one": "{{n}} opération correspond aux filtres.",
+      "sousTitreFiltre_other": "{{n}} opérations correspondent aux filtres."
     },
     "signalees": {
       "titre": "Profils à valider ou signalés",
@@ -1857,8 +1924,11 @@
       "vide": {
         "titre": "Aucun import",
         "texte": "Les fichiers déposés dans l'assistant d'import apparaissent ici, avec leur rapport."
-      }
-    }
+      },
+      "sousTitre_one": "{{n}} import déposé. Cliquez sur une ligne pour revoir son rapport.",
+      "sousTitre_other": "{{n}} imports déposés. Cliquez sur une ligne pour revoir son rapport."
+    },
+    "sousTitre": "Trois étapes : déposer le fichier, vérifier les colonnes, confirmer. Rien n'est enregistré avant la confirmation."
   },
   "e06": {
     "titre": "Étudiants",
@@ -2026,7 +2096,13 @@
       "validation": "Validation",
       "valides": "Tous validés",
       "enAttente_one": "{{count}} acquis en attente de validation",
-      "enAttente_other": "{{count}} acquis en attente de validation"
+      "enAttente_other": "{{count}} acquis en attente de validation",
+      "frise": "Parcours année par année",
+      "creditsAnnee_one": "{{n}} crédit capitalisé",
+      "creditsAnnee_other": "{{n}} crédits capitalisés",
+      "enCours": "Année en cours",
+      "aucunAcquis": "Aucun acquis cette année",
+      "sansInscription": "Année antérieure à l'application"
     },
     "resultats": {
       "titre": "Notes et résultats",
@@ -2091,7 +2167,11 @@
       "matriculeFormat": "Matricule invalide : 2 chiffres, EM, 4 chiffres, 1 lettre (ex. 24EM0215C).",
       "courriel": "Adresse électronique invalide.",
       "invalide": "Valeur obligatoire ou invalide."
-    }
+    },
+    "sousTitre_one": "{{n}} étudiant inscrit en {{annee}}. Cliquez sur une ligne pour ouvrir la fiche.",
+    "sousTitre_other": "{{n}} étudiants inscrits en {{annee}}. Cliquez sur une ligne pour ouvrir la fiche.",
+    "sousTitreFiltre_one": "{{n}} étudiant trouvé en {{annee}}. Cliquez sur une ligne pour ouvrir la fiche.",
+    "sousTitreFiltre_other": "{{n}} étudiants trouvés en {{annee}}. Cliquez sur une ligne pour ouvrir la fiche."
   },
   "e07": {
     "titre": "Inscriptions et paiements",
@@ -2286,7 +2366,8 @@
       "montantPositif": "Le montant doit être supérieur à 0 FCFA.",
       "dateTropAncienne": "La date du versement ne peut pas précéder de plus de 60 jours le début de l'année académique.",
       "dateFuture": "La date du versement ne peut pas être postérieure à aujourd'hui."
-    }
+    },
+    "sousTitre": "{{paye}} versés sur {{du}} de droits universitaires en {{annee}}."
   },
   "e08": {
     "titre": "Autorisations à composer",
@@ -2346,7 +2427,9 @@
       "moratoireValide": "N° {{reference}} jusqu'au {{date}}",
       "moratoireNonValide": "N° {{reference}} jusqu'au {{date}} (non validé : sans effet)",
       "ouvrirSituation": "Ouvrir la situation de l'étudiant"
-    }
+    },
+    "sousTitre_one": "{{count}} étudiant inscrit en {{formation}} ; seuil du semestre {{semestre}} : {{seuil}}.",
+    "sousTitre_other": "{{count}} étudiants inscrits en {{formation}} ; seuil du semestre {{semestre}} : {{seuil}}."
   },
   "e22": {
     "titre": "Parcours et programme",
@@ -2422,7 +2505,8 @@
       "referencePv": "Référence du PV",
       "referencePvPlaceholder": "Ex. PV-L1-2024-007",
       "ajoutSucces": "Acquis enregistré ; il attend la validation du responsable des examens.",
-      "matieres": "Matières"
+      "matieres": "Matières",
+      "frise": "Années et acquis"
     },
     "programme": {
       "titre": "Programme {{annee}}",
@@ -2567,7 +2651,12 @@
         "titre": "Refuser le moratoire n° {{reference}}",
         "consequences": "Le moratoire de {{etudiant}} sera refusé : il n'aura aucun effet sur l'autorisation à composer. Le refus est motivé et conservé au journal.",
         "succes": "Moratoire n° {{reference}} refusé."
-      }
+      },
+      "sousTitre_one": "{{count}} dossier de moratoire en {{annee}}.",
+      "sousTitre_other": "{{count}} dossiers de moratoire en {{annee}}.",
+      "sousTitreAttente_one": "{{count}} dossier de moratoire en {{annee}}, dont {{attente}} en attente de validation.",
+      "sousTitreAttente_other": "{{count}} dossiers de moratoire en {{annee}}, dont {{attente}} en attente de validation.",
+      "duDate": "du {{date}}"
     },
     "nouveau": {
       "titre": "Nouveau moratoire",
@@ -2666,6 +2755,16 @@
       "grille": "Grille de saisie des notes de TD",
       "presence": "Présence et participation de {{matricule}}",
       "cc": "Contrôle continu de {{matricule}}"
+    },
+    "sousTitre": {
+      "attente": "Notes de présence, de participation et de contrôle continu, saisies matière par matière.",
+      "saisies": "Notes saisies : {{notees}} sur {{total}}, il en manque {{manquantes}}.",
+      "completes_one": "La note de TD de l'étudiant est saisie.",
+      "completes_other": "Les {{count}} notes de TD sont saisies.",
+      "clavier": "Entrée ou Tab passe à la cellule suivante."
+    },
+    "puces": {
+      "bareme": "Barème /{{presence}} + /{{cc}} = /20"
     }
   },
   "e10": {
@@ -2687,7 +2786,8 @@
     },
     "bandeau": {
       "ue": "UE {{code}}",
-      "aria": "Épreuve en cours"
+      "aria": "Épreuve en cours",
+      "session": "{{session}}, semestre {{n}}"
     },
     "resume": {
       "aria": "Intervalle et compteurs de l'épreuve",
@@ -2827,6 +2927,10 @@
       "enregistrer": "Enregistrer la plage",
       "enregistree": "Plage de numéros enregistrée.",
       "parFormation": "Par formation"
+    },
+    "sousTitre": {
+      "attente": "Chaque en-tête détaché reçoit son numéro d'anonymat et le matricule écrit par l'étudiant.",
+      "compteurs": "En-têtes saisis : {{saisis}} sur {{inscrits}} inscrits ; reste à saisir : {{restants}}."
     }
   },
   "e11": {
@@ -2908,6 +3012,13 @@
       "texte": "Chaque correction crée une nouvelle version de la note, conservée avec son motif et son auteur dans le journal.",
       "liste": "Notes corrigées",
       "enregistrer": "Enregistrer la correction"
+    },
+    "sousTitre": {
+      "anonyme": "Copies anonymes : aucune identité n'apparaît sur cet écran.",
+      "compteurs": "Copies notées : {{notees}} sur {{copies}}, {{sansNote}} sans note. Aucune identité n'apparaît sur cet écran."
+    },
+    "puces": {
+      "anonyme": "Saisie anonyme"
     }
   },
   "e12": {
@@ -3030,6 +3141,13 @@
       "levee": "Anonymat levé : les notes sont rattachées aux étudiants.",
       "listeTelechargee": "Liste anonymats – notes téléchargée.",
       "listeEnPreparation": "La liste est en préparation : elle sera disponible dans le centre des éditions."
+    },
+    "sousTitre": {
+      "attente": "Les deux pointages de chaque épreuve, puis la levée d'anonymat de la session.",
+      "resume": "Épreuves prêtes : {{pretes}} sur {{total}} ; en attente de pointage : {{enAttente}}."
+    },
+    "tableau": {
+      "titre": "Épreuves de la session"
     }
   },
   "e03": {
@@ -3096,7 +3214,10 @@
           "consequences": "Plus aucune inscription, note ni maquette ne pourra être modifiée dans {{annee}}. Les éditions et la consultation restent possibles.",
           "bouton": "Clôturer l'année"
         }
-      }
+      },
+      "sousTitre_one": "{{n}} année académique enregistrée.",
+      "sousTitre_other": "{{n}} années académiques enregistrées.",
+      "ouverte": "{{annee}} est ouverte."
     },
     "maquette": {
       "titre": "Maquettes pédagogiques {{annee}}",
@@ -3114,7 +3235,14 @@
       "totalAnnuel": "Total annuel de la maquette {{formation}} (Semestres {{semestres}})",
       "et": " et ",
       "credits": "{{n}} crédits",
-      "sansAnnee": "Aucune année académique choisie"
+      "sansAnnee": "Aucune année académique choisie",
+      "sousTitre_one": "{{n}} formation en {{annee}}.",
+      "sousTitre_other": "{{n}} formations en {{annee}}.",
+      "resume": "{{formation}} : {{ues}} et {{matieres}}, {{credits}} sur l'année.",
+      "nbUes_one": "{{n}} UE",
+      "nbUes_other": "{{n}} UE",
+      "nbMatieres_one": "{{n}} matière",
+      "nbMatieres_other": "{{n}} matières"
     },
     "arbre": {
       "titre": "Offre de formation"
@@ -3143,7 +3271,8 @@
       },
       "creee": "L'UE {{code}} est ajoutée.",
       "modifiee": "L'UE {{code}} est modifiée.",
-      "verrouillee": "Des notes sont déjà saisies pour une matière de cette UE : son semestre et ses crédits ne peuvent plus changer."
+      "verrouillee": "Des notes sont déjà saisies pour une matière de cette UE : son semestre et ses crédits ne peuvent plus changer.",
+      "meta": "{{credits}} crédits · Semestre {{semestre}}"
     },
     "matiere": {
       "titre": "Matière",
@@ -3204,7 +3333,6 @@
       "REMPLACEE": "Remplacée"
     },
     "figeeTexte": "Des notes de l'année ont été calculées avec cette version : toute modification crée une nouvelle version, et les calculs déjà enregistrés gardent l'ancienne.",
-    "versionDu": "Version {{version}} · en vigueur à partir du {{date}} · créée par {{auteur}}",
     "revenirVersionCourante": "Revenir à la version courante",
     "enregistrerBrouillon": "Enregistrer le brouillon",
     "soumettre": "Soumettre pour validation",
@@ -3350,7 +3478,8 @@
     "sansAnnee": {
       "titre": "Aucune année académique choisie",
       "texte": "Choisissez une année dans l'en-tête pour afficher son jeu de règles."
-    }
+    },
+    "sousTitre": "Version {{version}}, applicable à partir du {{date}}, créée par {{auteur}}."
   },
   "e19": {
     "titre": "Enseignants et salles",
@@ -3411,7 +3540,9 @@
         "volume": "Volume horaire",
         "compte": "Compte",
         "statut": "Statut"
-      }
+      },
+      "sousTitre_one": "{{n}} enseignant à la faculté, dont {{actifs}} en activité.",
+      "sousTitre_other": "{{n}} enseignants à la faculté, dont {{actifs}} en activité."
     },
     "detail": {
       "compteLie": "Oui ({{compte}})",
@@ -3476,7 +3607,15 @@
       "compteAValider_one": "{{n}} affectation à valider",
       "compteAValider_other": "{{n}} affectations à valider",
       "repriseFaite_one": "{{n}} affectation de {{annee}} est reprise, à valider.",
-      "repriseFaite_other": "{{n}} affectations de {{annee}} sont reprises, à valider."
+      "repriseFaite_other": "{{n}} affectations de {{annee}} sont reprises, à valider.",
+      "sousTitre_one": "{{n}} matière en {{formation}} ; {{avec}} avec responsable.",
+      "sousTitre_other": "{{n}} matières en {{formation}} ; {{avec}} avec responsable.",
+      "sousTitreSans_one": "{{n}} reste sans responsable.",
+      "sousTitreSans_other": "{{n}} restent sans responsable.",
+      "sousTitreAValider_one": "{{n}} affectation attend sa validation.",
+      "sousTitreAValider_other": "{{n}} affectations attendent leur validation.",
+      "sousTitreFormations_one": "{{n}} formation en {{annee}}.",
+      "sousTitreFormations_other": "{{n}} formations en {{annee}}."
     },
     "affectation": {
       "titre": "Affecter un enseignant",
@@ -3738,6 +3877,12 @@
       "mention": "Mention du pied de page",
       "elements": "Éléments automatiques du pied",
       "aucun": "Aucun"
+    },
+    "sousTitre": {
+      "enVigueur": "La version {{version}} est en vigueur depuis le {{date}}.",
+      "enCours": "La version {{version}} est en préparation ; la version {{vigueur}} reste en vigueur jusqu'à sa validation.",
+      "premiere": "La version {{version}} est en préparation : aucune version n'est encore en vigueur.",
+      "aucune": "Aucune version enregistrée : l'en-tête et le pied des documents se saisissent ici."
     }
   },
   "e27": {
@@ -3875,7 +4020,11 @@
       "applique_one": "Appliqué : {{n}} élément",
       "applique_other": "Appliqué : {{n}} éléments",
       "abandonne": "Abandonné",
-      "enAnalyse": "En analyse"
-    }
+      "enAnalyse": "En analyse",
+      "sousTitre_one": "{{n}} classeur chargé. Un chargement encore en analyse se rouvre d'un clic.",
+      "sousTitre_other": "{{n}} classeurs chargés. Un chargement encore en analyse se rouvre d'un clic."
+    },
+    "sousTitre": "Téléchargez le modèle, remplissez-le dans Excel, puis rechargez-le : rien n'est enregistré avant que vous ayez vérifié l'analyse.",
+    "sousTitreLot": "Classeur {{nom}}, chargé le {{date}} par {{auteur}}."
   }
 }

@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>v6 — Le cycle</title>
+<link rel="stylesheet" href="commun/commun.css" />
+<style>
+/* v6 « Le cycle » : tout s'organise autour du cycle de vie des sessions (ouverte, saisie, contrôlée… verrouillée).
+   Police actuelle, Public Sans, mais avec des graisses de titre fortes. */
+body { --f-titre: 'Public Sans', sans-serif; --w-titre: 900; --f-texte: 'Public Sans', sans-serif; --f-code: 'Public Sans', sans-serif; --rayon: 8px; }
+.titre { letter-spacing: -0.035em; }
+#stage { position: fixed; inset: 0 0 56px 0; overflow: hidden; background: var(--papier); }
+.vert { position: absolute; top: 0; bottom: 0; right: 0; width: 100%; z-index: 3; overflow: hidden; color: #fff;
+  background: radial-gradient(100% 120% at 100% 0%, var(--foret-3) 0%, var(--foret) 40%, var(--nuit) 100%); transition: width 720ms cubic-bezier(.7, 0, .2, 1); }
+#stage[data-mode='login'] .vert { width: 58%; }
+#stage[data-mode='app'] .vert { width: 0; }
+.couche { position: absolute; opacity: 0; visibility: hidden; transition: opacity 220ms ease-out, visibility 0s linear 220ms; }
+#stage[data-mode='splash'] .v-splash, #stage[data-mode='login'] .v-login, #stage[data-mode='login'] .c-blanc, #stage[data-mode='app'] .c-app { opacity: 1; visibility: visible; transition: opacity 400ms ease-out 320ms, visibility 0s; }
+#stage[data-mode='splash'] .v-splash { transition: none; }
+
+/* La carte du cycle : ligne principale (session normale), boucle dorée (rattrapage : PV provisoire, délibération). */
+.carte-cycle { position: absolute; left: 50%; top: 50%; width: 680px; height: 236px; margin: -118px 0 0 -340px; }
+.carte-cycle svg { width: 100%; height: 100%; overflow: visible; }
+.carte-cycle text { font: 600 13px 'Public Sans', sans-serif; fill: var(--nav); }
+.carte-cycle .st { fill: var(--nuit); stroke: #fff; stroke-width: 3; }
+.carte-cycle .st-b { fill: var(--nuit); stroke: var(--or-2); stroke-width: 3; }
+.v-splash-on .carte-cycle .st { animation: allumer 300ms ease-out both; }
+@keyframes allumer { to { fill: var(--or); stroke: var(--or); } }
+.voyageur { offset-path: path('M20,70 L640,70'); offset-distance: 0%; }
+#stage[data-mode='login'] .voyageur { animation: voyage 2.6s cubic-bezier(.45, 0, .2, 1) 700ms both; }
+@keyframes voyage { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+.v-haut { left: 0; right: 0; bottom: calc(50% + 140px); display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+.v-bas { left: 0; right: 0; top: calc(50% + 136px); text-align: center; }
+.sp-logos { display: flex; gap: 12px; }
+.sp-logos .disque { width: 68px; height: 68px; }
+.sp-nom { margin: 0; font-size: 26px; line-height: 32px; }
+.sp-etat { margin: 0; font-size: 13px; color: rgb(220 232 224 / 70%); }
+.lg-titre { margin: 0; font-size: 30px; line-height: 36px; }
+.lg-sous { margin: 6px 0 0; color: var(--nav); font-size: 15px; }
+.legende { display: inline-flex; gap: 26px; font-size: 13px; color: var(--nav); }
+.legende span { display: inline-flex; align-items: center; gap: 8px; }
+.legende i { width: 26px; height: 4px; border-radius: 4px; background: var(--sauge-2); }
+.legende i.or { background: var(--or-2); }
+
+/* Zone blanche de connexion */
+.c-blanc { left: 0; top: 0; bottom: 0; width: 42%; background: #fff; display: flex; flex-direction: column; padding: 30px 48px 24px; }
+.bl-haut { display: flex; align-items: center; gap: 10px; }
+.bl-haut .disque { width: 44px; height: 44px; box-shadow: 0 0 0 1px var(--trait); }
+.bl-haut p { margin: 0; }
+.bl-fac { font-weight: 800; font-size: 14px; line-height: 18px; max-width: 240px; }
+.bl-univ { font-size: 13px; color: var(--encre-2); }
+.bl-haut .langues { margin-left: auto; background: var(--papier); border: 1px solid var(--trait); }
+.bl-haut .langues button { color: var(--encre-2); padding: 5px 10px; }
+.bl-haut .langues button[aria-pressed='true'] { background: #fff; color: var(--foret); box-shadow: 0 0 0 1px var(--trait); }
+.bl-centre { flex: 1; display: grid; align-items: center; }
+.bl-form { max-width: 380px; width: 100%; }
+.bl-form h1 { margin: 0; font-size: 40px; line-height: 44px; color: var(--nuit); }
+.bl-form .invit { margin: 6px 0 0; color: var(--encre-2); }
+.f-connexion, .f-mdp { margin-top: 20px; display: flex; flex-direction: column; gap: 14px; }
+.f-connexion .champs { display: flex; flex-direction: column; gap: 14px; }
+.bandeau:empty { display: none; }
+.oubli { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.bl-pied { margin: 0; font-size: 13px; color: var(--encre-2); }
+.jauge { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; position: relative; height: 14px; margin-bottom: 2px; }
+.jauge::before { content: ''; position: absolute; left: 7px; right: 7px; top: 5px; height: 4px; background: var(--gris); border-radius: 4px; }
+.jauge span { position: relative; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid var(--gris-4); justify-self: center; }
+.jauge span.ok { background: var(--actif); border-color: var(--actif); }
+
+/* Application : rail d'icônes */
+.c-app { inset: 0; display: flex; }
+.rail { width: 96px; flex-shrink: 0; background: linear-gradient(180deg, var(--foret) 0%, var(--nuit) 100%); color: var(--nav); display: flex; flex-direction: column; align-items: stretch; padding: 14px 8px 12px; gap: 4px; }
+.rail .disque { width: 44px; height: 44px; align-self: center; margin-bottom: 14px; }
+.r-lien { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 9px 4px 8px; border-radius: 10px; border: 0; background: none; color: var(--nav); font-size: 12px; line-height: 15px; font-weight: 600; text-align: center; cursor: pointer; }
+.r-lien .ms { font-size: 22px; }
+.r-lien:hover { background: rgb(255 255 255 / 8%); color: #fff; }
+.r-lien.actif { background: rgb(255 255 255 / 13%); color: #fff; font-weight: 800; }
+.r-lien.actif::before { content: ''; position: absolute; left: -8px; top: 10px; bottom: 10px; width: 4px; border-radius: 0 4px 4px 0; background: var(--or); }
+.r-compte { margin-top: auto; position: relative; display: flex; justify-content: center; }
+.r-ini { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--or); color: var(--nuit); font-weight: 900; font-size: 14px; border: 0; cursor: pointer; }
+.r-ini[aria-expanded='true'] { box-shadow: 0 0 0 3px rgb(255 255 255 / 35%); }
+.pop { position: absolute; left: 62px; bottom: 0; width: 250px; background: #fff; color: var(--encre); border-radius: 12px; padding: 6px; z-index: 20; box-shadow: 0 18px 40px rgb(0 0 0 / 35%); }
+.pop .qui { padding: 8px 10px 10px; border-bottom: 1px solid var(--trait-2); margin-bottom: 4px; }
+.pop .qui strong { display: block; font-size: 14px; }
+.pop .qui span { font-size: 13px; color: var(--encre-2); }
+.pop button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border: 0; background: none; border-radius: 8px; cursor: pointer; text-align: left; font-size: 14px; }
+.pop button:hover, .pop button.survol { background: var(--papier); }
+.pop .sortir { color: var(--brique); font-weight: 700; }
+.zone { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ha { height: 60px; flex-shrink: 0; display: flex; align-items: center; gap: 12px; padding: 0 36px; background: #fff; border-bottom: 1px solid var(--trait); }
+.ha-fil { font-size: 14px; color: var(--encre-2); }
+.ha-fil strong { color: var(--encre); }
+.ha .langues { margin-left: auto; background: var(--papier); border: 1px solid var(--trait); }
+.ha .langues button { color: var(--encre-2); }
+.ha .langues button[aria-pressed='true'] { background: #fff; color: var(--foret); box-shadow: 0 0 0 1px var(--trait); }
+.contenu { flex: 1; overflow-y: auto; padding: 28px 36px 40px; }
+.page { max-width: 1120px; display: flex; flex-direction: column; gap: 22px; }
+.tete h1 { margin: 0; font-size: 40px; line-height: 44px; color: var(--nuit); }
+.tete p { margin: 6px 0 0; font-size: 16px; color: var(--encre-2); }
+.session { background: #fff; border-radius: 14px; box-shadow: 0 0 0 1px var(--trait); padding: 20px 24px 18px; }
+.session-tete { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.session-tete h2 { margin: 0; font-size: 20px; line-height: 26px; color: var(--nuit); letter-spacing: -0.02em; }
+.session-tete span { font-size: 14px; color: var(--encre-2); }
+.ligne { list-style: none; margin: 18px 0 4px; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.ligne li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; font-size: 13px; line-height: 16px; color: var(--encre-2); }
+.ligne li::before { content: ''; position: absolute; top: 8px; right: 50%; left: -50%; height: 4px; background: var(--trait); z-index: 0; }
+.ligne li:first-child::before { display: none; }
+.ligne li.fait::before, .ligne li.ici::before { background: var(--actif); }
+.ligne .pt { position: relative; z-index: 1; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 3px solid var(--gris-4); }
+.ligne li.fait .pt { background: var(--actif); border-color: var(--actif); }
+.ligne li.ici .pt { background: var(--or); border-color: var(--or); box-shadow: 0 0 0 6px rgb(201 162 39 / 25%); }
+.ligne li.ici { color: var(--encre); font-weight: 800; }
+.ligne li.boucle .pt { border-style: dashed; }
+.ici-bloc { margin-top: 16px; border-radius: 10px; background: var(--or-pale); padding: 4px 6px; }
+.ici-titre { margin: 8px 10px 4px; font-size: 14px; color: var(--or-encre); font-weight: 700; }
+.travail { list-style: none; margin: 0; padding: 0; }
+.travail li { display: grid; grid-template-columns: 56px 1fr auto auto; gap: 14px; align-items: center; padding: 9px 10px; border-radius: 8px; }
+.travail li + li { border-top: 1px solid rgb(110 86 11 / 12%); }
+.travail .n { font-size: 26px; line-height: 28px; font-weight: 900; letter-spacing: -0.04em; color: var(--foret); text-align: right; }
+.travail .lib { font-weight: 700; font-size: 15px; }
+.travail .ou { font-size: 13px; color: var(--encre-2); }
+.rien { margin: 14px 0 0; font-size: 14px; color: var(--encre-2); }
+.deux { display: grid; grid-template-columns: 1.4fr 1fr; gap: 22px; align-items: start; }
+.bloc { background: #fff; border-radius: 14px; box-shadow: 0 0 0 1px var(--trait); padding: 16px 20px; }
+.bloc h2 { margin: 0 0 6px; font-size: 18px; line-height: 24px; color: var(--nuit); letter-spacing: -0.02em; }
+.bloc .travail li + li { border-top-color: var(--trait-2); }
+.chiffres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 8px; }
+.chiffres strong { display: block; font-size: 30px; line-height: 34px; font-weight: 900; letter-spacing: -0.04em; color: var(--nuit); }
+.chiffres span { font-size: 13px; line-height: 17px; color: var(--encre-2); }
+.outils { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--trait-2); }
+.rech { display: flex; align-items: center; gap: 8px; height: 40px; width: 320px; padding: 0 12px; border-radius: 8px; border: 1.5px solid var(--gris-4); color: var(--encre-2); background: #fff; }
+.niv { display: inline-flex; gap: 4px; padding: 3px; border-radius: 8px; background: var(--papier); border: 1px solid var(--trait); }
+.niv button { border: 0; background: none; border-radius: 6px; padding: 6px 11px; font-size: 13px; font-weight: 700; color: var(--encre-2); cursor: pointer; }
+.niv button[aria-pressed='true'] { background: #fff; color: var(--foret); box-shadow: 0 0 0 1px var(--trait); }
+.pagin { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-top: 1px solid var(--trait-2); font-size: 13px; color: var(--encre-2); }
+.tab tbody tr { cursor: pointer; }
+.tab tbody tr:hover td { background: #FBFBFB; }
+</style>
+</head>
+<body>
+<div id="stage" data-mode="splash">
+  <div class="couche c-app"><nav class="rail" id="rail" aria-label="Navigation principale"></nav><div class="zone"><header class="ha" id="ha"></header><main class="contenu" id="contenu"></main></div></div>
+  <div class="couche c-blanc" id="cBlanc"></div>
+  <div class="vert" id="vert">
+    <div class="couche v-haut v-splash" id="vSplashHaut"></div>
+    <div class="couche v-haut v-login" id="vLoginHaut"></div>
+    <div class="carte-cycle" id="carte"></div>
+    <div class="couche v-bas v-splash" id="vSplashBas"></div>
+    <div class="couche v-bas v-login" id="vLoginBas"></div>
+  </div>
+</div>
+<script src="commun/commun.js"></script>
+<script>
+const { $, $$, ic, T, etat } = P;
+const st = $('#stage');
+
+/* Carte du cycle : stations de la session normale sur la ligne, boucle du rattrapage en dessous (PV provisoire, délibération). */
+function carteCycle(l) {
+  const E = l === 'en'
+    ? { OUVERTE: 'Open', SAISIE: 'Entry', CONTROLEE: 'Checked', ANONYMAT_LEVE: 'De-anonymised', CALCULEE: 'Calculated', PV_PROVISOIRE: 'Provisional report', DELIBEREE: 'Deliberated', PUBLIEE: 'Published', VERROUILLEE: 'Locked' }
+    : P.ETATS;
+  const ligne = [['OUVERTE', 20], ['SAISIE', 112], ['CONTROLEE', 204], ['ANONYMAT_LEVE', 296], ['CALCULEE', 388], ['PUBLIEE', 556], ['VERROUILLEE', 640]];
+  const boucle = [['PV_PROVISOIRE', 432, 164], ['DELIBEREE', 512, 164]];
+  return `<svg viewBox="0 0 680 236" role="img" aria-label="${l === 'en' ? 'Life cycle of a session' : "Cycle de vie d'une session"}">
+    <path d="M388,70 C388,140 404,164 432,164 L512,164 C540,164 556,140 556,70" fill="none" stroke="#E5CB66" stroke-width="4" stroke-dasharray="2 7" stroke-linecap="round"/>
+    <path d="M20,70 L640,70" fill="none" stroke="#A9CDB6" stroke-width="4" stroke-linecap="round"/>
+    ${ligne.map(([e, x], i) => `<circle class="st" cx="${x}" cy="70" r="9" style="animation-delay:${200 + i * 300}ms"/><text x="${x}" y="${[1, 3, 6].includes(i) ? 106 : 44}" text-anchor="middle">${E[e]}</text>`).join('')}
+    ${boucle.map(([e, x, y]) => `<circle class="st-b" cx="${x}" cy="${y}" r="8"/><text x="${x}" y="${y + 32}" text-anchor="middle">${E[e]}</text>`).join('')}
+    <circle class="voyageur" r="6" fill="#C9A227"/></svg>`;
+}
+function rendreVert() {
+  const l = etat.lang;
+  $('#vert').classList.remove('v-splash-on');
+  $('#carte').innerHTML = carteCycle(l);
+  $('#vSplashHaut').innerHTML = `<div class="sp-logos">${P.logos()}</div><p class="sp-nom titre">${P.ENTETE.nomFaculteFr}</p>`;
+  $('#vSplashBas').innerHTML = `<p class="sp-etat" role="status">Chargement de l'application</p>`;
+  $('#vLoginHaut').innerHTML = `<div><p class="lg-titre titre">${l === 'en' ? 'One path for every session' : 'Chaque session suit le même chemin'}</p>
+    <p class="lg-sous">${l === 'en' ? 'From opening to locking, the application follows each step.' : "De l'ouverture au verrouillage, l'application suit chaque étape."}</p></div>`;
+  $('#vLoginBas').innerHTML = `<div class="legende"><span><i></i>${l === 'en' ? 'Regular session' : 'Session normale'}</span><span><i class="or"></i>${l === 'en' ? 'Resit session: provisional report, then deliberation' : 'Session de rattrapage : PV provisoire, puis délibération'}</span></div>`;
+}
+function cadre(contenu) {
+  const l = etat.lang;
+  return `<div class="bl-haut">${P.logos(l)}<div><p class="bl-fac">${P.nomFac(l)}</p><p class="bl-univ">${P.nomUniv(l)}</p></div>${P.langues()}</div>
+    <div class="bl-centre"><div class="bl-form">${contenu}</div></div><p class="bl-pied">${T[l].app}</p>`;
+}
+function rendreConnexion(type) {
+  const t = T[etat.lang];
+  rendreVert();
+  $('#cBlanc').innerHTML = cadre(`<h1 class="titre" lang="${etat.lang}">${t.titre}</h1><p class="invit">${t.invitation}</p>${P.formConnexion(type)}`);
+  P.lierLangues(() => rendreConnexion(type));
+  P.lierConnexion({ ok: () => P.aller(3, { depuisConnexion: true }), premier: () => P.aller(2, { garder: true }) });
+}
+function rendreMotDePasse() {
+  const t = T[etat.lang].mdp;
+  rendreVert();
+  $('#cBlanc').innerHTML = cadre(`<h1 class="titre" style="font-size:32px;line-height:38px">${t.titre}</h1><p class="invit">${t.texte}</p>${P.formMotDePasse()}`);
+  P.lierLangues(rendreMotDePasse);
+  P.lierMotDePasse(() => P.aller(3, { depuisConnexion: true }));
+}
+
+/* Application */
+function rendreRail(actif, ouvert = false) {
+  const items = P.MENU.map((m) => `<button type="button" class="r-lien ${m.libelle === actif ? 'actif' : ''}" ${m.libelle === actif ? 'aria-current="page"' : ''} ${m.etape !== undefined ? `data-etape="${m.etape}"` : ''}>${ic(m.icone)}<span>${m.libelle}</span></button>`).join('');
+  $('#rail').innerHTML = `<span class="disque"><img src="../../../apps/web/src/assets/logo-fseg.png" alt="FSEG"></span>${items}
+    <div class="r-compte"><button type="button" class="r-ini" id="ini" aria-haspopup="menu" aria-expanded="${ouvert}" aria-label="Menu du compte : ${P.MOI.prenoms} ${P.MOI.nom}">${P.MOI.initiales}</button>
+      ${ouvert ? `<div class="pop" role="menu"><div class="qui"><strong>${P.MOI.prenoms} ${P.MOI.nom}</strong><span>${P.MOI.profil}</span></div>
+        <button role="menuitem">${ic('translate')}Langue : Français</button><button role="menuitem" class="sortir" id="sortir">${ic('logout')}Se déconnecter</button></div>` : ''}</div>`;
+  $$('#rail [data-etape]').forEach((b) => b.addEventListener('click', () => P.aller(Number(b.dataset.etape), { direct: true })));
+  $('#ini').addEventListener('click', () => rendreRail(actif, !ouvert));
+  $('#sortir')?.addEventListener('click', deconnecter);
+}
+function rendreEntete(page) {
+  $('#ha').innerHTML = `<span class="ha-fil">FSEG, année <strong>${P.TABLEAU.annee.libelle}</strong> : ${page}</span>
+    <div class="langues" role="group" aria-label="Langue"><button aria-pressed="true">FR</button><button aria-pressed="false">EN</button></div>`;
+}
+const ligneTravail = (c) => `<li><span class="n">${c.compteur}</span><span><span class="lib">${P.libelleCarte(c)}</span><br><span class="ou">${P.ECRANS[c.ecran]}${c.details.length ? ` : ${c.details.map((d) => d.code).join(', ')}` : ''}</span></span>
+  <span></span><button class="btn btn-plein" aria-label="Ouvrir : ${P.libelleCarte(c)}">Ouvrir</button></li>`;
+function accueil(sil) {
+  const tb = P.TABLEAU;
+  const tete = `<div class="tete"><h1 class="titre">Bonjour, ${tb.utilisateur.prenoms}</h1><p>${tb.profils[0].libelle}. Voici où en sont les sessions et ce qui vous attend dans chacune.</p></div>`;
+  if (sil) return `<div class="page" aria-busy="true">${tete}${'<div class="session"><span class="sq" style="height:20px;width:280px"></span><span class="sq" style="height:40px;margin-top:22px"></span></div>'.repeat(2)}<p class="sr" role="status">Chargement</p></div>`;
+  const sessions = tb.sessions.map((s) => {
+    const cyc = P.CYCLES[s.type], r = P.rang(s);
+    const cartes = tb.cartes.filter((c) => c.filtres.session === s.id);
+    return `<section class="session" aria-label="${P.nomSession(s)}"><div class="session-tete"><h2>${P.nomSession(s)}</h2><span>Étape ${r + 1} sur ${cyc.length}, ensuite : ${P.ETATS[cyc[r + 1]].toLowerCase()}</span></div>
+      <ol class="ligne">${cyc.map((e, i) => `<li class="${i < r ? 'fait' : i === r ? 'ici' : ''} ${['PV_PROVISOIRE', 'DELIBEREE'].includes(e) ? 'boucle' : ''}" ${i === r ? 'aria-current="step"' : ''}><span class="pt"></span>${P.ETATS[e]}</li>`).join('')}</ol>
+      ${cartes.length ? `<div class="ici-bloc"><p class="ici-titre">À faire pour cette session</p><ul class="travail">${cartes.map(ligneTravail).join('')}</ul></div>` : '<p class="rien">Rien à faire pour vous à cette étape.</p>'}</section>`;
+  }).join('');
+  const hors = tb.cartes.filter((c) => !c.filtres.session);
+  const i = tb.indicateurs;
+  return `<div class="page arrive">${tete}${sessions}<div class="deux">
+    <section class="bloc"><h2>En dehors des sessions</h2><ul class="travail">${hors.map(ligneTravail).join('')}</ul></section>
+    <section class="bloc"><h2>Indicateurs clés</h2><div class="chiffres"><div><strong>${i.inscrits}</strong><span>étudiants inscrits</span></div>
+      <div><strong>${P.pct(i.payantsS1, i.inscrits)} %</strong><span>payants au semestre 1 (${i.payantsS1})</span></div><div><strong>${P.pct(i.payantsS2, i.inscrits)} %</strong><span>payants au semestre 2 (${i.payantsS2})</span></div></div></section></div></div>`;
+}
+function etudiants(sil) {
+  return `<div class="page" style="max-width:none"><div class="tete"><h1 class="titre">Étudiants</h1><p>365 étudiants inscrits en 2026-2027.</p></div>
+    <section class="bloc" style="padding:0;overflow:hidden"><div class="outils"><span class="rech">${ic('search')}Matricule, nom ou prénom</span>
+      <div class="niv" role="group" aria-label="Niveau">${['Tous', 'L1', 'L2', 'L3', 'M1', 'M2'].map((x, k) => `<button aria-pressed="${k === 0}">${x}</button>`).join('')}</div></div>
+      ${P.tableEtudiants(sil)}<div class="pagin"><span>1 à 10 sur 365</span><span>${ic('chevron_left')} ${ic('chevron_right')}</span></div></section></div>`;
+}
+function versApplication(actif, ecran, { anime = false, silhouette = 0 } = {}) {
+  rendreRail(actif); rendreEntete(actif);
+  P.mode(st, 'app', anime);
+  const c = $('#contenu');
+  if (silhouette) { c.innerHTML = ecran(true); P.plusTard(() => { c.innerHTML = ecran(false); }, silhouette); } else c.innerHTML = ecran(false);
+  c.scrollTop = 0;
+}
+function deconnecter() { rendreConnexion('deconnecte'); P.mode(st, 'login', true); }
+
+P.scenario({
+  nom: 'v6 Le cycle', fichier: 'parcours-v6-cycle.html',
+  police: "Public Sans, la police actuelle, gardée : la proposition change la structure, pas la typographie. Titres en graisse 900, plus serrés, pour la hiérarchie.",
+  etapes: [
+    { titre: 'Démarrage', resume: "Les stations du cycle d'une session s'allument une à une pendant le chargement.",
+      idee: "Le motif de cette proposition est le vrai cycle de vie des sessions, tel que les règles de gestion le décrivent : ouverte, saisie, contrôlée, anonymat levé, calculée, publiée, verrouillée ; le rattrapage passe en plus par le PV provisoire et la délibération. Au démarrage, les stations s'allument une à une.",
+      utilise: ["États de session et leurs libellés (etatsSession dans fr.json et en.json)", "Affiché depuis index.html avant le chargement du code : aucune route nouvelle"],
+      entrer: () => { rendreVert(); $('#vert').classList.remove('v-splash-on'); void $('#vert').offsetWidth; $('#vert').classList.add('v-splash-on'); P.mode(st, 'splash', false); P.plusTard(() => P.aller(1, { depuisSplash: true }), 2900); } },
+    { titre: 'Connexion', resume: 'Le panneau vert se range à droite avec la carte du cycle ; un point d\'or la parcourt.',
+      idee: "À droite, ce que l'application fait, en une image : le chemin d'une session, avec la boucle du rattrapage. Un point d'or le parcourt une fois. À gauche, l'identité et un formulaire simple : libellés visibles, erreurs au-dessus, blocage avec l'heure.",
+      essai: "N'importe quel identifiant. Mot de passe « essai » pour entrer, « premier » pour le mot de passe provisoire, « inactif » pour un compte désactivé, autre chose pour l'erreur (trois fois : blocage).",
+      utilise: ["En-tête public : noms et logos", "Réponses de la connexion : identifiants refusés, TROP_DE_TENTATIVES avec l'heure, COMPTE_INACTIF", 'Textes de e01 et états de session en français et en anglais'],
+      entrer: (o) => { rendreConnexion(); P.mode(st, 'login', !!o.depuisSplash); $('#ident')?.focus(); } },
+    { titre: 'Premier accès', resume: 'Les quatre règles du mot de passe sont quatre stations à atteindre.',
+      idee: 'Même écran. La jauge reprend le dessin des stations : chaque règle respectée allume la sienne.',
+      utilise: ['Changement obligatoire du mot de passe provisoire (PageMotDePasse) et ses quatre critères'],
+      entrer: (o) => { rendreMotDePasse(); P.mode(st, 'login', !!o.garder); $('#n1').focus(); } },
+    { titre: 'Tableau de bord', resume: 'Une ligne par session, la station actuelle en or, et sous elle ce qu\'il reste à faire pour cette session.',
+      idee: "Le panneau vert s'efface ; un rail d'icônes étroit le remplace et laisse la place aux sessions. Chaque session est une ligne de stations : faites, actuelle, à venir. Le travail est rangé sous la session qu'il concerne, grâce au filtre de session que portent déjà les cartes. Ce qui ne dépend d'aucune session est regroupé à part.",
+      utilise: ['GET /tableau-de-bord : sessions (type, état), cartes avec leur filtre de session, détails par matière, indicateurs (droit F-47)', 'Ordre des états : règles de gestion, section « États de session » (le rattrapage ajoute PV provisoire et délibérée)', 'Menu filtré par les droits (menu.ts), en rail d\'icônes'],
+      entrer: (o) => versApplication('Tableau de bord', accueil, { anime: !!o.depuisConnexion, silhouette: o.direct ? 0 : 1200 }) },
+    { titre: 'Étudiants', resume: 'Le rail étroit laisse toute la largeur à la liste ; les silhouettes gardent la place des lignes.',
+      idee: "Le rail occupe 96 pixels au lieu de 240 : la liste respire. L'en-tête rappelle l'année et la page.",
+      utilise: ['GET /etudiants (LigneEtudiant) : matricule, identité, âge, inscription, paiement (droit F-14), secours non confirmé'],
+      entrer: () => versApplication('Étudiants', etudiants, { silhouette: 1100 }) },
+    { titre: 'Déconnexion', resume: 'Les initiales en bas du rail ouvrent le compte ; la sortie ramène le panneau du cycle.',
+      idee: "Le compte (nom, profil, langue, déconnexion) est derrière les initiales. À la sortie, le panneau vert revient avec la carte du cycle et un message de confirmation.",
+      utilise: ["Déconnexion existante ; le message demande seulement un paramètre dans l'adresse de /connexion"],
+      entrer: () => { versApplication('Tableau de bord', accueil); rendreRail('Tableau de bord', true); P.plusTard(() => $('#sortir')?.classList.add('survol'), 700); P.plusTard(deconnecter, 1500); } },
+    { titre: 'Session expirée', resume: 'Retour à la connexion avec le message existant.',
+      idee: "Message en or, au-dessus du formulaire. Après connexion, l'application revient à la page demandée.",
+      utilise: ['Redirection existante vers /connexion?expiree=1&retour=…', 'Texte e01.sessionExpiree'],
+      entrer: () => { rendreConnexion('expiree'); P.mode(st, 'login', false); } },
+  ],
+});
+</script>
+</body>
+</html>

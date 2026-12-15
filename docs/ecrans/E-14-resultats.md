@@ -29,6 +29,8 @@
 
 ## Réalisation de l'interface (12/12/2026)
 
+Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, titres en serif, badges en pastilles, champs arrondis ; phrase-résumé tirée de la session ; filtres dans la carte de la liste ; choix de la vue à droite du titre de la liste ; effectifs en grands chiffres serif ; matricules en chasse fixe, NOM en gras ; légende sous la liste.
+
 Écran `/resultats` et `/sessions/{id}/resultats` branché sur `GET /sessions/{id}/resultats` (vue par matière) et `GET /sessions/{id}/resultats/ue` (vues UE et semestre). Les listes de matières et d'UE viennent des résultats servis, ce qui respecte le périmètre ENS sans droit sur la maquette. L'impression renvoie vers É-17 (`/editions?type=RESULTATS_MATIERE&session=…&matiere=…` ou `&ue=…`), avec F-29 E.
 
 Écarts avec la fiche, la maquette et le serveur :

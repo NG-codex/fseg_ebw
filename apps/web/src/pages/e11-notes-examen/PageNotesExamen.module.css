@@ -1,22 +1,10 @@
-/* É-11 (mockups V29, V42): counter bar above the grid, correction modal. */
+/* É-11 (mockups V29, V42, v3 "Saisie des notes"): toolbar above the grid, correction modal. */
 .barre {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
-  background: var(--fseg-surface-card);
-  padding: 12px 20px;
-}
-.compteur {
-  margin: 0;
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 600;
-  color: var(--fseg-on-surface);
-  font-variant-numeric: tabular-nums;
+  gap: 12px 24px;
 }
 .controles {
   display: flex;
@@ -24,18 +12,23 @@
   align-items: center;
   gap: 24px;
 }
-.separateur {
-  width: 1px;
-  height: 20px;
-  background: var(--fseg-border-hairline);
-}
 .allerA {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   font-size: 14px;
   line-height: 20px;
+  font-weight: 600;
   color: var(--fseg-ink-secondary);
+  white-space: nowrap;
+}
+
+/* Waiting for a choice in the selector, or no épreuve: the message sits in a card, not on the bare page. */
+.attente {
+  border-radius: var(--fseg-radius-carte);
+  background: var(--fseg-surface-card);
+  box-shadow: var(--fseg-ombre-carte);
+  padding: 12px 22px;
 }
 
 .corrections {
@@ -46,7 +39,7 @@
   flex-direction: column;
   gap: 6px;
   border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--fseg-surface);
   padding: 10px 14px;
   max-height: 220px;
@@ -62,8 +55,9 @@
 }
 .correctionLabel {
   min-width: 96px;
+  font-family: var(--fseg-font-code);
   font-weight: 600;
-  color: var(--fseg-primary);
+  color: var(--fseg-on-surface);
 }
 .correctionAvant {
   color: var(--fseg-ink-secondary);

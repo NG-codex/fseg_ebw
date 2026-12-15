@@ -54,6 +54,8 @@ Liste des traductions mémorisées : texte source, langue, traduction, origine, 
 
 ## Réalisation de l'interface (12/12/2026)
 
+Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, titres en serif, badges en pastilles, champs arrondis ; phrase-résumé (version en vigueur, en cours ou première) à la place de la ligne de version ; lignes traduites et aperçu au style commun.
+
 Écran porté sur `/etablissement/versions` (liste, création, `PATCH`, `soumettre`, `valider`), `/etablissement/logos` (dépôt), lecture publique du logo déposé et `/etablissement/entete-public` (en-tête de l'écran de connexion et du menu). Écarts :
 
 - **Onglet « Glossaire de traduction » (F-68)**, pastilles d'origine (glossaire, moteur, saisie) et « Corriger » : absents, le serveur n'a pas de module `traductions` (version 1.1). Les deux langues se saisissent à la main.

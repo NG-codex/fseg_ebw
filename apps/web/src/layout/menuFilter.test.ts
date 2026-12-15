@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { MenuEntry } from './menu';
-import { activeKey, visibleMenu } from './menuFilter';
+import { activeKey, sectionsMenu, visibleMenu } from './menuFilter';
 
 describe('Side menu filtered by rights and delivered phase (V00)', () => {
   it('shows only the entries on which the account has at least one right', () => {
@@ -43,5 +43,28 @@ describe('Side menu filtered by rights and delivered phase (V00)', () => {
     expect(activeKey(menu, '/sessions/abc/epreuves/def/notes')).toBe('saisieNotes');
     expect(activeKey(menu, '/imports/nouveau')).toBe('etudiants');
     expect(activeKey(menu, '/inconnu')).toBeUndefined();
+  });
+});
+
+describe('Side menu headings (v3)', () => {
+  it('groups the entries under Scolarité, Examens and the headings of the grouped entries', () => {
+    const droits = {
+      'F-08': ['L' as const],
+      'F-11': ['E' as const],
+      'F-23': ['E' as const],
+      'F-29': ['L' as const],
+      'F-05': ['E' as const],
+      'F-57': ['L' as const],
+    };
+    const sections = sectionsMenu(visibleMenu(droits, 1)).map((s) => ({
+      titre: s.titre,
+      entrees: s.entrees.map((e) => e.key),
+    }));
+    expect(sections).toEqual([
+      { titre: undefined, entrees: ['tableauDeBord'] },
+      { titre: 'menu.sections.scolarite', entrees: ['etudiants', 'inscriptions'] },
+      { titre: 'menu.sections.examens', entrees: ['evaluations', 'resultats'] },
+      { titre: 'menu.parametrage', entrees: ['etablissement', 'regles'] },
+    ]);
   });
 });

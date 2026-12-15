@@ -35,12 +35,12 @@ export function OngletInscriptions({ etudiant }: { etudiant: FicheEtudiant }) {
             <tbody>
               {inscriptions.map((i) => (
                 <tr key={i.id}>
-                  <td>{i.annee}</td>
+                  <td className={classes.court}>{i.annee}</td>
                   <td>{i.formation}</td>
                   <td>
                     <StatusBadge tone={TON_STATUT[i.statut] ?? 'neutral'}>{t(`e06.statuts.${i.statut}`)}</StatusBadge>
                   </td>
-                  <td>{formatDate(i.date)}</td>
+                  <td className={classes.court}>{formatDate(i.date)}</td>
                   <SiDroit fonction="F-58">
                     <td className={classes.droite}>
                       <Anchor

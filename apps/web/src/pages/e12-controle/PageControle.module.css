@@ -1,21 +1,30 @@
-/* É-12 (mockup V30): table of the épreuves with their two checks, detail modal, lifting footer. */
-.resume {
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--fseg-ink-secondary);
-  font-variant-numeric: tabular-nums;
+/* É-12 (mockup V30, v3 look): table of the épreuves with their two checks, detail modal, lifting footer. */
+.attente {
+  border-radius: var(--fseg-radius-carte);
+  background: var(--fseg-surface-card);
+  box-shadow: var(--fseg-ombre-carte);
+  padding: 12px 22px;
 }
 .matiere {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  max-width: 260px;
+  min-width: 220px;
+  max-width: 320px;
 }
 .matiereTitre {
-  font-size: 13px;
-  line-height: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  font-size: 14px;
+  line-height: 20px;
   font-weight: 600;
-  color: var(--fseg-primary);
+  color: var(--fseg-on-surface);
+}
+.code {
+  font-weight: 600;
+  white-space: nowrap;
 }
 .secondaire {
   display: block;
@@ -30,6 +39,7 @@
 }
 .pointageFait {
   display: block;
+  white-space: nowrap;
   font-size: 13px;
   line-height: 18px;
   font-weight: 600;
@@ -55,10 +65,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  box-shadow: var(--fseg-ombre-carte);
+  border-radius: var(--fseg-radius-carte);
   background: var(--fseg-surface-card);
-  padding: 16px;
+  padding: 20px 22px;
 }
 .avertissements {
   display: flex;
@@ -70,9 +80,9 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  border: 1px solid var(--fseg-warning-border);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--fseg-warning-bg);
+  box-shadow: inset 3px 0 0 var(--fseg-warning-border);
   color: var(--fseg-on-warning-bg);
   padding: 10px 14px;
   font-size: 14px;
@@ -94,7 +104,7 @@
   margin-bottom: 16px;
   padding: 12px 16px;
   border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--fseg-surface);
 }
 .blocTitre {
@@ -131,9 +141,9 @@
 .table th {
   text-align: left;
   padding: 8px 12px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 16px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--fseg-ink-secondary);
   border-bottom: 1px solid var(--fseg-border-hairline);
 }
@@ -149,8 +159,8 @@
   text-align: right;
 }
 .numero {
-  color: var(--fseg-primary);
   font-weight: 600;
+  white-space: nowrap;
 }
 .versions {
   border: 1px solid var(--fseg-gold-accent);

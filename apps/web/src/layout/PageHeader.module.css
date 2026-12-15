@@ -1,49 +1,59 @@
-/* Page header shared by the mockups: breadcrumb, h1 title, actions on the right, bottom-aligned. */
+/* Screen title (v3): serif title, summary sentence, actions on the right, bottom-aligned. */
 .row {
   display: flex;
-  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
+  gap: 16px 24px;
 }
 .titles {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  gap: 4px;
   min-width: 0;
 }
 .breadcrumb {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
-  line-height: 18px;
+  margin-bottom: 6px;
+  font-size: 14px;
+  line-height: 20px;
   color: var(--fseg-ink-secondary);
   flex-wrap: wrap;
 }
 .breadcrumb a {
-  color: inherit;
+  color: var(--fseg-primary);
+  font-weight: 600;
   text-decoration: none;
 }
 .breadcrumb a:hover {
-  color: var(--fseg-primary);
   text-decoration: underline;
 }
 .current {
-  color: var(--fseg-on-surface);
-  font-weight: 500;
+  color: var(--fseg-ink-secondary);
 }
 .title {
-  font-size: 24px;
-  line-height: 32px;
-  font-weight: 700;
-  letter-spacing: -0.25px;
-  color: var(--fseg-primary);
   margin: 0;
+  font-family: var(--fseg-font-titre);
+  font-size: 38px;
+  line-height: 44px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  font-optical-sizing: auto;
+  color: var(--fseg-forest-dark);
+}
+.subtitle {
+  margin: 6px 0 0;
+  max-width: 80ch;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--fseg-ink-secondary);
 }
 .actions {
+  flex: 0 1 auto;
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
   gap: 8px;
 }

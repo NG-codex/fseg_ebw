@@ -1,6 +1,6 @@
 import type { ResultatsMatiere } from '@fseg/contrats';
 import type { ColumnDef } from '@tanstack/react-table';
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TableauListe } from '../../components/TableauListe';
 import { formatNote } from '../../i18n/formats';
@@ -14,11 +14,13 @@ type Props = {
   matiere: ResultatsMatiere['matieres'][number] | undefined;
   lignes: Ligne[];
   loading: boolean;
-  legende: string;
+  /** Filters and view of the list, shown in its card (v3). */
+  filters: ReactNode;
+  actions: ReactNode;
 };
 
 /** Results of one matière: TD mark, exam mark, final mark (calculated or deliberated) and status. */
-export function TableauMatiere({ matiere, lignes, loading, legende }: Props) {
+export function TableauMatiere({ matiere, lignes, loading, filters, actions }: Props) {
   const { t } = useTranslation();
   const avecTd = matiere?.avecTd ?? true;
   const columns = useMemo<ColumnDef<Ligne, unknown>[]>(
@@ -73,7 +75,8 @@ export function TableauMatiere({ matiere, lignes, loading, legende }: Props) {
             })
           : t('e14.tableau.aria')
       }
-      count={legende}
+      filters={filters}
+      actions={actions}
       columns={columns}
       data={lignes}
       getRowId={(l) => `${l.inscriptionId}-${l.matiereId}`}

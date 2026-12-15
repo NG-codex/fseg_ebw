@@ -4,11 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { useEtudiant, useValiderSecours } from '../../api/etudiants';
 import { Banner } from '../../components/Banner';
-import { FenetreDetail } from '../../components/FenetreDetail';
 import { Icon } from '../../components/Icon';
 import { Loading } from '../../components/Loading';
 import { ModalError } from '../../components/ModalError';
 import { notifySuccess } from '../../components/notifications';
+import { PanneauLateral } from '../../components/PanneauLateral';
 import { useDroits } from '../../droits/useDroits';
 import classes from './e06.module.css';
 import { EnteteFiche } from './EnteteFiche';
@@ -26,8 +26,9 @@ type Props = { id: string | null | undefined; onClose: () => void; anneeLibelle:
 type Onglet = { cle: string; visible: boolean; contenu: () => ReactNode };
 
 /**
- * Student record (V17), full-screen modal over the list (rule 9): header, tabs kept in the address
- * (`onglet=`). Payments and results appear when the server sends them (F-14, F-60), the study record with F-60.
+ * Student record (V17) in a side panel beside the list (v3, DA-53; exception to rule 9 decided on 15/12/2026):
+ * header, tabs kept in the address (`onglet=`). Payments and results appear when the server sends them (F-14,
+ * F-60), the study record with F-60. Editing the contact details still opens a centred modal.
  */
 export function FicheEtudiant({ id, onClose, anneeLibelle }: Props) {
   const { t } = useTranslation();
@@ -50,7 +51,11 @@ export function FicheEtudiant({ id, onClose, anneeLibelle }: Props) {
           visible: etudiant.paiements !== null,
           contenu: () => <OngletPaiements etudiant={etudiant} />,
         },
-        { cle: 'parcours', visible: can('F-60'), contenu: () => <OngletParcours etudiantId={etudiant.id} /> },
+        {
+          cle: 'parcours',
+          visible: can('F-60'),
+          contenu: () => <OngletParcours etudiantId={etudiant.id} inscriptions={etudiant.inscriptions} />,
+        },
         { cle: 'resultats', visible: etudiant.resultats !== null, contenu: () => <OngletResultats /> },
         { cle: 'historique', visible: true, contenu: () => <OngletHistorique etudiant={etudiant} /> },
       ].filter((o) => o.visible)
@@ -68,40 +73,35 @@ export function FicheEtudiant({ id, onClose, anneeLibelle }: Props) {
     );
   const aValider = !!etudiant?.secours && !etudiant.secours.valideLe && can('F-08bis', 'V');
 
+  if (!id) return null;
   return (
-    <FenetreDetail
-      opened={!!id}
-      onClose={onClose}
+    <PanneauLateral
       title={t('e06.fiche.titre')}
-      size="full"
+      onClose={onClose}
       error={error}
+      cle={id}
       actions={
-        <>
-          {aValider && (
-            <Button
-              color="forest"
-              leftSection={<Icon name="verified" size={18} />}
-              loading={validation.isPending}
-              onClick={() =>
-                validation.mutate(
-                  { version: etudiant.version },
-                  { onSuccess: () => notifySuccess(t('e06.secours.valide')) },
-                )
-              }
-            >
-              {t('e06.secours.valider')}
-            </Button>
-          )}
-          <Button variant="default" onClick={onClose}>
-            {t('commun.actions.fermer')}
+        aValider && (
+          <Button
+            color="forest"
+            leftSection={<Icon name="verified" size={18} />}
+            loading={validation.isPending}
+            onClick={() =>
+              validation.mutate(
+                { version: etudiant.version },
+                { onSuccess: () => notifySuccess(t('e06.secours.valide')) },
+              )
+            }
+          >
+            {t('e06.secours.valider')}
           </Button>
-        </>
+        )
       }
     >
       <ModalError error={validation.error} />
       {isLoading && <Loading />}
       {etudiant && (
-        <div className={classes.fiche}>
+        <div className={`${classes.fiche} ${classes.ficheLaterale}`}>
           {secoursAConfirmer(etudiant) && <Banner tone="warning">{t('e06.secours.bandeau')}</Banner>}
           <EnteteFiche etudiant={etudiant} inscription={inscriptionCourante(etudiant.inscriptions, anneeLibelle)} />
           <div className={classes.onglets}>
@@ -127,6 +127,6 @@ export function FicheEtudiant({ id, onClose, anneeLibelle }: Props) {
           </div>
         </div>
       )}
-    </FenetreDetail>
+    </PanneauLateral>
   );
 }

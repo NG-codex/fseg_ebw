@@ -33,6 +33,7 @@ export function PageMoratoires() {
   const colonnes = useColonnesMoratoires((moratoire) => setAction({ type: 'valider', moratoire }));
 
   const lignes = data ?? [];
+  const enAttente = lignes.filter((m) => m.statut === 'EN_ATTENTE').length;
   const ouvert = lignes.find((m) => m.id === detail.value);
   const canSaisir = can('F-61', 'E');
   const boutonNouveau = canSaisir && (
@@ -45,6 +46,14 @@ export function PageMoratoires() {
     <>
       <PageHeader
         title={t('e25.moratoires.titre')}
+        subtitle={
+          data &&
+          t(enAttente > 0 ? 'e25.moratoires.sousTitreAttente' : 'e25.moratoires.sousTitre', {
+            count: data.length,
+            annee: label,
+            attente: enAttente,
+          })
+        }
         breadcrumbs={[
           { label: t('e07.titre'), to: can('F-14') ? '/inscriptions' : undefined },
           { label: t('e25.moratoires.titre') },
@@ -56,13 +65,10 @@ export function PageMoratoires() {
       ) : (
         <TableauListe
           ariaLabel={t('e25.moratoires.aria')}
-          title={t('e25.moratoires.liste')}
-          count={data && t('e25.moratoires.compte', { count: data.length, annee: label })}
           columns={colonnes}
           data={lignes}
           getRowId={(m) => m.id}
           loading={isLoading}
-          striped
           onRowClick={(m) => detail.open(m.id)}
           highlightedRowId={highlighted}
           empty={{

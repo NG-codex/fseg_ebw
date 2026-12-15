@@ -1,39 +1,33 @@
-/* É-09 (mockups V27, V27b): summary bar above the TD grid, row state and history. */
+/* É-09 (mockups V27, V27b, v3 look): context chips and the "missing only" switch above the TD grid, row state and
+   history. */
 .synthese {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
-  background: var(--fseg-surface-card);
-  padding: 12px 16px;
+  gap: 12px 24px;
 }
-.compteur {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px;
-  line-height: 20px;
+.puceCode {
   font-weight: 600;
-  color: var(--fseg-on-surface);
-  font-variant-numeric: tabular-nums;
 }
-.aide {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 20px;
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--fseg-ink-secondary);
+
+/* Waiting for a matière, or no student: the message sits in a card, not on the bare page. */
+.attente {
+  border-radius: var(--fseg-radius-carte);
+  background: var(--fseg-surface-card);
+  box-shadow: var(--fseg-ombre-carte);
+  padding: 12px 22px;
 }
+
+/* Grid cells: the matricule in fixed-width figures, the names in the text font (the grid sets its read-only cells
+   in the code font), the surname in bold. */
 .matricule {
-  color: var(--fseg-primary);
-  font-size: 12px;
-  letter-spacing: 0.2px;
   white-space: nowrap;
+}
+.nom {
+  font-family: var(--mantine-font-family);
+  font-weight: 400;
+  letter-spacing: 0;
 }
 .vide {
   color: var(--fseg-ink-secondary);
@@ -43,6 +37,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  font-family: var(--mantine-font-family);
+  letter-spacing: 0;
   white-space: nowrap;
 }
 .version {

@@ -62,7 +62,7 @@ export function TablePaiements({ paiements, onOpen, highlightedId }: Props) {
               </td>
               <td className={classes.nowrap}>{formatDate(p.datePaiement)}</td>
               <td>
-                <span className={classes.receiptNumber}>{p.numeroRecu}</span>
+                <span className={`fseg-code ${classes.receiptNumber}`}>{p.numeroRecu}</span>
               </td>
               <td>{p.banque}</td>
               <td>

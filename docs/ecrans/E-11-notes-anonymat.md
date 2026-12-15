@@ -49,6 +49,8 @@ En complément de la saisie manuelle, qui reste le mode normal et inchangé : mo
 
 ## Réalisation de l'interface (12/12/2026)
 
+Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, titres en serif, badges en pastilles, champs arrondis ; puce « saisie anonyme » ; phrase-résumé avec les compteurs ; numéro d'anonymat en chasse fixe ; aucune identité affichée, comme avant.
+
 Écran `apps/web/src/pages/e11-notes-examen` (routes `/evaluations/notes` et `/sessions/:sessionId/epreuves/:epreuveId/notes`), branché sur `GET /epreuves/{id}/notes`, `PUT /copies/{id}/note`, `POST /epreuves/{id}/terminer-notes` et `POST /editions` (`LISTE_NOTES_ANONYMAT`). En aperçu, l'écran s'affiche vide.
 
 - **Anonymat (invariant 3)** : la grille vient de `GET /epreuves/{id}/notes`, et l'écran vérifie la réponse avec le schéma strict `VueNotesSchema`. Une réponse qui porterait un champ d'identité est refusée : rien n'en est affiché.

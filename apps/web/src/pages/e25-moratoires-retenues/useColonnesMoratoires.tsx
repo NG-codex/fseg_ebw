@@ -5,48 +5,50 @@ import { useTranslation } from 'react-i18next';
 import { StatusBadge } from '../../components/StatusBadge';
 import { useDroits } from '../../droits/useDroits';
 import { formatAmount, formatDate } from '../../i18n/formats';
-import { nomAbrege } from '../e07-inscriptions/libelles';
+import { NomEtudiant } from '../e06-etudiants/NomEtudiant';
 import classes from './E25.module.css';
 import { TON_MORATOIRE } from './statuts';
 
 /**
- * Columns of the moratorium list (mockup V23). The last one validates an active moratorium not yet validated, for an
- * account holding F-61 V; otherwise a dash.
+ * Columns of the moratorium list (mockup V23, v3): the student with his formation, the decision with its date, the
+ * status with who validated it. For an account holding F-61 V, a last column validates a moratorium awaiting it.
  */
 export function useColonnesMoratoires(onValider: (m: Moratoire) => void): ColumnDef<Moratoire, unknown>[] {
   const { t } = useTranslation();
   const { can } = useDroits();
   const peutValider = can('F-61', 'V');
-  return [
+  const colonnes: ColumnDef<Moratoire, unknown>[] = [
     {
       id: 'matricule',
       header: t('e25.moratoires.colonnes.matricule'),
       accessorFn: (m) => m.matricule,
-      cell: ({ row }) => <span className={classes.matricule}>{row.original.matricule}</span>,
+      cell: ({ row }) => <span className={`fseg-code ${classes.nowrap}`}>{row.original.matricule}</span>,
     },
     {
       id: 'nom',
       header: t('e25.moratoires.colonnes.nom'),
       accessorFn: (m) => m.noms,
-      cell: ({ row }) => <span className={classes.name}>{nomAbrege(row.original)}</span>,
-    },
-    {
-      id: 'formation',
-      header: t('e25.moratoires.colonnes.formation'),
-      enableSorting: false,
-      cell: ({ row }) => <span className={classes.secondary}>{row.original.formation}</span>,
+      cell: ({ row }) => (
+        <span className={classes.deuxLignes}>
+          <span className={classes.nowrap}>
+            <NomEtudiant noms={row.original.noms} prenoms={row.original.prenoms} abrege />
+          </span>
+          <span className={classes.secondary}>{row.original.formation}</span>
+        </span>
+      ),
     },
     {
       id: 'reference',
       header: t('e25.moratoires.colonnes.reference'),
       accessorKey: 'referenceDecision',
-      cell: ({ row }) => <span className={classes.nowrap}>{row.original.referenceDecision}</span>,
-    },
-    {
-      id: 'date',
-      header: t('e25.moratoires.colonnes.date'),
-      accessorKey: 'dateDecision',
-      cell: ({ row }) => <span className={classes.nowrap}>{formatDate(row.original.dateDecision)}</span>,
+      cell: ({ row }) => (
+        <span className={classes.deuxLignes}>
+          <span className={`fseg-code ${classes.reference}`}>{row.original.referenceDecision}</span>
+          <span className={classes.secondary}>
+            {t('e25.moratoires.duDate', { date: formatDate(row.original.dateDecision) })}
+          </span>
+        </span>
+      ),
     },
     {
       id: 'echeance',
@@ -79,34 +81,29 @@ export function useColonnesMoratoires(onValider: (m: Moratoire) => void): Column
       id: 'statut',
       header: t('e25.moratoires.colonnes.statut'),
       accessorKey: 'statut',
-      cell: ({ row }) => (
-        <StatusBadge tone={TON_MORATOIRE[row.original.statut]}>
-          {t(`e25.moratoires.statuts.${row.original.statut}`)}
-        </StatusBadge>
-      ),
-    },
-    {
-      id: 'validePar',
-      header: t('e25.moratoires.colonnes.validePar'),
-      enableSorting: false,
       cell: ({ row }) => {
         const m = row.original;
-        if (m.valideLe) return <span className={classes.secondary}>{m.validePar ?? formatDate(m.valideLe)}</span>;
-        return m.statut === 'EN_ATTENTE' ? (
-          <StatusBadge tone="warning">{t('e25.moratoires.nonValide')}</StatusBadge>
-        ) : (
-          <span className={classes.secondary}>—</span>
+        return (
+          <span className={classes.deuxLignes}>
+            <span>
+              <StatusBadge tone={TON_MORATOIRE[m.statut]}>{t(`e25.moratoires.statuts.${m.statut}`)}</StatusBadge>
+            </span>
+            {m.valideLe && <span className={classes.secondary}>{m.validePar ?? formatDate(m.valideLe)}</span>}
+          </span>
         );
       },
     },
-    {
+  ];
+  // The validation column is shown to the accounts that may validate (F-61 V) only.
+  if (peutValider)
+    colonnes.push({
       id: 'validation',
       header: t('e25.moratoires.colonnes.validation'),
       enableSorting: false,
       meta: { alignRight: true },
       cell: ({ row }) => {
         const m = row.original;
-        if (peutValider && m.statut === 'EN_ATTENTE')
+        if (m.statut === 'EN_ATTENTE')
           return (
             <Button
               size="compact-xs"
@@ -120,6 +117,6 @@ export function useColonnesMoratoires(onValider: (m: Moratoire) => void): Column
           );
         return <span className={classes.secondary}>—</span>;
       },
-    },
-  ];
+    });
+  return colonnes;
 }

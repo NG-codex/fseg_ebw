@@ -37,6 +37,8 @@ Nom* (unique), capacité* (entier > 0). Utilisées pour planifier les épreuves 
 
 ## Réalisation de l'interface (12/12/2026)
 
+Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, titres en serif, badges en pastilles, champs arrondis ; phrase-résumé (enseignants, en activité ; matières et responsables pour les affectations) ; recherche dans la carte de la liste ; affectations : une seule carte, cycle et niveau en barres segmentées, boutons « Reprendre » et « Valider la sélection » dans l'en-tête — le lien « N affectations à valider » du bandeau disparaît, le compteur passe dans la phrase et le bouton ouvre la même validation.
+
 Écran porté sur `/enseignants` (liste, détail `?annee=`, création, modification) et `/affectations` (liste, proposition, décision en lot `valider`, `cloturer`, `annuler`, reprise d'une année `reprendre`). Écarts avec la fiche et les maquettes V10, V11, V43, V48 :
 
 - **Salles (V11)** : pas d'écran ni d'onglet, le serveur n'a pas de route `/salles`.

@@ -58,6 +58,8 @@ Aide de l'écran : un gros fichier s'importe en une seule transaction ; pendant 
 
 ## Réalisation de l'interface (12/12/2026)
 
+Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, titres en serif, badges en pastilles, champs arrondis ; phrase-résumé (nombre d'imports déposés) ; statut en barre segmentée, type en liste compacte, filtres dans la carte de la liste ; l'assistant reçoit seulement la phrase sous le titre.
+
 Interface branchée sur les routes `/api/v1/imports` (contrat `LotImportVue`) ; elle reste vide sans serveur.
 
 Écarts avec la fiche et la maquette V19 :

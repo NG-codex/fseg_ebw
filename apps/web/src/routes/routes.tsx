@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ComponentType, type LazyExoticComponent } from 'react';
 import { createBrowserRouter, type RouteObject } from 'react-router-dom';
+import { EcranChargement } from '../components/EcranChargement';
 import { Loading } from '../components/Loading';
 import { NotFoundPage } from '../components/NotFoundPage';
 import { AppLayout } from '../layout/AppLayout';
@@ -241,15 +242,16 @@ export const SCREEN_ROUTES: readonly ScreenRoute[] = [
 const PageConnexion = page(e01, 'PageConnexion');
 const PageMotDePasse = page(e01, 'PageMotDePasse');
 
-const suspended = (Page: LazyPage) => (
-  <Suspense fallback={<Loading />}>
+const suspended = (Page: LazyPage, attente = <Loading />) => (
+  <Suspense fallback={attente}>
     <Page />
   </Suspense>
 );
 
 export const routes: RouteObject[] = [
-  { path: '/connexion', element: suspended(PageConnexion) },
-  { path: '/mot-de-passe', element: suspended(PageMotDePasse) },
+  // Sign-in screens: the start-up screen while their code loads, so that the green never flashes white.
+  { path: '/connexion', element: suspended(PageConnexion, <EcranChargement />) },
+  { path: '/mot-de-passe', element: suspended(PageMotDePasse, <EcranChargement />) },
   {
     element: <AppLayout />,
     children: [

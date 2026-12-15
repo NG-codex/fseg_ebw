@@ -2,8 +2,8 @@
 .carteListe {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  box-shadow: var(--fseg-ombre-carte);
+  border-radius: var(--fseg-radius-carte);
   background: var(--fseg-surface-card);
   overflow: hidden;
 }
@@ -43,6 +43,9 @@
 .secondaire {
   color: var(--fseg-ink-secondary);
 }
+.nowrap {
+  white-space: nowrap;
+}
 
 .disposition {
   display: grid;
@@ -51,8 +54,8 @@
   align-items: start;
 }
 .arbre {
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  box-shadow: var(--fseg-ombre-carte);
+  border-radius: var(--fseg-radius-carte);
   background: var(--fseg-surface-card);
   padding: 20px 16px;
   display: flex;
@@ -61,10 +64,12 @@
 }
 .arbreTitre {
   margin: 0 0 6px;
-  font-size: 16px;
-  line-height: 24px;
+  font-size: 20px;
+  line-height: 26px;
   font-weight: 600;
-  color: var(--fseg-primary);
+  color: var(--fseg-forest-dark);
+  font-family: var(--fseg-font-titre);
+  letter-spacing: -0.01em;
 }
 .cycle {
   border: 0;
@@ -103,7 +108,7 @@
 .feuille {
   border: 1px solid transparent;
   background: none;
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 6px 10px;
   font: inherit;
   font-size: 13px;
@@ -140,8 +145,8 @@
   min-width: 0;
 }
 .carte {
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  box-shadow: var(--fseg-ombre-carte);
+  border-radius: var(--fseg-radius-carte);
   background: var(--fseg-surface-card);
   overflow: hidden;
 }
@@ -152,27 +157,21 @@
   gap: 16px;
   padding: 18px 20px;
 }
-.surtitre {
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 600;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-  color: var(--fseg-ink-secondary);
-}
 .titreFormation {
-  margin: 2px 0 0;
-  font-size: 18px;
-  line-height: 26px;
-  font-weight: 700;
-  color: var(--fseg-primary);
+  margin: 0;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 600;
+  color: var(--fseg-forest-dark);
+  font-family: var(--fseg-font-titre);
+  letter-spacing: -0.01em;
 }
 .ue {
   composes: carte;
 }
 .ueAlerte {
   composes: carte;
-  border-color: var(--fseg-gold-accent);
+  box-shadow: 0 0 0 1px var(--fseg-warning-border);
 }
 .ueEntete {
   display: flex;
@@ -184,22 +183,40 @@
 }
 .ueAlerte .ueEntete {
   background: var(--fseg-warning-bg);
-  flex-direction: column;
-  align-items: flex-start;
-  border-bottom-color: var(--fseg-gold-accent);
+  border-bottom-color: var(--fseg-warning-border);
 }
-.ueTitreLigne {
+.ueTexte {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.ueMeta {
+  display: flex;
   flex-wrap: wrap;
-  gap: 6px 10px;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: 14px;
+  color: var(--fseg-ink-secondary);
+  white-space: nowrap;
+}
+.ueCode {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fseg-primary);
 }
 .ueTitre {
   margin: 0;
-  font-size: 16px;
-  line-height: 24px;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 20px;
+  line-height: 26px;
   font-weight: 600;
-  color: var(--fseg-primary);
+  color: var(--fseg-forest-dark);
+  font-family: var(--fseg-font-titre);
+  letter-spacing: -0.01em;
 }
 .ueActions {
   display: flex;
@@ -216,14 +233,15 @@
   text-align: left;
   cursor: pointer;
   display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
 }
 .ueTitreBouton :global(.material-symbols-outlined),
 .ueTitreBouton > span:last-child {
   color: var(--fseg-ink-secondary);
 }
-.ueTitreBouton:hover {
+.ueTitreBouton:hover > span:nth-child(2) {
   text-decoration: underline;
 }
 .tableau {
@@ -233,10 +251,10 @@
 }
 .tableau th {
   padding: 10px 16px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--fseg-primary);
-  background: var(--fseg-surface);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--fseg-ink-secondary);
+  background: var(--fseg-surface-card);
   border-bottom: 1px solid var(--fseg-border-hairline);
   text-align: left;
   white-space: nowrap;
@@ -251,9 +269,6 @@
 .tableau tbody tr:last-child td {
   border-bottom: 0;
 }
-.tableau tbody tr:nth-child(even) td {
-  background: var(--fseg-surface);
-}
 .cliquable tbody tr {
   cursor: pointer;
 }
@@ -263,7 +278,14 @@
 .codeMatiere {
   font-weight: 600;
   color: var(--fseg-primary);
-  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+.codeBranche {
+  font-size: 12px;
+  color: var(--fseg-ink-secondary);
+}
+.feuilleActive .codeBranche {
+  color: var(--fseg-primary);
 }
 .num {
   text-align: right !important;
@@ -273,6 +295,7 @@
 }
 .enseignant {
   color: var(--fseg-on-surface);
+  white-space: nowrap;
 }
 .total {
   display: flex;
@@ -284,15 +307,18 @@
   color: var(--fseg-ink-secondary);
 }
 .totalValeur {
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--fseg-primary);
+  font-family: var(--fseg-font-titre);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--fseg-forest-dark);
 }
 
 .blocUe {
   padding: 16px;
   border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--fseg-surface);
   display: flex;
   flex-direction: column;
@@ -345,7 +371,7 @@
   gap: 10px;
   padding: 10px 14px;
   border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  border-radius: 10px;
   cursor: pointer;
   font-size: 13px;
   font-weight: 600;
@@ -360,7 +386,7 @@
   gap: 10px;
   padding: 12px 14px;
   border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--fseg-surface);
   font-size: 13px;
   line-height: 18px;

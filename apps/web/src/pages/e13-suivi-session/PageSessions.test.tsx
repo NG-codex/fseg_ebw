@@ -57,7 +57,7 @@ describe('É-13 Sessions d’examen', { timeout: 60_000 }, () => {
     expect(await screen.findByText('Session normale – S1')).toBeInTheDocument();
     expect(screen.getByText('Session de rattrapage – S1')).toBeInTheDocument();
     expect(screen.getByText('Publiée')).toBeInTheDocument();
-    expect(screen.getByText('2 sessions')).toBeInTheDocument();
+    expect(screen.getByText("2 sessions pour l'année 2026-2027.")).toBeInTheDocument();
     // Read-only: no creation.
     expect(screen.queryByRole('button', { name: 'Nouvelle session' })).not.toBeInTheDocument();
   });

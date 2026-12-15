@@ -39,3 +39,26 @@ export function activeKey(menu: readonly MenuEntry[], path: string): string | un
   menu.forEach(visit);
   return best?.key;
 }
+
+/** Group of the side menu: an optional heading (translation key) and its entries, in the order of the menu. */
+export type SectionMenu = { titre?: string; entrees: MenuEntry[] };
+
+/**
+ * Groups the visible entries under their headings: consecutive top-level entries of the same `section` share one
+ * heading ("Scolarité", "Examens"); a top-level entry with children and no section becomes a heading of its own
+ * ("Paramétrage") with its children as entries; the others ("Tableau de bord") have no heading.
+ */
+export function sectionsMenu(menu: readonly MenuEntry[]): SectionMenu[] {
+  const sections: SectionMenu[] = [];
+  for (const entry of menu) {
+    if (entry.children && !entry.section) {
+      sections.push({ titre: `menu.${entry.key}`, entrees: [...entry.children] });
+      continue;
+    }
+    const titre = entry.section ? `menu.sections.${entry.section}` : undefined;
+    const derniere = sections.at(-1);
+    if (derniere && derniere.titre === titre && titre !== undefined) derniere.entrees.push(entry);
+    else sections.push({ titre, entrees: [entry] });
+  }
+  return sections;
+}

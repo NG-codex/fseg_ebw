@@ -1,12 +1,18 @@
 import type { Annee } from '@fseg/contrats';
 import { createContext, useContext } from 'react';
 
+/**
+ * Current year: the whole year for an account that reads the years (F-01), otherwise only its identifier and label,
+ * as the dashboard serves them to every signed-in account (dates and status unknown).
+ */
+export type AnneeCourante = Pick<Annee, 'id' | 'libelle'> & Partial<Omit<Annee, 'id' | 'libelle'>>;
+
 export type AnneeContextValue = {
   /** Years readable by the account (F-01 L); empty if the account lacks that right. */
   annees: Annee[];
-  /** Year chosen in the header, otherwise the latest open one. */
-  annee: Annee | undefined;
-  /** Label shown ("2026-2027"); none for an account without F-01. */
+  /** Year chosen in the header, otherwise the latest open one; without F-01, the open year of the dashboard. */
+  annee: AnneeCourante | undefined;
+  /** Label shown ("2026-2027"). */
   label: string | undefined;
   select: (id: string) => void;
 };

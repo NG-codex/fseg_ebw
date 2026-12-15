@@ -97,6 +97,8 @@ Les codes et intitulés de ces messages sont des exemples.
 
 ## Réalisation de l'interface (12/12/2026)
 
+Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, titres en serif, badges en pastilles, champs arrondis ; le bandeau d'information devient la phrase sous le titre ; analyse : « Classeur X, chargé le … par … », filtres de lignes en barre segmentée, onglet actif à trait doré, clés de ligne en chasse fixe ; historique sans titre en double.
+
 Écran construit sur `GET /parametrage/modele` (F-71 L) et sur les routes des imports (`POST /imports` type PARAMETRAGE, `GET /imports/{id}`, `GET /imports?type=PARAMETRAGE`, `GET /imports/{id}/rapport`, `POST /imports/{id}/executer`, `POST /imports/{id}/abandonner`). Maquettes V50 et V51. Le chargement en cours d'analyse est désigné dans l'adresse (`?lot=`) ; `/parametrage/fichier/historique` liste tous les chargements, la vue principale les cinq derniers.
 
 Écarts avec la maquette V50 :

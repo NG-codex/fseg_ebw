@@ -17,6 +17,7 @@ import { useDroits } from '../../droits/useDroits';
 import { formatNumber, localized } from '../../i18n/formats';
 import { PageHeader } from '../../layout/PageHeader';
 import { semestreAffiche } from '../e03-maquette/semestre';
+import { formationLongue } from './libelles';
 import { AffectationFormulaire } from './AffectationFormulaire';
 import { compteurs, lignesParUe, type LigneMatiere } from './affectationsParMatiere';
 import classes from './affectations.module.css';
@@ -31,7 +32,6 @@ import { ValidationLot } from './ValidationLot';
  */
 export function PageAffectations() {
   const { t } = useTranslation();
-  const { can } = useDroits();
   const { annee, annees } = useAnnee();
   const { selection } = useContextSelection();
   const { data: formations = [] } = useFormations(annee?.id);
@@ -56,72 +56,93 @@ export function PageAffectations() {
   const ligneAffectee = lignes.find((l) => l.matiere.id === affecter.value) ?? null;
   const ligneConsultee = lignes.find((l) => l.matiere.id === consulter.value) ?? null;
   const precedente = annees.find((a) => annee && a.libelle < annee.libelle);
+  const chargement = maquette.isLoading || affectations.isLoading;
+
+  // Summary sentence (v3): the counters of the formation chosen, otherwise the formations of the year.
+  const sousTitre = formation
+    ? chargement
+      ? undefined
+      : [
+          t('e19.affectations.sousTitre', {
+            count: nombres.matieres,
+            n: formatNumber(nombres.matieres),
+            avec: formatNumber(nombres.avecResponsable),
+            formation: formationLongue(formation),
+          }),
+          nombres.sansResponsable > 0
+            ? t('e19.affectations.sousTitreSans', {
+                count: nombres.sansResponsable,
+                n: formatNumber(nombres.sansResponsable),
+              })
+            : null,
+          nombres.aValider > 0
+            ? t('e19.affectations.sousTitreAValider', { count: nombres.aValider, n: formatNumber(nombres.aValider) })
+            : null,
+        ]
+          .filter(Boolean)
+          .join(' ')
+    : annee
+      ? t('e19.affectations.sousTitreFormations', {
+          count: formations.length,
+          n: formatNumber(formations.length),
+          annee: annee.libelle,
+        })
+      : undefined;
 
   return (
     <>
       <PageHeader
         title={t('e19.affectations.titre')}
+        subtitle={sousTitre}
         breadcrumbs={[
           { label: t('menu.parametrage') },
-          { label: t('e19.enseignants.titre'), to: '/referentiels/enseignants' },
+          { label: t('e19.enseignants.titre') },
           { label: t('e19.affectations.titre') },
         ]}
+        actions={
+          <>
+            {precedente && (
+              <SiDroit fonction="F-67" niveau="E">
+                <Button
+                  variant="default"
+                  leftSection={<Icon name="history" size={18} />}
+                  onClick={() => setConfirmerReprise(true)}
+                >
+                  {t('e19.affectations.reprendre', { annee: precedente.libelle })}
+                </Button>
+              </SiDroit>
+            )}
+            <SiDroit fonction="F-67" niveau="V">
+              <Button
+                leftSection={<Icon name="check_circle" size={18} />}
+                disabled={nombres.aValider === 0}
+                onClick={() => valider.open()}
+              >
+                {t('e19.affectations.validerSelection')}
+              </Button>
+            </SiDroit>
+          </>
+        }
       />
-      <div className={classes.actions}>
-        {precedente && (
-          <SiDroit fonction="F-67" niveau="E">
-            <Button
-              variant="default"
-              size="xs"
-              leftSection={<Icon name="history" size={16} />}
-              onClick={() => setConfirmerReprise(true)}
-            >
-              {t('e19.affectations.reprendre', { annee: precedente.libelle })}
-            </Button>
-          </SiDroit>
-        )}
-        <SiDroit fonction="F-67" niveau="V">
-          <Button
-            size="xs"
-            leftSection={<Icon name="check_circle" size={16} />}
-            disabled={nombres.aValider === 0}
-            onClick={() => valider.open()}
-          >
-            {t('e19.affectations.validerSelection')}
-          </Button>
-        </SiDroit>
-      </div>
       <OngletsE19 />
 
-      <FiltresAffectations
-        formations={formations}
-        ues={ues}
-        filtreUe={filtreUe}
-        onFiltreUe={setFiltreUe}
-        compteurs={formation ? nombres : null}
-        onAValider={can('F-67', 'V') && nombres.aValider > 0 ? () => valider.open() : undefined}
-      />
-
-      {!formation ? (
-        <section className={classes.carte}>
+      <section className={classes.carte} aria-label={t('e19.affectations.titre')}>
+        <FiltresAffectations formations={formations} ues={ues} filtreUe={filtreUe} onFiltreUe={setFiltreUe} />
+        {!formation ? (
           <EmptyState
             icon="account_tree"
             title={t('e19.affectations.choisirFormation')}
             text={t('e19.affectations.choisirFormationTexte')}
           />
-        </section>
-      ) : maquette.isLoading || affectations.isLoading ? (
-        <Loading />
-      ) : lignes.length === 0 ? (
-        <section className={classes.carte}>
+        ) : chargement ? (
+          <Loading />
+        ) : lignes.length === 0 ? (
           <EmptyState
             icon="menu_book"
             title={t('e19.affectations.aucuneMatiere')}
             text={t('e19.affectations.aucuneMatiereTexte')}
           />
-        </section>
-      ) : (
-        <section className={classes.carte} aria-label={t('e19.affectations.titre')}>
+        ) : (
           <table className={classes.tableau}>
             <thead>
               <tr>
@@ -159,8 +180,8 @@ export function PageAffectations() {
               ))}
             </tbody>
           </table>
-        </section>
-      )}
+        )}
+      </section>
 
       {formation && (
         <>
@@ -247,15 +268,15 @@ function LigneAffectation({
       onKeyDown={(e) => e.key === 'Enter' && onConsulter()}
     >
       <td>
-        <div className={classes.code}>{matiere.code}</div>
+        <div className={`fseg-code ${classes.code}`}>{matiere.code}</div>
         <div className={classes.intitule}>{localized(matiere.intitule, matiere.intituleEn)}</div>
       </td>
       <td className={classes.centre}>{formatNumber(Number(matiere.credits))}</td>
       <td>
         {responsable ? (
-          <span
-            className={classes.responsable}
-          >{`${responsable.enseignant.nom} ${responsable.enseignant.prenoms}`}</span>
+          <span className={classes.responsable}>
+            <strong>{responsable.enseignant.nom}</strong> {responsable.enseignant.prenoms}
+          </span>
         ) : (
           <StatusBadge tone="warning">{t('e19.affectations.sansResponsable')}</StatusBadge>
         )}

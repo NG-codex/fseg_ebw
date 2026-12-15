@@ -39,9 +39,17 @@ export function GrilleNotesTd({ grille, lignes, readOnly, onSave, footer, ref }:
       {
         id: 'matricule',
         header: t('e09.colonnes.matricule'),
-        render: (l) => <span className={classes.matricule}>{l.matricule}</span>,
+        render: (l) => <span className={`fseg-code ${classes.matricule}`}>{l.matricule}</span>,
       },
-      { id: 'noms', header: t('e09.colonnes.noms'), render: (l) => [l.noms, l.prenoms].filter(Boolean).join(' ') },
+      {
+        id: 'noms',
+        header: t('e09.colonnes.noms'),
+        render: (l) => (
+          <span className={classes.nom}>
+            <strong>{l.noms}</strong> {l.prenoms}
+          </span>
+        ),
+      },
     ];
     if (!ccSeul)
       colonnes.push({

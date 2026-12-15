@@ -41,6 +41,8 @@ type Props<T> = {
   /** Excel export, shown only with the F-44 right. */
   onExport?: () => void;
   striped?: boolean;
+  /** Narrower cell margins, for lists with many columns (journal). */
+  dense?: boolean;
   ariaLabel?: string;
 };
 
@@ -61,6 +63,7 @@ export function TableauListe<T>({
   highlightedRowId,
   onExport,
   striped = false,
+  dense = false,
   ariaLabel,
 }: Props<T>) {
   const { t } = useTranslation();
@@ -114,7 +117,12 @@ export function TableauListe<T>({
       ) : (
         <div className={classes.scroll}>
           <table
-            className={`${classes.table} ${striped ? classes.striped : ''} ${onRowClick ? classes.clickable : ''}`}
+            className={[
+              classes.table,
+              striped ? classes.striped : '',
+              dense ? classes.dense : '',
+              onRowClick ? classes.clickable : '',
+            ].join(' ')}
           >
             <thead>
               {table.getHeaderGroups().map((group) => (

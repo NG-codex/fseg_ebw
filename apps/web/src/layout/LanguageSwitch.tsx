@@ -13,23 +13,17 @@ export function LanguageSwitch() {
   const changerLangue = useChangerLangue();
   return (
     <div className={classes.languages} role="group" aria-label={t('gabarit.selecteurLangue')}>
-      {LANGUAGES.map((l, i) => (
-        <span key={l.code} style={{ display: 'contents' }}>
-          {i > 0 && (
-            <span className={classes.bar} aria-hidden="true">
-              |
-            </span>
-          )}
-          <button
-            type="button"
-            lang={l.code}
-            aria-pressed={i18n.language === l.code}
-            className={`${classes.language} ${i18n.language === l.code ? classes.languageActive : ''}`}
-            onClick={() => changerLangue.mutate(l.code)}
-          >
-            {l.text}
-          </button>
-        </span>
+      {LANGUAGES.map((l) => (
+        <button
+          key={l.code}
+          type="button"
+          lang={l.code}
+          aria-pressed={i18n.language === l.code}
+          className={classes.language}
+          onClick={() => changerLangue.mutate(l.code)}
+        >
+          {l.text}
+        </button>
       ))}
     </div>
   );

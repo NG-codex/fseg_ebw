@@ -34,6 +34,7 @@ export function PageImport() {
     <>
       <PageHeader
         title={t('e05.titre')}
+        subtitle={t('e05.sousTitre')}
         breadcrumbs={[{ label: t('menu.etudiants'), to: '/etudiants' }, { label: t('e05.titre') }]}
         actions={
           <Button component={Link} to="/imports" variant="default" leftSection={<Icon name="history" size={18} />}>

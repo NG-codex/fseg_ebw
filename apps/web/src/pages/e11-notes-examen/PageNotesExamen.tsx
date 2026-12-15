@@ -28,7 +28,8 @@ import { estNotee } from './planNotesExamen';
 import { useSaisieNotesExamen } from './useSaisieNotesExamen';
 
 /**
- * É-11 — Exam marks by anonymity number (mockups V29, V42): fast keyboard entry of the marks of an épreuve,
+ * É-11 — Exam marks by anonymity number (mockups V29, V42, v3 "Saisie des notes": context chips above the grid,
+ * anonymity numbers in fixed-width figures): fast keyboard entry of the marks of an épreuve,
  * without ever showing or asking for the student's identity (invariant 3): the grid comes from
  * `GET /epreuves/{id}/notes`, checked against its strict schema. F-23 (entry), F-24 (control list).
  */
@@ -117,6 +118,11 @@ export function PageNotesExamen() {
     <>
       <PageHeader
         title={t('e11.titre')}
+        subtitle={
+          epreuve && vue
+            ? t('e11.sousTitre.compteurs', { copies: copies.length, notees, sansNote })
+            : t('e11.sousTitre.anonyme')
+        }
         breadcrumbs={[{ label: t('e11.filAriane.sessions'), to: '/sessions' }, { label: t('e11.filAriane.page') }]}
         actions={
           epreuve &&
@@ -142,9 +148,7 @@ export function PageNotesExamen() {
         }
       />
 
-      {courante.lienDirect ? (
-        epreuve && <BandeauEpreuve epreuve={epreuve} session={session} />
-      ) : (
+      {!courante.lienDirect && (
         <SelecteurContexte
           depth="matiere"
           withSession
@@ -155,15 +159,20 @@ export function PageNotesExamen() {
           }}
         />
       )}
+      {epreuve && <BandeauEpreuve epreuve={epreuve} session={session} anonyme />}
 
       {courante.attenteSelection ? (
-        <EmptyState icon="tune" title={t('e11.attente.titre')} text={t('e11.attente.texte')} />
+        <div className={classes.attente}>
+          <EmptyState icon="tune" title={t('e11.attente.titre')} text={t('e11.attente.texte')} />
+        </div>
       ) : courante.loading || vueQuery.isLoading ? (
         <Loading />
       ) : courante.error || vueQuery.error ? (
         <Banner tone="danger">{errorMessage(courante.error ?? vueQuery.error)}</Banner>
       ) : !epreuve ? (
-        <EmptyState icon="assignment" title={t('e11.sansEpreuve.titre')} text={t('e11.sansEpreuve.texte')} />
+        <div className={classes.attente}>
+          <EmptyState icon="assignment" title={t('e11.sansEpreuve.titre')} text={t('e11.sansEpreuve.texte')} />
+        </div>
       ) : (
         <>
           {raisonLecture && <Banner tone="info">{raisonLecture}</Banner>}
@@ -172,7 +181,6 @@ export function PageNotesExamen() {
           {!!saisie.erreur && <Banner tone="danger">{errorMessage(saisie.erreur)}</Banner>}
 
           <section className={classes.barre} aria-label={t('e11.aria.barre')}>
-            <p className={classes.compteur}>{t('e11.compteur', { copies: copies.length, notees, sansNote })}</p>
             <div className={classes.controles}>
               <Switch
                 checked={doubleSaisie}
@@ -189,23 +197,23 @@ export function PageNotesExamen() {
                 }
                 label={t('e11.sansNoteUniquement')}
               />
-              <span className={classes.separateur} aria-hidden="true" />
-              <label className={classes.allerA}>
-                <span>{t('e11.allerA.libelle')}</span>
-                <TextInput
-                  value={allerA}
-                  onChange={(e) => {
-                    setAllerA(e.currentTarget.value);
-                    setIntrouvable(false);
-                  }}
-                  onKeyDown={allerAuNumero}
-                  placeholder={t('e11.allerA.exemple')}
-                  error={introuvable ? t('e11.allerA.introuvable') : undefined}
-                  w={128}
-                  aria-label={t('e11.allerA.libelle')}
-                />
-              </label>
             </div>
+            <label className={classes.allerA}>
+              <span>{t('e11.allerA.libelle')}</span>
+              <TextInput
+                value={allerA}
+                onChange={(e) => {
+                  setAllerA(e.currentTarget.value);
+                  setIntrouvable(false);
+                }}
+                onKeyDown={allerAuNumero}
+                placeholder={t('e11.allerA.exemple')}
+                error={introuvable ? t('e11.allerA.introuvable') : undefined}
+                w={140}
+                classNames={{ input: 'fseg-code' }}
+                aria-label={t('e11.allerA.libelle')}
+              />
+            </label>
           </section>
 
           {copies.length === 0 ? (

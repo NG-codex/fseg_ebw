@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Proposition — parcours de l'application, du chargement à la déconnexion</title>
+<style>
+/* Polices servies depuis le dépôt (aucun appel à Internet). */
+@font-face { font-family: 'Public Sans'; font-weight: 400; src: url('../../../apps/web/node_modules/@fontsource/public-sans/files/public-sans-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Public Sans'; font-weight: 500; src: url('../../../apps/web/node_modules/@fontsource/public-sans/files/public-sans-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Public Sans'; font-weight: 600; src: url('../../../apps/web/node_modules/@fontsource/public-sans/files/public-sans-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Public Sans'; font-weight: 700; src: url('../../../apps/web/node_modules/@fontsource/public-sans/files/public-sans-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Material Symbols Outlined'; src: url('../../../apps/web/node_modules/material-symbols/material-symbols-outlined.woff2') format('woff2'); }
+
+:root {
+  --forest: #1A4A2E; --forest-hover: #143B24; --forest-active: #25633E; --forest-pale: #E9F2EC; --forest-line: #7EA68C;
+  --gold: #C9A227; --gold-pale: #FBF6E6; --gold-ink: #6E560B;
+  --paper: #F7F7F7; --muted: #EFEFEF; --line: #E0E2E0; --line-soft: #EDEDEC;
+  --ink: #1A1A1A; --ink2: #595959; --field: #8A8A8A; --nav: #DCE8E0;
+  --brick: #A33A2B; --brick-pale: #FBECE9; --brick-ink: #7D281C;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font: 14px/20px 'Public Sans', sans-serif; color: var(--ink); background: var(--paper); min-width: 1280px; }
+button, input, select { font: inherit; color: inherit; }
+.ms { font-family: 'Material Symbols Outlined'; font-weight: normal; font-style: normal; font-size: 18px; line-height: 1;
+  display: inline-block; letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr;
+  -webkit-font-feature-settings: 'liga'; font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; flex-shrink: 0; }
+.ms.plein { font-variation-settings: 'FILL' 1; }
+.tab { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+#scene { position: fixed; inset: 0 0 64px 0; overflow: auto; }
+
+/* ───────────── Feuille à en-tête (démarrage, connexion, mot de passe) ───────────── */
+.bureau { min-height: 100%; background: var(--forest); display: grid; place-items: center; padding: 24px; }
+.feuille { width: 800px; background: #fff; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+.entete { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 28px; padding: 16px 36px 12px; }
+.entete-col { text-align: center; transition: opacity 200ms ease-out; }
+.entete-col .nom { margin: 0; font-size: 13px; line-height: 18px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--forest); }
+.entete-col .fac { margin: 2px 0 0; font-size: 13px; line-height: 18px; }
+.entete-col.attenue { opacity: .45; }
+.logos { display: flex; align-items: center; gap: 14px; }
+.logos img { height: 64px; width: auto; display: block; }
+.logos .sep { width: 1px; height: 52px; background: var(--gold); }
+/* Double filet des documents officiels ; le filet or sert de barre de progression au démarrage. */
+.filets { padding: 0 36px; }
+.filet-or { height: 3px; background: var(--gold); transform-origin: left center; }
+.filet-vert { height: 1px; margin-top: 2px; background: var(--forest); }
+.demarrage .filet-or { animation: charge 1.9s cubic-bezier(.3,.7,.4,1) forwards; }
+@keyframes charge { from { transform: scaleX(.04); } to { transform: scaleX(.92); } }
+.pret .filet-or { transform: scaleX(1); transition: transform 250ms ease-out; }
+
+.corps { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 450ms cubic-bezier(.2,.7,.2,1); }
+.corps > div { overflow: hidden; }
+.demarrage .corps, .replie .corps { grid-template-rows: 0fr; }
+.attente { padding: 18px 36px 22px; text-align: center; color: var(--ink2); }
+.attente p { margin: 0; }
+.attente .en { font-size: 13px; color: var(--field); }
+.formulaire-zone { width: 420px; margin: 0 auto; padding: 20px 0 22px; }
+.formulaire-zone h1 { margin: 0; font-size: 22px; line-height: 30px; font-weight: 700; color: var(--forest); }
+.formulaire-zone .intro { margin: 4px 0 0; color: var(--ink2); }
+.etape { margin: 0 0 6px; font-size: 13px; color: var(--ink2); }
+form { margin-top: 16px; display: flex; flex-direction: column; gap: 14px; }
+.champ label { display: block; font-size: 13px; line-height: 18px; font-weight: 600; margin-bottom: 6px; }
+.saisie { position: relative; display: flex; align-items: center; height: 44px; border: 1px solid var(--field); border-radius: 8px; background: #fff; }
+.saisie:focus-within { border-color: var(--forest); box-shadow: 0 0 0 3px rgb(201 162 39 / 45%); }
+.saisie .ms { color: var(--forest); margin-left: 12px; }
+.saisie input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; padding: 0 12px; font-size: 15px; }
+.saisie .oeil { border: 0; background: none; height: 100%; padding: 0 12px; color: var(--ink2); cursor: pointer; border-radius: 0 8px 8px 0; }
+.saisie.en-erreur { border-color: var(--brick); }
+.indice { margin: 6px 0 0; font-size: 13px; line-height: 18px; color: var(--ink2); display: flex; gap: 6px; align-items: center; }
+.indice.alerte { color: var(--gold-ink); font-weight: 600; }
+.indice.faute { color: var(--brick-ink); }
+.ligne-oubli { display: flex; justify-content: flex-end; margin-top: -6px; }
+.lien { background: none; border: 0; padding: 0; color: var(--forest); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.aide { border-left: 3px solid var(--forest-line); background: var(--forest-pale); padding: 10px 12px; font-size: 13px; line-height: 18px; color: var(--forest); border-radius: 0 6px 6px 0; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid transparent; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.btn-principal { background: var(--forest); color: #fff; }
+.btn-principal:hover { background: var(--forest-hover); }
+.btn-principal[disabled] { background: #9DB5A6; cursor: not-allowed; }
+.btn-defaut { background: #fff; border-color: var(--line); color: var(--ink); }
+.btn-defaut:hover { background: var(--paper); }
+.btn-large { width: 100%; height: 44px; font-size: 15px; }
+.roue { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgb(255 255 255 / 40%); border-top-color: #fff; animation: tourne .8s linear infinite; }
+@keyframes tourne { to { transform: rotate(360deg); } }
+.message { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 8px; border: 1px solid; font-size: 13px; line-height: 18px; margin-top: 16px; }
+.message .ms { margin-top: 1px; }
+.message strong { display: block; font-size: 14px; line-height: 20px; }
+.m-danger { background: var(--brick-pale); border-color: var(--brick); color: var(--brick-ink); }
+.m-attention { background: var(--gold-pale); border-color: var(--gold); color: var(--gold-ink); }
+.m-info { background: var(--forest-pale); border-color: var(--forest-line); color: var(--forest); }
+.criteres { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; font-size: 13px; color: var(--ink2); }
+.criteres li { display: flex; gap: 6px; align-items: center; }
+.criteres li.ok { color: var(--forest); font-weight: 600; }
+.pied-feuille { display: flex; justify-content: space-between; align-items: center; padding: 10px 36px; background: var(--paper); border-top: 1px solid var(--line); font-size: 13px; color: var(--ink2); }
+.langues { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
+.langues button { border: 0; background: none; padding: 5px 12px; cursor: pointer; color: var(--ink2); font-weight: 500; }
+.langues button[aria-pressed='true'] { background: var(--forest); color: #fff; font-weight: 600; }
+.sous-bureau { margin-top: 14px; text-align: center; color: var(--nav); font-size: 13px; }
+
+/* ───────────── Cadre de l'application (V00 retravaillé) ───────────── */
+.coque { display: grid; grid-template-columns: 240px 1fr; grid-template-rows: 64px 1fr; min-height: 100%; }
+.menu { grid-row: 1 / 3; background: var(--forest); color: var(--nav); display: flex; flex-direction: column; }
+.marque { height: 64px; display: flex; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 1px solid var(--forest-hover); }
+.marque img { width: 40px; height: 40px; border-radius: 50%; background: #fff; object-fit: contain; padding: 2px; }
+.marque p { margin: 0; }
+.marque .sigle { color: #fff; font-weight: 600; font-size: 16px; line-height: 20px; }
+.marque .univ { font-size: 12px; line-height: 16px; font-weight: 600; }
+.nav { flex: 1; padding: 12px 10px; display: flex; flex-direction: column; gap: 2px; }
+.nav a, .nav .groupe { display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-radius: 4px; color: var(--nav); text-decoration: none; border-left: 2px solid transparent; cursor: default; }
+.nav .groupe .chevron { margin-left: auto; font-size: 16px; }
+.nav a.actif { background: var(--forest-active); color: #fff; font-weight: 600; border-left-color: var(--gold); }
+.nav .sous { margin-left: 20px; padding-left: 10px; border-left: 1px solid var(--forest-hover); display: flex; flex-direction: column; gap: 2px; }
+.nav .sous a { font-size: 13px; line-height: 18px; padding: 4px 8px; }
+.pied-menu { padding: 12px 16px; border-top: 1px solid var(--forest-hover); font-size: 12px; line-height: 16px; display: flex; justify-content: space-between; }
+.bandeau-haut { background: #fff; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; gap: 16px; position: relative; }
+.annee { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px 0 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; }
+.annee .ms { color: var(--forest); }
+.droite { display: flex; align-items: center; gap: 16px; }
+.lang-mini { display: inline-flex; gap: 2px; border: 1px solid var(--line); border-radius: 8px; padding: 2px; background: var(--paper); }
+.lang-mini span { padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--ink2); }
+.lang-mini span.on { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.compte { display: flex; align-items: center; gap: 10px; border: 1px solid transparent; background: none; border-radius: 8px; padding: 4px 8px 4px 4px; cursor: pointer; text-align: left; }
+.compte:hover, .compte[aria-expanded='true'] { background: var(--paper); border-color: var(--line); }
+.initiales { width: 32px; height: 32px; border-radius: 6px; background: var(--forest-pale); color: var(--forest); display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+.compte p { margin: 0; }
+.compte .nom-c { font-weight: 600; line-height: 18px; }
+.compte .profil { font-size: 12px; line-height: 16px; color: var(--ink2); }
+.menu-compte { position: absolute; right: 24px; top: 58px; width: 290px; background: #fff; border: 1px solid var(--line); border-radius: 8px; z-index: 5; padding: 6px; }
+.menu-compte .qui { padding: 10px 10px 12px; border-bottom: 1px solid var(--line-soft); margin-bottom: 6px; }
+.menu-compte .qui p { margin: 0; }
+.menu-compte .qui .ident { font-size: 13px; color: var(--ink2); }
+.menu-compte button { display: flex; width: 100%; align-items: center; gap: 10px; padding: 8px 10px; border: 0; background: none; border-radius: 6px; cursor: pointer; text-align: left; }
+.menu-compte button:hover { background: var(--paper); }
+.menu-compte .sortie { color: var(--brick); font-weight: 600; border-top: 1px solid var(--line-soft); border-radius: 0 0 6px 6px; margin-top: 6px; }
+.contenu { padding: 24px; display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.titre-page .ariane { font-size: 13px; color: var(--ink2); margin: 0 0 2px; }
+.titre-page h1 { margin: 0; font-size: 24px; line-height: 32px; color: var(--forest); }
+.titre-page .chapeau { margin: 4px 0 0; color: var(--ink2); }
+.rangee { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+h2 { margin: 0 0 12px; font-size: 18px; line-height: 26px; color: var(--forest); font-weight: 600; display: flex; align-items: center; gap: 8px; }
+h2 .compteur { font-size: 13px; font-weight: 600; color: var(--forest); background: var(--forest-pale); border-radius: 6px; padding: 0 8px; line-height: 22px; }
+.panneau { background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+/* À faire : une liste, pas une grille de cartes. */
+.afaire { list-style: none; margin: 0; padding: 0; }
+.afaire li { display: grid; grid-template-columns: 72px 1fr 180px auto; align-items: center; gap: 16px; padding: 12px 20px; border-top: 1px solid var(--line-soft); }
+.afaire li:first-child { border-top: 0; }
+.afaire .n { font-size: 22px; line-height: 28px; font-weight: 700; color: var(--forest); text-align: right; }
+.afaire .ou { font-size: 13px; color: var(--ink2); display: flex; align-items: center; gap: 6px; }
+.chiffres { display: grid; grid-template-columns: repeat(3, 1fr); }
+.chiffres > div { padding: 16px 20px; border-left: 1px solid var(--line-soft); }
+.chiffres > div:first-child { border-left: 0; }
+.chiffres .v { font-size: 24px; line-height: 32px; font-weight: 700; color: var(--forest); }
+.chiffres .l { color: var(--ink2); font-size: 13px; }
+.chiffres .part { font-size: 13px; color: var(--ink); font-weight: 600; }
+.jauge { height: 6px; background: var(--muted); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+.jauge span { display: block; height: 100%; background: var(--forest-active); border-radius: 99px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink2); padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--paper); }
+td { padding: 10px 16px; border-bottom: 1px solid var(--line-soft); }
+tr:last-child td { border-bottom: 0; }
+.badge { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; border-radius: 6px; padding: 2px 8px; }
+.b-ouverte { background: var(--forest-pale); color: var(--forest); }
+.b-attente { background: var(--gold-pale); color: var(--gold-ink); }
+.b-neutre { background: var(--muted); color: var(--ink2); }
+.mini-jauge { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink2); }
+.mini-jauge .jauge { width: 110px; margin: 0; }
+.vide-oriente { padding: 28px; display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: start; }
+.vide-oriente .rond { width: 44px; height: 44px; border-radius: 50%; background: var(--forest-pale); color: var(--forest); display: grid; place-items: center; }
+.vide-oriente h3 { margin: 0; font-size: 16px; line-height: 24px; }
+.vide-oriente p { margin: 2px 0 0; color: var(--ink2); }
+.raccourcis { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+/* Silhouettes de chargement : même taille que le contenu attendu. */
+.sq { background: linear-gradient(90deg, var(--muted) 0%, #F6F6F6 40%, var(--muted) 80%); background-size: 300% 100%; animation: luit 1.4s ease-in-out infinite; border-radius: 4px; }
+@keyframes luit { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.outils { display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.recherche { display: flex; align-items: center; gap: 8px; height: 36px; width: 380px; border: 1px solid var(--field); border-radius: 8px; padding: 0 10px; color: var(--ink2); background: #fff; }
+.etat-plein { padding: 40px 24px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
+.etat-plein .rond { width: 52px; height: 52px; border-radius: 50%; background: var(--muted); color: var(--ink2); display: grid; place-items: center; margin-bottom: 8px; }
+.etat-plein .rond .ms { font-size: 26px; }
+.etat-plein h3 { margin: 0; font-size: 16px; line-height: 24px; }
+.etat-plein p { margin: 0; color: var(--ink2); max-width: 520px; }
+.etat-plein .actions { display: flex; gap: 8px; margin-top: 14px; }
+.bandeau-reseau { display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-radius: 8px; border: 1px solid var(--gold); background: var(--gold-pale); color: var(--gold-ink); }
+.bandeau-reseau strong { color: #4A3A08; }
+.bandeau-reseau .txt { flex: 1; }
+.contexte { display: flex; gap: 8px; flex-wrap: wrap; }
+.puce { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 6px; background: #fff; border: 1px solid var(--line); font-size: 13px; }
+.grille-notes td:first-child { font-weight: 600; }
+.note-saisie { width: 90px; height: 30px; border: 1px solid var(--field); border-radius: 6px; padding: 0 8px; text-align: right; }
+.note-saisie.focus { border-color: var(--forest); box-shadow: 0 0 0 3px rgb(201 162 39 / 45%); }
+.voile { position: fixed; inset: 0 0 64px 0; background: rgb(26 26 26 / 45%); display: grid; place-items: center; z-index: 6; }
+.fenetre { width: 460px; background: #fff; border-radius: 8px; padding: 24px; }
+.fenetre h3 { margin: 0; font-size: 18px; line-height: 26px; color: var(--ink); display: flex; gap: 10px; align-items: center; }
+.fenetre h3 .ms { color: var(--gold-ink); font-size: 22px; }
+.fenetre p { margin: 10px 0 0; color: var(--ink2); }
+.decompte { font-size: 32px; line-height: 40px; font-weight: 700; color: var(--forest); margin-top: 14px; }
+.fenetre .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+.relative { position: relative; }
+
+/* ───────────── Barre du scénario (hors prototype) ───────────── */
+.scenario { position: fixed; left: 0; right: 0; bottom: 0; height: 64px; background: #2A2A2A; color: #fff; display: flex; align-items: center; gap: 12px; padding: 0 16px; z-index: 20; }
+.scenario button { background: #3D3D3D; border: 1px solid #595959; color: #fff; border-radius: 8px; height: 36px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.scenario button:hover { background: #4a4a4a; }
+.scenario select { height: 36px; border-radius: 8px; background: #3D3D3D; color: #fff; border: 1px solid #595959; padding: 0 8px; max-width: 360px; }
+.scenario .resume { flex: 1; min-width: 0; font-size: 13px; color: #DCDCDC; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scenario .exemple { font-size: 12px; color: #BDBDBD; }
+.notes { position: fixed; top: 0; right: 0; bottom: 64px; width: 420px; background: #fff; border-left: 1px solid var(--line); overflow-y: auto; z-index: 19; padding: 24px; transform: translateX(100%); transition: transform 220ms ease-out; }
+.notes.ouvert { transform: none; }
+.notes h2 { color: var(--ink); }
+.notes h3 { margin: 18px 0 6px; font-size: 14px; color: var(--forest); }
+.notes p, .notes li { color: #3D3D3D; font-size: 13px; line-height: 19px; }
+.notes ul { margin: 0; padding-left: 18px; }
+.notes li + li { margin-top: 4px; }
+.notes code { font-size: 12px; background: var(--paper); border: 1px solid var(--line-soft); border-radius: 4px; padding: 0 4px; }
+.notes img { width: 100%; border: 1px solid var(--line); border-radius: 6px; margin-top: 6px; }
+.notes .essai { background: var(--gold-pale); border: 1px solid var(--gold); border-radius: 6px; padding: 8px 10px; color: var(--gold-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  .sq { animation: none; background: var(--muted); }
+}
+</style>
+</head>
+<body>
+<main id="scene" aria-live="polite"></main>
+
+<aside class="notes" id="notes" aria-label="Ce qui change"></aside>
+
+<nav class="scenario" aria-label="Étapes de la proposition">
+  <button type="button" id="prec" aria-label="Étape précédente"><span class="ms">chevron_left</span></button>
+  <select id="choix" aria-label="Aller à l'étape"></select>
+  <button type="button" id="suiv" aria-label="Étape suivante"><span class="ms">chevron_right</span></button>
+  <span class="resume" id="resume"></span>
+  <span class="exemple">Données d'exemple</span>
+  <button type="button" id="voirNotes" aria-expanded="false"><span class="ms">compare</span>Avant / après</button>
+</nav>
+
+<script>
+const LOGO_FSEG = '../../../apps/web/src/assets/logo-fseg.png';
+const LOGO_UEB = '../../../apps/web/src/assets/logo-universite.jpeg';
+const $ = (s, r = document) => r.querySelector(s);
+const ic = (n, cls = '') => `<span class="ms ${cls}" aria-hidden="true">${n}</span>`;
+const heure = (d) => d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+
+/* ───────────── Textes de la feuille de connexion (FR / EN) ───────────── */
+const T = {
+  fr: {
+    titre: 'Gestion académique', intro: "Connectez-vous avec l'identifiant remis par l'administrateur de l'application.",
+    ident: 'Identifiant', mdp: 'Mot de passe', afficher: 'Afficher le mot de passe', oubli: 'Mot de passe oublié ?',
+    aide: "Seul l'administrateur de l'application peut réinitialiser votre mot de passe. Il vous remettra un mot de passe provisoire, que vous changerez à la connexion.",
+    btn: 'Se connecter', envoi: 'Connexion en cours…', ouverture: 'Ouverture de votre espace…',
+    maj: 'La touche Majuscule est activée.',
+    errT: 'Identifiant ou mot de passe incorrect.', errD: 'Vérifiez la touche Majuscule et recommencez.',
+    videI: 'Saisissez votre identifiant.', videM: 'Saisissez votre mot de passe.',
+    blocT: 'Trop de tentatives.', blocD: (h, m) => `Connexion suspendue par sécurité. Réessayez à ${h} (dans ${m} min).`,
+    blocB: (h) => `Connexion possible à ${h}`,
+    decoT: 'Vous êtes déconnecté.', decoD: 'Sur un poste partagé, fermez aussi le navigateur.',
+    expT: 'Votre session a expiré après 30 minutes sans activité.', expD: 'Reconnectez-vous pour revenir à « Saisie des notes ».',
+    langue: "Langue de l'interface", version: 'Version 1.0',
+  },
+  en: {
+    titre: 'Academic management', intro: 'Sign in with the user name given to you by the application administrator.',
+    ident: 'User name', mdp: 'Password', afficher: 'Show password', oubli: 'Forgot your password?',
+    aide: 'Only the application administrator can reset your password. You will receive a temporary password, to be changed when you sign in.',
+    btn: 'Sign in', envoi: 'Signing in…', ouverture: 'Opening your workspace…',
+    maj: 'Caps Lock is on.',
+    errT: 'Incorrect user name or password.', errD: 'Check the Caps Lock key and try again.',
+    videI: 'Enter your user name.', videM: 'Enter your password.',
+    blocT: 'Too many attempts.', blocD: (h, m) => `Sign-in suspended for security. Try again at ${h} (in ${m} min).`,
+    blocB: (h) => `Sign-in possible at ${h}`,
+    decoT: 'You are signed out.', decoD: 'On a shared computer, also close the browser.',
+    expT: 'Your session expired after 30 minutes without activity.', expD: 'Sign in again to return to “Mark entry”.',
+    langue: 'Interface language', version: 'Version 1.0',
+  },
+};
+const etat = { lang: 'fr', essais: 0, vientDuDemarrage: false };
+
+function entete(lang) {
+  return `<header class="entete">
+    <div class="entete-col ${lang === 'en' ? 'attenue' : ''}" lang="fr">
+      <p class="nom">Université d'Ebolowa</p><p class="fac">Faculté des sciences économiques<br>et de gestion</p></div>
+    <div class="logos"><img src="${LOGO_FSEG}" alt="Logo de la FSEG"><span class="sep"></span><img src="${LOGO_UEB}" alt="Logo de l'Université d'Ebolowa"></div>
+    <div class="entete-col ${lang === 'fr' ? 'attenue' : ''}" lang="en">
+      <p class="nom">The University of Ebolowa</p><p class="fac">Faculty of Economics<br>and Management</p></div>
+  </header>
+  <div class="filets"><div class="filet-or"></div><div class="filet-vert"></div></div>`;
+}
+
+function piedFeuille(lang) {
+  const t = T[lang];
+  return `<footer class="pied-feuille">
+    <span style="display:flex;align-items:center;gap:10px">${t.langue}
+      <span class="langues" role="group" aria-label="${t.langue}">
+        <button type="button" data-lang="fr" lang="fr" aria-pressed="${lang === 'fr'}">Français</button>
+        <button type="button" data-lang="en" lang="en" aria-pressed="${lang === 'en'}">English</button>
+      </span></span>
+    <span>${t.version}</span></footer>`;
+}
+
+function message(ton, icone, titre, detail, role = 'status') {
+  return `<div class="message m-${ton}" role="${role}">${ic(icone, 'plein')}<div><strong>${titre}</strong>${detail ? `<span>${detail}</span>` : ''}</div></div>`;
+}
+
+/* Connexion : opts = { notice, erreur, bloque, majuscules, ident, mdp } */
+function feuilleConnexion(opts = {}) {
+  const t = T[etat.lang];
+  let bandeau = '';
+  if (opts.bloque) {
+    const fin = new Date(Date.now() + 12 * 60000);
+    bandeau = message('danger', 'lock_clock', t.blocT, t.blocD(heure(fin), 12), 'alert');
+    opts.btnTexte = t.blocB(heure(fin));
+  } else if (opts.erreur) bandeau = message('danger', 'error', t.errT, t.errD, 'alert');
+  else if (opts.notice === 'deconnecte') bandeau = message('info', 'check_circle', t.decoT, t.decoD);
+  else if (opts.notice === 'expiree') bandeau = message('attention', 'schedule', t.expT, t.expD);
+  return `<div class="bureau"><div><section class="feuille ${opts.classe ?? 'pret'}" id="feuille">
+    ${entete(etat.lang)}
+    <div class="corps"><div>
+      <div class="formulaire-zone">
+        <h1 lang="${etat.lang}">${t.titre}</h1>
+        <p class="intro">${t.intro}</p>
+        <div id="bandeau">${bandeau}</div>
+        <form id="formConnexion" novalidate>
+          <div class="champ"><label for="ident">${t.ident}</label>
+            <div class="saisie" id="sIdent">${ic('person', 'plein')}<input id="ident" autocomplete="username" value="${opts.ident ?? ''}" ${opts.bloque ? '' : 'autofocus'}></div>
+            <p class="indice faute" id="fIdent" hidden></p></div>
+          <div class="champ"><label for="mdp">${t.mdp}</label>
+            <div class="saisie" id="sMdp">${ic('lock', 'plein')}<input id="mdp" type="password" autocomplete="current-password" value="${opts.mdp ?? ''}">
+              <button type="button" class="oeil" id="oeil" aria-label="${t.afficher}" aria-pressed="false">${ic('visibility')}</button></div>
+            <p class="indice alerte" id="maj" ${opts.majuscules ? '' : 'hidden'}>${ic('keyboard_capslock')}${t.maj}</p>
+            <p class="indice faute" id="fMdp" hidden></p></div>
+          <div class="ligne-oubli"><button type="button" class="lien" id="oubli" aria-expanded="false" aria-controls="aide">${t.oubli}</button></div>
+          <div class="aide" id="aide" hidden>${t.aide}</div>
+          <button type="submit" class="btn btn-principal btn-large" id="envoyer" ${opts.bloque ? 'disabled' : ''}>
+            ${opts.bloque ? ic('lock_clock') : ic('login')}<span>${opts.btnTexte ?? t.btn}</span></button>
+        </form>
+      </div>
+    </div></div>
+    ${piedFeuille(etat.lang)}
+  </section></div></div>`;
+}
+
+function feuilleDemarrage() {
+  return `<div class="bureau"><section class="feuille demarrage" id="feuille">
+    ${entete('fr').replace('class="entete-col attenue"', 'class="entete-col"')}
+    <div class="attente" role="status"><p>Chargement de l'application</p><p class="en" lang="en">Loading the application</p></div>
+    <div class="corps"><div></div></div>
+  </section></div>`;
+}
+
+function feuilleMotDePasse() {
+  return `<div class="bureau"><section class="feuille pret">
+    ${entete('fr')}
+    <div class="corps"><div><div class="formulaire-zone">
+      <p class="etape">Étape 2 sur 2 : votre mot de passe</p>
+      <h1>Choisissez votre mot de passe</h1>
+      <p class="intro">C'est votre première connexion avec un mot de passe provisoire. Remplacez-le : vous utiliserez le nouveau à chaque connexion.</p>
+      <form id="formMdp" novalidate>
+        <div class="champ"><label for="n1">Nouveau mot de passe</label>
+          <div class="saisie">${ic('lock', 'plein')}<input id="n1" type="password" autocomplete="new-password" autofocus></div></div>
+        <div class="champ"><label for="n2">Saisissez-le une seconde fois</label>
+          <div class="saisie">${ic('lock', 'plein')}<input id="n2" type="password" autocomplete="new-password"></div></div>
+        <ul class="criteres" id="criteres" aria-label="Règles du mot de passe"></ul>
+        <button type="submit" class="btn btn-principal btn-large">${ic('check')}<span>Enregistrer et continuer</span></button>
+      </form>
+    </div></div></div>
+    ${piedFeuille('fr')}
+  </section></div>`;
+}
+
+/* ───────────── Cadre de l'application ───────────── */
+const PROFILS = {
+  GS: { nom: 'J. Ateba', ident: 'j.ateba', profil: 'Gestionnaire de scolarité', ini: 'JA',
+    menu: [['dashboard', 'Tableau de bord', '/'], ['group', 'Étudiants', '/etudiants'], ['receipt_long', 'Inscriptions et paiements', '/inscriptions'],
+      ['event_note', 'Sessions et jury', '/sessions'], ['fact_check', 'Résultats', '/resultats'], ['print', 'Éditions', '/editions'],
+      ['settings', 'Paramétrage', null, ['Établissement', 'Années et maquettes', 'Règles', 'Enseignants et salles', 'Fichier Excel']]] },
+  ADM: { nom: 'L. Owona', ident: 'l.owona', profil: 'Administrateur système', ini: 'LO',
+    menu: [['dashboard', 'Tableau de bord', '/'], ['settings', 'Paramétrage', null, ['Fichier Excel']],
+      ['admin_panel_settings', 'Administration', null, ['Comptes', 'Journal']]] },
+  OSN: { nom: 'P. Nguema', ident: 'p.nguema', profil: 'Opérateur de saisie des notes', ini: 'PN',
+    menu: [['dashboard', 'Tableau de bord', '/'], ['grading', 'Évaluations', null, ['Saisie des notes']]] },
+};
+
+function coque(p, actif, contenu, extra = {}) {
+  const u = PROFILS[p];
+  const nav = u.menu.map(([icone, lib, , enfants]) => {
+    if (!enfants) return `<a class="${lib === actif ? 'actif' : ''}" ${lib === actif ? 'aria-current="page"' : ''}>${ic(icone)}<span>${lib}</span></a>`;
+    const ouvert = enfants.includes(actif);
+    return `<div class="groupe" aria-expanded="${ouvert}">${ic(icone)}<span>${lib}</span>${ic(ouvert ? 'expand_less' : 'expand_more', 'chevron')}</div>
+      ${ouvert ? `<div class="sous">${enfants.map((e) => `<a class="${e === actif ? 'actif' : ''}">${e}</a>`).join('')}</div>` : ''}`;
+  }).join('');
+  return `<div class="coque">
+    <aside class="menu">
+      <div class="marque"><img src="${LOGO_FSEG}" alt=""><div><p class="sigle">FSEG</p><p class="univ">Université d'Ebolowa</p></div></div>
+      <nav class="nav" aria-label="Navigation principale">${nav}</nav>
+      <div class="pied-menu"><span>Gestion académique</span><span>v1.0</span></div>
+    </aside>
+    <header class="bandeau-haut">
+      <button type="button" class="annee" aria-label="Année académique : 2026-2027. Changer d'année">${ic('calendar_month')}Année 2026-2027${ic('expand_more')}</button>
+      <div class="droite">
+        <span class="lang-mini" aria-label="Langue"><span class="on">FR</span><span>EN</span></span>
+        <button type="button" class="compte" id="btnCompte" aria-haspopup="menu" aria-expanded="${!!extra.menuCompte}">
+          <span class="initiales">${u.ini}</span><span><p class="nom-c">${u.nom}</p><p class="profil">${u.profil}</p></span>${ic('expand_more')}</button>
+      </div>
+      ${extra.menuCompte ? `<div class="menu-compte" role="menu">
+        <div class="qui"><p class="nom-c"><strong>${u.nom}</strong></p><p class="ident">Identifiant : ${u.ident}</p><p class="ident">${u.profil}</p></div>
+        <button role="menuitem">${ic('key')}Changer mon mot de passe</button>
+        <button role="menuitem">${ic('translate')}Langue : Français</button>
+        <button role="menuitem" class="sortie" id="sortie">${ic('logout')}Se déconnecter</button>
+      </div>` : ''}
+    </header>
+    <section class="contenu ${extra.relative ? 'relative' : ''}">${contenu}</section>
+  </div>`;
+}
+
+const titrePage = (titre, chapeau, ariane = 'Accueil', droite = '') => `<div class="rangee"><div class="titre-page">
+  ${ariane ? `<p class="ariane">${ariane}</p>` : ''}<h1>${titre}</h1>${chapeau ? `<p class="chapeau">${chapeau}</p>` : ''}</div>${droite}</div>`;
+
+const AFAIRE_GS = [
+  [23, 'programmes de redoublants ou de passages conditionnels à générer', 'route', 'Parcours'],
+  [4, 'étudiants de secours non confirmés', 'group', 'Étudiants'],
+  [2, 'imports en attente de validation', 'upload_file', 'Imports'],
+];
+
+function tableauGS() {
+  const afaire = AFAIRE_GS.map(([n, lib, icone, ou]) => `<li><span class="n tab">${n}</span><span>${lib}</span>
+    <span class="ou">${ic(icone)}${ou}</span><button class="btn btn-defaut" aria-label="Ouvrir : ${n} ${lib}">Ouvrir</button></li>`).join('');
+  const sessions = [
+    ['Session normale, semestre 1', 'L1 à M2', '<span class="badge b-ouverte">Saisie en cours</span>', 72, 41],
+    ['Session de rattrapage, semestre 1', 'L1 à M2', '<span class="badge b-neutre">Pas encore ouverte</span>', 0, 0],
+  ].map(([s, niv, et, td, ex]) => `<tr><td><strong>${s}</strong></td><td>${niv}</td><td>${et}</td>
+    <td><div class="mini-jauge"><div class="jauge"><span style="width:${td}%"></span></div>${td} %</div></td>
+    <td><div class="mini-jauge"><div class="jauge"><span style="width:${ex}%"></span></div>${ex} %</div></td></tr>`).join('');
+  return titrePage('Tableau de bord', "Ce qui attend votre action pour l'année 2026-2027.", '') +
+    `<section aria-labelledby="t-afaire"><h2 id="t-afaire">À faire <span class="compteur">3</span></h2>
+      <div class="panneau"><ul class="afaire">${afaire}</ul></div></section>
+    <section aria-labelledby="t-chiffres"><h2 id="t-chiffres">Chiffres de l'année</h2>
+      <div class="panneau chiffres">
+        <div><span class="v tab">365</span><p class="l" style="margin:0">étudiants inscrits</p></div>
+        <div><span class="v tab">306</span><p class="l" style="margin:0">ont payé le semestre 1 <span class="part">(84 %)</span></p><div class="jauge"><span style="width:84%"></span></div></div>
+        <div><span class="v tab">195</span><p class="l" style="margin:0">ont payé le semestre 2 <span class="part">(53 %)</span></p><div class="jauge"><span style="width:53%"></span></div></div>
+      </div></section>
+    <section aria-labelledby="t-sessions"><div class="rangee" style="align-items:center;margin-bottom:12px"><h2 id="t-sessions" style="margin:0">Sessions 2026-2027</h2>
+      <button class="btn btn-defaut">${ic('print')}Imprimer</button></div>
+      <div class="panneau" style="overflow:hidden"><table><thead><tr><th>Session</th><th>Niveaux</th><th>État</th><th>Notes de TD saisies</th><th>Notes d'examen saisies</th></tr></thead>
+      <tbody>${sessions}</tbody></table></div></section>`;
+}
+
+function tableauADM() {
+  return titrePage('Tableau de bord', "Ce qui attend votre action pour l'année 2026-2027.", '') +
+    `<section><div class="panneau vide-oriente"><span class="rond">${ic('task_alt')}</span><div>
+      <h3>Rien à traiter pour le moment</h3>
+      <p>Aucune demande n'attend votre action. Voici les écrans ouverts à votre profil.</p>
+      <div class="raccourcis">
+        <button class="btn btn-defaut">${ic('manage_accounts')}Comptes</button>
+        <button class="btn btn-defaut">${ic('history')}Journal</button>
+        <button class="btn btn-defaut">${ic('table_view')}Paramétrage par fichier Excel</button>
+      </div></div></div></section>`;
+}
+
+function tableauSquelette() {
+  const ligne = () => `<li><span class="sq" style="height:24px;width:40px;justify-self:end"></span><span class="sq" style="height:14px;width:70%"></span><span class="sq" style="height:12px;width:90px"></span><span class="sq" style="height:36px;width:72px;border-radius:8px"></span></li>`;
+  return titrePage('Tableau de bord', "Ce qui attend votre action pour l'année 2026-2027.", '') +
+    `<section aria-busy="true"><h2>À faire</h2><div class="panneau"><ul class="afaire">${ligne()}${ligne()}${ligne()}</ul></div></section>
+     <section aria-busy="true"><h2>Chiffres de l'année</h2><div class="panneau chiffres">${'<div><span class="sq" style="display:block;height:28px;width:64px"></span><span class="sq" style="display:block;height:12px;width:150px;margin-top:8px"></span></div>'.repeat(3)}</div></section>
+     <p class="sr" role="status">Chargement du tableau de bord</p>`;
+}
+
+function etudiantsSquelette() {
+  const rangee = (i) => `<tr>${[110, 220, 160, 90, 120].map((w) => `<td><span class="sq" style="display:block;height:12px;width:${w - (i * 7) % 30}px"></span></td>`).join('')}</tr>`;
+  return titrePage('Étudiants', '', 'Accueil / Étudiants', `<div style="display:flex;gap:8px"><button class="btn btn-defaut" disabled>${ic('upload_file')}Importer</button><button class="btn btn-principal" disabled>${ic('person_add')}Saisie de secours</button></div>`) +
+    `<div class="panneau" aria-busy="true"><div class="outils"><span class="recherche">${ic('search')}Matricule ou nom…</span><span class="sq" style="height:36px;width:160px;border-radius:8px"></span><span class="sq" style="height:36px;width:160px;border-radius:8px"></span></div>
+      <table><thead><tr><th>Matricule</th><th>Nom et prénoms</th><th>Formation</th><th>Niveau</th><th>Statut</th></tr></thead><tbody>${Array.from({ length: 8 }, (_, i) => rangee(i)).join('')}</tbody></table></div>
+    <p class="sr" role="status">Chargement de la liste des étudiants</p>`;
+}
+
+function saisieNotes(avecFenetre) {
+  const notes = [['A-0412', '14,50', 'Enregistrée'], ['A-0413', '', 'focus'], ['A-0414', '', ''], ['A-0415', '', ''], ['A-0416', '', ''], ['A-0417', '', ''], ['A-0418', '', '']];
+  const lignes = notes.map(([a, n, e]) => `<tr><td class="tab">${a}</td><td>${e === 'focus' ? '<input class="note-saisie focus tab" value="11,7" aria-label="Note de A-0413">' : e ? `<span class="tab">${n}</span>` : '<input class="note-saisie tab" aria-label="Note">'}</td>
+    <td>${e === 'Enregistrée' ? '<span class="badge b-ouverte">' + ic('check', '') + 'Enregistrée</span>' : e === 'focus' ? '<span class="badge b-attente">Non enregistrée</span>' : '<span style="color:var(--ink2)">Sans note</span>'}</td></tr>`).join('');
+  const fenetre = avecFenetre ? `<div class="voile"><div class="fenetre" role="alertdialog" aria-labelledby="fT" aria-describedby="fD">
+      <h3 id="fT">${ic('timer')}Votre session va se fermer</h3>
+      <p id="fD">Aucune activité depuis 28 minutes. Pour protéger les données, la session se fermera dans :</p>
+      <div class="decompte tab" id="decompte">2:00</div>
+      <p>Les notes déjà enregistrées sont conservées. La note en cours de saisie (A-0413) sera perdue si la session se ferme.</p>
+      <div class="actions"><button class="btn btn-defaut" id="fSortir">Se déconnecter</button><button class="btn btn-principal" id="fRester" autofocus>Rester connecté</button></div>
+    </div></div>` : '';
+  return titrePage("Saisie des notes d'examen", '', 'Accueil / Évaluations / Saisie des notes') +
+    `<div class="contexte"><span class="puce">${ic('event_note')}Session normale, semestre 1</span><span class="puce">${ic('school')}Licence 2, Économie</span><span class="puce">${ic('menu_book')}Microéconomie II, épreuve écrite</span><span class="puce">${ic('visibility_off')}Saisie anonyme</span></div>
+    <div class="panneau grille-notes" style="overflow:hidden"><table><thead><tr><th>Numéro d'anonymat</th><th>Note sur 20</th><th>État</th></tr></thead><tbody>${lignes}</tbody></table></div>${fenetre}`;
+}
+
+function inscriptionsReseau() {
+  return titrePage('Inscriptions et paiements', '', 'Accueil / Inscriptions et paiements') +
+    `<div class="bandeau-reseau" role="alert">${ic('cloud_off', 'plein')}<div class="txt"><strong>Le serveur de la faculté ne répond pas.</strong>
+      Vérifiez que le poste est relié au réseau. Si le problème continue, prévenez le service informatique. Nouvel essai dans <span class="tab" id="essaiDans">8</span> s.</div>
+      <button class="btn btn-defaut">${ic('refresh')}Réessayer maintenant</button></div>
+    <div class="panneau"><div class="outils" style="border-bottom:0"><span class="recherche" style="opacity:.6">${ic('search')}Matricule ou nom de l'étudiant…</span></div></div>`;
+}
+
+function accesRefuse() {
+  return `<div class="panneau etat-plein" style="margin-top:24px"><span class="rond">${ic('lock')}</span>
+    <h3>Cet écran n'est pas ouvert à votre profil</h3>
+    <p>Le profil « Gestionnaire de scolarité » ne donne pas accès au Journal des opérations. Si votre travail le demande, adressez-vous à l'administrateur de l'application.</p>
+    <div class="actions"><button class="btn btn-principal">${ic('dashboard')}Retour au tableau de bord</button><button class="btn btn-defaut">${ic('arrow_back')}Page précédente</button></div></div>`;
+}
+
+/* ───────────── Étapes ───────────── */
+const AV = 'avant/';
+const ETAPES = [
+  { titre: 'Démarrage', resume: "L'en-tête officiel s'affiche dès les premiers octets ; le filet or se remplit pendant le chargement.",
+    avant: [AV + 'demarrage.png', "Page blanche tant que le code n'est pas chargé (index.html ne contient qu'un div vide). Ensuite, selon le cas, le cadre de l'application vide ou un petit « Chargement… » en haut à gauche, puis la bascule vers la connexion. Sur un poste lent du réseau local, plusieurs secondes de blanc."],
+    apres: ["L'en-tête de la faculté, dans la disposition des documents officiels (français à gauche, logos au centre, anglais à droite), écrit en HTML et CSS dans index.html : il s'affiche avant React.",
+      'Le double filet or et vert des PV sert de barre de progression.',
+      "L'écran reste affiché jusqu'à la réponse de GET /moi : plus de cadre vide ni de redirection visible. Il devient ensuite la connexion, sans changer de page."],
+    code: ['apps/web/index.html : bloc #demarrage, styles en ligne, logos servis par l\'application', 'main.tsx : retire le bloc quand le routeur est prêt', 'routes.tsx : vérifier la session avant de monter AppLayout (garde au niveau du cadre)', 'Textes du bloc tirés de fr.json et en.json au build (petit plugin Vite), pour rester dans l\'invariant 15'],
+    rendu: () => feuilleDemarrage(), apres_rendu: () => { setTimeout(() => { if (courant === 0) { etat.vientDuDemarrage = true; aller(1); } }, 2300); } },
+  { titre: 'Connexion', resume: 'Une feuille à en-tête, comme les documents imprimés ; libellés visibles ; la langue en toutes lettres. Essayez-la.',
+    avant: [AV + 'connexion.png', "La maquette V01 est bien reproduite, mais : libellés masqués (seul le texte d'exemple guide, et il disparaît à la saisie) ; nom de l'établissement écrit trois fois ; « Accès sécurisé » ressemble à un bouton désactivé ; vagues, lauriers, points, dégradés et ombres autour d'un formulaire de deux champs ; à 1366 × 657 (écran 1366 × 768 moins la barre du navigateur), la carte touche le bas de la fenêtre."],
+    apres: ["Une feuille à en-tête, comme les PV et relevés que l'application imprime : on reconnaît la faculté sans décor ajouté.",
+      "Libellés toujours visibles et une phrase qui dit d'où vient l'identifiant.",
+      'Choix de la langue en toutes lettres (Français, English) : la colonne de l\'en-tête correspondante passe au premier plan.',
+      'Fond vert uni, ni ombre ni dégradé (système Stitch). Tient dans 1366 × 657.'],
+    essai: "N'importe quel identifiant. Mot de passe « essai » pour entrer ; autre chose pour voir l'erreur ; trois erreurs de suite pour voir le blocage.",
+    code: ['PageConnexion, CarteConnexion, Connexion.module.css (environ 340 lignes ramenées à 150)', 'FondConnexion et MotifsConnexion supprimés', 'En-tête lu dans useEntetePublic (lignes FR et EN, logos d\'Établissement, invariant 9), avec repli sur les logos livrés', 'Le même composant FeuilleEntete sert au démarrage, à la connexion et au mot de passe'],
+    rendu: () => { const cls = etat.vientDuDemarrage ? 'pret replie' : 'pret'; return feuilleConnexion({ classe: cls }); },
+    apres_rendu: () => { if (etat.vientDuDemarrage) { etat.vientDuDemarrage = false; requestAnimationFrame(() => requestAnimationFrame(() => { const f = $('#feuille'); f.classList.remove('replie'); })); } } },
+  { titre: 'Connexion : erreur', resume: "Le message arrive en haut du formulaire, l'alerte Majuscule sous le mot de passe.",
+    avant: [AV + 'connexion-erreur.png', "Le message s'affiche sous le bouton, loin des champs, et agrandit la carte. Pendant l'envoi, le bouton perd son texte (roue seule). Rien ne signale la touche Majuscule, première cause d'erreur de mot de passe."],
+    apres: ['Message en haut du formulaire, annoncé aux lecteurs d\'écran, effacé dès qu\'on corrige un champ.', '« Connexion en cours… » sur le bouton pendant l\'envoi.', 'Alerte « Majuscule activée » sous le champ, détectée à la frappe.', 'Le message ne dit toujours pas lequel des deux champs est faux (règle É-01).'],
+    code: ["CarteConnexion : event.getModifierState('CapsLock') sur keydown et keyup", 'Clés e01.erreurs.*, e01.majuscules, e01.connexionEnCours dans fr.json et en.json'],
+    rendu: () => feuilleConnexion({ erreur: true, majuscules: true, ident: 'j.ateba', mdp: 'MOTDEPASSE' }) },
+  { titre: 'Connexion : blocage', resume: "Après trop d'essais, le bouton attend l'heure donnée par le serveur.",
+    avant: [null, "Le message TROP_DE_TENTATIVES donne bien l'heure, mais le bouton reste actif : on réessaie et on repart en erreur."],
+    apres: ["Bouton désactivé jusqu'à l'heure renvoyée par le serveur (params.jusqua), avec un texte qui dit quand.", "Réactivation automatique à l'heure dite, sans recharger la page."],
+    code: ['CarteConnexion et messageConnexion (déjà prêt pour params.jusqua)'],
+    rendu: () => feuilleConnexion({ bloque: true, ident: 'j.ateba' }) },
+  { titre: 'Mot de passe obligatoire', resume: 'Même feuille, même en-tête : on reste dans la même application.',
+    avant: [null, "L'écran V02 fonctionne, mais sur un autre fond, avec un autre logo et une icône de graphique : on croit avoir changé d'application."],
+    apres: ['Même feuille à en-tête que la connexion.', "Repère « Étape 2 sur 2 » : la suite est réelle (connexion, puis mot de passe).", "Une phrase dit pourquoi on doit le changer.", 'Critères cochés en direct (déjà le cas aujourd\'hui).'],
+    code: ['PageMotDePasse, MotDePasse.module.css : réutilisent FeuilleEntete'],
+    rendu: () => feuilleMotDePasse(), apres_rendu: lierMotDePasse },
+  { titre: 'Ouverture de l\'espace', resume: 'Le cadre apparaît tout de suite ; les données arrivent dans des silhouettes à leur taille.',
+    avant: [null, "Après la connexion, « Chargement… » en petit, puis les blocs apparaissent un à un et la page saute."],
+    apres: ['Menu, en-tête et titre affichés tout de suite (les droits sont connus dès la connexion).', 'À la place des données, des silhouettes de la taille du contenu : rien ne bouge quand les données arrivent.', 'Le code du tableau de bord est préchargé pendant que l\'utilisateur tape son mot de passe.'],
+    code: ['Composant Silhouette (Mantine Skeleton), un par type de bloc', 'routes.tsx : import() de e02 au focus du champ mot de passe'],
+    rendu: () => coque('GS', 'Tableau de bord', tableauSquelette()), apres_rendu: () => { if (etat.depuisConnexion) { etat.depuisConnexion = false; setTimeout(() => courant === 5 && aller(6), 1500); } } },
+  { titre: 'Tableau de bord (gestionnaire)', resume: '« À faire » en premier, en liste : combien, quoi, où, et le bouton pour y aller.',
+    avant: [AV + 'tableau-gs.png', "Les indicateurs passent avant « À faire », alors que la fiche É-02 met en premier ce qui attend une action. Cartes à gros chiffres dans une grille de quatre : avec une seule carte, les trois quarts de la ligne restent vides. La salutation répète le nom déjà affiché dans l'en-tête."],
+    apres: ['« À faire » en premier, en liste : chaque ligne dit combien, quoi, dans quel écran, et donne le bouton Ouvrir. Lisible de 1 à 15 éléments.', "Chiffres de l'année regroupés dans un seul bandeau, avec la part des étudiants qui ont payé.", "Sessions en tableau, avec l'état et l'avancement de la saisie.", "Imprimer n'apparaît que s'il y a des sessions."],
+    code: ['PageTableauDeBord, CarteAFaire devient LigneAFaire, TableauDeBord.module.css', 'Aucune route nouvelle : mêmes données (cartes, indicateurs, sessions). L\'avancement de saisie par session est à demander au backend s\'il n\'est pas déjà servi.'],
+    rendu: () => coque('GS', 'Tableau de bord', tableauGS()) },
+  { titre: 'Tableau de bord (administrateur)', resume: "Quand rien n'attend, l'écran oriente vers ce que le profil peut faire.",
+    avant: [AV + 'tableau-adm.png', 'Deux grands cadres vides : « Rien en attente pour vous » et « Aucune session pour cette année ».'],
+    apres: ['Un seul état vide, qui propose les écrans ouverts au profil, lus dans le menu filtré par les droits (aucune liste de profils dans le code, invariant 11).', "Sessions masquées quand le compte n'a aucun droit sur les sessions."],
+    code: ['PageTableauDeBord + visibleMenu(droits)'],
+    rendu: () => coque('ADM', 'Tableau de bord', tableauADM()) },
+  { titre: 'Chargement d\'un écran', resume: 'Le titre reste en place ; le tableau se dessine en silhouettes.',
+    avant: [AV + 'chargement-ecran.png', 'Le titre et le fil d\'Ariane disparaissent, « Chargement… » s\'affiche en petit en haut à gauche, puis la page saute quand elle arrive.'],
+    apres: ['Titre et fil d\'Ariane affichés tout de suite (connus par la route).', 'Barre d\'outils et lignes du tableau en silhouettes ; boutons visibles mais inactifs.'],
+    code: ['routes.tsx : fallback de Suspense = squelette de page avec le titre de l\'écran', 'TableauListe : prop chargement qui dessine les lignes en silhouettes'],
+    rendu: () => coque('GS', 'Étudiants', etudiantsSquelette()) },
+  { titre: 'Session bientôt fermée', resume: "Deux minutes avant la fermeture pour inactivité, on prévient et on propose de rester.",
+    avant: [null, "Après 30 minutes sans activité (fiche É-01), la session se ferme sans prévenir. Une saisie en cours dans une grille est perdue ; on découvre l'expiration au moment d'enregistrer."],
+    apres: ['Avertissement deux minutes avant, avec compte à rebours.', '« Rester connecté » relance la session (une requête suffit) ; « Se déconnecter » ferme proprement.', "Sur la saisie anonyme, aucune identité d'étudiant n'apparaît, même dans l'avertissement (invariant 3)."],
+    code: ['Hook useInactivite dans AppLayout : minuteur remis à zéro à chaque requête et à chaque frappe', 'Durée : à demander au backend dans GET /moi (sinon paramètre) // A CONFIRMER'],
+    rendu: () => coque('OSN', 'Saisie des notes', saisieNotes(true), { relative: true }), apres_rendu: lierDecompte },
+  { titre: 'Serveur injoignable', resume: 'Un seul bandeau, qui dit quoi faire et réessaie tout seul.',
+    avant: [null, "Une coupure réseau donne, selon l'écran, un message technique, une page vide ou une roue qui tourne sans fin."],
+    apres: ['Bandeau unique en haut du contenu : ce qui se passe, quoi vérifier, qui prévenir.', 'Nouvel essai automatique et bouton Réessayer ; le bandeau disparaît au retour du serveur.'],
+    code: ['QueryClient : onError global sur les erreurs réseau', 'Composant BandeauServeur dans AppLayout'],
+    rendu: () => coque('GS', 'Inscriptions et paiements', inscriptionsReseau()), apres_rendu: lierEssai },
+  { titre: 'Accès refusé', resume: "Ton neutre, nom de l'écran et du profil, à qui s'adresser, et un chemin de retour.",
+    avant: [AV + 'acces-refuse.png', "« Accès refusé » en rouge, comme une faute, et aucune action proposée."],
+    apres: ["Ton neutre : ce n'est pas une erreur de l'utilisateur.", "Le nom de l'écran et du profil, et à qui demander le droit.", 'Retour au tableau de bord ou à la page précédente. La page introuvable suit le même modèle.'],
+    code: ['AccessDenied (props écran et profils), NotFoundPage harmonisée'],
+    rendu: () => coque('GS', 'Tableau de bord', accesRefuse()) },
+  { titre: 'Menu du compte', resume: 'La déconnexion passe dans un menu du compte ; l\'année prend la place du nom de l\'application.',
+    avant: [AV + 'tableau-gs.png', "Bouton rouge « Se déconnecter » toujours visible : la couleur du danger pour une action courante. Le nom de l'application est répété dans l'en-tête et dans le menu. Pied de menu « Service des Examens · FSEG » écrit en dur. Sans logo paramétré, un disque blanc vide."],
+    apres: ['Menu du compte : nom, identifiant, profil, changer mon mot de passe, langue, se déconnecter.', "L'année académique, qui conditionne toutes les données, prend la place du nom de l'application, en bouton bien visible.", 'Logo de repli livré avec l\'application ; version en pied de menu.'],
+    code: ['AppHeader (Mantine Menu), SideMenu (repli sur logo-fseg.png), clé gabarit.pied'],
+    rendu: () => coque('GS', 'Tableau de bord', tableauGS(), { menuCompte: true }), apres_rendu: () => { $('#sortie')?.addEventListener('click', () => aller(13)); } },
+  { titre: 'Déconnecté', resume: 'Retour direct à la feuille de connexion, avec une confirmation.',
+    avant: [AV + 'apres-deconnexion.png', "Après « Se déconnecter », « Chargement… » seul en haut à gauche d'une page grise, puis la connexion sans aucun message."],
+    apres: ['Retour direct à la connexion (son code est préchargé par le cadre).', 'Confirmation, et conseil pour les postes partagés.', 'Champs vides.'],
+    code: ["AppHeader : navigate('/connexion?deconnecte=1')", 'AppLayout : préchargement de e01', 'PageConnexion : message e01.deconnecte'],
+    rendu: () => feuilleConnexion({ notice: 'deconnecte' }) },
+  { titre: 'Session expirée', resume: "On dit pourquoi, et vers quel écran on reviendra.",
+    avant: [null, "Le message « Votre session a expiré » existe, mais n'indique ni la cause ni l'écran où l'on va revenir."],
+    apres: ["La cause (30 minutes sans activité) et le nom de l'écran de retour, tiré du paramètre retour.", 'Après connexion, retour à cet écran (déjà le cas).'],
+    code: ['PageConnexion : nom de l\'écran trouvé dans SCREEN_ROUTES et les clés menu.*'],
+    rendu: () => feuilleConnexion({ notice: 'expiree' }) },
+];
+
+/* ───────────── Comportements ───────────── */
+let courant = 0;
+let minuteurs = [];
+const plusTard = (f, ms) => minuteurs.push(setTimeout(f, ms));
+const chaque = (f, ms) => minuteurs.push(setInterval(f, ms));
+
+function lierConnexion() {
+  const form = $('#formConnexion'); if (!form) return;
+  const t = T[etat.lang];
+  document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => { etat.lang = b.dataset.lang; aller(courant, true); }));
+  $('#oubli').addEventListener('click', (e) => { const a = $('#aide'); a.hidden = !a.hidden; e.currentTarget.setAttribute('aria-expanded', String(!a.hidden)); });
+  $('#oeil').addEventListener('click', (e) => { const m = $('#mdp'); const vis = m.type === 'password'; m.type = vis ? 'text' : 'password'; e.currentTarget.setAttribute('aria-pressed', String(vis)); e.currentTarget.innerHTML = ic(vis ? 'visibility_off' : 'visibility'); });
+  const maj = (e) => { if (e.getModifierState) $('#maj').hidden = !e.getModifierState('CapsLock'); };
+  $('#mdp').addEventListener('keydown', maj); $('#mdp').addEventListener('keyup', maj);
+  ['ident', 'mdp'].forEach((id) => $('#' + id).addEventListener('input', () => {
+    if (!$('#envoyer').disabled) $('#bandeau').innerHTML = '';
+    $('#s' + (id === 'ident' ? 'Ident' : 'Mdp')).classList.remove('en-erreur'); $('#f' + (id === 'ident' ? 'Ident' : 'Mdp')).hidden = true;
+  }));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const i = $('#ident').value.trim(), m = $('#mdp').value;
+    let ok = true;
+    if (!i) { $('#sIdent').classList.add('en-erreur'); $('#fIdent').hidden = false; $('#fIdent').textContent = t.videI; ok = false; }
+    if (!m) { $('#sMdp').classList.add('en-erreur'); $('#fMdp').hidden = false; $('#fMdp').textContent = t.videM; ok = false; }
+    if (!ok) return;
+    const b = $('#envoyer'); b.disabled = true; b.innerHTML = `<span class="roue"></span><span>${t.envoi}</span>`;
+    plusTard(() => {
+      if (m === 'essai') { b.innerHTML = `<span class="roue"></span><span>${t.ouverture}</span>`; etat.essais = 0; etat.depuisConnexion = true; plusTard(() => aller(5), 600); return; }
+      etat.essais += 1;
+      if (etat.essais >= 3) { etat.essais = 0; aller(3); return; }
+      $('#bandeau').innerHTML = message('danger', 'error', t.errT, t.errD, 'alert');
+      b.disabled = false; b.innerHTML = `${ic('login')}<span>${t.btn}</span>`; $('#mdp').value = ''; $('#mdp').focus();
+    }, 900);
+  });
+}
+
+function lierMotDePasse() {
+  const crit = () => {
+    const n = $('#n1').value, c = $('#n2').value;
+    const r = [['Au moins 10 caractères', n.length >= 10], ['Au moins une lettre', /[A-Za-zÀ-ÿ]/.test(n)], ['Au moins un chiffre', /\d/.test(n)], ['Les deux saisies identiques', n.length > 0 && n === c]];
+    $('#criteres').innerHTML = r.map(([l, ok]) => `<li class="${ok ? 'ok' : ''}">${ic(ok ? 'check_circle' : 'radio_button_unchecked', ok ? 'plein' : '')}${l}<span class="sr">${ok ? ' : respecté' : ' : pas encore respecté'}</span></li>`).join('');
+  };
+  ['#n1', '#n2'].forEach((s) => $(s).addEventListener('input', crit)); crit();
+  $('#formMdp').addEventListener('submit', (e) => { e.preventDefault(); etat.depuisConnexion = true; aller(5); });
+}
+
+function lierDecompte() {
+  let s = 120; const d = $('#decompte');
+  chaque(() => { s = Math.max(0, s - 1); d.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; if (s === 0) aller(14); }, 1000);
+  $('#fRester').addEventListener('click', () => { $('.voile').remove(); });
+  $('#fSortir').addEventListener('click', () => aller(13));
+}
+
+function lierEssai() {
+  let s = 8; chaque(() => { s = s <= 1 ? 8 : s - 1; const e = $('#essaiDans'); if (e) e.textContent = s; }, 1000);
+}
+
+/* ───────────── Navigation du scénario ───────────── */
+const choix = $('#choix');
+ETAPES.forEach((e, i) => { const o = document.createElement('option'); o.value = i; o.textContent = `${i + 1} sur ${ETAPES.length} : ${e.titre}`; choix.append(o); });
+
+function notes(e) {
+  const [img, txt] = e.avant;
+  $('#notes').innerHTML = `<h2>${e.titre}</h2>
+    <h3>Aujourd'hui</h3><p>${txt}</p>${img ? `<img src="${img}" alt="Capture de l'écran actuel : ${e.titre}">` : ''}
+    <h3>Proposé</h3><ul>${e.apres.map((a) => `<li>${a}</li>`).join('')}</ul>
+    ${e.essai ? `<h3>Essayer</h3><p class="essai">${e.essai}</p>` : ''}
+    <h3>Dans le code</h3><ul>${e.code.map((c) => `<li>${c.replace(/([\w./-]+\.(tsx|ts|css|html))/g, '<code>$1</code>')}</li>`).join('')}</ul>`;
+}
+
+function aller(i, garder = false) {
+  minuteurs.forEach((m) => { clearTimeout(m); clearInterval(m); }); minuteurs = [];
+  courant = Math.max(0, Math.min(ETAPES.length - 1, i));
+  const e = ETAPES[courant];
+  $('#scene').innerHTML = e.rendu();
+  $('#scene').scrollTop = 0;
+  choix.value = courant; $('#resume').textContent = e.resume; notes(e);
+  document.title = `${e.titre} — proposition FSEG`;
+  lierConnexion();
+  e.apres_rendu && e.apres_rendu();
+  $('#btnCompte')?.addEventListener('click', () => aller(courant === 12 ? 6 : 12));
+  if (!garder) $('#scene [autofocus]')?.focus({ preventScroll: true });
+}
+
+$('#prec').addEventListener('click', () => aller(courant - 1));
+$('#suiv').addEventListener('click', () => aller(courant + 1));
+choix.addEventListener('change', () => aller(Number(choix.value)));
+$('#voirNotes').addEventListener('click', (e) => { const n = $('#notes'); n.classList.toggle('ouvert'); e.currentTarget.setAttribute('aria-expanded', String(n.classList.contains('ouvert'))); });
+document.addEventListener('keydown', (e) => {
+  if (e.target.closest('input, select, textarea')) return;
+  if (e.key === 'ArrowRight') aller(courant + 1);
+  if (e.key === 'ArrowLeft') aller(courant - 1);
+});
+aller(0);
+</script>
+</body>
+</html>

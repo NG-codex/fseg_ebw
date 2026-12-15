@@ -30,6 +30,8 @@ Liste interne : matricule, nom, formation, motif (`Non payé`, `Moratoire`), mon
 
 ## Réalisation de l'interface (12/12/2026)
 
+Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, titres en serif, badges en pastilles, champs arrondis ; phrase-résumé (dossiers, en attente de validation) ; le tableau tient sans défilement : formation sous le nom, date sous la référence, valideur sous le statut ; colonne « Validation » seulement pour un compte qui peut valider (F-61 V).
+
 Interface branchée sur :
 
 - `GET /moratoires` (`Moratoire[]`) ;

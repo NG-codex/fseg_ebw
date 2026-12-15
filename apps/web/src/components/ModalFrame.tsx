@@ -18,7 +18,7 @@ type Props = {
 };
 
 /**
- * Common modal frame (rule 9): centred over the dimmed list, focus trapped, Escape closes, a click outside
+ * Common modal frame (rule 9, v3 look): centred over the dimmed list, focus trapped, Escape closes, a click outside
  * does not. Sizes: md 560 px, lg 800 px, full screen.
  */
 export function ModalFrame({ opened, onClose, title, icon, size = 'md', children, footer }: Props) {
@@ -32,14 +32,14 @@ export function ModalFrame({ opened, onClose, title, icon, size = 'md', children
       fullScreen={full}
       withCloseButton={false}
       padding={0}
-      radius="md"
+      radius="lg"
       trapFocus
       returnFocus
       closeOnEscape
       closeOnClickOutside={false}
       styles={{ content: { overflow: 'hidden' }, body: { padding: 0, height: full ? '100%' : undefined } }}
     >
-      <div className={classes.content} style={full ? { height: '100%', border: 0, borderRadius: 0 } : undefined}>
+      <div className={classes.content} style={full ? { height: '100%', borderRadius: 0 } : undefined}>
         <div className={classes.header}>
           <h2 className={classes.title}>
             {icon}

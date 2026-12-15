@@ -31,7 +31,7 @@ export function GrilleNotesExamen({ copies, saisies, doubleSaisie, readOnly, onS
         id: 'anonymat',
         header: t('e11.colonnes.anonymat'),
         width: doubleSaisie ? '28%' : '33%',
-        render: (c) => c.numeroAnonymat,
+        render: (c) => <span className="fseg-code">{c.numeroAnonymat}</span>,
       },
       {
         id: 'note',

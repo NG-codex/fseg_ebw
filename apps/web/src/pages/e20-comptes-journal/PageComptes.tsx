@@ -48,7 +48,7 @@ export function PageComptes() {
   const [remise, setRemise] = useState<RemiseMotDePasse | null>(null);
   const [misEnAvant, setMisEnAvant] = useState<string | null>(null);
   const lireComptes = can('F-52');
-  const { data, isLoading } = useComptes(filtres, lireComptes);
+  const { data, isLoading, isPlaceholderData } = useComptes(filtres, lireComptes);
   const { data: habilitations } = useHabilitations(can('F-53'));
   const { data: compteModifie } = useCompte(modifier.opened ? detail.value : null);
 
@@ -167,6 +167,7 @@ export function PageComptes() {
           data={data ?? []}
           getRowId={(u) => u.id}
           loading={isLoading}
+          refreshing={isPlaceholderData}
           filters={
             <div className={classes.filtres}>
               <SegmentedControl

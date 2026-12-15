@@ -1,7 +1,7 @@
 /* Side panel (v3): one lifted card beside the list, which keeps its place while it scrolls. */
 .panneau {
   position: sticky;
-  top: 16px;
+  top: calc(var(--app-shell-header-height, 0px) + 16px);
   display: flex;
   flex-direction: column;
   max-height: calc(100vh - 64px - 32px);

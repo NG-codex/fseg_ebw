@@ -55,7 +55,7 @@ export function PageJournal() {
   };
   // A period is sent once both ends are chosen.
   const periodeIncomplete = !!periode[0] !== !!periode[1];
-  const { data, isLoading } = useJournal(filtres, !periodeIncomplete);
+  const { data, isLoading, isPlaceholderData } = useJournal(filtres, !periodeIncomplete);
   const filtre = !!(periode[0] || utilisateur || action || objet || rechercheDifferee);
   // Summary sentence (v3): operations recorded, or what the filters keep; the journal is read only.
   const sousTitre =
@@ -221,6 +221,7 @@ export function PageJournal() {
             </div>
           }
           loading={isLoading}
+          refreshing={isPlaceholderData}
           empty={{ title: t('commun.liste.videFiltre') }}
           pagination={data && { total: data.total, page, onPageChange: setPage }}
           ariaLabel={t('e20.journal.tableau')}

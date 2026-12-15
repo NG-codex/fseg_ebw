@@ -36,13 +36,14 @@ describe('Side menu filtered by rights and delivered phase (V00)', () => {
   });
 
   it('activates the most specific entry', () => {
-    const menu = visibleMenu({ 'F-23': ['E'], 'F-27': ['E'], 'F-29': ['L'], 'F-09': ['L'] }, 1);
+    const menu = visibleMenu({ 'F-16': ['E'], 'F-23': ['E'], 'F-27': ['E'], 'F-29': ['L'], 'F-09': ['L'] }, 1);
     expect(activeKey(menu, '/')).toBe('tableauDeBord');
     expect(activeKey(menu, '/sessions/abc')).toBe('sessions');
     expect(activeKey(menu, '/sessions/abc/resultats')).toBe('resultats');
     expect(activeKey(menu, '/sessions/abc/epreuves/def/notes')).toBe('saisieNotes');
     expect(activeKey(menu, '/imports/nouveau')).toBe('etudiants');
     expect(activeKey(menu, '/inconnu')).toBeUndefined();
+    expect(activeKey(menu, '/evaluations/td')).toBe('notesTd');
   });
 });
 

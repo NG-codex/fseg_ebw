@@ -6,10 +6,10 @@
 - **Objectif** : montrer d'abord ce qui attend une action de l'utilisateur.
 
 ## Disposition
-« Où en est l'année » (parcours « le fil de l'année », proposition v3 retenue le 14/12/2026 ; remplace la maquette V03). La page occupe toute la largeur et toute la hauteur sous l'en-tête.
-1. Titre « Où en est l'année » ; date du jour et semaine de l'année académique (« Le 15/12/2026, semaine 11 de l'année académique 2026-2027. ») ; actions « Imprimer » et « Lancer le calcul » (F-27 E).
+« Où en est l'année » (parcours « le fil de l'année », proposition v3 retenue le 14/12/2026 ; remplace la maquette V03). La page occupe toute la largeur sous l'en-tête ; chaque bloc prend la hauteur de son contenu (une courte liste « À faire » n'est pas étalée sur l'écran).
+1. Titre « Où en est l'année » ; date du jour et semaine de l'année académique (« Le 15/12/2026, semaine 11 de l'année académique 2026-2027. ») ; actions « Imprimer le tableau de bord » et « Lancer le calcul » (F-27 E).
 2. Carte « En ce moment » : la session en cours, définie comme la première, par semestre puis normale avant rattrapage, qui n'est pas encore publiée ; à défaut, la dernière non verrouillée. Elle montre son état (`BadgeEtatSession`) et l'étape suivante de son cycle (« Étape suivante : Contrôlée »), ou « Aucune session en cours pour cette année. ». Si le compte lit les années (F-01), le fil de l'année s'affiche à droite : mois, part écoulée, « Aujourd'hui ».
-3. Côte à côte, de même hauteur : **« À faire »** (une ligne par carte : nombre, libellé au pluriel, écran où la traiter, lien vers cet écran avec ses filtres ; nombre de sujets à côté du titre) et, pour un compte qui a F-47, **« Paiements »** : inscrits, puis pour chaque semestre le nombre et la part de payants (payé ou sous moratoire) en barre, et le nombre d'inscrits qui n'ont pas payé le semestre 1.
+3. Côte à côte, de même hauteur : **« À faire »** (une ligne par carte : nombre, libellé au pluriel, écran où la traiter, lien vers cet écran avec ses filtres, signalé en permanence par « Ouvrir › » ; au survol, le libellé se souligne ; nombre de sujets à côté du titre) et, pour un compte qui a F-47, **« Paiements »** : inscrits, puis pour chaque semestre le nombre et la part de payants (payé ou sous moratoire) en barre, et le nombre d'inscrits qui n'ont pas payé le semestre 1.
 4. « Sessions 2026-2027 » : une ligne par session, son cycle en segments (fait en vert, en cours en or), « Étape n sur 7 » (normale) ou « sur 9 » (rattrapage) et la dernière étape ; « Ouvrir » ou « Consulter » vers le suivi (É-13) pour un compte qui a F-27, F-28, F-31 ou F-32.
 
 Le profil RF arrive sur le tableau de bord de pilotage (É-26).

@@ -10,6 +10,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
 import { RouterProvider } from 'react-router-dom';
 import { ApiError } from './api/client';
+import { LangueDates } from './components/ChampDate';
 import { AnneeProvider } from './context/AnneeProvider';
 import { createAppRouter } from './routes/routes';
 import { cssVariablesResolver, theme } from './theme';
@@ -26,11 +27,13 @@ export function App() {
   return (
     <MantineProvider theme={theme} cssVariablesResolver={cssVariablesResolver} defaultColorScheme="light">
       <Notifications position="top-right" />
-      <QueryClientProvider client={queryClient}>
-        <AnneeProvider>
-          <RouterProvider router={router} />
-        </AnneeProvider>
-      </QueryClientProvider>
+      <LangueDates>
+        <QueryClientProvider client={queryClient}>
+          <AnneeProvider>
+            <RouterProvider router={router} />
+          </AnneeProvider>
+        </QueryClientProvider>
+      </LangueDates>
     </MantineProvider>
   );
 }

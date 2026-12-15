@@ -1,5 +1,6 @@
 import { AppShell } from '@mantine/core';
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { onUnauthenticated } from '../api/client';
 import classes from './AppLayout.module.css';
@@ -16,6 +17,7 @@ const LARGEUR_MENU = 248;
  */
 export function AppLayout() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { pathname, search, state } = useLocation();
   const depuisConnexion = (state as { depuisConnexion?: boolean } | null)?.depuisConnexion === true;
 
@@ -30,6 +32,9 @@ export function AppLayout() {
 
   return (
     <>
+      <a className={classes.evitement} href="#contenu">
+        {t('commun.allerAuContenu')}
+      </a>
       {depuisConnexion && (
         <div
           className={classes.rideau}
@@ -46,7 +51,7 @@ export function AppLayout() {
           <AppHeader />
         </AppShell.Header>
         <AppShell.Main>
-          <div className={classes.contenu}>
+          <div id="contenu" tabIndex={-1} className={classes.contenu}>
             <Outlet />
           </div>
         </AppShell.Main>

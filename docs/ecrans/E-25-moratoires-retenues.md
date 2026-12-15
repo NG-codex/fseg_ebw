@@ -32,6 +32,8 @@ Liste interne : matricule, nom, formation, motif (`Non payé`, `Moratoire`), mon
 
 Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, titres en serif, badges en pastilles, champs arrondis ; phrase-résumé (dossiers, en attente de validation) ; le tableau tient sans défilement : formation sous le nom, date sous la référence, valideur sous le statut ; colonne « Validation » seulement pour un compte qui peut valider (F-61 V).
 
+Correctifs d'ergonomie (15/12/2026) : la date de la décision et l'échéance se saisissent en JJ/MM/AAAA ou au calendrier (`ChampDate`).
+
 Interface branchée sur :
 
 - `GET /moratoires` (`Moratoire[]`) ;

@@ -1129,7 +1129,7 @@
       "chargement": "Chargement…",
       "enregistrement": "Enregistrement…",
       "enregistreA": "Enregistré à {{heure}}",
-      "erreurReessayer": "Erreur — réessayer"
+      "erreurReessayer": "Échec de l'enregistrement — réessayer"
     },
     "pagination": {
       "intervalle": "{{debut}}–{{fin}} sur {{total}}",
@@ -1178,6 +1178,19 @@
     "notifications": {
       "succes": "Opération réussie",
       "erreur": "Échec de l'opération"
+    },
+    "allerAuContenu": "Aller au contenu",
+    "date": {
+      "format": "JJ/MM/AAAA"
+    },
+    "sortie": {
+      "titre": "Quitter sans enregistrer ?",
+      "texte": "Des saisies de cette page ne sont pas encore enregistrées.",
+      "invalides_one": "{{count}} valeur invalide ne pourra pas être enregistrée : corrigez-la ou quittez sans elle.",
+      "invalides_other": "{{count}} valeurs invalides ne pourront pas être enregistrées : corrigez-les ou quittez sans elles.",
+      "rester": "Rester sur la page",
+      "quitter": "Quitter sans enregistrer",
+      "enregistrer": "Enregistrer et continuer"
     }
   },
   "contexte": {
@@ -1426,7 +1439,8 @@
       "payants": "{{nombre}} payants, {{pourcentage}}",
       "restants_one": "{{count}} inscrit n'a pas payé le semestre 1.",
       "restants_other": "{{count}} inscrits n'ont pas payé le semestre 1."
-    }
+    },
+    "imprimer": "Imprimer le tableau de bord"
   },
   "apercu": {
     "badge": "Aperçu des écrans",
@@ -1984,7 +1998,8 @@
     "paiement": {
       "aJour": "À jour",
       "ficheAJour": "Paiement à jour",
-      "partiel": "{{paye}} / {{du}}"
+      "reste": "Reste {{reste}}",
+      "detail": "Payé {{paye}} sur {{du}}"
     },
     "fiche": {
       "titre": "Fiche de l'étudiant",

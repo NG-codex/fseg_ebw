@@ -46,7 +46,7 @@ Interface branchée sur `GET/PATCH /etudiants`, `POST /etudiants/secours` et `PO
 
 - **Liste** :
   - Elle filtre par spécialité ; le choix « tronc commun » envoie `specialite=-`. Le serveur n'offre pas de filtre par filière.
-  - La colonne de paiement s'affiche quand le serveur la renvoie (F-14).
+  - La colonne de paiement s'affiche quand le serveur la renvoie (F-14) : « À jour », ou le reste dû (« Reste 25 000 FCFA ») avec, au survol, « Payé 25 000 FCFA sur 50 000 FCFA ». La liste garde ses lignes, estompées, pendant le chargement de la page suivante ou d'une recherche.
   - L'âge est calculé par le serveur.
 - **Fiche** :
   - Le contrat n'a pas encore de schéma pour la fiche : le type `FicheEtudiant` de `apps/web/src/api/etudiants.ts` suit le service.

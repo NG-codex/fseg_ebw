@@ -104,6 +104,21 @@
   padding: 0;
   border: 0;
 }
+/* Save state and first error above the grid: always in view, even when the grid is taller than the screen. */
+.etat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 24px;
+}
+.etat:has(> .statusText:empty):not(:has(> .error)) {
+  display: none;
+}
+.etat .statusText {
+  margin-left: auto;
+}
 .footer {
   display: flex;
   flex-wrap: wrap;
@@ -139,6 +154,9 @@
   font-variant-numeric: tabular-nums;
 }
 .retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   border: 0;
   background: none;
   padding: 0;

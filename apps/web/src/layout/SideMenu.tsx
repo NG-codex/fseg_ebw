@@ -28,13 +28,19 @@ export function SideMenu() {
   const { data: moi } = useMoi();
   const menu = visibleMenu(droits, moi?.phaseLivree ?? 1);
   const active = activeKey(menu, pathname);
+  // The entry whose child is the current page is marked too: one can see which branch the page belongs to.
+  const parent = menu.find((e) => e.children?.some((c) => c.key === active))?.key;
 
   const lien = (entry: MenuEntry, sous = false) => (
     <Link
       key={entry.key}
       to={entry.path}
       aria-current={active === entry.key ? 'page' : undefined}
-      className={`${sous ? classes.sousLien : classes.lien} ${active === entry.key ? classes.actif : ''}`}
+      className={[
+        sous ? classes.sousLien : classes.lien,
+        active === entry.key ? classes.actif : '',
+        parent === entry.key ? classes.parentActif : '',
+      ].join(' ')}
     >
       {!sous && entry.icon && <Icon name={entry.icon} size={20} />}
       <span>{t(`menu.${entry.key}`)}</span>

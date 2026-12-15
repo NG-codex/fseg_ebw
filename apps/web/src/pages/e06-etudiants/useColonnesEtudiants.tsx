@@ -3,7 +3,7 @@ import type { ColumnDef } from '@tanstack/react-table';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StatusBadge } from '../../components/StatusBadge';
-import { formatDate, formatNumber } from '../../i18n/formats';
+import { formatAmount, formatDate } from '../../i18n/formats';
 import classes from './e06.module.css';
 import { nomComplet, TON_STATUT, tonPaiement } from './libelles';
 import { NomEtudiant } from './NomEtudiant';
@@ -81,12 +81,13 @@ export function useColonnesEtudiants(anneeLibelle: string | undefined, voitPaiem
         cell: ({ row }) => {
           const s = row.original.paiement;
           if (!s) return null;
+          if (s.paye >= s.total) return <StatusBadge tone={tonPaiement(s)}>{t('e06.paiement.aJour')}</StatusBadge>;
           return (
-            <StatusBadge tone={tonPaiement(s)}>
-              {s.paye >= s.total
-                ? t('e06.paiement.aJour')
-                : t('e06.paiement.partiel', { paye: formatNumber(s.paye), du: formatNumber(s.total) })}
-            </StatusBadge>
+            <span title={t('e06.paiement.detail', { paye: formatAmount(s.paye), du: formatAmount(s.total) })}>
+              <StatusBadge tone={tonPaiement(s)}>
+                {t('e06.paiement.reste', { reste: formatAmount(s.total - s.paye) })}
+              </StatusBadge>
+            </span>
           );
         },
       });

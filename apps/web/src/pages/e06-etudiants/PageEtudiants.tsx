@@ -34,7 +34,7 @@ export function PageEtudiants() {
   const { annees, label } = useAnnee();
   const filtres = useFiltresEtudiants();
   const { recherche, actifs, set } = filtres;
-  const { data, isLoading, error } = useEtudiants(recherche, true);
+  const { data, isLoading, isPlaceholderData, error } = useEtudiants(recherche, true);
   const anneeLibelle = annees.find((a) => a.id === recherche.annee)?.libelle ?? label;
   const { can } = useDroits();
   const voitPaiements = can('F-14') || !!data?.elements.some((e) => e.paiement);
@@ -109,6 +109,7 @@ export function PageEtudiants() {
           data={data?.elements ?? []}
           getRowId={(e) => e.id}
           loading={isLoading}
+          refreshing={isPlaceholderData}
           empty={
             actifs
               ? { title: t('commun.liste.videFiltre') }

@@ -37,6 +37,8 @@
 
 Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, titres en serif, badges en pastilles, champs arrondis ; puces de contexte (session, matière, barème) ; phrase-résumé avec les compteurs de saisie et l'aide clavier ; matricule seul en chasse fixe dans la grille.
 
+Correctifs d'ergonomie (15/12/2026) : l'état d'enregistrement et la première erreur passent au-dessus de la grille ; quitter l'écran avec des notes non enregistrées demande confirmation (`GardeSortie`).
+
 Écran `apps/web/src/pages/e09-notes-td` (route `/evaluations/td`), branché sur `GET /matieres/{id}/notes-td`, `PUT …/notes-td/{inscriptionId}`, `POST …/corriger`, `POST …/terminer`, `POST …/valider`, `GET …/historique` et `POST /editions` (`NOTES_TD`). En aperçu, l'écran s'affiche vide : sélecteur, actions de la maquette désactivées avec leur raison.
 
 - **Enregistrement cellule par cellule** : une cellule saisie part seule (le serveur accepte une ligne partielle) ; la ligne reste « En cours de saisie » tant que le total /20 manque. La fiche gelée attendait la ligne complète.

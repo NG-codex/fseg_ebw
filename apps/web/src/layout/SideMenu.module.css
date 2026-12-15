@@ -84,7 +84,9 @@
   margin: 6px 10px 4px;
   font-size: 12px;
   line-height: 16px;
-  color: rgb(220 232 224 / 62%);
+  font-weight: 600;
+  /* 80 %: readable on the green (contrast above 4.5:1), still quieter than the entries. */
+  color: rgb(220 232 224 / 80%);
 }
 .lien,
 .sousLien {
@@ -129,22 +131,47 @@
   outline: 2px solid var(--fseg-gold-accent);
   outline-offset: 1px;
 }
-.actif {
-  background: rgb(255 255 255 / 11%);
+/*
+ * Current page: a light pill with dark green text, the one bright shape of the menu, readable over the ndop
+ * motifs; a gold bar on the edge of the menu repeats it. The entry whose child is the current page is in bold
+ * white with a gold icon.
+ */
+.lien.actif,
+.sousLien.actif {
+  background: var(--fseg-surface-card);
+  color: var(--fseg-forest-dark);
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+}
+.lien.actif:hover,
+.sousLien.actif:hover {
+  background: var(--fseg-surface-card);
+  color: var(--fseg-forest-dark);
+}
+.lien.actif::before,
+.sousLien.actif::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--fseg-gold-accent);
+}
+.lien.actif::before {
+  left: -12px;
+}
+.sousLien.actif::before {
+  left: -55px;
+}
+.lien.actif :global(.material-symbols-outlined) {
+  color: var(--fseg-primary);
+}
+.parentActif {
   color: #fff;
   font-weight: 700;
 }
-.lien.actif::before {
-  content: '';
-  position: absolute;
-  left: -12px;
-  top: 8px;
-  bottom: 8px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--fseg-gold-accent);
-}
-.lien.actif :global(.material-symbols-outlined) {
+.parentActif :global(.material-symbols-outlined) {
   color: var(--fseg-gold-light);
 }
 

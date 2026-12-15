@@ -15,6 +15,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '../api/client';
 import { formatTime } from '../i18n/formats';
+import { GardeSortie } from './GardeSortie';
 import classes from './GrilleSaisie.module.css';
 import { Icon } from './Icon';
 
@@ -47,8 +48,8 @@ export type GridChange = { rowId: string; values: Record<string, string> };
 export type GrilleSaisieHandle = {
   /** Scrolls to a row and focuses its first editable cell; false if the row does not exist. */
   focusRow: (rowId: string) => boolean;
-  /** Saves pending changes now (e.g. before "Terminer la saisie"). */
-  flush: () => Promise<void>;
+  /** Saves pending changes now (e.g. before "Terminer la saisie"); false when the save failed. */
+  flush: () => Promise<boolean>;
 };
 
 type Status = { kind: 'idle' } | { kind: 'saving' } | { kind: 'saved'; at: Date } | { kind: 'error'; error: unknown };
@@ -78,8 +79,10 @@ const ROW_HEIGHT = 53;
 /**
  * Editable bulk-entry grid (common component GrilleSaisie, mockups V27–V29): Enter = next row, Tab = next column,
  * validation while typing, invalid cell outlined in red with its message under the grid, automatic save 800 ms
- * after the last keystroke with a "Saved at hh:mm" / "Saving…" / "Error — retry" indicator. The only exception
- * to rule 9 (modals): bulk entry happens in the grid itself.
+ * after the last keystroke with a "Saved at hh:mm" / "Saving…" / "Error — retry" indicator above the grid, always
+ * in view with the first error. While input is unsaved (typing, saving, failed save, invalid cell), leaving the page
+ * or closing the tab asks first (GardeSortie). The only exception to rule 9 (modals): bulk entry happens in the
+ * grid itself.
  */
 export function GrilleSaisie<T>({
   rows,
@@ -98,7 +101,10 @@ export function GrilleSaisie<T>({
   const { t } = useTranslation();
   const [edits, setEdits] = useState<Record<string, Record<string, string>>>({});
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
+  const [enAttente, setEnAttente] = useState(false);
   const pending = useRef(new Set<string>());
+  // Set when the user chose to leave without saving: the save on unmount is skipped.
+  const abandon = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const inputs = useRef(new Map<string, HTMLInputElement | HTMLSelectElement>());
   const focusTarget = useRef<string | null>(null);
@@ -142,7 +148,8 @@ export function GrilleSaisie<T>({
     });
   }, [rows, rowIndex, columns]);
 
-  const flush = useCallback(async () => {
+  /** Saves the valid pending rows; false when the save failed. */
+  const flush = useCallback(async (): Promise<boolean> => {
     clearTimeout(timer.current);
     const changes: GridChange[] = [];
     for (const rowId of pending.current) {
@@ -154,29 +161,39 @@ export function GrilleSaisie<T>({
       );
       if (valid) changes.push({ rowId, values });
     }
-    if (changes.length === 0) return;
+    if (changes.length === 0) return true;
     changes.forEach((c) => pending.current.delete(c.rowId));
     onPendingChange?.(pending.current.size > 0);
+    setEnAttente(pending.current.size > 0);
     setStatus({ kind: 'saving' });
     try {
       await onSave(changes);
       setStatus({ kind: 'saved', at: new Date() });
+      return true;
     } catch (error) {
       changes.forEach((c) => pending.current.add(c.rowId));
       onPendingChange?.(true);
+      setEnAttente(true);
       setStatus({ kind: 'error', error });
+      return false;
     }
   }, [rows, rowIndex, columns, onSave, onPendingChange]);
 
   const flushRef = useRef(flush);
   flushRef.current = flush;
-  useEffect(() => () => void flushRef.current(), []);
+  useEffect(
+    () => () => {
+      if (!abandon.current) void flushRef.current();
+    },
+    [],
+  );
 
   const change = (row: T, column: GridColumn<T>, value: string) => {
     const rowId = getRowId(row);
     setEdits((current) => ({ ...current, [rowId]: { ...current[rowId], [column.id]: value } }));
     pending.current.add(rowId);
     onPendingChange?.(true);
+    setEnAttente(true);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => void flushRef.current(), saveDelay);
   };
@@ -296,6 +313,12 @@ export function GrilleSaisie<T>({
     );
   };
 
+  const invalides = useMemo(
+    () => rows.reduce((n, row) => n + editable.filter((c) => cellError(row, c)).length, 0),
+    [rows, editable, cellError],
+  );
+  const nonEnregistre = enAttente || invalides > 0 || status.kind === 'saving' || status.kind === 'error';
+
   const firstError = useMemo(() => {
     for (const row of rows)
       for (const column of editable) {
@@ -313,6 +336,38 @@ export function GrilleSaisie<T>({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <GardeSortie
+        actif={!readOnly && nonEnregistre}
+        invalides={invalides}
+        enregistrer={() => flush()}
+        abandonner={() => {
+          abandon.current = true;
+          clearTimeout(timer.current);
+        }}
+      />
+      <div className={classes.etat}>
+        {firstError && (
+          <p id="grille-saisie-erreur" role="alert" className={classes.error}>
+            <Icon name="error" size={16} />
+            <span>{firstError}</span>
+          </p>
+        )}
+        <span aria-live="polite" className={classes.statusText}>
+          {status.kind === 'saving' && t('commun.etats.enregistrement')}
+          {status.kind === 'saved' && !enAttente && t('commun.etats.enregistreA', { heure: formatTime(status.at) })}
+          {status.kind === 'error' && (
+            <button
+              type="button"
+              className={classes.retry}
+              onClick={() => void flush()}
+              title={errorMessage(status.error)}
+            >
+              <Icon name="sync_problem" size={16} />
+              {t('commun.etats.erreurReessayer')}
+            </button>
+          )}
+        </span>
+      </div>
       <div ref={scrollRef} className={classes.card} style={{ maxHeight }} role="region" aria-label={ariaLabel}>
         <table className={classes.table}>
           <thead>
@@ -365,31 +420,11 @@ export function GrilleSaisie<T>({
           </tbody>
         </table>
       </div>
-      <div className={classes.footer}>
-        {firstError && (
-          <p id="grille-saisie-erreur" role="alert" className={classes.error}>
-            <Icon name="error" size={16} />
-            <span>{firstError}</span>
-          </p>
-        )}
-        <div className={classes.status}>
-          <span aria-live="polite" className={classes.statusText}>
-            {status.kind === 'saving' && t('commun.etats.enregistrement')}
-            {status.kind === 'saved' && t('commun.etats.enregistreA', { heure: formatTime(status.at) })}
-            {status.kind === 'error' && (
-              <button
-                type="button"
-                className={classes.retry}
-                onClick={() => void flush()}
-                title={errorMessage(status.error)}
-              >
-                {t('commun.etats.erreurReessayer')}
-              </button>
-            )}
-          </span>
-          {footer}
+      {footer && (
+        <div className={classes.footer}>
+          <div className={classes.status}>{footer}</div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

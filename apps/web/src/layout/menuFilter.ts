@@ -26,17 +26,19 @@ export function visibleMenu(
  */
 export function activeKey(menu: readonly MenuEntry[], path: string): string | undefined {
   let best: { key: string; score: number } | undefined;
-  const visit = (entry: MenuEntry) => {
+  // A child that shares its parent's address wins (depth bonus): "Notes de TD", not "Évaluations".
+  const visit = (entry: MenuEntry, profondeur: number) => {
     for (const p of [entry.path, ...(entry.activeOn ?? [])]) {
       let score = -1;
       if (p === '/') score = path === '/' ? 1 : -1;
       else if (path === p || path.startsWith(`${p}/`)) score = p.length;
       if (p.split('/').length === 2 && path.endsWith(p) && path !== p) score = Math.max(score, 1000 + p.length);
+      if (score >= 0) score += profondeur / 10;
       if (score > (best?.score ?? -1)) best = { key: entry.key, score };
     }
-    entry.children?.forEach(visit);
+    entry.children?.forEach((child) => visit(child, profondeur + 1));
   };
-  menu.forEach(visit);
+  menu.forEach((entry) => visit(entry, 0));
   return best?.key;
 }
 

@@ -1129,7 +1129,7 @@
       "chargement": "Loading…",
       "enregistrement": "Saving…",
       "enregistreA": "Saved at {{heure}}",
-      "erreurReessayer": "Error — retry"
+      "erreurReessayer": "Save failed — retry"
     },
     "pagination": {
       "intervalle": "{{debut}}–{{fin}} of {{total}}",
@@ -1178,6 +1178,19 @@
     "notifications": {
       "succes": "Operation completed",
       "erreur": "Operation failed"
+    },
+    "allerAuContenu": "Skip to content",
+    "date": {
+      "format": "DD/MM/YYYY"
+    },
+    "sortie": {
+      "titre": "Leave without saving?",
+      "texte": "Some entries on this page are not saved yet.",
+      "invalides_one": "{{count}} invalid value cannot be saved: correct it or leave without it.",
+      "invalides_other": "{{count}} invalid values cannot be saved: correct them or leave without them.",
+      "rester": "Stay on the page",
+      "quitter": "Leave without saving",
+      "enregistrer": "Save and continue"
     }
   },
   "contexte": {
@@ -1426,7 +1439,8 @@
       "payants": "{{nombre}} paid, {{pourcentage}}",
       "restants_one": "{{count}} enrolled student has not paid semester 1.",
       "restants_other": "{{count}} enrolled students have not paid semester 1."
-    }
+    },
+    "imprimer": "Print the dashboard"
   },
   "apercu": {
     "badge": "Screen preview",
@@ -1984,7 +1998,8 @@
     "paiement": {
       "aJour": "Up to date",
       "ficheAJour": "Payment up to date",
-      "partiel": "{{paye}} / {{du}}"
+      "reste": "{{reste}} due",
+      "detail": "Paid {{paye}} of {{du}}"
     },
     "fiche": {
       "titre": "Student record",

@@ -1,4 +1,5 @@
 import type {
+  ApercuModeleParametrage,
   Annee,
   BilanDuplication,
   Duplication,
@@ -196,6 +197,22 @@ export async function telechargerModeleParametrage(m: ModeleParametrage) {
     },
   });
   saveFile(blob, name ?? 'modele-parametrage.xlsx');
+}
+
+/** `GET /parametrage/modele/apercu` (F-71 L): columns and first real rows of each sheet, before the download. */
+export function useApercuModeleParametrage(m: ModeleParametrage) {
+  const params = {
+    annee: m.anneeId,
+    contenu: m.contenu,
+    feuilles: m.toutes ? undefined : m.feuilles.join(','),
+    langue: m.langue,
+  };
+  return useQuery({
+    queryKey: ['parametrage', 'modele', 'apercu', params],
+    queryFn: () => api.get<ApercuModeleParametrage>('/parametrage/modele/apercu', { params }),
+    enabled: actif(m.feuilles.length > 0),
+    placeholderData: (precedent) => precedent,
+  });
 }
 
 /** `GET /imports/{id}/rapport`: the workbook loaded, with an « analysis result » column on each sheet. */

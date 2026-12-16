@@ -6,6 +6,7 @@ import { useProgramme } from '../../api/parcours';
 import { Banner } from '../../components/Banner';
 import { useDroits } from '../../droits/useDroits';
 import { formatAmount } from '../../i18n/formats';
+import { CarteDocuments, type DocumentEtudiant } from './CarteDocuments';
 import { CarteIdentite } from './CarteIdentite';
 import { CarteRecus, type OngletRecus } from './CarteRecus';
 import { CarteSituation } from './CarteSituation';
@@ -18,9 +19,14 @@ type Props = {
   onOpenRecu: (paiement: Paiement) => void;
   highlightedId?: string | null;
   onEnregistrer?: () => void;
+  /** Opens the preview of a document of the student; absent without the right to issue them (F-42 E, F-44 E). */
+  onDocument?: (document: DocumentEtudiant) => void;
 };
 
-/** Detail of an inscription (mockup V20): identity, situation of the year, arrears, programme to validate, receipts. */
+/**
+ * Detail of an inscription (mockup V20): identity, situation of the year, arrears, programme to validate, documents of
+ * the student (certificate, transcript), receipts.
+ */
 export function SituationEtudiant({
   situation,
   onglet,
@@ -28,6 +34,7 @@ export function SituationEtudiant({
   onOpenRecu,
   highlightedId,
   onEnregistrer,
+  onDocument,
 }: Props) {
   const { t } = useTranslation();
   const { can } = useDroits();
@@ -73,6 +80,7 @@ export function SituationEtudiant({
         <CarteIdentite situation={situation} />
         <CarteSituation situation={situation} />
       </div>
+      {onDocument && <CarteDocuments situation={situation} onOuvrir={onDocument} />}
       <CarteRecus
         situation={situation}
         onglet={onglet}

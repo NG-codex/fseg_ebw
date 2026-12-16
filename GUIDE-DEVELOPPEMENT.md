@@ -59,6 +59,7 @@ bash deploiement/postgresql/installer.sh --dev   # PostgreSQL 16 sur le poste, r
 pnpm db:migrate          # prisma migrate dev (PostgreSQL installé sur le poste, DATABASE_URL dans .env)
 pnpm db:generer          # client Prisma, généré dans apps/api/src/generated/prisma (non versionné)
 pnpm db:seed             # données fictives de développement
+pnpm db:seed:essai       # + jeu d'essai métier fictif : 305 étudiants (L1 à M2), comptes par profil, enseignants, puis l'année jouée par l'API (pnpm dev lancé)
 pnpm dev                 # api + web
 pnpm test                # tous les tests
 pnpm test:calcul         # moteur de calcul seul

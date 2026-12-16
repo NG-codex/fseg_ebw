@@ -11,7 +11,8 @@
     "lint": "eslint . && prettier --check src test --ignore-path ../../.prettierignore",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-vm-modules --no-warnings=ExperimentalWarning node_modules/jest/bin/jest.js --runInBand --coverage",
-    "seed": "tsx src/seed/index.ts"
+    "seed": "tsx src/seed/index.ts",
+    "seed:essai": "tsx src/seed/index.ts --essai"
   },
   "dependencies": {
     "@fseg/calcul": "workspace:*",

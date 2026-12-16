@@ -381,6 +381,8 @@ enum TypeDocument {
   PROGRAMME_ETUDIANT // fiche « matières à composer » d'un étudiant
   CLASSEMENT
   RELEVE_NOTES
+  RECU_PAIEMENT // reçu de la faculté pour un paiement enregistré (É-07), toujours définitif
+  CERTIFICAT_SCOLARITE // certificat de scolarité de l'année (É-07), toujours définitif (RG-54)
   PROFIL_ACADEMIQUE
   LISTE_MATIERES
   GRILLE_MODULES

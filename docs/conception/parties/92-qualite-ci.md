@@ -29,7 +29,7 @@
 | Performance | Scénario de charge (Livre 12, P10) | k6 | Objectifs P10 tenus |
 | Sécurité | Dépendances vulnérables ; analyse de base de l'application en recette | `pnpm audit`, Trivy, OWASP ZAP | Aucune vulnérabilité critique ou haute non traitée |
 
-**Données de test** : le jeu de développement est entièrement fictif (`pnpm db:seed`) ; le jeu de recette est une copie anonymisée d'un semestre réel (noms, dates de naissance et matricules remplacés, notes conservées), produite par un script relu par le référent de la FSEG. Aucune donnée réelle n'entre dans le dépôt ni dans l'intégration continue.
+**Données de test** : le jeu de développement est entièrement fictif (`pnpm db:seed`), comme le jeu d'essai métier qui s'y ajoute pour les essais d'utilisation par l'équipe de la faculté (`pnpm db:seed:essai`, 305 étudiants, comptes nominatifs par profil, puis l'activité de l'année jouée par l'API avec ces comptes : programmes, notes, sessions des deux semestres, éditions) ; le jeu de recette est une copie anonymisée d'un semestre réel (noms, dates de naissance et matricules remplacés, notes conservées), produite par un script relu par le référent de la FSEG. Aucune donnée réelle n'entre dans le dépôt ni dans l'intégration continue.
 
 ### 12.3 Chaîne d'intégration continue
 

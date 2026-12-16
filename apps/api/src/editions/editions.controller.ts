@@ -21,6 +21,7 @@ import { ParametrageModule } from '../parametrage/parametrage.module.js';
 import { ResultatsModule } from '../resultats/resultats.module.js';
 import { TachesModule } from '../taches/taches.controller.js';
 import { ApercuService } from './apercu.service.js';
+import { DocumentsEtudiantService } from './documents-etudiant.service.js';
 import { EditionsService } from './editions.service.js';
 import { ListesControleService } from './listes-controle.service.js';
 import { ListesService } from './listes.service.js';
@@ -76,7 +77,15 @@ export class EditionsController {
 @Module({
   imports: [ParametrageModule, InscriptionsModule, TachesModule, ResultatsModule],
   controllers: [EditionsController],
-  providers: [EditionsService, ListesService, PvService, ListesControleService, ApercuService, NavigateurPdf],
+  providers: [
+    EditionsService,
+    ListesService,
+    PvService,
+    ListesControleService,
+    DocumentsEtudiantService,
+    ApercuService,
+    NavigateurPdf,
+  ],
   // Fin de saisie d'une épreuve (évaluations) et aperçu rendu de l'établissement.
   exports: [EditionsService, ApercuService],
 })

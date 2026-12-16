@@ -37,7 +37,9 @@
 | Dossiers de préinscription | LISTE_DOSSIERS_PREINSCRIPTION | GS | campagne, statut, niveau, filière | PDF, Excel |
 | Étudiants préinscrits | LISTE_PREINSCRITS | GS ; RF, RE en lecture | campagne, niveau, spécialité, sexe, état d'inscription | PDF, Excel |
 | Classement par ordre de mérite | CLASSEMENT | RE | session ou année, formation | PDF, Excel |
-| Relevé de notes | RELEVE_NOTES | GS | étudiant, année | PDF |
+| Relevé de notes | RELEVE_NOTES | GS | étudiant (depuis É-07) ; ou année, niveau, spécialité (en masse : une page par étudiant aux droits soldés, RG-55) | PDF |
+| Reçu de paiement | RECU_PAIEMENT | GS | paiement (depuis É-07 seulement, toujours définitif) | PDF |
+| Certificat de scolarité | CERTIFICAT_SCOLARITE | GS | inscription (depuis É-07 seulement, toujours définitif, RG-54) | PDF |
 | Profil académique | PROFIL_ACADEMIQUE | GS | étudiant | PDF |
 | Liste des matières | LISTE_MATIERES | GS | année, formation, semestre | PDF, Excel |
 | Grille des modules | GRILLE_MODULES | GS | année, formation | PDF |
@@ -81,3 +83,7 @@ Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, ti
 - Une édition ne porte pas de libellé lisible de ses paramètres : l'interface nomme l'année, la session, le semestre et les dates, et omet les autres identifiants.
 - Aucun paramètre de type étudiant : la recherche d'étudiant de la maquette est retirée.
 - Les documents par épreuve demandent une session que le catalogue ne déclare pas : un choix de session auxiliaire, non envoyé, filtre les épreuves (`GET /sessions/{id}/epreuves`, F-28).
+
+## Documents de l'étudiant (16/12/2026)
+
+Le catalogue gagne le groupe « Documents de l'étudiant » avec le relevé de notes en masse : année, niveau (obligatoire) et spécialité ; une note rappelle que seuls les étudiants aux droits universitaires de l'année entièrement payés et aux résultats calculés et non retenus sont imprimés (RG-55). Le relevé est provisoire (filigrane) tant que les sessions de l'année ne sont pas publiées ; le définitif est refusé avant. Le reçu de paiement et le certificat de scolarité ne figurent pas au catalogue : ils se demandent depuis la situation de l'étudiant (É-07).

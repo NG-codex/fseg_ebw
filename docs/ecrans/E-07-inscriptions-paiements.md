@@ -30,6 +30,9 @@ Onglet « Toutes les années » : une ligne par inscription (année, formation, 
 | Certifier un reçu | GS | `POST /paiements/{id}/certifier` : date et nom de l'agent du service financier qui a certifié le reçu (RG-37b) ; une seule fois ; journal `PAIEMENT_CERTIFIE` |
 | Demander l'annulation | GS | `POST /paiements/{id}/annuler`, motif obligatoire ; statut « annulation en attente » ; ne compte plus dans la situation qu'après validation ; journal `PAIEMENT_ANNULATION_DEMANDEE` |
 | Valider l'annulation | RF | `POST /paiements/{id}/valider-annulation` : paiement ANNULE ; journal `PAIEMENT_ANNULE` ; jamais par l'auteur de la demande |
+| Imprimer le reçu | GS | Dans le détail d'un reçu non annulé : `POST /editions` type `RECU_PAIEMENT` (F-42 E, F-44 E) ; reçu de la faculté toujours définitif, aperçu puis impression ou téléchargement |
+| Certificat de scolarité | GS | Carte « Documents de l'étudiant » : `POST /editions` type `CERTIFICAT_SCOLARITE` ; permis si l'inscription est autorisée à composer au semestre 1 (RG-54), sinon bouton désactivé avec la raison |
+| Relevé de notes | GS | Carte « Documents de l'étudiant » : `POST /editions` type `RELEVE_NOTES` ; permis si les droits de l'année sont soldés et les résultats non retenus (RG-55), sinon bouton désactivé avec le reste dû ; refus du serveur (résultats non calculés…) affiché dans la fenêtre |
 | Refuser l'annulation | RF | `POST /paiements/{id}/refuser-annulation`, motif obligatoire : le reçu reste valide ; journal `PAIEMENT_ANNULATION_REFUSEE` |
 
 ## Messages
@@ -83,3 +86,7 @@ Pièces manquantes côté serveur :
 - proposition d'inscription ;
 - liste des banques ;
 - montant des frais médicaux dans la situation.
+
+## Documents de l'étudiant (16/12/2026)
+
+Demande des utilisateurs : imprimer le reçu d'un paiement, le certificat de scolarité et le relevé de notes depuis la situation de l'étudiant. Une carte « Documents de l'étudiant » sous l'identité et la situation porte « Certificat de scolarité » et « Relevé de notes » ; le détail d'un reçu porte « Imprimer le reçu ». Ces actions n'apparaissent qu'avec F-42 E et F-44 E. Chacune ouvre une fenêtre (`?document=CERTIFICAT_SCOLARITE`, `RELEVE_NOTES` ou `recu-<paiement>`) qui fait produire le PDF par le serveur (barre d'avancement), l'affiche en entier, puis « Imprimer » ou « Télécharger ». Le document est dans la langue de l'interface. Les conditions de RG-54 et RG-55 sont rappelées par les boutons désactivés et vérifiées de nouveau par le serveur, qui donne sa raison dans la fenêtre.

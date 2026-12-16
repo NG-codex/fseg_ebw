@@ -25,6 +25,7 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "pnpm --filter @fseg/api seed",
+    "db:seed:essai": "pnpm --filter @fseg/api seed:essai",
     "docs:generer": "node scripts/docs/generer.mjs",
     "docs:verifier": "node scripts/docs/verifier.mjs",
     "docs:analyse": "node scripts/docs/dossier.mjs analyse",

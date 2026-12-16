@@ -280,7 +280,16 @@
       "navigateurIndisponible": "Le moteur d'impression PDF n'est pas disponible sur le serveur. Prévenez l'administrateur.",
       "fichierAbsent": "Le fichier de ce document est introuvable sur le serveur. Prévenez l'administrateur.",
       "matiereOuUe": "Choisissez une matière ou une UE (une seule des deux).",
-      "pvDefinitif": "Le PV des notes ne s'édite en définitif qu'après la délibération ou la publication de la session."
+      "pvDefinitif": "Le PV des notes ne s'édite en définitif qu'après la délibération ou la publication de la session.",
+      "inscriptionOuNiveau": "Choisissez un niveau, ou ouvrez le relevé depuis la situation de l'étudiant.",
+      "paiementAnnule": "Ce paiement est annulé : son reçu ne peut plus être imprimé.",
+      "etudiantBloque": "Le matricule {{matricule}} est bloqué : aucun document ne peut être édité à son nom.",
+      "certificatNonAutorise": "Certificat de scolarité impossible : {{nom}} n'a pas encore payé la première tranche des droits universitaires de {{annee}} (ou les frais de l'année) et n'a pas de moratoire.",
+      "releveDroitsNonSoldes": "Relevé impossible : {{nom}} doit encore {{reste}} FCFA de droits universitaires pour {{annee}}. Le relevé n'est délivré qu'une fois les droits entièrement payés.",
+      "releveRetenu": "Relevé impossible : les résultats de {{nom}} sont retenus en attente de paiement.",
+      "releveSansResultat": "Relevé impossible : aucun résultat de {{nom}} n'est encore calculé pour {{annee}}.",
+      "releveAucunSolde": "Aucun relevé à imprimer : aucun étudiant de {{niveau}} n'a à la fois des résultats calculés pour {{annee}} et ses droits universitaires entièrement payés.",
+      "releveDefinitif": "Le relevé définitif n'est possible qu'après la publication des résultats des sessions de l'année ; imprimez-le en provisoire."
     },
     "taches": {
       "echec": "Le traitement a échoué. Relancez-le ou prévenez l'administrateur en citant la référence {{correlation}}.",
@@ -450,7 +459,10 @@
       "RESULTATS_MATIERE": "PV des notes par matière",
       "NOTES_TD": "Notes de TD",
       "LISTE_ANONYMATS": "Liste d'anonymats",
-      "LISTE_NOTES_ANONYMAT": "Liste de notes par anonymat"
+      "LISTE_NOTES_ANONYMAT": "Liste de notes par anonymat",
+      "RECU_PAIEMENT": "Reçu de paiement",
+      "CERTIFICAT_SCOLARITE": "Certificat de scolarité",
+      "RELEVE_NOTES": "Relevé de notes"
     },
     "titres": {
       "LISTE_ETUDIANTS": "LISTE DES ÉTUDIANTS",
@@ -459,11 +471,15 @@
       "RESULTATS_MATIERE": "PROCÈS VERBAL DES NOTES",
       "NOTES_TD": "LISTE DES NOTES DE TRAVAUX DIRIGÉS",
       "LISTE_ANONYMATS": "LISTE DE CONTRÔLE DES ANONYMATS",
-      "LISTE_NOTES_ANONYMAT": "LISTE DE CONTRÔLE DES NOTES PAR ANONYMAT"
+      "LISTE_NOTES_ANONYMAT": "LISTE DE CONTRÔLE DES NOTES PAR ANONYMAT",
+      "RECU_PAIEMENT": "REÇU DE PAIEMENT",
+      "CERTIFICAT_SCOLARITE": "CERTIFICAT DE SCOLARITÉ",
+      "RELEVE_NOTES": "Relevé de notes"
     },
     "groupes": {
       "LISTES": "Listes",
-      "PV": "Procès-verbaux"
+      "PV": "Procès-verbaux",
+      "DOCUMENTS_ETUDIANT": "Documents de l'étudiant"
     },
     "parametres": {
       "annee": "Année académique",
@@ -693,7 +709,9 @@
       "PROFIL_ACADEMIQUE": "Profil académique",
       "LISTE_MATIERES": "Liste des matières",
       "GRILLE_MODULES": "Grille des modules",
-      "STATISTIQUES": "Tableaux statistiques"
+      "STATISTIQUES": "Tableaux statistiques",
+      "RECU_PAIEMENT": "Reçu de paiement",
+      "CERTIFICAT_SCOLARITE": "Certificat de scolarité"
     },
     "apercu": {
       "filigrane": "APERÇU",
@@ -703,6 +721,85 @@
       "matiere": "MAT1101 — Matière d’exemple (6 crédits)",
       "etudiant": "ÉTUDIANT EXEMPLE {{n}}",
       "referenceCalcul": "EXEMPLE"
+    },
+    "documents": {
+      "numero": "N° {{reference}}",
+      "matricule": "Matricule",
+      "nomsPrenoms": "Noms et prénoms",
+      "neLe": "Né(e) le",
+      "a": "à",
+      "dateLieu": "{{date}} à {{lieu}}",
+      "cycle": "Cycle",
+      "niveau": "Niveau",
+      "specialite": "Spécialité",
+      "formation": "Formation",
+      "anneeAcademique": "Année académique",
+      "griffeDiplomes": "Griffe du Chef du service des diplômes",
+      "griffeAffaires": "Griffe du Directeur des affaires académiques",
+      "ville": "Ebolowa",
+      "le": "le",
+      "faitLe": "Fait à {{ville}}, le {{date}}",
+      "cachet": "Cachet",
+      "signataire": "Le Doyen",
+      "recu": {
+        "signataire": "Le service de la scolarité",
+        "situation": "Droits universitaires payés pour {{annee}} : {{paye}} FCFA sur {{total}} FCFA ; reste à payer : {{reste}} FCFA.",
+        "enregistre": "Reçu bancaire enregistré le {{date}} par {{agent}}.",
+        "certifie": "Reçu bancaire certifié le {{date}} par {{nom}} (service financier).",
+        "nonCertifie": "Reçu bancaire pas encore certifié par le service financier.",
+        "annulationEnAttente": "Une demande d'annulation de ce paiement est en attente de décision."
+      },
+      "certificat": {
+        "soussigne": "Je soussigné(e), {{qualite}}, certifie que l'étudiant(e) :",
+        "inscrit": "est régulièrement inscrit(e) en {{niveau}} ({{cycle}}), {{parcours}}, à la {{faculte}} de l'{{universite}}, pour l'année académique {{annee}}.",
+        "foi": "En foi de quoi le présent certificat lui est délivré pour servir et valoir ce que de droit."
+      },
+      "releve": {
+        "semestres": {
+          "1": "Semestre 1",
+          "2": "Semestre 2"
+        },
+        "colonnes": {
+          "codeUe": "Code UE",
+          "ue": "Unité d'enseignement",
+          "matiere": "Matière",
+          "credits": "Crédits",
+          "note": "Note /20",
+          "session": "Session",
+          "date": "Date",
+          "resultat": "Résultat",
+          "creditsAcquis": "Crédits acquis"
+        },
+        "sessions": {
+          "NORMALE": "N",
+          "RATTRAPAGE": "R"
+        },
+        "resultats": {
+          "VALIDE": "Validée (V)",
+          "COMPENSEE": "Compensée (C)",
+          "NON_VALIDE": "Non validée (NV)",
+          "ABSENT": "Absent (AB)",
+          "INCOMPLET": "Incomplète",
+          "DISPENSEE": "Dispensée (D)"
+        },
+        "moyenneUe": "Moyenne de l'UE : {{moyenne}}",
+        "cote": "Cote {{cote}} ({{points}})",
+        "ueValidee": "UE validée",
+        "ueNonValidee": "UE non validée",
+        "ueIncomplete": "UE incomplète",
+        "moyenneSemestre": "Moyenne semestrielle",
+        "creditsAcquis": "Crédits acquis",
+        "mgp": "Moyenne pondérée",
+        "creditsAnnee": "Crédits acquis sur l'année",
+        "sansResultat": "Résultats du semestre pas encore calculés.",
+        "legende": "V validée · C validée par compensation dans une UE validée · NV non validée · AB absent · D dispensée · Session : N session normale, R session de rattrapage · Date : mois et année du calcul de la session où la note a été obtenue",
+        "grille": {
+          "note": "Note /20",
+          "cote": "Cote",
+          "points": "Points"
+        },
+        "mentionsGrille": "Mentions : {{mentions}} (grille de notation et d'appréciation). Moyenne pondérée sur 4 : moyenne des points des UE pondérée par leurs crédits."
+      }
     }
   },
   "notesTd": {
@@ -1370,8 +1467,8 @@
       "COPIES_SANS_NOTE_other": "copies sans note",
       "EPREUVES_A_CONTROLER_one": "épreuve à contrôler",
       "EPREUVES_A_CONTROLER_other": "épreuves à contrôler",
-      "NOTES_TD_A_VALIDER_one": "matière : notes de TD à valider",
-      "NOTES_TD_A_VALIDER_other": "matières : notes de TD à valider",
+      "NOTES_TD_A_VALIDER_one": "note de TD à valider",
+      "NOTES_TD_A_VALIDER_other": "notes de TD à valider",
       "REQUETES_A_TRAITER_one": "requête à traiter",
       "REQUETES_A_TRAITER_other": "requêtes à traiter",
       "PROGRAMMES_A_VALIDER_one": "programme à valider",
@@ -1460,7 +1557,8 @@
       "tous": "Tous",
       "sansSpecialite": "Sans spécialité",
       "sessionEpreuves": "Session des épreuves",
-      "confidentiel": "Document confidentiel (correspondance anonymat ↔ étudiant) : téléchargement réservé au responsable des examens."
+      "confidentiel": "Document confidentiel (correspondance anonymat ↔ étudiant) : téléchargement réservé au responsable des examens.",
+      "releveSolde": "Un relevé par étudiant du niveau, sur sa page. Seuls les étudiants dont les droits universitaires de l'année sont entièrement payés et dont les résultats sont calculés (et non retenus) sont imprimés."
     },
     "langue": {
       "titre": "Langue du document",
@@ -2382,7 +2480,22 @@
       "dateTropAncienne": "La date du versement ne peut pas précéder de plus de 60 jours le début de l'année académique.",
       "dateFuture": "La date du versement ne peut pas être postérieure à aujourd'hui."
     },
-    "sousTitre": "{{paye}} versés sur {{du}} de droits universitaires en {{annee}}."
+    "sousTitre": "{{paye}} versés sur {{du}} de droits universitaires en {{annee}}.",
+    "documents": {
+      "titre": "Documents de l'étudiant",
+      "aide": "Aperçu à l'écran, puis impression ou téléchargement. Le certificat est délivré dès la première tranche payée ; le relevé de notes, une fois les droits universitaires de l'année entièrement payés.",
+      "raisons": {
+        "certificat": "Première tranche des droits (ou frais de l'année) non payée et aucun moratoire : l'étudiant n'est pas autorisé à composer au semestre 1.",
+        "droits": "Droits universitaires non soldés : il reste {{montant}} à payer.",
+        "retenues": "Résultats retenus en attente de paiement."
+      },
+      "imprimer": "Imprimer",
+      "imprimerRecu": "Imprimer le reçu",
+      "pret": "« {{document}} » est prêt.",
+      "cadre": "Aperçu : {{document}}",
+      "titreRecu": "Reçu n° {{numero}} · {{nom}}",
+      "titreDocument": "{{document}} · {{nom}}"
+    }
   },
   "e08": {
     "titre": "Autorisations à composer",
@@ -3804,7 +3917,9 @@
       "RELEVE_NOTES": "Relevé de notes",
       "PROFIL_ACADEMIQUE": "Profil académique",
       "LISTE_ETUDIANTS": "Listes d'étudiants",
-      "FICHE_PREINSCRIPTION": "Fiche de préinscription"
+      "FICHE_PREINSCRIPTION": "Fiche de préinscription",
+      "RECU_PAIEMENT": "Reçu de paiement",
+      "CERTIFICAT_SCOLARITE": "Certificat de scolarité"
     },
     "apercu": {
       "titre": "Aperçu en direct",
@@ -3913,23 +4028,28 @@
       "COMPTES": "Comptes"
     },
     "generer": {
-      "titre": "Générer le modèle",
+      "titre": "Télécharger le modèle Excel",
       "format": "Classeur Excel multi-feuilles (.xlsx)",
-      "annee": "Année",
-      "contenu": "Contenu",
-      "vide": "Vide",
-      "actuel": "Pré-rempli avec le paramétrage actuel",
-      "langue": "Langue des colonnes",
-      "feuilles": "Feuilles à inclure ({{n}})",
-      "ignoree": "Sans droit : ignorée au chargement",
-      "telecharger": "Télécharger le modèle (.xlsx)"
+      "annee": "Année concernée",
+      "contenu": "Que doit contenir le fichier ?",
+      "vide": "Rien : un modèle vierge",
+      "actuel": "Le paramétrage déjà enregistré",
+      "langue": "Langue des titres de colonnes",
+      "feuilles": "Parties à inclure, une feuille Excel par partie ({{n}} choisies)",
+      "ignoree": "Vous ne pouvez pas la modifier : elle sera ignorée au rechargement",
+      "telecharger": "Télécharger le modèle (.xlsx)",
+      "explication": "Choisissez ce que le fichier doit contenir et regardez l'aperçu, puis téléchargez-le. Remplissez-le ensuite dans Excel, sur votre poste.",
+      "actuelAide": "Pour le corriger ou le compléter.",
+      "videAide": "Pour tout saisir depuis le début.",
+      "francais": "Français",
+      "anglais": "Anglais"
     },
     "legende": {
-      "titre": "Couleurs du classeur",
-      "obligatoire": "Jaune = obligatoire",
-      "liste": "Vert = liste déroulante",
-      "calcule": "Gris = calculé",
-      "controle": "Chaque feuille porte ses listes déroulantes et ses contrôles ; la feuille « Lisez-moi » explique la saisie."
+      "titre": "Couleurs des cases du fichier",
+      "obligatoire": "Jaune : à remplir obligatoirement",
+      "liste": "Vert : choisir dans la liste proposée",
+      "calcule": "Gris : rempli tout seul par Excel, ne pas toucher",
+      "controle": "Les colonnes sans couleur sont facultatives. La feuille « Lisez-moi » du fichier rappelle ces consignes."
     },
     "etapes": {
       "libelle": "Étapes du chargement",
@@ -3938,7 +4058,7 @@
       "application": "Application"
     },
     "charger": {
-      "titre": "Charger un modèle rempli",
+      "titre": "Recharger le fichier rempli",
       "deposer": "Déposez le classeur rempli (.xlsx, 10 Mo au plus)",
       "aide": "L'analyse vérifie la cohérence des codes, des listes déroulantes et des doublons avant toute écriture.",
       "choisir": "Choisir un fichier .xlsx",
@@ -4039,7 +4159,26 @@
       "sousTitre_one": "{{n}} classeur chargé. Un chargement encore en analyse se rouvre d'un clic.",
       "sousTitre_other": "{{n}} classeurs chargés. Un chargement encore en analyse se rouvre d'un clic."
     },
-    "sousTitre": "Téléchargez le modèle, remplissez-le dans Excel, puis rechargez-le : rien n'est enregistré avant que vous ayez vérifié l'analyse.",
-    "sousTitreLot": "Classeur {{nom}}, chargé le {{date}} par {{auteur}}."
+    "sousTitre": "Préparez toute l'année dans Excel en trois temps : téléchargez le modèle, remplissez-le, puis rechargez-le ici. Rien n'est enregistré avant que vous ayez vérifié ce qui va changer.",
+    "sousTitreLot": "Classeur {{nom}}, chargé le {{date}} par {{auteur}}.",
+    "descriptions": {
+      "FORMATIONS": "Les formations ouvertes cette année (niveau, filière, spécialité).",
+      "UE": "Les unités d'enseignement de chaque formation : code, intitulé, semestre, crédits.",
+      "MATIERES": "Les matières de chaque UE : crédits et poids de l'examen, des TD et des TPE.",
+      "REGLES": "Les règles de calcul de l'année (seuils, barèmes), une par ligne.",
+      "ENSEIGNANTS": "La liste des enseignants et leurs coordonnées.",
+      "AFFECTATIONS": "Qui enseigne quelle matière (responsable, intervenant, chargé de TD).",
+      "COMPTES": "Les comptes des utilisateurs de l'application et leurs profils."
+    },
+    "apercu": {
+      "titre": "Aperçu du fichier",
+      "explication": "Voici les titres de colonnes et les premières lignes de chaque feuille, telles qu'elles apparaîtront dans Excel.",
+      "onglet": "{{nom}} ({{n}})",
+      "tableau": "Aperçu de la feuille {{nom}}",
+      "vide": "Feuille vide : vous la remplirez dans Excel.",
+      "suite_one": "… et {{count}} autre ligne dans le fichier.",
+      "suite_other": "… et {{count}} autres lignes dans le fichier.",
+      "aucuneFeuille": "Cochez au moins une partie à inclure."
+    }
   }
 }

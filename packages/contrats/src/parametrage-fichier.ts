@@ -35,6 +35,26 @@ export const ModeleParametrageRequeteSchema = z.object({
 });
 export type ModeleParametrageRequete = z.infer<typeof ModeleParametrageRequeteSchema>;
 
+// GET /parametrage/modele/apercu (F-71 L) : ce que contiendra le classeur demandé, feuille par feuille (colonnes dans
+// la langue choisie, avec leur nature, nombre de lignes et premières lignes réelles), pour le montrer avant le
+// téléchargement. Rien n'est écrit ni journalisé.
+export const NatureColonneParametrageSchema = z.enum(['obligatoire', 'facultative', 'liste', 'calculee']);
+export const ApercuModeleParametrageSchema = z.object({
+  annee: z.string(),
+  feuilles: z.array(
+    z.object({
+      feuille: FeuilleParametrageSchema,
+      nom: z.string(),
+      colonnes: z.array(
+        z.object({ libelle: z.string(), nature: NatureColonneParametrageSchema, obligatoire: z.boolean() }),
+      ),
+      total: z.number().int(),
+      lignes: z.array(z.array(z.string())),
+    }),
+  ),
+});
+export type ApercuModeleParametrage = z.infer<typeof ApercuModeleParametrageSchema>;
+
 export const StatutLigneParametrageSchema = z.enum([
   'CREATION',
   'MODIFICATION',

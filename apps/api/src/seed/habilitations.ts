@@ -10,8 +10,9 @@ type Droit = 'E' | 'V' | 'L';
 interface FichierHabilitations {
   profils: string[];
   libelles: Record<string, string>;
-  fonctions: Record<string, { libelle: string; droits?: Record<string, Droit> }>;
+  fonctions: Record<string, { libelle: string; droits?: Record<string, Droit>; perimetre?: Record<string, string> }>;
   validation_affectation?: string[];
+  separation?: { profils_composes?: Record<string, string[]> };
 }
 
 export interface Habilitations {
@@ -21,6 +22,10 @@ export interface Habilitations {
   profilAyantDroit(fonction: string, droit: Droit): string;
   // Profils dont l'affectation doit être validée (validation_affectation).
   aValider: Set<string>;
+  // Profils composés (separation.profils_composes) : code → profils membres.
+  profilsComposes: Record<string, string[]>;
+  // Profils dont le périmètre est restreint à cette valeur sur au moins une fonction (ex. « matieres » : enseignants).
+  profilsAPerimetre(valeur: string): string[];
 }
 
 export function lireHabilitations(racine: string): Habilitations {
@@ -35,5 +40,8 @@ export function lireHabilitations(racine: string): Habilitations {
       return profil;
     },
     aValider: new Set(h.validation_affectation ?? []),
+    profilsComposes: h.separation?.profils_composes ?? {},
+    profilsAPerimetre: (valeur) =>
+      h.profils.filter((p) => Object.values(h.fonctions).some((f) => f.perimetre?.[p] === valeur)),
   };
 }

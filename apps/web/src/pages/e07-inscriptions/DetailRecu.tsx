@@ -6,6 +6,7 @@ import { useDemanderAnnulationPaiement, useValiderAnnulationPaiement } from '../
 import { ActionDesactivee } from '../../components/ActionDesactivee';
 import { ConfirmationSensible } from '../../components/ConfirmationSensible';
 import { FenetreDetail } from '../../components/FenetreDetail';
+import { Icon } from '../../components/Icon';
 import { notifySuccess } from '../../components/notifications';
 import { StatusBadge } from '../../components/StatusBadge';
 import { useDroits } from '../../droits/useDroits';
@@ -13,13 +14,18 @@ import { formatAmount, formatDate, formatDateTime } from '../../i18n/formats';
 import { etatPaiement, libelleTranche } from './libelles';
 import classes from './PageInscriptions.module.css';
 
-type Props = { paiement: Paiement; onClose: () => void };
+type Props = {
+  paiement: Paiement;
+  onClose: () => void;
+  /** Opens the preview of the faculty's receipt for this payment; absent without the right (F-42 E, F-44 E). */
+  onImprimer?: () => void;
+};
 
 /**
- * Receipt detail (rule 9, size md). No deletion: a cancellation is requested with a motif (F-13 E), then validated
+ * Receipt detail (rule 9, size md), with the printing of the faculty's receipt (F-42). No deletion: a cancellation is requested with a motif (F-13 E), then validated
  * (F-13 V); until validated the payment still counts (É-07, actions; invariant 1).
  */
-export function DetailRecu({ paiement, onClose }: Props) {
+export function DetailRecu({ paiement, onClose, onImprimer }: Props) {
   const { t } = useTranslation();
   const { can } = useDroits();
   const [confirmation, setConfirmation] = useState<'demande' | 'validation' | null>(null);
@@ -58,6 +64,16 @@ export function DetailRecu({ paiement, onClose }: Props) {
             <Button variant="default" onClick={onClose}>
               {t('commun.actions.fermer')}
             </Button>
+            {onImprimer && (
+              <ActionDesactivee
+                variant="default"
+                leftSection={<Icon name="print" size={18} />}
+                reason={etat === 'ANNULE' ? t('e07.detailRecu.raisons.dejaAnnule') : null}
+                onClick={onImprimer}
+              >
+                {t('e07.documents.imprimerRecu')}
+              </ActionDesactivee>
+            )}
             {can('F-13', 'E') && (
               <ActionDesactivee
                 color="brick"

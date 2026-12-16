@@ -120,6 +120,7 @@
 | POST | `/api/v1/paiements/:id/refuser-annulation` | F-13 (V) | apps/api/src/inscriptions/inscriptions.module.ts |
 | POST | `/api/v1/paiements/:id/valider-annulation` | F-13 (V) | apps/api/src/inscriptions/inscriptions.module.ts |
 | GET | `/api/v1/parametrage/modele` | F-71 (L) | apps/api/src/imports/imports.module.ts |
+| GET | `/api/v1/parametrage/modele/apercu` | F-71 (L) | apps/api/src/imports/imports.module.ts |
 | POST | `/api/v1/programmes/generer` | F-58 (E) | apps/api/src/parcours/programme.controller.ts |
 | GET | `/api/v1/referentiel/cycles` | connecté (tout profil) | apps/api/src/parametrage/referentiel.controller.ts |
 | GET | `/api/v1/referentiel/filieres` | connecté (tout profil) | apps/api/src/parametrage/referentiel.controller.ts |

@@ -8,7 +8,10 @@ import {
   ListeEditionsRequeteSchema,
   ParametresListeAutorisesSchema,
   ParametresListeEpreuveSchema,
+  ParametresCertificatScolariteSchema,
   ParametresNotesTdSchema,
+  ParametresRecuPaiementSchema,
+  ParametresReleveNotesSchema,
   ParametresListeEtudiantsSchema,
   ParametresListePaiementsSchema,
   TypeEditionDisponibleSchema,
@@ -121,5 +124,23 @@ describe('contrats du centre des éditions (É-17)', () => {
         versionEntete: 1,
       }).success,
     ).toBe(true);
+  });
+
+  it('documents de l’étudiant (F-42 ; RG-54, RG-55) : reçu d’un paiement, certificat, relevé d’un étudiant ou d’un niveau', () => {
+    const u = '00000000-0000-4000-8000-000000000001';
+    for (const t of ['RECU_PAIEMENT', 'CERTIFICAT_SCOLARITE', 'RELEVE_NOTES'])
+      expect(TypeEditionDisponibleSchema.safeParse(t).success).toBe(true);
+    expect(ParametresRecuPaiementSchema.safeParse({ paiement: u }).success).toBe(true);
+    expect(ParametresRecuPaiementSchema.safeParse({ paiement: 'x' }).success).toBe(false);
+    expect(ParametresCertificatScolariteSchema.safeParse({ inscription: u }).success).toBe(true);
+    expect(ParametresCertificatScolariteSchema.safeParse({ inscription: u, autre: 1 }).success).toBe(false);
+    expect(ParametresReleveNotesSchema.safeParse({ inscription: u }).success).toBe(true);
+    expect(ParametresReleveNotesSchema.safeParse({ annee: u, niveau: 'L1', specialite: 'CCA' }).success).toBe(true);
+    // Un étudiant ou un niveau, pas les deux ni aucun.
+    const aucun = ParametresReleveNotesSchema.safeParse({ annee: u });
+    expect(aucun.success).toBe(false);
+    expect(aucun.error?.issues[0]).toMatchObject({ message: 'erreurs.editions.inscriptionOuNiveau', path: ['niveau'] });
+    expect(ParametresReleveNotesSchema.safeParse({ inscription: u, niveau: 'L1' }).success).toBe(false);
+    expect(EntreeCatalogueSchema.shape.groupe.safeParse('DOCUMENTS_ETUDIANT').success).toBe(true);
   });
 });

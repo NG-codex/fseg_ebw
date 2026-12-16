@@ -123,6 +123,30 @@ describe('É-27 génération du modèle', () => {
   );
 });
 
+describe('É-27 aperçu du modèle', () => {
+  it(
+    'F-71 L : colonnes et premières lignes réelles des feuilles choisies, sans fichier ni journal ; OSN refusé',
+    async () => {
+      const url = `/api/v1/parametrage/modele/apercu?annee=${jeu.anneeId}`;
+      await http().get(url).set('Cookie', c.osn!).expect(403);
+      const avant = await db.journalAudit.count({ where: { action: 'MODELE_PARAMETRAGE_GENERE' } });
+      const r = await http().get(`${url}&feuilles=ue,regles`).set('Cookie', c.re!).expect(200);
+      expect(r.body.annee).toBe(jeu.libelle);
+      expect(r.body.feuilles.map((f: { feuille: string }) => f.feuille)).toEqual(['UE', 'REGLES']);
+      const ue = r.body.feuilles[0];
+      expect(ue.colonnes[0]).toEqual({ libelle: 'Formation', nature: 'liste', obligatoire: true });
+      expect(ue.colonnes.some((x: { nature: string }) => x.nature === 'calculee')).toBe(true);
+      expect(ue.total).toBe(3); // UE1A, UE1B (L1 SEG), UE3A (L3 CCA)
+      expect(ue.lignes[0].slice(0, 2)).toEqual(['L1 SEG', 'UE1A']);
+      const vide = await http().get(`${url}&contenu=VIDE&langue=EN&feuilles=ue`).set('Cookie', c.gs!).expect(200);
+      expect(vide.body.feuilles[0]).toMatchObject({ total: 0, lignes: [] });
+      expect(vide.body.feuilles[0].colonnes[0].libelle).toBe('Programme');
+      expect(await db.journalAudit.count({ where: { action: 'MODELE_PARAMETRAGE_GENERE' } })).toBe(avant);
+    },
+    T,
+  );
+});
+
 describe('É-27 analyse et application', () => {
   it(
     'critères 1 et 2 : un modèle vide ou pré-rempli rechargé tel quel ne change rien ; Comptes ignorée pour GS',

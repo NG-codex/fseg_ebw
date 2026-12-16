@@ -405,6 +405,7 @@ Les fiches qui suivent complètent les huit précédentes pour couvrir tous les 
 
 **Variantes**
 
+- 1a. Document de l'étudiant (reçu d'un paiement, certificat de scolarité, relevé de notes) : demandé depuis la situation de l'étudiant (É-07), aperçu à l'écran puis imprimé ; refusé avec sa raison si la condition de RG-54 ou de RG-55 n'est pas remplie. Le relevé s'imprime aussi en masse pour un niveau : seuls les étudiants aux droits universitaires de l'année entièrement payés y figurent, une page chacun.
 - 2a. Document provisoire : filigrane « PROVISOIRE », pas de référence officielle.
 - 4a. Les données ont changé depuis l'édition (requête fondée) : le document est signalé « remplacé », avec la référence du nouveau.
 

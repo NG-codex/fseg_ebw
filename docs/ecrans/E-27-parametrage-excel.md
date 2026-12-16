@@ -104,7 +104,7 @@ Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, ti
 Écarts avec la maquette V50 :
 
 - **Feuilles proposées** : les 7 feuilles livrées par le serveur (Formations, UE, Matières, Règles, Enseignants, Affectations, Comptes), pas les 16 de la maquette. Une feuille dont le compte n'a pas le droit E de la fonction remplacée est marquée « Sans droit : ignorée au chargement » (le serveur décide).
-- **Aperçu du classeur** : remplacé par la légende des couleurs (jaune obligatoire, vert liste, gris calculé), sans données d'exemple.
+- **Aperçu du classeur** (rétabli le 16/12/2026) : sous les options, un onglet par feuille choisie avec les titres de colonnes et les cases colorées comme dans Excel (jaune obligatoire, vert liste, gris calculé, blanc facultatif) et les cinq premières lignes réelles du paramétrage (`GET /parametrage/modele/apercu`, F-71 L) ; feuille vide pour un modèle vierge ; aucune donnée d'exemple.
 - **Zone de dépôt** : visible avec le droit F-71 E seulement ; contrôle du format (.xlsx) et de la taille (10 Mo) avant l'envoi, puis analyse du serveur.
 
 Écarts avec la maquette V51 :
@@ -112,3 +112,7 @@ Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, ti
 - **Tableau d'analyse** : colonnes génériques (ligne, élément, changements « champ ancienne → nouvelle », résultat et erreurs par colonne), le rapport du serveur ne donnant pas les colonnes de chaque feuille.
 - **Validations demandées** : libellés « Responsable des examens » et « Responsable de la faculté » écrits dans les catalogues de textes d'après RG-45 § 5 ; à revoir si la FSEG change les profils.
 - « Appliquer le paramétrage » n'est actif que si le rapport est applicable (aucune erreur) et la case « J'ai vérifié l'analyse » cochée ; « Abandonner » passe le chargement à « Abandonné ».
+
+## Langage simple et aperçu (16/12/2026)
+
+Retour des utilisateurs : la page était difficile à comprendre pour un non-informaticien et n'avait pas d'aperçu. Les deux cartes sont numérotées (« 1 Télécharger le modèle Excel », « 2 Recharger le fichier rempli ») et la phrase sous le titre explique les trois temps (télécharger, remplir dans Excel, recharger). Les options sont formulées en questions : « Que doit contenir le fichier ? » (« Le paramétrage déjà enregistré : pour le corriger ou le compléter » ; « Rien : un modèle vierge »), « Langue des titres de colonnes » (Français, Anglais) ; chaque feuille porte une phrase qui dit ce qu'elle contient ; la légende devient « Jaune : à remplir obligatoirement », « Vert : choisir dans la liste proposée », « Gris : rempli tout seul par Excel, ne pas toucher ». L'aperçu du fichier suit les options sans rien télécharger ni journaliser.

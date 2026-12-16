@@ -22,6 +22,7 @@ import {
   ListeImportsRequeteSchema,
   ModeleImportRequeteSchema,
   ModeleParametrageRequeteSchema,
+  type ApercuModeleParametrage,
   type LotImportVue,
   type ModeleParametrageRequete,
   type z,
@@ -132,6 +133,13 @@ export class ParametrageFichierController {
   ): Promise<void> {
     const { contenu, nom } = await this.parametrage.generer(r);
     res.attachment(nom).type(XLSX).send(contenu);
+  }
+
+  // Aperçu du classeur demandé (É-27) : colonnes et premières lignes de chaque feuille, avant le téléchargement.
+  @Get('modele/apercu')
+  @Droit('F-71', 'L')
+  apercu(@Query(corps(ModeleParametrageRequeteSchema)) r: ModeleParametrageRequete): Promise<ApercuModeleParametrage> {
+    return this.parametrage.apercu(r);
   }
 }
 

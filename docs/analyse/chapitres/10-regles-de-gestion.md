@@ -39,6 +39,8 @@ Les règles de gestion disent ce que la faculté applique, en langage métier. C
 | RG-29 | Le Doyen accorde un moratoire par une autorisation écrite et signée, qui fixe une période de règlement : l'étudiant compose, mais ses résultats ne sont pas publiés tant qu'il n'a pas payé. | 1 | Confirmée |
 | RG-30 | Les résultats d'un étudiant qui n'a pas payé la totalité de ses droits sont calculés et délibérés comme les autres, figurent sur les PV du jury, mais ne sont ni affichés ni portés sur un relevé ; ils sont publiés dès que les droits sont payés. | 2 | Confirmée |
 | RG-42 | Les paiements restent consultables sur toutes les années ; un solde impayé est reporté comme arriéré ; son paiement ultérieur libère les résultats de l'année concernée. L'arriéré est signalé, il ne bloque pas la réinscription. | 3 | Proposée (Q66) |
+| RG-54 | Le certificat de scolarité de l'année est délivré à un étudiant inscrit autorisé à composer au semestre 1 (première tranche et frais de l'année payés, ou moratoire) ; il est toujours définitif et signé par le Doyen. | 1 | Proposée (Q88) |
+| RG-55 | Le relevé de notes de l'année n'est délivré qu'une fois les droits universitaires de l'année entièrement payés et les résultats non retenus ; il s'imprime pour un étudiant ou pour tout un niveau (une page par étudiant), et reste provisoire tant que les résultats ne sont pas publiés. | 1 | Proposée (Q89) |
 
 ## Parcours : redoublants, acquis et matières dues
 

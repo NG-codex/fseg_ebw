@@ -454,3 +454,82 @@
   font-size: 13px;
   color: var(--fseg-danger);
 }
+
+/* Step numbers of the cards (1 download, 2 load) and preview of the workbook (V50). */
+.numeroEtape {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--fseg-primary);
+  color: var(--fseg-on-primary, #fff);
+  font-size: 14px;
+  font-weight: 700;
+  vertical-align: 2px;
+}
+.carteEntete .aide {
+  margin-top: 4px;
+  max-width: 720px;
+}
+.apercu {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--fseg-border-hairline);
+}
+.apercu h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--fseg-forest-dark);
+}
+.apercuDefile {
+  overflow-x: auto;
+  margin-top: 8px;
+  border: 1px solid var(--fseg-border-hairline);
+  border-radius: 8px;
+}
+.apercuTable {
+  border-collapse: collapse;
+  font-size: 13px;
+  min-width: 100%;
+}
+.apercuTable th,
+.apercuTable td {
+  border-right: 1px solid var(--fseg-border-subtle);
+  border-bottom: 1px solid var(--fseg-border-subtle);
+  padding: 6px 10px;
+  text-align: left;
+  white-space: nowrap;
+}
+.apercuTable th {
+  font-weight: 600;
+  background: var(--fseg-surface);
+}
+.apercuTable td {
+  height: 30px;
+}
+.apercuTable [data-type='obligatoire'] {
+  background: var(--fseg-warning-bg);
+}
+.apercuTable [data-type='liste'] {
+  background: var(--fseg-success-bg);
+}
+.apercuTable [data-type='calcule'] {
+  background: var(--fseg-surface-muted);
+}
+.apercuNumero {
+  width: 36px;
+  text-align: center !important;
+  color: var(--fseg-ink-secondary);
+  background: var(--fseg-surface);
+}
+.apercuVide {
+  margin: 0;
+  font-size: 13px;
+  color: var(--fseg-ink-secondary);
+  font-style: italic;
+}

@@ -37,7 +37,10 @@ export function ChargerModele({ onLot }: { onLot: (id: string) => void }) {
   return (
     <section className={classes.carte} aria-labelledby="e27-charger">
       <div className={classes.carteEntete}>
-        <h2 id="e27-charger">{t('e27.charger.titre')}</h2>
+        <h2 id="e27-charger">
+          <span className={classes.numeroEtape}>2</span>
+          {t('e27.charger.titre')}
+        </h2>
         <Etapes etape={1} />
       </div>
       <label

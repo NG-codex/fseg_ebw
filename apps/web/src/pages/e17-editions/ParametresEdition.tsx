@@ -81,6 +81,11 @@ export function ParametresEdition(props: Props) {
               {t('e17.parametres.confidentiel')}
             </Text>
           )}
+          {document.type === 'RELEVE_NOTES' && (
+            <Text fz={13} c="var(--fseg-on-info-bg)">
+              {t('e17.parametres.releveSolde')}
+            </Text>
+          )}
           {document.definitiveImposee ? (
             <Text fz={13} c="var(--fseg-ink-secondary)">
               {t('e17.definitif.impose')}

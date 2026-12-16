@@ -1,7 +1,7 @@
 import type { Moi } from '@fseg/contrats';
 import { configure, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { mockApi, renderWithProviders, testMoi } from '../../test/render';
 import { PageInscriptions } from '.';
 
@@ -341,5 +341,69 @@ describe('É-07 Inscriptions et paiements', { timeout: 60_000 }, () => {
       ]),
     );
     expect(await screen.findByRole('heading', { name: 'ABENA Jean' })).toBeInTheDocument();
+  });
+
+  describe('documents de l’étudiant (F-42 ; RG-54, RG-55)', () => {
+    const production = {
+      'POST /editions': { editionId: id(99), tacheId: id(98) },
+      [`GET /taches/${id(98)}`]: { id: id(98), etat: 'TERMINEE', pourcentage: 100 },
+      [`GET /editions/${id(99)}/fichier`]: '%PDF-1.7',
+    };
+
+    it('sans F-42 E ou sans F-44 E : ni carte des documents ni impression du reçu', async () => {
+      render({ 'F-12': 'E', 'F-42': 'L', 'F-44': 'E' });
+      expect(await screen.findByRole('heading', { name: 'ABENA Jean' })).toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: "Documents de l'étudiant" })).not.toBeInTheDocument();
+    });
+
+    it('certificat permis (S1 autorisé) ; relevé désactivé avec le reste dû ; la demande part avec l’inscription', async () => {
+      Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:apercu'), revokeObjectURL: vi.fn() });
+      const calls = render({ 'F-42': 'E', 'F-44': 'E' }, production);
+      expect(await screen.findByRole('heading', { name: "Documents de l'étudiant" })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /Relevé de notes/ })).toBeDisabled();
+      await userEvent.click(screen.getByRole('button', { name: /Certificat de scolarité/ }));
+      const fenetre = await dialogue(/Certificat de scolarité · ABENA Jean/);
+      await waitFor(() =>
+        expect(posts(calls, '/editions')).toEqual([
+          {
+            type: 'CERTIFICAT_SCOLARITE',
+            parametres: { inscription: I1 },
+            langue: 'fr',
+            definitive: false,
+            format: 'pdf',
+          },
+        ]),
+      );
+      expect(await within(fenetre).findByTitle(/Aperçu : Certificat de scolarité/)).toBeInTheDocument();
+      expect(within(fenetre).getByRole('button', { name: 'Imprimer' })).toBeEnabled();
+    });
+
+    it('relevé : droits soldés → permis ; reçu : imprimé depuis son détail, refusé s’il est annulé', async () => {
+      Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:apercu'), revokeObjectURL: vi.fn() });
+      const calls = render(
+        { 'F-42': 'E', 'F-44': 'E' },
+        {
+          ...production,
+          [`GET /inscriptions/${I1}`]: situation({ droits: { total: 50000, paye: 50000, solde: 0 } }),
+        },
+        `/inscriptions/${I1}?detail=${id(501)}`,
+      );
+      expect(await screen.findByRole('button', { name: /Relevé de notes/ })).toBeEnabled();
+      const detail = await dialogue(/REC-2026-01481/);
+      await userEvent.click(within(detail).getByRole('button', { name: /Imprimer le reçu/ }));
+      await dialogue(/Reçu n° REC-2026-01481 · ABENA Jean/);
+      await waitFor(() =>
+        expect(posts(calls, '/editions')[0]).toMatchObject({
+          type: 'RECU_PAIEMENT',
+          parametres: { paiement: id(501) },
+        }),
+      );
+    });
+
+    it('reçu annulé : impression désactivée', async () => {
+      render({ 'F-42': 'E', 'F-44': 'E' }, {}, `/inscriptions/${I1}?detail=${id(503)}`);
+      const detail = await dialogue(/REC-2026-01319/);
+      expect(within(detail).getByRole('button', { name: /Imprimer le reçu/ })).toBeDisabled();
+    });
   });
 });

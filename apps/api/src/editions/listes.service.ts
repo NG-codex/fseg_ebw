@@ -39,7 +39,7 @@ export class ListesService {
   ) {}
 
   async construire(
-    type: Exclude<TypeEditionDisponible, 'RESULTATS_MATIERE' | 'NOTES_TD' | 'LISTE_ANONYMATS' | 'LISTE_NOTES_ANONYMAT'>,
+    type: Extract<TypeEditionDisponible, 'LISTE_ETUDIANTS' | 'LISTE_PAIEMENTS' | 'LISTE_AUTORISES'>,
     parametres: Record<string, unknown>,
     langue: Langue,
     o: { maintenant?: Date; publie?: boolean } = {},

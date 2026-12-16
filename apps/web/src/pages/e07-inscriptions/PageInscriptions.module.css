@@ -452,3 +452,35 @@
 .detailsWide {
   grid-column: span 2;
 }
+
+/* Documents of the student (F-42): certificate and transcript, preview and printing in a modal. */
+.documents {
+  height: auto;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.documents p {
+  margin: 4px 0 0;
+  max-width: 640px;
+}
+.documentsActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.documentFrame {
+  width: 100%;
+  height: min(72vh, 900px);
+  border: 0;
+  border-radius: 8px;
+  background: var(--fseg-surface);
+}
+.documentProgress {
+  padding: 24px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

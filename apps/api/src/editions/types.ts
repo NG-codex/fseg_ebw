@@ -1,6 +1,9 @@
 // Types de documents disponibles (É-17, I1-10, I2-09) : droits, formats, paramètres, code de la référence, gabarit.
 // Ajouter un document = ajouter une entrée ici, son gabarit dans gabarits/ et la construction de ses données.
 import {
+  ParametresCertificatScolariteSchema,
+  ParametresRecuPaiementSchema,
+  ParametresReleveNotesSchema,
   ParametresListeAutorisesSchema,
   ParametresListeEpreuveSchema,
   ParametresNotesTdSchema,
@@ -26,9 +29,12 @@ export interface DefinitionType {
   ouDroit?: Droit;
   // Droit exigé en plus (ex. F-20 V : la correspondance anonymat ↔ étudiant, DA-42) pour éditer et télécharger.
   etDroit?: Droit;
-  // Données : listes de l'incrément 1 (ListesService), listes de contrôle de la session (ListesControleService) ou
-  // PV des notes (PvService).
-  source: 'listes' | 'controle' | 'pv';
+  // Données : listes de l'incrément 1 (ListesService), listes de contrôle de la session (ListesControleService),
+  // PV des notes (PvService) ou documents de l'étudiant (DocumentsEtudiantService).
+  source: 'listes' | 'controle' | 'pv' | 'documents';
+  // Demandé depuis la situation de l'étudiant (É-07), jamais depuis le catalogue du centre des éditions : le reçu
+  // d'un paiement et le certificat d'une inscription n'ont pas de paramètre à choisir dans un formulaire.
+  horsCatalogue?: boolean;
   confidentiel: boolean; // correspondance anonymat ↔ étudiant : téléchargement réservé à etDroit (DA-42)
   definitiveImposee: boolean; // toujours définitive : référence, empreinte et archive (RG-53)
   formats: ('pdf' | 'xlsx')[];
@@ -86,6 +92,19 @@ const epreuve: Declaration = {
   obligatoire: true,
   source: '/sessions/{session}/epreuves',
 };
+
+// Documents de l'étudiant (F-42 « Éditer les documents étudiant ») : un document par étudiant, imprimé sur sa page.
+const documentEtudiant = {
+  groupe: 'DOCUMENTS_ETUDIANT',
+  source: 'documents',
+  confidentiel: false,
+  fonction: 'F-42',
+  formats: ['pdf'],
+  langues: ['fr', 'en'],
+  definitivePermise: true,
+  paysage: false,
+  phase: 1,
+} as const satisfies Partial<DefinitionType>;
 
 export const TYPES: Record<TypeEditionDisponible, DefinitionType> = {
   LISTE_ETUDIANTS: {
@@ -167,6 +186,49 @@ export const TYPES: Record<TypeEditionDisponible, DefinitionType> = {
     langues: ['fr', 'en'],
     schema: ParametresListeEpreuveSchema,
     parametres: [epreuve],
+  },
+  // Reçu de la faculté pour un paiement enregistré (É-07) : toujours définitif (référence imprimée, archive).
+  RECU_PAIEMENT: {
+    ...documentEtudiant,
+    formats: [...documentEtudiant.formats],
+    langues: [...documentEtudiant.langues],
+    horsCatalogue: true,
+    definitiveImposee: true,
+    codeReference: 'RC',
+    gabarit: 'liste.html',
+    publie: false,
+    schema: ParametresRecuPaiementSchema,
+    parametres: [],
+  },
+  // Certificat de scolarité de l'année (É-07, RG-54) : toujours définitif.
+  CERTIFICAT_SCOLARITE: {
+    ...documentEtudiant,
+    formats: [...documentEtudiant.formats],
+    langues: [...documentEtudiant.langues],
+    horsCatalogue: true,
+    definitiveImposee: true,
+    codeReference: 'CS',
+    gabarit: 'document-etudiant.html',
+    publie: false,
+    schema: ParametresCertificatScolariteSchema,
+    parametres: [],
+  },
+  // Relevé de notes (maquette releve-notes, RG-55) : celui d'un étudiant (É-07) ou ceux d'un niveau (centre des
+  // éditions) ; document publié (résultats retenus exclus, invariant 14) ; définitif après publication des sessions.
+  RELEVE_NOTES: {
+    ...documentEtudiant,
+    formats: [...documentEtudiant.formats],
+    langues: [...documentEtudiant.langues],
+    definitiveImposee: false,
+    codeReference: 'RN',
+    gabarit: 'document-etudiant.html',
+    publie: true,
+    schema: ParametresReleveNotesSchema,
+    parametres: [
+      annee,
+      { nom: 'niveau', type: 'niveau', obligatoire: true, source: null },
+      { nom: 'specialite', type: 'specialite', obligatoire: false, source: null },
+    ],
   },
 };
 

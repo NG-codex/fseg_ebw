@@ -63,3 +63,7 @@ Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, ti
 - **Contrôles des logos** (format, taille, dimensions) et de la date d'effet faits par le serveur ; l'interface affiche son message. Seul le contrôle « date d'effet passée » est aussi fait avant l'envoi.
 - Statut affiché : Brouillon, Soumise, Validée, En vigueur, Remplacée (une version validée antérieure à celle en vigueur).
 - Disposition du pied : « Deux colonnes » ou « Centrée ».
+
+## Documents de l'étudiant (16/12/2026)
+
+Les types « Certificat de scolarité » et « Reçu de paiement » s'ajoutent aux signataires et aux mentions de pied de page. Sans signataire paramétré, le certificat et le relevé sont signés « Le Doyen » et le reçu « Le service de la scolarité » (textes du catalogue).

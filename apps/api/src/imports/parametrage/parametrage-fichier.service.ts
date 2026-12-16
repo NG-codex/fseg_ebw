@@ -8,7 +8,12 @@ import { createHash, randomBytes } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Inject, Injectable } from '@nestjs/common';
-import type { FeuilleParametrage, ModeleParametrageRequete, RapportParametrage } from '@fseg/contrats';
+import type {
+  ApercuModeleParametrage,
+  FeuilleParametrage,
+  ModeleParametrageRequete,
+  RapportParametrage,
+} from '@fseg/contrats';
 import { Prisma, type LotImport } from '../../generated/prisma/client.js';
 import { AuditService } from '../../audit/audit.service.js';
 import { contexteCourant } from '../../commun/contexte.js';
@@ -32,6 +37,7 @@ import {
   annoterClasseur,
   FEUILLES,
   genererClasseur,
+  libelleColonne,
   lireClasseurParametrage,
   type ContenuClasseur,
   type ValeurEcrite,
@@ -183,6 +189,39 @@ export class ParametrageFichierService {
       nouvelleValeur: { contenu: r.contenu, feuilles, langue },
     });
     return { contenu: fichier, nom: `parametrage-${annee.libelle}.xlsx` };
+  }
+
+  // ─── Aperçu (GET /parametrage/modele/apercu) ───
+
+  // Ce que contiendra le classeur demandé : colonnes (libellé dans la langue choisie, nature, couleur dans Excel),
+  // nombre de lignes et les premières lignes réelles du paramétrage ; les colonnes calculées restent vides (Excel les
+  // calcule). Lecture seule, sans journal : seul le téléchargement du classeur est journalisé.
+  async apercu(r: ModeleParametrageRequete, nombre = 5): Promise<ApercuModeleParametrage> {
+    const annee = await this.annees.anneeOuOuverte(r.annee);
+    const langue: Langue = (r.langue?.toUpperCase() as Langue | undefined) ?? contexteCourant()?.langue ?? 'FR';
+    const ctx = r.contenu === 'ACTUEL' ? await this.contexte(this.prisma.client, annee.id) : null;
+    const choisies = new Set(r.feuilles ?? FEUILLES.map((f) => f.feuille));
+    const texte = (v: ValeurEcrite | undefined): string =>
+      v === null || v === undefined ? '' : v instanceof Date ? jour(v).split('-').reverse().join('/') : String(v);
+    return {
+      annee: annee.libelle,
+      feuilles: FEUILLES.filter((d) => choisies.has(d.feuille)).map((d) => {
+        const lignes = ctx ? this.lignesActuelles(d.feuille, ctx, langue) : [];
+        return {
+          feuille: d.feuille,
+          nom: d.nom,
+          colonnes: d.colonnes.map((c) => ({
+            libelle: libelleColonne(c.cle, langue),
+            nature: c.nature,
+            obligatoire: c.nature === 'obligatoire' || !!c.obligatoire,
+          })),
+          total: lignes.length,
+          lignes: lignes
+            .slice(0, nombre)
+            .map((l) => d.colonnes.map((c) => (c.nature === 'calculee' ? '' : texte(l[c.cle])))),
+        };
+      }),
+    };
   }
 
   private lignesActuelles(f: FeuilleParametrage, ctx: ContexteParametrage, langue: Langue) {

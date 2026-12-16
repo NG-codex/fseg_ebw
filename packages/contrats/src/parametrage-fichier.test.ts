@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { ModeleParametrageRequeteSchema, RapportParametrageSchema } from './parametrage-fichier.js';
+import {
+  ApercuModeleParametrageSchema,
+  ModeleParametrageRequeteSchema,
+  RapportParametrageSchema,
+} from './parametrage-fichier.js';
 
 describe('paramétrage par modèle Excel (É-27)', () => {
   it('requête du modèle : contenu par défaut, feuilles reconnues sans casse, feuille inconnue refusée', () => {
@@ -33,5 +37,27 @@ describe('paramétrage par modèle Excel (É-27)', () => {
       ],
     };
     expect(RapportParametrageSchema.parse(rapport)).toEqual(rapport);
+  });
+
+  it('aperçu du modèle : colonnes avec leur nature, nombre de lignes et premières lignes de chaque feuille', () => {
+    const apercu = {
+      annee: '2026-2027',
+      feuilles: [
+        {
+          feuille: 'UE',
+          nom: 'UE',
+          colonnes: [{ libelle: 'Formation', nature: 'liste', obligatoire: true }],
+          total: 12,
+          lignes: [['L1 SEG']],
+        },
+      ],
+    };
+    expect(ApercuModeleParametrageSchema.parse(apercu)).toEqual(apercu);
+    expect(
+      ApercuModeleParametrageSchema.safeParse({
+        ...apercu,
+        feuilles: [{ ...apercu.feuilles[0], colonnes: [{ libelle: 'X', nature: 'couleur', obligatoire: false }] }],
+      }).success,
+    ).toBe(false);
   });
 });

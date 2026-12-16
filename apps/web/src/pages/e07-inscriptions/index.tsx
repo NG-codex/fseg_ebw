@@ -14,6 +14,8 @@ import { PageHeader } from '../../layout/PageHeader';
 import { AucuneSelection } from './AucuneSelection';
 import type { OngletRecus } from './CarteRecus';
 import { DetailRecu } from './DetailRecu';
+import { demandeDocument } from './documents';
+import { FenetreDocument } from './FenetreDocument';
 import { FenetreInscription } from './FenetreInscription';
 import { FenetreRecu } from './FenetreRecu';
 import { libelleEtudiant } from './libelles';
@@ -23,10 +25,11 @@ import { SituationEtudiant } from './SituationEtudiant';
 /**
  * É-07 Inscription et reçus de paiement (`/inscriptions`, `/inscriptions/:id`). Modals in the address (rule 9):
  * `?inscrire=<étudiant>` registers a student for the year, `?nouveau=recu` records a receipt, `?detail=<paiement>`
- * opens a receipt; `?onglet=historique` shows every year.
+ * opens a receipt, `?document=CERTIFICAT_SCOLARITE|RELEVE_NOTES|recu-<paiement>` previews and prints a document of
+ * the student; `?onglet=historique` shows every year.
  */
 export function PageInscriptions() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const { can } = useDroits();
@@ -34,6 +37,7 @@ export function PageInscriptions() {
   const inscrire = useUrlModal('inscrire');
   const nouveau = useUrlModal('nouveau');
   const detail = useUrlModal('detail');
+  const documentOuvert = useUrlModal('document');
   const [highlighted, setHighlighted] = useState<string | null>(null);
   const { data: situation, isLoading, error } = useInscription(id);
 
@@ -48,6 +52,11 @@ export function PageInscriptions() {
   const paiements = situation?.paiements ?? [];
   const paiementOuvert = detail.value ? paiements.find((p) => p.id === detail.value) : undefined;
   const canEnregistrer = can('F-12', 'E');
+  const canDocuments = can('F-42', 'E') && can('F-44', 'E');
+  const document =
+    situation && canDocuments && documentOuvert.value
+      ? demandeDocument(documentOuvert.value, situation, i18n.language, t)
+      : null;
 
   const actions = situation && (
     <>
@@ -105,6 +114,7 @@ export function PageInscriptions() {
           onOpenRecu={(p) => detail.open(p.id)}
           highlightedId={highlighted}
           onEnregistrer={canEnregistrer ? () => nouveau.open('recu') : undefined}
+          onDocument={canDocuments ? documentOuvert.open : undefined}
         />
       )}
 
@@ -118,7 +128,21 @@ export function PageInscriptions() {
       {situation && nouveau.value === 'recu' && canEnregistrer && (
         <FenetreRecu opened situation={situation} onClose={nouveau.close} onSaved={setHighlighted} />
       )}
-      {paiementOuvert && <DetailRecu paiement={paiementOuvert} onClose={detail.close} />}
+      {paiementOuvert && (
+        <DetailRecu
+          paiement={paiementOuvert}
+          onClose={detail.close}
+          onImprimer={canDocuments ? () => documentOuvert.open(`recu-${paiementOuvert.id}`) : undefined}
+        />
+      )}
+      {document && (
+        <FenetreDocument
+          key={documentOuvert.value}
+          demande={document.demande}
+          titre={document.titre}
+          onClose={documentOuvert.close}
+        />
+      )}
     </>
   );
 }

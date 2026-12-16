@@ -46,6 +46,7 @@ import {
   type DonneesPied,
   type Signature,
 } from './gabarits.js';
+import { DocumentsEtudiantService, estTypeDocumentEtudiant } from './documents-etudiant.service.js';
 import { estTypeControle, ListesControleService } from './listes-controle.service.js';
 import { ListesService } from './listes.service.js';
 import { NavigateurPdf } from './navigateur.js';
@@ -156,6 +157,7 @@ export class EditionsService implements OnModuleInit {
     private readonly listes: ListesService,
     private readonly pv: PvService,
     private readonly controle: ListesControleService,
+    private readonly documents: DocumentsEtudiantService,
     private readonly navigateur: NavigateurPdf,
     @Inject(CONFIG) private readonly config: Config,
   ) {}
@@ -186,11 +188,12 @@ export class EditionsService implements OnModuleInit {
     return null;
   }
 
-  // GET /editions/catalogue : les types que le compte peut éditer (É-17 critère 3).
+  // GET /editions/catalogue : les types que le compte peut éditer (É-17 critère 3), sauf ceux qui se demandent depuis
+  // la situation de l'étudiant (reçu, certificat : É-07).
   catalogue(): EntreeCatalogue[] {
     const langue = this.langue();
     return (Object.keys(TYPES) as TypeEditionDisponible[])
-      .filter((type) => this.droitManquant(TYPES[type]) === null)
+      .filter((type) => !TYPES[type].horsCatalogue && this.droitManquant(TYPES[type]) === null)
       .map((type) => {
         const d = TYPES[type];
         return {
@@ -229,6 +232,7 @@ export class EditionsService implements OnModuleInit {
       throw erreurs.regleMetier('erreurs.editions.definitiveIndisponible', {}, 'definitive');
     if (definitive && d.format !== 'pdf') throw erreurs.regleMetier('erreurs.editions.definitivePdf', {}, 'definitive');
     if (def.groupe === 'PV') await this.pv.verifierDemande(parametres as unknown as ParametresPv, definitive);
+    if (estTypeDocumentEtudiant(d.type)) await this.documents.verifierDemande(d.type, parametres, definitive);
     const etablissement = await this.prisma.client.etablissement.findFirst(EN_VIGUEUR());
     if (!etablissement) throw erreurs.regleMetier('erreurs.editions.sansEtablissement');
     const type = d.type;
@@ -413,6 +417,9 @@ export class EditionsService implements OnModuleInit {
     const maintenant = new Date();
 
     const parametres = doc.parametres as Record<string, unknown>;
+    // Documents de l'étudiant : la référence est imprimée en tête de chaque page, elle est donc attribuée d'abord.
+    if (estTypeDocumentEtudiant(type) && doc.definitif && !doc.reference)
+      doc = await this.attribuerReference(doc, def.codeReference);
     const contenu =
       type === 'RESULTATS_MATIERE'
         ? await this.pv.construire(doc.parametres as unknown as ParametresPv, langue, {
@@ -421,7 +428,13 @@ export class EditionsService implements OnModuleInit {
           })
         : estTypeControle(type)
           ? await this.controle.construire(type, parametres, langue, maintenant)
-          : await this.listes.construire(type, parametres, langue, { maintenant, publie: def.publie });
+          : estTypeDocumentEtudiant(type)
+            ? await this.documents.construire(type, parametres, langue, {
+                maintenant,
+                reference: doc.reference,
+                etablissement: doc.etablissement,
+              })
+            : await this.listes.construire(type, parametres, langue, { maintenant, publie: def.publie });
     // Zones de signature : celles de l'établissement pour ce type, à défaut celles proposées par le document.
     const signataires = signatairesDepuisEtablissement(doc.etablissement, type, langue);
     if (signataires.length) contenu.signatures = signataires;

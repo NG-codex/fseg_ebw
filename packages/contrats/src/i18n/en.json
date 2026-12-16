@@ -280,7 +280,16 @@
       "navigateurIndisponible": "The PDF printing engine is not available on the server. Inform the administrator.",
       "fichierAbsent": "The file of this document cannot be found on the server. Inform the administrator.",
       "matiereOuUe": "Choose a course or a teaching unit (only one of the two).",
-      "pvDefinitif": "The marks report can only be issued as final after the session has been deliberated or published."
+      "pvDefinitif": "The marks report can only be issued as final after the session has been deliberated or published.",
+      "inscriptionOuNiveau": "Choose a level, or open the transcript from the student's situation.",
+      "paiementAnnule": "This payment has been cancelled: its receipt can no longer be printed.",
+      "etudiantBloque": "Registration number {{matricule}} is blocked: no document can be issued in this student's name.",
+      "certificatNonAutorise": "Certificate of enrolment not possible: {{nom}} has not yet paid the first instalment of the {{annee}} university fees (or the year's fees) and has no payment deferral.",
+      "releveDroitsNonSoldes": "Transcript not possible: {{nom}} still owes {{reste}} FCFA of university fees for {{annee}}. The transcript is only issued once the fees are fully paid.",
+      "releveRetenu": "Transcript not possible: {{nom}}'s results are withheld pending payment.",
+      "releveSansResultat": "Transcript not possible: no result for {{nom}} has been computed yet for {{annee}}.",
+      "releveAucunSolde": "No transcript to print: no {{niveau}} student has both results computed for {{annee}} and university fees fully paid.",
+      "releveDefinitif": "A final transcript is only possible once the year's session results are published; print it as provisional."
     },
     "taches": {
       "echec": "The processing failed. Start it again or inform the administrator, quoting reference {{correlation}}.",
@@ -450,7 +459,10 @@
       "RESULTATS_MATIERE": "Marks report by course",
       "NOTES_TD": "Tutorial marks",
       "LISTE_ANONYMATS": "List of anonymous numbers",
-      "LISTE_NOTES_ANONYMAT": "List of marks by anonymous number"
+      "LISTE_NOTES_ANONYMAT": "List of marks by anonymous number",
+      "RECU_PAIEMENT": "Payment receipt",
+      "CERTIFICAT_SCOLARITE": "Certificate of enrolment",
+      "RELEVE_NOTES": "Transcript of records"
     },
     "titres": {
       "LISTE_ETUDIANTS": "LIST OF STUDENTS",
@@ -459,11 +471,15 @@
       "RESULTATS_MATIERE": "MARKS REPORT",
       "NOTES_TD": "LIST OF TUTORIAL MARKS",
       "LISTE_ANONYMATS": "CHECK LIST OF ANONYMOUS NUMBERS",
-      "LISTE_NOTES_ANONYMAT": "CHECK LIST OF MARKS BY ANONYMOUS NUMBER"
+      "LISTE_NOTES_ANONYMAT": "CHECK LIST OF MARKS BY ANONYMOUS NUMBER",
+      "RECU_PAIEMENT": "PAYMENT RECEIPT",
+      "CERTIFICAT_SCOLARITE": "CERTIFICATE OF ENROLMENT",
+      "RELEVE_NOTES": "Transcript of records"
     },
     "groupes": {
       "LISTES": "Lists",
-      "PV": "Reports"
+      "PV": "Reports",
+      "DOCUMENTS_ETUDIANT": "Student documents"
     },
     "parametres": {
       "annee": "Academic year",
@@ -693,7 +709,9 @@
       "PROFIL_ACADEMIQUE": "Academic profile",
       "LISTE_MATIERES": "List of courses",
       "GRILLE_MODULES": "Course unit grid",
-      "STATISTIQUES": "Statistical tables"
+      "STATISTIQUES": "Statistical tables",
+      "RECU_PAIEMENT": "Payment receipt",
+      "CERTIFICAT_SCOLARITE": "Certificate of enrolment"
     },
     "apercu": {
       "filigrane": "PREVIEW",
@@ -703,6 +721,85 @@
       "matiere": "MAT1101 — Sample course (6 credits)",
       "etudiant": "SAMPLE STUDENT {{n}}",
       "referenceCalcul": "SAMPLE"
+    },
+    "documents": {
+      "numero": "No. {{reference}}",
+      "matricule": "Registration number",
+      "nomsPrenoms": "Name",
+      "neLe": "Date of birth",
+      "a": "at",
+      "dateLieu": "{{date}} at {{lieu}}",
+      "cycle": "Cycle",
+      "niveau": "Level",
+      "specialite": "Option",
+      "formation": "Programme",
+      "anneeAcademique": "Academic year",
+      "griffeDiplomes": "Head of Diplomas Office",
+      "griffeAffaires": "Director of Academic Affairs",
+      "ville": "Ebolowa",
+      "le": "on",
+      "faitLe": "Done at {{ville}}, on {{date}}",
+      "cachet": "Stamp",
+      "signataire": "The Dean",
+      "recu": {
+        "signataire": "The Registry",
+        "situation": "University fees paid for {{annee}}: {{paye}} FCFA out of {{total}} FCFA; balance due: {{reste}} FCFA.",
+        "enregistre": "Bank receipt recorded on {{date}} by {{agent}}.",
+        "certifie": "Bank receipt certified on {{date}} by {{nom}} (finance office).",
+        "nonCertifie": "Bank receipt not yet certified by the finance office.",
+        "annulationEnAttente": "A request to cancel this payment is awaiting a decision."
+      },
+      "certificat": {
+        "soussigne": "I, the undersigned, {{qualite}}, hereby certify that the student:",
+        "inscrit": "is duly enrolled in {{niveau}} ({{cycle}}), {{parcours}}, at the {{faculte}} of {{universite}}, for the {{annee}} academic year.",
+        "foi": "This certificate is issued to serve whatever purpose it may be required for."
+      },
+      "releve": {
+        "semestres": {
+          "1": "First semester",
+          "2": "Second semester"
+        },
+        "colonnes": {
+          "codeUe": "Unit code",
+          "ue": "Course unit",
+          "matiere": "Subject",
+          "credits": "Credits",
+          "note": "Mark",
+          "session": "Session",
+          "date": "Date",
+          "resultat": "Result",
+          "creditsAcquis": "Credits earned"
+        },
+        "sessions": {
+          "NORMALE": "N",
+          "RATTRAPAGE": "R"
+        },
+        "resultats": {
+          "VALIDE": "Passed (V)",
+          "COMPENSEE": "Compensated (C)",
+          "NON_VALIDE": "Failed (NV)",
+          "ABSENT": "Absent (AB)",
+          "INCOMPLET": "Incomplete",
+          "DISPENSEE": "Exempted (D)"
+        },
+        "moyenneUe": "Unit average: {{moyenne}}",
+        "cote": "Grade {{cote}} ({{points}})",
+        "ueValidee": "Unit passed",
+        "ueNonValidee": "Unit failed",
+        "ueIncomplete": "Unit incomplete",
+        "moyenneSemestre": "Semester average",
+        "creditsAcquis": "Credits earned",
+        "mgp": "GPA",
+        "creditsAnnee": "Credits earned in the year",
+        "sansResultat": "Semester results not yet computed.",
+        "legende": "V passed · C passed by compensation within a passed unit · NV failed · AB absent · D exempted · Session: N regular session, R resit session · Date: month and year the session in which the mark was obtained was computed",
+        "grille": {
+          "note": "Score",
+          "cote": "Grade",
+          "points": "Grade points"
+        },
+        "mentionsGrille": "Comments: {{mentions}} (grading scale). GPA out of 4: average of the units' grade points weighted by their credits."
+      }
     }
   },
   "notesTd": {
@@ -1370,8 +1467,8 @@
       "COPIES_SANS_NOTE_other": "scripts without a mark",
       "EPREUVES_A_CONTROLER_one": "exam to check",
       "EPREUVES_A_CONTROLER_other": "exams to check",
-      "NOTES_TD_A_VALIDER_one": "course: tutorial marks to validate",
-      "NOTES_TD_A_VALIDER_other": "courses: tutorial marks to validate",
+      "NOTES_TD_A_VALIDER_one": "tutorial mark to validate",
+      "NOTES_TD_A_VALIDER_other": "tutorial marks to validate",
       "REQUETES_A_TRAITER_one": "complaint to process",
       "REQUETES_A_TRAITER_other": "complaints to process",
       "PROGRAMMES_A_VALIDER_one": "programme to validate",
@@ -1460,7 +1557,8 @@
       "tous": "All",
       "sansSpecialite": "No speciality",
       "sessionEpreuves": "Session of the exams",
-      "confidentiel": "Confidential document (anonymous number ↔ student): download reserved to the examinations officer."
+      "confidentiel": "Confidential document (anonymous number ↔ student): download reserved to the examinations officer.",
+      "releveSolde": "One transcript per student of the level, each on its own page. Only students whose university fees for the year are fully paid and whose results are computed (and not withheld) are printed."
     },
     "langue": {
       "titre": "Document language",
@@ -2382,7 +2480,22 @@
       "dateTropAncienne": "The payment date cannot be more than 60 days before the start of the academic year.",
       "dateFuture": "The payment date cannot be later than today."
     },
-    "sousTitre": "{{paye}} paid out of {{du}} of university fees in {{annee}}."
+    "sousTitre": "{{paye}} paid out of {{du}} of university fees in {{annee}}.",
+    "documents": {
+      "titre": "Student documents",
+      "aide": "Preview on screen, then print or download. The certificate is issued once the first instalment is paid; the transcript, once the university fees of the year are fully paid.",
+      "raisons": {
+        "certificat": "First instalment of the fees (or the year's fees) not paid and no deferral: the student is not allowed to sit the first semester.",
+        "droits": "University fees not fully paid: {{montant}} still due.",
+        "retenues": "Results withheld pending payment."
+      },
+      "imprimer": "Print",
+      "imprimerRecu": "Print the receipt",
+      "pret": "“{{document}}” is ready.",
+      "cadre": "Preview: {{document}}",
+      "titreRecu": "Receipt no. {{numero}} · {{nom}}",
+      "titreDocument": "{{document}} · {{nom}}"
+    }
   },
   "e08": {
     "titre": "Permission to sit exams",
@@ -3804,7 +3917,9 @@
       "RELEVE_NOTES": "Transcript",
       "PROFIL_ACADEMIQUE": "Academic profile",
       "LISTE_ETUDIANTS": "Student lists",
-      "FICHE_PREINSCRIPTION": "Pre-registration form"
+      "FICHE_PREINSCRIPTION": "Pre-registration form",
+      "RECU_PAIEMENT": "Payment receipt",
+      "CERTIFICAT_SCOLARITE": "Certificate of enrolment"
     },
     "apercu": {
       "titre": "Live preview",
@@ -3913,23 +4028,28 @@
       "COMPTES": "Accounts"
     },
     "generer": {
-      "titre": "Generate the template",
+      "titre": "Download the Excel template",
       "format": "Multi-sheet Excel workbook (.xlsx)",
-      "annee": "Year",
-      "contenu": "Content",
-      "vide": "Empty",
-      "actuel": "Pre-filled with the current settings",
-      "langue": "Column language",
-      "feuilles": "Sheets to include ({{n}})",
-      "ignoree": "No right: ignored on loading",
-      "telecharger": "Download the template (.xlsx)"
+      "annee": "Academic year",
+      "contenu": "What should the file contain?",
+      "vide": "Nothing: a blank template",
+      "actuel": "The settings already saved",
+      "langue": "Language of the column titles",
+      "feuilles": "Parts to include, one Excel sheet per part ({{n}} chosen)",
+      "ignoree": "You cannot change it: it will be ignored when loaded back",
+      "telecharger": "Download the template (.xlsx)",
+      "explication": "Choose what the file should contain and look at the preview, then download it. Then fill it in with Excel, on your computer.",
+      "actuelAide": "To correct or complete them.",
+      "videAide": "To enter everything from scratch.",
+      "francais": "French",
+      "anglais": "English"
     },
     "legende": {
-      "titre": "Workbook colours",
-      "obligatoire": "Yellow = required",
-      "liste": "Green = drop-down list",
-      "calcule": "Grey = calculated",
-      "controle": "Each sheet carries its drop-down lists and checks; the « Read me » sheet explains how to fill it."
+      "titre": "Colours of the cells in the file",
+      "obligatoire": "Yellow: must be filled in",
+      "liste": "Green: choose from the list offered",
+      "calcule": "Grey: filled in by Excel, do not touch",
+      "controle": "Columns without a colour are optional. The “Read me” sheet of the file repeats these instructions."
     },
     "etapes": {
       "libelle": "Loading steps",
@@ -3938,7 +4058,7 @@
       "application": "Application"
     },
     "charger": {
-      "titre": "Load a filled template",
+      "titre": "Load the filled-in file",
       "deposer": "Drop the filled workbook (.xlsx, 10 MB at most)",
       "aide": "The analysis checks the codes, drop-down lists and duplicates before anything is written.",
       "choisir": "Choose an .xlsx file",
@@ -4039,7 +4159,26 @@
       "sousTitre_one": "{{n}} workbook loaded. A loading still under analysis reopens with a click.",
       "sousTitre_other": "{{n}} workbooks loaded. A loading still under analysis reopens with a click."
     },
-    "sousTitre": "Download the template, fill it in Excel, then load it back: nothing is saved before you have checked the analysis.",
-    "sousTitreLot": "Workbook {{nom}}, loaded on {{date}} by {{auteur}}."
+    "sousTitre": "Prepare the whole year in Excel in three steps: download the template, fill it in, then load it back here. Nothing is saved until you have checked what will change.",
+    "sousTitreLot": "Workbook {{nom}}, loaded on {{date}} by {{auteur}}.",
+    "descriptions": {
+      "FORMATIONS": "Programmes open this year (level, field, option).",
+      "UE": "Course units of each programme: code, title, semester, credits.",
+      "MATIERES": "Subjects of each unit: credits and weights of the exam, tutorials and personal work.",
+      "REGLES": "Calculation rules of the year (thresholds, scales), one per row.",
+      "ENSEIGNANTS": "List of lecturers and their contact details.",
+      "AFFECTATIONS": "Who teaches which subject (lead, co-lecturer, tutor).",
+      "COMPTES": "User accounts of the application and their profiles."
+    },
+    "apercu": {
+      "titre": "Preview of the file",
+      "explication": "Here are the column titles and the first rows of each sheet, as they will appear in Excel.",
+      "onglet": "{{nom}} ({{n}})",
+      "tableau": "Preview of the {{nom}} sheet",
+      "vide": "Empty sheet: you will fill it in with Excel.",
+      "suite_one": "… and {{count}} more row in the file.",
+      "suite_other": "… and {{count}} more rows in the file.",
+      "aucuneFeuille": "Tick at least one part to include."
+    }
   }
 }

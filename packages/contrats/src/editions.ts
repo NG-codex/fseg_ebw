@@ -3,8 +3,9 @@
 import { z } from 'zod';
 
 // Types de documents disponibles dans cette version : listes de l'incrément 1 (I1-10), listes de contrôle de la
-// session (I2-09 : notes de TD, anonymats, notes par anonymat) et PV des notes par matière (I2-08) ; les autres PV,
-// relevés et listes suivront.
+// session (I2-09 : notes de TD, anonymats, notes par anonymat), PV des notes par matière (I2-08) et documents de
+// l'étudiant (reçu de paiement, certificat de scolarité, relevé de notes : RG-54, RG-55) ; les autres PV et listes
+// suivront.
 export const TypeEditionDisponibleSchema = z.enum([
   'LISTE_ETUDIANTS',
   'LISTE_PAIEMENTS',
@@ -13,6 +14,9 @@ export const TypeEditionDisponibleSchema = z.enum([
   'NOTES_TD',
   'LISTE_ANONYMATS',
   'LISTE_NOTES_ANONYMAT',
+  'RECU_PAIEMENT',
+  'CERTIFICAT_SCOLARITE',
+  'RELEVE_NOTES',
 ]);
 export type TypeEditionDisponible = z.infer<typeof TypeEditionDisponibleSchema>;
 
@@ -67,6 +71,24 @@ export const ParametresResultatsMatiereSchema = z
     path: ['matiere'],
   });
 
+// Documents de l'étudiant (F-42) : reçu d'un paiement enregistré, certificat de scolarité d'une inscription (RG-54).
+export const ParametresRecuPaiementSchema = z.object({ paiement: z.string().uuid() }).strict();
+export const ParametresCertificatScolariteSchema = z.object({ inscription: z.string().uuid() }).strict();
+// Relevé de notes (RG-55) : celui d'une inscription (situation de l'étudiant, É-07), ou ceux de tous les étudiants
+// d'un niveau de l'année (centre des éditions), dont les droits universitaires de l'année sont entièrement payés.
+export const ParametresReleveNotesSchema = z
+  .object({
+    inscription: z.string().uuid().optional(),
+    annee: z.string().uuid().optional(),
+    niveau: z.string().trim().min(1).optional(),
+    specialite: z.string().trim().min(1).optional(),
+  })
+  .strict()
+  .refine((p) => (p.inscription === undefined) !== (p.niveau === undefined), {
+    message: 'erreurs.editions.inscriptionOuNiveau',
+    path: ['niveau'],
+  });
+
 // POST /editions : le droit est vérifié selon le type (F-43 E pour les listes, F-29 E pour le PV des notes par
 // matière) et la production (F-44 E).
 export const DemandeEditionSchema = z.object({
@@ -104,7 +126,7 @@ export const ParametreDeclareSchema = z.object({
 
 export const EntreeCatalogueSchema = z.object({
   type: TypeEditionDisponibleSchema,
-  groupe: z.enum(['LISTES', 'PV']),
+  groupe: z.enum(['LISTES', 'PV', 'DOCUMENTS_ETUDIANT']),
   libelle: z.string(),
   fonction: z.string(), // F-xx qui donne le droit d'éditer ce type
   formats: z.array(z.enum(['pdf', 'xlsx'])),

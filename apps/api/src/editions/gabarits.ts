@@ -77,6 +77,14 @@ export interface DocumentListe {
   // Zones de signature : celles de l'établissement pour ce type (É-21), à défaut celles proposées par le document
   // (notes de TD : l'enseignant responsable, E-04).
   signatures?: Signature[];
+  // Documents de l'étudiant (certificat, relevé) : une page par étudiant, mise en page par le code (fragments HTML
+  // déjà échappés), chacune sous l'en-tête de l'établissement et sur une nouvelle page (impression en masse).
+  pages?: PageDocument[];
+}
+
+export interface PageDocument {
+  numero: string | null; // « N° FSEG-RN-2027-0001 » en haut à droite (document définitif)
+  html: string;
 }
 
 export interface Signature {
@@ -395,9 +403,18 @@ export function htmlDocument(
   const tete =
     `<p class="date-edition">${echapper(doc.dateEdition)}</p>${o.entete}` +
     `<h1 class="titre">${echapper(doc.titre)}</h1>`;
+  // Documents de l'étudiant : chaque page porte son numéro, l'en-tête et son contenu (gabarit document-etudiant.html).
+  const pages = (doc.pages ?? [])
+    .map(
+      (p, i) =>
+        `<article class="page-etudiant${i ? ' nouvelle-page' : ''}">` +
+        `${p.numero ? `<p class="numero-document">${echapper(p.numero)}</p>` : ''}${o.entete}${p.html}</article>`,
+    )
+    .join('');
   return remplir(
     lireGabarit(gabarit),
     {
+      pages,
       langue: o.langue.toLowerCase(),
       style: `${stylePolices()}\n${lireGabarit('_style.css')}`,
       titre: doc.titre,

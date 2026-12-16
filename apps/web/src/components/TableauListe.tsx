@@ -1,4 +1,4 @@
-import { ActionIcon, Button, Group } from '@mantine/core';
+import { ActionIcon, Button, Group, Skeleton, VisuallyHidden } from '@mantine/core';
 import {
   flexRender,
   getCoreRowModel,
@@ -12,7 +12,6 @@ import { useTranslation } from 'react-i18next';
 import { useDroits } from '../droits/useDroits';
 import { EmptyState } from './EmptyState';
 import { Icon } from './Icon';
-import { Loading } from './Loading';
 import classes from './TableauListe.module.css';
 
 /** 50 rows per page (common frame, TableauListe). */
@@ -29,7 +28,10 @@ type Props<T> = {
   filters?: ReactNode;
   /** Actions on the right of the title bar. */
   actions?: ReactNode;
+  /** First load: grey rows stand in for the rows, under the real column headers. */
   loading?: boolean;
+  /** Reload with the previous rows still shown (filter, page): they are dimmed until the new ones arrive. */
+  refreshing?: boolean;
   /** Empty-list message and the action that fills it (rule 6). */
   empty?: { title: string; text?: string; action?: ReactNode };
   /** Server-side pagination: total and current page (from 1). Absent: every row is shown. */
@@ -41,10 +43,15 @@ type Props<T> = {
   /** Excel export, shown only with the F-44 right. */
   onExport?: () => void;
   striped?: boolean;
+  /** Narrower cell margins, for lists with many columns (journal). */
+  dense?: boolean;
   ariaLabel?: string;
 };
 
-/** Paginated design-system list: sorting, filters, Excel export (F-44), clickable row opening its modal (rule 9). */
+/**
+ * Paginated design-system list: sorting, filters, Excel export (F-44), clickable row opening its modal (rule 9).
+ * The column headers stay in view under the application header while the rows scroll.
+ */
 export function TableauListe<T>({
   columns,
   data,
@@ -54,6 +61,7 @@ export function TableauListe<T>({
   filters,
   actions,
   loading,
+  refreshing = false,
   empty,
   pagination,
   onRowClick,
@@ -61,6 +69,7 @@ export function TableauListe<T>({
   highlightedRowId,
   onExport,
   striped = false,
+  dense = false,
   ariaLabel,
 }: Props<T>) {
   const { t } = useTranslation();
@@ -88,8 +97,45 @@ export function TableauListe<T>({
   const first = pagination ? (pagination.page - 1) * PAGE_SIZE + 1 : 1;
   const last = pagination ? Math.min(pagination.page * PAGE_SIZE, pagination.total) : data.length;
 
+  const entete = (
+    <thead>
+      {table.getHeaderGroups().map((group) => (
+        <tr key={group.id}>
+          {group.headers.map((header) => {
+            const direction = header.column.getIsSorted();
+            const meta = header.column.columnDef.meta;
+            return (
+              <th
+                key={header.id}
+                scope="col"
+                className={meta?.alignRight ? classes.right : undefined}
+                aria-sort={direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : undefined}
+                style={{ width: meta?.width }}
+              >
+                {header.isPlaceholder ? null : header.column.getCanSort() ? (
+                  <button type="button" className={classes.sort} onClick={header.column.getToggleSortingHandler()}>
+                    {flexRender(header.column.columnDef.header, header.getContext())}
+                    {direction && <Icon name={direction === 'asc' ? 'arrow_upward' : 'arrow_downward'} size={14} />}
+                  </button>
+                ) : (
+                  flexRender(header.column.columnDef.header, header.getContext())
+                )}
+              </th>
+            );
+          })}
+        </tr>
+      ))}
+    </thead>
+  );
+  const tableClasses = [
+    classes.table,
+    striped ? classes.striped : '',
+    dense ? classes.dense : '',
+    onRowClick ? classes.clickable : '',
+  ].join(' ');
+
   return (
-    <section className={classes.card} aria-label={ariaLabel}>
+    <section className={classes.card} aria-label={ariaLabel} aria-busy={loading || refreshing || undefined}>
       {(title || count || actions || exportRows) && (
         <div className={classes.bar}>
           <Group gap="sm">
@@ -108,49 +154,30 @@ export function TableauListe<T>({
       )}
       {filters && <div className={classes.filters}>{filters}</div>}
       {loading ? (
-        <Loading />
+        <div className={classes.scroll}>
+          <VisuallyHidden role="status">{t('commun.etats.chargement')}</VisuallyHidden>
+          <table className={tableClasses} aria-hidden="true">
+            {entete}
+            <tbody>
+              {Array.from({ length: 8 }, (_, i) => (
+                <tr key={i}>
+                  {table.getVisibleLeafColumns().map((column, j) => (
+                    <td key={column.id}>
+                      <Skeleton height={12} radius="xl" width={`${45 + ((i * 17 + j * 29) % 45)}%`} />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       ) : data.length === 0 ? (
         <EmptyState title={empty?.title ?? t('commun.liste.vide')} text={empty?.text} action={empty?.action} />
       ) : (
         <div className={classes.scroll}>
-          <table
-            className={`${classes.table} ${striped ? classes.striped : ''} ${onRowClick ? classes.clickable : ''}`}
-          >
-            <thead>
-              {table.getHeaderGroups().map((group) => (
-                <tr key={group.id}>
-                  {group.headers.map((header) => {
-                    const direction = header.column.getIsSorted();
-                    const meta = header.column.columnDef.meta;
-                    return (
-                      <th
-                        key={header.id}
-                        scope="col"
-                        className={meta?.alignRight ? classes.right : undefined}
-                        aria-sort={direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : undefined}
-                        style={{ width: meta?.width }}
-                      >
-                        {header.isPlaceholder ? null : header.column.getCanSort() ? (
-                          <button
-                            type="button"
-                            className={classes.sort}
-                            onClick={header.column.getToggleSortingHandler()}
-                          >
-                            {flexRender(header.column.columnDef.header, header.getContext())}
-                            {direction && (
-                              <Icon name={direction === 'asc' ? 'arrow_upward' : 'arrow_downward'} size={14} />
-                            )}
-                          </button>
-                        ) : (
-                          flexRender(header.column.columnDef.header, header.getContext())
-                        )}
-                      </th>
-                    );
-                  })}
-                </tr>
-              ))}
-            </thead>
-            <tbody>
+          <table className={tableClasses}>
+            {entete}
+            <tbody className={refreshing ? classes.refreshing : undefined}>
               {table.getRowModel().rows.map((row) => (
                 <tr
                   key={row.id}

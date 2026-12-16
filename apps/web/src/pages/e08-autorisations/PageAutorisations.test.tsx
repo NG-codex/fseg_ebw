@@ -10,6 +10,10 @@ configure({ asyncUtilTimeout: 10_000 });
 const dialogue = async (name: string | RegExp) =>
   (await screen.findByRole('heading', { name })).closest<HTMLElement>('[role="dialog"]')!;
 
+/** Student name of a list row: surnames in bold, first names in regular weight (v3), read as one text. */
+const nom = (texte: string) => (_: string, el: Element | null) =>
+  el?.firstElementChild?.tagName === 'STRONG' && el.textContent === texte;
+
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const ANNEE = {
   id: id(1),
@@ -102,37 +106,42 @@ describe('É-08 Autorisations à composer', { timeout: 60_000 }, () => {
     expect(requested(calls, '/autorisations').at(-1)?.searchParams.toString()).toBe(
       `annee=${ANNEE.id}&semestre=1&formation=${L1.id}`,
     );
-    expect(screen.getByText(/5 étudiants inscrits · Seuil S1 : 25\s000\sFCFA/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/5 étudiants inscrits en L1 \w+ ; seuil du semestre 1 : 25\s000\sFCFA/),
+    ).toBeInTheDocument();
 
     const panel = screen.getByRole('tabpanel');
-    expect(within(within(panel).getByText('ABENA Jean').closest('tr')!).getByText('Seuil atteint')).toBeInTheDocument();
     expect(
-      within(within(panel).getByText('EKANI Jean').closest('tr')!).getByText(
+      within(within(panel).getByText(nom('ABENA Jean')).closest('tr')!).getByText('Seuil atteint'),
+    ).toBeInTheDocument();
+    expect(
+      within(within(panel).getByText(nom('EKANI Jean')).closest('tr')!).getByText(
         "Moratoire n° DEC-2026-084 jusqu'au 31/01/2027",
       ),
     ).toBeInTheDocument();
-    expect(within(panel).queryByText('BILOUNGA Jean')).not.toBeInTheDocument();
+    expect(within(panel).queryByText(nom('BILOUNGA Jean'))).not.toBeInTheDocument();
   });
 
   it('a moratorium not validated by RF has no effect (critère 5); shows what is missing', async () => {
     render({}, {}, '/inscriptions/autorisations?onglet=non-autorises');
     const panel = await screen.findByRole('tabpanel');
-    const nkolo = (await within(panel).findByText('NKOLO Jean')).closest('tr')!;
+    const nkolo = (await within(panel).findByText(nom('NKOLO Jean'))).closest('tr')!;
     expect(within(nkolo).getByText('Moratoire n° DEC-2026-091 non validé')).toBeInTheDocument();
     expect(within(nkolo).getByText('Seuil non atteint')).toBeInTheDocument();
-    expect(within(within(panel).getByText('BILOUNGA Jean').closest('tr')!).getByText(/1\sFCFA/)).toBeInTheDocument();
     expect(
-      within(within(panel).getByText('ONDOA Jean').closest('tr')!).getByText('Aucun paiement'),
+      within(within(panel).getByText(nom('BILOUNGA Jean')).closest('tr')!).getByText(/1\sFCFA/),
+    ).toBeInTheDocument();
+    expect(
+      within(within(panel).getByText(nom('ONDOA Jean')).closest('tr')!).getByText('Aucun paiement'),
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: 'Autorisés (2)' }));
-    expect(await within(screen.getByRole('tabpanel')).findByText('ABENA Jean')).toBeInTheDocument();
+    expect(await within(screen.getByRole('tabpanel')).findByText(nom('ABENA Jean'))).toBeInTheDocument();
   });
 
   it('filters by semester and speciality; the list follows the address', async () => {
     const calls = render({});
     await screen.findByRole('tab', { name: 'Autorisés (2)' });
-    fireEvent.click(screen.getByRole('textbox', { name: 'Niveau' }));
-    fireEvent.click(await screen.findByRole('option', { name: 'Licence 2', hidden: true }));
+    fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Niveau' })).getByRole('radio', { name: 'L2' }));
     // First formation of the level, by speciality or filiere code.
     await waitFor(() =>
       expect(requested(calls, '/autorisations').at(-1)?.searchParams.get('formation')).toBe(L2CCA.id),
@@ -140,8 +149,7 @@ describe('É-08 Autorisations à composer', { timeout: 60_000 }, () => {
     fireEvent.click(screen.getByRole('textbox', { name: 'Spécialité' }));
     fireEvent.click(await screen.findByRole('option', { name: 'SEG – Sciences économiques et gestion', hidden: true }));
     await waitFor(() => expect(requested(calls, '/autorisations').at(-1)?.searchParams.get('formation')).toBe(L2.id));
-    fireEvent.click(screen.getByRole('textbox', { name: 'Semestre' }));
-    fireEvent.click(await screen.findByRole('option', { name: /^Semestre 2/, hidden: true }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Semestre 2' }));
     await waitFor(() =>
       expect(requested(calls, '/autorisations').at(-1)?.searchParams.toString()).toBe(
         `annee=${ANNEE.id}&semestre=2&formation=${L2.id}`,
@@ -167,7 +175,7 @@ describe('É-08 Autorisations à composer', { timeout: 60_000 }, () => {
   it('a row opens the student with a link to his situation (F-14)', async () => {
     render({ 'F-14': 'L' });
     await screen.findByRole('tab', { name: 'Autorisés (2)' });
-    fireEvent.click(screen.getByText('EKANI Jean'));
+    fireEvent.click(screen.getByText(nom('EKANI Jean')));
     const dialog = await dialogue('25EM0130A — EKANI Jean');
     expect(within(dialog).getByText(/N° DEC-2026-084 jusqu'au 31\/01\/2027/)).toBeInTheDocument();
     expect(within(dialog).getByRole('link', { name: "Ouvrir la situation de l'étudiant" })).toHaveAttribute(

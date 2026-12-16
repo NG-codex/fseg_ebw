@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Proposition 2 — le fil de l'année</title>
+<style>
+/* Polices servies depuis le dépôt (licence OFL, aucun appel à Internet). */
+@font-face { font-family: 'Atkinson Hyperlegible Next'; font-weight: 400; src: url('polices/atkinson-hyperlegible-next-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; font-weight: 400; font-style: italic; src: url('polices/atkinson-hyperlegible-next-latin-400-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; font-weight: 500; src: url('polices/atkinson-hyperlegible-next-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; font-weight: 600; src: url('polices/atkinson-hyperlegible-next-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; font-weight: 700; src: url('polices/atkinson-hyperlegible-next-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; font-weight: 800; src: url('polices/atkinson-hyperlegible-next-latin-800-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Atkinson Hyperlegible Mono'; font-weight: 400; src: url('polices/atkinson-hyperlegible-mono-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Atkinson Hyperlegible Mono'; font-weight: 600; src: url('polices/atkinson-hyperlegible-mono-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Source Serif 4'; font-weight: 200 900; src: url('polices/source-serif-4-latin-opsz-normal.woff2') format('woff2-variations'); }
+@font-face { font-family: 'Source Serif 4'; font-weight: 200 900; font-style: italic; src: url('polices/source-serif-4-latin-opsz-italic.woff2') format('woff2-variations'); }
+/* Police actuelle, pour comparer. */
+@font-face { font-family: 'Public Sans'; font-weight: 400; src: url('../../../apps/web/node_modules/@fontsource/public-sans/files/public-sans-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Public Sans'; font-weight: 500; src: url('../../../apps/web/node_modules/@fontsource/public-sans/files/public-sans-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Public Sans'; font-weight: 600; src: url('../../../apps/web/node_modules/@fontsource/public-sans/files/public-sans-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Public Sans'; font-weight: 700; src: url('../../../apps/web/node_modules/@fontsource/public-sans/files/public-sans-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Public Sans'; font-weight: 800; src: url('../../../apps/web/node_modules/@fontsource/public-sans/files/public-sans-latin-800-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Material Symbols Outlined'; src: url('../../../apps/web/node_modules/material-symbols/material-symbols-outlined.woff2') format('woff2'); }
+
+/* Couleurs : exactement celles du thème (theme.ts). */
+:root {
+  --nuit: #0D2A19; --foret: #1A4A2E; --foret-2: #143B24; --foret-3: #1F5636; --actif: #25633E; --sauge: #7EA68C; --sauge-2: #A9CDB6; --pale: #E9F2EC; --nav: #DCE8E0;
+  --or: #C9A227; --or-2: #E5CB66; --or-pale: #FBF6E6; --or-encre: #6E560B;
+  --papier: #F7F7F7; --gris: #EFEFEF; --trait: #E0E2E0; --trait-2: #EDEDEC; --gris-4: #BDBDBD; --gris-5: #8A8A8A;
+  --encre: #1A1A1A; --encre-2: #595959; --brique: #A33A2B; --brique-pale: #FBECE9; --brique-encre: #7D281C;
+  --morph: 720ms cubic-bezier(.7, 0, .2, 1);
+  /* Proposition retenue : un serif pour les titres, une linéale très lisible pour le reste, sa version à chasse fixe pour les codes. */
+  --f-titre: 'Source Serif 4', Georgia, serif; --w-titre: 600; --ls-titre: -0.015em;
+  --f-texte: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --f-code: 'Atkinson Hyperlegible Mono', ui-monospace, monospace;
+}
+body[data-police='atkinson'] { --f-titre: 'Atkinson Hyperlegible Next', sans-serif; --w-titre: 800; --ls-titre: -0.035em; }
+body[data-police='actuelle'] { --f-titre: 'Public Sans', sans-serif; --w-titre: 800; --ls-titre: -0.035em; --f-texte: 'Public Sans', sans-serif; --f-code: 'Public Sans', sans-serif; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font: 15px/22px var(--f-texte); color: var(--encre); background: var(--nuit); min-width: 1280px; font-variant-numeric: tabular-nums; }
+button, input, select { font: inherit; color: inherit; }
+.ms { font-family: 'Material Symbols Outlined'; font-weight: normal; font-style: normal; font-size: 20px; line-height: 1; display: inline-block;
+  letter-spacing: normal; text-transform: none; white-space: nowrap; -webkit-font-feature-settings: 'liga'; font-feature-settings: 'liga'; flex-shrink: 0; }
+.ms.plein { font-variation-settings: 'FILL' 1; }
+.code { font-family: var(--f-code); letter-spacing: .02em; }
+.titre-f { font-family: var(--f-titre); font-weight: var(--w-titre); letter-spacing: var(--ls-titre); font-optical-sizing: auto; }
+:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.disque { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #fff; flex-shrink: 0; overflow: hidden; }
+.disque img { width: 86%; height: 86%; object-fit: contain; }
+
+/* ───────────── La scène : un seul panneau vert qui devient le menu ───────────── */
+#stage { position: fixed; inset: 0 0 56px 0; overflow: hidden; background: var(--papier); }
+.vert { position: absolute; top: 0; bottom: 0; left: 0; width: 100%; z-index: 2; overflow: hidden; color: #fff;
+  background: radial-gradient(130% 100% at 0% 0%, var(--foret-3) 0%, var(--foret) 42%, var(--foret-2) 100%); transition: width var(--morph); }
+.blanc { position: absolute; top: 0; bottom: 0; right: 0; left: 100%; background: #fff; transition: left var(--morph), background-color 300ms; overflow: hidden; }
+#stage[data-mode='login'] .vert { width: 100%; }
+#stage[data-mode='login'] .blanc { left: 100%; }
+#stage[data-mode='app'] .vert { width: 248px; }
+#stage[data-mode='app'] .blanc { left: 248px; background: var(--papier); }
+.v-couche, .b-couche { position: absolute; top: 0; bottom: 0; opacity: 0; visibility: hidden; transition: opacity 200ms ease-out, visibility 0s linear 200ms; }
+.v-couche { left: 0; }
+.b-couche { right: 0; }
+.v-splash { right: 0; }
+.v-login { width: 100vw; }
+.v-app { width: 248px; }
+.b-login { width: 48vw; z-index: 2; }
+.b-app { width: calc(100vw - 248px); display: flex; flex-direction: column; }
+#stage[data-mode='splash'] .v-splash, #stage[data-mode='login'] .v-login, #stage[data-mode='app'] .v-app,
+#stage[data-mode='login'] .b-login, #stage[data-mode='app'] .b-app { opacity: 1; visibility: visible; transition: opacity 420ms ease-out 380ms, visibility 0s; }
+.sans-transition, .sans-transition * { transition: none !important; }
+
+/* Démarrage */
+.v-splash { display: grid; place-items: center; }
+.sp { display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.sp-logos { display: flex; gap: 16px; }
+.sp-logos .disque { width: 84px; height: 84px; }
+.sp-nom { margin: 0; font-size: 17px; color: var(--nav); text-align: center; line-height: 24px; }
+.sp-fil { width: min(620px, 60vw); height: 2px; background: rgb(255 255 255 / 14%); border-radius: 2px; overflow: hidden; }
+.sp-fil span { display: block; height: 100%; background: var(--or); transform-origin: left; animation: tracer 2.2s cubic-bezier(.35, .6, .3, 1) forwards; }
+@keyframes tracer { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.sp-etat { margin: 0; font-size: 13px; color: rgb(220 232 224 / 70%); }
+
+/* Connexion : panneau vert */
+.vl { height: 100%; padding: 36px 64px 30px; display: flex; flex-direction: column; justify-content: space-between; }
+/* Motifs ndop (tissu royal des Grassfields du Cameroun) : bandes cousues, chacune son motif, en fond du panneau, du côté du formulaire. */
+.vl { position: relative; z-index: 1; width: 52vw; }
+.ndop { position: absolute; top: 0; bottom: 0; left: 44vw; right: 0; pointer-events: none; opacity: .5;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 28%); mask-image: linear-gradient(to right, transparent 0%, #000 28%); }
+.ndop svg { display: block; width: 100%; height: 100%; }
+.v-login.joue .ndop { animation: tisser 1.2s ease-out both; }
+@keyframes tisser { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { opacity: .5; clip-path: inset(0 0 0 0); } }
+.vl-marque { display: flex; align-items: center; gap: 12px; }
+.vl-marque .disque { width: 46px; height: 46px; }
+.vl-marque p { margin: 0; }
+.vl-fac { font-weight: 600; font-size: 15px; }
+.vl-univ { font-size: 13px; color: var(--nav); }
+.vl-label { margin: 0; font-size: 15px; color: var(--nav); }
+.vl-chiffres { margin: 2px 0 0; font-size: clamp(76px, 8.4vw, 124px); line-height: .98; color: #fff; white-space: nowrap; }
+.fil { --pos: 0%; position: relative; margin-top: 34px; }
+.fil-rail { position: relative; height: 3px; border-radius: 3px; background: rgb(255 255 255 / 16%); }
+.fil-fait { position: absolute; left: 0; top: 0; bottom: 0; width: var(--pos); background: var(--or); border-radius: 3px; }
+.fil-jour { position: absolute; top: 50%; left: var(--pos); width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; border-radius: 50%; background: var(--or); box-shadow: 0 0 0 5px rgb(201 162 39 / 25%); }
+.v-login.joue .fil-fait { animation: remplir 1.1s cubic-bezier(.3, .7, .3, 1) .7s both; }
+.v-login.joue .fil-jour { animation: poser 1.1s cubic-bezier(.3, .7, .3, 1) .7s both; }
+@keyframes remplir { from { width: 0; } }
+@keyframes poser { from { left: 0; } }
+.fil-mois { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(12, 1fr); font-size: 12px; color: rgb(220 232 224 / 65%); }
+.fil-legende { position: absolute; top: -40px; left: var(--pos); transform: translateX(-50%); margin: 0; white-space: nowrap; font-size: 13px; font-weight: 600; color: var(--or-2); }
+.v-login.joue .fil-legende { animation: apparaitre .4s ease-out 1.7s both; }
+@keyframes apparaitre { from { opacity: 0; transform: translate(-50%, 4px); } }
+.vl-pied { display: flex; justify-content: space-between; font-size: 13px; color: rgb(220 232 224 / 70%); }
+
+/* Connexion : formulaire */
+.bl { height: 100%; display: grid; grid-template-rows: auto 1fr auto; padding: 24px 44px 22px; }
+.bl-haut { display: flex; justify-content: flex-end; }
+.langues { display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px; background: var(--papier); border: 1px solid var(--trait); }
+.langues button { border: 0; background: none; border-radius: 7px; padding: 5px 12px; cursor: pointer; color: var(--encre-2); font-weight: 500; font-size: 14px; }
+.langues button[aria-pressed='true'] { background: #fff; color: var(--foret); font-weight: 700; box-shadow: 0 1px 2px rgb(13 42 25 / 12%), 0 0 0 1px var(--trait); }
+.bl-centre { display: grid; align-items: center; }
+.bl-form { width: 100%; max-width: 452px; margin: 0 auto; padding: 30px 36px 28px; border-radius: 20px; color: var(--encre);
+  /* La carte du formulaire : légèrement transparente, avec un flou, pour laisser deviner les bandes ndop derrière. */
+  background: rgb(255 255 255 / 80%); -webkit-backdrop-filter: blur(10px) saturate(1.15); backdrop-filter: blur(10px) saturate(1.15);
+  border: 1px solid rgb(255 255 255 / 55%); box-shadow: 0 30px 70px -24px rgb(0 0 0 / 55%); }
+/* Variante sombre : vert nuit à 55 %, texte blanc ; les champs restent blancs. */
+body[data-carte='sombre'] .bl-form { background: rgb(13 42 25 / 55%); border-color: rgb(255 255 255 / 16%); color: #fff; }
+body[data-carte='sombre'] .bl-form h1 { color: #fff; }
+body[data-carte='sombre'] .bl-intro, body[data-carte='sombre'] .bl-etape, body[data-carte='sombre'] .criteres { color: var(--nav); }
+body[data-carte='sombre'] .criteres li.ok { color: #fff; }
+body[data-carte='sombre'] .lien, body[data-carte='sombre'] .indice.maj { color: var(--or-2); }
+body[data-carte='sombre'] .indice.err { color: #F4BDB3; }
+body[data-carte='sombre'] .aide { background: rgb(255 255 255 / 12%); color: #fff; }
+body[data-carte='sombre'] .fil-mdp span { background: rgb(255 255 255 / 20%); }
+body[data-carte='sombre'] .fil-mdp span.ok { background: var(--or); }
+body[data-carte='sombre'] .bl-form .btn-plein { background: var(--or); color: var(--nuit); box-shadow: none; }
+body[data-carte='sombre'] .bl-form .btn-plein:hover { background: var(--or-2); }
+body[data-carte='sombre'] .bl-form .btn-plein[disabled] { background: rgb(255 255 255 / 22%); color: rgb(255 255 255 / 85%); }
+body[data-carte='sombre'] .bl-form .roue { border-color: rgb(13 42 25 / 30%); border-top-color: var(--nuit); }
+/* Autour de la carte, on est sur le vert : sélecteur de langue et mention en clair. */
+.b-login .langues { background: rgb(0 0 0 / 22%); border-color: rgb(255 255 255 / 14%); }
+.b-login .langues button { color: var(--nav); }
+.b-login .langues button[aria-pressed='true'] { background: #fff; color: var(--foret); }
+.bl-etape { margin: 0 0 6px; font-size: 14px; color: var(--encre-2); }
+.bl-form h1 { margin: 0; font-size: 38px; line-height: 44px; color: var(--nuit); }
+.bl-intro { margin: 8px 0 0; color: var(--encre-2); }
+.bl-form form { margin-top: 22px; display: flex; flex-direction: column; gap: 16px; }
+.champ label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+.saisie { display: flex; align-items: center; height: 50px; border: 1.5px solid var(--gris-4); border-radius: 12px; background: #fff; transition: border-color 120ms, box-shadow 120ms; }
+.saisie:hover { border-color: var(--gris-5); }
+.saisie:focus-within { border-color: var(--foret); box-shadow: 0 0 0 4px rgb(201 162 39 / 35%); }
+.saisie.faute { border-color: var(--brique); }
+.saisie input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; padding: 0 14px; font-size: 16px; color: var(--encre); }
+.saisie input.code { font-size: 16px; }
+.oeil { border: 0; background: none; height: 100%; padding: 0 14px; color: var(--encre-2); cursor: pointer; border-radius: 0 12px 12px 0; }
+.indice { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; font-size: 13px; }
+.indice.maj { color: var(--or-encre); font-weight: 600; }
+.indice.err { color: var(--brique-encre); }
+.ligne-lien { display: flex; justify-content: space-between; align-items: center; }
+.lien { border: 0; background: none; padding: 0; color: var(--foret); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; font-size: 14px; }
+.aide { font-size: 14px; line-height: 20px; color: var(--foret); background: var(--pale); border-radius: 10px; padding: 10px 12px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid transparent; font-weight: 700; cursor: pointer; white-space: nowrap; font-size: 14px; transition: background-color 120ms, box-shadow 120ms, transform 80ms; }
+.btn:active { transform: translateY(1px); }
+.btn-plein { background: var(--foret); color: #fff; box-shadow: 0 1px 0 rgb(255 255 255 / 12%) inset, 0 4px 12px rgb(26 74 46 / 22%); }
+.btn-plein:hover { background: var(--foret-2); }
+.btn-plein[disabled] { background: #9DB5A6; box-shadow: none; cursor: not-allowed; transform: none; }
+.btn-clair { background: #fff; border-color: var(--trait); color: var(--encre); }
+.btn-clair:hover { border-color: var(--gris-4); background: var(--papier); }
+.btn-grand { height: 50px; width: 100%; font-size: 16px; border-radius: 12px; }
+.roue { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgb(255 255 255 / 35%); border-top-color: #fff; animation: tourne .8s linear infinite; }
+@keyframes tourne { to { transform: rotate(360deg); } }
+.msg { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; margin-top: 18px; font-size: 14px; line-height: 20px; }
+.msg strong { display: block; }
+.msg-err { background: var(--brique-pale); color: var(--brique-encre); box-shadow: inset 3px 0 0 var(--brique); }
+.msg-info { background: var(--pale); color: var(--foret); box-shadow: inset 3px 0 0 var(--sauge); }
+.msg-att { background: var(--or-pale); color: var(--or-encre); box-shadow: inset 3px 0 0 var(--or); }
+.bl-bas { margin: 0; text-align: center; font-size: 13px; color: rgb(220 232 224 / 85%); text-shadow: 0 1px 3px rgb(0 0 0 / 70%); }
+/* Robustesse du mot de passe : le fil en quatre segments. */
+.fil-mdp { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.fil-mdp span { height: 4px; border-radius: 4px; background: var(--gris); transition: background-color 200ms; }
+.fil-mdp span.ok { background: var(--or); }
+.criteres { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: 13px; color: var(--encre-2); }
+.criteres li { display: flex; gap: 6px; align-items: center; }
+.criteres li.ok { color: var(--foret); font-weight: 600; }
+.criteres .ms { font-size: 17px; }
+
+/* ───────────── Menu latéral ───────────── */
+.sb { height: 100%; display: flex; flex-direction: column; padding: 18px 12px 12px; }
+.sb-marque { display: flex; align-items: center; gap: 10px; padding: 0 6px; }
+.sb-marque .disque { width: 38px; height: 38px; }
+.sb-marque p { margin: 0; }
+.sb-sigle { font-size: 22px; line-height: 24px; }
+.sb-app { font-size: 12px; color: var(--nav); }
+.sb-recherche { margin: 18px 0 10px; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 8px 0 10px; border-radius: 10px; border: 1px solid rgb(255 255 255 / 12%); background: rgb(0 0 0 / 18%); color: var(--nav); cursor: pointer; text-align: left; font-size: 14px; }
+.sb-recherche:hover { background: rgb(0 0 0 / 28%); }
+.sb-recherche span:nth-child(2) { flex: 1; }
+kbd { font-family: var(--f-texte); font-size: 11px; font-weight: 600; border-radius: 5px; padding: 1px 5px; border: 1px solid currentColor; opacity: .7; }
+.sb-nav { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 1px; margin: 0 -12px; padding: 0 12px; }
+.sb-groupe { margin: 14px 0 4px 10px; font-size: 12px; color: rgb(220 232 224 / 58%); }
+.sb-lien { position: relative; display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 8px; color: var(--nav); text-decoration: none; font-size: 14px; cursor: pointer; border: 0; background: none; text-align: left; width: 100%; }
+.sb-lien:hover { background: rgb(255 255 255 / 7%); color: #fff; }
+.sb-lien .ms { font-size: 19px; opacity: .85; }
+.sb-lien.actif { background: rgb(255 255 255 / 11%); color: #fff; font-weight: 700; }
+.sb-lien.actif::before { content: ''; position: absolute; left: -12px; top: 6px; bottom: 6px; width: 3px; border-radius: 0 3px 3px 0; background: var(--or); }
+.sb-lien.actif .ms { color: var(--or-2); opacity: 1; }
+.sb-lien.inerte { cursor: default; }
+.sb-compte { position: relative; display: flex; align-items: center; gap: 10px; padding: 10px 6px 2px; border-top: 1px solid rgb(255 255 255 / 10%); margin-top: 8px; }
+.sb-ini { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--or); color: var(--nuit); font-weight: 800; font-size: 13px; flex-shrink: 0; }
+.sb-compte p { margin: 0; }
+.sb-nom { font-weight: 700; font-size: 14px; line-height: 18px; }
+.sb-profil { font-size: 12px; line-height: 16px; color: var(--nav); }
+.sb-plus { margin-left: auto; border: 0; background: none; color: var(--nav); border-radius: 8px; width: 32px; height: 32px; cursor: pointer; }
+.sb-plus:hover, .sb-plus[aria-expanded='true'] { background: rgb(255 255 255 / 10%); color: #fff; }
+.menu-compte { position: absolute; left: 0; bottom: 54px; width: 224px; background: #fff; color: var(--encre); border-radius: 12px; padding: 6px; z-index: 10;
+  box-shadow: 0 18px 40px rgb(13 42 25 / 35%), 0 0 0 1px rgb(13 42 25 / 8%); }
+.menu-compte button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border: 0; background: none; border-radius: 8px; cursor: pointer; text-align: left; font-size: 14px; }
+.menu-compte button:hover { background: var(--papier); }
+.menu-compte .sortir { color: var(--brique); font-weight: 700; }
+.menu-compte hr { border: 0; border-top: 1px solid var(--trait-2); margin: 4px 0; }
+
+/* ───────────── En-tête et contenu ───────────── */
+.ha { height: 64px; flex-shrink: 0; display: flex; align-items: center; gap: 16px; padding: 0 28px; background: rgb(255 255 255 / 85%); border-bottom: 1px solid var(--trait); }
+.ha-annee { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 10px 0 12px; border-radius: 10px; border: 1px solid var(--trait); background: #fff; font-weight: 700; cursor: pointer; }
+.ha-annee .ms { color: var(--foret); font-size: 19px; }
+.ha-session { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--encre-2); }
+.ha-session strong { color: var(--encre); }
+.pastille { width: 9px; height: 9px; border-radius: 50%; background: var(--or); box-shadow: 0 0 0 4px rgb(201 162 39 / 22%); }
+.ha-droite { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.contenu { flex: 1; overflow-y: auto; padding: 28px clamp(24px, 2.4vw, 48px) 32px; }
+.page { display: flex; flex-direction: column; gap: 24px; }
+/* Tableau de bord : toute la largeur, et toute la hauteur dès que l'écran le permet (les blocs s'étirent, rien ne flotte). */
+.page.accueil { min-height: 100%; display: grid; grid-template-rows: auto auto 1fr auto; gap: clamp(20px, 2.2vh, 28px); }
+.page.accueil .deux { align-items: stretch; }
+.page.accueil .deux > section { display: flex; flex-direction: column; }
+.page.accueil .deux .carte { flex: 1; }
+.page.accueil .af { height: 100%; display: flex; flex-direction: column; }
+.page.accueil .af li { flex: 1; display: flex; }
+.page.accueil .af li a { flex: 1; }
+.page.accueil .pa { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+.tete { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+.tete h1 { margin: 0; font-size: 38px; line-height: 44px; color: var(--nuit); }
+.tete .sous { margin: 6px 0 0; color: var(--encre-2); font-size: 16px; }
+.carte { background: #fff; border-radius: 14px; box-shadow: 0 0 0 1px var(--trait); }
+.carte-haute { box-shadow: 0 0 0 1px rgb(13 42 25 / 6%), 0 2px 4px rgb(13 42 25 / 4%), 0 18px 40px -12px rgb(13 42 25 / 16%); }
+.section-titre { margin: 0 0 12px; font-size: 22px; line-height: 28px; color: var(--nuit); display: flex; align-items: baseline; gap: 10px; }
+.section-titre small { font-family: var(--f-texte); font-size: 14px; font-weight: 600; color: var(--encre-2); letter-spacing: 0; }
+
+/* Le fil de l'année (tableau de bord) */
+.ca { padding: 26px clamp(28px, 2vw, 40px) 22px; display: grid; grid-template-columns: minmax(240px, 24%) 1fr; gap: clamp(28px, 2.6vw, 64px); align-items: center; }
+.ca-txt p { margin: 0; }
+.ca-quand { font-size: 14px; color: var(--or-encre); font-weight: 700; display: flex; gap: 8px; align-items: center; }
+.ca-phrase { margin-top: 6px !important; font-size: 22px; line-height: 29px; color: var(--nuit); }
+.ca-suite { margin-top: 10px !important; font-size: 14px; color: var(--encre-2); }
+.ca-suite strong { color: var(--encre); }
+.fc { position: relative; padding-top: 62px; }
+.fc-rail { position: relative; height: 3px; border-radius: 3px; background: var(--trait); }
+.fc-fait { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--or); }
+.fc-jour { position: absolute; top: 50%; width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; border-radius: 50%; background: var(--or); box-shadow: 0 0 0 5px rgb(201 162 39 / 22%), 0 0 0 1.5px #fff inset; }
+.fc-mois { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(12, 1fr); font-size: 12px; color: var(--encre-2); }
+.fc-mois li { border-left: 1px solid var(--trait); padding-left: 5px; }
+.fc-session { position: absolute; top: 0; display: flex; flex-direction: column; gap: 5px; }
+.fc-session .barre { height: 8px; border-radius: 8px; }
+.fc-session .nom { font-size: 12px; line-height: 15px; font-weight: 700; white-space: nowrap; color: var(--encre); }
+.fc-session .etat { font-size: 12px; line-height: 15px; white-space: nowrap; color: var(--encre-2); }
+.fc-session.encours .barre { background: var(--actif); }
+.fc-session.prevue .barre { background: repeating-linear-gradient(-45deg, var(--sauge-2) 0 4px, var(--pale) 4px 8px); }
+.fc-aujourdhui { position: absolute; bottom: -30px; transform: translateX(-50%); font-size: 12px; font-weight: 700; color: var(--or-encre); white-space: nowrap; }
+
+.deux { display: grid; grid-template-columns: 1.65fr 1fr; gap: 24px; align-items: start; }
+.af { list-style: none; margin: 0; padding: 6px; }
+.af li + li { border-top: 1px solid var(--trait-2); }
+.af a { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 14px; padding: 12px 12px; border-radius: 10px; color: inherit; text-decoration: none; cursor: pointer; }
+.af a:hover { background: var(--papier); }
+.af .n { font-family: var(--f-titre); font-weight: var(--w-titre); font-size: 30px; line-height: 32px; color: var(--foret); text-align: right; letter-spacing: var(--ls-titre); }
+.af .quoi { font-size: 15px; line-height: 21px; }
+.af .ou { display: block; font-size: 13px; color: var(--encre-2); margin-top: 2px; }
+.af .aller { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 700; color: var(--foret); opacity: .0; transform: translateX(-4px); transition: opacity 120ms, transform 120ms; }
+.af a:hover .aller, .af a:focus-visible .aller { opacity: 1; transform: none; }
+.pa { padding: 20px 22px 22px; }
+.pa-total { margin: 0; font-size: 14px; color: var(--encre-2); }
+.pa-total strong { font-family: var(--f-titre); font-weight: var(--w-titre); font-size: 34px; line-height: 40px; color: var(--nuit); letter-spacing: var(--ls-titre); margin-right: 6px; }
+.pa-ligne { margin-top: 16px; }
+.pa-ligne .lib { display: flex; justify-content: space-between; font-size: 14px; }
+.pa-ligne .lib strong { font-weight: 700; }
+.pa-ligne .lib span { color: var(--encre-2); }
+.pa-barre { height: 10px; border-radius: 10px; background: var(--gris); margin-top: 6px; overflow: hidden; }
+.pa-barre span { display: block; height: 100%; border-radius: 10px; background: var(--actif); }
+.pa-reste { margin: 14px 0 0; font-size: 13px; color: var(--encre-2); display: flex; gap: 6px; align-items: center; }
+/* Sessions : cycle de vie en segments */
+.se { padding: 6px; }
+.se-ligne { display: grid; grid-template-columns: minmax(260px, 22%) 1fr 170px; gap: clamp(20px, 2.4vw, 48px); align-items: center; padding: 14px 14px; }
+.se-ligne + .se-ligne { border-top: 1px solid var(--trait-2); }
+.se-nom { font-weight: 700; }
+.se-dates { font-size: 13px; color: var(--encre-2); }
+.cycle { display: grid; gap: 4px; }
+.cycle-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
+.cycle-seg span { height: 6px; border-radius: 6px; background: var(--gris); }
+.cycle-seg span.fait { background: var(--actif); }
+.cycle-seg span.ici { background: var(--or); }
+.cycle-etiq { display: flex; justify-content: space-between; font-size: 12px; color: var(--encre-2); }
+.cycle-etiq strong { color: var(--encre); }
+.se-chiffre { font-size: 13px; color: var(--encre-2); text-align: right; }
+.se-chiffre strong { display: block; font-size: 15px; color: var(--encre); }
+
+/* Silhouettes */
+.sq { display: block; border-radius: 6px; background: linear-gradient(90deg, var(--gris) 0%, #F7F7F7 45%, var(--gris) 90%); background-size: 300% 100%; animation: luit 1.4s ease-in-out infinite; }
+@keyframes luit { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.arrive { animation: arrive 360ms ease-out both; }
+@keyframes arrive { from { opacity: 0; transform: translateY(6px); } }
+
+/* Étudiants */
+.filtres { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--trait-2); }
+.rech { display: flex; align-items: center; gap: 8px; height: 40px; width: 340px; padding: 0 12px; border-radius: 10px; border: 1.5px solid var(--gris-4); background: #fff; color: var(--encre-2); }
+.niveaux { display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px; background: var(--papier); border: 1px solid var(--trait); }
+.niveaux button { border: 0; background: none; border-radius: 7px; padding: 6px 11px; cursor: pointer; color: var(--encre-2); font-weight: 600; font-size: 13px; }
+.niveaux button[aria-pressed='true'] { background: #fff; color: var(--foret); box-shadow: 0 0 0 1px var(--trait), 0 1px 2px rgb(13 42 25 / 10%); }
+table { width: 100%; border-collapse: collapse; }
+th { white-space: nowrap; text-align: left; font-size: 13px; font-weight: 700; color: var(--encre-2); padding: 10px 16px; border-bottom: 1px solid var(--trait); }
+td { padding: 11px 16px; border-bottom: 1px solid var(--trait-2); font-size: 14px; }
+tbody tr { cursor: pointer; }
+tbody tr:hover td { background: #FBFBFB; }
+tbody tr.choisi td { background: var(--pale); }
+tbody tr:last-child td { border-bottom: 0; }
+.nom-et { font-weight: 700; }
+.badge { white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 10px; }
+.b-vert { background: var(--pale); color: var(--foret); }
+.b-or { background: var(--or-pale); color: var(--or-encre); }
+.b-brique { background: var(--brique-pale); color: var(--brique-encre); }
+.b-gris { background: var(--gris); color: var(--encre-2); }
+.pay { display: inline-flex; gap: 10px; font-size: 12px; color: var(--encre-2); }
+.pay span { display: inline-flex; align-items: center; gap: 4px; }
+.pay i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--gris-5); }
+.pay i.oui { background: var(--actif); border-color: var(--actif); }
+.liste-et { display: grid; grid-template-columns: 1fr 0px; transition: grid-template-columns 300ms cubic-bezier(.2, .7, .2, 1); gap: 0; align-items: start; }
+.liste-et.avec-fiche { grid-template-columns: 1fr 360px; gap: 20px; }
+.fiche { overflow: hidden; position: sticky; top: 0; }
+.liste-et:not(.avec-fiche) .fiche { visibility: hidden; }
+.fiche-in { width: 360px; padding: 22px; }
+.fiche-in h2 { margin: 4px 0 0; font-size: 26px; line-height: 31px; color: var(--nuit); }
+.fiche-in .mat { font-size: 15px; color: var(--encre-2); }
+.parcours { list-style: none; margin: 18px 0 0; padding: 0 0 0 4px; }
+.parcours li { position: relative; padding: 0 0 18px 26px; }
+.parcours li::before { content: ''; position: absolute; left: 4px; top: 8px; bottom: -8px; width: 2px; background: var(--trait); }
+.parcours li:last-child::before { display: none; }
+.parcours li::after { content: ''; position: absolute; left: 0; top: 3px; width: 10px; height: 10px; border-radius: 50%; background: var(--actif); }
+.parcours li.encours::after { background: var(--or); box-shadow: 0 0 0 4px rgb(201 162 39 / 22%); }
+.parcours li.encours::before { background: var(--trait); }
+.parcours .an { font-size: 13px; color: var(--encre-2); }
+.parcours .niv { font-weight: 700; display: block; }
+.parcours .dec { font-size: 13px; }
+.fiche-actions { display: flex; gap: 8px; margin-top: 6px; }
+
+/* Saisie anonyme */
+.puces { display: flex; gap: 8px; flex-wrap: wrap; }
+.puce { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px var(--trait); font-size: 14px; }
+.puce .ms { font-size: 18px; color: var(--foret); }
+.note { width: 96px; height: 36px; border-radius: 8px; border: 1.5px solid var(--gris-4); padding: 0 10px; text-align: right; font-family: var(--f-code); font-size: 16px; }
+.note.focus { border-color: var(--foret); box-shadow: 0 0 0 4px rgb(201 162 39 / 35%); }
+
+/* Calques : recherche rapide, avertissement */
+.voile { position: absolute; inset: 0; z-index: 30; background: rgb(13 42 25 / 42%); backdrop-filter: blur(2px); display: grid; justify-items: center; align-items: start; animation: fondu 160ms ease-out; }
+@keyframes fondu { from { opacity: 0; } }
+.palette { margin-top: 12vh; width: 660px; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 30px 80px rgb(13 42 25 / 40%); animation: monte 200ms cubic-bezier(.2, .7, .2, 1); }
+@keyframes monte { from { transform: translateY(10px) scale(.98); opacity: 0; } }
+.pl-champ { display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 18px; border-bottom: 1px solid var(--trait); }
+.pl-champ input { flex: 1; border: 0; outline: 0; font-size: 18px; }
+.pl-champ .ms { color: var(--foret); font-size: 24px; }
+.pl-res { max-height: 380px; overflow-y: auto; padding: 8px; }
+.pl-groupe { margin: 10px 10px 4px; font-size: 12px; font-weight: 700; color: var(--encre-2); }
+.pl-item { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; padding: 9px 10px; border-radius: 10px; cursor: pointer; }
+.pl-item .ms { color: var(--encre-2); }
+.pl-item.sel { background: var(--pale); }
+.pl-item.sel .ms { color: var(--foret); }
+.pl-item small { color: var(--encre-2); font-size: 13px; }
+.pl-item mark { background: var(--or-pale); color: inherit; border-radius: 3px; box-shadow: 0 -2px 0 var(--or) inset; }
+.pl-pied { display: flex; gap: 16px; padding: 10px 18px; border-top: 1px solid var(--trait-2); font-size: 12px; color: var(--encre-2); background: var(--papier); }
+.alerte { margin-top: 18vh; width: 480px; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 30px 80px rgb(13 42 25 / 40%); animation: monte 220ms cubic-bezier(.2, .7, .2, 1); }
+.alerte-fil { height: 4px; background: var(--gris); }
+.alerte-fil span { display: block; height: 100%; background: var(--or); animation: vider 120s linear forwards; }
+@keyframes vider { to { width: 0; } }
+.alerte-in { padding: 22px 24px 20px; }
+.alerte h2 { margin: 0; font-size: 26px; line-height: 32px; color: var(--nuit); }
+.alerte p { margin: 10px 0 0; color: var(--encre-2); }
+.alerte .reste { font-family: var(--f-titre); font-weight: var(--w-titre); font-size: 46px; line-height: 52px; color: var(--foret); margin: 14px 0 0; letter-spacing: var(--ls-titre); }
+.alerte .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+
+/* ───────────── Barre du scénario (hors prototype) ───────────── */
+.scenario { position: fixed; left: 0; right: 0; bottom: 0; height: 56px; background: #1F1F1F; color: #fff; display: flex; align-items: center; gap: 10px; padding: 0 12px; z-index: 50; font: 13px/18px 'Public Sans', sans-serif; }
+.scenario button, .scenario select { height: 34px; border-radius: 8px; background: #333; border: 1px solid #555; color: #fff; padding: 0 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font: inherit; }
+.scenario .ms { font-size: 18px; }
+.scenario .resume { flex: 1; min-width: 0; color: #CFCFCF; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scenario label { color: #BDBDBD; display: inline-flex; align-items: center; gap: 6px; }
+.notes { position: fixed; top: 0; right: 0; bottom: 56px; width: 440px; background: #fff; z-index: 49; overflow-y: auto; padding: 24px 26px; transform: translateX(100%); visibility: hidden; transition: transform 220ms ease-out, visibility 0s 220ms; font: 14px/21px 'Public Sans', sans-serif; color: #2A2A2A; }
+.notes.ouvert { transform: none; visibility: visible; transition: transform 220ms ease-out; box-shadow: -20px 0 50px rgb(0 0 0 / 25%); }
+.notes h2 { margin: 0; font-size: 20px; }
+.notes h3 { margin: 18px 0 6px; font-size: 14px; color: var(--foret); }
+.notes p { margin: 0; }
+.notes ul { margin: 0; padding-left: 18px; }
+.notes li + li { margin-top: 4px; }
+.specimen { margin-top: 8px; border: 1px solid var(--trait); border-radius: 10px; overflow: hidden; }
+.specimen div { display: grid; grid-template-columns: 150px 1fr; gap: 10px; align-items: baseline; padding: 8px 12px; }
+.specimen div + div { border-top: 1px solid var(--trait-2); }
+.specimen small { color: var(--encre-2); font-size: 12px; }
+.specimen span { font-size: 19px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; transition-delay: 0s !important; }
+  .sq { animation: none; background: var(--gris); }
+}
+</style>
+</head>
+<body data-police="proposee">
+<div id="stage" data-mode="splash">
+  <div class="vert">
+    <div class="v-couche v-splash" id="vSplash"></div>
+    <div class="v-couche v-login" id="vLogin"></div>
+    <div class="v-couche v-app" id="vApp"></div>
+    <div class="b-couche b-login" id="bLogin"></div>
+  </div>
+  <div class="blanc">
+    <div class="b-couche b-app"><header class="ha" id="hApp"></header><main class="contenu" id="contenu"></main></div>
+  </div>
+  <div id="calque"></div>
+</div>
+
+<aside class="notes" id="notes" aria-label="Explications"></aside>
+<nav class="scenario" aria-label="Étapes de la proposition">
+  <button type="button" id="prec" aria-label="Étape précédente"><span class="ms">chevron_left</span></button>
+  <select id="choix" aria-label="Aller à l'étape"></select>
+  <button type="button" id="suiv" aria-label="Étape suivante"><span class="ms">chevron_right</span></button>
+  <span class="resume" id="resume"></span>
+  <label>Proposition <select id="autre"><option value="parcours-v3.html" selected>v3 : le fil de l'année</option><option value="parcours-v4-toghu.html">v4 : Toghu</option><option value="parcours-v5-guichet.html">v5 : Guichet</option><option value="parcours-v6-cycle.html">v6 : Le cycle</option></select></label>
+  <label>Carte <select id="carte"><option value="claire">Claire</option><option value="sombre">Sombre</option></select></label>
+  <label>Police <select id="police">
+    <option value="proposee">Source Serif 4 + Atkinson</option>
+    <option value="atkinson">Atkinson seule</option>
+    <option value="actuelle">Public Sans (actuelle)</option>
+  </select></label>
+  <button type="button" id="voirNotes" aria-expanded="false"><span class="ms">info</span>Explications</button>
+</nav>
+
+<script>
+const LOGO_FSEG = '../../../apps/web/src/assets/logo-fseg.png';
+const LOGO_UEB = '../../../apps/web/src/assets/logo-universite.jpeg';
+const $ = (s, r = document) => r.querySelector(s);
+const ic = (n, c = '') => `<span class="ms ${c}" aria-hidden="true">${n}</span>`;
+
+/* Données d'exemple : année du 1er octobre 2026 au 30 septembre 2027, consultée le 14 décembre 2026. */
+const DEBUT = new Date(2026, 9, 1), FIN = new Date(2027, 8, 30), AUJ = new Date(2026, 11, 14);
+const pos = (d) => `${Math.max(0, Math.min(1, (d - DEBUT) / (FIN - DEBUT))) * 100}%`;
+const SEMAINE = Math.floor((AUJ - DEBUT) / (7 * 864e5)) + 1;
+
+const T = {
+  fr: { mois: ['oct.', 'nov.', 'déc.', 'janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.'],
+    fac: 'Faculté des sciences économiques et de gestion', univ: "Université d'Ebolowa", annee: 'Année académique',
+    auj: "Aujourd'hui, 14 décembre", app: 'Gestion académique de la FSEG', version: 'Version 1.0',
+    titre: 'Connexion', intro: "Avec l'identifiant remis par l'administrateur de l'application.",
+    ident: 'Identifiant', mdp: 'Mot de passe', afficher: 'Afficher le mot de passe', oubli: 'Mot de passe oublié ?',
+    aide: "Seul l'administrateur de l'application peut le réinitialiser. Il vous remettra un mot de passe provisoire, à changer à la connexion.",
+    btn: 'Se connecter', envoi: 'Connexion en cours…', ouvre: 'Ouverture de votre espace…', maj: 'La touche Majuscule est activée.',
+    errT: 'Identifiant ou mot de passe incorrect.', errD: 'Vérifiez la touche Majuscule et recommencez.',
+    videI: 'Saisissez votre identifiant.', videM: 'Saisissez votre mot de passe.',
+    blocT: 'Connexion suspendue par sécurité.', blocD: (h) => `Trop d'essais. Vous pourrez réessayer à ${h}.`, blocB: (h) => `Possible à ${h}`,
+    decoT: 'Vous êtes déconnecté.', decoD: 'Sur un poste partagé, fermez aussi le navigateur.',
+    bas: 'Accès réservé au personnel de la faculté, depuis son réseau.' },
+  en: { mois: ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'],
+    fac: 'Faculty of Economics and Management', univ: 'The University of Ebolowa', annee: 'Academic year',
+    auj: 'Today, 14 December', app: 'FSEG academic management', version: 'Version 1.0',
+    titre: 'Sign in', intro: 'With the user name given to you by the application administrator.',
+    ident: 'User name', mdp: 'Password', afficher: 'Show password', oubli: 'Forgot your password?',
+    aide: 'Only the application administrator can reset it. You will receive a temporary password, to be changed when you sign in.',
+    btn: 'Sign in', envoi: 'Signing in…', ouvre: 'Opening your workspace…', maj: 'Caps Lock is on.',
+    errT: 'Incorrect user name or password.', errD: 'Check the Caps Lock key and try again.',
+    videI: 'Enter your user name.', videM: 'Enter your password.',
+    blocT: 'Sign-in suspended for security.', blocD: (h) => `Too many attempts. You can try again at ${h}.`, blocB: (h) => `Possible at ${h}`,
+    decoT: 'You are signed out.', decoD: 'On a shared computer, also close the browser.',
+    bas: "Reserved for faculty staff, from the faculty's network." },
+};
+const etat = { lang: 'fr', essais: 0, notice: null };
+
+/* ───────────── Panneau vert ───────────── */
+function rendreSplash() {
+  $('#vSplash').innerHTML = `<div class="sp" role="status">
+    <div class="sp-logos"><span class="disque"><img src="${LOGO_FSEG}" alt="Logo de la FSEG"></span><span class="disque"><img src="${LOGO_UEB}" alt="Logo de l'Université d'Ebolowa"></span></div>
+    <p class="sp-nom">Faculté des sciences économiques et de gestion<br><span lang="en" style="opacity:.7">Faculty of Economics and Management</span></p>
+    <div class="sp-fil"><span></span></div>
+    <p class="sp-etat">Chargement de l'application <span lang="en">/ Loading</span></p></div>`;
+}
+/* Une bande par motif, à la manière des bandes de coton cousues du ndop : cercles, araignée, losanges, zigzags, damier, lisière. */
+function ndop() {
+  const L = '#A9CDB6', O = '#C9A227', tr = 'fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+  const losange = (h) => `<polygon points="36,${36 - h} ${36 + h},36 36,${36 + h} ${36 - h},36"/>`;
+  const pattes = [[[42, 33], [52, 26], [60, 30]], [[43, 37], [55, 35], [63, 41]], [[43, 41], [54, 46], [60, 55]], [[41, 45], [48, 54], [50, 63]]];
+  const patte = (pts) => `<polyline points="${pts.map(([x, y]) => `${x},${y}`).join(' ')}"/><polyline points="${pts.map(([x, y]) => `${72 - x},${y}`).join(' ')}"/>`;
+  const motifs = {
+    cercles: `<g stroke="${L}" ${tr}><circle cx="36" cy="36" r="27"/><circle cx="36" cy="36" r="18"/><circle cx="36" cy="36" r="9"/></g><circle cx="36" cy="36" r="3" fill="${L}"/>`,
+    araignee: `<g stroke="${L}" ${tr}><ellipse cx="36" cy="38" rx="7" ry="9"/><circle cx="36" cy="25" r="4"/>${pattes.map(patte).join('')}</g>`,
+    losanges: `<g stroke="${O}" ${tr}>${losange(28)}${losange(19)}${losange(10)}</g><circle cx="36" cy="36" r="3" fill="${O}"/>`,
+    zigzags: `<g stroke="${L}" ${tr}>${[18, 36, 54].map((y) => `<polyline points="${[0, 12, 24, 36, 48, 60, 72].map((x, k) => `${x},${y + (k % 2 ? 6 : -6)}`).join(' ')}"/>`).join('')}</g>`,
+    damier: [0, 1, 2, 3].map((i) => [0, 1, 2, 3].map((j) => ((i + j) % 2
+      ? `<circle cx="${i * 18 + 9}" cy="${j * 18 + 9}" r="2.6" fill="${L}"/>`
+      : `<rect x="${i * 18 + 3}" y="${j * 18 + 3}" width="12" height="12" fill="${L}" fill-opacity=".45"/>`)).join('')).join(''),
+  };
+  motifs.lisiere = `<polygon points="40,0 40,24 18,12" fill="${O}"/><circle cx="8" cy="12" r="2.4" fill="${O}"/>`;
+  const ordre = ['cercles', 'araignee', 'losanges', 'zigzags', 'damier', 'lisiere'];
+  const bandes = [];
+  for (let x = 0, k = 0; x < 1400; k++) { const m = ordre[k % ordre.length]; const w = m === 'lisiere' ? 40 : 72; bandes.push([m, x, w, k]); x += w; }
+  return `<svg aria-hidden="true" focusable="false"><defs>
+    ${bandes.map(([m, x, w, k]) => `<pattern id="nd-${k}" width="${w}" height="${m === 'lisiere' ? 24 : 72}" patternUnits="userSpaceOnUse" patternTransform="translate(${x},0)">${motifs[m]}</pattern>`).join('')}</defs>
+    ${bandes.map(([, x, w, k]) => `<rect x="${x}" y="0" width="${w}" height="100%" fill="url(#nd-${k})"/>`).join('')}
+    ${bandes.slice(1).map(([, x]) => `<line x1="${x}" y1="0" x2="${x}" y2="100%" stroke="${L}" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="3 5"/>`).join('')}</svg>`;
+}
+function rendrePanneauConnexion() {
+  const t = T[etat.lang];
+  $('#vLogin').innerHTML = `<div class="ndop">${ndop()}</div><div class="vl">
+    <header class="vl-marque"><span class="disque"><img src="${LOGO_FSEG}" alt="Logo de la FSEG"></span><span class="disque"><img src="${LOGO_UEB}" alt="Logo de l'Université d'Ebolowa"></span>
+      <div><p class="vl-fac">${t.fac}</p><p class="vl-univ">${t.univ}</p></div></header>
+    <section aria-label="${t.annee}">
+      <p class="vl-label">${t.annee}</p>
+      <p class="vl-chiffres titre-f">2026–2027</p>
+      <div class="fil" style="--pos:${pos(AUJ)}">
+        <p class="fil-legende">${t.auj}</p>
+        <div class="fil-rail"><span class="fil-fait"></span><span class="fil-jour"></span></div>
+        <ol class="fil-mois">${t.mois.map((m) => `<li>${m}</li>`).join('')}</ol>
+      </div>
+    </section>
+    <footer class="vl-pied"><span>${t.app}</span><span>${t.version}</span></footer></div>`;
+}
+
+/* ───────────── Formulaires blancs ───────────── */
+function langues() {
+  return `<div class="langues" role="group" aria-label="Langue / Language">
+    <button type="button" data-lang="fr" lang="fr" aria-pressed="${etat.lang === 'fr'}">Français</button>
+    <button type="button" data-lang="en" lang="en" aria-pressed="${etat.lang === 'en'}">English</button></div>`;
+}
+const msg = (genre, icone, titre, detail, role = 'status') => `<div class="msg msg-${genre}" role="${role}">${ic(icone, 'plein')}<div><strong>${titre}</strong>${detail}</div></div>`;
+
+function rendreConnexion() {
+  const t = T[etat.lang];
+  const bandeau = etat.notice === 'deconnecte' ? msg('info', 'check_circle', t.decoT, t.decoD) : '';
+  $('#bLogin').innerHTML = `<div class="bl">
+    <div class="bl-haut">${langues()}</div>
+    <div class="bl-centre"><div class="bl-form">
+      <h1 class="titre-f" lang="${etat.lang}">${t.titre}</h1>
+      <p class="bl-intro">${t.intro}</p>
+      <div id="bandeau">${bandeau}</div>
+      <form id="fConnexion" novalidate>
+        <div class="champ"><label for="ident">${t.ident}</label>
+          <div class="saisie" id="sIdent"><input id="ident" class="code" autocomplete="username" spellcheck="false"></div>
+          <p class="indice err" id="eIdent" hidden></p></div>
+        <div class="champ"><label for="mdp">${t.mdp}</label>
+          <div class="saisie" id="sMdp"><input id="mdp" type="password" autocomplete="current-password">
+            <button type="button" class="oeil" id="oeil" aria-label="${t.afficher}" aria-pressed="false">${ic('visibility')}</button></div>
+          <p class="indice maj" id="maj" hidden>${ic('keyboard_capslock')}${t.maj}</p>
+          <p class="indice err" id="eMdp" hidden></p></div>
+        <div class="ligne-lien"><button type="button" class="lien" id="oubli" aria-expanded="false">${t.oubli}</button></div>
+        <div class="aide" id="aide" hidden>${t.aide}</div>
+        <button type="submit" class="btn btn-plein btn-grand" id="envoyer"><span>${t.btn}</span></button>
+      </form>
+    </div></div>
+    <p class="bl-bas">${t.bas}</p></div>`;
+  lierConnexion();
+}
+
+function rendreMotDePasse() {
+  $('#bLogin').innerHTML = `<div class="bl">
+    <div class="bl-haut">${langues()}</div>
+    <div class="bl-centre"><div class="bl-form">
+      <p class="bl-etape">Première connexion, étape 2 sur 2</p>
+      <h1 class="titre-f">Votre mot de passe</h1>
+      <p class="bl-intro">Celui que vous avez reçu est provisoire. Choisissez le vôtre : vous l'utiliserez à chaque connexion.</p>
+      <form id="fMdp" novalidate>
+        <div class="champ"><label for="n1">Nouveau mot de passe</label><div class="saisie"><input id="n1" type="password" autocomplete="new-password"></div></div>
+        <div class="champ"><label for="n2">Saisissez-le une seconde fois</label><div class="saisie"><input id="n2" type="password" autocomplete="new-password"></div></div>
+        <div><div class="fil-mdp" id="filMdp" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          <ul class="criteres" id="criteres" aria-label="Règles du mot de passe"></ul></div>
+        <button type="submit" class="btn btn-plein btn-grand">Enregistrer et entrer</button>
+      </form>
+    </div></div>
+    <p class="bl-bas">${T.fr.bas}</p></div>`;
+  const maj = () => {
+    const n = $('#n1').value, c = $('#n2').value;
+    const r = [['Au moins 10 caractères', n.length >= 10], ['Au moins une lettre', /[A-Za-zÀ-ÿ]/.test(n)], ['Au moins un chiffre', /\d/.test(n)], ['Les deux saisies identiques', n.length > 0 && n === c]];
+    $('#criteres').innerHTML = r.map(([l, ok]) => `<li class="${ok ? 'ok' : ''}">${ic(ok ? 'check_circle' : 'radio_button_unchecked', ok ? 'plein' : '')}${l}<span class="sr">${ok ? ' : respecté' : ' : à respecter'}</span></li>`).join('');
+    const nb = r.filter(([, ok]) => ok).length;
+    [...$('#filMdp').children].forEach((s, i) => s.classList.toggle('ok', i < nb));
+  };
+  ['#n1', '#n2'].forEach((s) => $(s).addEventListener('input', maj)); maj();
+  $('#fMdp').addEventListener('submit', (e) => { e.preventDefault(); aller(3); });
+  lierLangues();
+}
+
+/* ───────────── Menu latéral et en-tête ───────────── */
+const PROFILS = {
+  GS: { nom: 'J. Ateba', profil: 'Gestionnaire de scolarité', ini: 'JA', session: true,
+    menu: [[null, [['space_dashboard', 'Tableau de bord', 3]]], ['Scolarité', [['group', 'Étudiants', 5], ['receipt_long', 'Inscriptions et paiements']]],
+      ['Examens', [['event_note', 'Sessions et jury'], ['fact_check', 'Résultats'], ['print', 'Éditions']]],
+      ['Paramétrage', [['account_balance', 'Établissement'], ['account_tree', 'Années et maquettes'], ['rule', 'Règles'], ['co_present', 'Enseignants et salles'], ['table_view', 'Fichier Excel']]]] },
+  OSN: { nom: 'P. Nguema', profil: 'Opérateur de saisie des notes', ini: 'PN', session: true,
+    menu: [[null, [['space_dashboard', 'Tableau de bord']]], ['Évaluations', [['edit_note', 'Saisie des notes']]]] },
+};
+function rendreMenu(p, actif, menuOuvert = false) {
+  const u = PROFILS[p];
+  const nav = u.menu.map(([groupe, liens]) => `${groupe ? `<p class="sb-groupe">${groupe}</p>` : ''}${liens.map(([i, l, etape]) =>
+    `<button type="button" class="sb-lien ${l === actif ? 'actif' : ''} ${etape === undefined ? 'inerte' : ''}" ${l === actif ? 'aria-current="page"' : ''} ${etape !== undefined ? `data-etape="${etape}"` : ''}>${ic(i)}<span>${l}</span></button>`).join('')}`).join('');
+  $('#vApp').innerHTML = `<div class="sb">
+    <div class="sb-marque"><span class="disque"><img src="${LOGO_FSEG}" alt=""></span><div><p class="sb-sigle titre-f">FSEG</p><p class="sb-app">Gestion académique</p></div></div>
+    <button type="button" class="sb-recherche" id="ouvrirRecherche">${ic('search')}<span>Rechercher</span><kbd>Ctrl K</kbd></button>
+    <nav class="sb-nav" aria-label="Navigation principale">${nav}</nav>
+    <div class="sb-compte"><span class="sb-ini">${u.ini}</span><div><p class="sb-nom">${u.nom}</p><p class="sb-profil">${u.profil}</p></div>
+      <button type="button" class="sb-plus" id="plus" aria-haspopup="menu" aria-expanded="${menuOuvert}" aria-label="Menu du compte">${ic('more_horiz')}</button>
+      ${menuOuvert ? `<div class="menu-compte" role="menu"><button role="menuitem">${ic('key')}Changer mon mot de passe</button><button role="menuitem">${ic('translate')}Langue : Français</button><hr><button role="menuitem" class="sortir" id="sortir">${ic('logout')}Se déconnecter</button></div>` : ''}
+    </div></div>`;
+  $('#vApp').querySelectorAll('[data-etape]').forEach((b) => b.addEventListener('click', () => aller(Number(b.dataset.etape), { direct: true })));
+  $('#ouvrirRecherche').addEventListener('click', () => ouvrirPalette());
+  $('#plus').addEventListener('click', () => { rendreMenu(p, actif, !menuOuvert); $('#sortir')?.addEventListener('click', () => deconnecter()); });
+}
+function rendreEntete() {
+  const segs = Array.from({ length: 7 }, (_, i) => `<span class="${i < 1 ? 'fait' : i === 1 ? 'ici' : ''}"></span>`).join('');
+  $('#hApp').innerHTML = `<button type="button" class="ha-annee" aria-label="Année académique 2026-2027 : changer">${ic('calendar_month')}2026-2027${ic('expand_more')}</button>
+    <div class="ha-session"><span class="pastille" aria-hidden="true"></span><span>Session normale du semestre 1 : <strong>saisie des notes</strong></span>
+      <span class="cycle-seg" style="width:120px" aria-hidden="true">${segs}</span></div>
+    <div class="ha-droite"><div class="langues" role="group" aria-label="Langue"><button aria-pressed="true">FR</button><button aria-pressed="false">EN</button></div></div>`;
+}
+
+/* ───────────── Écrans ───────────── */
+const SESSIONS = [
+  { nom: 'Normale, semestre 1', debut: new Date(2026, 11, 1), fin: new Date(2026, 11, 12), etat: 'Saisie des notes', classe: 'encours', cycle: 1, etapes: ['Ouverte', 'Saisie', 'Contrôlée', 'Anonymat levé', 'Calculée', 'Publiée', 'Verrouillée'], copies: [1240, 3020] },
+  { nom: 'Rattrapage, semestre 1', debut: new Date(2027, 1, 15), fin: new Date(2027, 1, 26), etat: 'Prévue', classe: 'prevue', cycle: -1, etapes: ['Ouverte', 'Saisie', 'Contrôlée', 'Anonymat levé', 'Calculée', 'PV provisoire', 'Délibérée', 'Publiée', 'Verrouillée'], copies: null },
+];
+const AFAIRE = [
+  [23, 'programmes de redoublants ou de passages conditionnels à générer', 'Parcours des étudiants'],
+  [4, 'étudiants de secours non confirmés', 'Étudiants'],
+  [2, 'imports en attente de validation', 'Imports'],
+];
+const fmt = (n) => n.toLocaleString('fr-FR');
+const dateCourte = (d) => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }).replace(/^1 /, '1er ');
+
+function ecranAccueil(silhouette = false) {
+  const t = T.fr;
+  if (silhouette) return `<div class="page accueil" aria-busy="true">
+    <div class="tete"><div><h1 class="titre-f">Où en est l'année</h1><p class="sous">Lundi 14 décembre 2026, ${SEMAINE}<sup>e</sup> semaine de l'année académique.</p></div></div>
+    <section class="carte carte-haute ca"><div><span class="sq" style="height:14px;width:110px"></span><span class="sq" style="height:22px;width:260px;margin-top:12px"></span><span class="sq" style="height:22px;width:200px;margin-top:8px"></span></div><div><span class="sq" style="height:90px"></span></div></section>
+    <div class="deux"><section class="carte" style="padding:16px">${'<span class="sq" style="height:44px;margin:8px 0"></span>'.repeat(3)}</section><section class="carte" style="padding:22px"><span class="sq" style="height:40px;width:140px"></span><span class="sq" style="height:10px;margin-top:26px"></span><span class="sq" style="height:10px;margin-top:30px"></span></section></div>
+    <p class="sr" role="status">Chargement du tableau de bord</p></div>`;
+  const sessionsFil = SESSIONS.map((s) => `<div class="fc-session ${s.classe}" style="left:${pos(s.debut)};width:max(10px, calc(${pos(s.fin)} - ${pos(s.debut)}))">
+      <span class="nom">${s.nom}</span><span class="etat">${s.etat}</span><span class="barre"></span></div>`).join('');
+  const af = AFAIRE.map(([n, quoi, ou]) => `<li><a tabindex="0"><span class="n">${n}</span><span><span class="quoi">${quoi}</span><span class="ou">${ou}</span></span><span class="aller">Ouvrir${ic('chevron_right')}</span></a></li>`).join('');
+  const se = SESSIONS.map((s) => {
+    const segs = s.etapes.map((_, i) => `<span class="${i < s.cycle ? 'fait' : i === s.cycle ? 'ici' : ''}"></span>`).join('');
+    return `<div class="se-ligne"><div><div class="se-nom">Session ${s.nom.toLowerCase()}</div><div class="se-dates">Épreuves du ${dateCourte(s.debut)} au ${dateCourte(s.fin)}</div></div>
+      <div class="cycle"><div class="cycle-seg">${segs}</div><div class="cycle-etiq"><span>${s.cycle >= 0 ? `Étape ${s.cycle + 1} sur ${s.etapes.length} : <strong>${s.etapes[s.cycle]}</strong>` : 'Pas encore ouverte'}</span><span>${s.etapes[s.etapes.length - 1]}</span></div></div>
+      <div class="se-chiffre">${s.copies ? `<strong>${fmt(s.copies[0])} sur ${fmt(s.copies[1])}</strong>copies notées` : '<strong>—</strong>aucune copie'}</div></div>`;
+  }).join('');
+  return `<div class="page accueil arrive">
+    <div class="tete"><div><h1 class="titre-f">Où en est l'année</h1><p class="sous">Lundi 14 décembre 2026, ${SEMAINE}<sup>e</sup> semaine de l'année académique.</p></div>
+      <button class="btn btn-clair">${ic('print')}Imprimer</button></div>
+    <section class="carte carte-haute ca" aria-label="Calendrier de l'année">
+      <div class="ca-txt"><p class="ca-quand">${ic('radio_button_checked', 'plein')}En ce moment</p>
+        <p class="ca-phrase titre-f" style="font-weight:500">Saisie des notes de la session normale du semestre 1.</p>
+        <p class="ca-suite">Étape suivante : <strong>contrôle des notes</strong> par le responsable des examens.</p></div>
+      <div class="fc">${sessionsFil}
+        <div class="fc-rail"><span class="fc-fait" style="width:${pos(AUJ)}"></span><span class="fc-jour" style="left:${pos(AUJ)}"></span></div>
+        <span class="fc-aujourdhui" style="left:${pos(AUJ)}">Aujourd'hui</span>
+        <ol class="fc-mois">${t.mois.map((m) => `<li>${m}</li>`).join('')}</ol></div>
+    </section>
+    <div class="deux">
+      <section><h2 class="section-titre titre-f">À faire <small>3 sujets</small></h2><div class="carte"><ul class="af">${af}</ul></div></section>
+      <section><h2 class="section-titre titre-f">Paiements</h2><div class="carte pa">
+        <p class="pa-total"><strong>365</strong>étudiants inscrits</p>
+        <div class="pa-ligne"><div class="lib"><strong>Semestre 1</strong><span>306 ont payé, 84 %</span></div><div class="pa-barre"><span style="width:84%"></span></div></div>
+        <div class="pa-ligne"><div class="lib"><strong>Semestre 2</strong><span>195 ont payé, 53 %</span></div><div class="pa-barre"><span style="width:53%"></span></div></div>
+        <p class="pa-reste">${ic('info')}59 n'ont pas payé le semestre 1 : leurs résultats seront retenus à la publication.</p></div></section>
+    </div>
+    <section><h2 class="section-titre titre-f">Sessions de l'année</h2><div class="carte se">${se}</div></section>
+  </div>`;
+}
+
+const ETUDIANTS = [
+  ['25EM0142A', 'MBALLA', 'Ange Christelle', 'L2', 'Économie', 'Inscrite', 'vert', [1, 0]],
+  ['24EM0087A', 'NGONO', 'Brigitte', 'L3', 'Gestion', 'Inscrite', 'vert', [1, 1]],
+  ['26EM0011A', 'ESSOMBA', 'Paul Hervé', 'L1', 'Économie', 'Moratoire', 'or', [0, 0]],
+  ['25EM0219C', 'OWONA', 'Lydie', 'M2', 'Finance', 'Inscrite', 'vert', [1, 1]],
+  ['26EM0034A', 'BELLO', 'Ibrahim', 'L1', 'Gestion', 'Inscrit', 'vert', [1, 0]],
+  ['24EM0310A', 'FOUDA', 'Rodrigue', 'L3', 'Économie', 'Résultats retenus', 'brique', [0, 0]],
+  ['25EM0076A', 'NDZANA', 'Merveille', 'L2', 'Gestion', 'Inscrite', 'vert', [1, 1]],
+  ['26EM0005C', 'TCHAMBA', 'Alain', 'M1', 'Économie', 'Inscrit', 'vert', [1, 0]],
+  ['24EM0158A', 'MOUSSA', 'Aïcha', 'L2', 'Économie', 'Redouble', 'gris', [1, 0]],
+  ['26EM0121A', 'NKOMBA', 'Rose', 'L1', 'Économie', 'Inscrite', 'vert', [1, 0]],
+];
+function ecranEtudiants(silhouette, choisi = -1) {
+  const corps = silhouette
+    ? Array.from({ length: 9 }, (_, i) => `<tr>${[96, 210, 150, 90, 110].map((w) => `<td><span class="sq" style="height:12px;width:${w - (i * 11) % 34}px"></span></td>`).join('')}</tr>`).join('')
+    : ETUDIANTS.map(([m, n, p, niv, f, st, c, [s1, s2]], i) => `<tr class="${i === choisi ? 'choisi' : ''}" data-i="${i}" tabindex="0">
+        <td class="code">${m}</td><td><span class="nom-et">${n}</span> ${p}</td><td>${niv} ${f}</td>
+        <td><span class="pay"><span><i class="${s1 ? 'oui' : ''}"></i>S1</span><span><i class="${s2 ? 'oui' : ''}"></i>S2</span></span><span class="sr">Semestre 1 ${s1 ? 'payé' : 'non payé'}, semestre 2 ${s2 ? 'payé' : 'non payé'}</span></td>
+        <td><span class="badge b-${c}">${st}</span></td></tr>`).join('');
+  return `<div class="page" style="max-width:none">
+    <div class="tete"><div><h1 class="titre-f">Étudiants</h1><p class="sous">365 inscrits en 2026-2027.</p></div>
+      <div style="display:flex;gap:8px"><button class="btn btn-clair">${ic('upload_file')}Importer</button><button class="btn btn-plein">${ic('person_add')}Saisie de secours</button></div></div>
+    <div class="liste-et ${choisi >= 0 ? 'avec-fiche' : ''}" id="listeEt">
+      <section class="carte" ${silhouette ? 'aria-busy="true"' : ''}>
+        <div class="filtres"><span class="rech">${ic('search')}Matricule ou nom</span>
+          <div class="niveaux" role="group" aria-label="Niveau">${['Tous', 'L1', 'L2', 'L3', 'M1', 'M2'].map((n, i) => `<button aria-pressed="${i === 0}">${n}</button>`).join('')}</div></div>
+        <table><thead><tr><th>Matricule</th><th>Nom et prénoms</th><th>Niveau et filière</th><th>Paiements</th><th>Situation</th></tr></thead><tbody class="${silhouette ? '' : 'arrive'}">${corps}</tbody></table>
+      </section>
+      <aside class="carte carte-haute fiche" id="fiche" aria-label="Fiche de l'étudiant">${choisi >= 0 ? ficheEtudiant(choisi) : ''}</aside>
+    </div></div>`;
+}
+function ficheEtudiant(i) {
+  const [m, n, p, niv, f, st, c] = ETUDIANTS[i];
+  const entree = 2000 + Number(m.slice(0, 2));
+  const niveaux = ['L1', 'L2', 'L3', 'M1', 'M2'];
+  const depart = m.endsWith('C') ? 3 : 0;
+  const ans = [];
+  for (let a = entree, k = depart; a <= 2026; a++) {
+    const redouble = st === 'Redouble' && a === 2025;
+    ans.push({ an: `${a}-${a + 1}`, niv: niveaux[k], dec: a === 2026 ? 'En cours' : redouble ? 'Année non validée : redoublement' : 'Année validée', encours: a === 2026 });
+    if (!redouble) k++;
+  }
+  return `<div class="fiche-in arrive">
+    <span class="badge b-${c}">${st}</span>
+    <h2 class="titre-f">${n} ${p}</h2><p class="mat code" style="margin:4px 0 0">${m}</p>
+    <ol class="parcours">${ans.map((a) => `<li class="${a.encours ? 'encours' : ''}"><span class="an">${a.an}</span><span class="niv">${a.niv} ${f}</span><span class="dec">${a.dec}</span></li>`).join('')}</ol>
+    <div class="fiche-actions"><button class="btn btn-plein">${ic('badge')}Ouvrir la fiche</button><button class="btn btn-clair">${ic('payments')}Paiements</button></div></div>`;
+}
+
+function ecranNotes() {
+  const lignes = [['A-0412', '14,50', 'ok'], ['A-0413', '11,75', 'focus'], ['A-0414', '', ''], ['A-0415', '', ''], ['A-0416', '', ''], ['A-0417', '', ''], ['A-0418', '', '']]
+    .map(([a, n, e]) => `<tr><td class="code" style="font-size:16px">${a}</td><td>${e === 'ok' ? `<span class="code" style="font-size:16px">${n}</span>` : `<input class="note ${e === 'focus' ? 'focus' : ''}" value="${n}" aria-label="Note de ${a}">`}</td>
+      <td>${e === 'ok' ? `<span class="badge b-vert">${ic('check')}Enregistrée</span>` : e === 'focus' ? '<span class="badge b-or">Pas encore enregistrée</span>' : '<span style="color:var(--encre-2)">Sans note</span>'}</td></tr>`).join('');
+  return `<div class="page" style="max-width:none">
+    <div class="tete"><div><h1 class="titre-f">Saisie des notes</h1><p class="sous">Copies anonymes : aucune identité n'apparaît sur cet écran.</p></div></div>
+    <div class="puces"><span class="puce">${ic('event_note')}Session normale, semestre 1</span><span class="puce">${ic('school')}Licence 2, Économie</span><span class="puce">${ic('menu_book')}Microéconomie II, écrit</span><span class="puce">${ic('visibility_off')}Saisie anonyme</span></div>
+    <section class="carte" style="overflow:hidden"><table><thead><tr><th>Numéro d'anonymat</th><th>Note sur 20</th><th>État</th></tr></thead><tbody>${lignes}</tbody></table></section></div>`;
+}
+
+/* ───────────── Calques ───────────── */
+function ouvrirPalette() {
+  const res = [
+    ['Étudiants', [['person', '<mark>MBA</mark>LLA Ange Christelle', '<span class="code">25EM0142A</span>, L2 Économie'], ['person', 'NKO<mark>MBA</mark> Rose', '<span class="code">26EM0121A</span>, L1 Économie'], ['person', 'TCHA<mark>MBA</mark> Alain', '<span class="code">26EM0005C</span>, M1 Économie']]],
+    ['Écrans', [['receipt_long', 'Inscriptions et paiements', 'Scolarité'], ['event_note', 'Sessions et jury', 'Examens']]],
+    ['Actions', [['add_card', 'Enregistrer un reçu de paiement', 'Inscriptions'], ['schedule', 'Accorder un moratoire', 'Inscriptions']]],
+  ];
+  let k = 0;
+  const items = res.map(([g, l]) => `<p class="pl-groupe">${g}</p>${l.map(([i, a, b]) => `<div class="pl-item ${k++ === 0 ? 'sel' : ''}" role="option">${ic(i)}<span>${a}</span><small>${b}</small></div>`).join('')}`).join('');
+  $('#calque').innerHTML = `<div class="voile" id="voile"><div class="palette" role="dialog" aria-label="Recherche rapide">
+    <div class="pl-champ">${ic('search')}<input id="plInput" value="mba" aria-label="Rechercher un étudiant, un écran ou une action"><kbd style="color:var(--encre-2)">Échap</kbd></div>
+    <div class="pl-res" role="listbox">${items}</div>
+    <div class="pl-pied"><span><kbd>↑</kbd> <kbd>↓</kbd> choisir</span><span><kbd>Entrée</kbd> ouvrir</span><span>Les résultats respectent les droits de votre profil.</span></div></div></div>`;
+  $('#plInput').focus(); $('#plInput').setSelectionRange(3, 3);
+  $('#voile').addEventListener('click', (e) => { if (e.target.id === 'voile') fermerCalque(); });
+}
+function ouvrirAlerte() {
+  $('#calque').innerHTML = `<div class="voile"><div class="alerte" role="alertdialog" aria-labelledby="alT" aria-describedby="alD">
+    <div class="alerte-fil"><span></span></div>
+    <div class="alerte-in"><h2 id="alT" class="titre-f">Votre session va se fermer</h2>
+      <p id="alD">Aucune activité depuis 28 minutes. Pour protéger les données, elle se fermera dans :</p>
+      <p class="reste" id="reste">2:00</p>
+      <p>Les notes déjà enregistrées sont conservées. La note de <span class="code">A-0413</span>, pas encore enregistrée, serait perdue.</p>
+      <div class="actions"><button class="btn btn-clair" id="alSortir">Se déconnecter</button><button class="btn btn-plein" id="alRester">Rester connecté</button></div></div></div></div>`;
+  let s = 120;
+  minuteur(setInterval(() => { s--; const r = $('#reste'); if (r) r.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; if (s <= 0) deconnecter(); }, 1000));
+  $('#alRester').focus();
+  $('#alRester').addEventListener('click', fermerCalque);
+  $('#alSortir').addEventListener('click', () => deconnecter());
+}
+const fermerCalque = () => { $('#calque').innerHTML = ''; };
+
+/* ───────────── Mécanique du scénario ───────────── */
+let courant = 0, minuteurs = [];
+const minuteur = (m) => minuteurs.push(m);
+const plusTard = (f, ms) => minuteur(setTimeout(f, ms));
+function mode(m, anime) {
+  const st = $('#stage');
+  if (!anime) { st.classList.add('sans-transition'); st.dataset.mode = m; void st.offsetWidth; requestAnimationFrame(() => st.classList.remove('sans-transition')); }
+  else st.dataset.mode = m;
+}
+function jouerFil() { const v = $('#vLogin'); v.classList.remove('joue'); void v.offsetWidth; v.classList.add('joue'); }
+
+function lierLangues() {
+  document.querySelectorAll('#bLogin [data-lang]').forEach((b) => b.addEventListener('click', () => { etat.lang = b.dataset.lang; rendrePanneauConnexion(); rendreConnexion(); }));
+}
+function lierConnexion() {
+  const t = T[etat.lang];
+  lierLangues();
+  $('#oubli').addEventListener('click', (e) => { const a = $('#aide'); a.hidden = !a.hidden; e.currentTarget.setAttribute('aria-expanded', String(!a.hidden)); });
+  $('#oeil').addEventListener('click', (e) => { const m = $('#mdp'); const v = m.type === 'password'; m.type = v ? 'text' : 'password'; e.currentTarget.setAttribute('aria-pressed', String(v)); e.currentTarget.innerHTML = ic(v ? 'visibility_off' : 'visibility'); });
+  const maj = (e) => { if (e.getModifierState) $('#maj').hidden = !e.getModifierState('CapsLock'); };
+  ['keydown', 'keyup'].forEach((ev) => $('#mdp').addEventListener(ev, maj));
+  ['ident', 'mdp'].forEach((id) => $('#' + id).addEventListener('input', () => {
+    if (!$('#envoyer').disabled) $('#bandeau').innerHTML = '';
+    $(id === 'ident' ? '#sIdent' : '#sMdp').classList.remove('faute'); $(id === 'ident' ? '#eIdent' : '#eMdp').hidden = true;
+  }));
+  $('#fConnexion').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const i = $('#ident').value.trim(), m = $('#mdp').value;
+    if (!i) { $('#sIdent').classList.add('faute'); $('#eIdent').hidden = false; $('#eIdent').textContent = t.videI; }
+    if (!m) { $('#sMdp').classList.add('faute'); $('#eMdp').hidden = false; $('#eMdp').textContent = t.videM; }
+    if (!i || !m) return;
+    const b = $('#envoyer'); b.disabled = true; b.innerHTML = `<span class="roue"></span><span>${t.envoi}</span>`;
+    plusTard(() => {
+      if (m === 'essai') { b.innerHTML = `<span class="roue"></span><span>${t.ouvre}</span>`; etat.essais = 0; plusTard(() => aller(3, { depuisConnexion: true }), 500); return; }
+      if (m === 'premier') { aller(2); return; }
+      etat.essais++;
+      if (etat.essais >= 3) {
+        etat.essais = 0; const h = new Date(Date.now() + 12 * 60000).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+        $('#bandeau').innerHTML = msg('err', 'lock_clock', t.blocT, t.blocD(h), 'alert');
+        b.innerHTML = `${ic('lock_clock')}<span>${t.blocB(h)}</span>`; return;
+      }
+      $('#bandeau').innerHTML = msg('err', 'error', t.errT, t.errD, 'alert');
+      b.disabled = false; b.innerHTML = `<span>${t.btn}</span>`; $('#mdp').value = ''; $('#mdp').focus();
+    }, 900);
+  });
+}
+
+function versApplication(profil, actif, contenu, { anime = false, silhouette = 0 } = {}) {
+  rendreMenu(profil, actif); rendreEntete();
+  if (anime) { mode('login', false); requestAnimationFrame(() => requestAnimationFrame(() => mode('app', true))); }
+  else mode('app', false);
+  if (silhouette) { $('#contenu').innerHTML = contenu(true); plusTard(() => { $('#contenu').innerHTML = contenu(false); apresContenu(); }, silhouette); }
+  else { $('#contenu').innerHTML = contenu(false); apresContenu(); }
+  $('#contenu').scrollTop = 0;
+}
+let apresContenu = () => {};
+
+function deconnecter() {
+  fermerCalque(); minuteurs.forEach((m) => { clearTimeout(m); clearInterval(m); }); minuteurs = [];
+  etat.notice = 'deconnecte'; rendrePanneauConnexion(); rendreConnexion();
+  mode('login', true); jouerFil();
+  courant = 7; $('#choix').value = 7; montrerNotes(); $('#resume').textContent = ETAPES[7].resume;
+}
+
+const ETAPES = [
+  { titre: 'Démarrage', resume: "Un fil d'or se trace pendant le chargement, sous les logos des deux établissements.",
+    idee: "Le premier écran existe avant React : HTML et CSS dans index.html, logos servis par l'application. Le fil d'or, signature de toute la proposition, sert de barre de progression. Il reste affiché jusqu'à la réponse de GET /moi : jamais de page blanche ni de cadre vide.",
+    demande: ['index.html (bloc de démarrage) et main.tsx (le retirer quand le routeur est prêt)', 'Textes du bloc injectés depuis fr.json et en.json au build'],
+    entrer: () => { fermerCalque(); rendreSplash(); mode('splash', false); plusTard(() => aller(1, { depuisSplash: true }), 2700); } },
+  { titre: 'Connexion', resume: "L'année en grand à gauche ; le formulaire dans une carte légèrement transparente, au-dessus des motifs ndop. Essayez la connexion.",
+    idee: "Le vert occupe tout l'écran ; le formulaire est posé dans une carte légèrement transparente (blanc à 80 %, avec un flou), au-dessus des motifs, qu'on devine derrière. Le menu « Carte » de la barre du bas montre une variante sombre. Les motifs sont des motifs ndop, le tissu royal des Grassfields du Cameroun, fait de bandes de coton cousues ; chaque bande porte son motif (cercles, araignée, losanges, zigzags, damier) et une lisière dorée revient toutes les cinq bandes. Ils s'effacent vers l'année pour la laisser lisible. À gauche, ce qui distingue cette application de toutes les autres : l'année académique, et où l'on en est. Le fil se remplit jusqu'à aujourd'hui, calculé avec les dates de début et de fin de l'année (AnneeAcademique). À droite, un formulaire simple : libellés visibles, identifiant en chasse fixe, alerte Majuscule, erreur en haut, blocage avec l'heure de reprise.",
+    essai: "N'importe quel identifiant. Mot de passe « essai » pour entrer, « premier » pour une première connexion, autre chose pour voir l'erreur (trois fois pour le blocage).",
+    demande: ["Une route publique qui donne l'année en cours (libellé, dates) : sans elle, le fil reste masqué", "Carte : backdrop-filter (navigateurs récents) ; sans lui, le fond blanc à 80 % garde le texte lisible", "Motifs : un SVG dessiné dans le code, aucune image à télécharger", 'PageConnexion et CarteConnexion réécrits ; FondConnexion et MotifsConnexion supprimés'],
+    entrer: (o) => { fermerCalque(); etat.notice = null; rendrePanneauConnexion(); rendreConnexion(); mode('login', !!o.depuisSplash); jouerFil(); $('#ident')?.focus(); } },
+  { titre: 'Première connexion', resume: 'Le mot de passe provisoire se remplace sur le même écran ; le fil mesure les règles respectées.',
+    idee: "Même panneau, même année : on ne quitte pas l'application. Les quatre règles du mot de passe remplissent le fil d'or segment par segment.",
+    demande: ['PageMotDePasse sur le même cadre que la connexion'],
+    entrer: () => { fermerCalque(); if (!$('#vLogin').innerHTML) { rendrePanneauConnexion(); jouerFil(); } rendreMotDePasse(); mode('login', false); $('#n1').focus(); } },
+  { titre: "Où en est l'année", resume: "Le panneau vert devient le menu ; l'accueil montre l'année, ce qu'il faut faire, et l'état des sessions.",
+    idee: "La transition dit ce qui se passe : le panneau vert de la connexion se replie et devient le menu. L'accueil est construit autour du fil de l'année : les sessions y sont posées à leurs dates d'épreuves, avec leur état. À côté, ce qui attend l'utilisateur, les paiements, et le cycle de vie de chaque session (ses vrais états : ouverte, saisie, contrôlée, anonymat levé, calculée, publiée…).",
+    demande: ["Dates d'épreuves et état de chaque session : déjà dans le modèle (Epreuve.date, Session.etat)", "Nombre de copies notées par session : à ajouter à la route du tableau de bord", "Transition : API View Transitions (React Router la gère), sans effet si l'utilisateur réduit les animations"],
+    entrer: (o) => { fermerCalque(); apresContenu = lierAccueil; versApplication('GS', 'Tableau de bord', ecranAccueil, { anime: !o.direct, silhouette: o.direct ? 0 : 1300 }); } },
+  { titre: 'Recherche rapide', resume: 'Ctrl K, ou le bouton du menu : un étudiant, un écran ou une action, depuis n\'importe où.',
+    idee: "Le personnel cherche surtout un étudiant par son matricule ou son nom. Une seule recherche, partout, au clavier : étudiants, écrans, actions. Les résultats suivent les droits du profil, côté serveur.",
+    demande: ["Route de recherche des étudiants (existe pour É-06) ; écrans et actions lus dans le menu filtré par droits", 'Composant Spotlight de Mantine'],
+    entrer: () => { apresContenu = lierAccueil; versApplication('GS', 'Tableau de bord', ecranAccueil); ouvrirPalette(); } },
+  { titre: 'Étudiants', resume: 'La liste se dessine en silhouettes puis arrive ; un clic ouvre la fiche et le parcours sur le côté.',
+    idee: "Le titre ne bouge pas pendant le chargement. Paiements en deux pastilles, situation en badge. La fiche s'ouvre à côté de la liste, sans la quitter, avec le parcours de l'étudiant dessiné comme un fil : chaque année, chaque niveau, chaque décision.",
+    demande: ['TableauListe : prop chargement ; panneau latéral (FenetreDetail existe déjà)', "Parcours : données de É-22 (acquis, programmes)"],
+    entrer: () => { fermerCalque(); apresContenu = lierEtudiants; versApplication('GS', 'Étudiants', (s) => ecranEtudiants(s), { silhouette: 1100 }); } },
+  { titre: 'Session bientôt fermée', resume: "Deux minutes avant la fermeture pour inactivité, le fil d'or se vide sous vos yeux.",
+    idee: "Après 30 minutes sans activité, la session se ferme (É-01). Deux minutes avant, on prévient. Le fil d'or se vide en temps réel : on comprend sans lire. Aucune identité d'étudiant sur la saisie anonyme, même dans l'avertissement.",
+    demande: ['Hook useInactivite dans AppLayout ; durée de session à exposer dans GET /moi // A CONFIRMER'],
+    entrer: () => { apresContenu = () => {}; versApplication('OSN', 'Saisie des notes', () => ecranNotes()); ouvrirAlerte(); } },
+  { titre: 'Déconnexion', resume: 'Le menu se déplie et redevient le panneau de connexion, avec la confirmation.',
+    idee: "Le geste inverse de l'entrée : le menu s'élargit et redevient le panneau de l'année. Les champs sont vides ; un conseil pour les postes partagés.",
+    demande: ["AppHeader et SideMenu : menu du compte ; navigate('/connexion?deconnecte=1')"],
+    entrer: () => { fermerCalque(); apresContenu = lierAccueil; versApplication('GS', 'Tableau de bord', ecranAccueil); rendreMenu('GS', 'Tableau de bord', true); $('#sortir').addEventListener('click', deconnecter); plusTard(deconnecter, 1600); } },
+];
+
+function lierAccueil() {}
+function lierEtudiants() {
+  document.querySelectorAll('#contenu tbody tr[data-i]').forEach((tr) => {
+    const ouvrir = () => { const i = Number(tr.dataset.i); document.querySelectorAll('#contenu tbody tr').forEach((r) => r.classList.toggle('choisi', r === tr));
+      $('#listeEt').classList.add('avec-fiche'); $('#fiche').innerHTML = ficheEtudiant(i); };
+    tr.addEventListener('click', ouvrir); tr.addEventListener('keydown', (e) => e.key === 'Enter' && ouvrir());
+  });
+}
+
+function montrerNotes() {
+  const e = ETAPES[courant];
+  $('#notes').innerHTML = `<h2>${e.titre}</h2><h3>L'idée</h3><p>${e.idee}</p>
+    ${e.essai ? `<h3>Essayer</h3><p style="background:var(--or-pale);border-radius:8px;padding:8px 10px;color:var(--or-encre)">${e.essai}</p>` : ''}
+    <h3>Ce que ça demande</h3><ul>${e.demande.map((d) => `<li>${d}</li>`).join('')}</ul>
+    <h3>Les polices proposées</h3>
+    <p><strong>Source Serif 4</strong> pour les titres, l'année et les grands chiffres : un caractère de livre et de diplôme, qui donne le ton d'une institution. <strong>Atkinson Hyperlegible Next</strong> pour tout le reste : dessinée pour que chaque caractère se distingue des autres (0 et O, 1, l et I, 5 et S). <strong>Atkinson Hyperlegible Mono</strong> pour les matricules, les anonymats et les notes, lus caractère par caractère. Licence libre (OFL), fichiers servis par l'application.</p>
+    <div class="specimen">
+      <div><small>Proposée</small><span style="font-family:'Atkinson Hyperlegible Mono'">26EM0010A  O0 Il1  14,50</span></div>
+      <div><small>Actuelle</small><span style="font-family:'Public Sans'">26EM0010A  O0 Il1  14,50</span></div>
+    </div>`;
+}
+
+function aller(i, o = {}) {
+  minuteurs.forEach((m) => { clearTimeout(m); clearInterval(m); }); minuteurs = [];
+  courant = Math.max(0, Math.min(ETAPES.length - 1, i));
+  const e = ETAPES[courant];
+  $('#choix').value = courant; $('#resume').textContent = e.resume; montrerNotes();
+  document.title = `${e.titre} — proposition 2`;
+  e.entrer(o);
+}
+
+ETAPES.forEach((e, i) => { const op = document.createElement('option'); op.value = i; op.textContent = `${i + 1} sur ${ETAPES.length} : ${e.titre}`; $('#choix').append(op); });
+$('#choix').addEventListener('change', () => aller(Number($('#choix').value), { direct: true }));
+$('#prec').addEventListener('click', () => aller(courant - 1, { direct: true }));
+$('#suiv').addEventListener('click', () => aller(courant + 1));
+$('#police').addEventListener('change', (e) => { document.body.dataset.police = e.target.value; });
+$('#carte').addEventListener('change', (e) => { document.body.dataset.carte = e.target.value; });
+$('#autre').addEventListener('change', (e) => { location.href = `${e.target.value}#etape-${courant + 1}`; });
+$('#voirNotes').addEventListener('click', (e) => { const n = $('#notes'); n.classList.toggle('ouvert'); e.currentTarget.setAttribute('aria-expanded', String(n.classList.contains('ouvert'))); });
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && $('#stage').dataset.mode === 'app') { e.preventDefault(); ouvrirPalette(); return; }
+  if (e.key === 'Escape') { fermerCalque(); return; }
+  if (e.target.closest('input, select, textarea')) return;
+  if (e.key === 'ArrowRight') aller(courant + 1);
+  if (e.key === 'ArrowLeft') aller(courant - 1, { direct: true });
+});
+aller(0);
+</script>
+</body>
+</html>

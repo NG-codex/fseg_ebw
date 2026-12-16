@@ -1,39 +1,15 @@
-/* É-10 (mockup V28): entry card on the left, anomalies and control list on the right. Also the épreuve band
-   shared with É-11. */
-.bandeau {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
-  background: var(--fseg-surface-card);
-  padding: 12px 20px;
-}
-.bandeauTexte {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px;
-  line-height: 20px;
+/* É-10 (mockup V28, v3 look): context chips, the entry card lifted on the left, anomalies and control list on the
+   right. The chips are shared with É-11 (BandeauEpreuve). */
+.puceCode {
   font-weight: 600;
-  color: var(--fseg-primary);
 }
 
-.resume {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 16px;
-}
-.compteurs {
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 600;
-  color: var(--fseg-on-surface);
-  font-variant-numeric: tabular-nums;
+/* Waiting for a choice in the selector, or no épreuve: the message sits in a card, not on the bare page. */
+.attente {
+  border-radius: var(--fseg-radius-carte);
+  background: var(--fseg-surface-card);
+  box-shadow: var(--fseg-ombre-carte);
+  padding: 12px 22px;
 }
 
 .disposition {
@@ -59,10 +35,10 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  box-shadow: var(--fseg-ombre-carte);
+  border-radius: var(--fseg-radius-carte);
   background: var(--fseg-surface-card);
-  padding: 16px 16px 20px;
+  padding: 20px 22px;
 }
 .carteEntete {
   display: flex;
@@ -76,29 +52,30 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 16px;
-  line-height: 24px;
+  font-family: var(--fseg-font-titre);
+  font-size: 22px;
+  line-height: 28px;
   font-weight: 600;
-  color: var(--fseg-on-surface);
+  letter-spacing: -0.015em;
+  color: var(--fseg-forest-dark);
 }
 
+/* The card one looks at first: lifted, as the v3 main card. */
 .carteSaisie {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  border: 2px solid var(--fseg-primary);
-  border-radius: 8px;
+  border-radius: var(--fseg-radius-carte);
   background: var(--fseg-surface-card);
-  padding: 20px;
+  box-shadow: var(--fseg-ombre-haute);
+  padding: 22px;
 }
 .carteTitre {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--fseg-border-hairline);
 }
 .champs {
   display: grid;
@@ -112,11 +89,11 @@
 }
 .champGrand {
   height: 54px;
+  font-family: var(--fseg-font-code);
   font-size: 24px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  color: var(--fseg-primary);
-  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--fseg-forest-dark);
 }
 
 .identifie,
@@ -127,7 +104,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 12px 16px;
 }
 .identifie {
@@ -154,10 +131,11 @@
 }
 .identifieNom {
   margin: 2px 0 0;
-  font-size: 22px;
+  font-family: var(--fseg-font-titre);
+  font-size: 24px;
   line-height: 30px;
-  font-weight: 700;
-  color: var(--fseg-on-surface);
+  font-weight: 600;
+  color: var(--fseg-forest-dark);
 }
 
 .aide {
@@ -187,9 +165,9 @@
   display: inline-block;
 }
 .numero {
-  color: var(--fseg-primary);
+  font-size: 15px;
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .table {
@@ -201,9 +179,9 @@
 .table th {
   text-align: left;
   padding: 8px 12px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 16px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--fseg-ink-secondary);
   border-bottom: 1px solid var(--fseg-border-hairline);
 }
@@ -220,24 +198,22 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  border-radius: 8px;
-  padding: 12px 14px;
+  border-radius: 10px;
+  padding: 11px 14px;
   font-size: 14px;
   line-height: 20px;
   font-weight: 600;
-}
-.anomalie {
-  border: 1px solid var(--fseg-border-hairline);
-  background: var(--fseg-surface-muted);
+  box-shadow: inset 3px 0 0 var(--fseg-border-hairline);
+  background: var(--fseg-surface);
   color: var(--fseg-on-surface);
 }
 .anomalieAlerte {
-  border: 1px solid var(--fseg-warning-border);
+  box-shadow: inset 3px 0 0 var(--fseg-warning-border);
   background: var(--fseg-warning-bg);
   color: var(--fseg-on-warning-bg);
 }
 .anomalieDanger {
-  border: 1px solid var(--fseg-danger);
+  box-shadow: inset 3px 0 0 var(--fseg-danger);
   background: var(--fseg-danger-bg);
   color: var(--fseg-on-danger-bg);
 }
@@ -245,6 +221,11 @@
 .anomalieAlerte:hover,
 .anomalieDanger:hover {
   filter: brightness(0.97);
+}
+.anomalie[data-disabled],
+.anomalieAlerte[data-disabled],
+.anomalieDanger[data-disabled] {
+  cursor: default;
 }
 .boutonHaut {
   height: auto;

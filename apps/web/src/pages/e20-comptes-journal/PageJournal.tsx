@@ -1,4 +1,4 @@
-import { Button, Group, Select, TextInput } from '@mantine/core';
+import { Button, Select, TextInput } from '@mantine/core';
 import { DatePickerInput, DatesProvider } from '@mantine/dates';
 import { useDebouncedValue } from '@mantine/hooks';
 import type { ColumnDef } from '@tanstack/react-table';
@@ -55,7 +55,14 @@ export function PageJournal() {
   };
   // A period is sent once both ends are chosen.
   const periodeIncomplete = !!periode[0] !== !!periode[1];
-  const { data, isLoading } = useJournal(filtres, !periodeIncomplete);
+  const { data, isLoading, isPlaceholderData } = useJournal(filtres, !periodeIncomplete);
+  const filtre = !!(periode[0] || utilisateur || action || objet || rechercheDifferee);
+  // Summary sentence (v3): operations recorded, or what the filters keep; the journal is read only.
+  const sousTitre =
+    data &&
+    (filtre
+      ? t('e20.journal.sousTitreFiltre', { count: data.total, n: formatNumber(data.total) })
+      : t('e20.journal.sousTitre', { count: data.total, n: formatNumber(data.total) }));
   const changer =
     <T,>(setter: (v: T) => void) =>
     (v: T) => {
@@ -93,23 +100,29 @@ export function PageJournal() {
         enableSorting: false,
         cell: ({ row }) => (
           <span className={classes.objet} title={row.original.objetId}>
-            {`${t(`e20.journal.objets.${row.original.objet}`, { defaultValue: row.original.objet })} ${row.original.objetId.slice(0, 8)}`}
+            {t(`e20.journal.objets.${row.original.objet}`, { defaultValue: row.original.objet })}{' '}
+            <span className="fseg-code">{row.original.objetId.slice(0, 8)}</span>
           </span>
         ),
       },
       {
         id: 'ancienne',
-        header: t('e20.journal.colonnes.ancienneValeur'),
+        header: () => <span className={classes.enteteCourt}>{t('e20.journal.colonnes.ancienneValeur')}</span>,
         enableSorting: false,
         cell: ({ row }) => <span className={classes.secondaire}>{valeurJournal(row.original.ancienneValeur, t)}</span>,
       },
       {
         id: 'nouvelle',
-        header: t('e20.journal.colonnes.nouvelleValeur'),
+        header: () => <span className={classes.enteteCourt}>{t('e20.journal.colonnes.nouvelleValeur')}</span>,
         enableSorting: false,
         cell: ({ row }) => <span className={classes.valeur}>{valeurJournal(row.original.nouvelleValeur, t)}</span>,
       },
-      { id: 'motif', header: t('e20.journal.colonnes.motif'), enableSorting: false, accessorFn: (l) => l.motif ?? '—' },
+      {
+        id: 'motif',
+        header: t('e20.journal.colonnes.motif'),
+        enableSorting: false,
+        cell: ({ row }) => <span className={classes.motif}>{row.original.motif ?? '—'}</span>,
+      },
       {
         id: 'ip',
         header: t('e20.journal.colonnes.adresseIp'),
@@ -125,6 +138,7 @@ export function PageJournal() {
     <>
       <PageHeader
         title={t('e20.journal.titre')}
+        subtitle={sousTitre}
         breadcrumbs={[{ label: t('menu.administration') }, { label: t('e20.journal.titre') }]}
         actions={
           <Button
@@ -139,83 +153,80 @@ export function PageJournal() {
       />
       <ResultatVerificationJournal resultat={verification.data} error={verification.error} />
 
-      <div className={classes.filtresJournal}>
-        <DatesProvider settings={{ locale: i18n.language }}>
-          <DatePickerInput
-            type="range"
-            label={t('e20.journal.filtres.periode')}
-            placeholder={t('e20.journal.filtres.toutePeriode')}
-            valueFormat="DD/MM/YYYY"
-            clearable
-            allowSingleDateInRange
-            value={periode}
-            onChange={changer(setPeriode)}
-            leftSection={<Icon name="calendar_month" size={16} />}
-          />
-        </DatesProvider>
-        <Select
-          label={t('e20.journal.filtres.utilisateur')}
-          placeholder={t('e20.journal.filtres.tousUtilisateurs')}
-          searchable
-          clearable
-          disabled={!comptes}
-          value={utilisateur}
-          onChange={changer(setUtilisateur)}
-          data={(comptes ?? []).map((u) => ({ value: u.id, label: `${u.identifiant} (${nomComplet(u)})` }))}
-        />
-        <Select
-          label={t('e20.journal.filtres.action')}
-          placeholder={t('e20.journal.filtres.toutesActions')}
-          searchable
-          clearable
-          value={action}
-          onChange={changer(setAction)}
-          data={codes(t('e20.journal.actions', { returnObjects: true })).map((a) => ({
-            value: a,
-            label: libelleAction(a, t),
-          }))}
-        />
-        <Select
-          label={t('e20.journal.filtres.objet')}
-          placeholder={t('e20.journal.filtres.tousObjets')}
-          searchable
-          clearable
-          value={objet}
-          onChange={changer(setObjet)}
-          data={codes(t('e20.journal.objets', { returnObjects: true })).map((o) => ({
-            value: o,
-            label: t(`e20.journal.objets.${o}`, { defaultValue: o }),
-          }))}
-        />
-        <TextInput
-          label={t('e20.journal.filtres.recherche')}
-          placeholder={t('e20.journal.filtres.rechercheExemple')}
-          leftSection={<Icon name="search" size={16} />}
-          value={recherche}
-          onChange={(e) => {
-            setRecherche(e.currentTarget.value);
-            setPage(1);
-          }}
+      <div className={classes.journal}>
+        <TableauListe
+          dense
+          columns={columns}
+          data={data?.elements ?? []}
+          getRowId={(l) => l.id}
+          filters={
+            <div className={classes.filtresJournal}>
+              <TextInput
+                aria-label={t('e20.journal.filtres.recherche')}
+                placeholder={t('e20.journal.filtres.recherche')}
+                leftSection={<Icon name="search" size={18} />}
+                value={recherche}
+                onChange={(e) => {
+                  setRecherche(e.currentTarget.value);
+                  setPage(1);
+                }}
+              />
+              <DatesProvider settings={{ locale: i18n.language }}>
+                <DatePickerInput
+                  type="range"
+                  aria-label={t('e20.journal.filtres.periode')}
+                  placeholder={t('e20.journal.filtres.toutePeriode')}
+                  valueFormat="DD/MM/YYYY"
+                  clearable
+                  allowSingleDateInRange
+                  value={periode}
+                  onChange={changer(setPeriode)}
+                  leftSection={<Icon name="calendar_month" size={18} />}
+                />
+              </DatesProvider>
+              <Select
+                aria-label={t('e20.journal.filtres.utilisateur')}
+                placeholder={t('e20.journal.filtres.tousUtilisateurs')}
+                searchable
+                clearable
+                disabled={!comptes}
+                value={utilisateur}
+                onChange={changer(setUtilisateur)}
+                data={(comptes ?? []).map((u) => ({ value: u.id, label: `${u.identifiant} (${nomComplet(u)})` }))}
+              />
+              <Select
+                aria-label={t('e20.journal.filtres.action')}
+                placeholder={t('e20.journal.filtres.toutesActions')}
+                searchable
+                clearable
+                value={action}
+                onChange={changer(setAction)}
+                data={codes(t('e20.journal.actions', { returnObjects: true })).map((a) => ({
+                  value: a,
+                  label: libelleAction(a, t),
+                }))}
+              />
+              <Select
+                aria-label={t('e20.journal.filtres.objet')}
+                placeholder={t('e20.journal.filtres.tousObjets')}
+                searchable
+                clearable
+                value={objet}
+                onChange={changer(setObjet)}
+                data={codes(t('e20.journal.objets', { returnObjects: true })).map((o) => ({
+                  value: o,
+                  label: t(`e20.journal.objets.${o}`, { defaultValue: o }),
+                }))}
+              />
+            </div>
+          }
+          loading={isLoading}
+          refreshing={isPlaceholderData}
+          empty={{ title: t('commun.liste.videFiltre') }}
+          pagination={data && { total: data.total, page, onPageChange: setPage }}
+          ariaLabel={t('e20.journal.tableau')}
         />
       </div>
-
-      <TableauListe
-        columns={columns}
-        data={data?.elements ?? []}
-        getRowId={(l) => l.id}
-        title={
-          <Group gap={8} component="span">
-            <Icon name="lock" size={18} />
-            {t('e20.journal.tableau')}
-          </Group>
-        }
-        count={data && t('e20.journal.nombre', { count: data.total, nombre: formatNumber(data.total) })}
-        loading={isLoading}
-        empty={{ title: t('commun.liste.videFiltre') }}
-        pagination={data && { total: data.total, page, onPageChange: setPage }}
-        striped
-        ariaLabel={t('e20.journal.tableau')}
-      />
     </>
   );
 }

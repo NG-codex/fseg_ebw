@@ -9,7 +9,7 @@
 `TableauListe` : matricule, noms et prénoms, sexe, âge (calculé), niveau, filière, statut d'inscription, badge « Secours non confirmé » le cas échéant. Recherche plein texte (matricule, nom, prénom), filtres niveau / filière / sexe / nationalité. ENS : uniquement les étudiants inscrits à ses matières.
 
 ## Fiche (lecture seule)
-Ouverte depuis la liste dans une fenêtre modale plein écran (`FenetreDetail`, adresse `/etudiants?detail=<id>`), règle 9 du gabarit. Onglets :
+Ouverte depuis la liste dans un panneau latéral à droite (`PanneauLateral`, adresse `/etudiants?detail=<id>`), exception à la règle 9 du gabarit décidée le 15/12/2026 (DA-53). La liste reste utilisable et ne garde que le matricule, le nom, la formation et le statut ; un clic sur une autre ligne remplace la fiche ; Échap ou « Fermer » la referme. Onglets, en pastilles :
 1. **Identité** : tous les champs (issus du dossier de préinscription validé, ou de l'import de reprise) ; lien vers le dossier de préinscription (É-23) ; bouton « Demander une correction » (GS, ouvre É-24) ; historique des corrections validées.
 2. **Inscriptions** : par année, formation, statut (Nouveau, Redoublant, Passage conditionnel) ; lien « Parcours et programme » vers É-22.
 3. **Paiements** : tranches, montants, reçus, statut ; total et autorisation S1/S2 (RG-08/09). Masqué pour OSE, SJ, ENS.
@@ -38,13 +38,15 @@ Sur la fiche : bouton « Bloquer » (GS : motif*, référence de la décision) p
 
 ## Réalisation de l'interface (12/12/2026)
 
+Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, titres en serif, badges en pastilles, champs arrondis ; phrase-résumé (« N étudiants inscrits en … ») ; filtres dans la carte, sur une ligne (recherche, niveaux en barre segmentée, spécialité, statut, sexe, année) ; matricules en chasse fixe, NOM en gras ; fiche en panneau latéral à droite de la liste (la liste garde matricule, nom, formation et statut ; les filtres passent sur deux lignes), onglets en pastilles, nom en serif, onglet « Parcours et acquis » en frise verticale (l'année en cours en or) ; saisie de secours élargie.
+
 Interface branchée sur `GET/PATCH /etudiants`, `POST /etudiants/secours` et `POST /etudiants/{id}/valider-secours` ; elle reste vide sans serveur.
 
 Écarts avec la fiche et les maquettes V16, V17 et V49 :
 
 - **Liste** :
   - Elle filtre par spécialité ; le choix « tronc commun » envoie `specialite=-`. Le serveur n'offre pas de filtre par filière.
-  - La colonne de paiement s'affiche quand le serveur la renvoie (F-14).
+  - La colonne de paiement s'affiche quand le serveur la renvoie (F-14) : « À jour », ou le reste dû (« Reste 25 000 FCFA ») avec, au survol, « Payé 25 000 FCFA sur 50 000 FCFA ». La liste garde ses lignes, estompées, pendant le chargement de la page suivante ou d'une recherche.
   - L'âge est calculé par le serveur.
 - **Fiche** :
   - Le contrat n'a pas encore de schéma pour la fiche : le type `FicheEtudiant` de `apps/web/src/api/etudiants.ts` suit le service.

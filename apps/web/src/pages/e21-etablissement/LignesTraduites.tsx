@@ -25,11 +25,11 @@ export function LignesTraduites(p: Props) {
   const { t } = useTranslation();
   return (
     <Stack gap="xs">
-      <div className={classes.lignes}>
+      <div className={classes.lignes} data-lecture={p.lectureSeule || undefined}>
         <div className={classes.lignesEntete}>
           <span>{t(p.langueSaisie === 'fr' ? 'e21.lignes.saisiFr' : 'e21.lignes.traductionFr')}</span>
           <span>{t(p.langueSaisie === 'en' ? 'e21.lignes.saisiEn' : 'e21.lignes.traductionEn')}</span>
-          <span />
+          {!p.lectureSeule && <span />}
         </div>
         {p.fr.length === 0 && <p className={classes.lignesVide}>{t('e21.lignes.aucune')}</p>}
         {p.fr.map((ligne, i) => (

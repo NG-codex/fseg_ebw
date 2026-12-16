@@ -1,15 +1,14 @@
-/* Modals (V39 and rule 9): header and footer on the surface background, 1 px rules, 8 px radius. */
+/* Windows (v3): white card lifted over the dimmed page, serif title, light footer rule, 14 px radius. */
 .content {
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  border-radius: var(--fseg-radius-carte);
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  background: var(--fseg-surface-card);
 }
 .header {
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--fseg-border-hairline);
-  background: var(--fseg-surface);
+  padding: 20px 24px 14px;
+  border-bottom: 1px solid var(--fseg-border-subtle);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -20,16 +19,18 @@
   align-items: center;
   gap: 10px;
   margin: 0;
-  font-size: 18px;
-  line-height: 26px;
-  font-weight: 700;
-  color: var(--fseg-on-surface);
+  font-family: var(--fseg-font-titre);
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--fseg-forest-dark);
 }
 .close {
   border: 0;
   background: none;
-  border-radius: 4px;
-  padding: 4px;
+  border-radius: 8px;
+  padding: 6px;
   color: var(--fseg-ink-secondary);
   cursor: pointer;
   display: inline-flex;
@@ -38,17 +39,19 @@
   background: var(--fseg-surface-muted);
   color: var(--fseg-on-surface);
 }
+.close:focus-visible {
+  outline: 2px solid var(--fseg-primary);
+}
 .body {
-  padding: 20px;
+  padding: 20px 24px;
   display: flex;
   flex-direction: column;
   gap: 16px;
   overflow-y: auto;
 }
 .footer {
-  padding: 14px 20px;
-  border-top: 1px solid var(--fseg-border-hairline);
-  background: var(--fseg-surface);
+  padding: 14px 24px 18px;
+  border-top: 1px solid var(--fseg-border-subtle);
   display: flex;
   align-items: center;
   justify-content: flex-end;

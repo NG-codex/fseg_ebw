@@ -5,7 +5,6 @@ import { EmptyState } from '../../components/EmptyState';
 import { FenetreDetail } from '../../components/FenetreDetail';
 import { Loading } from '../../components/Loading';
 import { anomaliesEpreuve } from './controlesEnTete';
-import { nomComplet } from './libelles';
 import classes from './PageEnTetes.module.css';
 
 type Props = {
@@ -48,9 +47,13 @@ export function FenetreAnomalies({ epreuve, type, copies, error, onClose, onRatt
         <tbody>
           {liste.map((c) => (
             <tr key={c.id}>
-              <td className={classes.numero}>{c.numeroAnonymat}</td>
-              <td>{type === 'nonRattaches' ? c.matriculeSaisi : c.matricule}</td>
-              {type === 'sansAutorisation' && <td>{nomComplet(c)}</td>}
+              <td className={`fseg-code ${classes.numero}`}>{c.numeroAnonymat}</td>
+              <td className="fseg-code">{type === 'nonRattaches' ? c.matriculeSaisi : c.matricule}</td>
+              {type === 'sansAutorisation' && (
+                <td>
+                  <strong>{c.noms}</strong> {c.prenoms}
+                </td>
+              )}
               {type === 'sansAutorisation' && <td>{c.formation}</td>}
               {type === 'nonRattaches' && onRattacher && (
                 <td>

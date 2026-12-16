@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useMoi } from '../api/moi';
 import { AccessDenied } from '../components/AccessDenied';
-import { Loading } from '../components/Loading';
+import { EcranChargement } from '../components/EcranChargement';
 import { NotFoundPage } from '../components/NotFoundPage';
 import { hasAnyRight } from '../droits/droits';
 
@@ -15,7 +15,7 @@ type Props = { fonctions: readonly string[]; phase: number; children: ReactNode 
 export function ProtectedRoute({ fonctions, phase, children }: Props) {
   const { data: moi, isPending } = useMoi();
   const { pathname, search } = useLocation();
-  if (isPending) return <Loading />;
+  if (isPending) return <EcranChargement />;
   if (!moi) return <Navigate to={`/connexion?retour=${encodeURIComponent(pathname + search)}`} replace />;
   if (moi.doitChangerMotDePasse) return <Navigate to="/mot-de-passe" replace />;
   if (phase > moi.phaseLivree) return <NotFoundPage />;

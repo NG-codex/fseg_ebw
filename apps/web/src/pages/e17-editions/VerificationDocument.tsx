@@ -81,7 +81,7 @@ export function VerificationDocument({ reference, onClose }: { reference: string
           <dt>{t('e17.verification.versionEntete')}</dt>
           <dd>{data.versionEntete}</dd>
           <dt>{t('e17.verification.empreinte')}</dt>
-          <dd className={classes.empreinte}>{data.empreinte}</dd>
+          <dd className={`fseg-code ${classes.empreinte}`}>{data.empreinte}</dd>
         </dl>
       )}
     </FenetreDetail>

@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { errorMessage } from '../../api/client';
 import { useCommanderListe, useNotesTd, useTerminerNotesTd, useValiderNotesTd } from '../../api/evaluations';
-import { useFormations } from '../../api/referentiel';
 import { ActionDesactivee } from '../../components/ActionDesactivee';
 import { Banner } from '../../components/Banner';
 import { ConfirmationSensible } from '../../components/ConfirmationSensible';
@@ -16,10 +15,8 @@ import { Loading } from '../../components/Loading';
 import { notifyError, notifySuccess } from '../../components/notifications';
 import { SelecteurContexte } from '../../components/SelecteurContexte';
 import { StaleVersionBanner } from '../../components/StaleVersionBanner';
-import { StatusBadge } from '../../components/StatusBadge';
 import { useContextSelection } from '../../components/useContextSelection';
 import { useUrlModal } from '../../components/useUrlModal';
-import { useAnnee } from '../../context/annee';
 import { useDroits } from '../../droits/useDroits';
 import { formatDate, localized } from '../../i18n/formats';
 import { PageHeader } from '../../layout/PageHeader';
@@ -40,7 +37,7 @@ const APRES_LEVEE: readonly string[] = [
 ] satisfies EtatSession[];
 
 /**
- * É-09 — TD marks of a matière (mockups V27, V27b): nominative entry (F-16) or Excel import (F-17), validation by
+ * É-09 — TD marks of a matière (mockups V27, V27b, v3 look: short title and its sentence, context chips): nominative entry (F-16) or Excel import (F-17), validation by
  * the examinations officer (F-18), printed control list (F-19, RG-53). What the account may do on the matière
  * (perimeter, session state, validation) is given by the server with the grid; marks stay decimal strings.
  */
@@ -49,8 +46,6 @@ export function PageNotesTd() {
   const { can } = useDroits();
   const navigate = useNavigate();
   const { selection } = useContextSelection();
-  const { annee } = useAnnee();
-  const { data: formations = [] } = useFormations(annee?.id);
   const matiereId = selection.matiere;
   const query = useNotesTd(matiereId);
   const grille = query.data;
@@ -87,17 +82,24 @@ export function PageNotesTd() {
     ? t('e09.raisons.dejaValidee')
     : (grille?.raisonsNonValidable[0]?.message ?? (droits?.valider ? null : t('e09.lectureSeule.consultation')));
 
-  const formation = formations.find((f) => f.id === selection.formation);
   const intituleMatiere =
     grille && `${grille.matiere.code} ${localized(grille.matiere.intitule, grille.matiere.intituleEn)}`;
-  const titre = grille
-    ? [
-        t('e09.titre'),
-        intituleMatiere,
-        formation ? localized(formation.niveau.libelle, formation.niveau.libelleEn) : grille.matiere.formation,
-        t('contexte.semestreN', { n: grille.matiere.semestre }),
-      ].join(' – ')
-    : t('e09.titre');
+  // v3: a short title, and the sentence under it says where the entry stands.
+  const sousTitre =
+    !compteurs || compteurs.etudiants === 0
+      ? t('e09.sousTitre.attente')
+      : [
+          compteurs.manquants > 0
+            ? t('e09.sousTitre.saisies', {
+                notees: compteurs.saisis,
+                total: compteurs.etudiants,
+                manquantes: compteurs.manquants,
+              })
+            : t('e09.sousTitre.completes', { count: compteurs.etudiants }),
+          modifiable ? t('e09.sousTitre.clavier') : null,
+        ]
+          .filter(Boolean)
+          .join(' ');
 
   const commanderListe = async () => {
     if (!grille) return;
@@ -121,7 +123,8 @@ export function PageNotesTd() {
   return (
     <>
       <PageHeader
-        title={titre}
+        title={t('e09.titre')}
+        subtitle={sousTitre}
         breadcrumbs={[
           { label: t('e09.titre'), to: grille ? '/evaluations/td' : undefined },
           ...(intituleMatiere ? [{ label: intituleMatiere }] : []),
@@ -174,7 +177,9 @@ export function PageNotesTd() {
       <SelecteurContexte depth="matiere" />
 
       {!matiereId ? (
-        <EmptyState icon="tune" title={t('e09.attente.titre')} text={t('e09.attente.texte')} />
+        <div className={classes.attente}>
+          <EmptyState icon="tune" title={t('e09.attente.titre')} text={t('e09.attente.texte')} />
+        </div>
       ) : query.isLoading ? (
         <Loading />
       ) : query.error || !grille || !compteurs || !bornes ? (
@@ -197,47 +202,48 @@ export function PageNotesTd() {
           {!!saisie.erreur && <Banner tone="danger">{errorMessage(saisie.erreur)}</Banner>}
 
           <section className={classes.synthese} aria-label={t('e09.aria.synthese')}>
-            <div className={classes.compteur}>
-              <Icon name="calculate" size={22} color="var(--fseg-primary)" />
-              <span>
-                {t('e09.compteur', {
-                  total: compteurs.etudiants,
-                  notees: compteurs.saisis,
-                  manquantes: compteurs.manquants,
-                })}
+            <div className="fseg-puces">
+              <span className="fseg-puce">
+                <Icon name="school" size={18} color="var(--fseg-primary)" />
+                {grille.matiere.formation}
               </span>
-              {grille.matiere.modeTd === 'CC_SEUL' && (
-                <StatusBadge tone="success">
-                  {t('e09.ccSeul', { max: formatMax(String(bornes.controleContinuMax)) })}
-                </StatusBadge>
-              )}
-            </div>
-            <div className={classes.aide}>
-              <Switch
-                size="sm"
-                checked={filtre !== null}
-                onChange={(e) =>
-                  setFiltre(
-                    e.currentTarget.checked
-                      ? new Set(lignes.filter((l) => l.total === null).map((l) => l.inscriptionId))
-                      : null,
-                  )
-                }
-                label={t('e09.manquantesSeulement')}
-              />
-              <span>
+              <span className="fseg-puce">
+                <Icon name="menu_book" size={18} color="var(--fseg-primary)" />
+                <span className={`fseg-code ${classes.puceCode}`}>{grille.matiere.code}</span>
+                {localized(grille.matiere.intitule, grille.matiere.intituleEn)}
+              </span>
+              <span className="fseg-puce">
+                <Icon name="event_note" size={18} color="var(--fseg-primary)" />
+                {t('contexte.semestreN', { n: grille.matiere.semestre })}
+              </span>
+              <span className="fseg-puce">
+                <Icon name="calculate" size={18} color="var(--fseg-primary)" />
                 {grille.matiere.modeTd === 'CC_SEUL'
-                  ? t('e09.aideCcSeul', { max: formatMax(String(bornes.controleContinuMax)) })
-                  : t('e09.aide', {
+                  ? t('e09.ccSeul', { max: formatMax(String(bornes.controleContinuMax)) })
+                  : t('e09.puces.bareme', {
                       presence: formatMax(String(bornes.presenceMax ?? 0)),
                       cc: formatMax(String(bornes.controleContinuMax)),
                     })}
               </span>
             </div>
+            <Switch
+              size="sm"
+              checked={filtre !== null}
+              onChange={(e) =>
+                setFiltre(
+                  e.currentTarget.checked
+                    ? new Set(lignes.filter((l) => l.total === null).map((l) => l.inscriptionId))
+                    : null,
+                )
+              }
+              label={t('e09.manquantesSeulement')}
+            />
           </section>
 
           {lignes.length === 0 ? (
-            <EmptyState icon="group" title={t('e09.vide.titre')} text={t('e09.vide.texte')} />
+            <div className={classes.attente}>
+              <EmptyState icon="group" title={t('e09.vide.titre')} text={t('e09.vide.texte')} />
+            </div>
           ) : (
             <GrilleNotesTd
               key={saisie.generation}

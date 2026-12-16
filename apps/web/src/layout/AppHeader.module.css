@@ -1,129 +1,105 @@
-/* 64 px header (V00/V03). */
+/* 64 px header (v3): year, session of the moment, FR | EN. */
 .header {
-  height: 64px;
-  background: var(--fseg-surface-card);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 100%;
+  padding: 0 clamp(20px, 2vw, 32px);
+  background: rgb(255 255 255 / 88%);
   border-bottom: 1px solid var(--fseg-border-hairline);
-  padding: 0 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
 }
-.appName {
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 600;
-  color: var(--fseg-primary);
-}
-.right {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-.year {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--fseg-on-surface);
-}
-.languages {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.annee {
+  height: 38px;
+  min-width: 140px;
+  border-radius: 10px;
   border: 1px solid var(--fseg-border-hairline);
-  border-radius: 4px;
-  background: var(--fseg-surface);
-  padding: 4px 10px;
-}
-.language {
-  background: none;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  padding: 0 0 2px;
-  font: inherit;
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 600;
-  letter-spacing: 0.2px;
-  color: var(--fseg-ink-secondary);
-  cursor: pointer;
-}
-.language:hover {
+  background: #fff;
+  font-size: 15px;
+  font-weight: 700;
   color: var(--fseg-on-surface);
 }
-.languageActive {
-  color: var(--fseg-on-surface);
-  border-bottom-color: var(--fseg-primary);
+.anneeFixe {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 12px;
 }
-.bar {
-  color: var(--fseg-ink-secondary);
-  font-size: 13px;
-}
-.divider {
-  height: 24px;
-  width: 1px;
-  background: var(--fseg-border-hairline);
-}
-.user {
+.session {
   display: flex;
   align-items: center;
   gap: 10px;
+  margin: 0;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--fseg-ink-secondary);
 }
-.initials {
-  width: 32px;
-  height: 32px;
-  border-radius: 4px;
-  background: var(--fseg-primary-container);
-  color: var(--fseg-on-primary-container);
+.pastille {
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--fseg-gold-accent);
+  box-shadow: 0 0 0 4px rgb(201 162 39 / 22%);
+}
+.etapes {
+  display: inline-flex;
+  gap: 4px;
+}
+.etapes span {
+  width: 14px;
+  height: 5px;
+  border-radius: 5px;
+  background: var(--fseg-border-hairline);
+}
+.etapes span.fait {
+  background: var(--fseg-nav-active-bg);
+}
+.etapes span.ici {
+  background: var(--fseg-gold-accent);
+}
+.droite {
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: 12px;
+  margin-left: auto;
+}
+.apercu {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--fseg-warning-bg);
+  color: var(--fseg-on-warning-bg);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
 }
-.userName {
-  font-size: 14px;
-  line-height: 1.25;
-  font-weight: 600;
-  color: var(--fseg-on-surface);
-  margin: 0;
-}
-.profiles {
-  font-size: 12px;
-  line-height: 1.25;
-  font-weight: 600;
-  color: var(--fseg-ink-secondary);
-  margin: 0;
-}
-.signOut {
+.languages {
   display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border: 1px solid var(--fseg-danger);
-  border-radius: 4px;
-  background: var(--fseg-surface-card);
-  color: var(--fseg-danger);
-  padding: 6px 12px;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--fseg-surface);
+  border: 1px solid var(--fseg-border-hairline);
+}
+.language {
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--fseg-ink-secondary);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
-.signOut:hover {
-  background: var(--fseg-danger-bg);
+.language[aria-pressed='true'] {
+  background: #fff;
+  color: var(--fseg-primary);
+  font-weight: 700;
+  box-shadow:
+    0 1px 2px rgb(13 42 25 / 12%),
+    0 0 0 1px var(--fseg-border-hairline);
 }
-.signOut:focus-visible {
-  outline: 2px solid var(--fseg-danger);
-  outline-offset: 2px;
-}
-/* Preview mode badge (development only): no account, no data. */
-.apercu {
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 600;
-  letter-spacing: 0.2px;
-  color: var(--fseg-on-primary-container);
-  background: var(--fseg-primary-container);
-  border: 1px solid var(--fseg-gold-accent);
-  border-radius: 4px;
-  padding: 4px 10px;
+.language:focus-visible {
+  outline: 2px solid var(--fseg-primary);
+  outline-offset: 1px;
 }

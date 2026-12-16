@@ -35,7 +35,12 @@ export function BlocCompletude({ session, suivi }: Props) {
       {
         id: 'epreuve',
         header: t('e13.completude.colonnes.epreuve'),
-        cell: ({ row: { original: e } }) => <p className={classes.matiere}>{`${e.code} – ${e.intitule}`}</p>,
+        cell: ({ row: { original: e } }) => (
+          <>
+            <p className={`fseg-code ${classes.code}`}>{e.code}</p>
+            <p className={classes.matiere}>{e.intitule}</p>
+          </>
+        ),
       },
       {
         id: 'td',
@@ -54,7 +59,7 @@ export function BlocCompletude({ session, suivi }: Props) {
         meta: { alignRight: true },
         cell: ({ row: { original: e } }) => (
           <span
-            className={manquantes(e) > 0 ? classes.incomplet : undefined}
+            className={`${classes.nombre} ${manquantes(e) > 0 ? classes.incomplet : ''}`}
           >{`${e.notees + e.absentes} / ${e.copies}`}</span>
         ),
       },

@@ -36,7 +36,7 @@ import { PiedLevee } from './PiedLevee';
 import { TableauEpreuves } from './TableauEpreuves';
 
 /**
- * É-12 — Control and lifting of anonymity (mockup V30): épreuves of the session with their two checks (RG-31),
+ * É-12 — Control and lifting of anonymity (mockup V30, v3 look: counters in the sentence under the title): épreuves of the session with their two checks (RG-31),
  * detail and corrections by the examinations officer (F-25 V), then lifting of anonymity (F-26 E).
  */
 export function PageControle() {
@@ -101,18 +101,22 @@ export function PageControle() {
   const titre = session
     ? t('e12.titreSession', { session: t(`typesSession.${session.type}`), semestre: session.semestre })
     : t('e12.titre');
+  // v3: the counters of the session go in the sentence under the title.
+  const sousTitre = !session
+    ? t('e12.sousTitre.attente')
+    : resume.total === 0
+      ? t('e12.vide.texte')
+      : t('e12.sousTitre.resume', { total: resume.total, pretes: resume.pretes, enAttente: resume.enAttente });
 
   return (
     <>
       <PageHeader
         title={titre}
+        subtitle={sousTitre}
         breadcrumbs={[{ label: t('e12.filAriane.sessions'), to: '/sessions' }, { label: t('e12.titre') }]}
         actions={
           session && (
             <>
-              <span className={classes.resume}>
-                {t('e12.resume', { count: resume.total, pretes: resume.pretes, enAttente: resume.enAttente })}
-              </span>
               <BadgeEtatSession etat={session.etat} />
               {controle && (
                 <ActionDesactivee
@@ -139,7 +143,9 @@ export function PageControle() {
       {!lienDirect && <SelecteurContexte depth="semestre" withSession />}
 
       {!sessionId ? (
-        <EmptyState icon="tune" title={t('e12.attente.titre')} text={t('e12.attente.texte')} />
+        <div className={classes.attente}>
+          <EmptyState icon="tune" title={t('e12.attente.titre')} text={t('e12.attente.texte')} />
+        </div>
       ) : sessionQuery.isLoading || epreuvesQuery.isLoading ? (
         <Loading />
       ) : sessionQuery.error || epreuvesQuery.error || !session ? (

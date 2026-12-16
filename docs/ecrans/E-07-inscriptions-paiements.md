@@ -55,6 +55,10 @@ Onglet « Toutes les années » : une ligne par inscription (année, formation, 
 
 ## Réalisation de l'interface (12/12/2026)
 
+Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, titres en serif, badges en pastilles, champs arrondis ; phrase-résumé : l'aide tant qu'aucun étudiant n'est choisi, puis « versé sur dû » de l'année ; nom et grands montants en serif ; numéros de reçu en chasse fixe.
+
+Correctifs d'ergonomie (15/12/2026) : la date de paiement du reçu se saisit en JJ/MM/AAAA ou au calendrier (`ChampDate`), bornée par les dates de l'année.
+
 Interface branchée sur :
 
 - `GET /inscriptions/{id}` (`SituationFinanciere`) ;

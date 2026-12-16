@@ -4,19 +4,12 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { moiQueryKey, useMoi } from '../../api/moi';
 import { APERCU } from '../../apercu/apercu';
 import { CarteConnexion } from './CarteConnexion';
-import { ChoixLangue } from './ChoixLangue';
-import classes from './Connexion.module.css';
 import { destinationApresConnexion } from './destination';
-import { FondConnexion } from './FondConnexion';
-import { LogosEtablissement } from './LogosEtablissement';
-import { MotifsConnexion } from './MotifsConnexion';
-import { PanneauInstitution } from './PanneauInstitution';
-import { useNomsEtablissement } from './useEnTeteLocalise';
+import { EcranConnexion } from './EcranConnexion';
 
 /**
- * É-01 Sign-in (`/connexion`, public, outside the layout), mockup V01: drawn background, application name on the
- * left, logos and sign-in card on the right. `?expiree=1`: session expired after
- * inactivity; `?retour=`: page to open once signed in.
+ * É-01 Sign-in (`/connexion`, public, outside the layout). `?expiree=1`: session expired after inactivity;
+ * `?deconnecte=1`: signed out on purpose; `?retour=`: page to open once signed in.
  */
 export function PageConnexion() {
   const [params] = useSearchParams();
@@ -24,7 +17,6 @@ export function PageConnexion() {
   const retour = params.get('retour');
   const navigate = useNavigate();
   const client = useQueryClient();
-  const { universite, sigle } = useNomsEtablissement();
 
   // An expired session leaves a stale account in the cache: forget it so that only a new sign-in redirects.
   const [pret, setPret] = useState(!sessionExpiree);
@@ -35,30 +27,15 @@ export function PageConnexion() {
   }, [sessionExpiree, client]);
   const { data: moi } = useMoi();
 
-  // A signed-in account leaves this page; the screen preview stays on it to show it.
+  // A signed-in account leaves this page (the green panel folds into the side menu); the preview stays on it.
   useEffect(() => {
-    if (pret && moi && !APERCU) navigate(destinationApresConnexion(moi, retour), { replace: true });
+    if (pret && moi && !APERCU)
+      navigate(destinationApresConnexion(moi, retour), { replace: true, state: { depuisConnexion: true } });
   }, [pret, moi, retour, navigate]);
 
   return (
-    <div className={classes.ecran}>
-      <FondConnexion />
-      <footer className={classes.pied}>
-        <span>{universite}</span>
-        <span aria-hidden="true">|</span>
-        <span>{sigle}</span>
-      </footer>
-      <div className={classes.langue}>
-        <ChoixLangue variante="clair" />
-      </div>
-      <div className={classes.scene}>
-        <MotifsConnexion />
-        <PanneauInstitution />
-        <div className={classes.colonneDroite}>
-          <LogosEtablissement />
-          <CarteConnexion sessionExpiree={sessionExpiree} />
-        </div>
-      </div>
-    </div>
+    <EcranConnexion>
+      <CarteConnexion avis={sessionExpiree ? 'expiree' : params.get('deconnecte') === '1' ? 'deconnecte' : null} />
+    </EcranConnexion>
   );
 }

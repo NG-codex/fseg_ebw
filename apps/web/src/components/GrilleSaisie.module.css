@@ -1,8 +1,8 @@
-/* Bulk-entry grid (mockups V27, V28, V29): white card, sticky forest-green headers, zebra rows, 112 px inputs. */
+/* Bulk-entry grid (v3 "Saisie des notes"): white card, sticky light headers, mono codes and marks, roomy rows. */
 .card {
   width: 100%;
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  box-shadow: var(--fseg-ombre-carte);
+  border-radius: var(--fseg-radius-carte);
   background: var(--fseg-surface-card);
   overflow: auto;
 }
@@ -19,12 +19,11 @@
 }
 .table th {
   padding: 12px 20px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 16px;
-  font-weight: 600;
-  letter-spacing: 0.2px;
-  color: var(--fseg-primary);
-  background: var(--fseg-surface);
+  font-weight: 700;
+  color: var(--fseg-ink-secondary);
+  background: var(--fseg-surface-card);
   border-bottom: 1px solid var(--fseg-border-hairline);
   white-space: nowrap;
 }
@@ -36,14 +35,12 @@
   border-bottom: 1px solid var(--fseg-border-subtle);
   vertical-align: middle;
 }
-.row:nth-child(odd of .row) td {
+.row td {
   background: var(--fseg-surface-card);
 }
-.row:nth-child(even of .row) td {
-  background: var(--fseg-surface);
-}
-.row:hover td {
-  background: var(--fseg-info-bg);
+.row:hover td,
+.row:focus-within td {
+  background: var(--fseg-primary-container);
 }
 .row.invalid td {
   background: var(--fseg-danger-bg);
@@ -51,16 +48,22 @@
 .label {
   font-size: 14px;
   line-height: 20px;
+}
+.code {
+  font-family: var(--fseg-font-code);
+  font-size: 15px;
   font-weight: 600;
+  letter-spacing: 0.02em;
 }
 .right {
   text-align: right;
 }
 .input,
 .select {
-  width: 112px;
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 4px;
+  width: 104px;
+  height: 36px;
+  border: 1.5px solid var(--mantine-color-grey-4);
+  border-radius: 8px;
   background: var(--fseg-surface-card);
   padding: 6px 12px;
   font: inherit;
@@ -69,6 +72,11 @@
   color: var(--fseg-on-surface);
   font-variant-numeric: tabular-nums;
 }
+.input {
+  text-align: right;
+  font-family: var(--fseg-font-code);
+  font-size: 16px;
+}
 .select {
   width: 160px;
 }
@@ -76,7 +84,7 @@
 .select:focus {
   outline: none;
   border-color: var(--fseg-primary);
-  box-shadow: 0 0 0 1px var(--fseg-primary);
+  box-shadow: 0 0 0 3px rgb(26 74 46 / 14%);
 }
 .input:disabled,
 .select:disabled {
@@ -89,12 +97,27 @@
   border: 2px solid var(--fseg-danger);
   color: var(--fseg-on-danger-bg);
   font-weight: 600;
-  box-shadow: 0 0 0 1px var(--fseg-danger);
+  box-shadow: 0 0 0 3px rgb(163 58 43 / 14%);
   padding: 5px 11px;
 }
 .spacer td {
   padding: 0;
   border: 0;
+}
+/* Save state and first error above the grid: always in view, even when the grid is taller than the screen. */
+.etat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 24px;
+}
+.etat:has(> .statusText:empty):not(:has(> .error)) {
+  display: none;
+}
+.etat .statusText {
+  margin-left: auto;
 }
 .footer {
   display: flex;
@@ -109,7 +132,7 @@
   align-items: center;
   gap: 8px;
   border: 1px solid var(--fseg-danger);
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--fseg-danger-bg);
   padding: 6px 12px;
   font-size: 12px;
@@ -131,6 +154,9 @@
   font-variant-numeric: tabular-nums;
 }
 .retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   border: 0;
   background: none;
   padding: 0;

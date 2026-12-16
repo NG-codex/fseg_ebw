@@ -13,7 +13,7 @@ type Props = {
   onOpen: (ligne: LigneAutorisation) => void;
 };
 
-/** Tabs "Autorisés (n)" and "Non autorisés (n)" (mockup V22). */
+/** Tabs "Autorisés (n)" and "Non autorisés (n)" (mockup V22), inside the list card under the filters. */
 export function ListesAutorisations({ liste, onglet, onOnglet, onOpen }: Props) {
   const { t } = useTranslation();
   const autorises = liste.elements.filter((l) => l.autorise);
@@ -25,7 +25,7 @@ export function ListesAutorisations({ liste, onglet, onOnglet, onOpen }: Props) 
   ];
 
   return (
-    <div className={classes.card}>
+    <>
       <div role="tablist" aria-label={t('e08.onglets.aria')} className={classes.tabs}>
         {tabs.map((tab) => (
           <button
@@ -51,6 +51,6 @@ export function ListesAutorisations({ liste, onglet, onOnglet, onOpen }: Props) 
           />
         )}
       </div>
-    </div>
+    </>
   );
 }

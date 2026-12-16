@@ -198,6 +198,7 @@ export function SaisieSecours({ opened, onClose, onCreated }: Props) {
                 {...champ('matricule')}
                 onChange={(e) => form.setFieldValue('matricule', e.currentTarget.value.toUpperCase())}
                 description={aide()}
+                classNames={{ input: 'fseg-code' }}
                 data-autofocus
               />
               <Select

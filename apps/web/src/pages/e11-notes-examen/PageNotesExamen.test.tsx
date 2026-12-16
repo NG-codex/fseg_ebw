@@ -120,10 +120,12 @@ describe('É-11 Saisie des notes par anonymat', { timeout: 60_000 }, () => {
   it('shows the anonymity numbers and never any identity (criterion 1)', async () => {
     setup();
     expect(await screen.findByText('0001')).toBeInTheDocument();
-    expect(
-      screen.getByText(/ECO1101 Microéconomie I – UE ECO101 – L1 TC – Semestre 1 – Session normale/),
-    ).toBeInTheDocument();
-    expect(screen.getByText('3 copies · 1 notées · 2 sans note')).toBeInTheDocument();
+    expect(screen.getByText('ECO1101')).toBeInTheDocument();
+    expect(screen.getByText('Microéconomie I')).toBeInTheDocument();
+    expect(screen.getByText('L1 TC')).toBeInTheDocument();
+    expect(screen.getByText('Session normale, semestre 1')).toBeInTheDocument();
+    expect(screen.getByText('Saisie anonyme')).toBeInTheDocument();
+    expect(screen.getByText(/^Copies notées : 1 sur 3, 2 sans note\./)).toBeInTheDocument();
     expect(screen.getByLabelText('Note pour 0001')).toHaveValue('14,5');
   });
 

@@ -1,9 +1,9 @@
-/* Context selector (V45): white band, large search field, compact lists, breadcrumb, recent contexts. */
+/* Context selector (v3): white card, search field, compact lists, the chosen context as chips, recent contexts. */
 .band {
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  box-shadow: var(--fseg-ombre-carte);
+  border-radius: var(--fseg-radius-carte);
   background: var(--fseg-surface-card);
-  padding: 16px 20px;
+  padding: 18px 20px;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
@@ -11,17 +11,22 @@
 }
 .search {
   position: relative;
-  width: 384px;
+  width: 340px;
   flex-shrink: 0;
 }
 .field {
   display: flex;
   align-items: center;
-  border: 2px solid var(--fseg-primary);
-  border-radius: 8px;
+  height: 40px;
+  border: 1.5px solid var(--mantine-color-grey-4);
+  border-radius: 10px;
   background: var(--fseg-surface-card);
-  padding: 6px 12px;
+  padding: 0 12px;
   gap: 8px;
+}
+.field:focus-within {
+  border-color: var(--fseg-primary);
+  box-shadow: 0 0 0 3px rgb(26 74 46 / 14%);
 }
 .field input {
   border: 0;
@@ -41,8 +46,8 @@
   left: 0;
   right: 0;
   margin-top: 6px;
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  box-shadow: var(--fseg-ombre-carte);
+  border-radius: var(--fseg-radius-carte);
   background: var(--fseg-surface-card);
   overflow: hidden;
   max-height: 360px;
@@ -55,8 +60,6 @@
   font-size: 12px;
   font-weight: 600;
   color: var(--fseg-ink-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
 }
 .suggestion {
   width: 100%;
@@ -116,22 +119,31 @@
   align-items: center;
   gap: 6px;
   font-size: 14px;
-  color: var(--fseg-primary);
+  color: var(--fseg-on-surface);
 }
-.breadcrumb button {
+.breadcrumb button,
+.breadcrumb .last {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
   border: 0;
-  background: none;
-  padding: 0;
+  border-radius: 999px;
+  background: var(--fseg-surface-card);
+  box-shadow: 0 0 0 1px var(--fseg-border-hairline);
   font: inherit;
   color: inherit;
-  font-weight: 500;
   cursor: pointer;
 }
 .breadcrumb button:hover {
-  text-decoration: underline;
+  box-shadow: 0 0 0 1px var(--fseg-primary);
+  color: var(--fseg-primary);
 }
 .breadcrumb .last {
-  font-weight: 600;
+  font-weight: 700;
+  color: var(--fseg-primary);
+  cursor: default;
+  box-shadow: 0 0 0 1.5px var(--fseg-primary);
 }
 .separator {
   color: var(--fseg-ink-secondary);
@@ -146,7 +158,8 @@
   color: var(--fseg-ink-secondary);
 }
 .chip {
-  border: 1px solid var(--fseg-border-hairline);
+  border: 0;
+  box-shadow: 0 0 0 1px var(--fseg-border-hairline);
   border-radius: 9999px;
   background: var(--fseg-surface-card);
   padding: 4px 12px;

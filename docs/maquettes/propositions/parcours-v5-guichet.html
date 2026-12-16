@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>v5 — Guichet</title>
+<link rel="stylesheet" href="commun/commun.css" />
+<style>
+/* v5 « Guichet » : pas de menu latéral. La zone verte de la connexion se replie en barre de navigation ; le travail à faire d'abord.
+   Atkinson Hyperlegible Next partout, sa version à chasse fixe pour les codes. */
+body { --f-titre: 'Atkinson Hyperlegible Next', sans-serif; --w-titre: 800; --f-texte: 'Atkinson Hyperlegible Next', sans-serif; --f-code: 'Atkinson Hyperlegible Mono', monospace; --rayon: 8px; --hauteur-champ: 50px; }
+.titre { letter-spacing: -0.03em; }
+#stage { position: fixed; inset: 0 0 56px 0; overflow: hidden; background: #fff; --morph: 760ms cubic-bezier(.7, 0, .2, 1); }
+.haut { position: absolute; left: 0; right: 0; top: 0; height: 100%; z-index: 2; color: #fff; transition: height var(--morph);
+  background: radial-gradient(120% 140% at 0% 100%, var(--foret-3) 0%, var(--foret) 45%, var(--foret-2) 100%); }
+#stage[data-mode='login'] .haut { height: 46%; }
+#stage[data-mode='app'] .haut { height: 64px; }
+.filet { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--or); transform-origin: left; }
+.filet.avance { animation: avance 2.3s cubic-bezier(.35, .6, .3, 1) both; }
+@keyframes avance { from { transform: scaleX(0); } }
+#stage[data-mode='app'] .filet { height: 2px; }
+.bas { position: absolute; left: 0; right: 0; bottom: 0; top: 100%; background: #fff; transition: top var(--morph); }
+#stage[data-mode='login'] .bas { top: 46%; }
+#stage[data-mode='app'] .bas { top: 64px; background: var(--papier); }
+.couche { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 220ms ease-out, visibility 0s linear 220ms; }
+#stage[data-mode='splash'] .h-splash, #stage[data-mode='login'] .h-login, #stage[data-mode='app'] .h-app,
+#stage[data-mode='login'] .b-login, #stage[data-mode='app'] .b-app { opacity: 1; visibility: visible; transition: opacity 400ms ease-out 320ms, visibility 0s; }
+#stage[data-mode='splash'] .h-splash { transition: none; }
+#stage[data-mode='login'] .h-login { transition: opacity 300ms ease-out; }
+
+/* Bloc d'identité, ancré en bas à gauche de la zone verte : il suit la zone quand elle se replie. */
+.ident { position: absolute; left: 64px; right: 64px; bottom: 40px; display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
+.ident-logos { display: flex; gap: 12px; margin-bottom: 18px; }
+.ident-logos .disque { width: 58px; height: 58px; }
+.ident-fac { margin: 0; font-size: 42px; line-height: 48px; }
+.ident-univ { margin: 6px 0 0; font-size: 19px; color: var(--nav); }
+.ident-lignes { list-style: none; margin: 0; padding: 0; text-align: right; font-size: 13px; line-height: 20px; color: rgb(220 232 224 / 72%); letter-spacing: .03em; }
+.etat-chargement { margin: 0; font-size: 14px; color: rgb(220 232 224 / 75%); text-align: right; }
+.h-login .langues { position: absolute; top: 24px; right: 64px; background: rgb(0 0 0 / 20%); border: 1px solid rgb(255 255 255 / 14%); }
+.h-login .langues button { color: var(--nav); }
+.h-login .langues button[aria-pressed='true'] { background: #fff; color: var(--foret); }
+
+/* Guichet : le formulaire tient sur une ligne */
+.gu { height: 100%; padding: 34px 64px 22px; display: flex; flex-direction: column; }
+.gu-tete { display: flex; align-items: baseline; gap: 18px; }
+.gu-tete h1 { margin: 0; font-size: 34px; line-height: 40px; color: var(--nuit); }
+.gu-tete p { margin: 0; color: var(--encre-2); font-size: 16px; }
+.f-connexion { margin-top: 18px; max-width: 1000px; display: flex; flex-direction: column; gap: 12px; }
+.bandeau:empty { display: none; }
+.bandeau { max-width: 760px; }
+.en-ligne .champs { display: grid; grid-template-columns: 1fr 1fr 230px; gap: 18px; align-items: start; }
+.en-ligne #envoyer { margin-top: 26px; }
+.oubli { display: flex; align-items: center; gap: 14px; }
+.gu-pied { margin-top: auto; display: flex; justify-content: space-between; font-size: 13px; color: var(--encre-2); }
+.f-mdp { margin-top: 18px; max-width: 1000px; display: grid; grid-template-columns: 1fr 1fr 230px; gap: 14px 18px; align-items: start; }
+.f-mdp .regles { grid-column: 1 / 3; }
+.f-mdp > button { grid-column: 3; grid-row: 1; margin-top: 26px; }
+.f-mdp .criteres { grid-template-columns: repeat(4, 1fr); margin-top: 8px; }
+.jauge { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.jauge span { height: 4px; border-radius: 4px; background: var(--gris); }
+.jauge span.ok { background: var(--or); }
+
+/* Barre de navigation */
+.nav { height: 62px; display: flex; align-items: center; gap: 6px; padding: 0 20px 0 18px; }
+.nav-marque { display: flex; align-items: center; gap: 10px; margin-right: 18px; }
+.nav-marque .disque { width: 36px; height: 36px; }
+.nav-marque strong { font-size: 19px; letter-spacing: -0.02em; }
+.nav-lien { position: relative; display: inline-flex; align-items: center; gap: 4px; height: 38px; padding: 0 12px; border-radius: 8px; border: 0; background: none; color: var(--nav); font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.nav-lien:hover { background: rgb(255 255 255 / 8%); color: #fff; }
+.nav-lien.actif { background: rgb(255 255 255 / 14%); color: #fff; font-weight: 800; }
+.nav-lien .ms { font-size: 18px; }
+.nav-droite { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.nav-annee { font-size: 14px; color: var(--nav); }
+.nav-annee strong { color: #fff; }
+.nav .langues { background: rgb(0 0 0 / 18%); }
+.nav .langues button { color: var(--nav); padding: 4px 9px; font-size: 13px; }
+.nav .langues button[aria-pressed='true'] { background: #fff; color: var(--foret); }
+.compte { position: relative; }
+.compte-btn { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: #fff; cursor: pointer; padding: 3px; border-radius: 999px; }
+.compte-btn:hover, .compte-btn[aria-expanded='true'] { background: rgb(255 255 255 / 12%); }
+.ini { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--or); color: var(--nuit); font-weight: 800; font-size: 13px; }
+.deroulant { position: absolute; top: 46px; right: 0; min-width: 250px; background: #fff; color: var(--encre); border-radius: 10px; padding: 6px; z-index: 20; box-shadow: 0 18px 40px rgb(13 42 25 / 30%), 0 0 0 1px var(--trait); }
+.deroulant .qui { padding: 8px 10px 10px; border-bottom: 1px solid var(--trait-2); margin-bottom: 4px; }
+.deroulant .qui strong { display: block; }
+.deroulant .qui span { font-size: 13px; color: var(--encre-2); }
+.deroulant button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border: 0; background: none; border-radius: 8px; cursor: pointer; text-align: left; font-size: 14px; }
+.deroulant button:hover, .deroulant button.survol { background: var(--papier); }
+.deroulant .sortir { color: var(--brique); font-weight: 700; }
+.nav-groupe { position: relative; }
+.nav-groupe .deroulant { left: 0; right: auto; min-width: 270px; }
+
+/* Contenu */
+.contenu { height: 100%; overflow-y: auto; padding: 30px 64px 40px; }
+.page { max-width: 1080px; display: flex; flex-direction: column; gap: 22px; }
+.tete h1 { margin: 0; font-size: 38px; line-height: 44px; color: var(--nuit); }
+.tete p { margin: 6px 0 0; font-size: 17px; color: var(--encre-2); }
+.file { list-style: none; margin: 0; padding: 0; background: #fff; border-radius: 12px; box-shadow: 0 0 0 1px var(--trait); }
+.file > li + li { border-top: 1px solid var(--trait-2); }
+.sujet { display: grid; grid-template-columns: 84px 1fr auto; gap: 18px; align-items: center; padding: 18px 22px 18px 14px; }
+.sujet-n { font-size: 40px; line-height: 42px; font-weight: 800; letter-spacing: -0.04em; color: var(--foret); text-align: right; }
+.sujet-lib { margin: 0; font-size: 18px; line-height: 24px; font-weight: 700; }
+.sujet-ou { margin: 3px 0 0; font-size: 14px; color: var(--encre-2); }
+.deplier { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; border: 0; background: none; padding: 0; color: var(--foret); font-weight: 700; font-size: 14px; cursor: pointer; }
+.deplier .ms { transition: transform 160ms; }
+.deplier[aria-expanded='true'] .ms { transform: rotate(180deg); }
+.details { list-style: none; margin: 0 22px 16px 116px; padding: 4px 0; border-left: 3px solid var(--or-3); }
+.details li { display: grid; grid-template-columns: 90px 1fr auto; gap: 12px; padding: 7px 14px; font-size: 15px; }
+.details li + li { border-top: 1px dashed var(--trait); }
+.details .compte-d { color: var(--encre-2); font-size: 14px; }
+.bas-page { display: grid; grid-template-columns: 1.3fr 1fr; gap: 22px; }
+.bloc { background: #fff; border-radius: 12px; box-shadow: 0 0 0 1px var(--trait); padding: 18px 20px; }
+.bloc h2 { margin: 0 0 6px; font-size: 18px; line-height: 24px; color: var(--nuit); }
+.ses { display: grid; grid-template-columns: 1fr 150px; gap: 4px 16px; align-items: center; padding: 10px 0; }
+.ses + .ses { border-top: 1px solid var(--trait-2); }
+.ses strong { font-size: 15px; }
+.ses span { font-size: 14px; color: var(--encre-2); }
+.pastilles { display: flex; gap: 4px; grid-row: span 2; }
+.pastilles i { flex: 1; height: 8px; border-radius: 8px; background: var(--gris); }
+.pastilles i.fait { background: var(--actif); }
+.pastilles i.ici { background: var(--or); }
+.chiffres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 10px; }
+.chiffres strong { display: block; font-size: 30px; line-height: 34px; font-weight: 800; letter-spacing: -0.03em; color: var(--nuit); }
+.chiffres span { font-size: 13px; line-height: 18px; color: var(--encre-2); }
+.outils { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--trait-2); }
+.rech { display: flex; align-items: center; gap: 8px; height: 42px; width: 340px; padding: 0 12px; border-radius: 8px; border: 1.5px solid var(--gris-4); color: var(--encre-2); background: #fff; }
+.niv { display: inline-flex; border: 1px solid var(--trait); border-radius: 8px; overflow: hidden; }
+.niv button { border: 0; background: #fff; padding: 9px 14px; font-size: 14px; font-weight: 700; color: var(--encre-2); cursor: pointer; }
+.niv button + button { border-left: 1px solid var(--trait); }
+.niv button[aria-pressed='true'] { background: var(--pale); color: var(--foret); }
+.pagin { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-top: 1px solid var(--trait-2); font-size: 14px; color: var(--encre-2); }
+.tab td { font-size: 15px; }
+.tab tbody tr { cursor: pointer; }
+.tab tbody tr:hover td { background: #FBFBFB; }
+</style>
+</head>
+<body>
+<div id="stage" data-mode="splash">
+  <div class="haut">
+    <div class="couche h-splash" id="hSplash"></div>
+    <div class="couche h-login" id="hLogin"></div>
+    <div class="couche h-app" id="hApp"></div>
+    <div class="filet" id="filet"></div>
+  </div>
+  <div class="bas">
+    <div class="couche b-login" id="bLogin"></div>
+    <div class="couche b-app"><main class="contenu" id="contenu"></main></div>
+  </div>
+</div>
+<script src="commun/commun.js"></script>
+<script>
+const { $, $$, ic, T, etat } = P;
+const st = $('#stage');
+
+function identite(fin) {
+  const l = etat.lang;
+  return `<div class="ident"><div><div class="ident-logos">${P.logos(l)}</div><p class="ident-fac titre">${P.nomFac(l)}</p><p class="ident-univ">${P.nomUniv(l)}</p></div>${fin}</div>`;
+}
+function rendreSplash() {
+  $('#hSplash').innerHTML = identite(`<p class="etat-chargement" role="status">Chargement de l'application</p>`);
+  const f = $('#filet'); f.classList.remove('avance'); void f.offsetWidth; f.classList.add('avance');
+}
+function rendreZoneVerte() {
+  const l = etat.lang;
+  $('#hLogin').innerHTML = `${P.langues()}${identite(`<ul class="ident-lignes">${(l === 'en' ? P.ENTETE.lignesEnteteEn : P.ENTETE.lignesEnteteFr).slice(0, 2).map((x) => `<li>${x}</li>`).join('')}</ul>`)}`;
+}
+function rendreConnexion(type) {
+  const t = T[etat.lang];
+  rendreZoneVerte();
+  $('#bLogin').innerHTML = `<div class="gu"><div class="gu-tete"><h1 class="titre" lang="${etat.lang}">${t.titre}</h1><p>${t.invitation}</p></div>
+    ${P.formConnexion(type, { ligne: true })}<p class="gu-pied"><span>${t.app}</span><span>${P.ENTETE.sigleUniversite}, ${P.ENTETE.sigleFaculte}</span></p></div>`;
+  P.lierLangues(() => rendreConnexion(type));
+  P.lierConnexion({ ok: () => P.aller(3, { depuisConnexion: true }), premier: () => P.aller(2, { garder: true }) });
+}
+function rendreMotDePasse() {
+  const t = T[etat.lang];
+  rendreZoneVerte();
+  $('#bLogin').innerHTML = `<div class="gu"><div class="gu-tete"><h1 class="titre">${t.mdp.titre}</h1></div><p style="margin:6px 0 0;color:var(--encre-2);font-size:16px">${t.mdp.texte}</p>
+    ${P.formMotDePasse()}<p class="gu-pied"><span>${t.app}</span><span>${P.ENTETE.sigleUniversite}, ${P.ENTETE.sigleFaculte}</span></p></div>`;
+  P.lierLangues(rendreMotDePasse);
+  P.lierMotDePasse(() => P.aller(3, { depuisConnexion: true }));
+}
+
+/* Barre de navigation : les entrées du menu commun, filtrées par les droits, à plat. */
+function rendreNav(actif, ouvert = null) {
+  const liens = P.MENU.map((m) => m.enfants
+    ? `<div class="nav-groupe"><button type="button" class="nav-lien" data-groupe aria-haspopup="menu" aria-expanded="${ouvert === 'groupe'}">${m.libelle}${ic('expand_more')}</button>
+        ${ouvert === 'groupe' ? `<div class="deroulant" role="menu">${m.enfants.map((e) => `<button role="menuitem">${e}</button>`).join('')}</div>` : ''}</div>`
+    : `<button type="button" class="nav-lien ${m.libelle === actif ? 'actif' : ''}" ${m.libelle === actif ? 'aria-current="page"' : ''} ${m.etape !== undefined ? `data-etape="${m.etape}"` : ''}>${m.libelle}</button>`).join('');
+  $('#hApp').innerHTML = `<nav class="nav" aria-label="Navigation principale">
+    <span class="nav-marque"><span class="disque"><img src="../../../apps/web/src/assets/logo-fseg.png" alt=""></span><strong>FSEG</strong></span>${liens}
+    <div class="nav-droite"><span class="nav-annee">Année <strong>${P.TABLEAU.annee.libelle}</strong></span>
+      <div class="langues" role="group" aria-label="Langue"><button aria-pressed="true">FR</button><button aria-pressed="false">EN</button></div>
+      <div class="compte"><button type="button" class="compte-btn" id="compteBtn" aria-haspopup="menu" aria-expanded="${ouvert === 'compte'}" aria-label="Menu du compte"><span class="ini">${P.MOI.initiales}</span>${ic('expand_more')}</button>
+        ${ouvert === 'compte' ? `<div class="deroulant" role="menu"><div class="qui"><strong>${P.MOI.prenoms} ${P.MOI.nom}</strong><span>${P.MOI.profil}</span></div>
+          <button role="menuitem">${ic('translate')}Langue : Français</button><button role="menuitem" class="sortir" id="sortir">${ic('logout')}Se déconnecter</button></div>` : ''}</div></div></nav>`;
+  $$('#hApp [data-etape]').forEach((b) => b.addEventListener('click', () => P.aller(Number(b.dataset.etape), { direct: true })));
+  $('#hApp [data-groupe]').addEventListener('click', () => rendreNav(actif, ouvert === 'groupe' ? null : 'groupe'));
+  $('#compteBtn').addEventListener('click', () => rendreNav(actif, ouvert === 'compte' ? null : 'compte'));
+  $('#sortir')?.addEventListener('click', deconnecter);
+}
+
+function accueil(sil) {
+  const tb = P.TABLEAU;
+  const n = tb.cartes.length;
+  const tete = `<div class="tete"><h1 class="titre">À faire</h1><p>Bonjour ${tb.utilisateur.prenoms}. ${n} sujets attendent une action de votre part.</p></div>`;
+  if (sil) return `<div class="page" aria-busy="true">${tete}<div class="file" style="padding:10px 18px">${'<span class="sq" style="height:56px;margin:10px 0"></span>'.repeat(4)}</div><p class="sr" role="status">Chargement</p></div>`;
+  const sujets = tb.cartes.map((c, k) => {
+    const unite = P.UNITE_DETAIL[c.code];
+    return `<li><div class="sujet"><span class="sujet-n">${c.compteur}</span><div><p class="sujet-lib">${P.libelleCarte(c)}</p>
+        <p class="sujet-ou">${P.ECRANS[c.ecran]}${c.filtres.session ? ', session normale du semestre 1' : ''}</p>
+        ${c.details.length ? `<button type="button" class="deplier" aria-expanded="${k === 0}" data-d="${k}">${k === 0 ? 'Masquer' : 'Voir'} les ${c.details.length} matières${ic('expand_more')}</button>` : ''}</div>
+      <button class="btn btn-plein" aria-label="Ouvrir : ${P.libelleCarte(c)}">Ouvrir${ic('chevron_right')}</button></div>
+      ${c.details.length ? `<ul class="details" id="d${k}" ${k === 0 ? '' : 'hidden'}>${c.details.map((d) => `<li><span class="code">${d.code}</span><span>${d.intitule}</span><span class="compte-d">${unite ? `${d.compteur} ${unite[d.compteur > 1 ? 1 : 0]}` : ''}</span></li>`).join('')}</ul>` : ''}</li>`;
+  }).join('');
+  const ses = tb.sessions.map((s) => {
+    const cyc = P.CYCLES[s.type], r = P.rang(s);
+    return `<div class="ses"><strong>${P.nomSession(s)}</strong><span class="pastilles" aria-hidden="true">${cyc.map((_, i) => `<i class="${i < r ? 'fait' : i === r ? 'ici' : ''}"></i>`).join('')}</span>
+      <span>${P.ETATS[s.etat]}, étape ${r + 1} sur ${cyc.length} ; ensuite : ${P.ETATS[cyc[r + 1]].toLowerCase()}</span></div>`;
+  }).join('');
+  const i = tb.indicateurs;
+  return `<div class="page arrive">${tete}<ul class="file">${sujets}</ul>
+    <div class="bas-page"><section class="bloc"><h2>Sessions de l'année</h2>${ses}</section>
+      <section class="bloc"><h2>Indicateurs clés</h2><div class="chiffres"><div><strong>${i.inscrits}</strong><span>étudiants inscrits</span></div>
+        <div><strong>${P.pct(i.payantsS1, i.inscrits)} %</strong><span>payants au semestre 1 (${i.payantsS1})</span></div><div><strong>${P.pct(i.payantsS2, i.inscrits)} %</strong><span>payants au semestre 2 (${i.payantsS2})</span></div></div></section></div></div>`;
+}
+function lierAccueil() {
+  $$('#contenu [data-d]').forEach((b) => b.addEventListener('click', () => {
+    const l = $('#d' + b.dataset.d); l.hidden = !l.hidden; b.setAttribute('aria-expanded', String(!l.hidden));
+    b.firstChild.textContent = `${l.hidden ? 'Voir' : 'Masquer'} les ${l.children.length} matières`;
+  }));
+}
+function etudiants(sil) {
+  return `<div class="page" style="max-width:none"><div class="tete"><h1 class="titre">Étudiants</h1><p>365 étudiants inscrits en 2026-2027.</p></div>
+    <section class="bloc" style="padding:0;overflow:hidden"><div class="outils"><span class="rech">${ic('search')}Matricule, nom ou prénom</span>
+      <div class="niv" role="group" aria-label="Niveau">${['Tous', 'L1', 'L2', 'L3', 'M1', 'M2'].map((x, k) => `<button aria-pressed="${k === 0}">${x}</button>`).join('')}</div></div>
+      ${P.tableEtudiants(sil)}<div class="pagin"><span>1 à 10 sur 365</span><span>${ic('chevron_left')} ${ic('chevron_right')}</span></div></section></div>`;
+}
+function versApplication(actif, ecran, { anime = false, silhouette = 0, apres = () => {} } = {}) {
+  rendreNav(actif);
+  P.mode(st, 'app', anime);
+  const c = $('#contenu');
+  const fin = () => { c.innerHTML = ecran(false); apres(); };
+  if (silhouette) { c.innerHTML = ecran(true); P.plusTard(fin, silhouette); } else fin();
+  c.scrollTop = 0;
+}
+function deconnecter() { rendreConnexion('deconnecte'); P.mode(st, 'login', true); }
+
+P.scenario({
+  nom: 'v5 Guichet', fichier: 'parcours-v5-guichet.html',
+  police: "Atkinson Hyperlegible Next pour tout : dessinée pour que chaque caractère se distingue (0 et O, 1, l et I). Sa version à chasse fixe pour les matricules et les codes de matières. Fichiers servis par l'application, licence OFL.",
+  etapes: [
+    { titre: 'Démarrage', resume: "Le nom de la faculté occupe l'écran ; le filet d'or avance en bas pendant le chargement.",
+      idee: "L'identité de la faculté en très grand, alignée à gauche comme un en-tête de guichet. Le filet d'or au bas de la zone verte sert de barre de chargement ; il deviendra la couture entre la zone verte et le formulaire.",
+      utilise: ["Logos et noms de l'en-tête public", "Affiché depuis index.html avant le chargement du code : aucune route nouvelle"],
+      entrer: () => { rendreSplash(); P.mode(st, 'splash', false); P.plusTard(() => P.aller(1, { depuisSplash: true }), 2700); } },
+    { titre: 'Connexion', resume: 'La zone verte remonte ; le formulaire tient sur une seule ligne, comme à un guichet.',
+      idee: "L'application ne sert que sur des écrans larges (1366 pixels au moins) : le formulaire tient sur une ligne, identifiant, mot de passe et bouton, et se lit d'un coup d'œil. Messages au-dessus, aide en dessous.",
+      essai: "N'importe quel identifiant. Mot de passe « essai » pour entrer, « premier » pour le mot de passe provisoire, « inactif » pour un compte désactivé, autre chose pour l'erreur (trois fois : blocage).",
+      utilise: ["En-tête public : noms, sigles, lignes d'en-tête, logos", "Réponses de la connexion : identifiants refusés, TROP_DE_TENTATIVES avec l'heure, COMPTE_INACTIF", 'Textes de e01 en français et en anglais'],
+      entrer: (o) => { rendreConnexion(); P.mode(st, 'login', !!o.depuisSplash); $('#ident')?.focus(); } },
+    { titre: 'Premier accès', resume: 'Même ligne pour le nouveau mot de passe ; les quatre règles en dessous.',
+      idee: 'Mêmes proportions que la connexion. Les quatre règles existantes sont alignées sous les deux champs, avec leur jauge.',
+      utilise: ['Changement obligatoire du mot de passe provisoire (PageMotDePasse) et ses quatre critères'],
+      entrer: (o) => { rendreMotDePasse(); P.mode(st, 'login', !!o.garder); $('#n1').focus(); } },
+    { titre: 'À faire', resume: 'La zone verte se replie en barre de navigation ; la page d\'accueil est la file de travail.',
+      idee: "Pas de menu latéral : la zone verte se replie et devient la barre du haut, avec les entrées du menu auxquelles le compte a droit. Toute la largeur va au travail. L'accueil est une file : un sujet par ligne, le nombre, l'écran où le traiter, et le détail par matière quand le serveur le donne. Sessions et indicateurs suivent, plus bas.",
+      utilise: ['GET /tableau-de-bord : cartes (compteur, écran, filtres, détails), sessions (état), indicateurs (droit F-47)', 'Libellés e02 et états de session de fr.json', 'Menu filtré par les droits (menu.ts), présenté à plat ; « Évaluations » garde ses sous-entrées dans une liste déroulante'],
+      entrer: (o) => versApplication('Tableau de bord', accueil, { anime: !!o.depuisConnexion, silhouette: o.direct ? 0 : 1200, apres: lierAccueil }) },
+    { titre: 'Étudiants', resume: 'Toute la largeur pour la liste ; les silhouettes gardent la place des lignes.',
+      idee: "Sans menu latéral, la liste gagne 240 pixels : toutes les colonnes tiennent sans retour à la ligne. Matricules en chasse fixe.",
+      utilise: ['GET /etudiants (LigneEtudiant) : matricule, identité, âge, inscription, paiement (droit F-14), secours non confirmé'],
+      entrer: () => versApplication('Étudiants', etudiants, { silhouette: 1100 }) },
+    { titre: 'Déconnexion', resume: 'Menu du compte en haut à droite ; la barre redescend et redevient la zone de connexion.',
+      idee: "Le compte (nom, profil, langue, déconnexion) est regroupé derrière les initiales, en haut à droite. La sortie fait le chemin inverse de l'entrée.",
+      utilise: ["Déconnexion existante ; le message demande seulement un paramètre dans l'adresse de /connexion"],
+      entrer: () => { versApplication('Tableau de bord', accueil, { apres: lierAccueil }); rendreNav('Tableau de bord', 'compte'); P.plusTard(() => $('#sortir')?.classList.add('survol'), 700); P.plusTard(deconnecter, 1500); } },
+    { titre: 'Session expirée', resume: 'Retour à la connexion avec le message existant, en or.',
+      idee: "Le message est une information, pas une faute : en or, au-dessus de la ligne du formulaire. Après connexion, l'application revient à la page demandée.",
+      utilise: ['Redirection existante vers /connexion?expiree=1&retour=…', 'Texte e01.sessionExpiree'],
+      entrer: () => { rendreConnexion('expiree'); P.mode(st, 'login', false); } },
+  ],
+});
+</script>
+</body>
+</html>

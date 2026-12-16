@@ -50,6 +50,8 @@
 
 ## Réalisation de l'interface (12/12/2026)
 
+Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, titres en serif, badges en pastilles, champs arrondis ; phrase-résumé sous le titre (formations de l'année, UE, matières et crédits de la formation choisie) ; codes d'UE, de matière et de branche en chasse fixe ; intitulé de l'UE en serif avec « crédits · semestre » et son badge ; contour doré des UE incohérentes rétabli ; vue Années : phrase « N années, l'année ouverte ».
+
 Écran porté sur les routes du module `parametrage` (`/annees` et ses actions `valider`, `cloturer`, `dupliquer` ; `/formations`, `/formations/{id}/ues`, `/ues/{id}`, `/ues/{id}/matieres`, `/matieres/{id}`, `/formations/{id}/valider-maquette`). Écarts avec la fiche et les maquettes V06 à V08 :
 
 - **Impression et export** (année, maquette) : retirés, le serveur n'a pas de route d'export pour ces vues.

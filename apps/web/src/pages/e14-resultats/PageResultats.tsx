@@ -9,15 +9,18 @@ import { useDroits } from '../../droits/useDroits';
 import { PageHeader } from '../../layout/PageHeader';
 import { useLibelleSession } from '../e13-suivi-session/useLibelleSession';
 import { BandeauStatistiques } from './BandeauStatistiques';
+import { ChoixVue } from './ChoixVue';
 import { FiltresResultats } from './FiltresResultats';
+import classes from './resultats.module.css';
 import { TableauMatiere } from './TableauMatiere';
 import { TableauSemestre } from './TableauSemestre';
 import { TableauUe } from './TableauUe';
 import { useFiltresResultats } from './useFiltresResultats';
 
 /**
- * É-14 Résultats (/resultats, /sessions/:sessionId/resultats; mockup V32): consult the results produced by the
- * engine by matière, UE or semester. Nothing is entered nor recomputed here (invariant 6).
+ * É-14 Résultats (/resultats, /sessions/:sessionId/resultats; v3): consult the results produced by the engine by
+ * matière, UE or semester: the four head counts, then the list with its filters and view, its legend under it.
+ * Nothing is entered nor recomputed here (invariant 6).
  */
 export function PageResultats() {
   const { t } = useTranslation();
@@ -25,7 +28,7 @@ export function PageResultats() {
   const { sessionId } = useParams();
   const libelle = useLibelleSession();
   const filtres = useFiltresResultats(sessionId);
-  const { session, formation, ue, ueOption, matiere, vue, parMatiere, parUe } = filtres;
+  const { annee, sessions, session, formation, ue, ueOption, matiere, vue, parMatiere, parUe } = filtres;
   const courant = vue === 'matiere' ? parMatiere : parUe;
   const legende = t('e14.legende.texte');
 
@@ -58,10 +61,26 @@ export function PageResultats() {
       ]
     : [{ label: t('e14.titre') }];
 
+  const horsPerimetre = vue === 'matiere' && !!parMatiere.data?.execution && parMatiere.data.matieres.length === 0;
+  const sousTitre = session
+    ? t('e14.sousTitre', { session: libelle.long(session) })
+    : sessionId || !annee
+      ? undefined
+      : sessions.length > 0
+        ? t('e14.sousTitreChoix', { count: sessions.length, annee: annee.libelle })
+        : can('F-27')
+          ? t('e14.sousTitreAucune', { annee: annee.libelle })
+          : undefined;
+  const barre = {
+    filters: <FiltresResultats filtres={filtres} sessionId={sessionId} />,
+    actions: <ChoixVue filtres={filtres} />,
+  };
+
   return (
     <>
       <PageHeader
         title={t('e14.titre')}
+        subtitle={sousTitre}
         breadcrumbs={fil}
         actions={
           can('F-29', 'E') &&
@@ -76,21 +95,26 @@ export function PageResultats() {
           ))
         }
       />
-      <FiltresResultats filtres={filtres} sessionId={sessionId} />
       {courant.error && <Banner tone="danger">{errorMessage(courant.error)}</Banner>}
-      {!sessionId ? (
-        <EmptyState title={t('e14.sansSession.titre')} text={t('e14.sansSession.texte')} />
-      ) : vue === 'matiere' && parMatiere.data?.execution && parMatiere.data.matieres.length === 0 ? (
-        <EmptyState title={t('e14.horsPerimetre.titre')} text={t('e14.horsPerimetre.texte')} />
+      {!sessionId || horsPerimetre ? (
+        <section className="fseg-carte" aria-label={t('e14.tableau.aria')}>
+          <div className={classes.barre}>
+            {barre.filters}
+            {sessionId && barre.actions}
+          </div>
+          {!sessionId ? (
+            <EmptyState icon="fact_check" title={t('e14.sansSession.titre')} text={t('e14.sansSession.texte')} />
+          ) : (
+            <EmptyState icon="fact_check" title={t('e14.horsPerimetre.titre')} text={t('e14.horsPerimetre.texte')} />
+          )}
+        </section>
       ) : (
         <>
           <BandeauStatistiques statistiques={statistiques} />
           {vue === 'matiere' && (
-            <TableauMatiere matiere={matiere} lignes={lignesMatiere} loading={parMatiere.isLoading} legende={legende} />
+            <TableauMatiere matiere={matiere} lignes={lignesMatiere} loading={parMatiere.isLoading} {...barre} />
           )}
-          {vue === 'ue' && (
-            <TableauUe ue={ue} lignes={parUe.data?.lignes ?? []} loading={parUe.isLoading} legende={legende} />
-          )}
+          {vue === 'ue' && <TableauUe ue={ue} lignes={parUe.data?.lignes ?? []} loading={parUe.isLoading} {...barre} />}
           {vue === 'semestre' && (
             <TableauSemestre
               formation={parUe.data?.formation.intitule ?? formation?.libelle}
@@ -98,9 +122,10 @@ export function PageResultats() {
               ues={parUe.data?.ues ?? []}
               lignes={parUe.data?.lignes ?? []}
               loading={parUe.isLoading}
-              legende={legende}
+              {...barre}
             />
           )}
+          <p className={classes.legende}>{legende}</p>
         </>
       )}
     </>

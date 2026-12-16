@@ -29,7 +29,7 @@ import { libelleVersion, TONS_STATUT } from './libellesVersion';
 import { TesterRegle } from './TesterRegle';
 
 /**
- * É-04 — rule set of the year (V09): every value comes from `JeuRegles.parametres` (invariant 7). The manager (F-05 E)
+ * É-04 — rule set of the year (V09, v3 look): every value comes from `JeuRegles.parametres` (invariant 7). The manager (F-05 E)
  * saves a draft and submits it; the head of exams (F-05 V) validates it; the previous version is kept (« Remplacée »),
  * or frozen when marks exist (« Figée »).
  */
@@ -124,11 +124,35 @@ export function PageRegles() {
     );
   const erreur = creer.error ?? modifier.error ?? soumettre.error ?? (confirmerValidation ? null : valider.error);
   const titre = t('e04.titreAnnee', { annee: annee?.libelle ?? '' });
+  // Sentence under the title (v3): status and version shown, with the way back to the current version.
+  const sousTitre = affichee && annee && (
+    <span className={classes.sousTitre}>
+      <StatusBadge
+        tone={TONS_STATUT[affichee.statut]}
+        icon={affichee.statut === 'FIGEE' ? <Icon name="lock" size={14} /> : undefined}
+      >
+        {t(`e04.statuts.${affichee.statut}`)}
+      </StatusBadge>
+      <span>
+        {t('e04.sousTitre', {
+          version: libelleVersion(annee.libelle, affichee.numero),
+          date: formatDate(affichee.dateEffet),
+          auteur: affichee.creePar ?? '—',
+        })}
+      </span>
+      {affichee.id !== versionAffichee(versions, null)?.id && (
+        <Button size="compact-sm" variant="subtle" onClick={() => changerParam('version', null)}>
+          {t('e04.revenirVersionCourante')}
+        </Button>
+      )}
+    </span>
+  );
 
   return (
     <>
       <PageHeader
         title={titre}
+        subtitle={sousTitre || undefined}
         breadcrumbs={[{ label: t('menu.parametrage') }, { label: titre }]}
         actions={
           affichee && (
@@ -185,26 +209,6 @@ export function PageRegles() {
         </section>
       ) : (
         <>
-          <div className={classes.titreStatut}>
-            <StatusBadge
-              tone={TONS_STATUT[affichee.statut]}
-              icon={affichee.statut === 'FIGEE' ? <Icon name="lock" size={14} /> : undefined}
-            >
-              {t(`e04.statuts.${affichee.statut}`)}
-            </StatusBadge>
-            <span className={classes.liste}>
-              {t('e04.versionDu', {
-                version: libelleVersion(annee.libelle, affichee.numero),
-                date: formatDate(affichee.dateEffet),
-                auteur: affichee.creePar ?? '—',
-              })}
-            </span>
-            {affichee.id !== versionAffichee(versions, null)?.id && (
-              <Button size="xs" variant="subtle" onClick={() => changerParam('version', null)}>
-                {t('e04.revenirVersionCourante')}
-              </Button>
-            )}
-          </div>
           {statut === 'EN_ATTENTE' && can('F-05', 'E') && <Banner tone="info">{t('e04.raisons.soumise')}</Banner>}
           {statut === 'FIGEE' && can('F-05', 'E') && <Banner tone="warning">{t('e04.figeeTexte')}</Banner>}
           <ModalError error={erreur} onReload={() => jeux.refetch()} />

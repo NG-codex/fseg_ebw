@@ -10,6 +10,7 @@ import type { EffetRecu } from './apercuRecu';
 import { nomComplet } from './libelles';
 import classes from './PageInscriptions.module.css';
 import { AUTRE_BANQUE, useFormulaireRecu } from './useFormulaireRecu';
+import { ChampDate } from '../../components/ChampDate';
 
 type Props = {
   opened: boolean;
@@ -171,12 +172,11 @@ export function FenetreRecu({ opened, situation, onClose, onSaved }: Props) {
           {...form.getInputProps('montant')}
           error={error('montant')}
         />
-        <TextInput
+        <ChampDate
           className={classes.span6}
-          type="date"
           label={t('e07.recu.date')}
-          min={bornes.min || undefined}
-          max={bornes.max}
+          minDate={bornes.min || undefined}
+          maxDate={bornes.max}
           {...form.getInputProps('datePaiement')}
           error={error('datePaiement')}
         />

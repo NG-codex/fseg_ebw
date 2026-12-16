@@ -1,85 +1,77 @@
-/* É-14 Résultats (mockup V32): filter card, four head counts, table with engine values. */
+/* É-14 Résultats (v3): four head counts, then the list with its filters and view in its card, the legend under it. */
+
+/* Filters, in the card of the list (or of the empty state). */
 .filtres {
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
-  background: var(--fseg-surface-card);
-  padding: 16px;
+  flex: 1;
   display: flex;
-  align-items: flex-end;
-  gap: 12px;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
 }
-.filtre {
+.barre {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--fseg-border-subtle);
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.filtre :global(.mantine-Select-label) {
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 600;
-  letter-spacing: 0.2px;
-  color: var(--fseg-ink-secondary);
-  margin-bottom: 6px;
-}
-.mode {
-  margin-left: auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
 }
 
+/* Head counts. */
 .stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  gap: clamp(16px, 1.6vw, 24px);
 }
 .stat {
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  box-shadow: var(--fseg-ombre-carte);
+  border-radius: var(--fseg-radius-carte);
   background: var(--fseg-surface-card);
-  padding: 16px;
+  padding: 18px 22px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 .statReussite {
-  border-color: var(--fseg-success-border);
   background: var(--fseg-success-bg);
 }
 .statLibelle {
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 14px;
+  line-height: 20px;
   font-weight: 600;
-  letter-spacing: 0.2px;
   color: var(--fseg-ink-secondary);
 }
 .statValeur {
-  font-size: 24px;
-  line-height: 32px;
-  font-weight: 700;
-  color: var(--fseg-on-surface);
+  font-family: var(--fseg-font-titre);
+  font-size: 32px;
+  line-height: 38px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--fseg-forest-dark);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
-.statValides .statValeur {
-  color: var(--fseg-primary);
-}
+.statValides .statValeur,
 .statReussite .statValeur {
-  color: var(--fseg-on-success-bg);
+  color: var(--fseg-primary);
 }
 
+/* Cells. */
 .matricule {
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 600;
-  letter-spacing: 0.4px;
-  color: var(--fseg-primary);
+  font-size: 14px;
+  white-space: nowrap;
 }
 .nom {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  font-weight: 500;
+  gap: 6px 10px;
 }
 .legende {
+  margin: -8px 4px 0;
   font-size: 13px;
+  line-height: 18px;
   color: var(--fseg-ink-secondary);
 }
 
@@ -89,10 +81,11 @@
   justify-content: flex-end;
   gap: 4px;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .deliberee {
   color: var(--fseg-primary);
-  font-weight: 600;
+  font-weight: 700;
 }
 .nonValidee {
   color: var(--fseg-danger);
@@ -101,14 +94,14 @@
   color: var(--fseg-ink-secondary);
 }
 .compensation {
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 700;
   color: var(--fseg-ink-secondary);
 }
 .lettre {
   display: block;
   text-align: center;
-  font-weight: 600;
+  font-weight: 700;
 }
 .centre {
   display: block;

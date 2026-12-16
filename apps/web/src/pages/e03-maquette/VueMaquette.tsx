@@ -69,11 +69,33 @@ export function VueMaquette() {
     .find((x) => x.m.id === ficheMatiere.value);
   const ueNouvelleMatiere = triees.find((u) => u.id === nouvelleMatiere.value);
   const ueEditee = editionUe.value === 'nouvelle' ? null : triees.find((u) => u.id === editionUe.value);
+  const formationCourte = formation
+    ? `${localized(formation.niveau.libelle, formation.niveau.libelleEn)} – ${formation.specialite?.code ?? formation.filiere.code}`
+    : '';
+  const nbMatieres = triees.reduce((n, u) => n + u.matieres.length, 0);
+  const totalCredits = formatDecimal(sommeDecimaux(triees.map((u) => u.credits)));
+  // Summary sentence (v3): formations of the year, then the selected maquette in figures.
+  const sousTitre = label
+    ? [
+        t('e03.maquette.sousTitre', { count: liste.length, n: formatNumber(liste.length), annee: label }),
+        formation && triees.length > 0
+          ? t('e03.maquette.resume', {
+              formation: formationCourte,
+              ues: t('e03.maquette.nbUes', { count: triees.length, n: formatNumber(triees.length) }),
+              matieres: t('e03.maquette.nbMatieres', { count: nbMatieres, n: formatNumber(nbMatieres) }),
+              credits: t('e03.maquette.credits', { n: totalCredits }),
+            })
+          : null,
+      ]
+        .filter(Boolean)
+        .join(' ')
+    : undefined;
 
   return (
     <>
       <PageHeader
         title={t('e03.maquette.titre', { annee: label ?? '' })}
+        subtitle={formations.isLoading ? undefined : sousTitre}
         breadcrumbs={[{ label: t('menu.parametrage') }, { label: t('e03.maquette.titre', { annee: label ?? '' }) }]}
         actions={
           <>
@@ -150,7 +172,6 @@ export function VueMaquette() {
               <section className={classes.carte}>
                 <div className={classes.enteteMaquette}>
                   <div>
-                    <div className={classes.surtitre}>{t('e03.maquette.surtitre', { annee: label ?? '' })}</div>
                     <h2 className={classes.titreFormation}>{nomFormation(formation)}</h2>
                     {sansResponsable > 0 && (
                       <div className={classes.signal}>
@@ -207,13 +228,11 @@ export function VueMaquette() {
                 <section className={`${classes.carte} ${classes.total}`}>
                   <span>
                     {t('e03.maquette.totalAnnuel', {
-                      formation: `${localized(formation.niveau.libelle, formation.niveau.libelleEn)} – ${formation.specialite?.code ?? formation.filiere.code}`,
+                      formation: formationCourte,
                       semestres: semestres.join(t('e03.maquette.et')),
                     })}
                   </span>
-                  <span className={classes.totalValeur}>
-                    {t('e03.maquette.credits', { n: formatDecimal(sommeDecimaux(triees.map((u) => u.credits))) })}
-                  </span>
+                  <span className={classes.totalValeur}>{t('e03.maquette.credits', { n: totalCredits })}</span>
                 </section>
               )}
             </div>

@@ -28,7 +28,7 @@ export function DerniersEnTetes({ recents }: { recents: EnTeteRecent[] }) {
           <tbody>
             {recents.map((r) => (
               <tr key={r.numeroAnonymat}>
-                <td className={classes.numero}>{r.numeroAnonymat}</td>
+                <td className={`fseg-code ${classes.numero}`}>{r.numeroAnonymat}</td>
                 <td>
                   <BadgesSignalement signalements={r.signalements} />
                 </td>

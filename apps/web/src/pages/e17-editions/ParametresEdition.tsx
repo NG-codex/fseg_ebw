@@ -63,7 +63,7 @@ export function ParametresEdition(props: Props) {
           ))}
           {document.languesPermises.length > 1 && (
             <Stack gap={4}>
-              <Text component="span" fz={12} fw={600} lh="16px" id="e17-langue">
+              <Text component="span" fz={13} fw={600} lh="18px" id="e17-langue">
                 {t('e17.langue.titre')}
               </Text>
               <SegmentedControl
@@ -77,12 +77,12 @@ export function ParametresEdition(props: Props) {
             </Stack>
           )}
           {document.confidentiel && (
-            <Text fz={12} c="var(--fseg-on-info-bg)">
+            <Text fz={13} c="var(--fseg-on-info-bg)">
               {t('e17.parametres.confidentiel')}
             </Text>
           )}
           {document.definitiveImposee ? (
-            <Text fz={12} c="var(--fseg-ink-secondary)">
+            <Text fz={13} c="var(--fseg-ink-secondary)">
               {t('e17.definitif.impose')}
             </Text>
           ) : (
@@ -100,7 +100,7 @@ export function ParametresEdition(props: Props) {
             {document.formats.includes('pdf') && (
               <>
                 <Button
-                  style={{ flex: 1 }}
+                  className={classes.boutonPrincipal}
                   leftSection={<Icon name="picture_as_pdf" size={20} />}
                   loading={enCours('apercu')}
                   disabled={props.enCours && !enCours('apercu')}

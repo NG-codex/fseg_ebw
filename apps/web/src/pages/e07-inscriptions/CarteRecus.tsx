@@ -34,7 +34,7 @@ export function CarteRecus({ situation, onglet, onOngletChange, onOpen, highligh
   return (
     <section aria-labelledby={titleId} className={classes.tableCard}>
       <div className={classes.tableHead}>
-        <h2 id={titleId} className={classes.headline}>
+        <h2 id={titleId} className={`fseg-titre ${classes.headline}`}>
           {t('e07.recus.titre')}
         </h2>
         <span className={classes.count}>{t('e07.recus.compte', { count: paiements.length })}</span>

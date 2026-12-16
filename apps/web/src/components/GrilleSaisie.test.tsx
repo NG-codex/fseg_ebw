@@ -49,7 +49,7 @@ describe('GrilleSaisie', () => {
     expect(await screen.findByText(/Enregistré à \d\d:\d\d/)).toBeInTheDocument();
   });
 
-  it('outlines an invalid mark, explains it under the grid and does not save it', async () => {
+  it('outlines an invalid mark, explains it above the grid and does not save it', async () => {
     const onSave = renderGrid();
     const input = screen.getByLabelText('note-AN-0003');
     fireEvent.change(input, { target: { value: '21' } });
@@ -74,9 +74,24 @@ describe('GrilleSaisie', () => {
     renderGrid(onSave);
     fireEvent.change(screen.getByLabelText('note-AN-0001'), { target: { value: '15' } });
     await act(() => vi.advanceTimersByTimeAsync(900));
-    const retry = await screen.findByRole('button', { name: 'Erreur — réessayer' });
+    const retry = await screen.findByRole('button', { name: "Échec de l'enregistrement — réessayer" });
     expect(screen.getByLabelText('note-AN-0001')).toHaveValue('15');
     await act(async () => fireEvent.click(retry));
     expect(onSave).toHaveBeenCalledTimes(2);
+  });
+
+  it('asks before the tab is closed while input is not saved yet', async () => {
+    renderGrid();
+    const avant = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(avant);
+    expect(avant.defaultPrevented).toBe(false);
+    fireEvent.change(screen.getByLabelText('note-AN-0002'), { target: { value: '11' } });
+    const pendant = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(pendant);
+    expect(pendant.defaultPrevented).toBe(true);
+    await act(() => vi.advanceTimersByTimeAsync(900));
+    const apres = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(apres);
+    expect(apres.defaultPrevented).toBe(false);
   });
 });

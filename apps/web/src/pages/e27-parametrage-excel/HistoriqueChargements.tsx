@@ -11,16 +11,19 @@ import { StatusBadge } from '../../components/StatusBadge';
 import { TableauListe } from '../../components/TableauListe';
 import { formatDateTime, formatNumber } from '../../i18n/formats';
 import { elementsAppliques } from './analyse';
+import classes from './e27.module.css';
 
 type Props = {
   /** Number of loadings shown (the most recent), or every loading. */
   limite?: number;
   /** Reopens a loading still under analysis. */
   onOuvrir: (id: string) => void;
+  /** The history page: its title and total are already in the page header. */
+  sansTitre?: boolean;
 };
 
 /** History of the loadings (V50): date, author, file, year, result, report (`GET /imports?type=PARAMETRAGE`). */
-export function HistoriqueChargements({ limite, onOuvrir }: Props) {
+export function HistoriqueChargements({ limite, onOuvrir, sansTitre = false }: Props) {
   const { t } = useTranslation();
   const { data = [], isLoading } = useLotsImport({ type: 'PARAMETRAGE' });
   const lots = useMemo(
@@ -33,7 +36,7 @@ export function HistoriqueChargements({ limite, onOuvrir }: Props) {
         id: 'date',
         header: t('e27.historique.date'),
         accessorFn: (l) => l.creeLe,
-        cell: ({ row }) => formatDateTime(row.original.creeLe),
+        cell: ({ row }) => <span className={classes.nowrap}>{formatDateTime(row.original.creeLe)}</span>,
       },
       { id: 'auteur', header: t('e27.historique.auteur'), accessorFn: (l) => l.auteur },
       { id: 'fichier', header: t('e27.historique.fichier'), accessorFn: (l) => l.nomFichier },
@@ -79,8 +82,8 @@ export function HistoriqueChargements({ limite, onOuvrir }: Props) {
 
   return (
     <TableauListe
-      title={t('e27.historique.titre')}
-      count={t('e27.historique.compte', { count: data.length, n: formatNumber(data.length) })}
+      title={sansTitre ? undefined : t('e27.historique.titre')}
+      count={sansTitre ? undefined : t('e27.historique.compte', { count: data.length, n: formatNumber(data.length) })}
       actions={
         limite !== undefined && data.length > limite ? (
           <Button component={Link} to="/parametrage/fichier/historique" size="xs" variant="subtle">

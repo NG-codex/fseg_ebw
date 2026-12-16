@@ -1,29 +1,30 @@
-/* É-04 (mockup V09): collapsible sections on the left, trial box and version history on the right. */
-.titreStatut {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
+/* É-04 (mockup V09, v3 look): collapsible sections on the left, trial box and version history on the right. */
+.sousTitre > :first-child {
+  margin-right: 10px;
+}
+.sousTitre > button {
+  margin-left: 6px;
 }
 .disposition {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 368px;
-  gap: 24px;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 30%);
+  gap: clamp(16px, 1.6vw, 24px);
   align-items: start;
 }
 .colonne {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
   min-width: 0;
 }
 .paire {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 14px;
 }
 .section {
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  box-shadow: var(--fseg-ombre-carte);
+  border-radius: var(--fseg-radius-carte);
   background: var(--fseg-surface-card);
   overflow: hidden;
 }
@@ -31,7 +32,7 @@
   width: 100%;
   border: 0;
   background: none;
-  padding: 14px 20px;
+  padding: 16px 22px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -40,26 +41,38 @@
   font: inherit;
   text-align: left;
 }
+.sectionEntete:focus-visible {
+  outline: 2px solid var(--fseg-primary);
+  outline-offset: -2px;
+}
 .sectionTitre {
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 16px;
-  line-height: 24px;
+  font-size: 20px;
+  line-height: 26px;
   font-weight: 600;
-  color: var(--fseg-primary);
+  white-space: nowrap;
+  color: var(--fseg-forest-dark);
+  font-family: var(--fseg-font-titre);
+  letter-spacing: -0.015em;
 }
 .sectionResume {
   display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
-  gap: 10px;
+  gap: 6px 10px;
+  min-width: 0;
   font-size: 13px;
+  text-align: right;
   color: var(--fseg-ink-secondary);
   font-variant-numeric: tabular-nums;
 }
 .sectionCorps {
-  padding: 16px 20px 20px;
-  border-top: 1px solid var(--fseg-border-hairline);
+  padding: 18px 22px 22px;
+  border-top: 1px solid var(--fseg-border-subtle);
 }
 .grille3 {
   display: grid;
@@ -75,58 +88,56 @@
 }
 .etiquetteBadge {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  width: 100%;
+  gap: 4px 8px;
 }
 .totalTd input {
-  background: var(--fseg-surface-muted) !important;
-  font-weight: 600;
+  background: var(--fseg-surface) !important;
+  font-family: var(--mantine-font-family-monospace);
+  font-weight: 700;
   color: var(--fseg-primary) !important;
   opacity: 1 !important;
-  letter-spacing: 0.4px;
 }
 .bareme {
   width: 100%;
   border-collapse: collapse;
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
   font-variant-numeric: tabular-nums;
 }
 .bareme th {
   padding: 10px 16px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--fseg-primary);
-  background: var(--fseg-surface);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--fseg-ink-secondary);
+  background: var(--fseg-surface-card);
   border-bottom: 1px solid var(--fseg-border-hairline);
   text-align: left;
 }
 .bareme td {
   padding: 9px 16px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--fseg-on-surface);
   border-bottom: 1px solid var(--fseg-border-subtle);
 }
-.bareme tbody tr:nth-child(even) td {
-  background: var(--fseg-surface);
+.bareme tbody tr:last-child td {
+  border-bottom: 0;
 }
 .cote {
-  font-weight: 600;
+  font-weight: 700;
 }
 .coteEchec {
   composes: cote;
   color: var(--fseg-danger);
 }
 .carte {
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  box-shadow: var(--fseg-ombre-carte);
+  border-radius: var(--fseg-radius-carte);
   background: var(--fseg-surface-card);
-  padding: 20px;
+  padding: 20px 22px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 .carteTitre {
   display: flex;
@@ -136,10 +147,12 @@
 }
 .carteTitre h2 {
   margin: 0;
-  font-size: 16px;
-  line-height: 24px;
+  font-size: 22px;
+  line-height: 28px;
   font-weight: 600;
-  color: var(--fseg-primary);
+  color: var(--fseg-forest-dark);
+  font-family: var(--fseg-font-titre);
+  letter-spacing: -0.015em;
 }
 .resultat {
   display: flex;
@@ -147,21 +160,23 @@
   justify-content: space-between;
   gap: 12px;
   padding: 14px 16px;
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--fseg-surface);
+  box-shadow: inset 0 0 0 1px var(--fseg-border-subtle);
 }
 .resultatLibelle {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--fseg-ink-secondary);
 }
 .resultatNote {
-  font-size: 24px;
-  line-height: 32px;
-  font-weight: 700;
+  font-family: var(--fseg-font-titre);
+  font-size: 32px;
+  line-height: 38px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
   color: var(--fseg-primary);
-  letter-spacing: 0.4px;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .resultatDroite {
   display: flex;
@@ -172,21 +187,21 @@
 .historique {
   width: 100%;
   border-collapse: collapse;
-  border: 1px solid var(--fseg-border-hairline);
   font-variant-numeric: tabular-nums;
 }
 .historique th {
   padding: 10px 12px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--fseg-primary);
-  background: var(--fseg-surface);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--fseg-ink-secondary);
+  background: var(--fseg-surface-card);
   border-bottom: 1px solid var(--fseg-border-hairline);
   text-align: left;
 }
 .historique td {
   padding: 10px 12px;
-  font-size: 13px;
+  font-size: 14px;
+  white-space: nowrap;
   color: var(--fseg-on-surface);
   border-bottom: 1px solid var(--fseg-border-subtle);
 }
@@ -194,13 +209,18 @@
   cursor: pointer;
 }
 .historique tbody tr:hover td {
-  background: var(--fseg-primary-container);
+  background: var(--fseg-surface);
+}
+.historique tbody tr:focus-visible {
+  outline: 2px solid var(--fseg-primary);
+  outline-offset: -2px;
 }
 .versionActive td {
   background: var(--fseg-primary-container);
 }
 .version {
-  font-weight: 600;
+  font-family: var(--mantine-font-family-monospace);
+  font-weight: 700;
   color: var(--fseg-primary);
 }
 .liste {

@@ -27,3 +27,27 @@ export function lienCarte(carte: Pick<Carte, 'ecran' | 'filtres'>): string | nul
   const query = new URLSearchParams(carte.filtres).toString();
   return query ? `${path}?${query}` : path;
 }
+
+/** Menu entry of each target screen (translation key under "menu."), named under the card. */
+const MENUS: Record<string, string> = {
+  'E-03': 'anneesMaquettes',
+  'E-04': 'regles',
+  'E-05': 'etudiants',
+  'E-06': 'etudiants',
+  'E-07': 'inscriptions',
+  'E-09': 'notesTd',
+  'E-10': 'entetes',
+  'E-11': 'saisieNotes',
+  'E-12': 'controle',
+  'E-19': 'enseignantsSalles',
+  'E-20': 'comptes',
+  'E-21': 'etablissement',
+  'E-22': 'parcours',
+  'E-25': 'inscriptions',
+};
+
+/** Translation key of the screen where a card is handled ("menu.controle"), or null if unknown. */
+export function menuCarte(carte: Pick<Carte, 'ecran'>): string | null {
+  const cle = MENUS[carte.ecran];
+  return cle ? `menu.${cle}` : null;
+}

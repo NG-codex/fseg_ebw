@@ -1,67 +1,71 @@
 import { NativeSelect } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
-import { useDeconnexion, useMoi } from '../api/moi';
+import { useTableauDeBord } from '../api/tableauDeBord';
 import { APERCU } from '../apercu/apercu';
+import { etapesCycle, rangDansCycle, sessionCourante } from '../components/cycleSession';
 import { Icon } from '../components/Icon';
 import { useAnnee } from '../context/annee';
-import { localized } from '../i18n/formats';
 import classes from './AppHeader.module.css';
 import { LanguageSwitch } from './LanguageSwitch';
-import { initiales, nomCourt } from './nomUtilisateur';
+import { RechercheRapide } from './RechercheRapide';
 
-/** 64 px header: application name, academic year, FR | EN, user and profiles, sign-out. */
+/** 64 px header (v3): academic year (a choice when there are several), the session the year is at, quick search, FR | EN. */
 export function AppHeader() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const { data: moi } = useMoi();
   const { annees, annee, label, select } = useAnnee();
-  const deconnexion = useDeconnexion();
 
   return (
     <header className={classes.header}>
-      <span className={classes.appName}>{t('gabarit.nomApplication')}</span>
-      <div className={classes.right}>
-        {annees.length > 1 ? (
-          <NativeSelect
-            aria-label={t('gabarit.anneeAcademique')}
-            value={annee?.id ?? ''}
-            onChange={(e) => select(e.currentTarget.value)}
-            data={annees.map((a) => ({ value: a.id, label: t('gabarit.annee', { code: a.libelle }) }))}
-            rightSection={<Icon name="expand_more" size={18} />}
-            styles={{ input: { fontWeight: 600 } }}
-          />
-        ) : (
-          label && <span className={classes.year}>{t('gabarit.annee', { code: label })}</span>
-        )}
+      {annees.length > 1 ? (
+        <NativeSelect
+          aria-label={t('gabarit.anneeAcademique')}
+          value={annee?.id ?? ''}
+          onChange={(e) => select(e.currentTarget.value)}
+          data={annees.map((a) => ({ value: a.id, label: a.libelle }))}
+          leftSection={<Icon name="calendar_month" size={18} color="var(--fseg-primary)" />}
+          rightSection={<Icon name="expand_more" size={18} />}
+          classNames={{ input: classes.annee }}
+        />
+      ) : (
+        label && (
+          <span className={`${classes.annee} ${classes.anneeFixe}`} aria-label={t('gabarit.anneeAcademique')}>
+            <Icon name="calendar_month" size={18} color="var(--fseg-primary)" />
+            {label}
+          </span>
+        )
+      )}
+      <SessionEnCours anneeId={annee?.id} />
+      <div className={classes.droite}>
+        {APERCU && <span className={classes.apercu}>{t('apercu.badge')}</span>}
+        <RechercheRapide />
         <LanguageSwitch />
-        <div className={classes.divider} aria-hidden="true" />
-        {APERCU ? (
-          <span className={classes.apercu}>{t('apercu.badge')}</span>
-        ) : (
-          moi && (
-            <div className={classes.user}>
-              <div className={classes.initials} aria-hidden="true">
-                {initiales(moi)}
-              </div>
-              <div>
-                <p className={classes.userName}>{nomCourt(moi)}</p>
-                <p className={classes.profiles}>
-                  {moi.profils.map((p) => localized(p.libelle, p.libelleEn)).join(' · ')}
-                </p>
-              </div>
-            </div>
-          )
-        )}
-        <button
-          type="button"
-          className={classes.signOut}
-          onClick={() => deconnexion.mutate(undefined, { onSettled: () => navigate('/connexion') })}
-        >
-          <Icon name="logout" size={16} />
-          <span>{t('gabarit.seDeconnecter')}</span>
-        </button>
       </div>
     </header>
+  );
+}
+
+/** Session the year is at (same data as É-02), with the steps of its cycle as dots. */
+function SessionEnCours({ anneeId }: { anneeId: string | undefined }) {
+  const { t } = useTranslation();
+  const { data } = useTableauDeBord(anneeId);
+  const session = sessionCourante(data?.sessions ?? []);
+  if (!session) return null;
+  const rang = rangDansCycle(session);
+  return (
+    <p className={classes.session}>
+      <span className={classes.pastille} aria-hidden="true" />
+      <span>
+        {t('gabarit.sessionEnCours', {
+          session: t(`typesSession.${session.type}`),
+          semestre: session.semestre,
+          etat: t(`etatsSession.${session.etat}`, { defaultValue: session.etat }),
+        })}
+      </span>
+      <span className={classes.etapes} aria-hidden="true">
+        {etapesCycle(session.type).map((etat, i) => (
+          <span key={etat} className={i < rang ? classes.fait : i === rang ? classes.ici : undefined} />
+        ))}
+      </span>
+    </p>
   );
 }

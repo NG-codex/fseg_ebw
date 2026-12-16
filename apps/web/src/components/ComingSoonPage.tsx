@@ -9,13 +9,13 @@ export function ComingSoonPage({ titleKey }: { titleKey: string }) {
   return (
     <>
       <PageHeader title={t(titleKey)} breadcrumbs={[{ label: t(titleKey) }]} />
-      <Paper p="xl">
+      <Paper p={40}>
         <Stack align="center" gap="sm">
-          <Icon name="construction" size={32} color="var(--fseg-gold-accent)" />
-          <Text fw={600} c="var(--fseg-primary)">
+          <Icon name="construction" size={40} color="var(--fseg-gold-accent)" />
+          <Text className="fseg-titre" fz={24} lh="30px" c="var(--fseg-primary)">
             {t('commun.pageAVenir.titre')}
           </Text>
-          <Text size="sm" c="dimmed">
+          <Text size="lg" c="dimmed">
             {t('commun.pageAVenir.texte')}
           </Text>
         </Stack>

@@ -107,7 +107,7 @@ describe('É-10 Saisie des en-têtes de copies', { timeout: 60_000 }, () => {
     const { posts } = setup();
     const numero = await screen.findByLabelText("N° d'anonymat");
     expect(screen.getByText('Intervalle : 0401 à 0702')).toBeInTheDocument();
-    expect(screen.getByText('302 inscrits · 189 en-têtes saisis · 115 restants')).toBeInTheDocument();
+    expect(screen.getByText('En-têtes saisis : 189 sur 302 inscrits ; reste à saisir : 115.')).toBeInTheDocument();
     fireEvent.change(numero, { target: { value: '0589' } });
     entree(numero);
     const matricule = screen.getByLabelText('Matricule');
@@ -311,7 +311,7 @@ describe('É-10 Saisie des en-têtes de copies', { timeout: 60_000 }, () => {
     );
     // Nothing is read before the request: each consultation of the correspondence is journaled.
     fireEvent.click(await screen.findByRole('button', { name: 'Afficher les associations' }));
-    expect(await screen.findByText('ABENA Jean')).toBeInTheDocument();
+    expect(await screen.findByText('ABENA')).toBeInTheDocument();
     expect(screen.queryByLabelText("N° d'anonymat")).not.toBeInTheDocument();
     expect(screen.getByText('En-têtes non rattachés (2)')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Associations pointées/ })).not.toBeInTheDocument();

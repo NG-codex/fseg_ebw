@@ -2,7 +2,7 @@ import type { LigneAutorisation } from '@fseg/contrats';
 import { useTranslation } from 'react-i18next';
 import { StatusBadge } from '../../components/StatusBadge';
 import { formatAmount } from '../../i18n/formats';
-import { nomComplet } from '../e07-inscriptions/libelles';
+import { NomEtudiant } from '../e06-etudiants/NomEtudiant';
 import { mentions } from './mentions';
 import classes from './PageAutorisations.module.css';
 
@@ -39,8 +39,10 @@ export function TableAutorisations({ lignes, autorises, onOpen }: Props) {
             onClick={() => onOpen(l)}
             onKeyDown={(e) => e.key === 'Enter' && onOpen(l)}
           >
-            <td className={classes.matricule}>{l.matricule}</td>
-            <td className={classes.name}>{nomComplet(l)}</td>
+            <td className={`fseg-code ${classes.nowrap}`}>{l.matricule}</td>
+            <td className={classes.nowrap}>
+              <NomEtudiant noms={l.noms} prenoms={l.prenoms} />
+            </td>
             <td className={classes.right}>{formatAmount(l.totalDroits)}</td>
             <td className={classes.right}>{formatAmount(l.seuil)}</td>
             <td className={`${classes.right} ${resteClasse(l.resteAPayer)}`}>{formatAmount(l.resteAPayer)}</td>

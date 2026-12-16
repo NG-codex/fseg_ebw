@@ -44,6 +44,8 @@ Dernière sauvegarde (date, taille, statut), espace disque, bouton « Sauvegarde
 
 ## Réalisation de l'interface (12/12/2026)
 
+Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, titres en serif, badges en pastilles, champs arrondis ; phrase-résumé (comptes, actifs ; opérations du journal, en lecture seule) ; filtre de statut en barre segmentée ; identifiants en chasse fixe ; journal en liste resserrée (option `dense` de `TableauListe`) pour que les huit colonnes tiennent à 1366 px.
+
 `/administration/comptes` branché sur `GET /utilisateurs` (liste complète, sans pagination serveur), `GET /utilisateurs/{id}`, `POST /utilisateurs`, `PATCH /utilisateurs/{id}`, `DELETE /utilisateurs/{id}`, `POST /utilisateurs/{id}/desactiver|activer|mot-de-passe|debloquer`, `POST /utilisateurs/{id}/affectations`, `DELETE /affectations-profils/{id}`, `POST /affectations-profils/{id}/valider`, `GET /affectations-profils` et `GET /habilitations`. Le formulaire propose une ligne par profil puis par profil composé de `GET /habilitations` ; les cumuls incompatibles et sous condition sont calculés à partir de cette réponse seule. Un profil décoché est retiré avec un motif commun saisi dans le formulaire. Les profils à valider ou signalés (F-53) s'affichent sous la liste quand il y en a. `/administration/journal` est branché sur `GET /journal` (pagination serveur de 50 lignes).
 
 Écarts avec la fiche, la maquette et le serveur :

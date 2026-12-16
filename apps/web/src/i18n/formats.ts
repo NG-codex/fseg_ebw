@@ -53,6 +53,11 @@ export function formatDateTime(iso: string | null | undefined): string {
   return `${formatDate(iso)} ${formatTime(d)}`;
 }
 
+/** Short month name in the language ("déc.", "Dec"), for the academic year thread. */
+export function formatMoisCourt(d: Date): string {
+  return new Intl.DateTimeFormat(locale(), { month: 'short' }).format(d);
+}
+
 /** Time hh:mm ("Saved at hh:mm" indicator). */
 export function formatTime(d: Date): string {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;

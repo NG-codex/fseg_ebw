@@ -22,8 +22,9 @@ import { useColonnesEtudiants } from './useColonnesEtudiants';
 import { useFiltresEtudiants } from './useFiltresEtudiants';
 
 /**
- * É-06 — students (V16): searchable list; the record (V17) opens in a full-screen modal over the list
- * (`?detail=<id>` or `/etudiants/:id`), the emergency entry (V49) at `/etudiants/nouveau-secours`.
+ * É-06 — students (V16): searchable list; the record (V17) opens in a side panel beside the list, which keeps
+ * its identifying columns (`?detail=<id>` or `/etudiants/:id`); the emergency entry (V49) at
+ * `/etudiants/nouveau-secours`.
  */
 export function PageEtudiants() {
   const { t } = useTranslation();
@@ -33,16 +34,16 @@ export function PageEtudiants() {
   const { annees, label } = useAnnee();
   const filtres = useFiltresEtudiants();
   const { recherche, actifs, set } = filtres;
-  const { data, isLoading, error } = useEtudiants(recherche, true);
+  const { data, isLoading, isPlaceholderData, error } = useEtudiants(recherche, true);
   const anneeLibelle = annees.find((a) => a.id === recherche.annee)?.libelle ?? label;
   const { can } = useDroits();
   const voitPaiements = can('F-14') || !!data?.elements.some((e) => e.paiement);
-  const columns = useColonnesEtudiants(anneeLibelle, voitPaiements);
   const detail = useUrlModal('detail');
   const [nouveau, setNouveau] = useState<string | null>(null);
 
   const [, setParams] = useSearchParams();
   const ficheId = id ?? detail.value;
+  const columns = useColonnesEtudiants(anneeLibelle, voitPaiements, !!ficheId);
   const secours = location.pathname.endsWith('/nouveau-secours');
   const versListe = () => navigate({ pathname: '/etudiants', search: location.search });
   const fermerFiche = () =>
@@ -76,14 +77,17 @@ export function PageEtudiants() {
     <div className={classes.page}>
       <PageHeader
         title={t('e06.titre')}
+        subtitle={
+          data &&
+          t(actifs ? 'e06.sousTitreFiltre' : 'e06.sousTitre', {
+            count: data.total,
+            n: formatNumber(data.total),
+            annee: anneeLibelle ?? '',
+          })
+        }
         breadcrumbs={[{ label: t('e06.titre') }]}
         actions={
           <>
-            {data && (
-              <span className={classes.compte}>
-                {t('e06.compte', { count: data.total, n: formatNumber(data.total) })} · {t('e06.compteAide')}
-              </span>
-            )}
             {importer}
             <SiDroit fonction="F-08bis" niveau="E">
               <Button
@@ -96,29 +100,32 @@ export function PageEtudiants() {
           </>
         }
       />
-      <FiltresEtudiants filtres={filtres} />
       <ModalError error={error} />
-      <TableauListe
-        ariaLabel={t('e06.liste')}
-        columns={columns}
-        data={data?.elements ?? []}
-        getRowId={(e) => e.id}
-        loading={isLoading}
-        empty={
-          actifs
-            ? { title: t('commun.liste.videFiltre') }
-            : { title: t('e06.vide.titre'), text: t('e06.vide.texte'), action: importer }
-        }
-        pagination={
-          data
-            ? { total: data.total, page: recherche.page ?? 1, onPageChange: (p) => set('page', String(p)) }
-            : undefined
-        }
-        onRowClick={(e) => detail.open(e.id)}
-        selectedRowId={ficheId}
-        highlightedRowId={nouveau}
-      />
-      <FicheEtudiant id={ficheId} onClose={fermer} anneeLibelle={anneeLibelle} />
+      <div className={`${classes.listeEtFiche} ${ficheId ? classes.avecFiche : ''}`}>
+        <TableauListe
+          ariaLabel={t('e06.liste')}
+          filters={<FiltresEtudiants filtres={filtres} />}
+          columns={columns}
+          data={data?.elements ?? []}
+          getRowId={(e) => e.id}
+          loading={isLoading}
+          refreshing={isPlaceholderData}
+          empty={
+            actifs
+              ? { title: t('commun.liste.videFiltre') }
+              : { title: t('e06.vide.titre'), text: t('e06.vide.texte'), action: importer }
+          }
+          pagination={
+            data
+              ? { total: data.total, page: recherche.page ?? 1, onPageChange: (p) => set('page', String(p)) }
+              : undefined
+          }
+          onRowClick={(e) => detail.open(e.id)}
+          selectedRowId={ficheId}
+          highlightedRowId={nouveau}
+        />
+        <FicheEtudiant id={ficheId} onClose={fermer} anneeLibelle={anneeLibelle} />
+      </div>
       <SaisieSecours opened={secours} onClose={versListe} onCreated={apresSecours} />
     </div>
   );

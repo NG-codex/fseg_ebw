@@ -35,6 +35,8 @@
 
 ## Réalisation de l'interface (12/12/2026)
 
+Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, titres en serif, badges en pastilles, champs arrondis ; liste des sessions en lignes (nom, cycle en segments, « Étape n sur N », boutons) comme au tableau de bord, et étapes d'une session normale quand il n'y en a aucune ; suivi : phrase « Étape n sur N, prochaine étape », frise mise en avant en segments avec date et auteur, étapes sans objet d'une session normale masquées et expliquées (RG-10) ; codes d'épreuve en chasse fixe.
+
 Écrans `/sessions` (liste, création) et `/sessions/{id}` (suivi) branchés sur les routes servies : `GET /sessions`, `POST /sessions`, `GET /sessions/{id}`, `GET /sessions/{id}/suivi`, `POST /sessions/{id}/calculer`, `POST /sessions/{id}/rattrapage`. Les actions proposées suivent `Session.actionsPermises` ; les états hors sujet d'une session normale (PV provisoire, délibérée) sont grisés dans la frise.
 
 Écarts avec la fiche, la maquette et le serveur :

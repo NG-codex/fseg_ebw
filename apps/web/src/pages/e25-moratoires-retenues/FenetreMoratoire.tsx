@@ -10,6 +10,7 @@ import { notifySuccess } from '../../components/notifications';
 import { isoDate, libelleEtudiant } from '../e07-inscriptions/libelles';
 import { ChampEtudiant } from './ChampEtudiant';
 import classes from './E25.module.css';
+import { ChampDate } from '../../components/ChampDate';
 
 /** Semesters covered, as offered in the list (mockup V23). */
 const SEMESTRES = { '1,2': [1, 2], '1': [1], '2': [2] } as const;
@@ -131,15 +132,13 @@ export function FenetreMoratoire({ inscriptionId, onClose, onSaved }: Props) {
         error={error('referenceDecision')}
       />
       <div className={classes.formRow}>
-        <TextInput
-          type="date"
+        <ChampDate
           label={t('e25.nouveau.date')}
           withAsterisk
           {...form.getInputProps('dateDecision')}
           error={error('dateDecision')}
         />
-        <TextInput
-          type="date"
+        <ChampDate
           label={t('e25.nouveau.echeance')}
           withAsterisk
           {...form.getInputProps('echeance')}

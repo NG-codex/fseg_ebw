@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>v4 — Toghu</title>
+<link rel="stylesheet" href="commun/commun.css" />
+<style>
+/* v4 « Toghu » : la broderie dorée du toghu camerounais, en bandeau. Titres en Source Serif 4 très gras, texte en Public Sans. */
+body { --f-titre: 'Source Serif 4', Georgia, serif; --w-titre: 800; --f-texte: 'Public Sans', sans-serif; --f-code: 'Public Sans', sans-serif; --rayon: 10px; }
+.titre { font-optical-sizing: auto; letter-spacing: -0.012em; }
+#stage { position: fixed; inset: 0 0 56px 0; overflow: hidden; background: var(--nuit); }
+.fond { position: absolute; inset: 0; background: radial-gradient(110% 90% at 88% 0%, var(--foret) 0%, var(--nuit) 62%); }
+.couche { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 240ms ease-out, visibility 0s linear 240ms; }
+#stage[data-mode='splash'] .c-splash, #stage[data-mode='login'] .c-login, #stage[data-mode='app'] .c-app { opacity: 1; visibility: visible; transition: opacity 420ms ease-out 300ms, visibility 0s; }
+
+/* Le bandeau brodé : il se brode au démarrage, monte, et la feuille de connexion s'y accroche. */
+.bande-h { position: absolute; left: 0; right: 0; height: 56px; top: calc(50% - 10px); z-index: 3; transition: top 760ms cubic-bezier(.7, 0, .2, 1), opacity 300ms; }
+.bande-h svg { display: block; }
+.bande-h.trace svg { animation: broder 2.1s cubic-bezier(.4, .1, .3, 1) both; }
+@keyframes broder { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+#stage[data-mode='login'] .bande-h { top: 128px; }
+#stage[data-mode='app'] .bande-h { top: 0; opacity: 0; pointer-events: none; }
+
+/* Démarrage */
+.sp-haut { position: absolute; left: 0; right: 0; bottom: calc(50% + 34px); display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
+.sp-logos { display: flex; gap: 14px; }
+.sp-logos .disque { width: 76px; height: 76px; }
+.sp-nom { margin: 0; color: #fff; font-size: 30px; line-height: 36px; }
+.sp-univ { margin: 6px 0 0; color: var(--nav); font-size: 15px; }
+.sp-bas { position: absolute; left: 0; right: 0; top: calc(50% + 66px); margin: 0; text-align: center; color: rgb(220 232 224 / 70%); font-size: 13px; }
+
+/* Connexion */
+.lg-tete { position: absolute; top: 30px; left: 56px; right: 56px; display: flex; align-items: center; gap: 12px; }
+.lg-tete .disque { width: 50px; height: 50px; }
+.lg-tete p { margin: 0; }
+.lg-fac { color: #fff; font-size: 21px; line-height: 26px; }
+.lg-univ { color: var(--nav); font-size: 14px; margin-top: 2px !important; }
+.lg-tete .langues { margin-left: auto; background: rgb(0 0 0 / 22%); border: 1px solid rgb(255 255 255 / 12%); }
+.lg-tete .langues button { color: var(--nav); }
+.lg-tete .langues button[aria-pressed='true'] { background: #fff; color: var(--foret); }
+.lg-gauche { position: absolute; left: 56px; top: 252px; width: 40%; }
+.lg-app { margin: 0; color: #fff; font-size: clamp(58px, 6.2vw, 88px); line-height: .96; letter-spacing: -0.025em; }
+.lg-lignes { list-style: none; margin: 26px 0 0; padding: 0; color: rgb(220 232 224 / 70%); font-size: 13px; line-height: 20px; letter-spacing: .03em; }
+.panneau { position: absolute; top: 184px; left: 57%; width: 448px; background: #fff; border-radius: 0 0 22px 22px; padding: 26px 32px 24px;
+  transform-origin: top; transform: scaleY(0); box-shadow: 0 34px 70px -24px rgb(0 0 0 / 60%); }
+#stage[data-mode='login'] .panneau { transform: none; transition: transform 560ms cubic-bezier(.2, .75, .2, 1) 720ms; }
+.panneau-in { opacity: 0; }
+#stage[data-mode='login'] .panneau-in { opacity: 1; transition: opacity 300ms ease-out 1120ms; }
+.panneau h1 { margin: 0; font-size: 36px; line-height: 42px; color: var(--nuit); }
+.panneau .invit { margin: 4px 0 0; color: var(--encre-2); }
+.f-connexion, .f-mdp { margin-top: 18px; display: flex; flex-direction: column; gap: 14px; }
+.f-mdp { margin-top: 14px; gap: 11px; }
+.panneau h1.long { font-size: 29px; line-height: 34px; }
+.f-connexion .champs { display: flex; flex-direction: column; gap: 14px; }
+.bandeau:empty { display: none; }
+.oubli { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.jauge { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.jauge span { height: 6px; background: var(--gris); clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 6px 100%); }
+.jauge span.ok { background: var(--or); }
+
+/* Application */
+.c-app { display: flex; background: var(--papier); }
+.sb { position: relative; width: 248px; flex-shrink: 0; display: flex; flex-direction: column; padding: 18px 40px 12px 12px; color: #fff;
+  background: linear-gradient(180deg, var(--foret) 0%, var(--nuit) 100%); transform: translateX(-28px); }
+#stage[data-mode='app'] .sb { transform: none; transition: transform 520ms cubic-bezier(.2, .7, .2, 1) 260ms; }
+.sb-bande { position: absolute; top: 0; bottom: 0; right: 0; width: 28px; }
+.sb-marque { display: flex; align-items: center; gap: 10px; padding: 0 6px; }
+.sb-marque .disque { width: 40px; height: 40px; }
+.sb-marque p { margin: 0; }
+.sb-sigle { font-size: 24px; line-height: 26px; }
+.sb-app { font-size: 12px; color: var(--nav); }
+.sb-nav { flex: 1; margin-top: 22px; display: flex; flex-direction: column; gap: 2px; }
+.sb-lien { position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 22px; border-radius: 8px; color: var(--nav); font-size: 14px; border: 0; background: none; text-align: left; width: 100%; cursor: pointer; }
+.sb-lien .ms { font-size: 19px; }
+.sb-lien:hover { background: rgb(255 255 255 / 7%); color: #fff; }
+.sb-lien.actif { background: rgb(255 255 255 / 11%); color: #fff; font-weight: 700; }
+.sb-lien.actif::before { content: ''; position: absolute; left: 8px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; background: var(--or); transform: rotate(45deg); }
+.sb-lien.enfant { padding-left: 51px; font-size: 13.5px; }
+.sb-compte { position: relative; display: flex; align-items: center; gap: 10px; padding: 12px 6px 4px; border-top: 1px solid rgb(255 255 255 / 12%); }
+.sb-ini { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--or); color: var(--nuit); font-weight: 800; font-size: 13px; flex-shrink: 0; }
+.sb-compte p { margin: 0; }
+.sb-nom { font-weight: 700; font-size: 14px; line-height: 18px; }
+.sb-profil { font-size: 12px; line-height: 16px; color: var(--nav); }
+.sb-plus { margin-left: auto; border: 0; background: none; color: var(--nav); border-radius: 8px; width: 32px; height: 32px; cursor: pointer; }
+.sb-plus:hover, .sb-plus[aria-expanded='true'] { background: rgb(255 255 255 / 12%); color: #fff; }
+.menu-compte { position: absolute; left: 0; bottom: 54px; width: 210px; background: #fff; color: var(--encre); border-radius: 12px; padding: 6px; z-index: 10; box-shadow: 0 18px 40px rgb(0 0 0 / 40%); }
+.menu-compte button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border: 0; background: none; border-radius: 8px; cursor: pointer; text-align: left; font-size: 14px; }
+.menu-compte button:hover, .menu-compte button.survol { background: var(--papier); }
+.menu-compte .sortir { color: var(--brique); font-weight: 700; }
+.zone { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ha { height: 64px; flex-shrink: 0; display: flex; align-items: center; gap: 14px; padding: 0 32px; background: #fff; border-bottom: 1px solid var(--trait); }
+.ha-annee { display: flex; align-items: center; gap: 10px; }
+.ha-annee .ms { color: var(--foret); }
+.ha-annee small { display: block; font-size: 12px; line-height: 14px; color: var(--encre-2); }
+.ha-annee strong { font-size: 15px; }
+.ha .langues { margin-left: auto; background: var(--papier); border: 1px solid var(--trait); }
+.ha .langues button { color: var(--encre-2); }
+.ha .langues button[aria-pressed='true'] { background: #fff; color: var(--foret); box-shadow: 0 0 0 1px var(--trait); }
+.contenu { flex: 1; overflow-y: auto; padding: 30px 36px 40px; }
+.page { max-width: 1100px; display: flex; flex-direction: column; gap: 26px; }
+.tete h1 { margin: 0; font-size: 44px; line-height: 50px; color: var(--nuit); }
+.tete p { margin: 6px 0 0; color: var(--encre-2); font-size: 16px; }
+.h2 { margin: 0 0 12px; font-size: 24px; line-height: 30px; color: var(--nuit); }
+.carte { background: #fff; border-radius: 14px; box-shadow: 0 0 0 1px var(--trait); }
+.deux { display: grid; grid-template-columns: 1.55fr 1fr; gap: 26px; align-items: start; }
+.af-liste { list-style: none; margin: 0; padding: 6px; }
+.af-liste li + li { border-top: 1px solid var(--trait-2); }
+.af { display: grid; grid-template-columns: 62px 1fr 24px; gap: 14px; align-items: center; padding: 14px 12px; border-radius: 10px; color: inherit; cursor: pointer; }
+.af:hover { background: var(--papier); }
+.af-n { font-size: 36px; line-height: 38px; color: var(--foret); text-align: right; }
+.af-lib { display: block; font-size: 16px; line-height: 22px; font-weight: 600; }
+.af-ou { display: block; font-size: 13px; color: var(--encre-2); margin-top: 2px; }
+.af-det { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.puce { font-size: 12.5px; padding: 2px 9px; border-radius: 999px; background: var(--or-pale); color: var(--or-encre); }
+.af-fl { color: var(--gris-5); }
+.colonne { display: flex; flex-direction: column; gap: 26px; }
+.se-liste { padding: 6px 18px; }
+.se { padding: 14px 0; }
+.se + .se { border-top: 1px solid var(--trait-2); }
+.se-l strong { display: block; font-size: 15px; }
+.se-l span { font-size: 13px; color: var(--encre-2); }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin: 10px 0 6px; }
+.seg span { height: 8px; background: var(--gris); clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 100%, 4px 100%); }
+.seg span.fait { background: var(--actif); }
+.seg span.ici { background: var(--or); }
+.se-suiv { font-size: 13px; color: var(--encre-2); }
+.ind { padding: 18px 20px 20px; }
+.ind-total { margin: 0; color: var(--encre-2); font-size: 14px; }
+.ind-total strong { font-family: var(--f-titre); font-weight: var(--w-titre); font-size: 40px; line-height: 44px; color: var(--nuit); margin-right: 6px; }
+.ind-l { margin-top: 14px; }
+.ind-l div:first-child { display: flex; justify-content: space-between; font-size: 14px; }
+.ind-l div:first-child span { color: var(--encre-2); }
+.barre { height: 8px; border-radius: 8px; background: var(--gris); margin-top: 6px; overflow: hidden; }
+.barre span { display: block; height: 100%; background: var(--actif); border-radius: 8px; }
+.outils { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--trait-2); }
+.rech { display: flex; align-items: center; gap: 8px; height: 40px; width: 320px; padding: 0 12px; border-radius: 10px; border: 1.5px solid var(--gris-4); color: var(--encre-2); background: #fff; }
+.niv { display: inline-flex; gap: 6px; }
+.niv button { border: 1px solid var(--trait); background: #fff; border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 600; color: var(--encre-2); cursor: pointer; }
+.niv button[aria-pressed='true'] { background: var(--foret); border-color: var(--foret); color: #fff; }
+.pagin { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-top: 1px solid var(--trait-2); font-size: 13px; color: var(--encre-2); }
+.tab tbody tr { cursor: pointer; }
+.tab tbody tr:hover td { background: #FBFBFB; }
+</style>
+</head>
+<body>
+<div id="stage" data-mode="splash">
+  <div class="fond"></div>
+  <div class="bande-h" id="bandeH"></div>
+  <div class="couche c-splash" id="cSplash"></div>
+  <div class="couche c-login" id="cLogin"></div>
+  <div class="couche c-app"><aside class="sb" id="sb"></aside><div class="zone"><header class="ha" id="ha"></header><main class="contenu" id="contenu"></main></div></div>
+</div>
+<script src="commun/commun.js"></script>
+<script>
+const { $, ic, T, etat } = P;
+const st = $('#stage');
+
+/* Motif de broderie : dents de scie, losanges pleins et losanges ajourés, points de couture. */
+function toghu(id, { vertical = false, echelle = 1 } = {}) {
+  const dents = (y0, y1, couleurs) => [0, 16, 32, 48].map((x, i) => `<polygon points="${x},${y0} ${x + 16},${y0} ${x + 8},${y1}" fill="${couleurs[i % 2]}"/>`).join('');
+  const couture = (y) => `<line x1="0" y1="${y}" x2="64" y2="${y}" stroke="#fff" stroke-opacity=".55" stroke-width="1.2" stroke-dasharray="3 3"/>`;
+  return `<svg width="100%" height="100%" aria-hidden="true" focusable="false"><defs>
+    <pattern id="${id}" width="64" height="56" patternUnits="userSpaceOnUse" patternTransform="${vertical ? 'rotate(90) ' : ''}scale(${echelle})">
+      ${dents(0, 11, ['#C9A227', '#E5CB66'])}${couture(15)}
+      <polygon points="32,18 46,28 32,38 18,28" fill="#C9A227"/><polygon points="32,22.5 39.5,28 32,33.5 24.5,28" fill="#0D2A19"/><circle cx="32" cy="28" r="2.2" fill="#fff"/>
+      <polyline points="0,18 14,28 0,38" fill="none" stroke="#7EA68C" stroke-width="1.6"/><polyline points="64,18 50,28 64,38" fill="none" stroke="#7EA68C" stroke-width="1.6"/>
+      <circle cx="0" cy="28" r="1.8" fill="#E5CB66"/><circle cx="64" cy="28" r="1.8" fill="#E5CB66"/>
+      ${couture(41)}${[0, 16, 32, 48].map((x, i) => `<polygon points="${x},56 ${x + 16},56 ${x + 8},45" fill="${i % 2 ? '#7EA68C' : '#C9A227'}"/>`).join('')}
+    </pattern></defs><rect width="100%" height="100%" fill="url(#${id})"/></svg>`;
+}
+$('#bandeH').innerHTML = toghu('tg');
+const broder = () => { const b = $('#bandeH'); b.classList.remove('trace'); void b.offsetWidth; b.classList.add('trace'); };
+
+function rendreSplash() {
+  $('#cSplash').innerHTML = `<div class="sp-haut" role="status"><div class="sp-logos">${P.logos()}</div>
+    <div><p class="sp-nom titre">${P.ENTETE.nomFaculteFr}</p><p class="sp-univ">${P.ENTETE.nomUniversiteFr}</p></div></div>
+    <p class="sp-bas">Chargement de l'application</p>`;
+}
+function cadreConnexion(contenu) {
+  const l = etat.lang;
+  return `<header class="lg-tete">${P.logos(l)}<div><p class="lg-fac titre">${P.nomFac(l)}</p><p class="lg-univ">${P.nomUniv(l)}</p></div>${P.langues()}</header>
+    <div class="lg-gauche"><p class="lg-app titre" lang="${l}">${l === 'en' ? 'Academic management' : 'Gestion académique'}</p>
+      <ul class="lg-lignes">${(l === 'en' ? P.ENTETE.lignesEnteteEn : P.ENTETE.lignesEnteteFr).slice(0, 2).map((x) => `<li>${x}</li>`).join('')}</ul></div>
+    <section class="panneau" aria-labelledby="titreP"><div class="panneau-in">${contenu}</div></section>`;
+}
+function rendreConnexion(type) {
+  const t = T[etat.lang];
+  $('#cLogin').innerHTML = cadreConnexion(`<h1 class="titre" id="titreP">${t.titre}</h1><p class="invit">${t.invitation}</p>${P.formConnexion(type)}`);
+  P.lierLangues(() => rendreConnexion(type));
+  P.lierConnexion({ ok: () => P.aller(3, { depuisConnexion: true }), premier: () => P.aller(2, { garder: true }) });
+}
+function rendreMotDePasse() {
+  const t = T[etat.lang].mdp;
+  $('#cLogin').innerHTML = cadreConnexion(`<h1 class="titre long" id="titreP">${t.titre}</h1><p class="invit">${t.texte}</p>${P.formMotDePasse()}`);
+  P.lierLangues(rendreMotDePasse);
+  P.lierMotDePasse(() => P.aller(3, { depuisConnexion: true }));
+}
+
+/* Application */
+function rendreMenu(actif, ouvert = false) {
+  const lien = (m, enfant = false) => `<button type="button" class="sb-lien ${enfant ? 'enfant' : ''} ${m.libelle === actif ? 'actif' : ''}" ${m.libelle === actif ? 'aria-current="page"' : ''} ${m.etape !== undefined ? `data-etape="${m.etape}"` : ''}>${enfant ? '' : ic(m.icone)}<span>${m.libelle}</span></button>`;
+  $('#sb').innerHTML = `<div class="sb-bande">${toghu('tgv', { vertical: true, echelle: 0.5 })}</div>
+    <div class="sb-marque"><span class="disque"><img src="../../../apps/web/src/assets/logo-fseg.png" alt=""></span><div><p class="sb-sigle titre">FSEG</p><p class="sb-app">Gestion académique</p></div></div>
+    <nav class="sb-nav" aria-label="Navigation principale">${P.MENU.map((m) => lien(m) + (m.enfants || []).map((e) => lien({ libelle: e }, true)).join('')).join('')}</nav>
+    <div class="sb-compte"><span class="sb-ini">${P.MOI.initiales}</span><div><p class="sb-nom">${P.MOI.prenoms} ${P.MOI.nom}</p><p class="sb-profil">${P.MOI.profil}</p></div>
+      <button type="button" class="sb-plus" id="plus" aria-haspopup="menu" aria-expanded="${ouvert}" aria-label="Menu du compte">${ic('more_horiz')}</button>
+      ${ouvert ? `<div class="menu-compte" role="menu"><button role="menuitem">${ic('translate')}Langue : Français</button><button role="menuitem" class="sortir" id="sortir">${ic('logout')}Se déconnecter</button></div>` : ''}</div>`;
+  $('#sb').querySelectorAll('[data-etape]').forEach((b) => b.addEventListener('click', () => P.aller(Number(b.dataset.etape), { direct: true })));
+  $('#plus').addEventListener('click', () => rendreMenu(actif, !ouvert));
+  $('#sortir')?.addEventListener('click', deconnecter);
+}
+function rendreEntete() {
+  $('#ha').innerHTML = `<div class="ha-annee">${ic('calendar_month')}<div><small>Année académique</small><strong>${P.TABLEAU.annee.libelle}</strong></div></div>
+    <div class="langues" role="group" aria-label="Langue"><button aria-pressed="true">FR</button><button aria-pressed="false">EN</button></div>`;
+}
+function accueil(sil) {
+  const tb = P.TABLEAU;
+  const tete = `<div class="tete"><h1 class="titre">Bonjour, ${tb.utilisateur.prenoms}</h1><p>${tb.profils[0].libelle}, année ${tb.annee.libelle}.</p></div>`;
+  if (sil) return `<div class="page" aria-busy="true">${tete}<div class="deux"><section><h2 class="h2 titre">À faire</h2><div class="carte" style="padding:14px">${'<span class="sq" style="height:52px;margin:8px 0"></span>'.repeat(4)}</div></section>
+    <div class="colonne"><section><h2 class="h2 titre">Sessions de l'année</h2><div class="carte" style="padding:18px"><span class="sq" style="height:14px;width:60%"></span><span class="sq" style="height:8px;margin-top:14px"></span><span class="sq" style="height:14px;width:50%;margin-top:28px"></span><span class="sq" style="height:8px;margin-top:14px"></span></div></section></div></div>
+    <p class="sr" role="status">Chargement du tableau de bord</p></div>`;
+  const af = tb.cartes.map((c) => `<li><a class="af" tabindex="0" aria-label="Ouvrir : ${P.libelleCarte(c)}"><span class="af-n titre">${c.compteur}</span>
+      <span><span class="af-lib">${P.libelleCarte(c)}</span><span class="af-ou">${P.ECRANS[c.ecran]}${c.filtres.session ? ', session normale du semestre 1' : ''}</span>
+      ${c.details.length ? `<span class="af-det">${c.details.map((d) => `<span class="puce">${d.intitule}${P.UNITE_DETAIL[c.code] ? ` (${d.compteur})` : ''}</span>`).join('')}</span>` : ''}</span>${ic('chevron_right', 'af-fl')}</a></li>`).join('');
+  const se = tb.sessions.map((s) => {
+    const cyc = P.CYCLES[s.type], r = P.rang(s);
+    return `<div class="se"><div class="se-l"><strong>${P.nomSession(s)}</strong><span>Étape ${r + 1} sur ${cyc.length} : ${P.ETATS[s.etat]}</span></div>
+      <div class="seg" aria-hidden="true">${cyc.map((e, i) => `<span class="${i < r ? 'fait' : i === r ? 'ici' : ''}" title="${P.ETATS[e]}"></span>`).join('')}</div>
+      <div class="se-suiv">Étape suivante : ${P.ETATS[cyc[r + 1]]}</div></div>`;
+  }).join('');
+  const i = tb.indicateurs;
+  return `<div class="page arrive">${tete}<div class="deux">
+    <section><h2 class="h2 titre">À faire</h2><div class="carte"><ul class="af-liste">${af}</ul></div></section>
+    <div class="colonne"><section><h2 class="h2 titre">Sessions de l'année</h2><div class="carte se-liste">${se}</div></section>
+      <section><h2 class="h2 titre">Indicateurs clés</h2><div class="carte ind"><p class="ind-total"><strong>${i.inscrits}</strong>étudiants inscrits</p>
+        ${[['Payants au semestre 1', i.payantsS1], ['Payants au semestre 2', i.payantsS2]].map(([l, n]) => `<div class="ind-l"><div><strong>${l}</strong><span>${n}, ${P.pct(n, i.inscrits)} %</span></div><div class="barre"><span style="width:${P.pct(n, i.inscrits)}%"></span></div></div>`).join('')}</div></section></div>
+  </div></div>`;
+}
+function etudiants(sil) {
+  return `<div class="page" style="max-width:none"><div class="tete"><h1 class="titre">Étudiants</h1><p>365 étudiants inscrits en 2026-2027.</p></div>
+    <section class="carte" style="overflow:hidden"><div class="outils"><span class="rech">${ic('search')}Matricule, nom ou prénom</span>
+      <div class="niv" role="group" aria-label="Niveau">${['Tous', 'L1', 'L2', 'L3', 'M1', 'M2'].map((n, k) => `<button aria-pressed="${k === 0}">${n}</button>`).join('')}</div></div>
+      ${P.tableEtudiants(sil)}<div class="pagin"><span>1 à 10 sur 365</span><span>${ic('chevron_left')} ${ic('chevron_right')}</span></div></section></div>`;
+}
+function versApplication(actif, ecran, { anime = false, silhouette = 0 } = {}) {
+  rendreMenu(actif); rendreEntete();
+  P.mode(st, 'app', anime);
+  const c = $('#contenu');
+  if (silhouette) { c.innerHTML = ecran(true); P.plusTard(() => { c.innerHTML = ecran(false); }, silhouette); } else c.innerHTML = ecran(false);
+  c.scrollTop = 0;
+}
+function deconnecter() { rendreConnexion('deconnecte'); P.mode(st, 'login', true); }
+
+P.scenario({
+  nom: 'v4 Toghu', fichier: 'parcours-v4-toghu.html',
+  police: "Source Serif 4 très gras pour les titres : un caractère d'imprimerie, solide comme une broderie. Public Sans, la police actuelle, pour le texte. Fichiers servis par l'application, licence OFL.",
+  etapes: [
+    { titre: 'Démarrage', resume: "Le bandeau doré se brode sous le nom de la faculté pendant le chargement.",
+      idee: "Le toghu, tenue de cérémonie de l'Ouest et du Nord-Ouest du Cameroun, porte des bandes brodées : dents de scie, losanges, points de couture. Ici en or et en vert sauge sur le vert nuit du thème. Le bandeau se brode de gauche à droite : c'est la barre de chargement.",
+      utilise: ["Logos déjà servis par l'application (apps/web/src/assets)", "Nom de la faculté : en-tête public de l'établissement", "Affiché depuis index.html avant le chargement du code : aucune route nouvelle"],
+      entrer: () => { rendreSplash(); P.mode(st, 'splash', false); broder(); P.plusTard(() => P.aller(1, { depuisSplash: true }), 2700); } },
+    { titre: 'Connexion', resume: 'Le bandeau monte ; la feuille de connexion s\'y accroche et se déplie.',
+      idee: "Une seule animation : le bandeau monte et la feuille blanche se déplie depuis lui. À gauche, le nom de l'application et les deux premières lignes de l'en-tête officiel. Libellés visibles, alerte Majuscule, erreurs au-dessus du formulaire, blocage avec l'heure donnée par le serveur.",
+      essai: "N'importe quel identifiant. Mot de passe « essai » pour entrer, « premier » pour le mot de passe provisoire, « inactif » pour un compte désactivé, autre chose pour l'erreur (trois fois : blocage).",
+      utilise: ["En-tête public (GET /etablissement/entete) : noms, sigles, lignes d'en-tête, logos", "Réponses de la connexion : identifiants refusés, TROP_DE_TENTATIVES avec l'heure (params.jusqua), COMPTE_INACTIF", "Textes de e01 en français et en anglais, choix de la langue"],
+      entrer: (o) => { rendreConnexion(); P.mode(st, 'login', !!o.depuisSplash); $('#ident')?.focus(); } },
+    { titre: 'Premier accès', resume: 'Le mot de passe provisoire se change sur la même feuille ; la jauge brodée suit les quatre règles.',
+      idee: "On ne quitte pas l'écran de connexion. Les quatre règles existantes remplissent une jauge à quatre segments.",
+      utilise: ['Changement obligatoire du mot de passe provisoire (PageMotDePasse) et ses quatre critères'],
+      entrer: (o) => { rendreMotDePasse(); P.mode(st, 'login', !!o.garder); $('#n1').focus(); } },
+    { titre: 'Tableau de bord', resume: "Le menu entre avec sa lisière brodée ; « Bonjour, Hélène », puis ce qui attend, les sessions et les chiffres.",
+      idee: "Le motif reste à sa place : une lisière brodée le long du menu, un losange doré sur l'entrée active. Le contenu reste calme. Le tableau de bord commence par ce qui attend l'utilisateur, avec le détail par matière quand le serveur le donne. À droite, le cycle de chaque session (étape actuelle et suivante) et les indicateurs.",
+      utilise: ['GET /tableau-de-bord : cartes (compteur, écran cible, filtres, détails par matière), sessions (état, progression), indicateurs (droit F-47)', 'Libellés des cartes et des états de session déjà dans fr.json', "Menu filtré par les droits (menu.ts) : ce compte ne voit ni les inscriptions ni le paramétrage"],
+      entrer: (o) => versApplication('Tableau de bord', accueil, { anime: !!o.depuisConnexion, silhouette: o.direct ? 0 : 1200 }) },
+    { titre: 'Étudiants', resume: 'Les silhouettes gardent la place des lignes, puis la liste arrive.',
+      idee: "Le titre et les filtres ne bougent pas pendant le chargement ; seules les lignes se dessinent. Matricules en chiffres tabulaires, paiement en pastilles.",
+      utilise: ['GET /etudiants (LigneEtudiant) : matricule, identité, âge, inscription, paiement (droit F-14), secours non confirmé'],
+      entrer: () => versApplication('Étudiants', etudiants, { silhouette: 1100 }) },
+    { titre: 'Déconnexion', resume: 'Menu du compte, « Se déconnecter » : la feuille se replie et se redéplie, vide, avec la confirmation.',
+      idee: "La sortie se fait depuis le menu du compte, en bas du menu, et non plus par un bouton rouge dans l'en-tête. Le geste inverse de l'entrée ramène le bandeau et la feuille.",
+      utilise: ['Déconnexion existante ; le message demande seulement un paramètre dans l\'adresse de /connexion'],
+      entrer: () => { versApplication('Tableau de bord', accueil); rendreMenu('Tableau de bord', true); P.plusTard(() => $('#sortir')?.classList.add('survol'), 700); P.plusTard(deconnecter, 1500); } },
+    { titre: 'Session expirée', resume: 'Après 30 minutes sans activité, retour à la connexion avec le message existant.',
+      idee: "Même écran, message en or (information, pas une faute). Après connexion, l'application revient à la page demandée.",
+      utilise: ["Redirection existante vers /connexion?expiree=1&retour=…", 'Texte e01.sessionExpiree'],
+      entrer: () => { rendreConnexion('expiree'); P.mode(st, 'login', false); } },
+  ],
+});
+</script>
+</body>
+</html>

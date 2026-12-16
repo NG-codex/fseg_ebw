@@ -1,6 +1,6 @@
 import type { ResultatsUe } from '@fseg/contrats';
 import type { ColumnDef } from '@tanstack/react-table';
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TableauListe } from '../../components/TableauListe';
 import { BadgeDecision } from './BadgeDecision';
@@ -16,11 +16,13 @@ type Props = {
   ues: ResultatsUe['ues'];
   lignes: Ligne[];
   loading: boolean;
-  legende: string;
+  /** Filters and view of the list, shown in its card (v3). */
+  filters: ReactNode;
+  actions: ReactNode;
 };
 
 /** Semester summary of a formation: average of each UE, semester average, credits, decision. */
-export function TableauSemestre({ formation, semestre, ues, lignes, loading, legende }: Props) {
+export function TableauSemestre({ formation, semestre, ues, lignes, loading, filters, actions }: Props) {
   const { t } = useTranslation();
   const total = sommeCredits(ues.map((u) => u.credits));
   const columns = useMemo<ColumnDef<Ligne, unknown>[]>(
@@ -80,7 +82,8 @@ export function TableauSemestre({ formation, semestre, ues, lignes, loading, leg
           ? t('e14.tableau.semestre', { formation, semestre: semestre ?? '—', credits: formatCredits(total) })
           : t('e14.tableau.aria')
       }
-      count={legende}
+      filters={filters}
+      actions={actions}
       columns={columns}
       data={lignes}
       getRowId={(l) => l.inscriptionId}

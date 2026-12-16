@@ -23,7 +23,9 @@ export function BlocSynthese({ sessionId, suivi }: { sessionId: string; suivi: S
         header: t('e13.synthese.colonnes.matiere'),
         cell: ({ row: { original: m } }) => (
           <>
-            <p className={classes.matiere}>{`${m.code} – ${m.intitule}`}</p>
+            <p className={classes.matiere}>
+              <span className="fseg-code">{m.code}</span> – {m.intitule}
+            </p>
             <p className={classes.formation}>{m.formation}</p>
           </>
         ),

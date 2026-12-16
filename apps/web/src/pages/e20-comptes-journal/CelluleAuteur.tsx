@@ -7,7 +7,7 @@ export function CelluleAuteur({ id, auteur }: { id: string | null; auteur: Auteu
   const { t } = useTranslation();
   if (!id) return <span className={classes.secondaire}>{t('e20.journal.systeme')}</span>;
   return (
-    <span className={classes.identifiant} title={auteur?.nom ?? id}>
+    <span className={`fseg-code ${classes.identifiant}`} title={auteur?.nom ?? id}>
       {auteur?.identifiant ?? id.slice(0, 8)}
     </span>
   );

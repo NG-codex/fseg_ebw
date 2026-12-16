@@ -35,6 +35,7 @@ export function PageParcoursEtudiant() {
     <div className={classes.page}>
       <PageHeader
         title={nom ? t('e22.etudiant.titre', { nom }) : t('e22.etudiant.filAriane')}
+        subtitle={sousTitre}
         breadcrumbs={[
           { label: t('e06.titre'), to: '/etudiants' },
           ...(nom ? [{ label: nom, to: id ? `/etudiants/${id}` : undefined }] : []),
@@ -57,11 +58,10 @@ export function PageParcoursEtudiant() {
           </>
         }
       />
-      {sousTitre && <p className={classes.sousTitre}>{sousTitre}</p>}
       <ModalError error={error ?? erreurProgramme} />
       {(isLoading || chargeProgramme) && <Loading />}
       {programme && etudiant && inscription && (
-        <ContenuParcours programme={programme} etudiantId={etudiant.id} annee={inscription.annee} />
+        <ContenuParcours programme={programme} etudiantId={etudiant.id} inscription={inscription} />
       )}
       {etudiant && !inscription && (
         <>

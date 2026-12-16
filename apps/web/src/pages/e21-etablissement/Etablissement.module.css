@@ -1,4 +1,4 @@
-/* Institution settings (V04, V05). */
+/* Institution settings (V04, V05, v3 look): form cards on the left, live preview on the right. */
 .disposition {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 448px;
@@ -11,9 +11,9 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 16px;
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  padding: 20px 22px;
+  box-shadow: var(--fseg-ombre-carte);
+  border-radius: var(--fseg-radius-carte);
   background: var(--fseg-surface-card);
 }
 .apercuEntete {
@@ -26,17 +26,19 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 20px;
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  padding: 20px 22px;
+  box-shadow: var(--fseg-ombre-carte);
+  border-radius: var(--fseg-radius-carte);
   background: var(--fseg-surface-card);
 }
 .carteTitre {
   margin: 0;
-  font-size: 16px;
-  line-height: 24px;
+  font-family: var(--fseg-font-titre);
+  font-size: 22px;
+  line-height: 28px;
   font-weight: 600;
-  color: var(--fseg-primary);
+  letter-spacing: -0.015em;
+  color: var(--fseg-forest-dark);
 }
 .sousTitre {
   margin: 4px 0 0;
@@ -80,31 +82,36 @@
   justify-content: flex-end;
   gap: 12px;
   padding: 16px 20px;
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  box-shadow: var(--fseg-ombre-carte);
+  border-radius: var(--fseg-radius-carte);
   background: var(--fseg-surface-card);
 }
 
 /* Translated lines */
 .lignes {
   border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  border-radius: 10px;
   overflow: hidden;
 }
 .lignesEntete,
 .ligne {
   display: grid;
-  grid-template-columns: 1fr 1fr 120px;
+  grid-template-columns: 1fr 1fr 96px;
   gap: 12px;
   padding: 10px 12px;
   align-items: start;
 }
+/* Read only: no column of buttons, the two languages share the width. */
+.lignes[data-lecture] .lignesEntete,
+.lignes[data-lecture] .ligne {
+  grid-template-columns: 1fr 1fr;
+}
 .lignesEntete {
-  background: var(--fseg-surface);
-  border-bottom: 1px solid var(--fseg-border-hairline);
+  background: var(--fseg-surface-card);
+  border-bottom: 1px solid var(--fseg-border-subtle);
   font-size: 13px;
-  font-weight: 600;
-  color: var(--fseg-primary);
+  font-weight: 700;
+  color: var(--fseg-ink-secondary);
 }
 .ligne + .ligne {
   border-top: 1px solid var(--fseg-border-subtle);
@@ -176,7 +183,7 @@
   align-items: center;
   padding: 10px 12px;
   border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  border-radius: 10px;
 }
 .logoApercu {
   width: 64px;
@@ -207,13 +214,13 @@
 
 /* Tables (signatories, notices) */
 .carteTableau {
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  box-shadow: var(--fseg-ombre-carte);
+  border-radius: var(--fseg-radius-carte);
   background: var(--fseg-surface-card);
   overflow: hidden;
 }
 .carteTableauTitre {
-  padding: 20px 20px 12px;
+  padding: 20px 22px 12px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -227,11 +234,11 @@
   align-items: center;
 }
 .tableauEntete {
-  background: var(--fseg-surface);
-  border-bottom: 1px solid var(--fseg-border-hairline);
+  background: var(--fseg-surface-card);
+  border-bottom: 1px solid var(--fseg-border-subtle);
   font-size: 13px;
-  font-weight: 600;
-  color: var(--fseg-primary);
+  font-weight: 700;
+  color: var(--fseg-ink-secondary);
 }
 .mentionsGrille {
   grid-template-columns: 180px 1fr 1fr;
@@ -261,8 +268,8 @@
 .signatairesEdition {
   margin: 0 16px 16px;
   padding: 12px;
-  border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  box-shadow: var(--fseg-ombre-carte);
+  border-radius: var(--fseg-radius-carte);
   background: var(--fseg-surface-card);
 }
 .signataireLigne {
@@ -281,7 +288,7 @@
   display: flex;
   flex-direction: column;
   border: 1px solid var(--fseg-border-hairline);
-  border-radius: 8px;
+  border-radius: 10px;
   overflow: hidden;
 }
 .elementLigne {
@@ -407,8 +414,8 @@
   text-align: left;
 }
 .tableApercu th {
-  background: var(--fseg-surface);
-  font-weight: 600;
+  background: var(--fseg-surface-card);
+  font-weight: 700;
 }
 .zoneDocument {
   display: flex;
@@ -481,7 +488,7 @@
   padding: 8px;
   min-height: 64px;
   border: 1px solid var(--fseg-border-hairline);
-  border-radius: 4px;
+  border-radius: 6px;
   text-align: center;
 }
 .signature p {
@@ -506,7 +513,7 @@
   gap: 2px;
   padding: 8px 14px;
   border: 1px dashed var(--fseg-ink-secondary);
-  border-radius: 4px;
+  border-radius: 6px;
   color: var(--fseg-ink-secondary);
 }
 

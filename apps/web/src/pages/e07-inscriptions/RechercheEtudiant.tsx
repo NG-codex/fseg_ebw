@@ -15,12 +15,10 @@ type Props = {
   onInscription: (inscriptionId: string) => void;
   /** Student not registered for the year: offered only to accounts that can register (F-11 E). */
   onNonInscrit?: (etudiantId: string) => void;
-  /** Text right of the field. */
-  hint?: string;
 };
 
-/** Quick search by matricule or name with autocompletion (É-07, top of the screen). */
-export function RechercheEtudiant({ selection, onInscription, onNonInscrit, hint }: Props) {
+/** Quick search by matricule or name with autocompletion (É-07, top of the screen); its help is the page subtitle. */
+export function RechercheEtudiant({ selection, onInscription, onNonInscrit }: Props) {
   const { t } = useTranslation();
   const { annee, label } = useAnnee();
   const [value, setValue] = useState(selection ?? '');
@@ -55,7 +53,7 @@ export function RechercheEtudiant({ selection, onInscription, onNonInscrit, hint
           const hit = hits.get(option.value);
           return (
             <Group justify="space-between" wrap="nowrap" gap="md" w="100%">
-              <Text size="sm" fw={600}>
+              <Text size="sm" fw={600} className="fseg-code">
                 {option.value}
               </Text>
               <Text size="xs" c="dimmed">
@@ -65,7 +63,6 @@ export function RechercheEtudiant({ selection, onInscription, onNonInscrit, hint
           );
         }}
       />
-      <span className={classes.hint}>{hint ?? t('e07.recherche.aide')}</span>
     </section>
   );
 }

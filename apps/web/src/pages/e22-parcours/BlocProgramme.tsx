@@ -27,7 +27,7 @@ export function BlocProgramme({ bloc, onRetirer }: Props) {
       key={l.id}
       className={etat === 'dispensee' ? classes.ligneDispensee : etat === 'annulee' ? classes.ligneAnnulee : undefined}
     >
-      <td className={classes.code}>{l.code}</td>
+      <td className={`fseg-code ${classes.code}`}>{l.code}</td>
       <td>
         <span className={etat === 'aComposer' ? classes.nom : undefined}>{localized(l.intitule, l.intituleEn)}</span>
         {l.type === 'DETTE' && etat === 'aComposer' && (
@@ -45,8 +45,8 @@ export function BlocProgramme({ bloc, onRetirer }: Props) {
           <span className={classes.mention}>{t('e22.programme.retiree', { motif: l.motif })}</span>
         )}
       </td>
-      <td className={classes.codes}>{l.ue}</td>
-      <td>{t('e22.programme.semestre', { n: l.semestre })}</td>
+      <td className={`fseg-code ${classes.codes}`}>{l.ue}</td>
+      <td className={classes.court}>{t('e22.programme.semestre', { n: l.semestre })}</td>
       <td className={classes.droite}>{formatCredits(l.credits)}</td>
       <td>
         {etat === 'dispensee' ? (

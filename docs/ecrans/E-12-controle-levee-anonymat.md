@@ -38,6 +38,8 @@ Règle d'état : la session passe automatiquement de SAISIE à CONTROLEE quand t
 
 ## Réalisation de l'interface (12/12/2026)
 
+Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, titres en serif, badges en pastilles, champs arrondis ; phrase-résumé (épreuves pointées, contrôlées, levée) ; tableau des épreuves au style commun, codes en chasse fixe.
+
 Écran `apps/web/src/pages/e12-controle` (routes `/evaluations/controle` et `/sessions/:sessionId/controle`), branché sur `GET /sessions/{id}`, `GET /sessions/{id}/epreuves`, `GET /epreuves/{id}/copies`, `POST /epreuves/{id}/pointage-notes`, `POST /sessions/{id}/controler`, `POST /sessions/{id}/renvoyer-saisie`, `POST /sessions/{id}/lever-anonymat` et `POST /editions` (`LISTE_NOTES_ANONYMAT`). En aperçu, l'écran s'affiche vide.
 
 - **Contrôle épreuve par épreuve** : « Marquer contrôlées les épreuves prêtes » envoie une demande par épreuve (`epreuveId`), avec la version de la session renvoyée à chaque réponse.

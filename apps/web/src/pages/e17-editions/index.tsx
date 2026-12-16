@@ -18,9 +18,9 @@ import type { ValeursEdition } from './useOptionsEdition';
 import { VerificationDocument } from './VerificationDocument';
 
 /**
- * É-17 Centre des éditions (/editions, mockup V35): catalogue of the documents the account may produce, their
- * parameters, the first page of the PDF produced by the server, « Mes dernières éditions » and the verification of
- * a final document. `?type=RESULTATS_MATIERE&session=…&matiere=…` opens a document with its parameters (from É-14).
+ * É-17 Centre des éditions (/editions, v3): catalogue of the documents the account may produce, their parameters,
+ * the first page of the PDF produced by the server, « Mes dernières éditions » and the verification of a final
+ * document. `?type=RESULTATS_MATIERE&session=…&matiere=…` opens a document with its parameters (from É-14).
  */
 export function PageEditions() {
   const { t } = useTranslation();
@@ -39,11 +39,17 @@ export function PageEditions() {
   const colonnes = useMemo(() => colonnesEditions(t, libelleParametres), [t, libelleParametres]);
 
   const choisir = (type: string) => setParams(new URLSearchParams({ type }));
+  const sousTitre = !documents
+    ? undefined
+    : documents.length === 0
+      ? t('e17.catalogue.vide')
+      : t('e17.sousTitre', { count: documents.length });
 
   return (
     <>
       <PageHeader
         title={t('e17.titre')}
+        subtitle={sousTitre}
         breadcrumbs={[{ label: t('e17.titre') }]}
         actions={
           <SiDroit fonction="F-44">

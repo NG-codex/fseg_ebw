@@ -200,7 +200,7 @@ export function FenetreEpreuve({
           <tbody>
             {copies.map((c) => (
               <tr key={c.id}>
-                <td className={classes.numero}>{c.numeroAnonymat}</td>
+                <td className={`fseg-code ${classes.numero}`}>{c.numeroAnonymat}</td>
                 <td className={classes.droite}>
                   {c.absent ? (
                     <StatusBadge tone="neutral">{t('e11.presence.ABSENT')}</StatusBadge>

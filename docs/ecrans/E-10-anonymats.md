@@ -49,6 +49,10 @@ En complément de la saisie manuelle, qui reste le mode normal et inchangé : mo
 
 ## Réalisation de l'interface (12/12/2026)
 
+Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, titres en serif, badges en pastilles, champs arrondis ; puces de contexte de l'épreuve (aussi sur É-11) ; phrase-résumé avec les compteurs ; anomalies et derniers en-têtes en cartes ; anonymat et matricule en chasse fixe.
+
+Correctifs d'ergonomie (15/12/2026) : l'état d'enregistrement et la première erreur passent au-dessus de la grille ; quitter l'écran avec des en-têtes non enregistrés demande confirmation (`GardeSortie`).
+
 Écran `apps/web/src/pages/e10-en-tetes` (routes `/evaluations/en-tetes` et `/sessions/:sessionId/epreuves/:epreuveId/anonymats`), branché sur `GET /sessions/{id}/epreuves`, `GET /epreuves/{id}/copies`, `GET /epreuves/{id}/inscrits`, `POST /epreuves/{id}/copies`, `PUT /epreuves/{id}/intervalle`, `POST …/terminer-en-tetes`, `POST …/pointage-associations`, `POST /copies/{id}/annuler` et `POST /copies/{id}/rattacher`. En aperçu, l'écran s'affiche vide.
 
 - **Correspondance à la demande** : le droit de contrôle (F-20 V) affiche les associations par un bouton « Afficher les associations ». Chaque lecture est journalisée par le serveur et écarte son lecteur des notes de l'épreuve (RG-39). L'opérateur ne reçoit que les numéros (vue masquée) et garde ses cinq derniers en-têtes sur le poste, sans identité.

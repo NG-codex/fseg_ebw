@@ -7,13 +7,13 @@ import { Icon } from './Icon';
 export function NotFoundPage() {
   const { t } = useTranslation();
   return (
-    <Paper p="xl">
+    <Paper p={40}>
       <Stack align="center" gap="sm">
-        <Icon name="search_off" size={32} color="var(--fseg-ink-secondary)" />
-        <Text fw={700} c="var(--fseg-primary)">
+        <Icon name="search_off" size={40} color="var(--fseg-ink-secondary)" />
+        <Text className="fseg-titre" fz={24} lh="30px" c="var(--fseg-primary)">
           {t('commun.introuvable.titre')}
         </Text>
-        <Text size="sm" c="dimmed">
+        <Text size="lg" c="dimmed">
           {t('commun.introuvable.texte')}
         </Text>
         <Button component={Link} to="/" variant="default">

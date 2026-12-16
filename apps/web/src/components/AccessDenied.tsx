@@ -6,13 +6,13 @@ import { Icon } from './Icon';
 export function AccessDenied() {
   const { t } = useTranslation();
   return (
-    <Paper p="xl" role="alert">
+    <Paper p={40} role="alert">
       <Stack align="center" gap="sm">
-        <Icon name="lock" size={32} color="var(--fseg-danger)" />
-        <Text fw={700} c="var(--fseg-on-danger-bg)">
+        <Icon name="lock" size={40} color="var(--fseg-danger)" />
+        <Text className="fseg-titre" fz={24} lh="30px" c="var(--fseg-on-danger-bg)">
           {t('commun.accesRefuse.titre')}
         </Text>
-        <Text size="sm" c="dimmed" ta="center" maw={520}>
+        <Text size="lg" c="dimmed" ta="center" maw={520}>
           {t('commun.accesRefuse.texte')}
         </Text>
       </Stack>

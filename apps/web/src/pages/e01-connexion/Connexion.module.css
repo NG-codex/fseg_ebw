@@ -1,343 +1,327 @@
 /*
- * Sign-in screen (V01). Every dimension is given in pixels of the mockup (1672 × 941) times --px, the scale that
- * fits that drawing into the window: the screen keeps the proportions of the mockup at 1366 × 768 and above.
- * Text sizes have a floor so that they stay readable on a small window.
+ * É-01: forest green over the whole screen; ndop strips on the right, fading towards the year; on the left the
+ * faculty, the academic year in large type and its thread; the form in a slightly transparent card (white at 80 %,
+ * blurred) above the strips, so that they show through. Without backdrop-filter the white at 80 % keeps it legible.
  */
 .ecran {
-  --px: min(calc(100vw / 1672), calc(100vh / 941));
-  --vert-nuit: #07331a;
-  --vert-fonce: #0a4a24;
-  --vert: #0d6a2f;
-  --texte: #1d2b22;
   position: relative;
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  overflow-x: hidden;
-  background: linear-gradient(135deg, #f3f4f6 0%, #fbfbfc 45%, #eef0f2 100%);
-  color: var(--texte);
-}
-/* Background drawings: corner and waves fixed to the edges of the window, motifs in the frame of the content. */
-.coin {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: calc(400 * var(--px));
-  height: calc(275 * var(--px));
-}
-.bas {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  height: calc(421 * var(--px));
-}
-.motifs {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.langue {
-  position: absolute;
-  top: 20px;
-  right: 28px;
-  z-index: 2;
-}
-.scene {
-  position: relative;
-  width: calc(1672 * var(--px));
-  height: calc(941 * var(--px));
-}
-
-/* Left: university and faculty, application name, motto. */
-.marque {
-  position: absolute;
-  left: calc(203 * var(--px));
-  top: calc(114 * var(--px));
-  padding-left: calc(24 * var(--px));
-  border-left: calc(4 * var(--px)) solid var(--vert);
-}
-.universite {
-  margin: 0;
-  font-size: max(16px, calc(27 * var(--px)));
-  line-height: 1.3;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--vert-fonce);
-}
-.faculte {
-  margin: calc(6 * var(--px)) 0 0;
-  font-size: max(13px, calc(19 * var(--px)));
-  line-height: 1.35;
-  color: var(--texte);
-}
-.accroche {
-  position: absolute;
-  left: calc(183 * var(--px));
-  top: calc(358 * var(--px));
-}
-.titreApplication {
-  margin: 0;
-  font-size: max(30px, calc(56 * var(--px)));
-  line-height: 1.08;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  color: var(--vert-nuit);
-}
-.titreApplication strong {
-  font-weight: 700;
-}
-.titreApplication .sigle {
-  font-size: 1.36em;
-  line-height: 1.1;
-  letter-spacing: 0;
-}
-.filet {
-  width: calc(215 * var(--px));
-  height: max(3px, calc(4 * var(--px)));
-  margin-top: calc(30 * var(--px));
-  border-radius: 2px;
-  background: linear-gradient(
-    90deg,
-    var(--fseg-gold-accent) 0 24%,
-    var(--vert) 24% 50%,
-    var(--fseg-gold-accent) 50% 74%,
-    var(--vert) 74% 100%
+  min-height: 100dvh;
+  overflow: hidden;
+  color: #fff;
+  background: radial-gradient(
+    130% 100% at 0% 0%,
+    var(--fseg-forest-light) 0%,
+    var(--fseg-primary) 42%,
+    var(--fseg-primary-hover) 100%
   );
 }
-.devise {
-  margin: calc(26 * var(--px)) 0 0;
-  font-size: max(16px, calc(26 * var(--px)));
-  font-style: italic;
-  letter-spacing: 0.2em;
-  color: var(--texte);
-}
 
-/* Right: logos, then the card. */
-.colonneDroite {
+/* Ndop strips: they weave in from the top once, on arrival. */
+.motifs {
   position: absolute;
-  left: calc(874 * var(--px));
-  top: calc(56 * var(--px));
-  width: calc(650 * var(--px));
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: calc(30 * var(--px));
+  inset: 0 0 0 44vw;
+  opacity: 0.5;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 28%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 28%);
+  animation: tisser 1.2s ease-out both;
 }
-.logos {
-  display: flex;
-  align-items: center;
-  gap: calc(34 * var(--px));
-}
-.logoFaculte {
-  height: calc(158 * var(--px));
-  width: auto;
-}
-.logoUniversite {
-  height: calc(166 * var(--px));
-  width: auto;
-  /* JPEG on a white ground: the white melts into the light background. */
-  mix-blend-mode: multiply;
-}
-.separateurLogos {
-  width: max(2px, calc(3 * var(--px)));
-  height: calc(122 * var(--px));
-  border-radius: 2px;
-  background: linear-gradient(180deg, transparent, var(--fseg-gold-accent) 15% 85%, transparent);
+@keyframes tisser {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 0.5;
+    clip-path: inset(0 0 0 0);
+  }
 }
 
-.carte {
+/* Left: faculty, year, name of the application. */
+.gauche {
   position: relative;
-  width: 100%;
-  box-sizing: border-box;
-  padding: calc(42 * var(--px)) calc(50 * var(--px)) calc(28 * var(--px));
-  border-radius: calc(32 * var(--px));
-  border: 1px solid rgb(255 255 255 / 80%);
-  background: rgb(255 255 255 / 94%);
-  backdrop-filter: blur(6px);
-  box-shadow:
-    0 calc(24 * var(--px)) calc(60 * var(--px)) rgb(10 60 30 / 14%),
-    0 2px 6px rgb(10 60 30 / 6%);
-}
-.carte::before {
-  content: '';
-  position: absolute;
-  top: calc(-3 * var(--px));
-  left: 33%;
-  width: 35%;
-  height: max(4px, calc(6 * var(--px)));
-  border-radius: 3px;
-  background: linear-gradient(90deg, var(--vert-fonce), var(--vert), var(--vert-fonce));
-}
-.carteEntete {
-  text-align: center;
-}
-.bienvenue {
-  margin: 0;
-  font-size: max(28px, calc(46 * var(--px)));
-  line-height: 1.15;
-  font-weight: 700;
-  color: var(--vert-nuit);
-}
-.invitation {
-  margin: calc(8 * var(--px)) 0 0;
-  font-size: max(14px, calc(20 * var(--px)));
-  line-height: 1.4;
-  color: #2a3a31;
-}
-
-.formulaire {
-  margin-top: calc(30 * var(--px));
+  z-index: 1;
+  width: 52vw;
+  min-height: 100dvh;
+  padding: 36px 64px 30px;
   display: flex;
   flex-direction: column;
-  gap: calc(20 * var(--px));
+  justify-content: space-between;
+  gap: 32px;
 }
-/* Labels read by screen readers only: the fields show their icon and placeholder, as on the mockup. */
-.masque {
+.marque {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.marque p {
+  margin: 0;
+}
+.disque {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 22%);
+}
+.disque img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+.faculte {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+}
+.universite {
+  font-size: 13px;
+  line-height: 18px;
+  color: rgb(220 232 224 / 80%);
+}
+.annee {
+  max-width: 660px;
+}
+.anneeLabel {
+  margin: 0 0 4px;
+  font-size: 15px;
+  color: rgb(220 232 224 / 85%);
+}
+.anneeGrande {
+  margin: 0;
+  font-size: clamp(68px, 7.2vw, 132px);
+  line-height: 1.05;
+  font-weight: 500;
+  font-variant-numeric: lining-nums;
+}
+.nomApplication {
+  margin: 0;
+  font-size: clamp(48px, 5vw, 88px);
+  line-height: 1.05;
+  font-weight: 500;
+}
+.fil {
+  margin-top: 24px;
+}
+.piedGauche {
+  margin: 0;
+  font-size: 13px;
+  color: rgb(220 232 224 / 72%);
+}
+
+/* Right: languages, the card, the access notice. */
+.droite {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: 2;
+  width: 48vw;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 24px 44px 22px;
+}
+.haut {
+  display: flex;
+  justify-content: flex-end;
+}
+.centre {
+  display: grid;
+  place-items: center;
+  padding: 16px 0;
+}
+.carte {
+  width: 100%;
+  max-width: 452px;
+  padding: 30px 36px 28px;
+  border-radius: 20px;
+  color: var(--fseg-on-surface);
+  background: rgb(255 255 255 / 80%);
+  -webkit-backdrop-filter: blur(10px) saturate(1.15);
+  backdrop-filter: blur(10px) saturate(1.15);
+  border: 1px solid rgb(255 255 255 / 55%);
+  box-shadow: 0 30px 70px -24px rgb(0 0 0 / 55%);
+  animation: arrivee 420ms ease-out 240ms both;
+}
+@keyframes arrivee {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.bas {
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  color: rgb(220 232 224 / 88%);
+  text-shadow: 0 1px 3px rgb(0 0 0 / 70%);
+}
+
+/* Inside the card. */
+.titre {
+  margin: 0;
+  font-size: 38px;
+  line-height: 44px;
+  color: var(--fseg-forest-dark);
+}
+.titreLong {
+  font-size: 30px;
+  line-height: 36px;
+}
+.intro {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--fseg-ink-secondary);
+}
+.message {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.msgErreur {
+  background: var(--fseg-danger-bg);
+  color: var(--fseg-on-danger-bg);
+  box-shadow: inset 3px 0 0 var(--fseg-danger);
+}
+.msgInfo {
+  background: var(--fseg-info-bg);
+  color: var(--fseg-on-info-bg);
+  box-shadow: inset 3px 0 0 var(--fseg-info-border);
+}
+.msgAttention {
+  background: var(--fseg-warning-bg);
+  color: var(--fseg-on-warning-bg);
+  box-shadow: inset 3px 0 0 var(--fseg-warning-border);
+}
+.formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 22px;
+}
+.label {
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--fseg-on-surface);
+}
+.champ {
+  height: 50px;
+  border-radius: 12px;
+  border: 1.5px solid var(--mantine-color-grey-4);
+  background: #fff;
+  font-size: 16px;
+}
+.champ:hover {
+  border-color: var(--mantine-color-grey-5);
+}
+.champ:focus,
+.champ:focus-within {
+  border-color: var(--fseg-primary);
+  box-shadow: 0 0 0 4px rgb(201 162 39 / 35%);
+}
+.champInterne {
+  height: 100%;
+  font-size: 16px;
+}
+.oeil {
+  color: var(--fseg-ink-secondary);
+}
+.erreurChamp {
+  font-size: 13px;
+}
+.majuscule {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fseg-on-warning-bg);
+}
+.lien {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fseg-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.aide {
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--fseg-primary);
+  background: var(--fseg-primary-container);
+}
+.bouton {
+  height: 50px;
+  border-radius: 12px;
+  font-size: 16px;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 12%) inset,
+    0 4px 12px rgb(26 74 46 / 22%);
+}
+
+/* Mandatory password change: the four rules, as a thread and as a list. */
+.filMotDePasse {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.filMotDePasse span {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--fseg-border-hairline);
+  transition: background-color 200ms;
+}
+.filMotDePasse span.ok {
+  background: var(--fseg-gold-accent);
+}
+.criteres {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 12px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--fseg-ink-secondary);
+}
+.criteres li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.critereOk {
+  font-weight: 600;
+  color: var(--fseg-primary);
+}
+.sr {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
-  clip-path: inset(50%);
+  clip: rect(0 0 0 0);
   white-space: nowrap;
-}
-.champ {
-  height: calc(66 * var(--px));
-  min-height: 44px;
-  border-radius: calc(18 * var(--px));
-  border: 1.5px solid #d3dbd6;
-  background: #fff;
-  font-size: max(15px, calc(19 * var(--px)));
-  color: var(--texte);
-}
-.champ:focus,
-.champ:focus-within {
-  border-color: var(--vert);
-  box-shadow: 0 0 0 3px rgb(13 106 47 / 15%);
-}
-.champ::placeholder,
-.champInterne::placeholder {
-  color: #6b766f;
-}
-.champInterne {
-  height: 100%;
-  font-size: inherit;
-  color: inherit;
-}
-.iconeChamp {
-  color: var(--vert-fonce);
-}
-.oeil {
-  color: #3d4842;
-}
-.oeil svg {
-  width: max(18px, calc(26 * var(--px))) !important;
-  height: max(18px, calc(26 * var(--px))) !important;
-}
-.erreurChamp {
-  font-size: 13px;
-  color: var(--fseg-on-danger-bg);
-}
-
-.ligneOubli {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: calc(4 * var(--px));
-}
-.lienOublie {
-  background: none;
-  border: 0;
-  padding: 0;
-  font: inherit;
-  font-size: max(14px, calc(18 * var(--px)));
-  font-weight: 500;
-  color: var(--vert);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-.lienOublie:hover {
-  color: var(--vert-nuit);
-}
-.aide {
-  border-radius: 12px;
-  border: 1px solid var(--fseg-info-border);
-  background: var(--fseg-info-bg);
-  padding: 10px 14px;
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--fseg-on-info-bg);
-}
-.bouton {
-  height: calc(62 * var(--px));
-  min-height: 42px;
-  margin-top: calc(6 * var(--px));
-  border-radius: 999px;
-  background: linear-gradient(90deg, #053a1b, var(--vert));
-  box-shadow: 0 calc(8 * var(--px)) calc(18 * var(--px)) rgb(10 74 36 / 25%);
-  font-size: max(16px, calc(21 * var(--px)));
-  font-weight: 600;
-}
-.bouton:hover {
-  background: linear-gradient(90deg, #042e15, #0b5e29);
-}
-.erreur,
-.avertissement {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border-radius: 12px;
-  padding: 10px 14px;
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 600;
-}
-.avertissement {
-  margin-top: calc(20 * var(--px));
-  border: 1px solid var(--fseg-warning-border);
-  background: var(--fseg-warning-bg);
-  color: var(--fseg-on-warning-bg);
-}
-.erreur {
-  border: 1px solid var(--fseg-danger);
-  background: var(--fseg-danger-bg);
-  color: var(--fseg-on-danger-bg);
-}
-
-.separateur {
-  height: 1px;
-  margin-top: calc(34 * var(--px));
-  background: #d9dedb;
-}
-.acces {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: calc(14 * var(--px));
-  height: calc(48 * var(--px));
-  min-height: 36px;
-  margin: calc(20 * var(--px)) 0 0;
-  border-radius: 999px;
-  background: #eceeed;
-  font-size: max(14px, calc(19 * var(--px)));
-  color: #2c3a31;
-}
-.acces > span {
-  color: var(--vert-fonce);
-}
-
-/* Bottom left of the window, on the dark green wave. */
-.pied {
-  position: absolute;
-  z-index: 1;
-  left: calc(64 * var(--px));
-  bottom: calc(34 * var(--px));
-  display: flex;
-  gap: calc(26 * var(--px));
-  font-size: max(11px, calc(15 * var(--px)));
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: #fff;
 }

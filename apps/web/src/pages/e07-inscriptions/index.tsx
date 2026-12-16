@@ -9,6 +9,7 @@ import { Icon } from '../../components/Icon';
 import { Loading } from '../../components/Loading';
 import { useUrlModal } from '../../components/useUrlModal';
 import { useDroits } from '../../droits/useDroits';
+import { formatAmount } from '../../i18n/formats';
 import { PageHeader } from '../../layout/PageHeader';
 import { AucuneSelection } from './AucuneSelection';
 import type { OngletRecus } from './CarteRecus';
@@ -74,7 +75,20 @@ export function PageInscriptions() {
 
   return (
     <>
-      <PageHeader title={t('e07.titre')} breadcrumbs={[{ label: t('e07.titre') }]} actions={actions} />
+      <PageHeader
+        title={t('e07.titre')}
+        subtitle={
+          situation
+            ? t('e07.sousTitre', {
+                paye: formatAmount(situation.droits.paye),
+                du: formatAmount(situation.droits.total),
+                annee: situation.annee,
+              })
+            : !id && t('e07.recherche.aide')
+        }
+        breadcrumbs={[{ label: t('e07.titre') }]}
+        actions={actions}
+      />
       <RechercheEtudiant
         selection={situation ? libelleEtudiant(situation) : undefined}
         onInscription={(inscriptionId) => navigate(`/inscriptions/${inscriptionId}`)}

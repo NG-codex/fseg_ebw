@@ -71,6 +71,8 @@
 
 ## Réalisation de l'interface (12/12/2026)
 
+Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, titres en serif, badges en pastilles, champs arrondis ; phrase-résumé (documents autorisés) ; colonnes rééquilibrées, « Générer le PDF » sur toute une ligne ; empreinte en chasse fixe.
+
 Écran `/editions` branché sur `GET /editions/catalogue` (documents permis au compte, libellés et paramètres servis), `POST /editions` (202, tâche différée suivie par `GET /taches/{id}` toutes les 2 s), `GET /editions/{id}/fichier`, `GET /editions?auteur=moi&limite=10` (documents récents) et `GET /editions/verification?reference=…`. L'année de l'en-tête est proposée par défaut ; seuls les paramètres déclarés sont envoyés.
 
 Écarts avec la fiche, la maquette et le serveur :

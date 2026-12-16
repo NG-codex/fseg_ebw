@@ -104,7 +104,7 @@ describe('É-09 Notes de TD', { timeout: 60_000 }, () => {
     expect(screen.getByRole('columnheader', { name: 'Présence et participation /8' })).toBeInTheDocument();
     expect(screen.getByRole('columnheader', { name: 'Contrôle continu /12' })).toBeInTheDocument();
     expect(screen.getByRole('columnheader', { name: 'Total /20' })).toBeInTheDocument();
-    expect(screen.getByText('3 étudiants · 1 notés · 2 sans note')).toBeInTheDocument();
+    expect(screen.getByText(/^Notes saisies : 1 sur 3, il en manque 2\./)).toBeInTheDocument();
     expect(screen.getByText('18,00 / 20')).toBeInTheDocument();
     expect(screen.getAllByText('Sans note')).toHaveLength(2);
     expect(screen.getByLabelText('Présence et participation de 26EM0001A')).toHaveValue('7,00');

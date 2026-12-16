@@ -1,6 +1,6 @@
 import type { ResultatsUe } from '@fseg/contrats';
 import type { ColumnDef } from '@tanstack/react-table';
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TableauListe } from '../../components/TableauListe';
 import { BadgeDecision } from './BadgeDecision';
@@ -10,13 +10,20 @@ import { NoteResultat } from './NoteResultat';
 import classes from './resultats.module.css';
 
 type Ligne = ResultatsUe['lignes'][number];
-type Props = { ue: ResultatsUe['ues'][number] | undefined; lignes: Ligne[]; loading: boolean; legende: string };
+type Props = {
+  ue: ResultatsUe['ues'][number] | undefined;
+  lignes: Ligne[];
+  loading: boolean;
+  /** Filters and view of the list, shown in its card (v3). */
+  filters: ReactNode;
+  actions: ReactNode;
+};
 
 /** Result of the UE of a line (the line holds every UE of the semester). */
 const resultatUe = (l: Ligne, ueId: string | undefined) => l.ues.find((u) => u.ueId === ueId);
 
 /** Results of one UE (mockup V32): final mark of each matière, UE average, letter, credits, decision. */
-export function TableauUe({ ue, lignes, loading, legende }: Props) {
+export function TableauUe({ ue, lignes, loading, filters, actions }: Props) {
   const { t } = useTranslation();
   const columns = useMemo<ColumnDef<Ligne, unknown>[]>(
     () => [
@@ -84,7 +91,8 @@ export function TableauUe({ ue, lignes, loading, legende }: Props) {
           ? t('e14.tableau.ue', { code: ue.code, intitule: ue.intitule, credits: formatCredits(ue.credits) })
           : t('e14.tableau.aria')
       }
-      count={legende}
+      filters={filters}
+      actions={actions}
       columns={columns}
       data={lignes}
       getRowId={(l) => l.inscriptionId}

@@ -12,7 +12,6 @@ import { Icon } from '../../components/Icon';
 import { Loading } from '../../components/Loading';
 import { notifyError, notifySuccess } from '../../components/notifications';
 import { SelecteurContexte } from '../../components/SelecteurContexte';
-import { StatusBadge } from '../../components/StatusBadge';
 import { useUrlModal } from '../../components/useUrlModal';
 import { useDroits } from '../../droits/useDroits';
 import { formatDate } from '../../i18n/formats';
@@ -92,6 +91,15 @@ export function PageEnTetes() {
     <>
       <PageHeader
         title={t('e10.titre')}
+        subtitle={
+          epreuve
+            ? t('e10.sousTitre.compteurs', {
+                inscrits: epreuve.inscrits,
+                saisis: epreuve.compteurs.copies,
+                restants: nombres?.sansEnTete ?? 0,
+              })
+            : t('e10.sousTitre.attente')
+        }
         breadcrumbs={[{ label: t('e10.filAriane.sessions'), to: '/sessions' }, { label: t('e10.titre') }]}
         actions={
           epreuve &&
@@ -117,36 +125,28 @@ export function PageEnTetes() {
         }
       />
 
-      {courante.lienDirect ? (
-        epreuve && <BandeauEpreuve epreuve={epreuve} session={session} />
-      ) : (
-        <SelecteurContexte depth="matiere" withSession />
-      )}
+      {!courante.lienDirect && <SelecteurContexte depth="matiere" withSession />}
 
       {courante.attenteSelection ? (
-        <EmptyState icon="tune" title={t('e10.attente.titre')} text={t('e10.attente.texte')} />
+        <div className={classes.attente}>
+          <EmptyState icon="tune" title={t('e10.attente.titre')} text={t('e10.attente.texte')} />
+        </div>
       ) : courante.loading ? (
         <Loading />
       ) : courante.error ? (
         <Banner tone="danger">{errorMessage(courante.error)}</Banner>
       ) : !epreuve ? (
-        <EmptyState icon="assignment" title={t('e10.sansEpreuve.titre')} text={t('e10.sansEpreuve.texte')} />
+        <div className={classes.attente}>
+          <EmptyState icon="assignment" title={t('e10.sansEpreuve.titre')} text={t('e10.sansEpreuve.texte')} />
+        </div>
       ) : (
         <>
-          <section className={classes.resume} aria-label={t('e10.resume.aria')}>
-            {intervalle ? (
-              <StatusBadge tone="success">{intervalle}</StatusBadge>
-            ) : (
-              <StatusBadge tone="neutral">{t('e10.resume.sansIntervalle')}</StatusBadge>
-            )}
-            <span className={classes.compteurs}>
-              {t('e10.resume.compteurs', {
-                inscrits: epreuve.inscrits,
-                saisis: epreuve.compteurs.copies,
-                restants: nombres?.sansEnTete ?? 0,
-              })}
+          <BandeauEpreuve epreuve={epreuve} session={session}>
+            <span className="fseg-puce">
+              <Icon name="tag" size={18} color="var(--fseg-primary)" />
+              {intervalle ?? t('e10.resume.sansIntervalle')}
             </span>
-          </section>
+          </BandeauEpreuve>
 
           {epreuve.enTetesTermines && (
             <Banner tone="success">

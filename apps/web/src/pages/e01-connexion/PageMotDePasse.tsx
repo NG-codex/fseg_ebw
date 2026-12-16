@@ -7,82 +7,87 @@ import { Navigate, useSearchParams } from 'react-router-dom';
 import { errorMessage } from '../../api/client';
 import { useChangementMotDePasse, useMoi } from '../../api/moi';
 import { APERCU } from '../../apercu/apercu';
-import { Banner } from '../../components/Banner';
+import { EcranChargement } from '../../components/EcranChargement';
 import { Icon } from '../../components/Icon';
-import { Loading } from '../../components/Loading';
-import { ChoixLangue } from './ChoixLangue';
+import classes from './Connexion.module.css';
 import { criteresMotDePasse, type CritereMotDePasse } from './criteresMotDePasse';
 import { destinationApresConnexion } from './destination';
-import classes from './MotDePasse.module.css';
-import { useEnTeteLocalise } from './useEnTeteLocalise';
+import { EcranConnexion } from './EcranConnexion';
 
 type Valeurs = Omit<ChangementMotDePasse, 'ancienMotDePasse'>;
 const CRITERES: CritereMotDePasse[] = ['longueur', 'lettre', 'chiffre', 'identiques'];
 
 /**
- * É-01 Mandatory password change (`/mot-de-passe`, outside the layout), mockup V02: first sign-in or reset,
- * before any other screen (criterion 4). Success → home page.
+ * É-01 Mandatory password change (`/mot-de-passe`, outside the layout): first sign-in or reset, before any other
+ * screen (criterion 4), in the card of the sign-in screen. The four rules fill a gold thread as they are met.
+ * Success → the page asked before signing in, otherwise the dashboard.
  */
 export function PageMotDePasse() {
   const { t } = useTranslation();
   const [params] = useSearchParams();
   const { data: moi, isPending } = useMoi();
   const changement = useChangementMotDePasse();
-  const entete = useEnTeteLocalise();
   const form = useForm<Valeurs>({
     mode: 'controlled',
     initialValues: { nouveauMotDePasse: '', confirmation: '' },
     validate: zod4Resolver(ChangementMotDePasseSchema),
   });
 
-  if (isPending) return <Loading />;
+  if (isPending) return <EcranChargement />;
   if (!moi) return <Navigate to="/connexion" replace />;
   if (!moi.doitChangerMotDePasse && !APERCU)
-    return <Navigate to={destinationApresConnexion(moi, params.get('retour'))} replace />;
+    return (
+      <Navigate to={destinationApresConnexion(moi, params.get('retour'))} replace state={{ depuisConnexion: true }} />
+    );
 
   const criteres = criteresMotDePasse(form.values.nouveauMotDePasse, form.values.confirmation);
   const erreur = (champ: keyof Valeurs) => (form.errors[champ] ? t(String(form.errors[champ])) : undefined);
+  const champ = {
+    label: classes.label,
+    input: classes.champ,
+    innerInput: classes.champInterne,
+    error: classes.erreurChamp,
+  };
 
   return (
-    <div className={classes.ecran}>
-      <main className={classes.carte}>
-        <div className={classes.langue}>
-          <ChoixLangue variante="clair" />
-        </div>
-        <div className={classes.logos}>
-          {entete?.logoUrl ? <img src={entete.logoUrl} alt={t('e01.logo')} className={classes.logo} /> : <span />}
-          <span className={classes.icone} aria-hidden="true">
-            <Icon name="bar_chart" size={28} filled />
-          </span>
-        </div>
-        <div className={classes.entete}>
-          <h1 className={classes.titre}>{t('e01.motDePasseObligatoire.titre')}</h1>
-          <p className={classes.texte}>{t('e01.motDePasseObligatoire.texte')}</p>
-        </div>
+    <EcranConnexion>
+      <h1 className={`fseg-titre ${classes.titre} ${classes.titreLong}`}>{t('e01.motDePasseObligatoire.titre')}</h1>
+      <p className={classes.intro}>{t('e01.motDePasseObligatoire.texte')}</p>
 
-        {changement.error ? <Banner tone="danger">{errorMessage(changement.error)}</Banner> : null}
+      {changement.error ? (
+        <div role="alert" className={`${classes.message} ${classes.msgErreur}`}>
+          <Icon name="error" size={20} filled />
+          <span>{errorMessage(changement.error)}</span>
+        </div>
+      ) : null}
 
-        <form className={classes.formulaire} noValidate onSubmit={form.onSubmit((values) => changement.mutate(values))}>
-          <PasswordInput
-            label={t('e01.motDePasseObligatoire.nouveau')}
-            autoComplete="new-password"
-            autoFocus
-            classNames={{ label: classes.label, input: classes.champ }}
-            visibilityToggleButtonProps={{ 'aria-label': t('e01.afficherMotDePasse') }}
-            {...form.getInputProps('nouveauMotDePasse')}
-            error={erreur('nouveauMotDePasse')}
-          />
-          <PasswordInput
-            label={t('e01.motDePasseObligatoire.confirmation')}
-            autoComplete="new-password"
-            classNames={{ label: classes.label, input: classes.champ }}
-            visibilityToggleButtonProps={{ 'aria-label': t('e01.afficherMotDePasse') }}
-            {...form.getInputProps('confirmation')}
-            error={erreur('confirmation')}
-          />
+      <form className={classes.formulaire} noValidate onSubmit={form.onSubmit((values) => changement.mutate(values))}>
+        <PasswordInput
+          label={t('e01.motDePasseObligatoire.nouveau')}
+          autoComplete="new-password"
+          autoFocus
+          classNames={{ ...champ, visibilityToggle: classes.oeil }}
+          visibilityToggleButtonProps={{ 'aria-label': t('e01.afficherMotDePasse') }}
+          {...form.getInputProps('nouveauMotDePasse')}
+          error={erreur('nouveauMotDePasse')}
+        />
+        <PasswordInput
+          label={t('e01.motDePasseObligatoire.confirmation')}
+          autoComplete="new-password"
+          classNames={{ ...champ, visibilityToggle: classes.oeil }}
+          visibilityToggleButtonProps={{ 'aria-label': t('e01.afficherMotDePasse') }}
+          {...form.getInputProps('confirmation')}
+          error={erreur('confirmation')}
+        />
+        <div>
+          <div className={classes.filMotDePasse} aria-hidden="true">
+            {CRITERES.map((c) => (
+              <span key={c} className={criteres[c] ? classes.ok : undefined} />
+            ))}
+          </div>
           <ul className={classes.criteres} aria-label={t('e01.motDePasseObligatoire.regles')}>
             {CRITERES.map((c) => (
-              <li key={c} className={criteres[c] ? classes.critereOk : classes.critere}>
+              <li key={c} className={criteres[c] ? classes.critereOk : undefined}>
                 <Icon name={criteres[c] ? 'check_circle' : 'radio_button_unchecked'} size={18} filled={criteres[c]} />
                 <span>{t(`e01.motDePasseObligatoire.criteres.${c}`)}</span>
                 <span className={classes.sr}>
@@ -95,17 +100,11 @@ export function PageMotDePasse() {
               </li>
             ))}
           </ul>
-          <Button type="submit" fullWidth loading={changement.isPending} className={classes.bouton}>
-            {t('e01.motDePasseObligatoire.enregistrer')}
-          </Button>
-        </form>
-
-        {entete && (
-          <p className={classes.pied}>
-            {t('e01.piedEtablissement', { universite: entete.universite, faculte: entete.faculte })}
-          </p>
-        )}
-      </main>
-    </div>
+        </div>
+        <Button type="submit" fullWidth loading={changement.isPending} className={classes.bouton}>
+          {t('e01.motDePasseObligatoire.enregistrer')}
+        </Button>
+      </form>
+    </EcranConnexion>
   );
 }

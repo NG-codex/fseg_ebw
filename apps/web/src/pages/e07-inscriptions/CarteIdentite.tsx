@@ -18,10 +18,10 @@ export function CarteIdentite({ situation }: { situation: SituationFinanciere })
           <Icon name="person" size={24} />
         </div>
         <div>
-          <h2 id={titleId} className={classes.headline}>
+          <h2 id={titleId} className={`fseg-titre ${classes.nomEtudiant}`}>
             {nomComplet(situation)}
           </h2>
-          <p className={classes.matricule}>{t('e07.identite.matricule', { matricule: situation.matricule })}</p>
+          <p className={`fseg-code ${classes.matricule}`}>{situation.matricule}</p>
         </div>
       </div>
       <dl className={classes.facts}>
@@ -37,7 +37,7 @@ export function CarteIdentite({ situation }: { situation: SituationFinanciere })
         </div>
         <div>
           <dt>{t('e07.identite.dateInscription')}</dt>
-          <dd>{formatDate(situation.date)}</dd>
+          <dd className={classes.nowrap}>{formatDate(situation.date)}</dd>
         </div>
       </dl>
     </section>

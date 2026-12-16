@@ -45,7 +45,7 @@ type Onglet = 'identite' | 'signataires' | 'pied';
 const EN_COURS = new Set(['BROUILLON', 'SOUMISE']);
 
 /**
- * É-21 Institution settings (`/parametrage/etablissement`, F-57), mockups V04 and V05: a versioned identity (header,
+ * É-21 Institution settings (`/parametrage/etablissement`, F-57), mockups V04 and V05 in the v3 look: a versioned identity (header,
  * logos, footer, signatories) edited as a draft by GS, submitted, then approved by RF; live preview on the right;
  * history of versions below. The translation glossary tab (F-68) waits for the `traductions` module (version 1.1).
  */
@@ -115,6 +115,17 @@ export function PageEtablissement() {
       ),
     );
 
+  // v3: the sentence under the title says which version is in force and which one is being prepared.
+  const sousTitre = !versions
+    ? undefined
+    : courante
+      ? enVigueur
+        ? t('e21.sousTitre.enCours', { version: courante.numero, vigueur: enVigueur.numero })
+        : t('e21.sousTitre.premiere', { version: courante.numero })
+      : enVigueur
+        ? t('e21.sousTitre.enVigueur', { version: enVigueur.numero, date: dateEffet(enVigueur.dateEffet) })
+        : t('e21.sousTitre.aucune');
+
   const raisonSoumettre = soumise ? t('e21.raisons.dejaSoumise') : null;
   const raisonValider = !soumise ? t('e21.raisons.pasSoumise') : null;
 
@@ -131,13 +142,11 @@ export function PageEtablissement() {
     <>
       <PageHeader
         title={t('e21.titre')}
+        subtitle={sousTitre}
         breadcrumbs={[{ label: t('menu.parametrage') }, { label: t('e21.titre') }]}
         actions={
           courante && (
-            <Group gap="xs">
-              <span className={classes.aide}>{t('e21.versionEnCours', { version: courante.numero })}</span>
-              <StatusBadge tone={TONS_STATUT[courante.statut]}>{t(`e21.statuts.${courante.statut}`)}</StatusBadge>
-            </Group>
+            <StatusBadge tone={TONS_STATUT[courante.statut]}>{t(`e21.statuts.${courante.statut}`)}</StatusBadge>
           )
         }
       />

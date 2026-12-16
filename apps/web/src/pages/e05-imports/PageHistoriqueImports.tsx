@@ -1,5 +1,5 @@
 import type { LotImportVue, TypeImportDisponible } from '@fseg/contrats';
-import { Button, Select } from '@mantine/core';
+import { Button, SegmentedControl, Select } from '@mantine/core';
 import type { ColumnDef } from '@tanstack/react-table';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +12,7 @@ import { TableauListe } from '../../components/TableauListe';
 import { useDroits } from '../../droits/useDroits';
 import { formatDateTime, formatNumber } from '../../i18n/formats';
 import { PageHeader } from '../../layout/PageHeader';
+import classes from './e05.module.css';
 import { TYPES_HISTORIQUE, TYPES_IMPORT, typeDepuisUrl } from './typesImport';
 
 const TON_STATUT: Record<StatutImport, Tone> = { ANALYSE: 'warning', VALIDE: 'success', ABANDONNE: 'neutral' };
@@ -43,7 +44,7 @@ export function PageHistoriqueImports() {
         id: 'creeLe',
         header: t('e05.historique.colonnes.date'),
         accessorFn: (l) => l.creeLe,
-        cell: ({ row }) => formatDateTime(row.original.creeLe),
+        cell: ({ row }) => <span className={classes.nowrap}>{formatDateTime(row.original.creeLe)}</span>,
       },
       { id: 'type', header: t('e05.historique.colonnes.type'), accessorFn: (l) => t(`e05.types.${l.type}`) },
       { id: 'fichier', header: t('e05.historique.colonnes.fichier'), accessorFn: (l) => l.nomFichier },
@@ -83,7 +84,9 @@ export function PageHistoriqueImports() {
         id: 'valideLe',
         header: t('e05.historique.colonnes.valideLe'),
         accessorFn: (l) => l.valideLe ?? '',
-        cell: ({ row }) => (row.original.valideLe ? formatDateTime(row.original.valideLe) : '—'),
+        cell: ({ row }) => (
+          <span className={classes.nowrap}>{row.original.valideLe ? formatDateTime(row.original.valideLe) : '—'}</span>
+        ),
       },
     ],
     [t],
@@ -99,37 +102,36 @@ export function PageHistoriqueImports() {
     <>
       <PageHeader
         title={t('e05.historique.titre')}
+        subtitle={data && t('e05.historique.sousTitre', { count: data.length, n: formatNumber(data.length) })}
         breadcrumbs={[{ label: t('menu.etudiants'), to: '/etudiants' }, { label: t('e05.historique.titre') }]}
         actions={nouveau}
       />
       <ModalError error={error} />
       <TableauListe
         ariaLabel={t('e05.historique.aria')}
-        title={t('e05.historique.liste')}
-        count={data ? t('e05.historique.compte', { count: data.length, n: formatNumber(data.length) }) : undefined}
         filters={
-          <>
+          <div className={classes.filtres}>
             <Select
-              size="xs"
-              label={t('e05.historique.filtres.type')}
+              aria-label={t('e05.historique.filtres.type')}
               placeholder={t('e05.historique.filtres.tousTypes')}
               data={TYPES_HISTORIQUE.map((ty) => ({ value: ty, label: t(`e05.types.${ty}`) }))}
               value={type ?? null}
               onChange={(v) => setFiltre('type', v as TypeImportDisponible | null)}
               clearable
-              w={220}
+              w={240}
             />
-            <Select
+            <SegmentedControl
               size="xs"
-              label={t('e05.historique.filtres.statut')}
-              placeholder={t('e05.historique.filtres.tousStatuts')}
-              data={STATUTS.map((s) => ({ value: s, label: t(`e05.historique.statuts.${s}`) }))}
-              value={statut ?? null}
-              onChange={(v) => setFiltre('statut', v)}
-              clearable
-              w={200}
+              classNames={{ root: classes.segments, label: classes.segmentLabel }}
+              aria-label={t('e05.historique.filtres.statut')}
+              data={[
+                { value: '', label: t('e05.historique.filtres.tousStatuts') },
+                ...STATUTS.map((s) => ({ value: s, label: t(`e05.historique.statuts.${s}`) })),
+              ]}
+              value={statut ?? ''}
+              onChange={(v) => setFiltre('statut', v || null)}
             />
-          </>
+          </div>
         }
         columns={columns}
         data={data ?? []}

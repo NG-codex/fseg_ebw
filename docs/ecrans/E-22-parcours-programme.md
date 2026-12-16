@@ -60,6 +60,8 @@ Filtres dans chaque onglet : filière, spécialité, état du programme. Boutons
 
 ## Réalisation de l'interface (12/12/2026)
 
+Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, titres en serif, badges en pastilles, champs arrondis ; résumé dans la phrase sous le titre ; acquis en frise (l'année en cours en or, puis les années passées avec leurs UE) ; synthèse du programme en carte avec badge d'état ; codes en chasse fixe.
+
 Interface branchée sur :
 
 - `GET /inscriptions/{id}/programme` ;

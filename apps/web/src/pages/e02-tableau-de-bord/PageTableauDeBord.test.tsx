@@ -40,7 +40,7 @@ describe('É-02 Dashboard', () => {
     expect(within(controle).getByText('6')).toBeInTheDocument();
     expect(within(controle).getByText("Contrôle et levée d'anonymat")).toBeInTheDocument();
     expect(within(controle).getByRole('link')).toHaveAttribute('href', '/evaluations/controle?session=s1');
-    const td = screen.getByText('matière : notes de TD à valider').closest('li')!;
+    const td = screen.getByText('note de TD à valider').closest('li')!;
     expect(within(td).getByRole('link')).toHaveAttribute('href', '/evaluations/td');
     expect(screen.getByText('2 sujets')).toBeInTheDocument();
   });

@@ -1,9 +1,15 @@
 // `pnpm db:seed` : remplit la base de développement avec le jeu de données fictif (tâche I0-03).
+// `pnpm db:seed:essai` (option --essai) : y ajoute le jeu d'essai (essai.ts) pour un essai par l'équipe
+// métier : 305 étudiants sur tous les niveaux, comptes nominatifs par profil, enseignants, maquettes de M2 fictives ;
+// puis joue l'activité de l'année par l'API (essai-scenario.ts) : programmes, notes de TD, sessions des deux
+// semestres (S1 calculée, S2 en cours de saisie), éditions. L'API doit tourner (pnpm dev ; ESSAI_API_URL sinon).
 // Connexion par DATABASE_URL (rôle fseg_admin, .env de la racine). Refuse de s'exécuter en production.
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/prisma/client.js';
+import { hacheurCommun, semerEssai } from './essai.js';
+import { jouerScenario } from './essai-scenario.js';
 import { semer } from './semer.js';
 
 const RACINE = fileURLToPath(new URL('../../../../', import.meta.url));
@@ -31,6 +37,41 @@ async function principal(): Promise<void> {
     console.log(`Jeu de données de développement en place (${adresse.pathname.slice(1)}, ${Date.now() - debut} ms) :`);
     console.table(bilan);
     console.log('Comptes : <profil>.dev (ex. gs.dev, re.dev), mot de passe commun du jeu de développement.');
+    if (process.argv.includes('--essai')) {
+      const debutEssai = Date.now();
+      const essai = await semerEssai(prisma, {
+        racine: RACINE,
+        hacher: hacheurCommun(process.env.SEED_MOT_DE_PASSE ?? MOT_DE_PASSE_DEV),
+      });
+      console.log(`\nJeu d'essai en place (${Date.now() - debutEssai} ms) : étudiants du jeu par niveau`);
+      console.table(essai.etudiants);
+      console.log(
+        `${essai.enseignants} enseignants, ${essai.affectations} affectations créées, ` +
+          `${essai.acquis} acquis historiques créés, ${essai.paiements} reçus dans le jeu.`,
+      );
+      console.log("Comptes du jeu d'essai (même mot de passe commun) :");
+      console.table(
+        essai.comptes.map((c) => ({
+          identifiant: c.identifiant,
+          nom: `${c.nom} ${c.prenoms}`,
+          profils: c.profils.join(', '),
+        })),
+      );
+      const debutScenario = Date.now();
+      console.log("\nActivité de l'année jouée par l'API (comptes du jeu d'essai) :");
+      const scenario = await jouerScenario(prisma, {
+        racine: RACINE,
+        api: process.env.ESSAI_API_URL ?? `http://127.0.0.1:${process.env.PORT ?? 3000}/api/v1`,
+        motDePasse: process.env.SEED_MOT_DE_PASSE ?? MOT_DE_PASSE_DEV,
+        journal: (ligne) => console.log(`  ${ligne}`),
+      });
+      console.log(`Scénario joué (${Math.round((Date.now() - debutScenario) / 1000)} s) :`);
+      console.table(scenario.sessions);
+      console.log(
+        `${scenario.programmesValides} programmes validés, ${scenario.dettes} dettes, ${scenario.notesTd} notes de TD, ` +
+          `${scenario.copies} copies, ${scenario.notesExamen} notes d'examen, ${scenario.editions} éditions demandées.`,
+      );
+    }
   } finally {
     await prisma.$disconnect();
   }

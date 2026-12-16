@@ -82,7 +82,7 @@ export async function semer(prisma: PrismaClient, options: OptionsSemis): Promis
   );
 }
 
-async function trouverOuCreer<T>(trouver: () => Promise<T | null>, creer: () => Promise<T>): Promise<T> {
+export async function trouverOuCreer<T>(trouver: () => Promise<T | null>, creer: () => Promise<T>): Promise<T> {
   return (await trouver()) ?? (await creer());
 }
 
@@ -376,9 +376,10 @@ async function semerEtudiants(
   return paiements;
 }
 
-async function semerPaiements(
+// Reçus d'un étudiant (droits, frais médicaux d'un ancien) : réutilisé par le jeu d'essai (essai.ts).
+export async function semerPaiements(
   tx: Tx,
-  e: EtudiantFictif,
+  e: Pick<EtudiantFictif, 'matricule' | 'paiement' | 'ancien' | 'fraisMedicauxPayes'>,
   inscriptionId: string,
   agent: string,
   valideur: string,
@@ -425,9 +426,9 @@ async function semerPaiements(
   return recus.length;
 }
 
-async function semerMoratoire(
+export async function semerMoratoire(
   tx: Tx,
-  e: EtudiantFictif,
+  e: Pick<EtudiantFictif, 'matricule'>,
   inscriptionId: string,
   agent: string,
   valideur: string | null,

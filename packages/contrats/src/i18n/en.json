@@ -50,7 +50,15 @@
       "CONTROLE_MANQUANT": "Anonymity cannot be lifted: some exams do not have both checks (associations and marks).",
       "MATIERE_ACQUISE": "The student has already passed this course: no new script can be recorded.",
       "CALCUL_IMPOSSIBLE": "Calculation impossible: {{n}} blocking issue(s), including {{notesManquantes}} missing mark(s). Correct them and run the calculation again; nothing was saved.",
-      "FICHIER_INVALIDE": "The file does not match the expected template."
+      "FICHIER_INVALIDE": "The file does not match the expected template.",
+      "REQUETE_INVALIDE": "The request sent is not valid and was not processed.",
+      "METHODE_NON_PERMISE": "This action is not allowed at this address.",
+      "FORMAT_NON_ACCEPTABLE": "The requested response format is not available.",
+      "TYPE_NON_SUPPORTE": "The format of the data sent is not supported.",
+      "CONFLIT": "This request conflicts with the current state of the data. Reload the page and try again.",
+      "CONFLIT_CONCURRENT": "Another operation was changing the same data at the same time. Nothing was saved: try again.",
+      "REFERENCE_INVALIDE": "An item linked to this operation does not exist or no longer exists. Reload the page and try again.",
+      "SERVICE_INDISPONIBLE": "The service is temporarily unavailable. Nothing was saved: try again in a few moments."
     },
     "motDePasse": {
       "tropCourt": "The password must be at least 10 characters long.",

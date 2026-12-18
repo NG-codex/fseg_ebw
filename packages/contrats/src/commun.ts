@@ -1,13 +1,30 @@
 // Formes communes à toutes les routes (contrat de l'interface, § 1).
 import { z } from 'zod';
 
+// Famille d'une erreur, tirée du statut HTTP par l'API (partie 70, « Format des erreurs ») : l'interface choisit
+// l'affichage d'après elle (champs signalés, reconnexion, page « accès refusé », rechargement, message…) sans
+// connaître chaque code.
+export const CategorieErreurSchema = z.enum([
+  'validation',
+  'authentification',
+  'autorisation',
+  'introuvable',
+  'conflit',
+  'regle_metier',
+  'technique',
+]);
+export type CategorieErreur = z.infer<typeof CategorieErreurSchema>;
+
 // Erreur renvoyée par l'API : `code` stable, `message` dans la langue de l'utilisateur.
 export const ErreurApiSchema = z.object({
   code: z.string(),
   message: z.string(),
-  champ: z.string().optional(),
+  champ: z.string().optional(), // nom du champ de la requête en cause (jamais un nom de colonne de la base)
   params: z.record(z.string(), z.unknown()).optional(),
   correlation: z.string().optional(), // à communiquer à l'administrateur pour une erreur interne
+  // Toujours présents dans les réponses de l'API ; facultatifs ici pour rester compatibles avec les clients écrits avant.
+  categorie: CategorieErreurSchema.optional(),
+  reessayable: z.boolean().optional(), // vrai : la même requête, renvoyée telle quelle un peu plus tard, peut réussir
 });
 export type ErreurApi = z.infer<typeof ErreurApiSchema>;
 

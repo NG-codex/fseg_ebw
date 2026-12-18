@@ -71,6 +71,13 @@ describe('contrats communs', () => {
     expect(ErreurApiSchema.safeParse({ code: 'VALIDATION' }).success).toBe(false);
   });
 
+  it('ErreurApiSchema : catégorie et « réessayable » facultatifs, catégorie dans la liste fermée', () => {
+    const base = { code: 'CONFLIT_CONCURRENT', message: 'm', correlation: 'c' };
+    expect(ErreurApiSchema.safeParse({ ...base, categorie: 'conflit', reessayable: true }).success).toBe(true);
+    expect(ErreurApiSchema.safeParse(base).success).toBe(true);
+    expect(ErreurApiSchema.safeParse({ ...base, categorie: 'autre' }).success).toBe(false);
+  });
+
   it('PaginationSchema : page 1 et taille 50 par défaut, taille de 200 au plus', () => {
     expect(PaginationSchema.parse({})).toEqual({ page: 1, taille: 50 });
     expect(PaginationSchema.parse({ page: '3', taille: '10' })).toEqual({ page: 3, taille: 10 });

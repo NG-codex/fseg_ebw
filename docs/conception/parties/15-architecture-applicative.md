@@ -132,7 +132,7 @@ Niveau d'isolation : `READ COMMITTED` (valeur par défaut de PostgreSQL) ; les c
 
 ### 3.5 Gestion des erreurs
 
-Le serveur ne renvoie jamais de pile d'appels ni de message technique. Toute erreur a la forme `{ code, message, champ?, params?, correlation }` ; `code` est stable et sert aux tests et au journal, `message` est traduit dans la langue de l'utilisateur.
+Le serveur ne renvoie jamais de pile d'appels ni de message technique. Toute erreur a la forme `{ code, message, champ?, params?, correlation, categorie, reessayable }` ; `code` est stable et sert aux tests et au journal, `message` est traduit dans la langue de l'utilisateur, `categorie` (tirée du statut) et `reessayable` guident l'affichage sans connaître chaque code ; `champ` est toujours un nom de champ de l'API, jamais une colonne de la base. La liste complète des codes, avec statut, catégorie et caractère réessayable, est en partie 70 (« Format des erreurs »).
 
 | Code | HTTP | Cas typique | Comportement de l'interface |
 | --- | --- | --- | --- |
@@ -149,6 +149,9 @@ Le serveur ne renvoie jamais de pile d'appels ni de message technique. Toute err
 | `FICHIER_INVALIDE` | 422 | Classeur au mauvais modèle, colonnes absentes | Rapport d'analyse |
 | `TROP_VOLUMINEUX` | 413 | Fichier au-delà de la limite | Message avec la taille maximale |
 | `TROP_DE_TENTATIVES` | 429 | Échecs de connexion répétés | Heure de déblocage |
+| `CONFLIT_CONCURRENT` | 409 | Deux écritures simultanées sur les mêmes données (conflit d'écriture, interblocage) | Rien n'est enregistré ; l'utilisateur (ou l'interface, une fois) renvoie la demande |
+| `REFERENCE_INVALIDE` | 409 | Élément lié disparu entre l'affichage et l'envoi | Proposition de recharger |
+| `SERVICE_INDISPONIBLE` | 503 | Base injoignable, connexion coupée, serveur surchargé | « Réessayez dans quelques instants » ; rien n'est enregistré |
 | `ERREUR_INTERNE` | 500 | Défaut imprévu | « Une erreur est survenue (référence 7F3A…) » ; la référence permet à l'administrateur de retrouver la trace technique |
 
 Les anomalies du moteur de calcul (`NOTE_MANQUANTE`, `REGLE_NON_DEFINIE`, `PROGRAMME_NON_VALIDE`…) ne sont pas des erreurs HTTP : le calcul renvoie 200 avec la liste des anomalies, bloquantes ou non, affichée dans l'écran de calcul (É-13).

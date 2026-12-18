@@ -37,7 +37,8 @@ const http = () => request(app.getHttpServer());
 
 describe('alignement des routes sur les fonctions (audit des accès)', () => {
   it('liste des sessions (F-76 L) : opérateurs de saisie et jury la lisent ; ni ADM ni ENS', async () => {
-    for (const nom of ['ose', 'osn', 'sj', 're', 'rf']) await http().get('/api/v1/sessions').set('Cookie', c[nom]!).expect(200);
+    for (const nom of ['ose', 'osn', 'sj', 're', 'rf'])
+      await http().get('/api/v1/sessions').set('Cookie', c[nom]!).expect(200);
     for (const nom of ['adm', 'ens']) {
       const r = await http().get('/api/v1/sessions').set('Cookie', c[nom]!).expect(403);
       expect(r.body.params).toMatchObject({ fonction: 'F-76', niveau: 'L' });

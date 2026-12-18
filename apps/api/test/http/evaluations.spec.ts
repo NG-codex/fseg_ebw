@@ -566,7 +566,9 @@ describe('I2-06 contrôle, double pointage et levée d’anonymat (É-12, RG-31,
     await post(`/epreuves/${ep.MA1}/pointage-associations`, 'osn', { reference: 'COMMISSION-1' }).expect(403);
     const propre = await post(`/epreuves/${ep.MA1}/pointage-associations`, 'ose', { reference: 'COMMISSION-1' });
     expect([propre.status, propre.body.code]).toEqual([422, 'REGLE_METIER']);
-    const a = await post(`/epreuves/${ep.MA1}/pointage-associations`, 'ose2', { reference: 'COMMISSION-1' }).expect(200);
+    const a = await post(`/epreuves/${ep.MA1}/pointage-associations`, 'ose2', { reference: 'COMMISSION-1' }).expect(
+      200,
+    );
     expect(a.body.associationsPointees).toMatchObject({ reference: 'COMMISSION-1' });
     const n = await post(`/epreuves/${ep.MA1}/pointage-notes`, 're', { referenceFicheReport: 'FR-1' }).expect(200);
     expect(n.body.notesPointees).toMatchObject({ referenceFicheReport: 'FR-1' });

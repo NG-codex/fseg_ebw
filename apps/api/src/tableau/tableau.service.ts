@@ -104,7 +104,14 @@ export class TableauService {
       cartes,
       // Avancement des sessions : à qui lit la liste des sessions (F-76 L) ou en suit la complétude (F-28 L) ; ni
       // l'administrateur ni l'enseignant ne le reçoivent (audit des accès du 18/12/2026).
-      sessions: annee && accorde([['F-76', 'L'], ['F-28', 'L']]) ? await this.sessions(annee.id) : [],
+      sessions:
+        annee &&
+        accorde([
+          ['F-76', 'L'],
+          ['F-28', 'L'],
+        ])
+          ? await this.sessions(annee.id)
+          : [],
       indicateurs: annee && accorde([['F-47', 'L']]) ? await this.indicateurs(annee.id) : null,
     });
   }

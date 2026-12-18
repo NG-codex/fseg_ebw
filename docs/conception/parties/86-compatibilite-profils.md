@@ -38,7 +38,7 @@ L'application refuse techniquement un cumul incompatible (✖) et signale tout c
 - un profil composé « Agent CISI » (GS, OSE, OSN, RE, SJ) s'attribue en une fois, à la création du compte (H1) ;
 - les cumuls ✖ sont permis, journalisés et signalés au responsable de la faculté ;
 - deux contrôles restent bloquants : sur une même épreuve, la personne qui a saisi les en-têtes (anonymat ↔ matricule) ne saisit pas les notes ; et personne ne valide ce qu'il a lui-même saisi (règle des quatre yeux, ci-dessous) ;
-- le double pointage par la commission de contrôle désignée par le Doyen, extérieure à la cellule, reste obligatoire avant la levée de l'anonymat ;
+- le double pointage par la commission de contrôle désignée par le Doyen, extérieure à la cellule, reste obligatoire avant la levée de l'anonymat ; il est enregistré par une autre personne que l'auteur de la saisie pointée (associations : ni auteur d'un en-tête ni de la fin de saisie, et lecteur des associations F-20 L ; notes : personne n'ayant saisi aucune note de l'épreuve) ;
 - chaque PV et chaque fiche de contrôle porte « saisi par / contrôlé par » ; le tableau de bord du Doyen liste les épreuves saisies et contrôlées par la même personne.
 
 L'administrateur système garde une dérogation temporaire, approuvée par le responsable de la faculté et journalisée, s'il cumule un profil métier (cas du chef de la cellule).

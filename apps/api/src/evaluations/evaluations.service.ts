@@ -162,8 +162,19 @@ export class EvaluationsService {
 
   // Double contrôle (RG-31) : pointage enregistré sur la vérification de la commission de contrôle.
   async pointerAssociations(id: string, reference: string | undefined, version?: number): Promise<EpreuveVue> {
-    await this.ecrireEpreuve(id, 'POINTER_ASSOCIATIONS', version, async (_tx, e) => {
+    // Qui enregistre le pointage des associations doit pouvoir les lire (F-20 L : la saisie des notes ne le peut pas)
+    // et n'en est pas l'auteur : ni en-tête saisi, ni fin de saisie (quatre yeux, audit des accès du 18/12/2026).
+    if (!this.habilitations.autorise(contexteCourant()?.profils ?? [], 'F-20', 'L'))
+      throw erreurs.droitInsuffisant({ fonction: 'F-20', niveau: 'L' });
+    await this.ecrireEpreuve(id, 'POINTER_ASSOCIATIONS', version, async (tx, e) => {
       if (!e.enTetesTerminesLe) throw erreurs.regleMetier('erreurs.epreuve.enTetesNonTermines');
+      const auteur = this.auteur();
+      const saisi = await tx.copie.findFirst({ where: { epreuveId: e.id, creeParId: auteur }, select: { id: true } });
+      this.habilitations.exigerAutreAuteur(
+        'F-25',
+        saisi || e.enTetesTerminesParId === auteur ? [auteur] : [],
+        'erreurs.epreuve.pointagePropre',
+      );
       return {
         data: {
           associationsPointeesLe: new Date(),
@@ -181,7 +192,11 @@ export class EvaluationsService {
       if (!e.notesTermineesLe) throw erreurs.regleMetier('erreurs.epreuve.notesNonTerminees');
       // Quatre yeux (F-25) : pas par l'auteur d'une note de l'épreuve (ni de sa fin de saisie).
       const moi = this.auteur();
-      this.habilitations.exigerAutreAuteur('F-25', (await aSaisiDesNotes(tx, e.id, moi)) ? [moi] : []);
+      this.habilitations.exigerAutreAuteur(
+        'F-25',
+        (await aSaisiDesNotes(tx, e.id, moi)) ? [moi] : [],
+        'erreurs.epreuve.pointagePropre',
+      );
       return {
         data: { notesPointeesLe: new Date(), notesPointeesParId: this.auteur(), referenceFicheReport },
         audit: { action: 'EPREUVE_NOTES_POINTEES', nouvelleValeur: { referenceFicheReport } },

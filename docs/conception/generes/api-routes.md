@@ -127,13 +127,13 @@
 | GET | `/api/v1/referentiel/niveaux` | connecté (tout profil) | apps/api/src/parametrage/referentiel.controller.ts |
 | GET | `/api/v1/referentiel/specialites` | connecté (tout profil) | apps/api/src/parametrage/referentiel.controller.ts |
 | GET | `/api/v1/sante` | public (sans connexion) | apps/api/src/sante/sante.controller.ts |
-| GET | `/api/v1/sessions` | F-27 (L) | apps/api/src/sessions/sessions.controller.ts |
-| POST | `/api/v1/sessions` | F-27 (E) | apps/api/src/sessions/sessions.controller.ts |
+| GET | `/api/v1/sessions` | F-76 (L) | apps/api/src/sessions/sessions.controller.ts |
+| POST | `/api/v1/sessions` | F-76 (E) | apps/api/src/sessions/sessions.controller.ts |
 | GET | `/api/v1/sessions/:id` | F-28 (L) | apps/api/src/sessions/sessions.controller.ts |
 | POST | `/api/v1/sessions/:id/calculer` | F-27 (E) | apps/api/src/resultats/resultats.controller.ts |
 | POST | `/api/v1/sessions/:id/controler` | F-25 (V) | apps/api/src/sessions/sessions.controller.ts |
 | GET | `/api/v1/sessions/:id/epreuves` | F-28 (L) | apps/api/src/evaluations/epreuves.controller.ts |
-| POST | `/api/v1/sessions/:id/epreuves/generer` | F-27 (E) | apps/api/src/sessions/sessions.controller.ts |
+| POST | `/api/v1/sessions/:id/epreuves/generer` | F-76 (E) | apps/api/src/sessions/sessions.controller.ts |
 | POST | `/api/v1/sessions/:id/lever-anonymat` | F-26 (E) | apps/api/src/sessions/sessions.controller.ts |
 | POST | `/api/v1/sessions/:id/rattrapage` | F-32 (V) | apps/api/src/resultats/resultats.controller.ts |
 | POST | `/api/v1/sessions/:id/renvoyer-saisie` | F-25 (V) | apps/api/src/sessions/sessions.controller.ts |

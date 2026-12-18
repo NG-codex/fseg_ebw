@@ -65,6 +65,15 @@ afterAll(async () => {
   await db.$disconnect();
 });
 
+// Droits complémentaires vérifiés par le service, au-delà du décorateur de la route (un seul droit par décorateur) ;
+// exprimés par des droits de habilitations.yaml, jamais par des codes de profil (audit des accès du 18/12/2026).
+const RESTRICTIONS_DU_SERVICE: Record<string, (h: HabilitationsService, profil: string) => boolean> = {
+  // Recalcul de toute la chaîne : journal complet (F-55 L sans périmètre).
+  'POST /api/v1/audit/verification': (h, p) => h.perimetres([p], 'F-55', 'L') === null,
+  // Pointer les associations suppose de pouvoir les lire (F-20 L).
+  'POST /api/v1/epreuves/:id/pointage-associations': (h, p) => h.autorise([p], 'F-20', 'L'),
+};
+
 describe('I1-02 habilitations', () => {
   it('découvre les routes de l’application', () => {
     expect(routes.length).toBeGreaterThan(0);
@@ -84,7 +93,10 @@ describe('I1-02 habilitations', () => {
           [r.methode.toLowerCase() as 'get'](r.chemin)
           .set('Cookie', cookies.get(profil)!);
         const reponse = await (r.methode === 'GET' ? appel : appel.send({}));
-        const autorise = habilitations.autorise([profil], r.acces.fonction, r.acces.niveau);
+        const complement = RESTRICTIONS_DU_SERVICE[`${r.methode} ${r.chemin.replace(/[0-9a-f-]{36}/, ':id')}`];
+        const autorise =
+          habilitations.autorise([profil], r.acces.fonction, r.acces.niveau) &&
+          (!complement || complement(habilitations, profil));
         const refuse = reponse.status === 403 && reponse.body.code === 'DROIT_INSUFFISANT';
         if (autorise === refuse)
           ecarts.push(

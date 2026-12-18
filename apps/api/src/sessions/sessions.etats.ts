@@ -30,7 +30,7 @@ export const ACTIONS_SESSION = {
   // Construction des épreuves depuis les programmes (RG-19), à la création puis à la demande.
   GENERER_EPREUVES: {
     etats: ['OUVERTE', 'SAISIE'],
-    droit: { fonction: 'F-27', niveau: 'E' },
+    droit: { fonction: 'F-76', niveau: 'E' },
     vers: null,
     routee: true,
   },

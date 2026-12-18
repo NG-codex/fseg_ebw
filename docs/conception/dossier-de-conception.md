@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.66 – document vivant (dépôt GitHub) |
+| Version | 0.67 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -48,6 +48,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 
 | Version | Date | Auteur | Objet |
 | --- | --- | --- | --- |
+| 0.67 | 18/12/2026 | L. JOEL | Routes rattachées à leur fonction (F-76 sessions), vérification du journal restreinte, pointages en quatre yeux (audit des accès) |
 | 0.66 | 18/12/2026 | L. JOEL | Erreurs de l'API normalisées : catégorie et « réessayable », erreurs techniques de la base (409 `CONFLIT_CONCURRENT`, `REFERENCE_INVALIDE`, 503 `SERVICE_INDISPONIBLE`), champ public des doublons (§ 3.5, § 12, partie 70) |
 | 0.65 | 18/12/2026 | L. JOEL | Éditions : périmètre de l’enseignant, liste des paiements lue au droit F-14, types d’une phase non livrée refusés |
 | 0.64 | 18/12/2026 | L. JOEL | Règle des quatre yeux pour toute validation : liste quatre_yeux de habilitations.yaml, auteur refusé par route (partie 86), GS + RF sous condition |

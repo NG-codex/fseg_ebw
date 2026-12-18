@@ -388,6 +388,7 @@ enum TypeDocument {
   GRILLE_MODULES
   STATISTIQUES
   SYNTHESE_PILOTAGE // tableau de bord du Doyen imprimé (É-26) : agrégats seuls, document interne
+  FEUILLE_PRESENCE // feuille de présence d’une épreuve, imprimée avant l’examen (décision du 18/12/2026)
 
   @@map("type_document")
 }

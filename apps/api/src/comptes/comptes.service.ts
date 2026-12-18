@@ -331,7 +331,7 @@ export class ComptesService {
   async validerAffectation(affectationId: string): Promise<Compte> {
     const utilisateurId = await this.prisma.client.$transaction(async (tx) => {
       const r = await this.chargerAffectation(tx, affectationId);
-      if (!r.actif || !this.habilitations.aValider(r.profil) || r.valideParId !== null)
+      if (!r.actif || !this.sessions.aValider(r) || r.valideParId !== null)
         throw erreurs.etatInvalide({ actif: r.actif, valide: r.valideParId !== null });
       if (r.utilisateurId === this.auteurId) throw erreurs.regleMetier('erreurs.compte.validationPropre');
       await tx.affectationRole.update({
@@ -352,12 +352,21 @@ export class ComptesService {
   // Contrôle de compatibilité (partie 86, RG-50) puis enregistrement des profils demandés :
   //  - profil inconnu de habilitations.yaml → 422 ; profil composé (AGENT_CISI) → ses profils ;
   //  - cumul incompatible : refusé en mode STRICTE (409 PROFILS_INCOMPATIBLES), permis, journalisé et signalé à RF
-  //    en mode EQUIPE_REDUITE ;
+  //    en mode EQUIPE_REDUITE ; s'il implique un profil de separation.approbation_rf (ADM), motif obligatoire et
+  //    affectation sans effet jusqu'à la validation de RF ;
   //  - cumul sous condition : motif de dérogation obligatoire, journalisé et signalé à RF ; les cumuls internes à un
   //    profil composé en sont dispensés (le profil composé est la dérogation, RG-50) ;
   //  - profil de validation_affectation (RE, SJ) : en attente de validation par RF, sans effet jusque-là.
   // Attribution d'un profil dans une transaction ouverte : réutilisée par le paramétrage par fichier (É-27).
   async affecterDans(tx: Tx, utilisateurId: string, a: AffectationDemande): Promise<void> {
+    // Nul ne s'attribue un profil, ni par la route ni par le classeur de paramétrage (separation.bloquant_toujours :
+    // attribution_a_soi_meme), quel que soit le mode : 409 PROPRE_COMPTE.
+    if (utilisateurId === this.auteurId) throw erreurs.propreCompte();
+    // Périmètre propre à une affectation (niveaux, filières, matières, sessions) : aucun service ne l'applique encore ;
+    // l'enregistrer donnerait l'illusion d'une restriction. Refusé tant que la FSEG n'en a pas fixé les dimensions
+    // (seuls s'appliquent les périmètres de habilitations.yaml, ex. ENS : ses matières).
+    if (a.perimetre && Object.keys(a.perimetre).length)
+      throw erreurs.regleMetier('erreurs.compte.perimetreNonPrisEnCharge', undefined, 'perimetre');
     const h = this.habilitations;
     const composes = h.profilsComposes();
     const compose = Object.hasOwn(composes, a.profil);
@@ -368,12 +377,22 @@ export class ComptesService {
       .filter((p) => !codes.includes(p));
     const signales: CumulVue[] = [];
     let derogation = false;
+    let approbation = false; // cumul incompatible soumis à la validation de RF (separation.approbation_rf)
     for (const [i, profil] of codes.entries()) {
       for (const autre of [...existants, ...codes.slice(i + 1)]) {
         const cumul = h.cumul(profil, autre);
         if (!cumul) continue;
         if (cumul.nature === 'INCOMPATIBLE') {
           if (h.modeSeparation === 'STRICTE') throw this.incompatibles(profil, autre);
+          if (h.approbationRequise(profil, autre)) {
+            if (!a.motif)
+              throw erreurs.regleMetier(
+                'erreurs.compte.approbationRequise',
+                { profil: this.libelle(profil), autre: this.libelle(autre) },
+                'motif',
+              );
+            approbation = true;
+          }
           signales.push({ profils: [profil, autre], nature: 'INCOMPATIBLE', condition: null });
         } else if (!(compose && codes.includes(autre))) {
           if (!a.motif)
@@ -390,10 +409,11 @@ export class ComptesService {
     for (const profil of codes) {
       const donnees = {
         actif: true,
-        perimetre: a.perimetre ?? Prisma.DbNull,
+        perimetre: Prisma.DbNull,
         valideDu: a.valideDu ?? null,
         valideAu: a.valideAu ?? null,
-        derogation: derogation ? a.motif! : null,
+        derogation: derogation || approbation ? a.motif! : null,
+        validationRequise: approbation,
         // Une nouvelle attribution (dates, périmètre) d'un profil à valider attend une nouvelle validation.
         valideParId: null,
         valideLe: null,
@@ -411,10 +431,9 @@ export class ComptesService {
           utilisateurId,
           profil,
           compose: compose ? a.profil : null,
-          perimetre: a.perimetre ?? null,
           valideDu: iso(a.valideDu ?? null),
           valideAu: iso(a.valideAu ?? null),
-          enAttenteValidation: h.aValider(profil),
+          enAttenteValidation: h.aValider(profil) || approbation,
         },
         motif: a.motif ?? null,
       });
@@ -593,7 +612,7 @@ export class ComptesService {
       valideAu: iso(r.valideAu),
       derogation: r.derogation,
       actif: r.actif,
-      enAttenteValidation: r.actif && this.habilitations.aValider(r.profil) && r.valideParId === null,
+      enAttenteValidation: r.actif && this.sessions.aValider(r) && r.valideParId === null,
       valideLe: iso(r.valideLe),
       enVigueur: this.sessions.enVigueur(r),
     };

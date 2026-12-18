@@ -1253,6 +1253,9 @@ model AffectationRole {
   valideAu      DateTime?   @map("valide_au")
   valideParId   String?     @map("valide_par_id") // RF pour les profils de validation_affectation (RE, SJ) : sans effet tant qu'il est vide
   valideLe      DateTime?   @map("valide_le")
+  // Cumul incompatible soumis à la validation de RF (separation.approbation_rf, équipe réduite) : sans effet tant
+  // que valideParId est vide, comme un profil de validation_affectation.
+  validationRequise Boolean  @default(false) @map("validation_requise")
   actif         Boolean     @default(true) // false = profil retiré (jamais supprimé)
   creeLe        DateTime    @default(now()) @map("cree_le")
 

@@ -178,6 +178,8 @@
       "validite": "La fin de validité doit suivre le début.",
       "profilInconnu": "Le profil « {{profil}} » n'existe pas dans la liste des profils.",
       "derogationRequise": "Le cumul des profils « {{profil}} » et « {{autre}} » est soumis à condition ({{condition}}) : le motif de la dérogation est obligatoire.",
+      "approbationRequise": "Le cumul des profils « {{profil}} » et « {{autre}} » est une dérogation soumise à la validation du responsable de la faculté : le motif est obligatoire.",
+      "perimetreNonPrisEnCharge": "Le périmètre propre à une affectation n’est pas encore pris en charge : seuls s’appliquent les périmètres du profil (par exemple, pour un enseignant, ses matières).",
       "confirmationIdentifiant": "L'identifiant ressaisi ne correspond pas à celui du compte.",
       "validationPropre": "Vous ne pouvez pas valider un profil qui vous est attribué.",
       "incompatibles": {

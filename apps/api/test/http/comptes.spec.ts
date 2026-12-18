@@ -211,6 +211,62 @@ describe('É-20 compatibilité des profils (F-53, partie 86, RG-50)', () => {
     ).toHaveLength(2);
   });
 
+  it('équipe réduite : un profil métier cumulé avec ADM exige un motif et reste sans effet jusqu’à la validation de RF', async () => {
+    const { compte } = (await creer(ident('adm.gs'), [{ profil: 'ADM' }])).body;
+    const sans = await http()
+      .post(`/api/v1/utilisateurs/${compte.id}/affectations`)
+      .set('Cookie', adm)
+      .send({ profil: 'GS' })
+      .expect(422);
+    expect(sans.body).toMatchObject({ code: 'REGLE_METIER', champ: 'motif' });
+    const avec = await http()
+      .post(`/api/v1/utilisateurs/${compte.id}/affectations`)
+      .set('Cookie', adm)
+      .send({ profil: 'GS', motif: MOTIF })
+      .expect(201);
+    const gs = avec.body.affectations.find((a: { profil: string }) => a.profil === 'GS');
+    expect(gs).toMatchObject({ derogation: MOTIF, enAttenteValidation: true, enVigueur: false });
+    const signalees = await http().get('/api/v1/affectations-profils').set('Cookie', rf).expect(200);
+    expect(signalees.body.map((a: { id: string }) => a.id)).toContain(gs.id);
+    const valide = await http().post(`/api/v1/affectations-profils/${gs.id}/valider`).set('Cookie', rf).expect(200);
+    expect(valide.body.affectations.find((a: { profil: string }) => a.profil === 'GS')).toMatchObject({
+      enAttenteValidation: false,
+      enVigueur: true,
+    });
+  });
+
+  it('un périmètre propre à l’affectation est refusé (422) : aucun service ne l’appliquerait', async () => {
+    const r = await creer(ident('perimetre'), [{ profil: 'OSE', perimetre: { niveaux: ['L1'] } }]).expect(422);
+    expect(r.body).toMatchObject({ code: 'REGLE_METIER', champ: 'perimetre' });
+    const { compte } = (await creer(ident('perimetre.vide'))).body;
+    await http()
+      .post(`/api/v1/utilisateurs/${compte.id}/affectations`)
+      .set('Cookie', adm)
+      .send({ profil: 'OSE', perimetre: { niveaux: ['L1'] } })
+      .expect(422);
+    await http()
+      .post(`/api/v1/utilisateurs/${compte.id}/affectations`)
+      .set('Cookie', adm)
+      .send({ profil: 'OSE', perimetre: null })
+      .expect(201);
+  });
+
+  it('nul ne s’attribue un profil (409 PROPRE_COMPTE), quel que soit le mode', async () => {
+    for (const [a, cookie] of [
+      [app, adm],
+      [stricte, admStricte],
+    ] as const) {
+      const r = await request(a.getHttpServer())
+        .post(`/api/v1/utilisateurs/${admId}/affectations`)
+        .set('Cookie', cookie)
+        .send({ profil: 'GS', motif: MOTIF })
+        .expect(409);
+      expect(r.body.code).toBe('PROPRE_COMPTE');
+    }
+    const profils = await db.affectationRole.findMany({ where: { utilisateurId: admId, actif: true } });
+    expect(profils.map((p) => p.profil)).toEqual(['ADM']);
+  });
+
   it('critère 2 : cumul GS + RE sans motif refusé ; avec motif accepté et signalé à RF', async () => {
     const { compte } = (await creer(ident('gs.re'), [{ profil: 'GS' }])).body;
     const sans = await http()

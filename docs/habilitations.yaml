@@ -138,6 +138,10 @@ separation:                  # RG-50 ; mode validé par RF et journalisé
   mode: EQUIPE_REDUITE       # STRICTE : cumuls « incompatibilites » refusés ; EQUIPE_REDUITE : permis, journalisés, signalés à RF
   bloquant_toujours:         # contrôles maintenus quel que soit le mode
     - meme_epreuve_en_tetes_et_notes   # RG-39 : l'auteur des en-têtes d'une épreuve n'en saisit pas les notes
+    - attribution_a_soi_meme           # nul ne s'attribue un profil (F-53) : l'auteur de l'attribution n'en est jamais le titulaire
+  # Cumul incompatible impliquant l'un de ces profils, en mode EQUIPE_REDUITE : motif de dérogation obligatoire et
+  # affectation sans effet tant que RF ne l'a pas validée (dérogation temporaire de l'administrateur, partie 86).
+  approbation_rf: [ADM]
   profils_composes:
     AGENT_CISI: [GS, OSE, OSN, RE, SJ] # attribué en une fois à la création du compte (H1)
 

@@ -178,6 +178,8 @@
       "validite": "The end of validity must follow the start.",
       "profilInconnu": "The profile “{{profil}}” is not in the list of profiles.",
       "derogationRequise": "Combining the profiles “{{profil}}” and “{{autre}}” is conditional ({{condition}}): the reason for the exemption is required.",
+      "approbationRequise": "Combining the “{{profil}}” and “{{autre}}” profiles is an exception that the head of faculty must approve: a reason is required.",
+      "perimetreNonPrisEnCharge": "A scope specific to an assignment is not supported yet: only the profile scopes apply (for example, a teacher’s own subjects).",
       "confirmationIdentifiant": "The username you re-entered does not match the account.",
       "validationPropre": "You cannot validate a profile assigned to yourself.",
       "incompatibles": {

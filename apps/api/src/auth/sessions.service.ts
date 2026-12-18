@@ -35,6 +35,7 @@ export interface RoleAffecte {
   valideDu: Date | null;
   valideAu: Date | null;
   valideParId: string | null;
+  validationRequise: boolean;
   perimetre: Prisma.JsonValue | null;
 }
 
@@ -95,11 +96,17 @@ export class SessionsService {
     return roles.filter((r) => this.enVigueur(r)).map((r) => ({ code: r.profil, perimetre: r.perimetre }));
   }
 
+  // L'affectation attend-elle la validation de RF ? Profil de validation_affectation (RE, SJ), ou cumul incompatible
+  // soumis à son approbation (separation.approbation_rf).
+  aValider(r: Pick<RoleAffecte, 'profil' | 'validationRequise'>): boolean {
+    return this.habilitations.aValider(r.profil) || r.validationRequise;
+  }
+
   enVigueur(r: RoleAffecte, maintenant = new Date()): boolean {
     return (
       r.actif &&
       this.habilitations.existe(r.profil) &&
-      (!this.habilitations.aValider(r.profil) || r.valideParId !== null) &&
+      (!this.aValider(r) || r.valideParId !== null) &&
       (!r.valideDu || r.valideDu <= maintenant) &&
       (!r.valideAu || r.valideAu >= maintenant)
     );

@@ -32,6 +32,7 @@ const FichierSchema = z
       .object({
         mode: z.enum(['STRICTE', 'EQUIPE_REDUITE']),
         profils_composes: z.record(z.string(), z.array(z.string()).min(1)).optional(),
+        approbation_rf: z.array(z.string()).optional(),
       })
       .passthrough()
       .optional(),
@@ -51,6 +52,7 @@ const FichierSchema = z
     for (const paire of h.incompatibilites ?? []) paire.forEach((p) => verifier('incompatibilites', p));
     for (const c of h.sous_condition ?? []) c.profils.forEach((p) => verifier('sous_condition', p));
     for (const p of h.validation_affectation ?? []) verifier('validation_affectation', p);
+    for (const p of h.separation?.approbation_rf ?? []) verifier('separation.approbation_rf', p);
     for (const [compose, membres] of Object.entries(h.separation?.profils_composes ?? {})) {
       if (connus.has(compose))
         ctx.addIssue({ code: 'custom', message: `profils_composes : ${compose} est déjà un profil` });
@@ -136,6 +138,17 @@ export class HabilitationsService {
     if (this.incompatibilites().some(paire)) return { nature: 'INCOMPATIBLE' };
     const condition = this.sousCondition().find((c) => paire(c.profils));
     return condition ? { nature: 'SOUS_CONDITION', condition: condition.condition } : null;
+  }
+
+  // Cumul incompatible permis en équipe réduite, mais soumis à la validation de RF parce qu'il implique un profil de
+  // separation.approbation_rf (dérogation temporaire de l'administrateur, partie 86).
+  approbationRequise(a: string, b: string): boolean {
+    const liste = this.h.separation?.approbation_rf ?? [];
+    return (
+      this.modeSeparation === 'EQUIPE_REDUITE' &&
+      this.cumul(a, b)?.nature === 'INCOMPATIBLE' &&
+      (liste.includes(a) || liste.includes(b))
+    );
   }
 
   // L'affectation de ce profil doit-elle être validée (validation_affectation : RE et SJ par RF) ?

@@ -14,7 +14,9 @@ export const IdentifiantCompteSchema = z
 const texte = (max: number) => z.string().trim().min(1).max(max);
 
 // Une affectation demandée : un profil de habilitations.yaml ou un profil composé (RG-50), avec dates de
-// validité et périmètre facultatifs ; `motif` = motif de la dérogation, obligatoire pour un cumul sous condition.
+// validité facultatives ; `motif` = motif de la dérogation, obligatoire pour un cumul sous condition et pour un
+// cumul soumis à l'approbation de RF (separation.approbation_rf). `perimetre` : réservé ; une valeur non vide est
+// refusée (422 REGLE_METIER, champ « perimetre ») tant qu'aucun service ne l'applique.
 export const AffectationDemandeSchema = z
   .object({
     profil: z.string().trim().min(1),

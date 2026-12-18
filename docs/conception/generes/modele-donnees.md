@@ -1151,6 +1151,7 @@ erDiagram
 | valideAu | TIMESTAMP |  | non |  |  |
 | valideParId | TEXT |  | non |  | RF pour les profils de validation_affectation (RE, SJ) : sans effet tant qu'il est vide |
 | valideLe | TIMESTAMP |  | non |  | Date de la validation |
+| validationRequise | BOOLEAN |  | oui | false |  |
 | actif | BOOLEAN |  | oui | true | false = profil retiré (jamais supprimé) |
 | creeLe | TIMESTAMP |  | oui | date et heure courantes | Date et heure de création |
 

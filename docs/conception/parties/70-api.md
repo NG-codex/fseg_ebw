@@ -171,6 +171,13 @@ Choix : une transaction expirée ou impossible à ouvrir à temps (P2028) donne 
 | POST | `/sessions/{id}/controler` | Marquer contrôlée | F-25 V |
 | POST | `/sessions/{id}/renvoyer-saisie` | Renvoyer en saisie des épreuves désignées (motif) ; leurs pointages sont annulés | F-25 V |
 | POST | `/sessions/{id}/lever-anonymat` | Lever l'anonymat | F-26 E |
+| POST | `/demandes-correction` | Déposer une demande de correction (RG-57) : `EN_TETE`, `NOTE_EXAMEN`, `NOTE_TD`, `MAQUETTE`, `ETABLISSEMENT` | Connecté ; droit de dépôt de l'objet (`demandes_correction`) |
+| GET | `/demandes-correction?statut=&objet=&epreuve=&matiere=&mien=` | Demandes déposées par le compte et celles dont il traite l'objet (séparation RG-39 avant la levée) | Connecté |
+| GET | `/demandes-correction/{id}` | Une demande (mêmes règles de visibilité) | Connecté |
+| POST | `/demandes-correction/{id}/appliquer` | Appliquer une demande d'en-tête ou de note (une transaction) | Connecté ; droit de traitement de l'objet |
+| POST | `/demandes-correction/{id}/traiter` | Marquer traitée une demande de maquette ou d'établissement | Connecté ; droit de traitement de l'objet |
+| POST | `/demandes-correction/{id}/refuser` | Refuser (motif) | Connecté ; droit de traitement de l'objet |
+| POST | `/demandes-correction/{id}/annuler` | Annuler sa propre demande en attente | Connecté ; demandeur |
 | POST | `/sessions/{id}/calculer` | Lancer le calcul (synchrone) : 409 `CALCUL_IMPOSSIBLE` avec la liste des anomalies bloquantes, rien n'est enregistré ; sinon exécution et résultats, renvoie le suivi | F-27 E |
 | GET | `/sessions/{id}/suivi` | Suivi de la session (É-13) : complétude par épreuve, dernière exécution du calcul (référence, empreintes, version des règles, anomalies non bloquantes), historique des exécutions, synthèse par matière, admis au rattrapage par matière | F-28 L |
 | GET | `/sessions/{id}/resultats?formation=&ue=&matiere=` | Résultats par matière de la dernière exécution (TD, examen, finale, délibérée, décision, statut, crédits, cote, mention, « (R) », retenue) et statistiques du moteur ; périmètre ENS : ses matières | F-29 L |

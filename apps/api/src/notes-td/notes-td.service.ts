@@ -588,7 +588,7 @@ export class NotesTdService {
   }
 
   // L'étudiant suit la matière : programme utilisable (RG-19), matière ni acquise ni dispensée (RG-20).
-  private async verifierEtudiant(tx: Tx, m: MatiereTdComplete, inscriptionId: string): Promise<void> {
+  async verifierEtudiant(tx: Tx, m: MatiereTdComplete, inscriptionId: string): Promise<void> {
     const ligne = await tx.ligneProgramme.findFirst({
       where: { matiereId: m.id, inscriptionId, annulee: false, inscription: INSCRIPTION_PROGRAMME_UTILISABLE },
       include: { inscription: { include: { etudiant: true } } },
@@ -612,7 +612,7 @@ export class NotesTdService {
     return this.ligne(i, n, await this.noms([n?.auteurId]));
   }
 
-  private sessionDe(db: Tx, m: MatiereTdComplete): Promise<Session | null> {
+  sessionDe(db: Tx, m: MatiereTdComplete): Promise<Session | null> {
     return db.session.findUnique({
       where: {
         anneeId_semestre_type: { anneeId: m.ue.formation.anneeId, semestre: m.ue.semestre, type: 'NORMALE' },

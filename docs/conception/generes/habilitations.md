@@ -94,6 +94,7 @@ Légende des droits : **E** = exécute (crée, saisit, importe, modifie ou lance
 | F-53 | Gérer les rôles | E |  |  |  |  |  |  | V |
 | F-55 | Consulter le journal | L |  |  |  | L |  |  | L |
 | F-56 | Sauvegarder et restaurer | E |  |  |  |  |  |  |  |
+| F-77 | Demander la correction de la maquette ou de l'identité de l'établissement |  | L |  |  |  |  |  | E |
 
 **Incompatibilités** : ADM + GS ; ADM + OSE ; ADM + OSN ; ADM + RE ; ADM + SJ ; ADM + ENS ; ADM + RF ; OSE + OSN ; OSE + RE ; OSN + RE ; OSN + SJ ; OSE + ENS ; OSN + ENS
 

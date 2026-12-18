@@ -29,6 +29,13 @@
 | POST | `/api/v1/copies/:id/annuler` | F-20 (V) | apps/api/src/evaluations/copies.controller.ts |
 | PUT | `/api/v1/copies/:id/note` | F-23 (E) | apps/api/src/evaluations/copies.controller.ts |
 | POST | `/api/v1/copies/:id/rattacher` | F-20 (V) | apps/api/src/evaluations/copies.controller.ts |
+| GET | `/api/v1/demandes-correction` | connecté (tout profil) | apps/api/src/demandes-correction/demandes-correction.controller.ts |
+| POST | `/api/v1/demandes-correction` | connecté (tout profil) | apps/api/src/demandes-correction/demandes-correction.controller.ts |
+| GET | `/api/v1/demandes-correction/:id` | connecté (tout profil) | apps/api/src/demandes-correction/demandes-correction.controller.ts |
+| POST | `/api/v1/demandes-correction/:id/annuler` | connecté (tout profil) | apps/api/src/demandes-correction/demandes-correction.controller.ts |
+| POST | `/api/v1/demandes-correction/:id/appliquer` | connecté (tout profil) | apps/api/src/demandes-correction/demandes-correction.controller.ts |
+| POST | `/api/v1/demandes-correction/:id/refuser` | connecté (tout profil) | apps/api/src/demandes-correction/demandes-correction.controller.ts |
+| POST | `/api/v1/demandes-correction/:id/traiter` | connecté (tout profil) | apps/api/src/demandes-correction/demandes-correction.controller.ts |
 | GET | `/api/v1/editions` | F-44 (L) | apps/api/src/editions/editions.controller.ts |
 | POST | `/api/v1/editions` | connecté (tout profil) | apps/api/src/editions/editions.controller.ts |
 | GET | `/api/v1/editions/:id` | F-44 (L) | apps/api/src/editions/editions.controller.ts |

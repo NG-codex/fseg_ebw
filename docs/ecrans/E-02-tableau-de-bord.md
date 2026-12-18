@@ -70,6 +70,7 @@ Aucune écriture. Clic sur une carte → écran cible avec filtres pré-remplis.
 | ETABLISSEMENT_A_VALIDER | F-57 V | version de l'identité SOUMISE | É-21 |
 | MORATOIRES_A_VALIDER | F-61 V | moratoires ACTIF non validés | É-25 |
 | CORRECTIONS_A_VALIDER | F-65 V | corrections d'identité DEMANDEE | É-24 |
+| DEMANDES_CORRECTION | droit de traitement d’un objet de la section demandes_correction (F-25 V, F-18 V, F-03 E, F-57 E) | demandes EN_ATTENTE des objets que le compte traite, hors les siennes (RG-57) | É-30 |
 
 - Indicateurs clés (inscrits, autorisés S1 et S2) servis avec le droit F-47 L. Tableau des sessions : état et progression (rang de l'état dans le cycle de vie, en pourcentage).
 - Écarts : la carte « règles » va au validateur des règles (F-05 V) ; la carte ADM (sauvegarde, espace disque) vient avec la supervision (R-03) ; voir le journal du 12/12/2026.

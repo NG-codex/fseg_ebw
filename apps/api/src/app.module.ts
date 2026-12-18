@@ -10,6 +10,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { EnseignantsModule } from './enseignants/enseignants.module.js';
 import { ComptesModule } from './comptes/comptes.module.js';
 import { EtablissementModule } from './etablissement/etablissement.module.js';
+import { DemandesCorrectionModule } from './demandes-correction/demandes-correction.controller.js';
 import { EditionsModule } from './editions/editions.controller.js';
 import { EtudiantsModule } from './etudiants/etudiants.module.js';
 import { EvaluationsModule } from './evaluations/evaluations.module.js';
@@ -56,6 +57,7 @@ export class AppModule {
         SessionsModule,
         EvaluationsModule,
         NotesTdModule,
+        DemandesCorrectionModule,
         ResultatsModule,
         TachesModule,
         EditionsModule,

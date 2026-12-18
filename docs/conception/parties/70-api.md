@@ -1,21 +1,65 @@
 ## Catalogue des routes de l'API
 
-Toutes les routes sont préfixées par `/api/v1`, échangent du JSON et déclarent leur droit (`@Droit`). La colonne « Droit » donne la fonction et le niveau requis (L lecture, E écriture, V validation). Les erreurs suivent la forme `{ code, message, champ?, params? }` : le `code` ne dépend pas de la langue ; le `message` est rédigé dans la langue de l'utilisateur (préférence du compte, sinon en-tête `Accept-Language`, sinon français). Les libellés du référentiel sont renvoyés avec leurs deux intitulés (`intitule`, `intituleEn`) ; l'interface choisit selon la langue. Ce catalogue est la cible ; la liste réellement implémentée est produite par `pnpm docs:generer` (annexe « Routes générées »).
+Toutes les routes sont préfixées par `/api/v1`, échangent du JSON et déclarent leur droit (`@Droit`). La colonne « Droit » donne la fonction et le niveau requis (L lecture, E écriture, V validation). Les erreurs suivent la forme décrite ci-dessous (« Format des erreurs »). Les libellés du référentiel sont renvoyés avec leurs deux intitulés (`intitule`, `intituleEn`) ; l'interface choisit selon la langue. Ce catalogue est la cible ; la liste réellement implémentée est produite par `pnpm docs:generer` (annexe « Routes générées »).
 
-**Codes d'erreur communs**
+### Format des erreurs
 
-| HTTP | Code | Cas |
+Toute réponse d'erreur (statut 4xx ou 5xx) a la forme suivante (schéma `ErreurApiSchema` de `packages/contrats/src/commun.ts`) :
+
+| Champ | Toujours présent | Contenu |
 | --- | --- | --- |
-| 400 | VALIDATION | Corps de requête invalide (schéma Zod) ; `champ` indique la donnée fautive |
-| 401 | NON_AUTHENTIFIE | Session absente ou expirée |
-| 403 | DROIT_INSUFFISANT | Fonction non permise au profil, ou hors périmètre |
-| 404 | INTROUVABLE | Ressource inexistante ou invisible pour le profil |
-| 409 | ETAT_SESSION_INVALIDE | Action interdite dans l'état de la session |
-| 409 | VERSION_PERIMEE | Mise à jour sur une version qui a changé |
-| 409 | DOUBLON | Contrainte d'unicité (reçu, matricule, code) |
-| 422 | REGLE_METIER | Règle de gestion non respectée (message explicite) |
-| 422 | MATIERE_ACQUISE | Saisie sur une matière déjà acquise par l'étudiant (RG-20) |
-| 409 | RESPONSABLE_EXISTANT | La matière a déjà un responsable en cours (RG-40) |
+| `code` | oui | Code stable, en majuscules, indépendant de la langue (liste ci-dessous) ; c'est lui que l'interface et les tests comparent |
+| `message` | oui | Texte prêt à afficher, dans la langue de l'utilisateur (préférence du compte, sinon en-tête `Accept-Language`, sinon français) ; clé `erreurs.api.<CODE>` du catalogue, ou une clé plus précise |
+| `champ` | non | Nom du champ de la requête en cause, tel qu'il figure dans le contrat (`numeroRecu`, `profil`, `problemes.0.note`…) : jamais un nom de table ni de colonne. Absent pour une erreur du serveur |
+| `params` | non | Valeurs reprises dans le message (élément existant, état attendu…) ; pour `VALIDATION`, `params.problemes` liste chaque problème `{ champ, message }`. Pour `ERREUR_INTERNE`, seulement `{ correlation }` |
+| `correlation` | oui | Identifiant de la requête (aussi dans l'en-tête `X-Correlation-Id`), à communiquer à l'administrateur : il retrouve la ligne du journal technique |
+| `categorie` | oui (depuis le 18/12/2026) | Famille de l'erreur, tirée du seul statut HTTP : `validation` (400, 405, 406, 413, 415, autre 4xx), `authentification` (401), `autorisation` (403), `introuvable` (404), `conflit` (409), `regle_metier` (422), `technique` (429 et 5xx) |
+| `reessayable` | oui (depuis le 18/12/2026) | `true` si la même requête, renvoyée telle quelle un peu plus tard, peut réussir : `CONFLIT_CONCURRENT`, `SERVICE_INDISPONIBLE`, `TROP_DE_TENTATIVES`. `VERSION_PERIMEE` vaut `false` : il faut d'abord recharger la donnée, puis refaire la modification |
+
+Ni pile d'appels, ni requête SQL, ni nom de contrainte, ni valeur reçue ne figurent dans la réponse : ils ne vont qu'au journal technique (masqués en production, partie 96). `categorie` et `reessayable` ont été ajoutés sans rien retirer : un client qui les ignore continue de fonctionner (ils sont facultatifs dans le schéma partagé).
+
+Conduite conseillée à l'interface, par catégorie : `validation` → message sous `champ` (ou en tête du formulaire), la fenêtre reste ouverte ; `authentification` → retour à la connexion puis à la page demandée ; `autorisation` → message « accès refusé », sans nouvel essai ; `introuvable` → message et retour à la liste ; `conflit` → message, puis rechargement de la donnée (sauf `reessayable` : un nouvel envoi, au plus une fois automatiquement) ; `regle_metier` → message tel quel ; `technique` → message avec la corrélation (500) ou invitation à réessayer (429, 503).
+
+**Codes d'erreur**
+
+| HTTP | Code | Catégorie | Réessayable | Cas |
+| --- | --- | --- | --- | --- |
+| 400 | VALIDATION | validation | non | Corps, paramètres ou JSON invalides (schéma Zod) ; `champ` indique la donnée fautive, `params.problemes` la liste |
+| 400 (ou autre 4xx) | REQUETE_INVALIDE | validation | non | Statut 4xx sans code propre (rare : erreur de l'interface plutôt que de l'utilisateur) |
+| 401 | NON_AUTHENTIFIE | authentification | non | Session absente ou expirée |
+| 401 | IDENTIFIANTS_INVALIDES | authentification | non | Identifiant ou mot de passe incorrect (message neutre) |
+| 403 | COMPTE_INACTIF | autorisation | non | Compte désactivé |
+| 403 | DROIT_INSUFFISANT | autorisation | non | Fonction non permise au profil, ou hors périmètre |
+| 403 | MOT_DE_PASSE_A_CHANGER | autorisation | non | Mot de passe provisoire à changer d'abord |
+| 403 | ORIGINE_REFUSEE | autorisation | non | Écriture venue d'une autre origine que l'application (DA-29) |
+| 403 | SEPARATION_ANONYMAT | autorisation | non | Saisie des en-têtes et des notes par la même personne (RG-39) |
+| 404 | INTROUVABLE | introuvable | non | Ressource ou route inexistante, ou invisible pour le profil |
+| 405 | METHODE_NON_PERMISE | validation | non | Méthode HTTP non prévue pour cette route |
+| 406 | FORMAT_NON_ACCEPTABLE | validation | non | Format de réponse demandé (`Accept`) indisponible |
+| 409 | VERSION_PERIMEE | conflit | non | Mise à jour sur une version qui a changé : recharger, puis refaire la modification |
+| 409 | ETAT_INVALIDE | conflit | non | Action interdite dans l'état actuel de l'élément |
+| 409 | ETAT_SESSION_INVALIDE | conflit | non | Action interdite dans l'état de la session |
+| 409 | DOUBLON | conflit | non | Unicité violée (reçu, matricule, code…) ; `champ` = champ public en cause, absent si la contrainte est technique (table `contraintes-uniques.ts`) |
+| 409 | RESPONSABLE_EXISTANT | conflit | non | La matière a déjà un responsable en cours (RG-40) |
+| 409 | IDENTIFIANT_DEJA_UTILISE | conflit | non | Identifiant de compte existant ou déjà utilisé (RG-46) |
+| 409 | PROFILS_INCOMPATIBLES | conflit | non | Cumul de profils interdit |
+| 409 | DERNIER_ADMINISTRATEUR | conflit | non | Action impossible sur le dernier administrateur actif |
+| 409 | PROPRE_COMPTE | conflit | non | Action impossible sur son propre compte |
+| 409 | SAISIE_INCOMPLETE | conflit | non | Contrôle impossible : épreuves incomplètes |
+| 409 | CONTROLE_MANQUANT | conflit | non | Levée d'anonymat sans double pointage |
+| 409 | CALCUL_IMPOSSIBLE | conflit | non | Anomalies bloquantes du calcul ; rien n'est enregistré |
+| 409 | CONFLIT | conflit | non | Conflit signalé par le cadre (statut 409 sans code propre) |
+| 409 | CONFLIT_CONCURRENT | conflit | **oui** | Deux écritures simultanées sur les mêmes données (conflit d'écriture ou interblocage PostgreSQL, Prisma P2034) ; la transaction est annulée en entier, rien n'est enregistré |
+| 409 | REFERENCE_INVALIDE | conflit | non | Élément lié inexistant ou disparu entre l'affichage et l'envoi (clé étrangère, Prisma P2003) ; recharger |
+| 413 | TROP_VOLUMINEUX | validation | non | Fichier ou corps au-delà de la limite |
+| 415 | TYPE_NON_SUPPORTE | validation | non | Type de contenu ou jeu de caractères du corps non pris en charge |
+| 422 | REGLE_METIER | regle_metier | non | Règle de gestion non respectée (message explicite, clé précise) |
+| 422 | MATIERE_ACQUISE | regle_metier | non | Saisie sur une matière déjà acquise par l'étudiant (RG-20) |
+| 429 | TROP_DE_TENTATIVES | technique | **oui** | Trop de tentatives (connexion) : patienter avant de réessayer |
+| 500 | ERREUR_INTERNE | technique | non | Défaut imprévu ; le message et `params` ne portent que la corrélation |
+| 503 | SERVICE_INDISPONIBLE | technique | **oui** | Base injoignable, connexion coupée, trop de connexions, pool saturé, transaction expirée (Prisma P1001, P1002, P1008, P1017, P2024, P2028, codes PostgreSQL 08xxx, 57P01-57P03, 53300) ; rien n'est enregistré |
+
+Choix : une transaction expirée ou impossible à ouvrir à temps (P2028) donne 503 et non 409 : elle est annulée en entier et vient de la charge du serveur, pas d'un conflit avec les données d'un autre utilisateur. Une clé étrangère violée (P2003) donne 409 et non 422 : ce n'est pas une règle de gestion mais un état des données qui a changé. Les erreurs de configuration de la base (identifiants refusés, base absente : P1000, P1003, P1010) restent des `ERREUR_INTERNE` : seul l'administrateur peut les corriger.
 
 ### Établissement et paramétrage
 

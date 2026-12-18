@@ -20,6 +20,7 @@ const api = (chemin: string) => `/api/v1${chemin}`;
 // et un agent de la cellule informatique (toutes les actions, pour la table des états).
 const COMPTES: Record<string, string[]> = {
   ose: ['OSE'],
+  ose2: ['OSE'], // enregistre le pointage des associations saisies par « ose » (quatre yeux)
   osn: ['OSN'],
   osn2: ['OSN'],
   re: ['RE'],
@@ -561,7 +562,13 @@ describe('I2-06 contrôle, double pointage et levée d’anonymat (É-12, RG-31,
     await post(`/epreuves/${ep.MA1}/pointage-associations`, 're').expect(403);
     await post(`/epreuves/${ep.MA1}/pointage-notes`, 'osn', { referenceFicheReport: 'FR-1' }).expect(403);
     await post(`/epreuves/${ep.MA1}/pointage-notes`, 're', {}).expect(400);
-    const a = await post(`/epreuves/${ep.MA1}/pointage-associations`, 'ose', { reference: 'COMMISSION-1' }).expect(200);
+    // Ni la saisie des notes (pas de lecture des associations, F-20 L), ni l'auteur des en-têtes (quatre yeux).
+    await post(`/epreuves/${ep.MA1}/pointage-associations`, 'osn', { reference: 'COMMISSION-1' }).expect(403);
+    const propre = await post(`/epreuves/${ep.MA1}/pointage-associations`, 'ose', { reference: 'COMMISSION-1' });
+    expect([propre.status, propre.body.code]).toEqual([422, 'REGLE_METIER']);
+    const a = await post(`/epreuves/${ep.MA1}/pointage-associations`, 'ose2', { reference: 'COMMISSION-1' }).expect(
+      200,
+    );
     expect(a.body.associationsPointees).toMatchObject({ reference: 'COMMISSION-1' });
     const n = await post(`/epreuves/${ep.MA1}/pointage-notes`, 're', { referenceFicheReport: 'FR-1' }).expect(200);
     expect(n.body.notesPointees).toMatchObject({ referenceFicheReport: 'FR-1' });
@@ -643,7 +650,7 @@ describe('I2-06 contrôle, double pointage et levée d’anonymat (É-12, RG-31,
   it('pointages complets puis levée : ANONYMAT_LEVE, rapprochement, correspondance au seul droit F-20 V', async () => {
     await post(`/epreuves/${ep.MA1}/terminer-notes`, 'osn').expect(200);
     for (const code of ['MA1', 'MB3', 'MCOM']) {
-      if (code !== 'MA1') await post(`/epreuves/${ep[code]}/pointage-associations`, 'osn').expect(200);
+      if (code !== 'MA1') await post(`/epreuves/${ep[code]}/pointage-associations`, 'ose2').expect(200);
       await post(`/epreuves/${ep[code]}/pointage-notes`, 're', { referenceFicheReport: `FR-${code}` }).expect(200);
     }
     await post(`/sessions/${sessionId}/controler`, 're').expect(200);
@@ -722,7 +729,7 @@ describe('I2-02 table des états : chaque action routée, dans chaque état (per
         post(`/copies/${pourNote.id}/rattacher`, 're', { inscriptionId: jeu.e.E2.inscriptionId, motif }),
       SAISIR_NOTE: () => put(`/copies/${pourNote.id}/note`, 'osn', { note: '10', version: 0 }),
       TERMINER_NOTES: () => post(`/epreuves/${epreuve}/terminer-notes`, 'osn'),
-      POINTER_ASSOCIATIONS: () => post(`/epreuves/${epreuve}/pointage-associations`, 'osn'),
+      POINTER_ASSOCIATIONS: () => post(`/epreuves/${epreuve}/pointage-associations`, 'ose2'),
       POINTER_NOTES: () => post(`/epreuves/${epreuve}/pointage-notes`, 're', { referenceFicheReport: 'FR-T' }),
       CONTROLER: () => post(`/sessions/${id}/controler`, 're'),
       RENVOYER_SAISIE: () => post(`/sessions/${id}/renvoyer-saisie`, 're', { motif }),

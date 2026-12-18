@@ -2,7 +2,7 @@
 
 - **Route** : `/sessions/:sessionId`
 - **Profils** : RE (E) ; OSE, OSN (L complétude) ; RF (L)
-- **Fonctions** : F-27, F-28, F-31, F-32 (création de la session de rattrapage), F-40 (publication)
+- **Fonctions** : F-76 (liste et ouverture des sessions, construction des épreuves), F-27, F-28, F-31, F-32 (création de la session de rattrapage), F-40 (publication)
 - **Objectif** : piloter une session de bout en bout et lancer le calcul.
 
 ## Disposition

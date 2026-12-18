@@ -59,6 +59,7 @@ Légende des droits : **E** = exécute (crée, saisit, importe, modifie ou lance
 | F-26 | Lever l'anonymat |  |  |  |  | E |  |  |  |
 | F-27 | Calculer les notes finales |  |  |  |  | E |  |  | L |
 | F-28 | Contrôler la complétude |  |  | L | L | E |  |  |  |
+| F-76 | Ouvrir les sessions d'examen et en construire les épreuves |  | L | L | L | E | L |  | L |
 | F-29 | Imprimer les résultats par matière |  | L |  |  | E | L | L | L |
 | F-30 | Résultats par UE et semestre |  |  |  |  | L | L |  | L |
 | F-31 | Admis au rattrapage |  | L | L |  | L |  | L | L |

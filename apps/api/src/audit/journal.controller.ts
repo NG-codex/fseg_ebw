@@ -5,6 +5,7 @@ import { PaginationSchema, z } from '@fseg/contrats';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { RequeteAuthentifiee } from '../auth/garde-acces.js';
 import { corps } from '../commun/validation.js';
+import { erreurs } from '../commun/erreurs.js';
 import { Droit } from '../comptes/droits.js';
 import { HabilitationsService } from '../comptes/habilitations.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -73,7 +74,11 @@ export class JournalController {
   @Post('audit/verification')
   @Droit('F-55', 'L')
   @HttpCode(200)
-  verifier(): Promise<ResultatVerification> {
+  verifier(@Req() req: RequeteAuthentifiee): Promise<ResultatVerification> {
+    // Recalcul de toute la chaîne (coûteux, révèle l'intégrité de tout le journal) : réservé aux lecteurs du journal
+    // complet ; un périmètre (RE : examens) ne suffit pas (audit des accès du 18/12/2026).
+    if (this.habilitations.perimetres(req.contexte?.profils ?? [], 'F-55', 'L') !== null)
+      throw erreurs.droitInsuffisant({ fonction: 'F-55', niveau: 'L', perimetre: 'complet' });
     return this.audit.verifierChaine();
   }
 }

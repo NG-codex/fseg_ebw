@@ -85,6 +85,9 @@ fonctions:
   # ── Calcul et résultats SN
   F-27: { libelle: "Calculer les notes finales", droits: { RE: E, RF: L } }
   F-28: { libelle: "Contrôler la complétude", droits: { OSE: L, OSN: L, RE: E } }
+  # F-76 (proposition de l'audit des accès du 18/12/2026, à valider par la FSEG) : créer une session d'examen et en
+  # construire les épreuves ne relève pas de F-27 (calcul) ; la liste des sessions est lue par ceux qui y travaillent.
+  F-76: { libelle: "Ouvrir les sessions d'examen et en construire les épreuves", droits: { RE: E, GS: L, OSE: L, OSN: L, SJ: L, RF: L } }
   F-29: { libelle: "Imprimer les résultats par matière", droits: { GS: L, RE: E, SJ: L, ENS: L, RF: L }, perimetre: { ENS: matieres } }
   F-30: { libelle: "Résultats par UE et semestre", droits: { RE: L, SJ: L, RF: L } }
   F-31: { libelle: "Admis au rattrapage", droits: { GS: L, OSE: L, RE: L, ENS: L, RF: L }, perimetre: { ENS: matieres } }

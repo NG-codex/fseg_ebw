@@ -21,13 +21,13 @@ export class SessionsController {
   constructor(private readonly sessions: SessionsService) {}
 
   @Post()
-  @Droit('F-27', 'E')
+  @Droit('F-76', 'E')
   creer(@Body(corps(SessionCreationSchema)) d: SessionCreation): Promise<Session> {
     return this.sessions.creer(d);
   }
 
   @Get()
-  @Droit('F-27', 'L')
+  @Droit('F-76', 'L')
   lister(@Query(corps(SessionsRequeteSchema)) r: z.infer<typeof SessionsRequeteSchema>): Promise<Session[]> {
     return this.sessions.lister(r.annee);
   }
@@ -39,7 +39,7 @@ export class SessionsController {
   }
 
   @Post(':id/epreuves/generer')
-  @Droit('F-27', 'E')
+  @Droit('F-76', 'E')
   @HttpCode(200)
   genererEpreuves(@Param('id', ParseUUIDPipe) id: string): Promise<{ epreuvesCreees: number }> {
     return this.sessions.genererEpreuves(id);

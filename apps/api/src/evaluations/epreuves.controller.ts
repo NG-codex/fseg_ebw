@@ -6,6 +6,7 @@ import {
   EnTeteSaisieSchema,
   InscritsRequeteSchema,
   IntervalleSchema,
+  LeveeAnonymatSchema,
   PointageAssociationsSchema,
   PointageNotesSchema,
   TerminerSaisieSchema,
@@ -16,16 +17,21 @@ import {
   type Epreuve,
   type InscritEpreuve,
   type Intervalle,
+  type LeveeAnonymatResultat,
   type VueNotes,
   type z,
 } from '@fseg/contrats';
 import { corps } from '../commun/validation.js';
 import { Droit } from '../comptes/droits.js';
+import { SessionsService } from '../sessions/sessions.service.js';
 import { EvaluationsService } from './evaluations.service.js';
 
 @Controller()
 export class EpreuvesController {
-  constructor(private readonly evaluations: EvaluationsService) {}
+  constructor(
+    private readonly evaluations: EvaluationsService,
+    private readonly sessions: SessionsService,
+  ) {}
 
   @Get('sessions/:id/epreuves')
   @Droit('F-28', 'L')
@@ -121,5 +127,16 @@ export class EpreuvesController {
     @Body(corps(PointageNotesSchema)) d: z.infer<typeof PointageNotesSchema>,
   ): Promise<Epreuve> {
     return this.evaluations.pointerNotes(id, d.referenceFicheReport, d.version);
+  }
+
+  // Levée d'anonymat d'une seule épreuve (matière) : version de l'épreuve, confirmation « LEVER », motif.
+  @Post('epreuves/:id/lever-anonymat')
+  @Droit('F-26', 'E')
+  @HttpCode(200)
+  leverAnonymat(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(corps(LeveeAnonymatSchema)) d: z.infer<typeof LeveeAnonymatSchema>,
+  ): Promise<LeveeAnonymatResultat> {
+    return this.sessions.leverAnonymatEpreuve(id, d.motif, d.version);
   }
 }

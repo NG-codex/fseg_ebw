@@ -23,6 +23,7 @@ const ROUTES: Record<string, [object, string]> = {
   CONTROLER: [SessionsController, 'controler'],
   RENVOYER_SAISIE: [SessionsController, 'renvoyerSaisie'],
   LEVER_ANONYMAT: [SessionsController, 'leverAnonymat'],
+  LEVER_ANONYMAT_EPREUVE: [EpreuvesController, 'leverAnonymat'],
   CALCULER: [ResultatsController, 'calculer'],
   CREER_RATTRAPAGE: [ResultatsController, 'creerRattrapage'],
   FIXER_INTERVALLE: [EpreuvesController, 'fixerIntervalle'],

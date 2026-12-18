@@ -44,6 +44,7 @@
 | POST | `/api/v1/epreuves/:id/copies` | F-20 (E) | apps/api/src/evaluations/epreuves.controller.ts |
 | GET | `/api/v1/epreuves/:id/inscrits` | F-20 (E) | apps/api/src/evaluations/epreuves.controller.ts |
 | PUT | `/api/v1/epreuves/:id/intervalle` | F-20 (E) | apps/api/src/evaluations/epreuves.controller.ts |
+| POST | `/api/v1/epreuves/:id/lever-anonymat` | F-26 (E) | apps/api/src/evaluations/epreuves.controller.ts |
 | GET | `/api/v1/epreuves/:id/notes` | F-23 (L) | apps/api/src/evaluations/epreuves.controller.ts |
 | POST | `/api/v1/epreuves/:id/pointage-associations` | F-25 (E) | apps/api/src/evaluations/epreuves.controller.ts |
 | POST | `/api/v1/epreuves/:id/pointage-notes` | F-25 (V) | apps/api/src/evaluations/epreuves.controller.ts |

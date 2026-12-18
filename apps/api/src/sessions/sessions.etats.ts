@@ -111,6 +111,14 @@ export const ACTIONS_SESSION = {
     vers: 'SAISIE',
     routee: true,
   },
+  // Levée d'anonymat d'une seule épreuve (matière), dès qu'elle est contrôlée et doublement pointée (décision du chef
+  // de produit du 18/12/2026) ; la session passe en ANONYMAT_LEVE avec la dernière épreuve levée.
+  LEVER_ANONYMAT_EPREUVE: {
+    etats: ['SAISIE', 'CONTROLEE'],
+    droit: { fonction: 'F-26', niveau: 'E' },
+    vers: null,
+    routee: true,
+  },
   LEVER_ANONYMAT: {
     etats: ['CONTROLEE'],
     droit: { fonction: 'F-26', niveau: 'E' },

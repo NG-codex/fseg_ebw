@@ -18,6 +18,7 @@
 | Renvoyer en saisie | épreuve contrôlée, anonymat non levé | `notesValidees = false` + motif |
 | Corriger une note | épreuve contrôlée, anonymat non levé | nouvelle version + motif (RE) |
 | Lever l'anonymat | toutes les épreuves de la session contrôlées | session → ANONYMAT_LEVE ; `ConfirmationSensible` (« Après cette étape, les notes seront rattachées aux étudiants. Toute correction ultérieure sera tracée comme modification après levée d'anonymat. ») ; journal |
+| Lever l'anonymat d'une matière | l'épreuve contrôlée et ses deux pointages faits (décision du chef de produit du 18/12/2026) | épreuve → anonymat levé ; la session passe en ANONYMAT_LEVE avec la dernière épreuve levée ; `POST /epreuves/{id}/lever-anonymat` `{ motif, confirmation: "LEVER", version? }` (F-26 E) ; même confirmation sensible ; une épreuve levée n'est plus renvoyée en saisie (demande de correction) |
 
 Règle d'état : la session passe automatiquement de SAISIE à CONTROLEE quand toutes ses épreuves sont contrôlées ; renvoyer une épreuve en saisie ramène la session en SAISIE.
 

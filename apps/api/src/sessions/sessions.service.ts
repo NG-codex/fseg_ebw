@@ -229,9 +229,12 @@ export class SessionsService {
   ): Promise<SessionVue> {
     await this.prisma.client.$transaction(async (tx) => {
       const s = await this.ouvrir(tx, id, 'RENVOYER_SAISIE', { exclusif: true, version });
+      // Une épreuve dont l'anonymat est levé n'est plus renvoyée en saisie : la correction passe par une demande.
       const cibles = await tx.epreuve.findMany({
-        where: { sessionId: id, notesValidees: true, ...(epreuveId ? { id: epreuveId } : {}) },
+        where: { sessionId: id, notesValidees: true, anonymatLeve: false, ...(epreuveId ? { id: epreuveId } : {}) },
       });
+      if (epreuveId && !cibles.length && (await tx.epreuve.count({ where: { id: epreuveId, anonymatLeve: true } })))
+        throw new ErreurApi(409, 'ETAT_INVALIDE', { cle: 'erreurs.epreuve.anonymatDejaLeve' });
       if (!cibles.length) throw new ErreurApi(409, 'ETAT_INVALIDE', { cle: 'erreurs.epreuve.nonControlee' });
       for (const e of cibles) {
         await tx.epreuve.update({
@@ -245,13 +248,59 @@ export class SessionsService {
     return this.lire(id);
   }
 
-  // Levée d'anonymat (RG-07, RG-31) : refusée tant qu'une épreuve n'a pas ses deux pointages ; toutes les
-  // épreuves de la session sont levées ensemble ; la correspondance reste servie au seul droit F-20 V.
+  // Levée d'anonymat d'une épreuve (matière) : épreuve contrôlée et doublement pointée (RG-31) ; la dernière épreuve
+  // levée fait passer la session en ANONYMAT_LEVE. Le calcul et la publication restent ceux de la session.
+  async leverAnonymatEpreuve(epreuveId: string, motif: string, version?: number): Promise<LeveeAnonymatResultat> {
+    const trouvee = await this.prisma.client.epreuve.findUnique({
+      where: { id: epreuveId },
+      select: { sessionId: true },
+    });
+    if (!trouvee) throw erreurs.introuvable({ objet: 'Epreuve' });
+    const rapprochement = await this.prisma.client.$transaction(async (tx) => {
+      const s = await this.ouvrir(tx, trouvee.sessionId, 'LEVER_ANONYMAT_EPREUVE', { exclusif: true });
+      const e = await tx.epreuve.findUniqueOrThrow({
+        where: { id: epreuveId },
+        include: { copies: { where: { annulee: false }, select: { rattachement: true } } },
+      });
+      if (version !== undefined && version !== e.version) throw erreurs.versionPerimee();
+      if (e.anonymatLeve) throw new ErreurApi(409, 'ETAT_INVALIDE', { cle: 'erreurs.epreuve.anonymatDejaLeve' });
+      if (!e.notesValidees || !e.associationsPointeesLe || !e.notesPointeesLe)
+        throw new ErreurApi(409, 'CONTROLE_MANQUANT', {
+          params: {
+            epreuves: [
+              {
+                epreuveId: e.id,
+                code: e.codeMatiere,
+                controlee: e.notesValidees,
+                associations: e.associationsPointeesLe !== null,
+                notes: e.notesPointeesLe !== null,
+              },
+            ],
+          },
+        });
+      await tx.epreuve.update({ where: { id: e.id }, data: { anonymatLeve: true, version: { increment: 1 } } });
+      await this.audit.ecrire(tx, { action: 'EPREUVE_ANONYMAT_LEVE', objet: 'Epreuve', objetId: e.id, motif });
+      const restantes = await tx.epreuve.count({ where: { sessionId: s.id, anonymatLeve: false } });
+      if (restantes === 0) await this.changerEtat(tx, s, 'LEVER_ANONYMAT', motif);
+      return [
+        {
+          epreuveId: e.id,
+          code: e.codeMatiere,
+          rattachees: e.copies.filter((c) => c.rattachement === 'RATTACHEE').length,
+          nonRattachees: e.copies.filter((c) => c.rattachement === 'MATRICULE_INCONNU').length,
+        },
+      ];
+    });
+    return { session: await this.lire(trouvee.sessionId), epreuves: rapprochement };
+  }
+
+  // Levée d'anonymat de la session (RG-07, RG-31) : refusée tant qu'une épreuve n'a pas ses deux pointages ; les
+  // épreuves encore anonymes sont levées ensemble ; la correspondance reste servie au seul droit F-20 V.
   async leverAnonymat(id: string, motif: string, version?: number): Promise<LeveeAnonymatResultat> {
     const rapprochement = await this.prisma.client.$transaction(async (tx) => {
       const s = await this.ouvrir(tx, id, 'LEVER_ANONYMAT', { exclusif: true, version });
       const epreuves = await tx.epreuve.findMany({
-        where: { sessionId: id },
+        where: { sessionId: id, anonymatLeve: false }, // les épreuves déjà levées une à une le restent
         include: { copies: { where: { annulee: false }, select: { rattachement: true } } },
         orderBy: { codeMatiere: 'asc' },
       });
@@ -265,7 +314,7 @@ export class SessionsService {
         }));
       if (manquantes.length) throw new ErreurApi(409, 'CONTROLE_MANQUANT', { params: { epreuves: manquantes } });
       await tx.epreuve.updateMany({
-        where: { sessionId: id },
+        where: { sessionId: id, anonymatLeve: false },
         data: { anonymatLeve: true, version: { increment: 1 } },
       });
       await this.changerEtat(tx, s, 'LEVER_ANONYMAT', motif);

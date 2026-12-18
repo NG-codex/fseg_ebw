@@ -254,6 +254,7 @@
       "intervalle": "The last number of the range must follow the first.",
       "formationHorsEpreuve": "This programme does not sit this exam.",
       "enTetesNonTermines": "First finish the header entry of the exam.",
+      "anonymatDejaLeve": "The anonymity of this exam has already been lifted: corrections now go through a correction request.",
       "pointagePropre": "You took part in entering this data: the check must be recorded by someone else.",
       "notesNonTerminees": "First finish the mark entry of the exam.",
       "referenceFiche": "Enter the reference of the teacher's mark sheet.",

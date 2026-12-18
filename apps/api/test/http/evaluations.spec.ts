@@ -653,6 +653,23 @@ describe('I2-06 contrôle, double pointage et levée d’anonymat (É-12, RG-31,
       if (code !== 'MA1') await post(`/epreuves/${ep[code]}/pointage-associations`, 'ose2').expect(200);
       await post(`/epreuves/${ep[code]}/pointage-notes`, 're', { referenceFicheReport: `FR-${code}` }).expect(200);
     }
+    // Levée par matière (décision du chef de produit du 18/12/2026) : MCOM, contrôlée et pointée, est levée seule
+    // alors que MA1 est encore en saisie ; la session reste en SAISIE.
+    const levee = { motif: 'Levée de la matière', confirmation: 'LEVER' };
+    await post(`/epreuves/${ep.MCOM}/lever-anonymat`, 'osn', levee).expect(403);
+    const manque = await post(`/epreuves/${ep.MA1}/lever-anonymat`, 're', levee).expect(409);
+    expect(manque.body.params.epreuves[0]).toMatchObject({ code: 'MA1', controlee: false });
+    const seule = await post(`/epreuves/${ep.MCOM}/lever-anonymat`, 're', levee).expect(200);
+    expect(seule.body.session.etat).toBe('SAISIE');
+    expect(seule.body.epreuves).toEqual([expect.objectContaining({ epreuveId: ep.MCOM, code: 'MCOM' })]);
+    expect((await get(`/epreuves/${ep.MCOM}`, 're').expect(200)).body.anonymatLeve).toBe(true);
+    await post(`/epreuves/${ep.MCOM}/lever-anonymat`, 're', levee).expect(409);
+    const renvoi = await post(`/sessions/${sessionId}/renvoyer-saisie`, 're', {
+      motif: 'Trop tard pour renvoyer',
+      epreuveId: ep.MCOM,
+    });
+    expect([renvoi.status, renvoi.body.message]).toEqual([409, expect.stringContaining('demande de correction')]);
+    expect(await db.journalAudit.count({ where: { action: 'EPREUVE_ANONYMAT_LEVE', objetId: ep.MCOM } })).toBe(1);
     await post(`/sessions/${sessionId}/controler`, 're').expect(200);
     const r = await post(`/sessions/${sessionId}/lever-anonymat`, 're', {
       motif: 'Levée après double contrôle',
@@ -734,6 +751,7 @@ describe('I2-02 table des états : chaque action routée, dans chaque état (per
       CONTROLER: () => post(`/sessions/${id}/controler`, 're'),
       RENVOYER_SAISIE: () => post(`/sessions/${id}/renvoyer-saisie`, 're', { motif }),
       LEVER_ANONYMAT: () => post(`/sessions/${id}/lever-anonymat`, 're', { motif, confirmation: 'LEVER' }),
+      LEVER_ANONYMAT_EPREUVE: () => post(`/epreuves/${epreuve}/lever-anonymat`, 're', { motif, confirmation: 'LEVER' }),
       SAISIR_NOTE_TD: () => put(`${td}/${jeu.e.E1.inscriptionId}`, 'cisi', { controleContinu: '10', version: 0 }),
       TERMINER_NOTES_TD: () => post(`${td}/terminer`, 'cisi'),
       IMPORTER_NOTES_TD: null,

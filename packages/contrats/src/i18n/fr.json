@@ -254,6 +254,7 @@
       "intervalle": "Le dernier numéro de la plage doit suivre le premier.",
       "formationHorsEpreuve": "Cette formation ne compose pas cette épreuve.",
       "enTetesNonTermines": "Terminez d'abord la saisie des en-têtes de l'épreuve.",
+      "anonymatDejaLeve": "L'anonymat de cette épreuve est déjà levé : une correction passe désormais par une demande de correction.",
       "pointagePropre": "Vous avez participé à cette saisie : le pointage est enregistré par une autre personne.",
       "notesNonTerminees": "Terminez d'abord la saisie des notes de l'épreuve.",
       "referenceFiche": "Saisissez la référence de la fiche de report.",

@@ -1,6 +1,7 @@
 // Routes du centre des éditions (É-17, contrat de l'interface § 2.7). Le droit d'éditer dépend du type de document
 // (listes : F-43 E ; listes de contrôle de la session : F-19, F-22 + F-20 V, F-24 ou F-25 V) : POST /editions est ouverte à tout compte connecté et le service vérifie le droit du type et la
-// production F-44 E. Les lectures exigent F-44 L ; le service y ajoute l'auteur ou la fonction du type.
+// production F-44 E. Les lectures exigent F-44 L ; le service y ajoute l'auteur ou la fonction de lecture du type,
+// dans le périmètre du profil (ENS : ses matières).
 import { Body, Controller, Get, HttpCode, Module, Param, ParseUUIDPipe, Post, Query, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import {

@@ -25,6 +25,9 @@ export interface Droit {
 export interface DefinitionType {
   groupe: EntreeCatalogue['groupe'];
   fonction: `F-${string}`; // habilitations.yaml : droit E pour éditer, L pour consulter un document édité
+  // Fonction de lecture distincte (droit L pour consulter et télécharger), quand la donnée imprimée relève d'une
+  // autre fonction que l'édition (liste des paiements : situation financière F-14).
+  fonctionLecture?: `F-${string}`;
   // Autre droit qui permet d'éditer (ex. F-25 V : le responsable des examens imprime la liste des notes, É-12).
   ouDroit?: Droit;
   // Droit exigé en plus (ex. F-20 V : la correspondance anonymat ↔ étudiant, DA-42) pour éditer et télécharger.
@@ -40,7 +43,9 @@ export interface DefinitionType {
   formats: ('pdf' | 'xlsx')[];
   langues: ('fr' | 'en')[];
   definitivePermise: boolean;
-  phase: number; // phase de livraison prévue par le cahier d'analyse (LISTE_PAIEMENTS : phase 3)
+  // Phase de livraison prévue par le cahier d'analyse (LISTE_PAIEMENTS : phase 3) : un type d'une phase au-delà de
+  // la phase livrée (PHASE_LIVREE) n'est ni au catalogue ni demandable.
+  phase: number;
   codeReference: string; // segment de la référence d'un document définitif : FSEG-LST-2026-0001
   gabarit: string; // fichier de gabarits/
   paysage: boolean;
@@ -115,8 +120,12 @@ export const TYPES: Record<TypeEditionDisponible, DefinitionType> = {
     schema: ParametresListeEtudiantsSchema,
     parametres: formation,
   },
+  // Liste des paiements (E-02) : donnée financière. Éditée au droit F-47 E (statistiques des paiements : GS), lue au
+  // droit F-14 L (situation financière : GS, RE, RF) ; F-43 (OSE, ENS) n'y donne pas accès.
   LISTE_PAIEMENTS: {
     ...liste,
+    fonction: 'F-47',
+    fonctionLecture: 'F-14',
     formats: [...liste.formats],
     langues: [...liste.langues],
     phase: 3,
@@ -231,6 +240,9 @@ export const TYPES: Record<TypeEditionDisponible, DefinitionType> = {
     ],
   },
 };
+
+// Fonction dont le droit L permet de consulter et de télécharger un document édité du type.
+export const fonctionLecture = (def: DefinitionType): `F-${string}` => def.fonctionLecture ?? def.fonction;
 
 export function estTypeDisponible(type: string): type is TypeEditionDisponible {
   return Object.hasOwn(TYPES, type);

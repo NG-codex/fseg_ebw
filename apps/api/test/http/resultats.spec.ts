@@ -507,6 +507,92 @@ describe('RESULTATS_MATIERE : PV des notes par matière (cartouche complet, tran
   );
 });
 
+describe('Éditions : périmètre de l’enseignant, liste des paiements, phase livrée', () => {
+  const demander = async (compte: string, type: string, parametres: object): Promise<string> =>
+    (await post('/editions', compte, { type, parametres, format: 'xlsx' }).expect(202)).body.editionId;
+  const lister = async (compte: string): Promise<string[]> =>
+    (await get('/editions?limite=50', compte).expect(200)).body.map((e: { id: string }) => e.id);
+
+  it('l’enseignant consulte et télécharge le PV de sa matière ; 403 et absent de la liste pour les autres', async () => {
+    const r = await post('/editions', 're', {
+      type: 'RESULTATS_MATIERE',
+      parametres: { session: sessionId, matiere: m.RM1 },
+      format: 'xlsx',
+    }).expect(202);
+    const pvRm1 = r.body.editionId as string;
+    const pvRm2 = await demander('re', 'RESULTATS_MATIERE', { session: sessionId, matiere: m.RM2 });
+    const pvRu1 = await demander('re', 'RESULTATS_MATIERE', { session: sessionId, ue: u.RU1 }); // RM1 et RM2
+    expect((await attendre(r.body.tacheId)).etat).toBe('TERMINEE');
+
+    await get(`/editions/${pvRm1}`, 'ens').expect(200);
+    await http()
+      .get(api(`/editions/${pvRm1}/fichier`))
+      .set('Cookie', c.ens!)
+      .buffer(true)
+      .parse(binaire)
+      .expect(200);
+    for (const id of [pvRm2, pvRu1]) {
+      const refus = await get(`/editions/${id}`, 'ens').expect(403);
+      expect(refus.body).toMatchObject({
+        code: 'DROIT_INSUFFISANT',
+        params: { fonction: 'F-29', niveau: 'L', perimetre: 'matieres' },
+      });
+      await get(`/editions/${id}/fichier`, 'ens').expect(403);
+    }
+    const visibles = await lister('ens');
+    expect(visibles).toContain(pvRm1);
+    expect(visibles).not.toContain(pvRm2);
+    expect(visibles).not.toContain(pvRu1);
+    // Hors périmètre : tous les PV restent lisibles par RE et RF.
+    for (const compte of ['re', 'rf']) await get(`/editions/${pvRm2}`, compte).expect(200);
+  });
+
+  it('listes d’étudiants : visibles de l’enseignant seulement si chaque formation retenue contient une de ses matières', async () => {
+    const l1 = await demander('gs', 'LISTE_ETUDIANTS', { formation: jeu.formationL1 }); // RM1 est en L1
+    const l3 = await demander('gs', 'LISTE_ETUDIANTS', { formation: jeu.formationL3 });
+    const annee = await demander('gs', 'LISTE_AUTORISES', { semestre: 1, annee: jeu.anneeId }); // L1 et L3
+    await get(`/editions/${l1}`, 'ens').expect(200);
+    for (const id of [l3, annee]) {
+      const refus = await get(`/editions/${id}`, 'ens').expect(403);
+      expect(refus.body.params).toMatchObject({ fonction: 'F-43', perimetre: 'matieres' });
+    }
+    const visibles = await lister('ens');
+    expect(visibles).toContain(l1);
+    expect(visibles).not.toContain(l3);
+    expect(visibles).not.toContain(annee);
+    await get(`/editions/${l3}`, 'ose').expect(200); // OSE : F-43 L sans périmètre
+  });
+
+  it('liste des paiements : phase 3 refusée à la demande en phase 1 ; un document existant ne se lit qu’au droit F-14 L', async () => {
+    const refus = await post('/editions', 'gs', { type: 'LISTE_PAIEMENTS', parametres: {} }).expect(422);
+    expect(refus.body).toMatchObject({ code: 'REGLE_METIER', champ: 'type' });
+    const cat = await get('/editions/catalogue', 'gs').expect(200);
+    expect(cat.body.map((e: { type: string }) => e.type)).not.toContain('LISTE_PAIEMENTS');
+
+    // Document d'une liste des paiements (produit en phase 3), sur une formation du périmètre de l'enseignant.
+    const etablissement = await db.etablissement.findFirstOrThrow({ where: { enVigueur: true } });
+    const doc = await db.documentEdite.create({
+      data: {
+        type: 'LISTE_PAIEMENTS',
+        parametres: { formation: jeu.formationL1 },
+        definitif: false,
+        langue: 'FR',
+        format: 'XLSX',
+        etablissementId: etablissement.id,
+        editeParId: ids.gs!,
+      },
+    });
+    for (const compte of ['ose', 'ens']) {
+      const r = await get(`/editions/${doc.id}`, compte).expect(403);
+      expect(r.body.params).toMatchObject({ fonction: 'F-14', niveau: 'L' });
+      await get(`/editions/${doc.id}/fichier`, compte).expect(403);
+      expect(await lister(compte)).not.toContain(doc.id);
+    }
+    for (const compte of ['re', 'rf']) await get(`/editions/${doc.id}`, compte).expect(200);
+    expect(await lister('rf')).toContain(doc.id);
+  });
+});
+
 describe('É-13 critère 4 : session de rattrapage, épreuves des seules matières concernées, calcul SR', () => {
   let sr = '';
   it('création depuis la session normale publiée (F-32 V)', async () => {

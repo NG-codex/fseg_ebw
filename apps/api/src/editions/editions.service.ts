@@ -6,10 +6,12 @@
 // page), est rangé sous editions/AAAA/MM/ et journalisé (EDITION_DEFINITIVE) ; un document provisoire porte en
 // filigrane le sigle de la faculté (« FSEG », version de l'établissement du document) et est rangé sous
 // editions/provisoires/.
-// Droits (habilitations.yaml) : éditer = droit E sur la fonction du type (listes : F-43 ; notes de TD : F-19 ;
-// anonymats : F-22 et F-20 V ; notes par anonymat : F-24, ou F-25 V) ET production F-44 E ; consulter, télécharger =
-// F-44 L et être l'auteur ou avoir la fonction du type en lecture ; la liste des anonymats ne se télécharge qu'au
-// droit F-20 V, même par son auteur (DA-42) ; vérifier = F-44 L.
+// Droits (habilitations.yaml) : éditer = droit E sur la fonction du type (listes : F-43 ; paiements : F-47 ; notes
+// de TD : F-19 ; anonymats : F-22 et F-20 V ; notes par anonymat : F-24, ou F-25 V) ET production F-44 E, pour un
+// type d'une phase livrée (PHASE_LIVREE) ; consulter, télécharger, lister = F-44 L et être l'auteur ou avoir la
+// fonction de lecture du type (paiements : F-14) en lecture, dans le périmètre du profil (ENS : ses matières,
+// RG-40) ; la liste des anonymats ne se télécharge qu'au droit F-20 V, même par son auteur (DA-42) ; vérifier =
+// F-44 L.
 // Listes de contrôle de la session (I2-09, RG-53) : toujours définitives (référence, empreinte, archive) ; la fin de
 // saisie d'une épreuve commande sa liste dans la même transaction (commanderListeControle).
 import { createHash } from 'node:crypto';
@@ -33,6 +35,7 @@ import { ErreurApi, erreurs } from '../commun/erreurs.js';
 import { traduire, type Langue } from '../commun/i18n.js';
 import { ValidationZod } from '../commun/validation.js';
 import { HabilitationsService } from '../comptes/habilitations.service.js';
+import { matieresAffectees } from '../enseignants/perimetre.js';
 import { CONFIG, type Config } from '../config/config.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { TachesService, type Avancer } from '../taches/taches.service.js';
@@ -51,9 +54,21 @@ import { estTypeControle, ListesControleService } from './listes-controle.servic
 import { ListesService } from './listes.service.js';
 import { NavigateurPdf } from './navigateur.js';
 import { PvService, type ParametresPv } from './pv.service.js';
-import { estTypeDisponible, TYPES, type DefinitionType } from './types.js';
+import { estTypeDisponible, fonctionLecture, TYPES, type DefinitionType } from './types.js';
 
 type Tx = Prisma.TransactionClient;
+
+// Droit manquant pour lire un document édité (403 DROIT_INSUFFISANT), avec le périmètre qui l'écarte.
+type RefusLecture = { fonction: string; niveau: 'L'; perimetre?: string };
+// Lectures du périmètre partagées par les documents d'une même requête (liste des éditions).
+interface LecturePerimetre {
+  matieres?: Promise<Set<string>>;
+  formations?: Promise<Set<string>>;
+  verdicts: Map<string, Promise<boolean>>;
+}
+// Liste des éditions filtrée par le périmètre : lots lus du plus récent au plus ancien, au plus LECTURE_MAX.
+const LOT = 50;
+const LECTURE_MAX = 500;
 
 export const TYPE_TACHE_EDITION = 'EDITION';
 const VERROU_REFERENCES = 7_202_612_002n; // verrou consultatif de l'attribution des références (cf. audit : …001)
@@ -188,12 +203,19 @@ export class EditionsService implements OnModuleInit {
     return null;
   }
 
-  // GET /editions/catalogue : les types que le compte peut éditer (É-17 critère 3), sauf ceux qui se demandent depuis
-  // la situation de l'étudiant (reçu, certificat : É-07).
+  // Type livré : sa phase est atteinte (PHASE_LIVREE, comme les écrans servis par l'interface).
+  private livre(def: DefinitionType): boolean {
+    return def.phase <= this.config.PHASE_LIVREE;
+  }
+
+  // GET /editions/catalogue : les types livrés que le compte peut éditer (É-17 critère 3), sauf ceux qui se demandent
+  // depuis la situation de l'étudiant (reçu, certificat : É-07).
   catalogue(): EntreeCatalogue[] {
     const langue = this.langue();
     return (Object.keys(TYPES) as TypeEditionDisponible[])
-      .filter((type) => !TYPES[type].horsCatalogue && this.droitManquant(TYPES[type]) === null)
+      .filter(
+        (type) => !TYPES[type].horsCatalogue && this.livre(TYPES[type]) && this.droitManquant(TYPES[type]) === null,
+      )
       .map((type) => {
         const d = TYPES[type];
         return {
@@ -214,7 +236,8 @@ export class EditionsService implements OnModuleInit {
 
   // POST /editions : contrôles, puis document et tâche dans une même transaction.
   async demander(d: DemandeEdition): Promise<EditionCreee> {
-    if (!estTypeDisponible(d.type))
+    // Type inconnu ou d'une phase pas encore livrée (liste des paiements : phase 3) : même refus.
+    if (!estTypeDisponible(d.type) || !this.livre(TYPES[d.type]))
       throw erreurs.regleMetier('erreurs.editions.typeIndisponible', { type: d.type }, 'type');
     const def = TYPES[d.type];
     const manquant = this.droitManquant(def);
@@ -336,16 +359,30 @@ export class EditionsService implements OnModuleInit {
     return this.vue(await this.documentPermis(id));
   }
 
-  // GET /editions?auteur=moi&limite=10 : les éditions de l'auteur, ou celles des types que le compte peut consulter.
+  // GET /editions?auteur=moi&limite=10 : les éditions de l'auteur, ou celles que le compte peut consulter (fonction
+  // de lecture du type, dans son périmètre) : les plus récentes d'abord, lues par lots bornés et filtrées comme
+  // GET /editions/{id}.
   async lister(r: { auteur?: 'moi'; limite: number }): Promise<Edition[]> {
-    const types = (Object.keys(TYPES) as TypeEditionDisponible[]).filter((t) => this.peut(TYPES[t].fonction, 'L'));
-    const docs = await this.prisma.client.documentEdite.findMany({
-      where: r.auteur === 'moi' ? { editeParId: contexteCourant()!.utilisateurId! } : { type: { in: types } },
-      include: { etablissement: true },
-      orderBy: { editeLe: 'desc' },
-      take: r.limite,
-    });
-    return Promise.all(docs.map((d) => this.vue(d)));
+    const types = (Object.keys(TYPES) as TypeEditionDisponible[]).filter((t) =>
+      this.peut(fonctionLecture(TYPES[t]), 'L'),
+    );
+    const where: Prisma.DocumentEditeWhereInput =
+      r.auteur === 'moi' ? { editeParId: contexteCourant()!.utilisateurId! } : { type: { in: types } };
+    const lecture: LecturePerimetre = { verdicts: new Map() };
+    const retenus: DocumentAvecEtablissement[] = [];
+    for (let saut = 0; retenus.length < r.limite && saut < LECTURE_MAX; saut += LOT) {
+      const lot = await this.prisma.client.documentEdite.findMany({
+        where,
+        include: { etablissement: true },
+        orderBy: [{ editeLe: 'desc' }, { id: 'desc' }],
+        skip: saut,
+        take: LOT,
+      });
+      for (const d of lot)
+        if (retenus.length < r.limite && (await this.refusLecture(d, lecture)) === null) retenus.push(d);
+      if (lot.length < LOT) break;
+    }
+    return Promise.all(retenus.map((d) => this.vue(d)));
   }
 
   // GET /editions/{id}/fichier : le fichier produit ; 409 tant que la tâche ne l'a pas écrit.
@@ -534,10 +571,78 @@ export class EditionsService implements OnModuleInit {
   private async documentPermis(id: string): Promise<DocumentAvecEtablissement> {
     const doc = await this.prisma.client.documentEdite.findUnique({ where: { id }, include: { etablissement: true } });
     if (!doc) throw erreurs.introuvable({ objet: 'DocumentEdite' });
-    const fonction = estTypeDisponible(doc.type) ? TYPES[doc.type].fonction : 'F-44';
-    if (doc.editeParId !== contexteCourant()?.utilisateurId && !this.peut(fonction, 'L'))
-      throw erreurs.droitInsuffisant({ fonction, niveau: 'L' });
+    const refus = await this.refusLecture(doc, { verdicts: new Map() });
+    if (refus) throw erreurs.droitInsuffisant(refus);
     return doc;
+  }
+
+  // Lecture d'un document édité (consulter, télécharger, lister) : son auteur, ou la fonction de lecture du type au
+  // droit L, dans le périmètre que habilitations.yaml attache au profil. Périmètre « matieres » (ENS, RG-40) : le
+  // document n'est lisible que si ses paramètres le placent dans les matières de l'enseignant ; ce qui ne peut pas
+  // être prouvé ne se lit pas. Renvoie le droit manquant, ou null. Le droit exigé en plus d'un document confidentiel
+  // (DA-42) est contrôlé au téléchargement, auteur compris.
+  private async refusLecture(doc: DocumentEdite, lecture: LecturePerimetre): Promise<RefusLecture | null> {
+    if (doc.editeParId === contexteCourant()?.utilisateurId) return null;
+    if (!estTypeDisponible(doc.type)) return this.peut('F-44', 'L') ? null : { fonction: 'F-44', niveau: 'L' };
+    const fonction = fonctionLecture(TYPES[doc.type]);
+    if (!this.peut(fonction, 'L')) return { fonction, niveau: 'L' };
+    const perimetres = this.habilitations.perimetres(this.profils(), fonction, 'L');
+    if (perimetres === null) return null;
+    if (perimetres.has('matieres') && (await this.dansMatieres(doc.type, doc.parametres, lecture))) return null;
+    return { fonction, niveau: 'L', perimetre: [...perimetres][0] ?? 'matieres' };
+  }
+
+  // Les paramètres du document le placent-ils dans les matières de l'enseignant ? PV des notes : la matière, ou
+  // toutes les matières de l'UE ; notes de TD : la matière ; listes d'étudiants : chaque formation retenue par les
+  // filtres (année, formation, niveau, spécialité ; sans année, celles de toutes les années) contient une de ses
+  // matières. Tout autre document : non.
+  private dansMatieres(type: TypeEditionDisponible, valeur: unknown, lecture: LecturePerimetre): Promise<boolean> {
+    const p = (valeur ?? {}) as Record<string, unknown>;
+    const cle = JSON.stringify([type, p]);
+    let verdict = lecture.verdicts.get(cle);
+    if (!verdict) {
+      verdict = this.evaluerPerimetre(type, p, lecture);
+      lecture.verdicts.set(cle, verdict);
+    }
+    return verdict;
+  }
+
+  private async evaluerPerimetre(
+    type: TypeEditionDisponible,
+    p: Record<string, unknown>,
+    lecture: LecturePerimetre,
+  ): Promise<boolean> {
+    const db = this.prisma.client;
+    const texte = (v: unknown) => (typeof v === 'string' && v ? v : undefined);
+    lecture.matieres ??= matieresAffectees(db, contexteCourant()!.utilisateurId!);
+    const matieres = await lecture.matieres;
+    if (!matieres.size) return false;
+    if (type === 'RESULTATS_MATIERE' || type === 'NOTES_TD') {
+      const matiere = texte(p.matiere);
+      if (matiere) return matieres.has(matiere);
+      const ue = type === 'RESULTATS_MATIERE' ? texte(p.ue) : undefined;
+      if (!ue) return false;
+      const deLue = await db.matiere.findMany({ where: { ueId: ue }, select: { id: true } });
+      return deLue.length > 0 && deLue.every((m) => matieres.has(m.id));
+    }
+    if (type === 'LISTE_ETUDIANTS' || type === 'LISTE_AUTORISES' || type === 'LISTE_PAIEMENTS') {
+      lecture.formations ??= db.matiere
+        .findMany({ where: { id: { in: [...matieres] } }, select: { ue: { select: { formationId: true } } } })
+        .then((l) => new Set(l.map((m) => m.ue.formationId)));
+      const permises = await lecture.formations;
+      const [annee, formation, niveau, specialite] = [p.annee, p.formation, p.niveau, p.specialite].map(texte);
+      const retenues = await db.formation.findMany({
+        where: {
+          ...(annee ? { anneeId: annee } : {}),
+          ...(formation ? { id: formation } : {}),
+          ...(niveau ? { niveau: { code: niveau } } : {}),
+          ...(specialite ? (specialite === '-' ? { specialiteId: null } : { specialite: { code: specialite } }) : {}),
+        },
+        select: { id: true },
+      });
+      return retenues.length > 0 && retenues.every((f) => permises.has(f.id));
+    }
+    return false;
   }
 
   private async nomAuteur(id: string): Promise<string> {

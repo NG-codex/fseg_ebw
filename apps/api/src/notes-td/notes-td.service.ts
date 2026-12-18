@@ -22,6 +22,7 @@ import { ErreurApi, erreurs } from '../commun/erreurs.js';
 import { traduire } from '../commun/i18n.js';
 import type { NiveauDroit } from '../comptes/droits.js';
 import { HabilitationsService } from '../comptes/habilitations.service.js';
+import { affectationEnCours } from '../enseignants/perimetre.js';
 import { AnneesService } from '../parametrage/annees.service.js';
 import { INSCRIPTION_PROGRAMME_UTILISABLE, libelleFormation } from '../parcours/programme.regles.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -620,7 +621,7 @@ export class NotesTdService {
   }
 
   private affectationEnCours(): Prisma.AffectationEnseignementWhereInput {
-    return { statut: 'VALIDEE', dateFin: null, enseignant: { utilisateurId: this.auteur() } };
+    return affectationEnCours(this.auteur());
   }
 
   // Périmètre « matieres » (ENS) : une affectation validée en cours sur la matière (RG-40). Tout autre périmètre

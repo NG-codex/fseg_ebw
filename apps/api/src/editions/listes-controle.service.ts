@@ -15,6 +15,7 @@ import { contexteCourant } from '../commun/contexte.js';
 import { ErreurApi, erreurs } from '../commun/erreurs.js';
 import { traduire, type Langue } from '../commun/i18n.js';
 import { HabilitationsService } from '../comptes/habilitations.service.js';
+import { affectationEnCours } from '../enseignants/perimetre.js';
 import {
   aSaisiDesNotes,
   aVuLaCorrespondance,
@@ -111,14 +112,10 @@ export class ListesControleService {
       const perimetres = this.habilitations.perimetres(profils, 'F-19', 'L');
       if (perimetres?.has('matieres')) {
         const affecte = await db.affectationEnseignement.findFirst({
-          where: {
-            matiereId: String(parametres.matiere),
-            statut: 'VALIDEE',
-            enseignant: { utilisateurId: this.utilisateur() },
-          },
+          where: { matiereId: String(parametres.matiere), ...affectationEnCours(this.utilisateur()) },
           select: { id: true },
         });
-        if (!affecte) throw erreurs.droitInsuffisant({ fonction: 'F-19', niveau: 'L' });
+        if (!affecte) throw erreurs.droitInsuffisant({ fonction: 'F-19', niveau: 'L', perimetre: 'matieres' });
       }
       return;
     }

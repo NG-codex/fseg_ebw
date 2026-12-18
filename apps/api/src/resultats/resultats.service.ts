@@ -14,6 +14,7 @@ import type { ExecutionCalcul, Prisma, Resultat, Session } from '../generated/pr
 import { contexteCourant } from '../commun/contexte.js';
 import { erreurs } from '../commun/erreurs.js';
 import { HabilitationsService } from '../comptes/habilitations.service.js';
+import { matieresDuPerimetre } from '../enseignants/perimetre.js';
 import { libelleFormation } from '../parcours/programme.regles.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { nombre, nomComplet, note, pourcentage } from './resultats.outils.js';
@@ -302,15 +303,14 @@ export class ResultatsService {
 
   // Périmètre de F-29 L : null = toutes les matières ; sinon celles où l'enseignant a une affectation VALIDEE en
   // cours (RG-40).
-  private async matieresPermises(): Promise<Set<string> | null> {
-    const perimetres = this.habilitations.perimetres(contexteCourant()?.profils ?? [], 'F-29', 'L');
-    if (perimetres === null) return null;
-    if (!perimetres.has('matieres')) return new Set();
-    const affectations = await this.prisma.client.affectationEnseignement.findMany({
-      where: { statut: 'VALIDEE', dateFin: null, enseignant: { utilisateurId: contexteCourant()!.utilisateurId! } },
-      select: { matiereId: true },
-    });
-    return new Set(affectations.map((a) => a.matiereId));
+  private matieresPermises(): Promise<Set<string> | null> {
+    const contexte = contexteCourant();
+    return matieresDuPerimetre(
+      this.prisma.client,
+      this.habilitations,
+      { profils: contexte?.profils ?? [], utilisateurId: contexte?.utilisateurId ?? '' },
+      'F-29',
+    );
   }
 
   private cleMatiere(m: MatiereDetaillee): string {

@@ -490,8 +490,8 @@ async function anomaliesEtControle(
   await api.post(c.enTetes, `/epreuves/${enCours.id}/copies`, { numeroAnonymat: '0999', matricule: '25EM9999Z' });
 }
 
-// Éditions du centre des éditions : listes d'étudiants, de paiements et d'autorisés (GS), PV des notes de deux UE du
-// semestre 1 calculé (RE). Chacune demandée une seule fois : rien si le compte a déjà la même édition.
+// Éditions du centre des éditions : listes d'étudiants et d'autorisés (GS ; la liste des paiements, de la phase 3,
+// est refusée avant), PV des notes de deux UE du semestre 1 calculé (RE). Chacune demandée une seule fois : rien si le compte a déjà la même édition.
 async function editions(
   db: PrismaClient,
   api: ClientEssai,
@@ -500,7 +500,6 @@ async function editions(
 ): Promise<number> {
   const demandes: [string, object][] = [
     [c.gs, { type: 'LISTE_ETUDIANTS', parametres: { niveau: 'L1' } }],
-    [c.gs, { type: 'LISTE_PAIEMENTS', parametres: { niveau: 'L2' } }],
     [c.gs, { type: 'LISTE_AUTORISES', parametres: { semestre: 1, niveau: 'L1' } }],
     [c.gs, { type: 'LISTE_ETUDIANTS', parametres: { niveau: 'M1', specialite: 'CCA' }, format: 'xlsx' }],
   ];

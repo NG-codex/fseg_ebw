@@ -16,7 +16,7 @@
 | Document | Type | Profil qui édite | Paramètres | Formats |
 | --- | --- | --- | --- | --- |
 | Liste des étudiants | LISTE_ETUDIANTS | GS | année, niveau, filière | PDF, Excel |
-| Liste des paiements | LISTE_PAIEMENTS | GS | année, niveau, filière, période, banque | PDF, Excel |
+| Liste des paiements | LISTE_PAIEMENTS | GS (F-47 E ; lue au droit F-14 L : GS, RE, RF) ; phase 3 | année, niveau, filière, période, banque | PDF, Excel |
 | Autorisés à composer | LISTE_AUTORISES | GS | semestre, niveau, filière | PDF, Excel |
 | Notes de TD | NOTES_TD | OSE | matière | PDF |
 | Liste d'anonymats | LISTE_ANONYMATS | RE | épreuve | PDF (confidentiel) |
@@ -54,6 +54,8 @@
 - PROVISOIRE : filigrane en diagonale portant le sigle de la faculté (« FSEG », tiré de l'établissement, É-21), décision du 14/12/2026 qui remplace le filigrane « PROVISOIRE » ; l'aperçu d'É-21 garde « APERÇU ».
 - DÉFINITIF : seulement si la session est DELIBEREE, PUBLIEE ou VERROUILLEE ; enregistré dans `DocumentEdite` avec empreinte SHA-256 ; une réédition crée un nouveau document, l'ancien reste archivé.
 - Documents longs (> 20 pages) générés en tâche de fond avec barre d'avancement ; notification à la fin.
+- Catalogue et demande limités aux types de la phase livrée (`PHASE_LIVREE`) : la liste des paiements (phase 3) n'apparaît pas et sa demande est refusée (« type indisponible ») avant.
+- Documents récents et consultation (18/12/2026) : un document se lit par son auteur, ou au droit L de la fonction de lecture du type dans le périmètre du profil : l'enseignant ne voit et ne télécharge que les PV des notes de ses matières (d'une UE : toutes ses matières), les notes de TD de ses matières et les listes d'étudiants dont chaque formation contient une de ses matières ; les autres sont absents de la liste et refusés (403). La liste des paiements ne se lit qu'au droit F-14 L (GS, RE, RF).
 
 ## Réalisation des listes de contrôle (I2-09, 12/12/2026)
 - NOTES_TD (F-19 E, paramètre `matiere`), LISTE_ANONYMATS (F-22 E et F-20 V, `epreuve`, confidentielle), LISTE_NOTES_ANONYMAT (F-24 E ou F-25 V, `epreuve`) : PDF, toujours définitives (`definitiveImposee` au catalogue, référence CTL), réimpressions numérotées (DA-47). Écart : listes définitives alors que la case est réservée aux PV et relevés.

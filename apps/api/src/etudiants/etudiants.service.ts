@@ -9,6 +9,7 @@ import { AuditService } from '../audit/audit.service.js';
 import { contexteCourant } from '../commun/contexte.js';
 import { erreurs } from '../commun/erreurs.js';
 import { HabilitationsService } from '../comptes/habilitations.service.js';
+import { affectationEnCours } from '../enseignants/perimetre.js';
 import { AutorisationsService } from '../inscriptions/autorisations.service.js';
 import { AnneesService } from '../parametrage/annees.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -51,9 +52,7 @@ export class EtudiantsService {
         anneeId,
         ues: {
           some: {
-            matieres: {
-              some: { affectations: { some: { statut: 'VALIDEE', dateFin: null, enseignant: { utilisateurId } } } },
-            },
+            matieres: { some: { affectations: { some: affectationEnCours(utilisateurId) } } },
           },
         },
       },

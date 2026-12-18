@@ -38,6 +38,9 @@ beforeAll(async () => {
     data: { statut: 'ANNULEE' },
   });
   app = await demarrerApplicationTest({
+    // Phase 3 livrée : la liste des paiements (phase 3) est au catalogue et se produit ; son refus en phase 1 est
+    // vérifié par resultats.spec.ts.
+    PHASE_LIVREE: '3',
     CONNEXIONS_PAR_MINUTE_ET_IP: '10000',
     TACHES_ACTIVES: 'true',
     TACHES_INTERVALLE_MS: '100',
@@ -107,7 +110,11 @@ describe('É-17 catalogue et droits par type (critère 3)', () => {
     const autorises = r.body.find((e: { type: string }) => e.type === 'LISTE_AUTORISES');
     expect(autorises).toMatchObject({ fonction: 'F-43', formats: ['pdf', 'xlsx'], libelle: 'Autorisés à composer' });
     expect(autorises.parametres[0]).toMatchObject({ nom: 'semestre', obligatoire: true, libelle: 'Semestre' });
-    expect(r.body.find((e: { type: string }) => e.type === 'LISTE_PAIEMENTS').phase).toBe(3);
+    // Liste des paiements : éditée au droit F-47 E (statistiques des paiements), lue au droit F-14 L.
+    expect(r.body.find((e: { type: string }) => e.type === 'LISTE_PAIEMENTS')).toMatchObject({
+      phase: 3,
+      fonction: 'F-47',
+    });
   });
 
   it('un profil sans droit d’éditer les listes n’a pas les listes ; sans F-44, la route est refusée', async () => {

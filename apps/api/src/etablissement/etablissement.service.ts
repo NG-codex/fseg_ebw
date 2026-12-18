@@ -23,6 +23,7 @@ import { AuditService } from '../audit/audit.service.js';
 import { contexteCourant } from '../commun/contexte.js';
 import { ErreurApi, erreurs } from '../commun/erreurs.js';
 import { CONFIG, type Config } from '../config/config.js';
+import { HabilitationsService } from '../comptes/habilitations.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { lireDimensions } from './image.js';
 
@@ -43,6 +44,7 @@ export class EtablissementService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     @Inject(CONFIG) private readonly config: Config,
+    private readonly habilitations: HabilitationsService,
   ) {}
 
   private get dossierLogos(): string {
@@ -166,6 +168,14 @@ export class EtablissementService {
         journal: { statut: 'VALIDEE' },
       }),
       async (tx, apres) => {
+        // Quatre yeux (F-57) : pas par celui qui a créé, modifié ou soumis la version (la transaction est annulée).
+        this.habilitations.exigerAutreAuteur('F-57', [
+          apres.creeParId,
+          ...(await this.audit.auteurs(tx, 'Etablissement', id, [
+            'ETABLISSEMENT_BROUILLON_MODIFIE',
+            'ETABLISSEMENT_SOUMIS',
+          ])),
+        ]);
         if (apres.dateEffet <= new Date()) await this.mettreEnVigueur(tx, apres, 'VALIDATION');
       },
     );

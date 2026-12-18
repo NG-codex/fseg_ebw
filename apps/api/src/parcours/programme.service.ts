@@ -19,6 +19,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { AuditService } from '../audit/audit.service.js';
 import { contexteCourant } from '../commun/contexte.js';
 import { ErreurApi, erreurs } from '../commun/erreurs.js';
+import { HabilitationsService } from '../comptes/habilitations.service.js';
 import { AnneesService } from '../parametrage/annees.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { acquisUtilisables } from './acquis.service.js';
@@ -44,6 +45,7 @@ export class ProgrammeService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly annees: AnneesService,
+    private readonly habilitations: HabilitationsService,
   ) {}
 
   private auteur(): string {
@@ -272,6 +274,17 @@ export class ProgrammeService {
       const i = await tx.inscription.findUnique({ where: { id: inscriptionId }, include: { programme: true } });
       if (!i) throw erreurs.introuvable({ objet: 'Inscription' });
       if (!i.programme.length) throw erreurs.regleMetier('erreurs.programme.vide');
+      // Quatre yeux (F-58) : pas par l'auteur d'une ligne (génération, dette) ni d'un retrait ou d'une dispense.
+      if (!i.programmeValideParId) {
+        const lignes = i.programme.map((l) => l.id);
+        this.habilitations.exigerAutreAuteur('F-58', [
+          ...i.programme.map((l) => l.creeParId),
+          ...(await this.audit.auteurs(tx, 'LigneProgramme', lignes, [
+            'PROGRAMME_LIGNE_RETIREE',
+            'PROGRAMME_LIGNE_DISPENSEE',
+          ])),
+        ]);
+      }
       const n = await tx.inscription.updateMany({
         where: { id: inscriptionId, programmeValideParId: null },
         data: { programmeValideParId: this.auteur(), programmeValideLe: new Date() },

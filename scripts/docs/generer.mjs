@@ -21,6 +21,7 @@ export function produire() {
   for (const [id, f] of Object.entries(h.fonctions)) hb += `| ${id} | ${f.libelle} | ${profils.map((p) => f.droits?.[p] || '').join(' | ')} |\n`;
   hb += '\n**Incompatibilités** : ' + (h.incompatibilites || []).map((c) => c.join(' + ')).join(' ; ') + '\n';
   hb += '\n**Sous condition** :\n\n' + (h.sous_condition || []).map((c) => `- ${c.profils.join(' + ')} : ${c.condition}`).join('\n') + '\n';
+  hb += `\n**Quatre yeux** (validation refusée à l'auteur de ce qui est validé, quel que soit le mode) : ${(h.quatre_yeux || []).join(', ')}\n`;
   sorties['habilitations.md'] = hb;
 
   // 3. Routes de l'API

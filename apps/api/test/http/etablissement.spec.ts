@@ -13,6 +13,7 @@ let db: PrismaClient;
 let gs = '';
 let rf = '';
 let re = '';
+let gsrf = ''; // cumul GS + RF : saisit (E) et valide (V) F-57
 const http = () => request(app.getHttpServer());
 
 const RELEVE = {
@@ -62,9 +63,11 @@ beforeAll(async () => {
   await preparerCompte(db, 'test.gs.etab', { profils: ['GS'] });
   await preparerCompte(db, 'test.rf.etab', { profils: ['RF'] });
   await preparerCompte(db, 'test.re.etab', { profils: ['RE'] });
+  await preparerCompte(db, 'test.gsrf.etab', { profils: ['GS', 'RF'] });
   gs = await connecter(app, 'test.gs.etab');
   rf = await connecter(app, 'test.rf.etab');
   re = await connecter(app, 'test.re.etab');
+  gsrf = await connecter(app, 'test.gsrf.etab');
 }, 60_000);
 afterAll(async () => {
   await app.close();
@@ -304,5 +307,39 @@ describe('É-21 circuit des versions et version en vigueur (C8)', () => {
       .expect(409);
     await http().post(`/api/v1/etablissement/versions/${v.id}/soumettre`).set('Cookie', gs).send({}).expect(200);
     await http().post(`/api/v1/etablissement/versions/${v.id}/soumettre`).set('Cookie', gs).send({}).expect(409);
+  });
+});
+
+describe('É-21 quatre yeux (F-57) : une version n’est jamais validée par son auteur', () => {
+  const valider = (id: string, cookie: string) =>
+    http().post(`/api/v1/etablissement/versions/${id}/valider`).set('Cookie', cookie).send({});
+
+  it('GS + RF crée et soumet : sa validation est refusée (422 memeAuteur), un autre RF valide', async () => {
+    const v = (await http().post('/api/v1/etablissement/versions').set('Cookie', gsrf).send(contenu()).expect(201))
+      .body;
+    await http().post(`/api/v1/etablissement/versions/${v.id}/soumettre`).set('Cookie', gsrf).send({}).expect(200);
+    const refus = await valider(v.id, gsrf).expect(422);
+    expect(refus.body).toMatchObject({ code: 'REGLE_METIER', params: { fonction: 'F-57' } });
+    expect(refus.body.message).toContain('quatre yeux');
+    expect((await db.etablissement.findUniqueOrThrow({ where: { id: v.id } })).statut).toBe('SOUMISE');
+    expect((await valider(v.id, rf).expect(200)).body.statut).toBe('VALIDEE');
+  });
+
+  it('GS + RF a seulement modifié le brouillon d’un autre : refusé aussi ; sans y avoir touché, il valide', async () => {
+    const v = await brouillon();
+    const modifie = await http()
+      .patch(`/api/v1/etablissement/versions/${v.id}`)
+      .set('Cookie', gsrf)
+      .send({ ...contenu({ coordonneesEntete: 'BP 118 Ebolowa (modifié)' }), version: v.version })
+      .expect(200);
+    await http()
+      .post(`/api/v1/etablissement/versions/${v.id}/soumettre`)
+      .set('Cookie', gs)
+      .send({ version: modifie.body.version })
+      .expect(200);
+    await valider(v.id, gsrf).expect(422);
+    const w = await brouillon();
+    await http().post(`/api/v1/etablissement/versions/${w.id}/soumettre`).set('Cookie', gs).send({}).expect(200);
+    expect((await valider(w.id, gsrf).expect(200)).body.statut).toBe('VALIDEE');
   });
 });

@@ -197,6 +197,8 @@ export class AffectationsService {
           if (!a) throw erreurs.introuvable({ objet: 'AffectationEnseignement' });
           this.annees.exigerModifiable(a.matiere.ue.formation.annee);
           if (a.statut !== 'PROPOSEE') throw erreurs.etatInvalide({ statut: a.statut });
+          // Quatre yeux (F-67) : validation et refus sont refusés à celui qui a proposé l'affectation.
+          this.habilitations.exigerAutreAuteur('F-67', [a.creeParId]);
           const valider = d.decision === 'VALIDER';
           if (valider && a.role === 'RESPONSABLE') await this.exigerSansResponsable(tx, a.matiereId, a.id);
           await tx.affectationEnseignement.update({

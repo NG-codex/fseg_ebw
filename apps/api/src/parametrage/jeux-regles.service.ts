@@ -19,6 +19,7 @@ import { Prisma, type JeuRegles as JeuReglesLigne } from '../generated/prisma/cl
 import { AuditService } from '../audit/audit.service.js';
 import { contexteCourant } from '../commun/contexte.js';
 import { erreurs } from '../commun/erreurs.js';
+import { HabilitationsService } from '../comptes/habilitations.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AnneesService } from './annees.service.js';
 
@@ -30,6 +31,7 @@ export class JeuxReglesService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly annees: AnneesService,
+    private readonly habilitations: HabilitationsService,
   ) {}
 
   // GET /jeux-regles?annee= (F-05 L) : toutes les versions de l'année, la plus récente d'abord.
@@ -152,6 +154,12 @@ export class JeuxReglesService {
       },
       motif,
       async (tx, avant) => {
+        // Quatre yeux (F-05) : pas par celui qui a créé, modifié ou soumis la version (la transaction est annulée).
+        this.habilitations.exigerAutreAuteur('F-05', [
+          avant.creeParId,
+          avant.soumisParId,
+          ...(await this.audit.auteurs(tx, 'JeuRegles', id, ['JEU_REGLES_MODIFIE'])),
+        ]);
         if (await this.annees.notesExistent(avant.anneeId, undefined, tx))
           await tx.jeuRegles.updateMany({
             where: { anneeId: avant.anneeId, statut: 'VALIDE', id: { not: id } },

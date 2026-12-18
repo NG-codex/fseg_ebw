@@ -25,6 +25,9 @@ beforeAll(async () => {
     await preparerCompte(db, `test.jr.${p.toLowerCase()}`, { profils: [p] });
     cookies[p] = await connecter(app, `test.jr.${p.toLowerCase()}`);
   }
+  // Cumul GS + RE (EQUIPE_REDUITE, AGENT_CISI) : saisit (E) et valide (V) F-05.
+  await preparerCompte(db, 'test.jr.gsre', { profils: ['GS', 'RE'] });
+  cookies.GSRE = await connecter(app, 'test.jr.gsre');
   annee = await nouvelleAnnee(app, cookies.GS!);
 }, 120_000);
 afterAll(async () => {
@@ -276,5 +279,51 @@ describe('É-04 calcul d’essai (« Tester ») et schéma', () => {
       .set('Cookie', cookies.GS!)
       .send({ parametres: JEU_REGLES_PAR_DEFAUT, version: 1 })
       .expect(404);
+  });
+});
+
+describe('É-04 quatre yeux (F-05) : une version n’est jamais validée par son auteur', () => {
+  const valider = (id: string, cookie: string) =>
+    http().post(`/api/v1/jeux-regles/${id}/valider`).set('Cookie', cookie).send({});
+  const soumettre = (id: string, cookie: string) =>
+    http().post(`/api/v1/jeux-regles/${id}/soumettre`).set('Cookie', cookie).send({}).expect(200);
+  const creer = async (anneeId: string, cookie: string) =>
+    (
+      await http()
+        .post('/api/v1/jeux-regles')
+        .set('Cookie', cookie)
+        .send({ anneeId, parametres: JEU_REGLES_PAR_DEFAUT })
+        .expect(201)
+    ).body as JeuReglesVue;
+
+  it('GS + RE crée et soumet : sa validation est refusée (422 memeAuteur), un autre RE valide', async () => {
+    const a = await nouvelleAnnee(app, cookies.GS!);
+    const j = await creer(a.id, cookies.GSRE!);
+    await soumettre(j.id, cookies.GSRE!);
+    const refus = await valider(j.id, cookies.GSRE!).expect(422);
+    expect(refus.body).toMatchObject({ code: 'REGLE_METIER', params: { fonction: 'F-05' } });
+    expect((await db.jeuRegles.findUniqueOrThrow({ where: { id: j.id } })).statut).toBe('EN_ATTENTE');
+    expect((await valider(j.id, cookies.RE!).expect(200)).body.statut).toBe('EN_VIGUEUR');
+  });
+
+  it('modifier ou soumettre la version d’un autre en fait aussi l’auteur ; sinon GS + RE valide', async () => {
+    const a = await nouvelleAnnee(app, cookies.GS!);
+    const j = await creer(a.id, cookies.GS!);
+    await soumettre(j.id, cookies.GSRE!);
+    await valider(j.id, cookies.GSRE!).expect(422);
+    await valider(j.id, cookies.RE!).expect(200);
+    const k = await creer(a.id, cookies.GS!);
+    const parametres = { ...JEU_REGLES_PAR_DEFAUT, seuilValidation: { matiere: '10', ue: '10' } };
+    await http()
+      .patch(`/api/v1/jeux-regles/${k.id}`)
+      .set('Cookie', cookies.GSRE!)
+      .send({ parametres, version: k.version })
+      .expect(200);
+    await soumettre(k.id, cookies.GS!);
+    await valider(k.id, cookies.GSRE!).expect(422);
+    await valider(k.id, cookies.RE!).expect(200);
+    const l = await creer(a.id, cookies.GS!);
+    await soumettre(l.id, cookies.GS!);
+    expect((await valider(l.id, cookies.GSRE!).expect(200)).body.statut).toBe('EN_VIGUEUR');
   });
 });

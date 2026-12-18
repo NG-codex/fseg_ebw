@@ -216,6 +216,9 @@
       "certifiePar": "Enter the name of the finance officer (3 to 120 characters).",
       "memeAuteur": "The cancellation request must be reviewed by someone other than the person who made it."
     },
+    "validation": {
+      "memeAuteur": "You cannot approve what you entered yourself: another authorised person must do it (four-eyes rule)."
+    },
     "inscription": {
       "dejaInscrit": "This student is already enrolled for {{annee}} in {{formation}}.",
       "formationFermee": "The chosen programme does not belong to the open academic year.",

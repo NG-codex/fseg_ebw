@@ -16,6 +16,7 @@ import type { AnneeAcademique, Prisma } from '../generated/prisma/client.js';
 import { AuditService } from '../audit/audit.service.js';
 import { contexteCourant } from '../commun/contexte.js';
 import { erreurs } from '../commun/erreurs.js';
+import { HabilitationsService } from '../comptes/habilitations.service.js';
 import { reprendreAffectations } from '../enseignants/reprise.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
@@ -26,6 +27,7 @@ export class AnneesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly habilitations: HabilitationsService,
   ) {}
 
   // L'année demandée, ou l'année ouverte la plus récente ; 422 si aucune.
@@ -124,6 +126,11 @@ export class AnneesService {
     return this.changer(id, version, 'ANNEE_VALIDEE', 'EN_PREPARATION', motif, async (tx) => {
       const ouverte = await tx.anneeAcademique.findFirst({ where: { statut: 'OUVERTE', id: { not: id } } });
       if (ouverte) throw erreurs.regleMetier('erreurs.annee.autreOuverte', { libelle: ouverte.libelle });
+      // Quatre yeux (F-01) : l'année ne garde pas son auteur ; le journal le donne (création par POST /annees).
+      this.habilitations.exigerAutreAuteur(
+        'F-01',
+        await this.audit.auteurs(tx, 'AnneeAcademique', id, ['ANNEE_CREEE']),
+      );
       return { statut: 'OUVERTE', valideParId: contexteCourant()!.utilisateurId!, valideLe: new Date() };
     });
   }

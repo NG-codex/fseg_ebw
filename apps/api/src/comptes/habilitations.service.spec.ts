@@ -1,6 +1,8 @@
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { executerDansContexte } from '../commun/contexte.js';
+import { ErreurApi } from '../commun/erreurs.js';
 import type { Config } from '../config/config.js';
 import { HabilitationsService, lireFichierHabilitations } from './habilitations.service.js';
 
@@ -38,6 +40,30 @@ describe('habilitations (invariants 4 et 11)', () => {
         fichier('profils: [GS]\nlibelles: { GS: G }\nfonctions:\n  F-01: { libelle: x, droits: { GS: Z } }\n'),
       ),
     ).toThrow(/invalide/);
+  });
+
+  it('quatre yeux : fonction inconnue ou sans droit V refusée ; auteur refusé (422), autre compte accepté', async () => {
+    const base =
+      'profils: [GS, RF]\nlibelles: { GS: G, RF: R }\nfonctions:\n  F-01: { libelle: x, droits: { GS: E, RF: V } }\n  F-02: { libelle: y, droits: { GS: E } }\n';
+    expect(() => lireFichierHabilitations(fichier(`${base}quatre_yeux: [F-77]\n`))).toThrow(/fonction inconnue F-77/);
+    expect(() => lireFichierHabilitations(fichier(`${base}quatre_yeux: [F-02]\n`))).toThrow(/aucun droit V/);
+    const h = service(fichier(`${base}quatre_yeux: [F-01]\n`));
+    expect(h.quatreYeux('F-01')).toBe(true);
+    expect(h.quatreYeux('F-02')).toBe(false);
+    const contexte = { correlation: 'c', langue: 'FR' as const, ip: undefined, utilisateurId: 'moi' };
+    await executerDansContexte(contexte, async () => {
+      let erreur: unknown;
+      try {
+        h.exigerAutreAuteur('F-01', ['autre', 'moi']);
+      } catch (e) {
+        erreur = e;
+      }
+      expect(erreur).toBeInstanceOf(ErreurApi);
+      expect(erreur).toMatchObject({ statut: 422, code: 'REGLE_METIER' });
+      expect((erreur as ErreurApi).cle).toBe('erreurs.validation.memeAuteur');
+      expect(() => h.exigerAutreAuteur('F-01', ['autre', null])).not.toThrow();
+      expect(() => h.exigerAutreAuteur('F-02', ['moi'])).not.toThrow(); // fonction hors de la liste
+    });
   });
 
   it('V ou E accordent aussi L ; E n’accorde pas V', () => {

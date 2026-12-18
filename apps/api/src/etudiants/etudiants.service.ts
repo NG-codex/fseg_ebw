@@ -317,6 +317,11 @@ export class EtudiantsService {
       const e = await tx.etudiant.findUnique({ where: { id } });
       if (!e) throw erreurs.introuvable({ objet: 'Etudiant' });
       if (e.origine !== 'SECOURS' || e.secoursValideParId) throw erreurs.etatInvalide({ origine: e.origine });
+      // Quatre yeux (F-08 bis) : l'étudiant ne garde pas l'auteur de la saisie de secours ; le journal le donne.
+      this.habilitations.exigerAutreAuteur(
+        'F-08bis',
+        await this.audit.auteurs(tx, 'Etudiant', id, ['ETUDIANT_SECOURS_SAISI']),
+      );
       // Version lue (invariant 10) : condition de la mise à jour, une écriture concurrente n'en modifie aucune ligne.
       const n = await tx.etudiant.updateMany({
         where: { id, version },

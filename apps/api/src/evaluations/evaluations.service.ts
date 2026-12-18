@@ -177,8 +177,11 @@ export class EvaluationsService {
   }
 
   async pointerNotes(id: string, referenceFicheReport: string, version?: number): Promise<EpreuveVue> {
-    await this.ecrireEpreuve(id, 'POINTER_NOTES', version, async (_tx, e) => {
+    await this.ecrireEpreuve(id, 'POINTER_NOTES', version, async (tx, e) => {
       if (!e.notesTermineesLe) throw erreurs.regleMetier('erreurs.epreuve.notesNonTerminees');
+      // Quatre yeux (F-25) : pas par l'auteur d'une note de l'épreuve (ni de sa fin de saisie).
+      const moi = this.auteur();
+      this.habilitations.exigerAutreAuteur('F-25', (await aSaisiDesNotes(tx, e.id, moi)) ? [moi] : []);
       return {
         data: { notesPointeesLe: new Date(), notesPointeesParId: this.auteur(), referenceFicheReport },
         audit: { action: 'EPREUVE_NOTES_POINTEES', nouvelleValeur: { referenceFicheReport } },
@@ -362,6 +365,8 @@ export class EvaluationsService {
   async annulerCopie(copieId: string, motif: string, version?: number): Promise<CopieDetaillee> {
     await this.ecrireCopie(copieId, 'ANNULER_EN_TETE', version, async (tx, c) => {
       if ((await tx.noteExamen.count({ where: { copieId } })) > 0) throw erreurs.regleMetier('erreurs.copie.dejaNotee');
+      // Quatre yeux (F-20) : pas par celui qui a saisi l'en-tête.
+      this.habilitations.exigerAutreAuteur('F-20', [c.creeParId]);
       return {
         data: { annulee: true, motifAnnulation: motif, annuleeParId: this.auteur(), annuleeLe: new Date() },
         audit: { action: 'COPIE_ANNULEE', nouvelleValeur: { numeroAnonymat: c.numeroAnonymat }, motif },
@@ -381,6 +386,7 @@ export class EvaluationsService {
       await this.ecrireCopie(copieId, 'RATTACHER_EN_TETE', version, async (tx, c, e, s) => {
         if (c.rattachement !== 'MATRICULE_INCONNU')
           throw new ErreurApi(409, 'ETAT_INVALIDE', { cle: 'erreurs.copie.dejaRattachee' });
+        this.habilitations.exigerAutreAuteur('F-20', [c.creeParId]);
         const inscription = await tx.inscription.findFirst({
           where: { id: inscriptionId, formation: { anneeId: s.anneeId } },
           include: { etudiant: true, formation: FORMATION },

@@ -8,6 +8,8 @@ import { Inject, Injectable } from '@nestjs/common';
 import { z } from '@fseg/contrats';
 import YAML from 'yaml';
 import { CONFIG, type Config } from '../config/config.js';
+import { contexteCourant } from '../commun/contexte.js';
+import { erreurs } from '../commun/erreurs.js';
 import type { Langue } from '../commun/i18n.js';
 import type { NiveauDroit } from './droits.js';
 
@@ -39,6 +41,8 @@ const FichierSchema = z
     incompatibilites: z.array(z.tuple([z.string(), z.string()])).optional(),
     sous_condition: z.array(z.object({ profils: z.tuple([z.string(), z.string()]), condition: z.string() })).optional(),
     validation_affectation: z.array(z.string()).optional(),
+    // Règle des quatre yeux : fonctions dont les opérations V sont refusées à l'auteur de ce qu'elles visent.
+    quatre_yeux: z.array(z.string()).optional(),
   })
   .passthrough()
   .superRefine((h, ctx) => {
@@ -53,6 +57,12 @@ const FichierSchema = z
     for (const c of h.sous_condition ?? []) c.profils.forEach((p) => verifier('sous_condition', p));
     for (const p of h.validation_affectation ?? []) verifier('validation_affectation', p);
     for (const p of h.separation?.approbation_rf ?? []) verifier('separation.approbation_rf', p);
+    for (const f of h.quatre_yeux ?? []) {
+      const droits = h.fonctions[f]?.droits;
+      if (!droits) ctx.addIssue({ code: 'custom', message: `quatre_yeux : fonction inconnue ${f}` });
+      else if (!Object.values(droits).includes('V'))
+        ctx.addIssue({ code: 'custom', message: `quatre_yeux : ${f} n'accorde aucun droit V` });
+    }
     for (const [compose, membres] of Object.entries(h.separation?.profils_composes ?? {})) {
       if (connus.has(compose))
         ctx.addIssue({ code: 'custom', message: `profils_composes : ${compose} est déjà un profil` });
@@ -154,6 +164,28 @@ export class HabilitationsService {
   // L'affectation de ce profil doit-elle être validée (validation_affectation : RE et SJ par RF) ?
   aValider(profil: string): boolean {
     return (this.h.validation_affectation ?? []).includes(profil);
+  }
+
+  // Règle des quatre yeux (liste quatre_yeux) : les opérations V de cette fonction sont-elles refusées à l'auteur ?
+  quatreYeux(fonction: string): boolean {
+    return (this.h.quatre_yeux ?? []).includes(fonction);
+  }
+
+  // Refuse (422 REGLE_METIER, erreurs.validation.memeAuteur) une opération V d'une fonction de quatre_yeux quand
+  // l'utilisateur de la requête est l'un des auteurs de ce qu'elle vise, quels que soient ses profils et le mode de
+  // séparation. Les auteurs sont fournis par le service de la fonction (saisiParId, creeParId, journal d'audit…).
+  // `cle` : message propre à la fonction, s'il en existe un (ex. erreurs.paiement.memeAuteur).
+  exigerAutreAuteur(
+    fonction: string,
+    auteurs: Iterable<string | null | undefined>,
+    cle = 'erreurs.validation.memeAuteur',
+  ): void {
+    if (!this.quatreYeux(fonction)) return;
+    const moi = contexteCourant()?.utilisateurId;
+    if (!moi) return;
+    for (const a of auteurs) {
+      if (a === moi) throw erreurs.regleMetier(cle, { fonction });
+    }
   }
 
   // Le niveau demandé est-il accordé par au moins un des profils ? (V ou E accordent aussi L.)

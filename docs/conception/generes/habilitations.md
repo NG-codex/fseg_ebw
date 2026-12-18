@@ -103,3 +103,6 @@ Légende des droits : **E** = exécute (crée, saisit, importe, modifie ou lance
 - GS + SJ : PV définitif signé par le président du jury
 - RE + SJ : Décisions contre-signées par le président du jury avant verrouillage
 - RE + ENS : Pas de validation ni de requête sur ses propres matières
+- GS + RF : Ne valide pas ce qu'il a lui-même saisi (quatre yeux)
+
+**Quatre yeux** (validation refusée à l'auteur de ce qui est validé, quel que soit le mode) : F-01, F-05, F-08bis, F-13, F-18, F-20, F-25, F-53, F-57, F-58, F-59, F-61, F-67

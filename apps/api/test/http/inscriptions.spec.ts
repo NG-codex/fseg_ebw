@@ -13,6 +13,7 @@ let app: NestExpressApplication;
 let db: PrismaClient;
 let gs = '';
 let rf = '';
+let gsrf = ''; // cumul GS + RF : saisit (E) et valide (V) F-61
 const http = () => request(app.getHttpServer());
 
 beforeAll(async () => {
@@ -21,8 +22,10 @@ beforeAll(async () => {
   app = await demarrerApplicationTest({ CONNEXIONS_PAR_MINUTE_ET_IP: '10000' });
   await preparerCompte(db, 'test.gs', { profils: ['GS'] });
   await preparerCompte(db, 'test.rf', { profils: ['RF'] });
+  await preparerCompte(db, 'test.gsrf', { profils: ['GS', 'RF'] });
   gs = await connecter(app, 'test.gs');
   rf = await connecter(app, 'test.rf');
+  gsrf = await connecter(app, 'test.gsrf');
 }, 120_000);
 afterAll(async () => {
   await app.close();
@@ -205,5 +208,44 @@ describe('É-25 moratoires (RG-29)', () => {
     expect(refuse.body.statut).toBe('REFUSE');
     const liste = await http().get('/api/v1/moratoires?statut=REFUSE').set('Cookie', rf).expect(200);
     expect(liste.body.some((m: { id: string }) => m.id === cree.body.id)).toBe(true);
+  });
+
+  it('quatre yeux (F-61) : GS + RF ne valide, ne refuse ni n’annule le moratoire qu’il a saisi', async () => {
+    const inscription = await db.inscription.findFirstOrThrow({ where: { etudiant: { matricule: '26EM0037A' } } });
+    const aujourdhui = new Date().toISOString().slice(0, 10);
+    const saisir = async (cookie: string, suffixe: string) =>
+      (
+        await http()
+          .post(`/api/v1/inscriptions/${inscription.id}/moratoires`)
+          .set('Cookie', cookie)
+          .send({
+            referenceDecision: `TEST-QY-${suffixe}-${Date.now()}`,
+            dateDecision: aujourdhui,
+            echeance: '2027-06-30',
+            semestres: [1],
+            montantDiffere: 10000,
+            motif: 'Quatre yeux',
+          })
+          .expect(201)
+      ).body as { id: string; version: number };
+    const action = (id: string, verbe: string, cookie: string, version: number) =>
+      http()
+        .post(`/api/v1/moratoires/${id}/${verbe}`)
+        .set('Cookie', cookie)
+        .send({ motif: 'Contrôle des quatre yeux', version });
+
+    const m = await saisir(gsrf, 'V');
+    const refus = await action(m.id, 'valider', gsrf, m.version).expect(422);
+    expect(refus.body).toMatchObject({ code: 'REGLE_METIER', params: { fonction: 'F-61' } });
+    expect(refus.body.message).toContain('quatre yeux');
+    await action(m.id, 'refuser', gsrf, m.version).expect(422);
+    const valide = (await action(m.id, 'valider', rf, m.version).expect(200)).body;
+    await action(m.id, 'annuler', gsrf, valide.version).expect(422);
+    expect((await action(m.id, 'annuler', rf, valide.version).expect(200)).body.statut).toBe('ANNULE');
+
+    // Saisi par un autre : le cumul GS + RF valide et annule.
+    const autre = await saisir(gs, 'A');
+    const v = (await action(autre.id, 'valider', gsrf, autre.version).expect(200)).body;
+    expect((await action(autre.id, 'annuler', gsrf, v.version).expect(200)).body.statut).toBe('ANNULE');
   });
 });

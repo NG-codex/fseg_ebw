@@ -10,6 +10,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { AuditService } from '../audit/audit.service.js';
 import { contexteCourant } from '../commun/contexte.js';
 import { ErreurApi, erreurs } from '../commun/erreurs.js';
+import { HabilitationsService } from '../comptes/habilitations.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { estNouvelEtudiant, evaluerAutorisation } from './autorisations.service.js';
 import { droitsPayes, InscriptionsService, vuePaiement } from './inscriptions.service.js';
@@ -30,6 +31,7 @@ export class PaiementsService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly inscriptions: InscriptionsService,
+    private readonly habilitations: HabilitationsService,
   ) {}
 
   private auteur(): string {
@@ -239,8 +241,8 @@ export class PaiementsService {
 
   private enAttente(p: PaiementLu): boolean {
     if (p.statut !== 'VALIDE' || p.annulationDemandeeLe === null) return false;
-    // Séparation des tâches : on n'examine pas sa propre demande.
-    if (p.annuleParId === this.auteur()) throw erreurs.regleMetier('erreurs.paiement.memeAuteur');
+    // Quatre yeux (F-13 dans habilitations.yaml) : on n'examine pas sa propre demande.
+    this.habilitations.exigerAutreAuteur('F-13', [p.annuleParId], 'erreurs.paiement.memeAuteur');
     return true;
   }
 

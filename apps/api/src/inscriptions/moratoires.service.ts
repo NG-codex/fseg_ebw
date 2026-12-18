@@ -7,6 +7,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { AuditService } from '../audit/audit.service.js';
 import { contexteCourant } from '../commun/contexte.js';
 import { erreurs } from '../commun/erreurs.js';
+import { HabilitationsService } from '../comptes/habilitations.service.js';
 import { AnneesService } from '../parametrage/annees.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
@@ -25,6 +26,7 @@ export class MoratoiresService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly annees: AnneesService,
+    private readonly habilitations: HabilitationsService,
   ) {}
 
   async lister(anneeId: string | undefined, statut: StatutAffiche | undefined): Promise<Moratoire[]> {
@@ -121,6 +123,8 @@ export class MoratoiresService {
       if (!avant) throw erreurs.introuvable({ objet: 'Moratoire' });
       if (version !== avant.version) throw erreurs.versionPerimee();
       if (!permis(avant)) throw erreurs.etatInvalide({ statut: avant.statut });
+      // Quatre yeux (F-61) : validation, refus et annulation sont refusés à celui qui a saisi le moratoire.
+      this.habilitations.exigerAutreAuteur('F-61', [avant.saisiParId]);
       // La version lue est la condition de la mise à jour : une écriture concurrente échoue (aucune ligne modifiée).
       const n = await tx.moratoire.updateMany({
         where: { id, version: avant.version },

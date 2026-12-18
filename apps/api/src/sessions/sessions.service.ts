@@ -9,7 +9,8 @@ import { Prisma, type EtatSession, type Session } from '../generated/prisma/clie
 import { AuditService } from '../audit/audit.service.js';
 import { contexteCourant } from '../commun/contexte.js';
 import { ErreurApi, erreurs } from '../commun/erreurs.js';
-import { completude } from '../evaluations/copies.regles.js';
+import { HabilitationsService } from '../comptes/habilitations.service.js';
+import { aSaisiDesNotes, completude } from '../evaluations/copies.regles.js';
 import { lignesComposant } from '../parcours/programme.regles.js';
 import { AnneesService } from '../parametrage/annees.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -37,6 +38,7 @@ export class SessionsService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly annees: AnneesService,
+    private readonly habilitations: HabilitationsService,
   ) {}
 
   // ── Outils communs du circuit de l'examen
@@ -196,6 +198,10 @@ export class SessionsService {
       if (!epreuves.length || incompletes.length)
         throw new ErreurApi(409, 'SAISIE_INCOMPLETE', { params: { epreuves: incompletes } });
       const auteur = this.auteur();
+      // Quatre yeux (F-25) : le contrôle est refusé à l'auteur d'une note (ou de la fin de saisie) d'une épreuve visée.
+      if (this.habilitations.quatreYeux('F-25'))
+        for (const e of cibles)
+          this.habilitations.exigerAutreAuteur('F-25', (await aSaisiDesNotes(tx, e.id, auteur)) ? [auteur] : []);
       for (const e of cibles) {
         await tx.epreuve.update({
           where: { id: e.id },

@@ -139,6 +139,7 @@ separation:                  # RG-50 ; mode validé par RF et journalisé
   bloquant_toujours:         # contrôles maintenus quel que soit le mode
     - meme_epreuve_en_tetes_et_notes   # RG-39 : l'auteur des en-têtes d'une épreuve n'en saisit pas les notes
     - attribution_a_soi_meme           # nul ne s'attribue un profil (F-53) : l'auteur de l'attribution n'en est jamais le titulaire
+    - validation_par_son_auteur        # quatre yeux : on ne valide jamais ce qu'on a soi-même saisi (liste quatre_yeux)
   # Cumul incompatible impliquant l'un de ces profils, en mode EQUIPE_REDUITE : motif de dérogation obligatoire et
   # affectation sans effet tant que RF ne l'a pas validée (dérogation temporaire de l'administrateur, partie 86).
   approbation_rf: [ADM]
@@ -166,6 +167,27 @@ sous_condition:              # cumul accepté avec motif de dérogation + signal
   - { profils: [GS, SJ], condition: "PV définitif signé par le président du jury" }
   - { profils: [RE, SJ], condition: "Décisions contre-signées par le président du jury avant verrouillage" }
   - { profils: [RE, ENS], condition: "Pas de validation ni de requête sur ses propres matières" }
+  - { profils: [GS, RF], condition: "Ne valide pas ce qu'il a lui-même saisi (quatre yeux)" }
+
+# Règle des quatre yeux (RG-50) : pour ces fonctions, une opération de niveau V (valider, refuser, annuler, corriger
+# après validation) est refusée à l'auteur de ce qu'elle vise (saisie, création, modification, soumission), quels que
+# soient ses profils et le mode de séparation (422 REGLE_METIER, erreurs.validation.memeAuteur). Elle complète les
+# incompatibilités : un même compte peut cumuler E et V (EQUIPE_REDUITE, AGENT_CISI, GS + RE, GS + RF), il ne valide
+# jamais son propre travail. L'auteur retenu pour chaque route est décrit dans la partie 86 du dossier.
+quatre_yeux:
+  - F-01   # ouverture d'une année : pas par celui qui l'a créée
+  - F-05   # jeu de règles : pas par celui qui l'a créé, modifié ou soumis
+  - F-08bis # saisie de secours : pas par celui qui l'a saisie
+  - F-13   # annulation d'un paiement : pas par celui qui l'a demandée
+  - F-18   # notes de TD : pas par l'auteur d'une des notes validées ou corrigées
+  - F-20   # annulation ou rattachement d'un en-tête de copie : pas par celui qui l'a saisi
+  - F-25   # pointage et contrôle des notes d'examen : pas par l'auteur d'une des notes
+  - F-53   # validation d'un profil : pas par celui qui l'a attribué
+  - F-57   # identité de l'établissement : pas par celui qui a créé, modifié ou soumis la version
+  - F-58   # programme d'une inscription : pas par l'auteur d'une de ses lignes
+  - F-59   # acquis antérieurs : pas par celui qui les a saisis
+  - F-61   # moratoire : pas par celui qui l'a saisi
+  - F-67   # affectation d'un enseignant : pas par celui qui l'a proposée
 
 validation_affectation:      # affectation de ces profils à valider par RF
   - RE

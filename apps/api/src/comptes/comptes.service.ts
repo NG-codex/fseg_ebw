@@ -334,6 +334,11 @@ export class ComptesService {
       if (!r.actif || !this.sessions.aValider(r) || r.valideParId !== null)
         throw erreurs.etatInvalide({ actif: r.actif, valide: r.valideParId !== null });
       if (r.utilisateurId === this.auteurId) throw erreurs.regleMetier('erreurs.compte.validationPropre');
+      // Quatre yeux (F-53) : pas par celui qui a attribué le profil (l'affectation ne garde pas son auteur : journal).
+      this.habilitations.exigerAutreAuteur(
+        'F-53',
+        await this.audit.auteurs(tx, 'AffectationRole', r.id, ['PROFIL_ATTRIBUE']),
+      );
       await tx.affectationRole.update({
         where: { id: r.id },
         data: { valideParId: this.auteurId, valideLe: new Date() },

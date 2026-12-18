@@ -21,6 +21,9 @@ beforeAll(async () => {
     await preparerCompte(db, `test.etu.${p.toLowerCase()}`, { profils: [p] });
     cookies[p] = await connecter(app, `test.etu.${p.toLowerCase()}`);
   }
+  // Cumul GS + RE (EQUIPE_REDUITE, AGENT_CISI) : saisit (E) et valide (V) F-08 bis.
+  await preparerCompte(db, 'test.etu.gsre', { profils: ['GS', 'RE'] });
+  cookies.GSRE = await connecter(app, 'test.etu.gsre');
 }, 120_000);
 afterAll(async () => {
   await app.close();
@@ -216,5 +219,40 @@ describe('É-06 étudiants (I1-08)', () => {
       .send({ version: cree.body.version })
       .expect(200);
     expect(valide.body.secours.valideLe).toBeTruthy();
+  });
+
+  it('quatre yeux (F-08 bis) : GS + RE ne valide pas la saisie de secours qu’il a faite ; un autre RE la valide', async () => {
+    const formation = await db.formation.findFirstOrThrow({
+      where: { niveau: { code: 'L2' }, annee: { statut: 'OUVERTE' } },
+    });
+    const saisir = async (cookie: string, lettre: string) =>
+      (
+        await http()
+          .post('/api/v1/etudiants/secours')
+          .set('Cookie', cookie)
+          .send({
+            matricule: `25EM${String(Date.now() % 10000).padStart(4, '0')}${lettre}`,
+            noms: 'Mengue',
+            prenoms: 'Paul',
+            sexe: 'M',
+            dateNaissance: '2005-03-01',
+            lieuNaissance: 'Ebolowa',
+            nationalite: 'Camerounaise',
+            formationId: formation.id,
+            motif: 'Absent du fichier de reprise (quatre yeux)',
+          })
+          .expect(201)
+      ).body as { id: string; version: number };
+    const valider = (e: { id: string; version: number }, cookie: string) =>
+      http().post(`/api/v1/etudiants/${e.id}/valider-secours`).set('Cookie', cookie).send({ version: e.version });
+
+    const e = await saisir(cookies.GSRE!, 'Q');
+    const refus = await valider(e, cookies.GSRE!).expect(422);
+    expect(refus.body).toMatchObject({ code: 'REGLE_METIER', params: { fonction: 'F-08bis' } });
+    expect((await db.etudiant.findUniqueOrThrow({ where: { id: e.id } })).secoursValideParId).toBeNull();
+    expect((await valider(e, cookies.RE!).expect(200)).body.secours.valideLe).toBeTruthy();
+    // Saisie par un autre : le cumul GS + RE valide.
+    const f = await saisir(cookies.GS!, 'R');
+    await valider(f, cookies.GSRE!).expect(200);
   });
 });

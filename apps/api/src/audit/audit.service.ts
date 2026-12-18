@@ -71,6 +71,24 @@ export class AuditService {
     });
   }
 
+  // Auteurs (comptes) des actions journalisées sur un ou plusieurs objets : sert la règle des quatre yeux quand
+  // l'objet ne garde pas lui-même l'identité de celui qui l'a créé, modifié ou soumis.
+  async auteurs(
+    tx: Tx,
+    objet: string,
+    objetIds: string | readonly string[],
+    actions: readonly string[],
+  ): Promise<string[]> {
+    const ids = typeof objetIds === 'string' ? [objetIds] : [...objetIds];
+    if (!ids.length || !actions.length) return [];
+    const lignes = await tx.journalAudit.findMany({
+      where: { objet, objetId: { in: ids }, action: { in: [...actions] }, utilisateurId: { not: null } },
+      select: { utilisateurId: true },
+      distinct: ['utilisateurId'],
+    });
+    return lignes.map((l) => l.utilisateurId!);
+  }
+
   // Raccourci : écrit une ligne dans une transaction à elle seule (opération sans autre écriture). Attente et durée
   // élargies : sous charge, le verrou du journal fait attendre la transaction au-delà des 2 s par défaut de Prisma.
   async ecrireSeul(e: EntreeAudit): Promise<void> {

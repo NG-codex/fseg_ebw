@@ -131,6 +131,8 @@ export class AcquisService {
         data: { valideParId: contexteCourant()!.utilisateurId! },
       });
       if (n.count === 0) throw new ErreurApi(409, 'ETAT_INVALIDE', { cle: 'erreurs.acquis.nonValidable' });
+      // Quatre yeux (F-59) : pas par celui qui a saisi l'acquis (la transaction annule la mise à jour).
+      this.habilitations.exigerAutreAuteur('F-59', [a.creeParId]);
       await this.audit.ecrire(tx, {
         action: 'ACQUIS_VALIDE',
         objet: 'Acquis',
@@ -151,6 +153,8 @@ export class AcquisService {
         data: { annule: true, motifAnnulation: motif },
       });
       if (n.count === 0) throw new ErreurApi(409, 'ETAT_INVALIDE', { cle: 'erreurs.acquis.dejaAnnule' });
+      // Un acquis calculé n'a pas d'auteur au sens des quatre yeux (produit par le calcul, non saisi).
+      if (a.origine === 'HISTORIQUE') this.habilitations.exigerAutreAuteur('F-59', [a.creeParId]);
       await this.audit.ecrire(tx, {
         action: 'ACQUIS_ANNULE',
         objet: 'Acquis',

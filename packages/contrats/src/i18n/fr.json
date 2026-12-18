@@ -216,6 +216,9 @@
       "certifiePar": "Saisissez le nom de l'agent du service financier (de 3 à 120 caractères).",
       "memeAuteur": "La demande d'annulation doit être examinée par une autre personne que celle qui l'a faite."
     },
+    "validation": {
+      "memeAuteur": "Vous ne pouvez pas valider ce que vous avez vous-même saisi : une autre personne habilitée doit le faire (règle des quatre yeux)."
+    },
     "inscription": {
       "dejaInscrit": "Cet étudiant est déjà inscrit pour {{annee}} en {{formation}}.",
       "formationFermee": "La formation choisie n'appartient pas à l'année académique ouverte.",

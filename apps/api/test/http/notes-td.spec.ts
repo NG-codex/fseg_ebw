@@ -15,7 +15,15 @@ let jeu: JeuExamen;
 const c: Record<string, string> = {};
 const http = () => request(app.getHttpServer());
 const api = (chemin: string) => `/api/v1${chemin}`;
-const COMPTES: Record<string, string[]> = { ose: ['OSE'], re: ['RE'], ens: ['ENS'], gs: ['GS'], osn: ['OSN'] };
+// osere : cumul OSE + RE (AGENT_CISI, EQUIPE_REDUITE), qui saisit (F-16 E) et valide (F-18 V) — quatre yeux.
+const COMPTES: Record<string, string[]> = {
+  ose: ['OSE'],
+  re: ['RE'],
+  ens: ['ENS'],
+  gs: ['GS'],
+  osn: ['OSN'],
+  osere: ['OSE', 'RE'],
+};
 
 const get = (chemin: string, compte: string) => http().get(api(chemin)).set('Cookie', c[compte]!);
 const post = (chemin: string, compte: string, corps: object = {}) =>
@@ -252,6 +260,38 @@ describe('É-09 fin de saisie (RG-53), validation et correction après validatio
     expect((await get(td(mat.MCOM3), 'ose').expect(200)).body.droits.saisir).toBe(false);
     await db.session.update({ where: { id: s.id }, data: { etat: 'SAISIE' } });
     await put(chemin, 'ose', { controleContinu: '12', version: 0 }).expect(200);
+  });
+
+  it('quatre yeux (F-18) : validation et correction refusées à l’auteur d’une des notes visées', async () => {
+    const m = td(mat.MCOM3);
+    // OSE + RE corrige la note de E6 : il est l'auteur de sa version courante.
+    await put(`${m}/${jeu.e.E6.inscriptionId}`, 'osere', {
+      controleContinu: '12.5',
+      version: 1,
+      motif: 'Relecture de la fiche',
+    }).expect(200);
+    const terminee = (await post(`${m}/terminer`, 'ose').expect(200)).body;
+    const refus = await post(`${m}/valider`, 'osere', { version: terminee.etat.version }).expect(422);
+    expect(refus.body).toMatchObject({ code: 'REGLE_METIER', params: { fonction: 'F-18' } });
+    expect(refus.body.message).toContain('quatre yeux');
+    expect((await get(m, 're').expect(200)).body.etat.validee).toBeNull();
+    expect((await post(`${m}/valider`, 're', { version: terminee.etat.version }).expect(200)).body.etat.statut).toBe(
+      'VALIDEE',
+    );
+    // Correction après validation : refusée à l'auteur de la note corrigée (E6 : osere), permise sur E4 (ose).
+    const e6 = `${m}/${jeu.e.E6.inscriptionId}`;
+    const corr = { controleContinu: '13', version: 2, motif: 'Requête fondée' };
+    await post(`${e6}/corriger`, 'osere', corr).expect(422);
+    expect((await post(`${e6}/corriger`, 're', corr).expect(200)).body).toMatchObject({ version: 3, validee: true });
+    // RE devient l'auteur de la version courante : il ne la corrige plus lui-même, OSE + RE le peut.
+    const corr2 = { controleContinu: '13.5', version: 3, motif: 'Seconde requête fondée' };
+    await post(`${e6}/corriger`, 're', corr2).expect(422);
+    await post(`${e6}/corriger`, 'osere', corr2).expect(200);
+    await post(`${m}/${jeu.e.E4.inscriptionId}/corriger`, 'osere', {
+      controleContinu: '14',
+      version: 1,
+      motif: 'Requête fondée',
+    }).expect(200);
   });
 });
 

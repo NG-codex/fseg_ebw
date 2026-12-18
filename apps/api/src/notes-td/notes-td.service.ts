@@ -288,6 +288,11 @@ export class NotesTdService {
       const { manquants, etudiants } = this.compteurs(inscrits, notes);
       if (manquants > 0) throw erreurs.regleMetier('erreurs.notesTd.manquantes', { manquants });
       if (!saisie.termineeLe) throw erreurs.regleMetier('erreurs.notesTd.nonTerminee');
+      // Quatre yeux (F-18) : refusée à l'auteur de l'une des notes validées (version courante de chaque ligne).
+      this.habilitations.exigerAutreAuteur(
+        'F-18',
+        [...notes.values()].map((n) => n.auteurId),
+      );
       await tx.noteTd.updateMany({
         where: { id: { in: [...notes.values()].map((n) => n.id) } },
         data: { validee: true, valideeParId: this.auteur() },
@@ -463,6 +468,8 @@ export class NotesTdService {
       orderBy: { version: 'desc' },
     });
     if (d.version !== (courante?.version ?? 0)) throw erreurs.versionPerimee();
+    // Correction après validation (F-18 V) : quatre yeux, pas par l'auteur de la note corrigée.
+    if (o.validee && courante) this.habilitations.exigerAutreAuteur('F-18', [courante.auteurId]);
     const l = this.controler(m, bornes, courante ?? undefined, d);
     if (!l.changement) return null;
     const auteur = this.auteur();

@@ -28,6 +28,7 @@ const ROUTES: Record<string, [object, string]> = {
   CREER_RATTRAPAGE: [ResultatsController, 'creerRattrapage'],
   FIXER_INTERVALLE: [EpreuvesController, 'fixerIntervalle'],
   SAISIR_EN_TETE: [EpreuvesController, 'saisirEnTete'],
+  SAISIR_PRESENTS: [EpreuvesController, 'saisirPresents'],
   TERMINER_EN_TETES: [EpreuvesController, 'terminerEnTetes'],
   TERMINER_NOTES: [EpreuvesController, 'terminerNotes'],
   POINTER_ASSOCIATIONS: [EpreuvesController, 'pointerAssociations'],

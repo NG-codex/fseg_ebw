@@ -46,7 +46,7 @@
       "DERNIER_ADMINISTRATEUR": "Impossible sur le dernier administrateur actif : l'application resterait sans administrateur.",
       "PROPRE_COMPTE": "Impossible sur votre propre compte.",
       "SEPARATION_ANONYMAT": "Vous avez saisi les en-têtes de cette épreuve (ou consulté sa correspondance anonymat – étudiant) : vous ne pouvez pas en saisir ni en consulter les notes avant la levée d'anonymat, et inversement.",
-      "SAISIE_INCOMPLETE": "Le contrôle est impossible : des épreuves ne sont pas complètes (saisie non terminée ou copies sans note).",
+      "SAISIE_INCOMPLETE": "Le contrôle est impossible : des épreuves ne sont pas complètes (saisie non terminée, copies sans note, nombre de présents non saisi ou différent du nombre de copies).",
       "CONTROLE_MANQUANT": "La levée d'anonymat est impossible : des épreuves n'ont pas leurs deux pointages (associations et notes).",
       "MATIERE_ACQUISE": "Cette matière est déjà acquise par l'étudiant : aucune nouvelle copie ne peut être enregistrée.",
       "CALCUL_IMPOSSIBLE": "Calcul impossible : {{n}} anomalie(s) bloquante(s), dont {{notesManquantes}} note(s) manquante(s). Corrigez-les puis relancez le calcul ; rien n'a été enregistré.",
@@ -259,7 +259,16 @@
       "notesNonTerminees": "Terminez d'abord la saisie des notes de l'épreuve.",
       "referenceFiche": "Saisissez la référence de la fiche de report.",
       "controlee": "L'épreuve est contrôlée : la saisie est close. Les corrections passent par le responsable des examens.",
-      "nonControlee": "Aucune épreuve contrôlée à renvoyer en saisie."
+      "nonControlee": "Aucune épreuve contrôlée à renvoyer en saisie.",
+      "presentsNonSaisis": "Saisissez le nombre de présents relevé sur la feuille d'émargement avant de terminer la saisie.",
+      "ecartPresentsCopies": "Le nombre de copies ({{copies}}) ne correspond pas au nombre de présents ({{presents}}) : écart de {{ecart}}. Vérifiez les en-têtes saisis ou le nombre de présents.",
+      "incompletude": {
+        "EN_TETES_NON_TERMINES": "Saisie des en-têtes non terminée",
+        "NOTES_NON_TERMINEES": "Saisie des notes non terminée",
+        "COPIES_SANS_NOTE": "Copies sans note",
+        "PRESENTS_NON_SAISIS": "Nombre de présents non saisi",
+        "ECART_PRESENTS_COPIES": "Écart entre le nombre de présents et le nombre de copies"
+      }
     },
     "session": {
       "rattrapage": "La session de rattrapage se crée depuis la session normale publiée.",
@@ -690,7 +699,9 @@
       "lignes": "Nombre de lignes : {{n}}",
       "notees": "Notes saisies : {{n}}",
       "absents": "Absents : {{n}}",
-      "sansNote": "Sans note : {{n}}"
+      "sansNote": "Sans note : {{n}}",
+      "presents": "Présents : {{presents}} — copies : {{copies}} — écart : {{ecart}}",
+      "presentsNonSaisis": "Présents : non saisi — copies : {{copies}}"
     },
     "signatures": {
       "enseignant": "L'enseignant responsable"

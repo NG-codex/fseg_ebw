@@ -10,6 +10,7 @@ import {
   LeveeAnonymatSchema,
   NoteSurVingtSchema,
   PointageNotesSchema,
+  PresentsSaisieSchema,
   SaisieNoteSchema,
   SessionCreationSchema,
   TerminerSaisieSchema,
@@ -50,6 +51,17 @@ describe('contrats des sessions et des en-têtes (É-10, É-13)', () => {
     expect(messages(IntervalleSchema.safeParse({ debut: '0542', fin: '0401' }))).toContain(
       'erreurs.epreuve.intervalle',
     );
+  });
+
+  it('PresentsSaisieSchema : entier positif ou nul, référence facultative (RG-56)', () => {
+    expect(PresentsSaisieSchema.parse({ nombre: 0 })).toEqual({ nombre: 0 });
+    expect(PresentsSaisieSchema.parse({ nombre: 42, reference: ' EM-12 ', version: 3 })).toEqual({
+      nombre: 42,
+      reference: 'EM-12',
+      version: 3,
+    });
+    for (const nombre of [-1, 1.5, '12']) expect(PresentsSaisieSchema.safeParse({ nombre }).success).toBe(false);
+    expect(PresentsSaisieSchema.safeParse({}).success).toBe(false);
   });
 
   it('pointage des notes : référence de la fiche obligatoire ; fin de saisie : corps facultatif', () => {

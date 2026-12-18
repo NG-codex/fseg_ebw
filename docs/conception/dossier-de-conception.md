@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.68 – document vivant (dépôt GitHub) |
+| Version | 0.69 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -48,6 +48,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 
 | Version | Date | Auteur | Objet |
 | --- | --- | --- | --- |
+| 0.69 | 18/12/2026 | L. JOEL | Nombre de présents comparé aux copies, écart bloquant à la fin de saisie des en-têtes et au contrôle (RG-56) ; libellés des profils OSE et OSN |
 | 0.68 | 18/12/2026 | L. JOEL | Levée d’anonymat par matière (décision du chef de produit) |
 | 0.67 | 18/12/2026 | L. JOEL | Routes rattachées à leur fonction (F-76 sessions), vérification du journal restreinte, pointages en quatre yeux (audit des accès) |
 | 0.66 | 18/12/2026 | L. JOEL | Erreurs de l'API normalisées : catégorie et « réessayable », erreurs techniques de la base (409 `CONFLIT_CONCURRENT`, `REFERENCE_INVALIDE`, 503 `SERVICE_INDISPONIBLE`), champ public des doublons (§ 3.5, § 12, partie 70) |
@@ -530,7 +531,7 @@ L'interface et le serveur communiquent uniquement par une API REST en JSON, docu
 | `/etudiants/{id}/corrections` | Demande et validation de correction d'identité | GS ; le responsable de la faculté valide |
 | `/inscriptions/{id}/moratoires`, `/sessions/{id}/retenues` | Moratoires ; liste et levée des résultats retenus | GS ; le responsable de la faculté valide |
 | `/sessions` et ses actions | Cycle de vie (section 7) | RE, SJ |
-| `/sessions/{id}/epreuves`, `/epreuves/{id}`, `/epreuves/{id}/intervalle`, `/epreuves/{id}/inscrits`, `/epreuves/{id}/terminer-en-tetes`, `/terminer-notes`, `/pointage-associations`, `/pointage-notes` | Épreuves, plages, encart d'identification, fins de saisie, double contrôle | OSE, OSN, RE |
+| `/sessions/{id}/epreuves`, `/epreuves/{id}`, `/epreuves/{id}/intervalle`, `/epreuves/{id}/inscrits`, `/epreuves/{id}/presents`, `/epreuves/{id}/terminer-en-tetes`, `/terminer-notes`, `/pointage-associations`, `/pointage-notes` | Épreuves, plages, nombre de présents (RG-56, écart bloquant), encart d'identification, fins de saisie, double contrôle | OSE, OSN, RE |
 | `/epreuves/{id}/copies`, `/copies/{id}/annuler`, `/copies/{id}/rattacher` | Saisie des en-têtes de copies ; annulation et rattachement motivés | OSE (numéros seuls) ; correspondance complète au seul droit F-20 V (RE) |
 | `/epreuves/{id}/notes`, `/copies/{id}/note` | Grille anonyme et saisie des notes d'examen (nouvelle version à chaque correction) | OSN |
 | `/sessions/{id}/controler`, `/renvoyer-saisie`, `/lever-anonymat` | Contrôle et levée d'anonymat (É-12) | RE |

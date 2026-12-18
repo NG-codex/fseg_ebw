@@ -29,21 +29,38 @@ export function horsPlage(numero: string, plages: PlageNumeros[], formationId: s
   return !applicables.some((p) => n >= Number(p.debut) && n <= Number(p.fin));
 }
 
-// Complétude d'une épreuve avant contrôle (É-12) : fins de saisie enregistrées et une note (ou ABSENT) sur chaque
-// copie non annulée.
+// Écart entre les copies non annulées et le nombre de présents (RG-56) ; null tant que ce nombre n'est pas saisi.
+export function ecartPresents(presents: number | null, copies: number): number | null {
+  return presents === null ? null : copies - presents;
+}
+
+// Complétude d'une épreuve avant contrôle (É-12) : fins de saisie enregistrées, une note (ou ABSENT) sur chaque
+// copie non annulée, nombre de présents saisi et égal au nombre de copies non annulées (RG-56, écart bloquant).
+// `motifs` dit pourquoi l'épreuve est incomplète.
 export async function completude(tx: Tx, epreuveId: string) {
   const e = await tx.epreuve.findUniqueOrThrow({
     where: { id: epreuveId },
     include: { copies: { where: { annulee: false }, include: NOTE_COURANTE } },
   });
   const sansNote = e.copies.filter((c) => c.notes.length === 0).length;
+  const ecart = ecartPresents(e.nombrePresents, e.copies.length);
+  const motifs = [
+    ...(e.enTetesTerminesLe === null ? ['EN_TETES_NON_TERMINES'] : []),
+    ...(e.notesTermineesLe === null ? ['NOTES_NON_TERMINEES'] : []),
+    ...(sansNote > 0 ? ['COPIES_SANS_NOTE'] : []),
+    ...(e.nombrePresents === null ? ['PRESENTS_NON_SAISIS'] : ecart !== 0 ? ['ECART_PRESENTS_COPIES'] : []),
+  ];
   return {
     epreuveId: e.id,
     code: e.codeMatiere,
     enTetesTermines: e.enTetesTerminesLe !== null,
     notesTerminees: e.notesTermineesLe !== null,
     copiesSansNote: sansNote,
-    complete: e.enTetesTerminesLe !== null && e.notesTermineesLe !== null && sansNote === 0,
+    copies: e.copies.length,
+    presents: e.nombrePresents,
+    ecart,
+    motifs,
+    complete: motifs.length === 0,
   };
 }
 

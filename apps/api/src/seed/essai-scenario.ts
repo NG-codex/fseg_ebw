@@ -412,7 +412,15 @@ async function enTetes(
     await api.post(ose, `/epreuves/${e.id}/copies`, { numeroAnonymat: numero, matricule });
     crees += 1;
   }
-  if (etape === 'complet') await api.post(ose, `/epreuves/${e.id}/terminer-en-tetes`);
+  if (etape === 'complet') {
+    // RG-56 : le nombre de présents relevé sur la feuille d'émargement égale le nombre de copies non annulées.
+    const copies = await api.get<unknown[]>(ose, `/epreuves/${e.id}/copies`);
+    await api.put(ose, `/epreuves/${e.id}/presents`, {
+      nombre: copies.length,
+      reference: `EMARGEMENT S${e.semestre}-${e.codeMatiere}`,
+    });
+    await api.post(ose, `/epreuves/${e.id}/terminer-en-tetes`);
+  }
   return { numeros: parNumero, crees };
 }
 

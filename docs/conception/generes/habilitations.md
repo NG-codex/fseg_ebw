@@ -8,8 +8,8 @@ Les profils sont des propositions soumises à la FSEG (H7).
 | --- | --- |
 | ADM | Administrateur système |
 | GS | Gestionnaire de scolarité |
-| OSE | Opérateur de saisie des en-têtes (saisie nominative) |
-| OSN | Opérateur de saisie des notes (saisie anonyme) |
+| OSE | Opérateur de saisie des en-têtes et des notes de TD |
+| OSN | Opérateur de saisie des notes d'examen |
 | RE | Responsable des examens |
 | SJ | Secrétaire du jury |
 | ENS | Enseignant |

@@ -48,6 +48,7 @@
 | GET | `/api/v1/epreuves/:id/notes` | F-23 (L) | apps/api/src/evaluations/epreuves.controller.ts |
 | POST | `/api/v1/epreuves/:id/pointage-associations` | F-25 (E) | apps/api/src/evaluations/epreuves.controller.ts |
 | POST | `/api/v1/epreuves/:id/pointage-notes` | F-25 (V) | apps/api/src/evaluations/epreuves.controller.ts |
+| PUT | `/api/v1/epreuves/:id/presents` | F-20 (E) | apps/api/src/evaluations/epreuves.controller.ts |
 | POST | `/api/v1/epreuves/:id/terminer-en-tetes` | F-20 (E) | apps/api/src/evaluations/epreuves.controller.ts |
 | POST | `/api/v1/epreuves/:id/terminer-notes` | F-23 (E) | apps/api/src/evaluations/epreuves.controller.ts |
 | GET | `/api/v1/etablissement` | F-57 (L) | apps/api/src/etablissement/etablissement.controller.ts |

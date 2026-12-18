@@ -46,7 +46,7 @@
       "DERNIER_ADMINISTRATEUR": "Not possible on the last active administrator: the application would be left without an administrator.",
       "PROPRE_COMPTE": "Not possible on your own account.",
       "SEPARATION_ANONYMAT": "You entered the script headers of this exam (or viewed its anonymity number – student correspondence): you cannot enter or view its marks before anonymity is lifted, and vice versa.",
-      "SAISIE_INCOMPLETE": "The check cannot be done: some exams are incomplete (entry not finished or scripts without a mark).",
+      "SAISIE_INCOMPLETE": "The check cannot be done: some exams are incomplete (entry not finished, scripts without a mark, number present not entered or different from the number of scripts).",
       "CONTROLE_MANQUANT": "Anonymity cannot be lifted: some exams do not have both checks (associations and marks).",
       "MATIERE_ACQUISE": "The student has already passed this course: no new script can be recorded.",
       "CALCUL_IMPOSSIBLE": "Calculation impossible: {{n}} blocking issue(s), including {{notesManquantes}} missing mark(s). Correct them and run the calculation again; nothing was saved.",
@@ -259,7 +259,16 @@
       "notesNonTerminees": "First finish the mark entry of the exam.",
       "referenceFiche": "Enter the reference of the teacher's mark sheet.",
       "controlee": "The exam has been checked: entry is closed. Corrections go through the head of examinations.",
-      "nonControlee": "No checked exam to send back to entry."
+      "nonControlee": "No checked exam to send back to entry.",
+      "presentsNonSaisis": "Enter the number of candidates present from the attendance sheet before finishing the entry.",
+      "ecartPresentsCopies": "The number of scripts ({{copies}}) does not match the number present ({{presents}}): difference of {{ecart}}. Check the entered headers or the number present.",
+      "incompletude": {
+        "EN_TETES_NON_TERMINES": "Header entry not finished",
+        "NOTES_NON_TERMINEES": "Mark entry not finished",
+        "COPIES_SANS_NOTE": "Scripts without a mark",
+        "PRESENTS_NON_SAISIS": "Number present not entered",
+        "ECART_PRESENTS_COPIES": "Difference between the number present and the number of scripts"
+      }
     },
     "session": {
       "rattrapage": "The resit session is created from the published normal session.",
@@ -690,7 +699,9 @@
       "lignes": "Number of lines: {{n}}",
       "notees": "Marks entered: {{n}}",
       "absents": "Absent: {{n}}",
-      "sansNote": "No mark: {{n}}"
+      "sansNote": "No mark: {{n}}",
+      "presents": "Present: {{presents}} — scripts: {{copies}} — difference: {{ecart}}",
+      "presentsNonSaisis": "Present: not entered — scripts: {{copies}}"
     },
     "signatures": {
       "enseignant": "The lecturer in charge"

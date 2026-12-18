@@ -889,6 +889,10 @@ erDiagram
 | notesPointeesParId | TEXT |  | non |  | notes saisies pointées contre la fiche de report de l'enseignant |
 | notesPointeesLe | TIMESTAMP |  | non |  |  |
 | referenceFicheReport | TEXT |  | non |  | référence de la fiche de report signée par l'enseignant |
+| nombrePresents | INTEGER |  | non |  |  |
+| referencePresents | TEXT |  | non |  |  |
+| presentsSaisisParId | TEXT |  | non |  |  |
+| presentsSaisisLe | TIMESTAMP |  | non |  |  |
 | version | INTEGER |  | oui | 1 | Numéro de version de la ligne (contrôle des modifications simultanées : 409 VERSION_PERIMEE) |
 
 **Contraintes d'unicité** : unicité (matiereId, sessionId) ; unicité (sessionId, codeMatiere).

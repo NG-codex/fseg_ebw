@@ -20,6 +20,7 @@ import {
   aSaisiDesNotes,
   aVuLaCorrespondance,
   CORRESPONDANCE_CONSULTEE,
+  ecartPresents,
   NOTE_COURANTE,
 } from '../evaluations/copies.regles.js';
 import { libelleFormation } from '../parcours/programme.regles.js';
@@ -207,7 +208,17 @@ export class ListesControleService {
             this.col('observation', langue, 'texte', '38mm'),
           ],
           lignes,
-          resume: [t('editions.resume.lignes', { n: lignes.length })],
+          // RG-56 : présents relevés sur la feuille d'émargement, copies non annulées et écart.
+          resume: [
+            t('editions.resume.lignes', { n: lignes.length }),
+            e.nombrePresents === null
+              ? t('editions.resume.presentsNonSaisis', { copies: lignes.length })
+              : t('editions.resume.presents', {
+                  presents: e.nombrePresents,
+                  copies: lignes.length,
+                  ecart: ecartPresents(e.nombrePresents, lignes.length),
+                }),
+          ],
         },
       ],
     };

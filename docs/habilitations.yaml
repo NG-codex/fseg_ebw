@@ -16,8 +16,8 @@ profils: [ADM, GS, OSE, OSN, RE, SJ, ENS, RF]
 libelles:
   ADM: Administrateur système
   GS: Gestionnaire de scolarité
-  OSE: Opérateur de saisie des en-têtes (saisie nominative)
-  OSN: Opérateur de saisie des notes (saisie anonyme)
+  OSE: Opérateur de saisie des en-têtes et des notes de TD
+  OSN: Opérateur de saisie des notes d'examen
   RE: Responsable des examens
   SJ: Secrétaire du jury
   ENS: Enseignant
@@ -28,8 +28,8 @@ libelles:
 libelles_en:
   ADM: System administrator
   GS: Registrar
-  OSE: Script header entry operator (named entry)
-  OSN: Mark entry operator (anonymous entry)
+  OSE: Script header and tutorial mark entry operator
+  OSN: Exam mark entry operator
   RE: Head of examinations
   SJ: Jury secretary
   ENS: Teacher

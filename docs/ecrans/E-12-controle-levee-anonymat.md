@@ -31,6 +31,7 @@ Règle d'état : la session passe automatiquement de SAISIE à CONTROLEE quand t
 
 ## Écarts (I2-06, 12/12/2026)
 - « Marquer contrôlée » : `POST /sessions/{id}/controler` `{ epreuveId? }` (une épreuve ou toutes) ; exige en plus les fins de saisie des en-têtes et des notes (RG-53) ; refus 409 `SAISIE_INCOMPLETE` avec la liste des épreuves.
+- Nombre de présents (RG-56, décision du chef de produit du 18/12/2026 : écart bloquant) : chaque épreuve affiche `compteurs.presents` et `compteurs.ecart` (copies non annulées − présents). Le contrôle est refusé pour une épreuve sans nombre de présents ou dont l'écart n'est pas nul : chaque épreuve de la liste de `SAISIE_INCOMPLETE` porte `motifs` (`EN_TETES_NON_TERMINES`, `NOTES_NON_TERMINEES`, `COPIES_SANS_NOTE`, `PRESENTS_NON_SAISIS`, `ECART_PRESENTS_COPIES` ; libellés `erreurs.epreuve.incompletude.*`), `copies`, `presents` et `ecart`.
 - « Renvoyer en saisie » : `{ motif, epreuveId? }`, permis en SAISIE (épreuve déjà contrôlée) et en CONTROLEE.
 - « Corriger une note » par RE n'est pas une route : RE renvoie l'épreuve en saisie et l'opérateur des notes corrige (F-23, nouvelle version motivée) ; RE n'a pas F-23 et la saisie des notes n'est permise qu'en SAISIE (regles-de-gestion § 5).
 - Pointages : associations F-25 E (opérateurs), notes F-25 V (RE) avec `referenceFicheReport`, conformes au contrat de l'interface.

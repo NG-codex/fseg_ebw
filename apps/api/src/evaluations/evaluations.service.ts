@@ -25,6 +25,7 @@ import {
   type Epreuve as EpreuveVue,
   type InscritEpreuve,
   type Intervalle,
+  type PresentsSaisie,
   type SaisieNote,
   type VueNotes,
 } from '@fseg/contrats';
@@ -43,6 +44,7 @@ import {
   aSaisiDesNotes,
   aVuLaCorrespondance,
   CORRESPONDANCE_CONSULTEE,
+  ecartPresents,
   horsPlage,
   lirePlages,
   NOTE_COURANTE,
@@ -76,6 +78,16 @@ interface NoteLue {
 const separation = () => new ErreurApi(403, 'SEPARATION_ANONYMAT');
 const epreuveControlee = () => new ErreurApi(409, 'ETAT_INVALIDE', { cle: 'erreurs.epreuve.controlee' });
 const copieAnnulee = () => new ErreurApi(409, 'ETAT_INVALIDE', { cle: 'erreurs.copie.annulee' });
+// Fin de saisie des en-têtes (RG-56, écart bloquant) : nombre de présents saisi et égal aux copies non annulées.
+function verifierPresents(presents: number | null, copies: number): void {
+  if (presents === null) throw erreurs.regleMetier('erreurs.epreuve.presentsNonSaisis', undefined, 'nombrePresents');
+  if (presents !== copies)
+    throw erreurs.regleMetier(
+      'erreurs.epreuve.ecartPresentsCopies',
+      { presents, copies, ecart: copies - presents },
+      'nombrePresents',
+    );
+}
 const estDoublon = (e: unknown) => e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002';
 
 @Injectable()
@@ -135,12 +147,45 @@ export class EvaluationsService {
     await this.ecrireEpreuve(id, 'TERMINER_EN_TETES', version, async (tx, e) => {
       if (e.notesValidees) throw epreuveControlee();
       const copies = await tx.copie.count({ where: { epreuveId: e.id, annulee: false } });
+      verifierPresents(e.nombrePresents, copies);
       const le = new Date();
       const liste = await this.editions.commanderListeControle(tx, 'LISTE_ANONYMATS', e.id, le);
       return {
         data: { enTetesTerminesLe: le, enTetesTerminesParId: this.auteur() },
         audit: { action: 'EPREUVE_EN_TETES_TERMINES', nouvelleValeur: { copies, editionId: liste.editionId } },
       };
+    });
+    return this.lireEpreuve(id);
+  }
+
+  // Nombre de présents relevé sur la feuille d'émargement ou le PV de surveillance (RG-56). Comme un en-tête, une
+  // saisie après « Terminer la saisie » rouvre la saisie des en-têtes et annule le pointage des associations.
+  async saisirPresents(id: string, d: PresentsSaisie): Promise<EpreuveVue> {
+    await this.prisma.client.$transaction(async (tx) => {
+      const { epreuve: e } = await this.ouvrirEpreuve(tx, id, 'SAISIR_PRESENTS', d.version);
+      if (e.notesValidees) throw epreuveControlee();
+      const avant = e.nombrePresents === null ? null : { nombre: e.nombrePresents, reference: e.referencePresents };
+      const apres = { nombre: d.nombre, reference: d.reference ?? null };
+      if (avant?.nombre === apres.nombre && avant.reference === apres.reference) return; // rien ne change
+      const n = await tx.epreuve.updateMany({
+        where: { id, version: e.version },
+        data: {
+          nombrePresents: apres.nombre,
+          referencePresents: apres.reference,
+          presentsSaisisParId: this.auteur(),
+          presentsSaisisLe: new Date(),
+          version: { increment: 1 },
+        },
+      });
+      if (n.count === 0) throw erreurs.versionPerimee();
+      await this.rouvrirEnTetes(tx, e);
+      await this.audit.ecrire(tx, {
+        action: 'EPREUVE_PRESENTS_SAISIS',
+        objet: 'Epreuve',
+        objetId: id,
+        ancienneValeur: avant,
+        nouvelleValeur: apres,
+      });
     });
     return this.lireEpreuve(id);
   }
@@ -723,6 +768,7 @@ export class EvaluationsService {
       e.notesValideesParId,
       e.associationsPointeesParId,
       e.notesPointeesParId,
+      e.presentsSaisisParId,
     ]);
     const trace = (le: Date | null, par: string | null) =>
       le ? { le: le.toISOString(), par: par ? (noms.get(par) ?? null) : null } : null;
@@ -747,7 +793,18 @@ export class EvaluationsService {
         sansAutorisation: actives.filter((c) => c.composeSansAutorisation).length,
         horsIntervalle: actives.filter((c) => horsPlage(c.numeroAnonymat, plages, c.inscription?.formationId ?? null))
           .length,
+        presents: e.nombrePresents,
+        ecart: ecartPresents(e.nombrePresents, actives.length),
       },
+      presents:
+        e.nombrePresents === null
+          ? null
+          : {
+              nombre: e.nombrePresents,
+              reference: e.referencePresents,
+              saisiPar: e.presentsSaisisParId ? (noms.get(e.presentsSaisisParId) ?? null) : null,
+              saisiLe: e.presentsSaisisLe?.toISOString() ?? '',
+            },
       intervalles: plages.map((p) => ({ ...p, effectif: Number(p.fin) - Number(p.debut) + 1 })),
       enTetesTermines: trace(e.enTetesTerminesLe, e.enTetesTerminesParId),
       notesTerminees: trace(e.notesTermineesLe, e.notesTermineesParId),

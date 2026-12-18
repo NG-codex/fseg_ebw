@@ -47,6 +47,13 @@ export const ACTIONS_SESSION = {
     vers: 'SAISIE',
     routee: true,
   },
+  // Nombre de présents (RG-56) : mêmes états que la saisie des en-têtes, sans changer l'état de la session.
+  SAISIR_PRESENTS: {
+    etats: ['OUVERTE', 'SAISIE'],
+    droit: { fonction: 'F-20', niveau: 'E' },
+    vers: null,
+    routee: true,
+  },
   TERMINER_EN_TETES: {
     etats: ['OUVERTE', 'SAISIE'],
     droit: { fonction: 'F-20', niveau: 'E' },

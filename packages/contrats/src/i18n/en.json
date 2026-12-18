@@ -377,6 +377,19 @@
       "motDePasseLettre": "The password must contain at least one letter.",
       "motDePasseChiffre": "The password must contain at least one digit.",
       "confirmationDifferente": "The confirmation does not match the new password."
+    },
+    "demandeCorrection": {
+      "copieRequise": "Identify the script: its identifier, or the exam and the anonymity number.",
+      "valeurRequise": "Enter the registration number or the anonymity number to keep.",
+      "identique": "The proposed value is the same as the current value: there is nothing to correct.",
+      "sansNote": "No mark has been entered yet: use the normal entry rather than a correction request.",
+      "matriculeInconnu": "Registration number {{matricule}} does not match any student enrolled this year.",
+      "donneeModifiee": "The data has changed since the request was filed: reject it, then have a new request filed.",
+      "dejaTraitee": "This request has already been processed, rejected or cancelled.",
+      "automatique": "This request is applied automatically: use \"Apply\".",
+      "nonAutomatique": "This request is corrected through the curriculum or institution screens: make the correction, then mark it as done.",
+      "demandeurSeul": "Only the author of the request can cancel it.",
+      "pvDefinitif": "The final report of the session has been issued: corrections now go through student requests."
     }
   },
   "imports": {
@@ -1165,7 +1178,8 @@
       "AFFECTATIONS_A_VALIDER": "Teacher assignments to validate",
       "ETABLISSEMENT_A_VALIDER": "Institution identity to validate",
       "MORATOIRES_A_VALIDER": "Payment deferrals to validate",
-      "CORRECTIONS_A_VALIDER": "Identity corrections to validate"
+      "CORRECTIONS_A_VALIDER": "Identity corrections to validate",
+      "DEMANDES_CORRECTION": "Pending correction requests"
     },
     "indicateurs": {
       "inscrits": "Registered",
@@ -1533,7 +1547,9 @@
       "MORATOIRES_A_VALIDER_one": "moratorium to validate",
       "MORATOIRES_A_VALIDER_other": "moratoriums to validate",
       "CORRECTIONS_A_VALIDER_one": "identity correction to validate",
-      "CORRECTIONS_A_VALIDER_other": "identity corrections to validate"
+      "CORRECTIONS_A_VALIDER_other": "identity corrections to validate",
+      "DEMANDES_CORRECTION_one": "pending correction request",
+      "DEMANDES_CORRECTION_other": "pending correction requests"
     },
     "indicateurs": {
       "titre": "Key figures",
@@ -4221,5 +4237,29 @@
       "suite_other": "… and {{count}} more rows in the file.",
       "aucuneFeuille": "Tick at least one part to include."
     }
+  },
+  "demandesCorrection": {
+    "objets": {
+      "EN_TETE": "Script header (registration or anonymity number)",
+      "NOTE_EXAMEN": "Exam mark",
+      "NOTE_TD": "Tutorial mark",
+      "MAQUETTE": "Curriculum (programme, unit, subject)",
+      "ETABLISSEMENT": "Institution identity"
+    },
+    "statuts": {
+      "EN_ATTENTE": "Pending",
+      "APPLIQUEE": "Applied",
+      "TRAITEE": "Done",
+      "REFUSEE": "Rejected",
+      "ANNULEE": "Cancelled"
+    },
+    "actions": {
+      "deposer": "Request a correction",
+      "appliquer": "Apply",
+      "traiter": "Mark as done",
+      "refuser": "Reject",
+      "annuler": "Cancel the request"
+    },
+    "recalculRequis": "Applied after the calculation: run the session calculation again."
   }
 }

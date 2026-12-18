@@ -128,6 +128,10 @@ fonctions:
   F-53: { libelle: "Gérer les rôles", droits: { ADM: E, RF: V } }
   F-55: { libelle: "Consulter le journal", droits: { ADM: L, RE: L, RF: L }, perimetre: { RE: examens } }
   F-56: { libelle: "Sauvegarder et restaurer", droits: { ADM: E } }
+  # ── Demandes de correction (RG-57, É-30)
+  # F-77 : décision du chef de produit du 18/12/2026, à confirmer par la FSEG. Le responsable de la faculté signale
+  # une erreur de la maquette ou de l'identité de l'établissement ; la scolarité la corrige par les écrans existants.
+  F-77: { libelle: "Demander la correction de la maquette ou de l'identité de l'établissement", droits: { RF: E, GS: L } }
 
 # Fonctions automatiques (pas de route) : F-10 (calcul de l'âge), F-54 (journalisation).
 
@@ -191,6 +195,19 @@ quatre_yeux:
   - F-59   # acquis antérieurs : pas par celui qui les a saisis
   - F-61   # moratoire : pas par celui qui l'a saisi
   - F-67   # affectation d'un enseignant : pas par celui qui l'a proposée
+
+# Demandes de correction (RG-57, É-30 ; décision du chef de produit du 18/12/2026, à confirmer par la FSEG) : pour
+# chaque objet, les droits qui permettent de DÉPOSER une demande (l'un d'eux suffit) et celui qui la TRAITE (appliquer,
+# marquer traitée, refuser). Contrôlé au démarrage : objet connu, fonction connue accordant ce niveau à un profil.
+# En-tête, note d'examen et note de TD : la demande est appliquée par le serveur ; maquette et établissement : la
+# scolarité fait la correction par les écrans existants, puis marque la demande traitée. Celui qui traite n'est ni
+# le demandeur ni l'auteur de la donnée corrigée (quatre yeux, partie 86).
+demandes_correction:
+  EN_TETE: { demander: [F-20 E, F-25 V], traiter: F-25 V }       # matricule ou numéro d'anonymat d'une copie
+  NOTE_EXAMEN: { demander: [F-23 E, F-25 V], traiter: F-25 V }   # note d'examen, copie désignée par son anonymat
+  NOTE_TD: { demander: [F-16 E, F-25 V], traiter: F-18 V }       # note de TD (périmètre et condition de F-16)
+  MAQUETTE: { demander: [F-77 E], traiter: F-03 E }              # formation, UE, matière
+  ETABLISSEMENT: { demander: [F-77 E], traiter: F-57 E }         # identité de l'établissement
 
 validation_affectation:      # affectation de ces profils à valider par RF
   - RE

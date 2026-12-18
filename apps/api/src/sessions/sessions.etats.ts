@@ -148,6 +148,23 @@ export const ACTIONS_SESSION = {
     vers: null,
     routee: true,
   },
+  // Demandes de correction (RG-57, É-30) : déposées et appliquées jusqu'à la délibération ; à la publication et au
+  // verrouillage (ou dès qu'un PV définitif de la session existe), les requêtes des étudiants (F-37, F-38) prennent
+  // le relais. Le droit dépend de l'objet de la demande (section demandes_correction de habilitations.yaml) : il est
+  // vérifié par le service, la route étant ouverte à tout compte connecté ; la table porte le droit de traitement
+  // des notes d'examen, à titre indicatif.
+  DEMANDER_CORRECTION: {
+    etats: ['OUVERTE', 'SAISIE', 'CONTROLEE', 'ANONYMAT_LEVE', 'CALCULEE', 'PV_PROVISOIRE', 'DELIBEREE'],
+    droit: { fonction: 'F-25', niveau: 'E' },
+    vers: null,
+    routee: false,
+  },
+  APPLIQUER_CORRECTION: {
+    etats: ['OUVERTE', 'SAISIE', 'CONTROLEE', 'ANONYMAT_LEVE', 'CALCULEE', 'PV_PROVISOIRE', 'DELIBEREE'],
+    droit: { fonction: 'F-25', niveau: 'V' },
+    vers: null,
+    routee: false,
+  },
   // Suite du cycle (incrément 3) : déclarée, non routée.
   EDITER_PV_PROVISOIRE: {
     etats: ['CALCULEE'],

@@ -623,6 +623,7 @@ model Matiere {
   epreuves   Epreuve[]
   programmes LigneProgramme[]
   acquis     Acquis[]
+  demandesCorrection DemandeCorrection[]
 
   // Le code d'une matière (et d'une UE) est conservé d'une année à l'autre lors de la duplication de
   // maquette : c'est lui qui relie un acquis d'une année antérieure à la matière de l'année en cours (RG-20).
@@ -768,6 +769,7 @@ model Inscription {
   programmeValideLe    DateTime?          @map("programme_valide_le")
   moratoires           Moratoire[]
   retenues             RetenueResultats[]
+  demandesCorrection   DemandeCorrection[]
 
   @@unique([etudiantId, anneeLibelle])
   @@map("inscription")
@@ -881,6 +883,7 @@ model Session {
   decisions  DecisionJury[]
   executions ExecutionCalcul[]
   requetes   Requete[]
+  demandesCorrection DemandeCorrection[]
   historique HistoriqueEtatSession[]
 
   @@unique([anneeId, semestre, type])
@@ -985,6 +988,7 @@ model Epreuve {
   presentsSaisisLe              DateTime? @map("presents_saisis_le")
   version                       Int       @default(1)
   copies                        Copie[]
+  demandesCorrection            DemandeCorrection[]
 
   @@unique([matiereId, sessionId])
   @@unique([sessionId, codeMatiere])
@@ -1016,6 +1020,7 @@ model Copie {
   creeLe                  DateTime           @default(now()) @map("cree_le")
   version                 Int                @default(1)
   notes                   NoteExamen[]
+  demandesCorrection      DemandeCorrection[]
 
   // Unicités RG-18 (épreuve, n° d'anonymat) et (épreuve, inscription) : posées en SQL par des index uniques
   // PARTIELS (copies non annulées seulement), qu'une annulation libère ; Prisma ne les exprime pas (migration
@@ -1192,6 +1197,66 @@ model Requete {
   traiteeLe         DateTime?     @map("traitee_le")
 
   @@map("requete")
+}
+
+// Demande de correction (RG-57, É-30 ; décision du chef de produit du 18/12/2026) : une donnée d'examen (en-tête
+// d'une copie, note d'examen, note de TD) ou de référence (maquette, identité de l'établissement) se corrige sur
+// demande motivée. Objet et droits : section demandes_correction de docs/habilitations.yaml. Une demande d'examen
+// est appliquée par le serveur (nouvelle version de la note, rattachement de la copie) ; une demande de maquette ou
+// d'établissement est faite par les écrans existants puis marquée traitée. Jamais supprimée (invariant 1).
+enum ObjetDemandeCorrection {
+  EN_TETE // matricule ou numéro d'anonymat d'une copie
+  NOTE_EXAMEN // note d'examen (copie désignée par son numéro d'anonymat)
+  NOTE_TD
+  MAQUETTE // formation, UE, matière
+  ETABLISSEMENT // identité de l'établissement
+
+  @@map("objet_demande_correction")
+}
+
+enum StatutDemandeCorrection {
+  EN_ATTENTE
+  APPLIQUEE // appliquée par le serveur
+  TRAITEE // correction faite par les écrans existants
+  REFUSEE
+  ANNULEE // par le demandeur
+
+  @@map("statut_demande_correction")
+}
+
+model DemandeCorrection {
+  id             String                  @id @default(uuid())
+  numero         String                  @unique // DC-AAAA-NNNN, attribué sous verrou consultatif
+  objet          ObjetDemandeCorrection
+  sessionId      String?                 @map("session_id") // session de l'épreuve, ou session normale du semestre (TD)
+  session        Session?                @relation(fields: [sessionId], references: [id])
+  epreuveId      String?                 @map("epreuve_id")
+  epreuve        Epreuve?                @relation(fields: [epreuveId], references: [id])
+  copieId        String?                 @map("copie_id")
+  copie          Copie?                  @relation(fields: [copieId], references: [id])
+  matiereId      String?                 @map("matiere_id")
+  matiere        Matiere?                @relation(fields: [matiereId], references: [id])
+  inscriptionId  String?                 @map("inscription_id") // NOTE_TD seulement ; jamais pour une note d'examen
+  inscription    Inscription?            @relation(fields: [inscriptionId], references: [id])
+  cible          String? // MAQUETTE, ETABLISSEMENT : ce qui est à corriger (« UE ECO101 – intitulé »)
+  valeurActuelle Json?                   @map("valeur_actuelle") // relevée par le serveur au dépôt
+  valeurProposee Json                    @map("valeur_proposee")
+  motif          String
+  pieceReference String?                 @map("piece_reference")
+  statut         StatutDemandeCorrection @default(EN_ATTENTE)
+  recalculRequis Boolean                 @default(false) @map("recalcul_requis") // appliquée après le calcul de la session
+  demandeParId   String                  @map("demande_par_id")
+  demandeLe      DateTime                @default(now()) @map("demande_le")
+  traiteParId    String?                 @map("traite_par_id")
+  traiteLe       DateTime?               @map("traite_le")
+  motifDecision  String?                 @map("motif_decision")
+  version        Int                     @default(1)
+
+  @@index([statut, objet])
+  @@index([demandeParId])
+  @@index([epreuveId])
+  @@index([matiereId])
+  @@map("demande_correction")
 }
 
 // ─────────────────────────── Comptes, audit, imports, éditions ───────────────────────────

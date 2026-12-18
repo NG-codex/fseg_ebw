@@ -859,6 +859,8 @@ describe('I2-02 table des états : chaque action routée, dans chaque état (per
       VALIDER_NOTES_TD: () => post(`${td}/valider`, 're'),
       CALCULER: () => post(`/sessions/${id}/calculer`, 'cisi'),
       CREER_RATTRAPAGE: () => post(`/sessions/${id}/rattrapage`, 'cisi'),
+      DEMANDER_CORRECTION: null, // demandes-correction.spec.ts (droit par objet, vérifié par le service)
+      APPLIQUER_CORRECTION: null,
       EDITER_PV_PROVISOIRE: null,
       SAISIR_DECISIONS: null,
       DELIBERER: null,

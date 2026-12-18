@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.70 – document vivant (dépôt GitHub) |
+| Version | 0.71 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -48,6 +48,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 
 | Version | Date | Auteur | Objet |
 | --- | --- | --- | --- |
+| 0.71 | 18/12/2026 | L. JOEL | Demandes de correction des en-têtes, des notes d'examen et de TD, de la maquette et de l'identité de l'établissement, décision du chef de produit du 18/12/2026 (RG-57, É-30, F-77) |
 | 0.70 | 18/12/2026 | L. JOEL | Feuille de présence d’une épreuve au centre des éditions (décision du chef de produit du 18/12/2026) |
 | 0.69 | 18/12/2026 | L. JOEL | Nombre de présents comparé aux copies, écart bloquant à la fin de saisie des en-têtes et au contrôle (RG-56) ; libellés des profils OSE et OSN |
 | 0.68 | 18/12/2026 | L. JOEL | Levée d’anonymat par matière (décision du chef de produit) |
@@ -350,6 +351,8 @@ flowchart LR
 
 Le modèle sépare trois familles : la structure académique d'une année (maquette et règles), le parcours de l'étudiant (inscription, paiements, copies, notes) et les résultats calculés. Les notes et décisions sont conservées en versions successives, jamais écrasées.
 
+**Demandes de correction** (`DemandeCorrection`, RG-57) : objet (en-tête, note d'examen, note de TD, maquette, établissement), références (session, épreuve, copie, matière, inscription pour une note de TD seulement, ou cible en texte), valeur actuelle relevée par le serveur, valeur proposée, motif, statut (en attente, appliquée, traitée, refusée, annulée), demandeur et personne qui l'a traitée ; numéro `DC-AAAA-NNNN` ; jamais supprimée.
+
 ```mermaid
 erDiagram
   ANNEE_ACADEMIQUE ||--o{ FORMATION : propose
@@ -498,6 +501,8 @@ stateDiagram-v2
 La table « action × états permis × droit × état d'arrivée » est écrite une seule fois dans `apps/api/src/sessions/sessions.etats.ts` ; chaque écriture prend le verrou consultatif de la session (partagé pour les saisies, exclusif pour les transitions), relit l'état dans sa transaction et le vérifie par cette table ; un test vérifie que le `@Droit` de chaque route est celui de la table et un autre appelle chaque action dans chacun des neuf états (DA-41).
 
 La session normale du 1er semestre passe directement de « Calculée » à « Publiée », faute de délibération (RG-10).
+
+**Demandes de correction (RG-57, É-30)** : de « Ouverte » à « Délibérée », un en-tête de copie, une note d'examen ou une note de TD se corrige sur demande motivée, appliquée par le responsable des examens (actions `DEMANDER_CORRECTION` et `APPLIQUER_CORRECTION` de la table des états). Elles sont refusées en « Publiée » et « Verrouillée », ou dès qu'un PV définitif de la session est édité : les requêtes des étudiants prennent le relais. Une correction appliquée sur une épreuve contrôlée annule le pointage concerné (RG-31) tant que l'anonymat n'est pas levé ; appliquée après le calcul, la demande porte « recalcul requis ».
 
 <!-- inclure: parties/35-cycle-de-vie.md -->
 
@@ -663,6 +668,7 @@ Les écrans sont conçus pour du personnel non informaticien qui saisit beaucoup
 | É-27 | Paramétrage par modèle Excel : génération du classeur (vide ou pré-rempli), rechargement, analyse feuille par feuille, application en une transaction, validations habituelles | GS ; ADM (comptes) ; RE, RF (lecture) | F-71 |
 | É-28 | Préinscription hors ligne (guichet mobile, PWA) et synchronisation ; administration des portables (version 1.1) | GS ; ADM (portables) | F-72 |
 | É-29 | Lecture automatique des documents numérisés : dossiers, en-têtes, fiches de report, vérification et confirmation (version 1.1) | GS ; OSE ; OSN | F-73, F-74, F-75 |
+| É-30 | Demandes de correction : en-tête de copie, note d'examen, note de TD (appliquées par le serveur) ; maquette et identité de l'établissement (faites par la scolarité, puis marquées traitées) (RG-57) | OSE, OSN, RE, RF déposent ; RE et GS traitent | F-77 et section `demandes_correction` |
 | É-26 | Tableau de bord de pilotage de la faculté : effectifs, préinscription, paiements, examens, résultats, jury, requêtes, enseignements, évolution sur cinq ans | RF | F-70 |
 
 **Réalisation de l'interface** (`apps/web`, DA-51)

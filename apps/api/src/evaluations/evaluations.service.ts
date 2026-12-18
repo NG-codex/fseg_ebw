@@ -518,6 +518,137 @@ export class EvaluationsService {
     }
   }
 
+  // ── Demandes de correction (RG-57) : contrôles au dépôt et application, dans la transaction de la demande (le
+  // service des demandes a pris le verrou de la session et vérifié son état, ses droits et la séparation).
+
+  // Inscription à rattacher à une copie : matricule inscrit dans l'année de la session et candidat à l'épreuve
+  // (programme, acquis, une seule copie) ; la copie déjà rattachée à cette inscription ne compte pas.
+  async inscriptionPourEnTete(tx: Tx, s: Session, e: Epreuve, c: Copie, matricule: string): Promise<string> {
+    const inscription = await tx.inscription.findFirst({
+      where: { etudiant: { matricule }, formation: { anneeId: s.anneeId } },
+      include: { etudiant: true, formation: FORMATION },
+    });
+    if (!inscription)
+      throw erreurs.regleMetier('erreurs.demandeCorrection.matriculeInconnu', { matricule }, 'matricule');
+    if (inscription.id !== c.inscriptionId) await this.verifierCandidat(tx, s, e, inscription);
+    return inscription.id;
+  }
+
+  // Le numéro proposé est-il libre dans l'épreuve (copies non annulées) ?
+  async verifierNumeroLibre(tx: Tx, epreuveId: string, numero: string): Promise<void> {
+    const pris = await tx.copie.findFirst({ where: { epreuveId, numeroAnonymat: numero, annulee: false } });
+    if (pris) throw this.numeroPris(numero);
+  }
+
+  // Correction de l'en-tête (numéro d'anonymat, matricule et rattachement) : nouvelle version de la copie, pointage
+  // des associations annulé (RG-31) ; tant que l'épreuve n'est pas contrôlée, la saisie des en-têtes est rouverte
+  // (RG-53), comme pour une correction directe. Le journal ne porte que le numéro, jamais l'identité.
+  async corrigerEnTeteSurDemande(
+    tx: Tx,
+    s: Session,
+    e: Epreuve,
+    c: Copie,
+    p: { numeroAnonymat: string; matricule: string },
+    motif: string,
+  ): Promise<void> {
+    const data: Prisma.CopieUncheckedUpdateManyInput = {};
+    if (p.numeroAnonymat !== c.numeroAnonymat) {
+      await this.verifierNumeroLibre(tx, e.id, p.numeroAnonymat);
+      data.numeroAnonymat = p.numeroAnonymat;
+    }
+    if (p.matricule !== c.matriculeSaisi) {
+      const inscriptionId = await this.inscriptionPourEnTete(tx, s, e, c, p.matricule);
+      Object.assign(data, {
+        matriculeSaisi: p.matricule,
+        inscriptionId,
+        rattachement: 'RATTACHEE',
+        composeSansAutorisation: !(await this.autorise(s, inscriptionId)),
+        rattacheeParId: this.auteur(),
+        rattacheeLe: new Date(),
+        motifRattachement: motif,
+      } satisfies Prisma.CopieUncheckedUpdateManyInput);
+    }
+    try {
+      const n = await tx.copie.updateMany({
+        where: { id: c.id, version: c.version },
+        data: { ...data, version: { increment: 1 } },
+      });
+      if (n.count === 0) throw erreurs.versionPerimee();
+    } catch (err) {
+      if (estDoublon(err)) throw data.numeroAnonymat ? this.numeroPris(p.numeroAnonymat) : this.etudiantDejaSaisi();
+      throw err;
+    }
+    if (e.notesValidees) await this.annulerPointage(tx, e, 'ASSOCIATIONS');
+    else await this.rouvrirEnTetes(tx, e);
+    await this.audit.ecrire(tx, {
+      action: 'COPIE_CORRIGEE_SUR_DEMANDE',
+      objet: 'Copie',
+      objetId: c.id,
+      ancienneValeur: { numeroAnonymat: c.numeroAnonymat },
+      nouvelleValeur: { numeroAnonymat: p.numeroAnonymat, rattachementModifie: data.inscriptionId !== undefined },
+      motif,
+    });
+  }
+
+  // Correction d'une note d'examen : nouvelle version (invariant 1), pointage des notes annulé (RG-31) ; tant que
+  // l'épreuve n'est pas contrôlée, la saisie des notes est rouverte (RG-53).
+  async corrigerNoteSurDemande(
+    tx: Tx,
+    e: Epreuve,
+    c: Copie,
+    p: { note: string | null; absent: boolean },
+    motif: string,
+  ): Promise<void> {
+    const courante = await tx.noteExamen.findFirst({ where: { copieId: c.id }, orderBy: { version: 'desc' } });
+    const presence = p.absent ? ('ABSENT' as const) : ('PRESENT' as const);
+    const note = p.absent || p.note === null ? null : new Prisma.Decimal(p.note);
+    const nouvelle = await tx.noteExamen.create({
+      data: {
+        copieId: c.id,
+        version: (courante?.version ?? 0) + 1,
+        presence,
+        note,
+        motif,
+        auteurId: this.auteur(),
+      },
+    });
+    if (e.notesValidees) await this.annulerPointage(tx, e, 'NOTES');
+    else await this.rouvrirNotes(tx, e);
+    await this.audit.ecrire(tx, {
+      action: 'NOTE_EXAMEN_CORRIGEE',
+      objet: 'NoteExamen',
+      objetId: nouvelle.id,
+      ancienneValeur: courante ? { note: courante.note?.toFixed(2) ?? null, presence: courante.presence } : null,
+      nouvelleValeur: { copieId: c.id, version: nouvelle.version, note: note?.toFixed(2) ?? null, presence },
+      motif,
+    });
+  }
+
+  // Épreuve contrôlée : la saisie reste close, seul le pointage de la donnée corrigée est annulé (à refaire avant la
+  // levée d'anonymat). Après la levée, le pointage n'a plus d'objet : rien n'est annulé.
+  private async annulerPointage(tx: Tx, e: Epreuve, quoi: 'ASSOCIATIONS' | 'NOTES'): Promise<void> {
+    const pointe = quoi === 'ASSOCIATIONS' ? e.associationsPointeesLe : e.notesPointeesLe;
+    if (e.anonymatLeve || !pointe) return;
+    await tx.epreuve.update({
+      where: { id: e.id },
+      data:
+        quoi === 'ASSOCIATIONS'
+          ? {
+              associationsPointeesLe: null,
+              associationsPointeesParId: null,
+              referencePointageAssociations: null,
+              version: { increment: 1 },
+            }
+          : { notesPointeesLe: null, notesPointeesParId: null, version: { increment: 1 } },
+    });
+    await this.audit.ecrire(tx, {
+      action: quoi === 'ASSOCIATIONS' ? 'EPREUVE_ASSOCIATIONS_DEPOINTEES' : 'EPREUVE_NOTES_DEPOINTEES',
+      objet: 'Epreuve',
+      objetId: e.id,
+      ancienneValeur: { pointeLe: pointe },
+    });
+  }
+
   // ── Outils
 
   private auteur(): string {

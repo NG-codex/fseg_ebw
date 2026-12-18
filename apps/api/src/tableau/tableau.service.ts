@@ -358,7 +358,33 @@ export class TableauService {
         filtres: { statut: 'DEMANDEE' },
         calculer: () => nombre(db.correctionIdentite.count({ where: { statut: 'DEMANDEE' } })),
       },
+      // ── Demandes de correction (RG-57) : droits de traitement de la section demandes_correction de
+      // habilitations.yaml ; seules comptent les demandes des objets que le compte traite, hors les siennes.
+      {
+        code: 'DEMANDES_CORRECTION',
+        droits: this.droitsTraitementCorrections(),
+        ecran: 'E-30',
+        filtres: { statut: 'EN_ATTENTE' },
+        calculer: () => {
+          const objets = this.habilitations
+            .objetsDemandeCorrection()
+            .filter((o) => this.habilitations.peutTraiterCorrection(profils, o));
+          return nombre(
+            db.demandeCorrection.count({
+              where: { statut: 'EN_ATTENTE', objet: { in: objets }, demandeParId: { not: u.id } },
+            }),
+          );
+        },
+      },
     ];
+  }
+
+  private droitsTraitementCorrections(): Droit[] {
+    return this.habilitations
+      .objetsDemandeCorrection()
+      .map((o) => this.habilitations.regleDemandeCorrection(o).traiter)
+      .filter((t) => t !== null)
+      .map((t) => [t.fonction as `F-${string}`, t.niveau]);
   }
 
   // Étudiants sans en-tête, par épreuve (É-10) : lignes de programme qui composent la matière de l'épreuve (même

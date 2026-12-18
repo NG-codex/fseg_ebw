@@ -34,6 +34,8 @@ export const CodeCarteSchema = z.enum([
   'ETABLISSEMENT_A_VALIDER',
   'MORATOIRES_A_VALIDER',
   'CORRECTIONS_A_VALIDER',
+  // Demandes de correction (RG-57) : à qui peut les traiter
+  'DEMANDES_CORRECTION',
 ]);
 export type CodeCarte = z.infer<typeof CodeCarteSchema>;
 

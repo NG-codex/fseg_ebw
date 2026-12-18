@@ -377,6 +377,19 @@
       "motDePasseLettre": "Le mot de passe doit contenir au moins une lettre.",
       "motDePasseChiffre": "Le mot de passe doit contenir au moins un chiffre.",
       "confirmationDifferente": "La confirmation ne correspond pas au nouveau mot de passe."
+    },
+    "demandeCorrection": {
+      "copieRequise": "Désignez la copie : son identifiant, ou l'épreuve et le numéro d'anonymat.",
+      "valeurRequise": "Indiquez le matricule ou le numéro d'anonymat à retenir.",
+      "identique": "La valeur proposée est identique à la valeur actuelle : il n'y a rien à corriger.",
+      "sansNote": "Aucune note n'est encore saisie : utilisez la saisie normale plutôt qu'une demande de correction.",
+      "matriculeInconnu": "Le matricule {{matricule}} ne correspond à aucun étudiant inscrit cette année.",
+      "donneeModifiee": "La donnée a été modifiée depuis le dépôt de la demande : refusez-la, puis faites déposer une nouvelle demande.",
+      "dejaTraitee": "Cette demande a déjà été traitée, refusée ou annulée.",
+      "automatique": "Cette demande s'applique automatiquement : utilisez « Appliquer ».",
+      "nonAutomatique": "Cette demande se corrige par les écrans de la maquette ou de l'établissement : faites la correction, puis marquez-la traitée.",
+      "demandeurSeul": "Seul l'auteur de la demande peut l'annuler.",
+      "pvDefinitif": "Le PV définitif de la session est édité : les corrections passent désormais par les requêtes des étudiants."
     }
   },
   "imports": {
@@ -1165,7 +1178,8 @@
       "AFFECTATIONS_A_VALIDER": "Affectations d'enseignants à valider",
       "ETABLISSEMENT_A_VALIDER": "Identité de l'établissement à valider",
       "MORATOIRES_A_VALIDER": "Moratoires à valider",
-      "CORRECTIONS_A_VALIDER": "Corrections d'identité à valider"
+      "CORRECTIONS_A_VALIDER": "Corrections d'identité à valider",
+      "DEMANDES_CORRECTION": "Demandes de correction en attente"
     },
     "indicateurs": {
       "inscrits": "Inscrits",
@@ -1533,7 +1547,9 @@
       "MORATOIRES_A_VALIDER_one": "moratoire à valider",
       "MORATOIRES_A_VALIDER_other": "moratoires à valider",
       "CORRECTIONS_A_VALIDER_one": "correction d'identité à valider",
-      "CORRECTIONS_A_VALIDER_other": "corrections d'identité à valider"
+      "CORRECTIONS_A_VALIDER_other": "corrections d'identité à valider",
+      "DEMANDES_CORRECTION_one": "demande de correction en attente",
+      "DEMANDES_CORRECTION_other": "demandes de correction en attente"
     },
     "indicateurs": {
       "titre": "Indicateurs clés",
@@ -4221,5 +4237,29 @@
       "suite_other": "… et {{count}} autres lignes dans le fichier.",
       "aucuneFeuille": "Cochez au moins une partie à inclure."
     }
+  },
+  "demandesCorrection": {
+    "objets": {
+      "EN_TETE": "En-tête de copie (matricule ou numéro d'anonymat)",
+      "NOTE_EXAMEN": "Note d'examen",
+      "NOTE_TD": "Note de TD",
+      "MAQUETTE": "Maquette (formation, UE, matière)",
+      "ETABLISSEMENT": "Identité de l'établissement"
+    },
+    "statuts": {
+      "EN_ATTENTE": "En attente",
+      "APPLIQUEE": "Appliquée",
+      "TRAITEE": "Traitée",
+      "REFUSEE": "Refusée",
+      "ANNULEE": "Annulée"
+    },
+    "actions": {
+      "deposer": "Demander une correction",
+      "appliquer": "Appliquer",
+      "traiter": "Marquer traitée",
+      "refuser": "Refuser",
+      "annuler": "Annuler la demande"
+    },
+    "recalculRequis": "Appliquée après le calcul : relancez le calcul de la session."
   }
 }

@@ -11,5 +11,6 @@ import { EvaluationsService } from './evaluations.service.js';
   imports: [SessionsModule, InscriptionsModule, EditionsModule],
   controllers: [EpreuvesController, CopiesController],
   providers: [EvaluationsService],
+  exports: [EvaluationsService],
 })
 export class EvaluationsModule {}

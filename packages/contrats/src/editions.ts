@@ -5,7 +5,7 @@ import { z } from 'zod';
 // Types de documents disponibles dans cette version : listes de l'incrément 1 (I1-10), listes de contrôle de la
 // session (I2-09 : notes de TD, anonymats, notes par anonymat), PV des notes par matière (I2-08) et documents de
 // l'étudiant (reçu de paiement, certificat de scolarité, relevé de notes : RG-54, RG-55) ; les autres PV et listes
-// suivront.
+// suivront ; feuille de présence d'une épreuve (décision du chef de produit du 18/12/2026).
 export const TypeEditionDisponibleSchema = z.enum([
   'LISTE_ETUDIANTS',
   'LISTE_PAIEMENTS',
@@ -17,6 +17,7 @@ export const TypeEditionDisponibleSchema = z.enum([
   'RECU_PAIEMENT',
   'CERTIFICAT_SCOLARITE',
   'RELEVE_NOTES',
+  'FEUILLE_PRESENCE',
 ]);
 export type TypeEditionDisponible = z.infer<typeof TypeEditionDisponibleSchema>;
 
@@ -61,6 +62,15 @@ export const ParametresListeAutorisesSchema = z.object({ ...filtresFormation, se
 // anonymat (E-06) d'une épreuve.
 export const ParametresNotesTdSchema = z.object({ matiere: z.string().uuid() }).strict();
 export const ParametresListeEpreuveSchema = z.object({ epreuve: z.string().uuid() }).strict();
+// Feuille de présence d'une épreuve (décision du chef de produit du 18/12/2026) : la session, une épreuve de cette
+// session et la salle à imprimer (texte libre, imprimé seulement ; à défaut, la salle de l'épreuve).
+export const ParametresFeuillePresenceSchema = z
+  .object({
+    session: z.string().uuid(),
+    epreuve: z.string().uuid(),
+    salle: z.string().trim().min(1).max(80).optional(),
+  })
+  .strict();
 
 // PV des notes par matière (RESULTATS_MATIERE, partie 50 G1) : une matière, ou une UE (un PV par matière de l'UE).
 export const ParametresResultatsMatiereSchema = z

@@ -313,7 +313,8 @@
       "releveRetenu": "Relevé impossible : les résultats de {{nom}} sont retenus en attente de paiement.",
       "releveSansResultat": "Relevé impossible : aucun résultat de {{nom}} n'est encore calculé pour {{annee}}.",
       "releveAucunSolde": "Aucun relevé à imprimer : aucun étudiant de {{niveau}} n'a à la fois des résultats calculés pour {{annee}} et ses droits universitaires entièrement payés.",
-      "releveDefinitif": "Le relevé définitif n'est possible qu'après la publication des résultats des sessions de l'année ; imprimez-le en provisoire."
+      "releveDefinitif": "Le relevé définitif n'est possible qu'après la publication des résultats des sessions de l'année ; imprimez-le en provisoire.",
+      "epreuveHorsSession": "Cette épreuve n'appartient pas à la session choisie."
     },
     "taches": {
       "echec": "Le traitement a échoué. Relancez-le ou prévenez l'administrateur en citant la référence {{correlation}}.",
@@ -486,7 +487,8 @@
       "LISTE_NOTES_ANONYMAT": "Liste de notes par anonymat",
       "RECU_PAIEMENT": "Reçu de paiement",
       "CERTIFICAT_SCOLARITE": "Certificat de scolarité",
-      "RELEVE_NOTES": "Relevé de notes"
+      "RELEVE_NOTES": "Relevé de notes",
+      "FEUILLE_PRESENCE": "Feuille de présence"
     },
     "titres": {
       "LISTE_ETUDIANTS": "LISTE DES ÉTUDIANTS",
@@ -498,7 +500,8 @@
       "LISTE_NOTES_ANONYMAT": "LISTE DE CONTRÔLE DES NOTES PAR ANONYMAT",
       "RECU_PAIEMENT": "REÇU DE PAIEMENT",
       "CERTIFICAT_SCOLARITE": "CERTIFICAT DE SCOLARITÉ",
-      "RELEVE_NOTES": "Relevé de notes"
+      "RELEVE_NOTES": "Relevé de notes",
+      "FEUILLE_PRESENCE": "FEUILLE DE PRÉSENCE"
     },
     "groupes": {
       "LISTES": "Listes",
@@ -517,7 +520,8 @@
       "session": "Session d'examen",
       "ue": "UE",
       "matiere": "Matière",
-      "epreuve": "Épreuve"
+      "epreuve": "Épreuve",
+      "salle": "Salle"
     },
     "colonnes": {
       "numero": "N°",
@@ -556,7 +560,9 @@
       "presenceParticipation": "Présence et participation",
       "controleContinu": "Contrôle continu",
       "totalTd": "Total TD /20",
-      "observation": "Observation"
+      "observation": "Observation",
+      "noTable": "N° de table / copie",
+      "signature": "Signature"
     },
     "cartouche": {
       "cycle": "Cycle",
@@ -596,7 +602,8 @@
       "finSaisie": "Fin de saisie",
       "dateHeure": "{{date}} à {{heure}}",
       "nonRenseigne": "—",
-      "enCours": "saisie en cours"
+      "enCours": "saisie en cours",
+      "salle": "Salle"
     },
     "editionDu": "Édition du : {{date}}",
     "editionDuHeure": "Édition du : {{date}} à {{heure}}",
@@ -689,7 +696,8 @@
       "matriculeInconnu": "Matricule inconnu",
       "absent": "Absent",
       "sansNote": "Sans note",
-      "corrigee": "Corrigée (version {{version}})"
+      "corrigee": "Corrigée (version {{version}})",
+      "nonAutorise": "Non autorisé à composer"
     },
     "mentions": {
       "confidentiel": "CONFIDENTIEL — Responsable des examens",
@@ -737,7 +745,8 @@
       "GRILLE_MODULES": "Grille des modules",
       "STATISTIQUES": "Tableaux statistiques",
       "RECU_PAIEMENT": "Reçu de paiement",
-      "CERTIFICAT_SCOLARITE": "Certificat de scolarité"
+      "CERTIFICAT_SCOLARITE": "Certificat de scolarité",
+      "FEUILLE_PRESENCE": "Feuille de présence"
     },
     "apercu": {
       "filigrane": "APERÇU",
@@ -826,6 +835,12 @@
         },
         "mentionsGrille": "Mentions : {{mentions}} (grille de notation et d'appréciation). Moyenne pondérée sur 4 : moyenne des points des UE pondérée par leurs crédits."
       }
+    },
+    "presence": {
+      "inscrits": "Nombre d'inscrits : {{n}}",
+      "nonAutorises": "dont non autorisés à composer : {{n}}",
+      "presents": "Nombre de présents : ________",
+      "surveillant": "Surveillant {{n}} (nom et signature)"
     }
   },
   "notesTd": {

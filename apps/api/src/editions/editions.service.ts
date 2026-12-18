@@ -7,10 +7,10 @@
 // filigrane le sigle de la faculté (« FSEG », version de l'établissement du document) et est rangé sous
 // editions/provisoires/.
 // Droits (habilitations.yaml) : éditer = droit E sur la fonction du type (listes : F-43 ; paiements : F-47 ; notes
-// de TD : F-19 ; anonymats : F-22 et F-20 V ; notes par anonymat : F-24, ou F-25 V) ET production F-44 E, pour un
-// type d'une phase livrée (PHASE_LIVREE) ; consulter, télécharger, lister = F-44 L et être l'auteur ou avoir la
-// fonction de lecture du type (paiements : F-14) en lecture, dans le périmètre du profil (ENS : ses matières,
-// RG-40) ; la liste des anonymats ne se télécharge qu'au droit F-20 V, même par son auteur (DA-42) ; vérifier =
+// de TD : F-19 ; anonymats : F-22 et F-20 V ; notes par anonymat : F-24, ou F-25 V ; feuille de présence : F-43)
+// ET production F-44 E, pour un type d'une phase livrée (PHASE_LIVREE) ; consulter, télécharger, lister = F-44 L et
+// être l'auteur ou avoir la fonction de lecture du type (paiements : F-14) en lecture, dans le périmètre du profil
+// (ENS : ses matières, RG-40 ; un document d'une épreuve : toutes ses matières) ; la liste des anonymats ne se télécharge qu'au droit F-20 V, même par son auteur (DA-42) ; vérifier =
 // F-44 L.
 // Listes de contrôle de la session (I2-09, RG-53) : toujours définitives (référence, empreinte, archive) ; la fin de
 // saisie d'une épreuve commande sa liste dans la même transaction (commanderListeControle).
@@ -51,7 +51,7 @@ import {
 } from './gabarits.js';
 import { DocumentsEtudiantService, estTypeDocumentEtudiant } from './documents-etudiant.service.js';
 import { estTypeControle, ListesControleService } from './listes-controle.service.js';
-import { ListesService } from './listes.service.js';
+import { ListesService, type ParametresPresence } from './listes.service.js';
 import { NavigateurPdf } from './navigateur.js';
 import { PvService, type ParametresPv } from './pv.service.js';
 import { estTypeDisponible, fonctionLecture, TYPES, type DefinitionType } from './types.js';
@@ -256,6 +256,7 @@ export class EditionsService implements OnModuleInit {
     if (definitive && d.format !== 'pdf') throw erreurs.regleMetier('erreurs.editions.definitivePdf', {}, 'definitive');
     if (def.groupe === 'PV') await this.pv.verifierDemande(parametres as unknown as ParametresPv, definitive);
     if (estTypeDocumentEtudiant(d.type)) await this.documents.verifierDemande(d.type, parametres, definitive);
+    if (d.type === 'FEUILLE_PRESENCE') await this.listes.verifierPresence(parametres as unknown as ParametresPresence);
     const etablissement = await this.prisma.client.etablissement.findFirst(EN_VIGUEUR());
     if (!etablissement) throw erreurs.regleMetier('erreurs.editions.sansEtablissement');
     const type = d.type;
@@ -593,9 +594,10 @@ export class EditionsService implements OnModuleInit {
   }
 
   // Les paramètres du document le placent-ils dans les matières de l'enseignant ? PV des notes : la matière, ou
-  // toutes les matières de l'UE ; notes de TD : la matière ; listes d'étudiants : chaque formation retenue par les
-  // filtres (année, formation, niveau, spécialité ; sans année, celles de toutes les années) contient une de ses
-  // matières. Tout autre document : non.
+  // toutes les matières de l'UE ; notes de TD : la matière ; document d'une épreuve (feuille de présence, listes de
+  // contrôle) : toutes les matières de même code au semestre de l'année de sa session ; listes d'étudiants : chaque
+  // formation retenue par les filtres (année, formation, niveau, spécialité ; sans année, celles de toutes les
+  // années) contient une de ses matières. Tout autre document : non.
   private dansMatieres(type: TypeEditionDisponible, valeur: unknown, lecture: LecturePerimetre): Promise<boolean> {
     const p = (valeur ?? {}) as Record<string, unknown>;
     const cle = JSON.stringify([type, p]);
@@ -624,6 +626,19 @@ export class EditionsService implements OnModuleInit {
       if (!ue) return false;
       const deLue = await db.matiere.findMany({ where: { ueId: ue }, select: { id: true } });
       return deLue.length > 0 && deLue.every((m) => matieres.has(m.id));
+    }
+    const epreuve = texte(p.epreuve);
+    if (epreuve) {
+      const e = await db.epreuve.findUnique({
+        where: { id: epreuve },
+        select: { codeMatiere: true, session: { select: { anneeId: true, semestre: true } } },
+      });
+      if (!e) return false;
+      const memeCode = await db.matiere.findMany({
+        where: { code: e.codeMatiere, ue: { semestre: e.session.semestre, formation: { anneeId: e.session.anneeId } } },
+        select: { id: true },
+      });
+      return memeCode.length > 0 && memeCode.every((m) => matieres.has(m.id));
     }
     if (type === 'LISTE_ETUDIANTS' || type === 'LISTE_AUTORISES' || type === 'LISTE_PAIEMENTS') {
       lecture.formations ??= db.matiere

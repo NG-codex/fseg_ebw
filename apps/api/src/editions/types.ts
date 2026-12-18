@@ -2,6 +2,7 @@
 // Ajouter un document = ajouter une entrée ici, son gabarit dans gabarits/ et la construction de ses données.
 import {
   ParametresCertificatScolariteSchema,
+  ParametresFeuillePresenceSchema,
   ParametresRecuPaiementSchema,
   ParametresReleveNotesSchema,
   ParametresListeAutorisesSchema,
@@ -144,6 +145,20 @@ export const TYPES: Record<TypeEditionDisponible, DefinitionType> = {
     phase: 1,
     schema: ParametresListeAutorisesSchema,
     parametres: [{ nom: 'semestre', type: 'semestre', obligatoire: true, source: null }, ...formation],
+  },
+  // Feuille de présence d'une épreuve (décision du chef de produit du 18/12/2026) : imprimée par GS et RE avant
+  // l'examen ; inscrits à la matière, émargement et signatures des surveillants. La salle n'est qu'imprimée.
+  FEUILLE_PRESENCE: {
+    ...liste,
+    formats: [...liste.formats],
+    langues: [...liste.langues],
+    phase: 1,
+    schema: ParametresFeuillePresenceSchema,
+    parametres: [
+      { nom: 'session', type: 'session', obligatoire: true, source: '/sessions' },
+      epreuve,
+      { nom: 'salle', type: 'texte', obligatoire: false, source: null },
+    ],
   },
   // PV des notes par matière (partie 50, G1) : un PV par matière, ou par matière d'une UE.
   RESULTATS_MATIERE: {

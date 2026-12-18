@@ -43,6 +43,8 @@ table.liste th { font-weight: bold; }
 table.liste .nombre { text-align: right; font-variant-numeric: tabular-nums; }
 table.liste td.nombre { white-space: nowrap; }
 table.liste td.vide { text-align: center; font-style: italic; }
+/* Feuille de présence : case d'émargement assez haute pour signer */
+table.liste td.emargement { height: 8mm; }
 .resume { margin-top: 1.5mm; font-weight: bold; }
 .resume p { margin: 0.5mm 0; }
 .partie.nouvelle-page { break-before: page; page-break-before: always; }

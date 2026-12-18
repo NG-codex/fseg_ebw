@@ -313,7 +313,8 @@
       "releveRetenu": "Transcript not possible: {{nom}}'s results are withheld pending payment.",
       "releveSansResultat": "Transcript not possible: no result for {{nom}} has been computed yet for {{annee}}.",
       "releveAucunSolde": "No transcript to print: no {{niveau}} student has both results computed for {{annee}} and university fees fully paid.",
-      "releveDefinitif": "A final transcript is only possible once the year's session results are published; print it as provisional."
+      "releveDefinitif": "A final transcript is only possible once the year's session results are published; print it as provisional.",
+      "epreuveHorsSession": "This exam does not belong to the selected session."
     },
     "taches": {
       "echec": "The processing failed. Start it again or inform the administrator, quoting reference {{correlation}}.",
@@ -486,7 +487,8 @@
       "LISTE_NOTES_ANONYMAT": "List of marks by anonymous number",
       "RECU_PAIEMENT": "Payment receipt",
       "CERTIFICAT_SCOLARITE": "Certificate of enrolment",
-      "RELEVE_NOTES": "Transcript of records"
+      "RELEVE_NOTES": "Transcript of records",
+      "FEUILLE_PRESENCE": "Attendance sheet"
     },
     "titres": {
       "LISTE_ETUDIANTS": "LIST OF STUDENTS",
@@ -498,7 +500,8 @@
       "LISTE_NOTES_ANONYMAT": "CHECK LIST OF MARKS BY ANONYMOUS NUMBER",
       "RECU_PAIEMENT": "PAYMENT RECEIPT",
       "CERTIFICAT_SCOLARITE": "CERTIFICATE OF ENROLMENT",
-      "RELEVE_NOTES": "Transcript of records"
+      "RELEVE_NOTES": "Transcript of records",
+      "FEUILLE_PRESENCE": "ATTENDANCE SHEET"
     },
     "groupes": {
       "LISTES": "Lists",
@@ -517,7 +520,8 @@
       "session": "Examination session",
       "ue": "Teaching unit",
       "matiere": "Course",
-      "epreuve": "Examination"
+      "epreuve": "Examination",
+      "salle": "Room"
     },
     "colonnes": {
       "numero": "No.",
@@ -556,7 +560,9 @@
       "presenceParticipation": "Attendance and participation",
       "controleContinu": "Continuous assessment",
       "totalTd": "Tutorial total /20",
-      "observation": "Remark"
+      "observation": "Remark",
+      "noTable": "Seat / script no.",
+      "signature": "Signature"
     },
     "cartouche": {
       "cycle": "Cycle",
@@ -596,7 +602,8 @@
       "finSaisie": "Entry closed",
       "dateHeure": "{{date}} at {{heure}}",
       "nonRenseigne": "—",
-      "enCours": "entry in progress"
+      "enCours": "entry in progress",
+      "salle": "Room"
     },
     "editionDu": "Printed on: {{date}}",
     "editionDuHeure": "Printed on: {{date}} at {{heure}}",
@@ -689,7 +696,8 @@
       "matriculeInconnu": "Unknown registration number",
       "absent": "Absent",
       "sansNote": "No mark",
-      "corrigee": "Corrected (version {{version}})"
+      "corrigee": "Corrected (version {{version}})",
+      "nonAutorise": "Not authorised to sit"
     },
     "mentions": {
       "confidentiel": "CONFIDENTIAL — Head of examinations",
@@ -737,7 +745,8 @@
       "GRILLE_MODULES": "Course unit grid",
       "STATISTIQUES": "Statistical tables",
       "RECU_PAIEMENT": "Payment receipt",
-      "CERTIFICAT_SCOLARITE": "Certificate of enrolment"
+      "CERTIFICAT_SCOLARITE": "Certificate of enrolment",
+      "FEUILLE_PRESENCE": "Attendance sheet"
     },
     "apercu": {
       "filigrane": "PREVIEW",
@@ -826,6 +835,12 @@
         },
         "mentionsGrille": "Comments: {{mentions}} (grading scale). GPA out of 4: average of the units' grade points weighted by their credits."
       }
+    },
+    "presence": {
+      "inscrits": "Number of registered students: {{n}}",
+      "nonAutorises": "of whom not authorised to sit: {{n}}",
+      "presents": "Number present: ________",
+      "surveillant": "Invigilator {{n}} (name and signature)"
     }
   },
   "notesTd": {

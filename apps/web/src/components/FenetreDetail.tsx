@@ -10,6 +10,8 @@ type Props = {
   /** Actions allowed on the element, in the footer ("Edit", "Deactivate"…). */
   actions?: ReactNode;
   error?: unknown;
+  /** Reloads the element: "Reload" next to a version conflict or a stale reference. */
+  onReload?: () => void;
   children: ReactNode;
 };
 
@@ -17,10 +19,10 @@ type Props = {
  * Read-only modal of one element (rule 9): values, tabs if needed, allowed actions in the footer; "Edit"
  * turns the same modal into a form (the parent swaps the content).
  */
-export function FenetreDetail({ opened, onClose, title, size = 'lg', actions, error, children }: Props) {
+export function FenetreDetail({ opened, onClose, title, size = 'lg', actions, error, onReload, children }: Props) {
   return (
     <ModalFrame opened={opened} onClose={onClose} title={title} size={size} footer={actions}>
-      <ModalError error={error} />
+      <ModalError error={error} onReload={onReload} />
       {children}
     </ModalFrame>
   );

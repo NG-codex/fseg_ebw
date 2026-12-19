@@ -3,32 +3,50 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { onUnauthenticated } from '../api/client';
+import { notifySaisiesPerdues } from '../components/notifications';
+import { ETAT_SESSION_EXPIREE, saisieEnCours } from '../components/saisieEnCours';
 import classes from './AppLayout.module.css';
 import { AppHeader } from './AppHeader';
 import { SideMenu } from './SideMenu';
-
-/** Width of the side menu: the green panel of the sign-in screen, folded. */
-const LARGEUR_MENU = 248;
+import { LARGEUR_MENU, LARGEUR_MENU_REPLIE, useMenuReplie } from './useMenuReplie';
 
 /**
  * Layout of signed-in screens (v3): full-height green side menu, 64 px header, content. Just after signing in, the
  * green panel of the sign-in screen folds into the side menu once (the only motion of the path; none when the
- * workstation asks for reduced motion).
+ * workstation asks for reduced motion). Below 1280 px of window width, the menu folds to its icons (the user may
+ * unfold it, a choice kept on the workstation).
  */
 export function AppLayout() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { pathname, search, state } = useLocation();
   const depuisConnexion = (state as { depuisConnexion?: boolean } | null)?.depuisConnexion === true;
+  const { etroit, replie, basculer } = useMenuReplie();
+  const largeurMenu = replie ? LARGEUR_MENU_REPLIE : LARGEUR_MENU;
 
-  // Session expired (401): back to sign-in with a message, then to the requested page.
+  // Session expired (401): back to sign-in with a message, then to the requested page. The leave guards let this
+  // redirection through (nothing can be saved without signing in again, no request is replayed); unsaved input is
+  // said to be lost.
   useEffect(
     () =>
-      onUnauthenticated(() =>
-        navigate(`/connexion?expiree=1&retour=${encodeURIComponent(pathname + search)}`, { replace: true }),
-      ),
+      onUnauthenticated(() => {
+        if (saisieEnCours()) notifySaisiesPerdues();
+        navigate(`/connexion?expiree=1&retour=${encodeURIComponent(pathname + search)}`, {
+          replace: true,
+          state: ETAT_SESSION_EXPIREE,
+        });
+      }),
     [navigate, pathname, search],
   );
+
+  // The page keeps the content at least as wide as beside the unfolded menu at 1366 px (styles/global.css).
+  useEffect(() => {
+    const racine = document.documentElement;
+    racine.style.setProperty('--fseg-largeur-menu', `${largeurMenu}px`);
+    return () => {
+      racine.style.removeProperty('--fseg-largeur-menu');
+    };
+  }, [largeurMenu]);
 
   return (
     <>
@@ -43,9 +61,9 @@ export function AppLayout() {
           onAnimationEnd={() => navigate(pathname + search, { replace: true, state: null })}
         />
       )}
-      <AppShell layout="alt" navbar={{ width: LARGEUR_MENU, breakpoint: 0 }} header={{ height: 64 }} padding={0}>
+      <AppShell layout="alt" navbar={{ width: largeurMenu, breakpoint: 0 }} header={{ height: 64 }} padding={0}>
         <AppShell.Navbar withBorder={false}>
-          <SideMenu />
+          <SideMenu replie={replie} onBasculer={etroit ? basculer : undefined} />
         </AppShell.Navbar>
         <AppShell.Header withBorder={false}>
           <AppHeader />

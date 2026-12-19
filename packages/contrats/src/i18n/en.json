@@ -1303,6 +1303,40 @@
       "rester": "Stay on the page",
       "quitter": "Leave without saving",
       "enregistrer": "Save and continue"
+    },
+    "etatErreur": {
+      "titres": {
+        "reseau": "Server unreachable",
+        "technique": "Could not load",
+        "validation": "Request not valid",
+        "authentification": "Session expired",
+        "introuvable": "Item not found",
+        "conflit": "Data changed in the meantime",
+        "regle_metier": "Not possible at the moment"
+      },
+      "conseils": {
+        "validation": "Check the filters or values you chose, then try again.",
+        "authentification": "Sign in again to continue.",
+        "introuvable": "It may have been removed. Go back to the list to choose another one.",
+        "conflit": "Reload the page to see the current data, then try again.",
+        "regle_metier": "This is not a fault: the reason is given above.",
+        "technique": "If the problem persists, tell the application administrator."
+      },
+      "reessayerPlusTard": "Try again in a few moments.",
+      "reference": "Reference to give to the administrator: <code>{{reference}}</code>",
+      "champSignale": "Correct the field marked below.",
+      "donneesAnciennes": "The rows shown may be out of date."
+    },
+    "erreurAcces": {
+      "titre": "Access denied",
+      "explication": "Your account does not have the right needed. If you need it for your work, ask the application administrator: only they can change the rights of an account."
+    },
+    "aide": {
+      "libelle": "Help: {{action}}",
+      "avant": "Before you start",
+      "effet": "What happens",
+      "qui": "Who else is involved",
+      "ensuite": "What comes next"
     }
   },
   "contexte": {
@@ -1404,7 +1438,16 @@
       "entree": "Enter",
       "ouvrir": "open",
       "droits": "Results follow the rights of your profile."
-    }
+    },
+    "menuReplie": {
+      "replier": "Collapse the menu",
+      "deplier": "Expand the menu"
+    },
+    "sessionExpiree": {
+      "titre": "Session expired",
+      "saisiesPerdues": "The entries not yet saved on the page were lost. Sign in again to resume your work."
+    },
+    "defilementTableau": "Table, scrolls sideways"
   },
   "e01": {
     "titre": "Sign in",

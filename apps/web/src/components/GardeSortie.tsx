@@ -3,6 +3,7 @@ import { useContext, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { UNSAFE_DataRouterContext, useBlocker } from 'react-router-dom';
 import { ModalFrame } from './ModalFrame';
+import { estSessionExpiree, useSaisieEnCours } from './saisieEnCours';
 
 type Props = {
   /** Something typed is not saved yet: leaving the page or closing the tab asks first. */
@@ -17,11 +18,14 @@ type Props = {
 
 /**
  * Leave guard of an entry screen: while input is unsaved, moving to another page (menu, link, context change in
- * the address) opens a dialog — save and go on, leave without saving, or stay — and closing or reloading the tab
- * shows the browser's warning. Rendered only under the application's data router (none in some unit tests).
+ * the address) opens a dialog (save and go on, leave without saving, or stay) and closing or reloading the tab
+ * shows the browser's warning. The redirection to sign-in after an expired session is never held: nothing could
+ * be saved anyway, and the user is told the input was lost. Rendered only under the application's data router
+ * (none in some unit tests).
  */
 export function GardeSortie(props: Props) {
   const routeur = useContext(UNSAFE_DataRouterContext);
+  useSaisieEnCours(props.actif);
   useEffect(() => {
     if (!props.actif) return;
     const avertir = (e: BeforeUnloadEvent) => e.preventDefault();
@@ -36,7 +40,9 @@ function BlocageNavigation({ actif, invalides = 0, enregistrer, abandonner }: Pr
   const [enCours, setEnCours] = useState(false);
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      actif && (currentLocation.pathname !== nextLocation.pathname || currentLocation.search !== nextLocation.search),
+      actif &&
+      !estSessionExpiree(nextLocation.state) &&
+      (currentLocation.pathname !== nextLocation.pathname || currentLocation.search !== nextLocation.search),
   );
   const bloque = blocker.state === 'blocked';
 

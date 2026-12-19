@@ -37,6 +37,6 @@ describe('É-20 Journal: integrity check (POST /audit/verification)', () => {
     renderWithProviders(<PageJournal />);
     await userEvent.click(await screen.findByRole('button', { name: /Vérifier l'intégrité/ }));
     expect(await screen.findByText("Journal modifié en dehors de l'application")).toBeInTheDocument();
-    expect(screen.getByText(/La ligne n° 37 a été modifiée directement en base/)).toBeInTheDocument();
+    expect(screen.getByText(/La ligne n° 37 a été modifiée en dehors de l'application/)).toBeInTheDocument();
   });
 });

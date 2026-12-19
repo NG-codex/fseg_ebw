@@ -301,8 +301,8 @@
       "referenceInconnue": "No document has been issued under this reference.",
       "periode": "The end date must follow the start date.",
       "date": "Enter a date in the YYYY-MM-DD format.",
-      "navigateurIndisponible": "The PDF printing engine is not available on the server. Inform the administrator.",
-      "fichierAbsent": "The file of this document cannot be found on the server. Inform the administrator.",
+      "navigateurIndisponible": "PDF printing is currently unavailable. Inform the application administrator.",
+      "fichierAbsent": "The file of this document cannot be found. Inform the application administrator.",
       "matiereOuUe": "Choose a course or a teaching unit (only one of the two).",
       "pvDefinitif": "The marks report can only be issued as final after the session has been deliberated or published.",
       "inscriptionOuNiveau": "Choose a level, or open the transcript from the student's situation.",
@@ -318,7 +318,7 @@
     },
     "taches": {
       "echec": "The processing failed. Start it again or inform the administrator, quoting reference {{correlation}}.",
-      "typeInconnu": "This processing is not supported by the server."
+      "typeInconnu": "This processing is not supported by the application."
     },
     "notesTd": {
       "valeurRequise": "Enter at least one mark.",
@@ -367,7 +367,7 @@
       "nonValidable": "Only a non-validated, non-cancelled historical credit can be validated.",
       "dejaAnnule": "This credit is already cancelled."
     },
-    "reseau": "The server is not responding. Check the connection to the faculty network, then try again.",
+    "reseau": "The application is not responding. Check the connection to the faculty network, then try again.",
     "champ": {
       "obligatoire": "This field is required.",
       "noteFormat": "Enter a mark between 0 and 20, with at most 2 decimals.",
@@ -486,7 +486,7 @@
         "PAYES": "Paid",
         "NON_PAYES": "Not paid"
       },
-      "moratoireEnAttente": "{{reference}} (awaiting approval)"
+      "moratoireEnAttente": "{{reference}} (to be approved by the head of the faculty)"
     }
   },
   "editions": {
@@ -871,7 +871,7 @@
       "NOTE_MANQUANTE": "Missing mark",
       "HORS_BAREME": "Mark out of range",
       "PROGRAMME_NON_VALIDE": "Programme not validated",
-      "REGLE_NON_DEFINIE": "Credit transfer and progression awaiting the FSEG's decision (Q7).",
+      "REGLE_NON_DEFINIE": "Credit transfer and progression: rule awaiting the faculty's decision.",
       "MOYENNE_NON_CALCULEE": "Semester average not calculated (course without mark)",
       "EN_TETE_NON_RATTACHE": "Script headers with an unknown registration number, ignored by the calculation",
       "SANS_COPIE": "Enrolled students without a script, counted as absent"
@@ -885,7 +885,7 @@
       "titre": "Exam sessions",
       "nouvelle": "New session",
       "vide": "No session for the {{annee}} academic year.",
-      "videTexte": "Create the normal session of the first semester to start entering the exam scripts.",
+      "videTexte": "The head of examinations creates the normal session of the first semester; entry of the exam scripts can then start.",
       "resultats": "Session results",
       "resume_one": "{{count}} session for the {{annee}} academic year.",
       "resume_other": "{{count}} sessions for the {{annee}} academic year.",
@@ -912,7 +912,7 @@
       "etape": "{{n}}. {{etat}}",
       "courant": "Current status",
       "aVenir": "Upcoming",
-      "sansObjetAide": "No deliberation for a normal session: results are published after the calculation (RG-10)."
+      "sansObjetAide": "No deliberation for a normal session: results are published after the calculation."
     },
     "actions": {
       "jury": "Jury meeting",
@@ -964,14 +964,14 @@
       "etatRequis": "Only possible in the “{{requis}}” status (current status: “{{actuel}}”).",
       "calculAvantLevee": "The calculation can be run once anonymity has been lifted for every exam (“Checks and lifting of anonymity” screen).",
       "calculApres": "Results can no longer be recalculated in the “{{actuel}}” status: use a request or a reopening.",
-      "normaleSansDeliberation": "No deliberation for a normal session: results are published after the calculation (RG-10).",
+      "normaleSansDeliberation": "No deliberation for a normal session: results are published after the calculation.",
       "publicationDejaValidee": "Publication is already approved; the head of examinations can publish.",
       "attenteValidation": "Publication must first be approved by the head of the faculty.",
       "delaiNonFixe": "The deadline for requests has not been set yet.",
       "delaiRequetes": "The period for requests runs until {{date}}.",
       "rattrapageApresPublication": "The resit session is created after the normal session has been published.",
       "aucunAdmis": "No student is admitted to the resit.",
-      "aVenir": "Available in a later increment: the server does not serve this action yet."
+      "aVenir": "This action is not yet available in the application."
     },
     "completude": {
       "titre": "Completeness",
@@ -991,7 +991,7 @@
       "manquantes_one": "{{taux}} · {{count}} missing",
       "manquantes_other": "{{taux}} · {{count}} missing",
       "vide": "No exam in this session.",
-      "videTexte": "Exams are created from the students' registered programmes (RG-19).",
+      "videTexte": "Exams are created from the programmes of the registered students.",
       "tdComplets": "Complete",
       "tdManquants_one": "{{count}} missing mark",
       "tdManquants_other": "{{count}} missing marks"
@@ -1032,8 +1032,8 @@
         "HORS_BAREME_other": "{{matiere}} ({{count}} marks out of range).",
         "PROGRAMME_NON_VALIDE_one": "{{count}} student programme to approve before the calculation.",
         "PROGRAMME_NON_VALIDE_other": "{{count}} student programmes to approve before the calculation.",
-        "REGLE_NON_DEFINIE_one": "Credit transfer and progression awaiting the FSEG's decision (Q7).",
-        "REGLE_NON_DEFINIE_other": "Credit transfer and progression awaiting the FSEG's decision (Q7).",
+        "REGLE_NON_DEFINIE_one": "Credit transfer and progression: rule awaiting the faculty's decision.",
+        "REGLE_NON_DEFINIE_other": "Credit transfer and progression: rule awaiting the faculty's decision.",
         "EN_TETE_NON_RATTACHE_one": "{{matiere}} ({{count}} header with an unknown student number, ignored by the calculation).",
         "EN_TETE_NON_RATTACHE_other": "{{matiere}} ({{count}} headers with an unknown student number, ignored by the calculation)."
       }
@@ -1054,7 +1054,7 @@
       "titre": "Resit",
       "aria": "Resit session",
       "effectifs": "{{etudiants}} students, {{matieres}} courses",
-      "texte": "Students with a course not passed, or absent, in a teaching unit not validated are admitted to the resit for that course (RG-11).",
+      "texte": "Students with a course not passed, or absent, in a teaching unit not validated are admitted to the resit for that course.",
       "avantCalcul": "Students admitted to the resit are known once the results are calculated.",
       "creer": "Create the resit session",
       "ouvrir": "Open the resit session",
@@ -1111,7 +1111,7 @@
       "ue": "Unit {{code}} – {{intitule}} ({{credits}} credits)",
       "semestre": "{{formation}} – Semester {{semestre}} ({{credits}} credits)",
       "vide": "No calculated result.",
-      "videTexte": "Run the calculation from the session follow-up; the results appear here without any data entry."
+      "videTexte": "Results appear here as soon as the head of examinations has run the calculation of the session (\"Sessions and board\" screen)."
     },
     "colonnes": {
       "matricule": "Student no.",
@@ -1635,7 +1635,7 @@
       "avancement": "Production progress",
       "terminee": "The document “{{document}}” is ready.",
       "echec": "The document could not be produced",
-      "echecTexte": "Try again; if it keeps failing, report it to the IT unit."
+      "echecTexte": "Try again; if it keeps failing, inform the application administrator."
     },
     "apercu": {
       "titre": "Preview · Page 1",
@@ -1677,7 +1677,7 @@
       "parametres": "Parameters",
       "date": "Issued on",
       "auteur": "Issued by",
-      "empreinte": "SHA-256 fingerprint",
+      "empreinte": "File fingerprint",
       "ouvrir": "Open the archived PDF",
       "versionEntete": "Header version"
     },
@@ -1881,7 +1881,7 @@
         "ancienneValeur": "Old value",
         "nouvelleValeur": "New value",
         "motif": "Reason",
-        "adresseIp": "IP address"
+        "adresseIp": "Workstation address"
       },
       "actions": {
         "MOT_DE_PASSE_REINITIALISE": "Password reset",
@@ -1938,8 +1938,8 @@
         "valide": "{{lignes}} lines checked: no change made outside the application.",
         "ruptureTitre": "Journal changed outside the application",
         "rupture": {
-          "EMPREINTE": "Line no. {{ligne}} was changed directly in the database ({{lignes}} lines checked). Notify the administrator.",
-          "CHAINAGE": "The chain is broken at line no. {{ligne}}: a line was deleted or inserted directly in the database ({{lignes}} lines checked). Notify the administrator."
+          "EMPREINTE": "Line no. {{ligne}} was changed outside the application ({{lignes}} lines checked). Notify the administrator.",
+          "CHAINAGE": "The chain is broken at line no. {{ligne}}: a line was deleted or added outside the application ({{lignes}} lines checked). Notify the administrator."
         }
       },
       "sousTitre_one": "{{n}} operation recorded, read only: the log is never changed.",
@@ -1967,7 +1967,7 @@
     "titre": "Import a file",
     "historiqueLien": "Import history",
     "types": {
-      "ETUDIANTS": "Students – data migration",
+      "ETUDIANTS": "Students from the former application",
       "NOTES_TD": "Tutorial marks",
       "PARAMETRAGE": "Settings"
     },
@@ -2015,7 +2015,7 @@
       "aria": "Preview of the file rows",
       "differencesAria": "Changes compared with the data already saved",
       "ligne": "Row",
-      "formation": "Speciality",
+      "formation": "Level and speciality",
       "controle": "Check",
       "motif": "Reason",
       "acceptee": "Accepted",
@@ -2109,7 +2109,7 @@
     "ans_other": "{{count}} years",
     "nonInscrit": "Not registered this year",
     "actions": {
-      "importer": "Import (data migration)",
+      "importer": "Import from the former application",
       "secours": "Enter a missing student"
     },
     "vide": {
@@ -2265,8 +2265,8 @@
       "credits": "Credits earned",
       "validation": "Validation",
       "valides": "All validated",
-      "enAttente_one": "{{count}} credit awaiting validation",
-      "enAttente_other": "{{count}} credits awaiting validation",
+      "enAttente_one": "{{count}} credit to be validated by the head of examinations",
+      "enAttente_other": "{{count}} credits to be validated by the head of examinations",
       "frise": "Study record year by year",
       "creditsAnnee_one": "{{n}} credit earned",
       "creditsAnnee_other": "{{n}} credits earned",
@@ -2312,7 +2312,7 @@
       },
       "matriculePlaceholder": "E.g. 24EM0215C",
       "formatAttendu": "Expected format: 2 digits, EM, 4 digits, 1 letter (e.g. 24EM0215C)",
-      "matriculeExiste": "This student ID already exists",
+      "matriculeExiste": "This student ID is already assigned to a student",
       "matriculeOk": "Valid format · Unique student ID",
       "datePlaceholder": "DD/MM/YYYY",
       "sexes": {
@@ -2328,8 +2328,8 @@
       "motif": "Reason for the entry",
       "motifPlaceholder": "E.g. Missing from the migration file of 12/10/2026",
       "enregistrer": "Save (to validate)",
-      "succes": "{{nom}} ({{matricule}}) saved as an emergency entry, to be confirmed.",
-      "bandeau": "Emergency entry: this record will be confirmed when the data migration import contains this student ID.",
+      "succes": "{{nom}} ({{matricule}}) saved as an emergency entry: the head of examinations must now validate the record.",
+      "bandeau": "Emergency entry: it is validated by the head of examinations, never by its author. It will be confirmed when the import from the former application contains this student ID.",
       "valider": "Validate the emergency entry",
       "valide": "Emergency entry validated."
     },
@@ -2400,13 +2400,13 @@
       },
       "moratoire": "Payment extension",
       "moratoireValeur": "No. {{reference}} until {{date}}",
-      "moratoireNonValide": "No. {{reference}} (not approved)",
+      "moratoireNonValide": "No. {{reference}} (to be approved by the head of the faculty)",
       "retenues": "Withheld results",
       "retenueSession": "S{{semestre}} – {{session}}",
       "aucun": "None",
       "arriere": "Arrears of {{montant}} from previous years. A receipt can be credited to them (\"Year credited\").",
       "voirHistorique": "View all years",
-      "programme": "Programme to be generated and approved (É-22).",
+      "programme": "Programme of the year to be generated by the student records officer, then validated by the head of examinations (\"Academic path\" screen).",
       "ouvrirParcours": "Open the academic record",
       "retenuesNombre_one": "{{count}} session withheld",
       "retenuesNombre_other": "{{count}} sessions withheld"
@@ -2475,7 +2475,7 @@
       "fcfa": "FCFA",
       "date": "Payment date",
       "trancheImputee": "Instalment credited automatically",
-      "trancheDu": "UF{{tranche}} ({{libelle}})",
+      "trancheDu": "University fees, instalment {{tranche}} ({{libelle}})",
       "nouveauTotal": "New total paid",
       "totalSurDroits": "{{total}} / {{droits}}",
       "effet": {
@@ -2506,14 +2506,14 @@
       "demanderAnnulation": "Request cancellation",
       "validerAnnulation": "Approve cancellation",
       "raisons": {
-        "dejaDemandee": "A cancellation has already been requested and is awaiting approval.",
+        "dejaDemandee": "A cancellation has already been requested; it awaits approval by the head of the faculty.",
         "dejaAnnule": "This payment is already cancelled.",
         "aucuneDemande": "No cancellation has been requested for this payment."
       },
       "confirmationDemande": {
         "titre": "Request cancellation of receipt no. {{numero}}",
-        "consequences": "The payment is never deleted: it stays visible, struck through, with the reason. It keeps counting in the student's situation until the cancellation is approved.",
-        "succes": "Cancellation of receipt no. {{numero}} requested."
+        "consequences": "The payment is never deleted: it stays visible, struck through, with the reason. It counts in the student's situation until the head of the faculty approves the cancellation.",
+        "succes": "Cancellation of receipt no. {{numero}} requested: the head of the faculty must now approve it."
       },
       "confirmationValidation": {
         "titre": "Approve cancellation of receipt no. {{numero}}",
@@ -2526,8 +2526,8 @@
       "formation": "Programme",
       "statut": "Status",
       "arriere": "This student has arrears of {{montant}} from previous years. Registration is still possible.",
-      "redoublements": "The maximum number of repeated years is exceeded: the registration will be recorded but flagged \"to be approved\", and the student will not sit exams before that approval.",
-      "programme": "Programme to be generated and approved (É-22).",
+      "redoublements": "The maximum number of repeated years is exceeded: the registration will be recorded, but the head of the faculty must approve it. The student will not sit exams before that approval.",
+      "programme": "Programme of the year to be generated by the student records officer, then validated by the head of examinations (\"Academic path\" screen).",
       "bouton": "Register",
       "succes": "Registration for {{annee}} recorded."
     },
@@ -2591,7 +2591,7 @@
     "mention": {
       "seuilAtteint": "Threshold reached",
       "moratoire": "Extension no. {{reference}} until {{date}}",
-      "moratoireNonValide": "Extension no. {{reference}} not approved",
+      "moratoireNonValide": "Extension no. {{reference}} not approved by the head of the faculty",
       "aucunPaiement": "No payment",
       "seuilNonAtteint": "Threshold not reached",
       "preinscription": "Pre-registration slip not paid",
@@ -2610,7 +2610,7 @@
       "autorise": "Allowed to sit exams",
       "moratoire": "Payment extension",
       "moratoireValide": "No. {{reference}} until {{date}}",
-      "moratoireNonValide": "No. {{reference}} until {{date}} (not approved: no effect)",
+      "moratoireNonValide": "No. {{reference}} until {{date}} (no effect until the head of the faculty approves it)",
       "ouvrirSituation": "Open the student's situation"
     },
     "sousTitre_one": "{{count}} student registered in {{formation}}; semester {{semestre}} threshold: {{seuil}}.",
@@ -2649,7 +2649,7 @@
       "dispenses_one": "{{count}} exemption",
       "dispenses_other": "{{count}} exemptions",
       "valide": "Validated on {{date}} by {{auteur}}",
-      "aValider": "To validate — reserved for the exams officer",
+      "aValider": "To be validated by the head of examinations",
       "aGenerer": "Programme to generate",
       "utilisable": "Programme usable (no validation required)"
     },
@@ -2666,7 +2666,7 @@
         "HISTORIQUE": "Historical"
       },
       "annule": "Cancelled",
-      "enAttente": "Awaiting validation",
+      "enAttente": "To be validated by the head of examinations",
       "valider": "Validate",
       "valideSucces": "Credit {{code}} validated.",
       "annuler": "Cancel the credit",
@@ -2787,7 +2787,7 @@
       "compte_other": "{{count}} files · Year {{annee}}",
       "nouveau": "New payment extension",
       "annuler": "Cancel the extension",
-      "nonValide": "Not approved",
+      "nonValide": "Not approved (approval is up to the head of the faculty)",
       "colonnes": {
         "matricule": "Student ID",
         "nom": "Name",
@@ -2795,7 +2795,7 @@
         "reference": "Decision ref.",
         "date": "Date",
         "echeance": "Deadline",
-        "semestres": "Sem.",
+        "semestres": "Semesters",
         "montant": "Amount",
         "statut": "Status",
         "validePar": "Approved by",
@@ -2839,8 +2839,8 @@
       },
       "sousTitre_one": "{{count}} payment extension file in {{annee}}.",
       "sousTitre_other": "{{count}} payment extension files in {{annee}}.",
-      "sousTitreAttente_one": "{{count}} payment extension file in {{annee}}, {{attente}} awaiting validation.",
-      "sousTitreAttente_other": "{{count}} payment extension files in {{annee}}, {{attente}} of them awaiting validation.",
+      "sousTitreAttente_one": "{{count}} payment extension file in {{annee}}, {{attente}} of them to be approved by the head of the faculty.",
+      "sousTitreAttente_other": "{{count}} payment extension files in {{annee}}, {{attente}} of them to be approved by the head of the faculty.",
       "duDate": "of {{date}}"
     },
     "nouveau": {
@@ -2858,7 +2858,7 @@
       },
       "montant": "Deferred amount (FCFA)",
       "motif": "Reason",
-      "succes": "Payment extension no. {{reference}} recorded. It has no effect until it is approved."
+      "succes": "Payment extension no. {{reference}} recorded. It has no effect until the head of the faculty approves it."
     },
     "erreurs": {
       "echeanceAvantDecision": "The deadline cannot be earlier than the date of the decision."
@@ -2913,7 +2913,7 @@
     },
     "validee": "Marks validated by {{nom}} on {{date}}.",
     "correctionApresValidation": "Any correction requires a reason and is kept in the audit log.",
-    "terminee": "Entry finished by {{nom}} on {{date}}: the tutorial mark list has been printed. A correction reopens the entry and requires a new print.",
+    "terminee": "Entry finished by {{nom}} on {{date}}: the tutorial mark list has been printed. Next step: the head of examinations validates the tutorial marks. A correction reopens the entry and requires a new print.",
     "lectureSeule": {
       "anonymatLeve": "Anonymity has been lifted for the session of this course: tutorial marks can no longer be changed here.",
       "validee": "Tutorial marks are validated: only the examinations officer can still correct them, with a reason.",
@@ -2931,7 +2931,7 @@
     },
     "notifications": {
       "validee": "Tutorial marks validated.",
-      "terminee": "Entry finished: the tutorial mark list has been generated.",
+      "terminee": "Entry finished: the tutorial mark list has been generated. Next step: the head of examinations validates the tutorial marks.",
       "listeTelechargee": "TD marks list downloaded.",
       "listeEnPreparation": "The list is being prepared: it will be available in the editions centre."
     },
@@ -2982,7 +2982,7 @@
       "sansIntervalle": "Range not set",
       "compteurs": "{{inscrits}} registered · {{saisis}} headers entered · {{restants}} remaining"
     },
-    "terminee": "Entry finished on {{date}} by {{nom}}: the anonymous number – student ID – name list has been printed. Any new header reopens the entry and requires a new print.",
+    "terminee": "Entry finished on {{date}} by {{nom}}. Next step: the head of examinations prints the control list, then another script header operator checks the links. Any new header reopens the entry and cancels this check.",
     "raisons": {
       "etat": "Headers can only be entered while the session is open or in entry, before the marks are validated.",
       "separation": "You entered marks for this exam: its headers must be entered by another operator (separation of duties).",
@@ -2990,13 +2990,13 @@
       "listeNonImprimee": "Finish the entry first: the control list must be printed before checking."
     },
     "notifications": {
-      "terminee": "Entry finished: the confidential list has been generated.",
+      "terminee": "Entry finished. Next step: another script header operator checks the links against the control list.",
       "listeTelechargee": "Control list downloaded.",
       "listeEnPreparation": "The list is being prepared: it will be available in the editions centre."
     },
     "terminer": {
       "titre": "Finish header entry for {{code}}",
-      "consequences": "The anonymous number – student ID – name list \"CONFIDENTIAL — Examinations officer\" will be generated and downloaded. Entry is closed only after this generation; any reprint is logged. Authorised students still without a header: {{restants}}."
+      "consequences": "The confidential anonymous number – student ID – name list will be ordered; only the head of examinations can download it. Entry closes without waiting for this document; any reprint is logged. Authorised students still without a header: {{restants}}."
     },
     "saisie": {
       "aria": "Header being entered",
@@ -3091,9 +3091,9 @@
       "titre": "Control list",
       "confidentiel": "CONFIDENTIAL",
       "imprimer": "Print the anonymous no. + student ID + name control list",
-      "pointer": "Links checked",
+      "pointer": "Check the links",
       "dejaPointe": "Links checked on {{date}} by {{nom}}.",
-      "confirmationTitre": "Links checked for {{code}}",
+      "confirmationTitre": "Check the links of {{code}}",
       "confirmationTexte": "You confirm that you compared the printed control list with the script headers, one by one. This check is logged under your name.",
       "pointe": "Link check saved.",
       "derniere": "Download the list of {{date}}"
@@ -3149,7 +3149,7 @@
     "doubleSaisie": "Double entry (marks < 10 or ≥ 18)",
     "allerA": {
       "libelle": "Go to no.",
-      "exemple": "e.g. AN-0108",
+      "exemple": "e.g. 0108",
       "introuvable": "Number not found."
     },
     "colonnes": {
@@ -3176,18 +3176,18 @@
       "effacement": "A saved mark cannot be erased: correct it or mark the script absent."
     },
     "lectureSeule": {
-      "close": "Entry is closed. Corrections go through the examinations officer.",
+      "close": "Entry is closed. To correct a mark, the head of examinations sends the exam back to entry; after de-anonymisation, make a correction request.",
       "separation": "You entered the headers of this exam: its marks must be entered by another operator (separation of duties).",
       "consultation": "Read only: your profile does not allow entering marks."
     },
-    "terminee": "Entry finished: the anonymity number – mark control list has been ordered. A correction reopens the entry and requires a new print.",
+    "terminee": "Entry finished: the anonymous number – mark control list has been ordered. Next step: the head of examinations checks the marks against the report sheet. A correction reopens the entry and cancels this check.",
     "raisons": {
       "sansNote_one": "{{count}} script still has no mark.",
       "sansNote_other": "{{count}} scripts still have no mark.",
       "excelIndisponible": "Excel export of this list is not offered yet: use the PDF print."
     },
     "notifications": {
-      "terminee": "Entry finished: the anonymous number – mark list has been generated.",
+      "terminee": "Entry finished: the anonymous number – mark control list has been ordered. Next step: the head of examinations checks the marks against the report sheet.",
       "listeTelechargee": "Control list downloaded.",
       "listeEnPreparation": "The list is being prepared: it will be available in the editions centre."
     },
@@ -3244,7 +3244,7 @@
       "fiche": "Sheet {{reference}}",
       "pointee": "Checked",
       "enAttente": "Pending",
-      "refRequise": "Sheet ref. required"
+      "refRequise": "Report sheet reference to enter"
     },
     "statuts": {
       "LEVE": "Anonymity lifted",
@@ -3262,7 +3262,7 @@
       "controlerPretes_other": "Mark the ready exams as checked ({{count}})",
       "renvoyer": "Send back to entry",
       "corriger": "Correct",
-      "pointerNotes": "Marks checked against the report sheet",
+      "pointerNotes": "Check the marks against the report sheet",
       "lever": "Lift anonymity"
     },
     "raisons": {
@@ -3282,7 +3282,7 @@
       "compteurs": "{{copies}} scripts · {{notees}} marked · {{absentes}} absent · {{sansNote}} unmarked",
       "pointages": "Double check",
       "associationsPointees": "Links checked on {{date}} by {{nom}}.",
-      "associationsAPointer": "Links to be checked by the header operator (\"Script headers\" screen).",
+      "associationsAPointer": "Links to be checked by a script header operator who did not enter them (\"Script headers\" screen).",
       "notesPointees": "Marks checked against report sheet {{reference}} on {{date}} by {{nom}}.",
       "reference": "Reference of the lecturer's report sheet",
       "referenceExemple": "e.g. FR-2027-014",
@@ -3369,7 +3369,7 @@
       "dejaFormations": "Year {{annee}} already has programmes: copying only applies to an empty year.",
       "validerOuverture": "Validate the opening",
       "cloturer": "Close the year",
-      "noteValidation": "« Validate the opening » and « Close the year » require the right to validate academic years.",
+      "noteValidation": "The head of the faculty validates the opening and the closing of a year. They never validate the opening of a year they created.",
       "vide": {
         "titre": "No academic year",
         "texte": "Create the first year to enter its curricula."
@@ -3379,7 +3379,7 @@
         "debut": "Start date",
         "fin": "End date"
       },
-      "creee": "Year {{annee}} is created, in preparation.",
+      "creee": "Year {{annee}} is created, in preparation: the head of the faculty must validate its opening.",
       "dupliquee": "The curricula of {{source}} are copied into {{annee}}.",
       "validee": "The opening of year {{annee}} is validated.",
       "cloturee": "Year {{annee}} is closed.",
@@ -3466,14 +3466,14 @@
       "cetteMatiere": "this subject",
       "sansTd": "No tutorial",
       "figee": "Marks exist for {{code}}: credits, weighting and tutorial mode can no longer be changed.",
-      "aideTd": "A subject at 100 % exam has no tutorial mark. Teachers are assigned in <lien>Teaching assignments</lien>.",
+      "aideTd": "A subject marked 100 % on the exam has no tutorial mark. Teachers are assigned in <lien>Teaching assignments</lien>.",
       "sansResponsable": "No lead teacher",
       "colonnes": {
         "code": "Code",
         "libelle": "Title",
-        "ee": "%Exam",
-        "td": "%Tut.",
-        "tpe": "%PW",
+        "ee": "Exam (%)",
+        "td": "Tutorial (%)",
+        "tpe": "Personal work (%)",
         "credits": "Credits",
         "enseignant": "Teacher"
       },
@@ -3482,9 +3482,9 @@
         "intitule": "Title",
         "intituleEn": "English title",
         "credits": "Credits",
-        "ee": "% Exam",
-        "td": "% Tutorial",
-        "tpe": "% Personal work",
+        "ee": "Weight of the exam (%)",
+        "td": "Weight of tutorials (%)",
+        "tpe": "Weight of personal work (%)",
         "total": "Total",
         "mode": "Tutorial mode"
       },
@@ -3509,7 +3509,7 @@
   "e04": {
     "titre": "Assessment rules",
     "titreAnnee": "Assessment rules {{annee}}",
-    "aConfirmer": "To be confirmed ({{questions}})",
+    "aConfirmer": "Provisional value, to be confirmed by the faculty",
     "statuts": {
       "BROUILLON": "Draft",
       "EN_VIGUEUR": "In force",
@@ -3522,11 +3522,11 @@
     "enregistrerBrouillon": "Save the draft",
     "soumettre": "Submit for validation",
     "brouillonEnregistre": "The draft is saved.",
-    "soumise": "The version is submitted for validation.",
+    "soumise": "The version is submitted: the head of examinations must now validate it.",
     "validee": "Version {{version}} is in force; the previous one is kept.",
     "aucunJeu": {
       "titre": "No rule set for {{annee}}",
-      "texte": "The rule set of the year is created with the academic year. Contact the administrator."
+      "texte": "The student records officer creates it by loading the settings workbook (\"Settings by Excel file\" screen); the head of examinations then validates it."
     },
     "raisons": {
       "anneeCloturee": "The year is closed: its rules can no longer be changed.",
@@ -3555,7 +3555,7 @@
       "saisieTd": "Tutorial marks entered by teachers"
     },
     "resumes": {
-      "td": "Attendance /{{presence}} · CA /{{cc}}",
+      "td": "Attendance /{{presence}} · Continuous assessment /{{cc}}",
       "arrondi_one": "{{count}} decimal",
       "arrondi_other": "{{count}} decimals",
       "bareme_one": "{{count}} band ({{premiere}} to {{derniere}})",
@@ -3625,7 +3625,7 @@
       "titre": "Test a rule",
       "simulateur": "Simulator",
       "choisirMatiere": "Choose a subject of the curriculum",
-      "ponderation": "{{ee}} % exam / {{td}} % tutorial",
+      "ponderation": "Exam {{ee}} % / tutorial {{td}} %",
       "presence": "Attendance (/{{max}})",
       "controleContinu": "Continuous assessment (/{{max}})",
       "examen": "Exam (/20)",
@@ -3680,8 +3680,8 @@
     },
     "rolesCourts": {
       "RESPONSABLE": "Lead",
-      "CO_INTERVENANT": "Co-t.",
-      "CHARGE_TD": "Tut."
+      "CO_INTERVENANT": "Co-teacher",
+      "CHARGE_TD": "Tutorials"
     },
     "statuts": {
       "PROPOSEE": "Proposed",
@@ -3764,7 +3764,7 @@
       "titre": "Teaching assignments",
       "reprendre": "Copy the assignments of {{annee}}",
       "reprendreConfirmer": "Copy the assignments",
-      "repriseConsequences": "The validated assignments of {{source}} are proposed for the same subjects in {{cible}}. They still have to be validated; the assignments of {{source}} do not change.",
+      "repriseConsequences": "The validated assignments of {{source}} are proposed for the same subjects in {{cible}}. The head of the faculty must validate them; the assignments of {{source}} do not change.",
       "validerSelection": "Validate the selection",
       "annee": "Year",
       "choisirFormation": "Choose a specialisation",
@@ -3791,14 +3791,14 @@
       "compteSansResponsable_other": "{{n}} without a lead teacher",
       "compteAValider_one": "{{n}} assignment to validate",
       "compteAValider_other": "{{n}} assignments to validate",
-      "repriseFaite_one": "{{n}} assignment of {{annee}} is copied, to be validated.",
-      "repriseFaite_other": "{{n}} assignments of {{annee}} are copied, to be validated.",
+      "repriseFaite_one": "{{n}} assignment of {{annee}} is copied, to be validated by the head of the faculty.",
+      "repriseFaite_other": "{{n}} assignments of {{annee}} are copied, to be validated by the head of the faculty.",
       "sousTitre_one": "{{n}} subject in {{formation}}; {{avec}} with a lead teacher.",
       "sousTitre_other": "{{n}} subjects in {{formation}}; {{avec}} with a lead teacher.",
       "sousTitreSans_one": "{{n}} still has no lead teacher.",
       "sousTitreSans_other": "{{n}} still have no lead teacher.",
-      "sousTitreAValider_one": "{{n}} assignment awaits validation.",
-      "sousTitreAValider_other": "{{n}} assignments await validation.",
+      "sousTitreAValider_one": "{{n}} assignment awaits validation by the head of the faculty.",
+      "sousTitreAValider_other": "{{n}} assignments await validation by the head of the faculty.",
       "sousTitreFormations_one": "{{n}} programme in {{annee}}.",
       "sousTitreFormations_other": "{{n}} programmes in {{annee}}."
     },
@@ -3818,8 +3818,8 @@
       "dateDebut": "Start date",
       "autresSpecialites_one": "Also assign in the other {{niveau}} specialisation that has this subject",
       "autresSpecialites_other": "Also assign in the {{n}} other {{niveau}} specialisations that have this subject",
-      "proposee_one": "The assignment is proposed; it awaits validation.",
-      "proposee_other": "{{n}} assignments are proposed; they await validation."
+      "proposee_one": "The assignment is proposed; the head of the faculty must validate it.",
+      "proposee_other": "{{n}} assignments are proposed; the head of the faculty must validate them."
     },
     "matiere": {
       "aucune": "No teacher assigned to this subject.",
@@ -4029,7 +4029,7 @@
     },
     "notifications": {
       "brouillon": "Draft saved.",
-      "soumise": "Version submitted for approval.",
+      "soumise": "Version submitted: the Dean must now approve it.",
       "validee": "Version {{version}} approved."
     },
     "statuts": {
@@ -4174,8 +4174,8 @@
       "applique_one": "The settings are applied: {{n}} item saved.",
       "applique_other": "The settings are applied: {{n}} items saved.",
       "appliqueTitre": "Settings applied",
-      "appliqueTexte_one": "{{n}} item was saved in a single operation. The validations requested await their officers.",
-      "appliqueTexte_other": "{{n}} items were saved in a single operation. The validations requested await their officers.",
+      "appliqueTexte_one": "{{n}} item was saved in a single operation. The assessment rules are to be validated by the head of examinations; the assignments and the profiles requiring validation, by the head of the faculty.",
+      "appliqueTexte_other": "{{n}} items were saved in a single operation. The assessment rules are to be validated by the head of examinations; the assignments and the profiles requiring validation, by the head of the faculty.",
       "abandonne": "This loading was abandoned: nothing was saved.",
       "nouveau": "Load another workbook",
       "introuvable": "This loading does not exist or is no longer available.",
@@ -4237,6 +4237,507 @@
       "suite_other": "… and {{count}} more rows in the file.",
       "aucuneFeuille": "Tick at least one part to include."
     }
+  },
+  "aide": {
+    "e03": {
+      "nouvelleAnnee": {
+        "quoi": "Creates an academic year, in the \"In preparation\" state.",
+        "effet": "Nothing can be recorded in it yet: no registration, mark or session.",
+        "qui": "The student records officer.",
+        "ensuite": "Copy the curricula of a previous year, then have the head of the faculty validate the opening."
+      },
+      "reprendreMaquettes": {
+        "quoi": "Copies the programmes, units, subjects and weights of a previous year into the year in preparation.",
+        "avant": "The year in preparation must not have any programme yet.",
+        "effet": "No mark is copied. The curricula of the original year do not change.",
+        "qui": "The student records officer."
+      },
+      "validerOuverture": {
+        "quoi": "Opens the year: registrations, marks and sessions can be recorded in it.",
+        "avant": "Only one year is open at a time: the previous one must be closed.",
+        "qui": "The head of the faculty, never the person who created the year."
+      },
+      "cloturer": {
+        "quoi": "Closes the year: no registration, mark or curriculum can be changed in it any more.",
+        "avant": "All sessions of the year must be locked. A reason is required.",
+        "effet": "Documents and consultation remain available.",
+        "qui": "The head of the faculty."
+      },
+      "validerMaquette": {
+        "quoi": "Checks the curriculum of the programme and records it as validated.",
+        "avant": "Each unit must contain at least one subject.",
+        "effet": "A gap between the credits of a unit and those of its subjects is reported and prevents validation.",
+        "qui": "The student records officer."
+      }
+    },
+    "e04": {
+      "enregistrerBrouillon": {
+        "quoi": "Saves your changes to the assessment rules without applying them.",
+        "effet": "Calculations keep using the version in force.",
+        "qui": "The student records officer.",
+        "ensuite": "Submit the version when it is ready."
+      },
+      "soumettre": {
+        "quoi": "Sends the version of the rules for validation.",
+        "effet": "The version can no longer be changed.",
+        "qui": "The student records officer.",
+        "ensuite": "The head of examinations validates the version."
+      },
+      "valider": {
+        "quoi": "Puts the submitted version of the assessment rules into force.",
+        "effet": "The next result calculations use this version.",
+        "qui": "The head of examinations, never the author of the version."
+      },
+      "tester": {
+        "quoi": "Calculates an example with the rules shown, to check a setting.",
+        "effet": "Nothing is saved."
+      }
+    },
+    "e05": {
+      "modele": {
+        "quoi": "Downloads the Excel workbook to fill in for the chosen import type."
+      },
+      "deposer": {
+        "quoi": "Sends the completed file for analysis.",
+        "effet": "Nothing is written: each line is checked, then marked accepted or rejected.",
+        "qui": "The student records officer for students; the script header operator for tutorial marks."
+      },
+      "importer": {
+        "quoi": "Saves the accepted lines of the file.",
+        "avant": "Match the required columns, then tick \"I have checked the preview\".",
+        "effet": "For tutorial marks, a single rejected line blocks the whole import.",
+        "ensuite": "Download the rejected lines, correct them, then import them again."
+      },
+      "abandonner": {
+        "quoi": "Abandons this import.",
+        "effet": "Nothing is written."
+      }
+    },
+    "e06": {
+      "importer": {
+        "quoi": "Opens the import wizard for students from the former application.",
+        "effet": "New students are not imported: they are created by pre-registration.",
+        "qui": "The student records officer."
+      },
+      "secours": {
+        "quoi": "Records a former student missing from the import, so that their registration is not blocked.",
+        "effet": "The record will be confirmed when the import from the former application contains its student ID.",
+        "qui": "The student records officer.",
+        "ensuite": "The head of examinations validates the record."
+      },
+      "validerSecours": {
+        "quoi": "Validates a record created as an emergency entry.",
+        "qui": "The head of examinations, never the author of the entry."
+      }
+    },
+    "e07": {
+      "inscrire": {
+        "quoi": "Registers the student in a programme of the open year, with their status.",
+        "effet": "A student has only one registration per year.",
+        "qui": "The student records officer.",
+        "ensuite": "The student records officer generates the student's programme in the \"Academic path\" screen."
+      },
+      "enregistrerRecu": {
+        "quoi": "Records a bank payment receipt of the student.",
+        "avant": "The same receipt can be recorded only once.",
+        "effet": "The instalment is allocated automatically and the student's situation is updated.",
+        "qui": "The student records officer."
+      },
+      "demanderAnnulation": {
+        "quoi": "Requests the cancellation of a receipt recorded by mistake, with a reason.",
+        "effet": "The receipt still counts until the cancellation is approved. It is never deleted.",
+        "qui": "The student records officer.",
+        "ensuite": "The head of the faculty approves the cancellation."
+      },
+      "validerAnnulation": {
+        "quoi": "Approves the requested cancellation: the receipt no longer counts.",
+        "effet": "The receipt stays visible, struck through, with its reason.",
+        "qui": "The head of the faculty, never the person who requested the cancellation."
+      },
+      "documents": {
+        "quoi": "Prints the student's certificate of enrolment or transcript.",
+        "avant": "The certificate requires the first instalment paid or a payment extension. The transcript requires fees fully paid.",
+        "qui": "The student records officer."
+      }
+    },
+    "e08": {
+      "exporter": {
+        "quoi": "Exports to Excel the displayed list of students allowed or not allowed to sit exams.",
+        "effet": "A payment extension not approved does not allow the student to sit exams."
+      }
+    },
+    "e09": {
+      "importer": {
+        "quoi": "Imports the tutorial marks of a subject from an Excel file.",
+        "effet": "A single rejected line blocks the whole import.",
+        "qui": "The script header operator."
+      },
+      "enregistrer": {
+        "quoi": "Saves the tutorial marks entered in the grid.",
+        "effet": "Changing a mark already entered requires a reason.",
+        "qui": "The script header operator or the teacher of the subject."
+      },
+      "imprimer": {
+        "quoi": "Orders the tutorial mark list of the subject.",
+        "effet": "The document is made available in the documents centre."
+      },
+      "terminer": {
+        "quoi": "Declares the entry of the tutorial marks of the subject finished.",
+        "avant": "Each student of the subject must have their tutorial mark.",
+        "effet": "The tutorial mark list is ordered. A correction reopens the entry.",
+        "ensuite": "The head of examinations validates the tutorial marks."
+      },
+      "valider": {
+        "quoi": "Validates the tutorial marks of the subject.",
+        "avant": "The entry must be finished and no mark may be missing.",
+        "effet": "Only the head of examinations can still correct these marks.",
+        "qui": "The head of examinations, never the author of the marks."
+      }
+    },
+    "e10": {
+      "plage": {
+        "quoi": "Records the first and last number of the exam booklets.",
+        "effet": "A number entered outside the range is saved but flagged. The application assigns no number.",
+        "qui": "The script header operator."
+      },
+      "saisirEnTete": {
+        "quoi": "Links the anonymous number of a script to the student ID written on its header.",
+        "avant": "The student's programme must be validated.",
+        "effet": "The first header moves the session to entry.",
+        "qui": "The script header operator. They will not enter the marks of this exam."
+      },
+      "annuler": {
+        "quoi": "Cancels a wrong link between a number and a student ID, with a reason.",
+        "avant": "Not possible if the script already has a mark.",
+        "effet": "The link stays visible and the number can be entered again. Header entry is reopened.",
+        "qui": "The head of examinations."
+      },
+      "rattacher": {
+        "quoi": "Attaches to a student a header whose student ID was not recognised.",
+        "effet": "Header entry is reopened and the link check must be done again.",
+        "qui": "The head of examinations."
+      },
+      "terminer": {
+        "quoi": "Declares the header entry of the exam finished.",
+        "effet": "The confidential control list is ordered; only the head of examinations can download it.",
+        "qui": "The script header operator.",
+        "ensuite": "Another script header operator checks the links."
+      },
+      "imprimerListe": {
+        "quoi": "Orders the confidential list of anonymous numbers, student IDs and names of the exam.",
+        "effet": "Each print is recorded in the audit log.",
+        "qui": "The head of examinations."
+      },
+      "pointerAssociations": {
+        "quoi": "Confirms that the control list was compared with the scripts, header by header.",
+        "avant": "Header entry must be finished.",
+        "qui": "A script header operator who neither entered nor finished these headers.",
+        "ensuite": "Once the marks are also checked, the head of examinations marks the exam as checked."
+      }
+    },
+    "e11": {
+      "saisir": {
+        "quoi": "Saves the mark of each script, identified only by its anonymous number.",
+        "effet": "A correction after the end of entry reopens the entry and cancels the mark check.",
+        "qui": "The mark entry operator, if they have not seen the correspondence of this exam's scripts."
+      },
+      "imprimer": {
+        "quoi": "Orders the control list of anonymous numbers and marks of the exam.",
+        "effet": "The document is made available in the documents centre."
+      },
+      "terminer": {
+        "quoi": "Declares the mark entry of the exam finished.",
+        "avant": "Each script must have a mark or be marked absent.",
+        "effet": "The control list of anonymous numbers and marks is ordered.",
+        "qui": "The mark entry operator.",
+        "ensuite": "The head of examinations checks the marks against the report sheet."
+      }
+    },
+    "e12": {
+      "pointerNotes": {
+        "quoi": "Confirms that the marks entered were compared with the teacher's report sheet.",
+        "avant": "Mark entry must be finished. Enter the reference of the sheet.",
+        "qui": "The head of examinations, if they entered no mark of the exam.",
+        "ensuite": "Once the links are also checked, mark the exam as checked."
+      },
+      "controler": {
+        "quoi": "Marks the exam as checked: its entry is closed.",
+        "avant": "Headers and marks must be finished, each script marked or absent.",
+        "effet": "The session becomes \"Checked\" when all its exams are.",
+        "qui": "The head of examinations."
+      },
+      "renvoyer": {
+        "quoi": "Reopens the mark entry of an exam to correct it, with a reason.",
+        "avant": "Not possible after the exam's de-anonymisation.",
+        "effet": "The session goes back to entry. The checks must be done again.",
+        "qui": "The head of examinations."
+      },
+      "corriger": {
+        "quoi": "Corrects the mark of a script, with a reason.",
+        "effet": "The previous mark stays in the history. The mark check must be done again.",
+        "qui": "The mark entry operator."
+      },
+      "imprimerListe": {
+        "quoi": "Orders the list of anonymous numbers and marks, to compare with the report sheet."
+      },
+      "lever": {
+        "quoi": "Links the marks to the students for the whole session.",
+        "avant": "All exams must be checked, with both checks done. A reason and the word LEVER are required.",
+        "effet": "A later correction goes through a correction request, recorded in the audit log.",
+        "qui": "The head of examinations.",
+        "ensuite": "The head of examinations calculates the results (\"Sessions and board\" screen)."
+      }
+    },
+    "e13": {
+      "nouvelleSession": {
+        "quoi": "Creates the normal session of a semester of the open year.",
+        "effet": "An exam is created for each subject in the programmes of the registered students.",
+        "qui": "The head of examinations.",
+        "ensuite": "The operators enter the script headers, then the marks."
+      },
+      "calculer": {
+        "quoi": "Calculates the results of the session with the assessment rules in force.",
+        "avant": "Anonymity must be lifted. A missing mark blocks the calculation, and nothing is saved.",
+        "effet": "A new calculation replaces the results; the previous run is kept.",
+        "qui": "The head of examinations.",
+        "ensuite": "Check the results in the \"Results\" screen."
+      },
+      "creerRattrapage": {
+        "quoi": "Creates the resit session of the semester, with one exam per subject concerned.",
+        "avant": "The normal session must be published and have at least one student admitted to the resit.",
+        "qui": "The head of examinations."
+      }
+    },
+    "e14": {
+      "imprimer": {
+        "quoi": "Prints the results shown.",
+        "qui": "The head of examinations."
+      }
+    },
+    "e17": {
+      "genererPdf": {
+        "quoi": "Produces the chosen document as a PDF, with the institution's header in force.",
+        "effet": "The document is prepared, then offered for download."
+      },
+      "excel": {
+        "quoi": "Produces the same data in an Excel workbook.",
+        "effet": "An Excel file is never a final edition."
+      },
+      "definitif": {
+        "quoi": "Produces the official version of the document, without the \"PROVISIONAL\" mention.",
+        "avant": "For a mark report, the session must be deliberated or published.",
+        "effet": "The document receives a reference and a fingerprint, then it is archived."
+      },
+      "verifier": {
+        "quoi": "Finds an issued document from the reference printed on it.",
+        "effet": "You can compare the paper with the archived PDF."
+      }
+    },
+    "e19": {
+      "affecter": {
+        "quoi": "Proposes a teacher for a subject, with their role and teaching hours.",
+        "effet": "The assignment has no effect until it is validated.",
+        "qui": "The student records officer.",
+        "ensuite": "The head of the faculty validates the assignment."
+      },
+      "reprendre": {
+        "quoi": "Proposes for the year the validated assignments of a previous year, on the same subjects.",
+        "effet": "The assignments of the previous year do not change.",
+        "qui": "The student records officer.",
+        "ensuite": "The head of the faculty validates the proposed assignments."
+      },
+      "valider": {
+        "quoi": "Validates the proposed assignments you ticked.",
+        "qui": "The head of the faculty, never the person who proposed them."
+      },
+      "refuser": {
+        "quoi": "Rejects the proposed assignments you ticked, with a reason.",
+        "effet": "They are cancelled and stay visible in the history.",
+        "qui": "The head of the faculty."
+      }
+    },
+    "e20": {
+      "nouveauCompte": {
+        "quoi": "Creates an agent's account and gives them their profiles.",
+        "effet": "The head of examinations and board secretary profiles have no effect before validation.",
+        "qui": "The application administrator. Nobody gives a profile to themselves.",
+        "ensuite": "The head of the faculty validates the profiles that require it."
+      },
+      "validerProfil": {
+        "quoi": "Makes a profile, or a combination of profiles, awaiting validation effective.",
+        "qui": "The head of the faculty, never the person who gave the profile nor its holder."
+      },
+      "reinitialiser": {
+        "quoi": "Replaces an agent's password with a temporary password.",
+        "effet": "The temporary password is shown only once; the agent changes it at their next login.",
+        "qui": "The application administrator."
+      },
+      "verifierJournal": {
+        "quoi": "Checks that each audit log line is intact and linked to the previous one.",
+        "effet": "A break reveals a change made outside the application."
+      }
+    },
+    "e21": {
+      "enregistrerBrouillon": {
+        "quoi": "Saves the new version of the header and footer, without applying it.",
+        "effet": "Documents keep the version in force until the new one is approved.",
+        "qui": "The student records officer."
+      },
+      "soumettre": {
+        "quoi": "Sends the version for approval, with its effective date.",
+        "effet": "The version can no longer be changed.",
+        "qui": "The student records officer.",
+        "ensuite": "The head of the faculty (Dean) approves the version."
+      },
+      "valider": {
+        "quoi": "Puts the submitted version into force from its effective date.",
+        "effet": "Documents issued afterwards carry it. Final documents already archived do not change.",
+        "qui": "The head of the faculty (Dean), never the author of the version."
+      }
+    },
+    "e22": {
+      "generer": {
+        "quoi": "Builds the student's programme for the year, from their programme of study and prior credits.",
+        "effet": "Prior credits are never deleted.",
+        "qui": "The student records officer.",
+        "ensuite": "Except for a new student, the head of examinations then validates the programme."
+      },
+      "ajouterDette": {
+        "quoi": "Adds to the programme a lower-level subject the student still has to pass.",
+        "avant": "Only for a student with conditional progression, within the limits set by the rules.",
+        "qui": "The student records officer."
+      },
+      "valider": {
+        "quoi": "Validates the student's programme.",
+        "effet": "The student can then receive their anonymous numbers.",
+        "qui": "The head of examinations, never the person who prepared the programme."
+      },
+      "rouvrir": {
+        "quoi": "Reopens a validated programme to change it.",
+        "avant": "Not possible if scripts are already recorded for the student.",
+        "effet": "The student receives no anonymous number until a new validation.",
+        "qui": "The head of examinations."
+      },
+      "saisirAcquis": {
+        "quoi": "Records a subject passed before the application, with the reference of its report.",
+        "effet": "The prior credit has no effect until it is validated.",
+        "qui": "The student records officer.",
+        "ensuite": "The head of examinations validates the prior credit."
+      },
+      "validerAcquis": {
+        "quoi": "Validates a historical prior credit: the subject no longer has to be retaken.",
+        "qui": "The head of examinations, never the author of the entry."
+      },
+      "annulerAcquis": {
+        "quoi": "Cancels a wrong prior credit, with a reason.",
+        "effet": "The prior credit stays visible, marked cancelled.",
+        "qui": "The head of examinations."
+      }
+    },
+    "e25": {
+      "nouveau": {
+        "quoi": "Records a payment extension granted by the Dean's decision.",
+        "effet": "The extension has no effect until it is approved.",
+        "qui": "The student records officer.",
+        "ensuite": "The head of the faculty approves the extension."
+      },
+      "valider": {
+        "quoi": "Makes the extension effective: the student may sit exams until the due date, without reaching the payment threshold.",
+        "effet": "Their results stay withheld until the payment is settled.",
+        "qui": "The head of the faculty, never the author of the entry."
+      },
+      "refuser": {
+        "quoi": "Rejects the extension, with a reason: it has no effect.",
+        "qui": "The head of the faculty."
+      },
+      "annuler": {
+        "quoi": "Cancels an extension, with a reason: it no longer allows sitting exams.",
+        "effet": "The extension is not deleted: it becomes \"Cancelled\".",
+        "qui": "The head of the faculty."
+      }
+    },
+    "e27": {
+      "telecharger": {
+        "quoi": "Downloads the year's settings workbook, blank or filled with the saved settings.",
+        "ensuite": "Fill it in with Excel on your computer, then load it here."
+      },
+      "charger": {
+        "quoi": "Sends the completed workbook for analysis.",
+        "effet": "Nothing is written: the analysis checks codes, lists and duplicates."
+      },
+      "appliquer": {
+        "quoi": "Saves the whole content of the workbook in a single operation.",
+        "avant": "The workbook must contain no error.",
+        "effet": "Rules await validation by the head of examinations; assignments and profiles, by the head of the faculty.",
+        "qui": "The student records officer or the application administrator."
+      },
+      "abandonner": {
+        "quoi": "Abandons this workbook.",
+        "effet": "Nothing is written."
+      }
+    }
+  },
+  "parcours": {
+    "epreuve": {
+      "titre": "Steps of the exam",
+      "etapes": {
+        "enTetes": {
+          "libelle": "Headers entered and finished",
+          "qui": "Script header operator"
+        },
+        "associations": {
+          "libelle": "Links checked",
+          "qui": "Another script header operator, who did not enter them"
+        },
+        "notes": {
+          "libelle": "Marks entered and finished",
+          "qui": "Mark entry operator, who has not seen the correspondence"
+        },
+        "notesPointees": {
+          "libelle": "Marks checked against the report sheet",
+          "qui": "Head of examinations, if they entered no mark of the exam"
+        },
+        "controlee": {
+          "libelle": "Exam checked",
+          "qui": "Head of examinations"
+        },
+        "anonymatLeve": {
+          "libelle": "Anonymity lifted",
+          "qui": "Head of examinations"
+        },
+        "resultatsCalcules": {
+          "libelle": "Results calculated",
+          "qui": "Head of examinations"
+        }
+      },
+      "etat": {
+        "fait": "Done",
+        "enCours": "In progress",
+        "aVenir": "To come",
+        "bloque": "Blocked"
+      }
+    },
+    "ensuite": {
+      "finEnTetes": "Next step: another script header operator checks the links against the control list.",
+      "finNotesTd": "Next step: the head of examinations validates the tutorial marks of the subject.",
+      "finNotes": "Next step: the head of examinations checks the marks against the report sheet.",
+      "pointageAssociations": "Next step: once the marks are also checked, the head of examinations marks the exam as checked.",
+      "pointageNotes": "Next step: once the links are also checked, the head of examinations marks the exam as checked.",
+      "controle": "Next step: once all exams are checked, the head of examinations lifts anonymity.",
+      "levee": "Next step: the head of examinations calculates the results (\"Sessions and board\" screen).",
+      "calcul": "Next step: the head of examinations checks the results in the \"Results\" screen.",
+      "demandeAnnulationRecu": "Next step: the head of the faculty approves the cancellation of the receipt.",
+      "moratoire": "Next step: the head of the faculty approves the extension; it has no effect before.",
+      "propositionAffectation": "Next step: the head of the faculty validates the proposed assignment.",
+      "soumissionRegles": "Next step: the head of examinations validates the version of the assessment rules.",
+      "soumissionEtablissement": "Next step: the head of the faculty (Dean) approves the version of the header and footer.",
+      "attributionProfil": "Next step: the head of the faculty validates this profile; it has no effect before.",
+      "saisieSecours": "Next step: the head of examinations validates the emergency record.",
+      "generationProgramme": "Next step: except for a new student, the head of examinations validates the programme.",
+      "saisieAcquis": "Next step: the head of examinations validates the historical prior credit."
+    },
+    "quatreYeux": "A validation is always made by someone other than the person who entered or proposed the data.",
+    "separation": "Whoever enters the headers of an exam, or sees its correspondence, does not enter its marks, and vice versa."
   },
   "demandesCorrection": {
     "objets": {

@@ -217,7 +217,9 @@ describe('É-11 Saisie des notes par anonymat', { timeout: 60_000 }, () => {
   it('closed entry: read-only grid with the message, actions disabled with their reason', async () => {
     setup({ [`GET /epreuves/${EPREUVE}/notes`]: vue(copies, { etatSession: 'CONTROLEE' }) });
     expect(
-      await screen.findByText('La saisie est close. Les corrections passent par le responsable des examens.'),
+      await screen.findByText(
+        "La saisie est close. Pour corriger une note, le responsable des examens renvoie l'épreuve en saisie ; après la levée d'anonymat, faites une demande de correction.",
+      ),
     ).toBeInTheDocument();
     expect(screen.getByLabelText('Note pour 0002')).toBeDisabled();
     expect(screen.getByRole('button', { name: /Terminer la saisie/ })).toBeDisabled();

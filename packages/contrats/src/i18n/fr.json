@@ -1408,9 +1408,9 @@
     "evaluations": "Évaluations",
     "notesTd": "Notes de TD",
     "entetes": "En-têtes de copies",
-    "saisieNotes": "Saisie des notes",
+    "saisieNotes": "Notes d'examen",
     "controle": "Contrôle et levée d'anonymat",
-    "sessions": "Sessions et jury",
+    "sessions": "Sessions",
     "resultats": "Résultats",
     "requetes": "Requêtes",
     "editions": "Éditions",
@@ -1418,7 +1418,7 @@
     "parametrage": "Paramétrage",
     "etablissement": "Établissement",
     "anneesMaquettes": "Années et maquettes",
-    "regles": "Règles",
+    "regles": "Règles d'évaluation",
     "enseignantsSalles": "Enseignants et salles",
     "parametrageExcel": "Paramétrage par fichier Excel",
     "administration": "Administration",
@@ -1426,8 +1426,12 @@
     "journal": "Journal",
     "sections": {
       "scolarite": "Scolarité",
-      "examens": "Examens"
-    }
+      "examens": "Examens",
+      "documents": "Documents"
+    },
+    "autorisations": "Autorisations à composer",
+    "moratoires": "Moratoires",
+    "imports": "Imports"
   },
   "etatsSession": {
     "OUVERTE": "Ouverte",
@@ -1804,12 +1808,13 @@
       "identifiantAide": "3 à 30 caractères : lettres minuscules, chiffres et points (ex. jc.mbarga). Unique, jamais réattribué.",
       "identifiantFixe": "L'identifiant ne change jamais.",
       "profils": "Profils",
-      "profilsAide": "Dates de validité et périmètre facultatifs",
+      "profilsAide": "Dates de validité facultatives",
       "motDePasse": "Mot de passe",
       "motDePasseAide": "Un mot de passe provisoire sera généré et affiché une seule fois ; l'utilisateur le changera à sa première connexion.",
       "motifRetrait": "Motif du retrait des profils décochés",
       "motifRetraitAide_one": "{{count}} profil sera retiré : il reste dans l'historique du compte.",
-      "motifRetraitAide_other": "{{count}} profils seront retirés : ils restent dans l'historique du compte."
+      "motifRetraitAide_other": "{{count}} profils seront retirés : ils restent dans l'historique du compte.",
+      "propreCompte": "Vous ne pouvez pas modifier vos propres profils : un autre administrateur doit le faire."
     },
     "profils": {
       "validationRequise": "Sera validé par le Doyen",
@@ -1825,7 +1830,8 @@
       "matieres": "Matières",
       "derogation": "Motif de la dérogation",
       "condition": "Cumul avec {{profil}} accepté sous condition : {{condition}}.",
-      "compose": "Regroupe : {{profils}}."
+      "compose": "Regroupe : {{profils}}.",
+      "perimetreEnregistre": "Périmètre enregistré : {{perimetre}}. Il n'est pas appliqué et sera effacé si ce profil est enregistré de nouveau."
     },
     "erreurs": {
       "derogation": "Motif de dérogation obligatoire (10 caractères au moins) pour ce cumul.",
@@ -1983,7 +1989,9 @@
         "rupture": {
           "EMPREINTE": "La ligne n° {{ligne}} a été modifiée en dehors de l'application ({{lignes}} lignes vérifiées). Prévenez l'administrateur.",
           "CHAINAGE": "La chaîne est rompue à la ligne n° {{ligne}} : une ligne a été supprimée ou ajoutée en dehors de l'application ({{lignes}} lignes vérifiées). Prévenez l'administrateur."
-        }
+        },
+        "perimetreTitre": "Vérification réservée",
+        "perimetre": "La vérification de l'intégrité porte sur tout le journal : elle est réservée aux personnes qui consultent le journal en entier. Votre compte ne consulte qu'une partie du journal (par exemple les examens). Demandez-la à l'administrateur."
       },
       "sousTitre_one": "{{n}} opération enregistrée, en lecture seule : le journal ne se modifie jamais.",
       "sousTitre_other": "{{n}} opérations enregistrées, en lecture seule : le journal ne se modifie jamais.",
@@ -2544,7 +2552,9 @@
         "banque": "Banque",
         "statut": "Statut",
         "saisiLe": "Enregistré le",
-        "motifAnnulation": "Motif de l'annulation"
+        "motifAnnulation": "Motif de l'annulation",
+        "motifRefus": "Motif du refus de l'annulation",
+        "motifRefusPrecedent": "Motif du refus précédent"
       },
       "demanderAnnulation": "Demander l'annulation",
       "validerAnnulation": "Valider l'annulation",
@@ -2562,6 +2572,12 @@
         "titre": "Valider l'annulation du reçu n° {{numero}}",
         "consequences": "Le paiement passe à l'état « Annulé » et ne compte plus dans la situation : les autorisations à composer et les résultats retenus de l'étudiant sont recalculés.",
         "succes": "Annulation du reçu n° {{numero}} validée."
+      },
+      "refuserAnnulation": "Refuser l'annulation",
+      "confirmationRefus": {
+        "titre": "Refuser l'annulation du reçu n° {{numero}}",
+        "consequences": "Le paiement reste valide et continue de compter dans la situation de l'étudiant. Le motif du refus est conservé avec le reçu ; une nouvelle demande d'annulation reste possible.",
+        "succes": "Annulation du reçu n° {{numero}} refusée."
       }
     },
     "inscription": {
@@ -2683,7 +2699,8 @@
       "dettes_other": "{{count}} dettes de {{niveau}}",
       "sansInscription": "Aucune inscription",
       "sansInscriptionTexte": "Cet étudiant n'a pas d'inscription : aucun programme à établir. Ses acquis restent consultables.",
-      "inscritFormation": "Inscrit en {{formation}}"
+      "inscritFormation": "Inscrit en {{formation}}",
+      "sansProgramme": "Votre compte ne permet pas de consulter le programme de l'année (matières à suivre, reprises, dettes) : seuls les acquis de l'étudiant sont affichés."
     },
     "synthese": {
       "aComposer_one": "{{count}} matière à composer",
@@ -2884,7 +2901,14 @@
       "sousTitre_other": "{{count}} dossiers de moratoire en {{annee}}.",
       "sousTitreAttente_one": "{{count}} dossier de moratoire en {{annee}}, dont {{attente}} à valider par le responsable de la faculté.",
       "sousTitreAttente_other": "{{count}} dossiers de moratoire en {{annee}}, dont {{attente}} à valider par le responsable de la faculté.",
-      "duDate": "du {{date}}"
+      "duDate": "du {{date}}",
+      "filtres": {
+        "statut": "Statut",
+        "tous": "Tous les statuts",
+        "inconnu": "Le lien suivi demandait un statut qui n'existe pas : tous les moratoires de l'année sont affichés. Choisissez un statut dans la liste pour filtrer.",
+        "videTitre": "Aucun moratoire « {{statut}} » pour {{annee}}",
+        "videTexte": "Videz le filtre de statut pour voir tous les moratoires de l'année."
+      }
     },
     "nouveau": {
       "titre": "Nouveau moratoire",
@@ -3247,6 +3271,13 @@
     },
     "puces": {
       "anonyme": "Saisie anonyme"
+    },
+    "sansSaisie": {
+      "titre": "Grille des notes réservée à la saisie",
+      "texte": "Cet écran sert à saisir les notes d'examen par numéro d'anonymat. Votre compte n'a pas le droit de saisir ces notes : la grille ne s'affiche pas.",
+      "imprimer": "Choisissez une épreuve pour imprimer la liste des notes par anonymat.",
+      "controle": "Pour vérifier les notes et lever l'anonymat, ouvrez « Contrôle et levée d'anonymat ».",
+      "ouvrirControle": "Ouvrir le contrôle"
     }
   },
   "e12": {
@@ -3376,6 +3407,22 @@
     },
     "tableau": {
       "titre": "Épreuves de la session"
+    },
+    "leveeMatiere": {
+      "action": "Lever l'anonymat de cette matière",
+      "titre": "Lever l'anonymat de la matière {{code}}",
+      "consequences": "Après cette étape, les notes de cette matière seront rattachées aux étudiants ; les autres matières de la session restent anonymes. L'épreuve ne pourra plus être renvoyée en saisie, et toute correction ultérieure sera tracée comme modification après levée d'anonymat.",
+      "mot": "LEVER",
+      "succes": "Anonymat de {{code}} levé : ses notes sont rattachées aux étudiants.",
+      "resultatTitre": "Anonymat de cette matière levé",
+      "resultat": "Copies rattachées aux étudiants : {{rattachees}} ; copies non rattachées : {{nonRattachees}}.",
+      "sessionLevee": "C'était la dernière matière : l'anonymat de toute la session est levé.",
+      "raisons": {
+        "dejaLevee": "L'anonymat de cette matière est déjà levé.",
+        "etat": "La levée d'une matière n'est possible que lorsque la session est en saisie ou contrôlée.",
+        "nonControlee": "Marquez d'abord cette épreuve contrôlée.",
+        "sansPointages": "Les deux pointages de cette épreuve (en-têtes et notes) doivent être faits."
+      }
     }
   },
   "e03": {

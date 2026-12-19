@@ -309,8 +309,9 @@ export function usePointageAssociations(epreuve: Epreuve | undefined) {
 /**
  * `GET /epreuves/{id}/notes` (F-23 L): grid by anonymity number. The answer is checked with the strict
  * `VueNotesSchema`: an identity field sent by mistake makes it fail, so this screen never holds one (invariant 3).
+ * `enabled` false: not asked for (account without F-23).
  */
-export function useNotesEpreuve(epreuveId: string | undefined) {
+export function useNotesEpreuve(epreuveId: string | undefined, enabled = true) {
   return useQuery({
     queryKey: evaluationsKeys.notes(epreuveId),
     queryFn: async () => {
@@ -322,7 +323,7 @@ export function useNotesEpreuve(epreuveId: string | undefined) {
         ),
       };
     },
-    enabled: actif(!!epreuveId),
+    enabled: actif(!!epreuveId && enabled),
   });
 }
 
@@ -359,6 +360,28 @@ export function usePointageNotes() {
     mutationFn: ({ epreuve, referenceFicheReport }: { epreuve: Epreuve; referenceFicheReport: string }) =>
       api.post<Epreuve>(`/epreuves/${epreuve.id}/pointage-notes`, { referenceFicheReport, version: epreuve.version }),
     onSuccess: (_, { epreuve }) => invalidate(epreuve),
+  });
+}
+
+/**
+ * `POST /epreuves/{id}/lever-anonymat` (F-26 E): lifts the anonymity of one checked épreuve with both checks done,
+ * with a motif and the confirmation "LEVER" (always this word, whatever the language of the screen); the session
+ * goes to ANONYMAT_LEVE with its last épreuve. Returns the session and, per épreuve, the copies linked or not.
+ */
+export function useLeverAnonymatEpreuve() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ epreuve, motif }: { epreuve: Epreuve; motif: string }) =>
+      api.post<LeveeAnonymatResultat>(`/epreuves/${epreuve.id}/lever-anonymat`, {
+        motif,
+        confirmation: 'LEVER',
+        version: epreuve.version,
+      }),
+    onSuccess: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: ['sessions'] }),
+        client.invalidateQueries({ queryKey: ['epreuves'] }),
+      ]),
   });
 }
 

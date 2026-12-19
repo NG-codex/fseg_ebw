@@ -30,7 +30,7 @@ export function sessionDesEpreuves(
 
 /**
  * Options of the parameters of the chosen document, read from the academic settings of the chosen year: years,
- * sessions (F-27 L), levels, specialities and formations (F-02 L), UEs and matières of the curricula (F-03 L, of the
+ * sessions (F-76 L), levels, specialities and formations (F-02 L), UEs and matières of the curricula (F-03 L, of the
  * session's semester), épreuves of a session (F-28 L). Only what the document declares is loaded.
  */
 export function useOptionsEdition(
@@ -47,7 +47,7 @@ export function useOptionsEdition(
   const anneeId = (anneeParametre && valeurs[anneeParametre.nom]) || annee?.id;
   const avecEpreuves = types.has('epreuve');
 
-  const { data: sessions = [] } = useSessions(anneeId, (types.has('session') || avecEpreuves) && can('F-27'));
+  const { data: sessions = [] } = useSessions(anneeId, (types.has('session') || avecEpreuves) && can('F-76'));
   const avecStructure =
     types.has('niveau') || types.has('specialite') || types.has('formation') || types.has('ue') || types.has('matiere');
   const { data: formations = [] } = useFormations(anneeId, avecStructure && can('F-02'));

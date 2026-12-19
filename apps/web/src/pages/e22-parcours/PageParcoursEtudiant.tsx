@@ -3,10 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useEtudiant } from '../../api/etudiants';
 import { useProgramme } from '../../api/parcours';
+import { Banner } from '../../components/Banner';
 import { EmptyState } from '../../components/EmptyState';
 import { Loading } from '../../components/Loading';
 import { ModalError } from '../../components/ModalError';
 import { useAnnee } from '../../context/annee';
+import { useDroits } from '../../droits/useDroits';
 import { PageHeader } from '../../layout/PageHeader';
 import { ActionsProgramme } from './ActionsProgramme';
 import { ContenuParcours } from './ContenuParcours';
@@ -15,9 +17,15 @@ import { nomEtudiant } from './libelles';
 import { PanneauAcquis } from './PanneauAcquis';
 import { useSousTitre } from './useSousTitre';
 
-/** É-22 — study record and programme of one student (V26): `/etudiants/:id/parcours?inscription=<id>`. */
+/**
+ * É-22 — study record and programme of one student (V26): `/etudiants/:id/parcours?inscription=<id>`. The programme
+ * (`GET /inscriptions/{id}/programme`) is read with F-58 L only; the page also opens with F-59 or F-60 (acquired
+ * credits, `GET /etudiants/{id}/acquis`): without F-58 the programme is not asked for and only the acquired panel shows.
+ */
 export function PageParcoursEtudiant() {
   const { t } = useTranslation();
+  const { can } = useDroits();
+  const lireProgramme = can('F-58');
   const { id } = useParams();
   const { label } = useAnnee();
   const [params, setParams] = useSearchParams();
@@ -27,7 +35,11 @@ export function PageParcoursEtudiant() {
     inscriptions.find((i) => i.id === params.get('inscription')) ??
     inscriptions.find((i) => i.annee === (params.get('annee') ?? label)) ??
     inscriptions[0];
-  const { data: programme, error: erreurProgramme, isLoading: chargeProgramme } = useProgramme(inscription?.id);
+  const {
+    data: programme,
+    error: erreurProgramme,
+    isLoading: chargeProgramme,
+  } = useProgramme(inscription?.id, lireProgramme);
   const sousTitre = useSousTitre(programme, etudiant?.matricule);
   const nom = etudiant ? nomEtudiant(etudiant.identite) : '';
 
@@ -62,6 +74,12 @@ export function PageParcoursEtudiant() {
       {(isLoading || chargeProgramme) && <Loading />}
       {programme && etudiant && inscription && (
         <ContenuParcours programme={programme} etudiantId={etudiant.id} inscription={inscription} />
+      )}
+      {!lireProgramme && etudiant && inscription && (
+        <>
+          <Banner tone="info">{t('e22.etudiant.sansProgramme')}</Banner>
+          <PanneauAcquis etudiantId={etudiant.id} enCours={inscription} />
+        </>
       )}
       {etudiant && !inscription && (
         <>

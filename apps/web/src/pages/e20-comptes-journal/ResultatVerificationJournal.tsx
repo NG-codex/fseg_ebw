@@ -3,6 +3,7 @@ import type { ResultatVerification } from '../../api/audit';
 import { Banner } from '../../components/Banner';
 import { ModalError } from '../../components/ModalError';
 import { formatNumber } from '../../i18n/formats';
+import { refusPerimetre } from './refusPerimetre';
 
 /** Result of the check: intact journal, or the first line changed outside the application. */
 export function ResultatVerificationJournal({
@@ -13,6 +14,12 @@ export function ResultatVerificationJournal({
   error: unknown;
 }) {
   const { t } = useTranslation();
+  if (refusPerimetre(error))
+    return (
+      <Banner tone="warning" icon="lock" title={t('e20.journal.verification.perimetreTitre')}>
+        {t('e20.journal.verification.perimetre')}
+      </Banner>
+    );
   if (error) return <ModalError error={error} />;
   if (!resultat) return null;
   const lignes = formatNumber(resultat.lignesVerifiees);

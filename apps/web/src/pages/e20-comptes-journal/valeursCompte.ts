@@ -5,14 +5,15 @@ import {
   type CompteModification,
   type HabilitationsVue,
 } from '@fseg/contrats';
+import { ApiError } from '../../api/client';
 import type { AffectationEnvoyee, CreationCompte, ModificationCompte } from '../../api/comptes';
 import { isMotifValid } from '../../components/motif';
-import { derogationRequise, etatProfil, type LigneEnvoi } from './compatibilite';
+import { derogationRequise, etatProfil, membres, type LigneEnvoi } from './compatibilite';
 
-/** Scope keys edited by the form; the other keys of a scope are kept as they are. */
-const CLES_PERIMETRE = ['niveaux', 'filieres', 'matieres'] as const;
-
-/** One line of the form (V47): a profile or a composite profile, ticked or not, validity, scope, derogation. */
+/**
+ * One line of the form (V47): a profile or a composite profile, ticked or not, validity, derogation. No scope of
+ * its own: the server refuses any (422 REGLE_METIER, champ `perimetre`) as long as no service applies it.
+ */
 export type ProfilFormulaire = {
   code: string;
   coche: boolean;
@@ -21,10 +22,10 @@ export type ProfilFormulaire = {
   valideDu: string | null;
   valideAu: string | null;
   derogation: string;
-  niveaux: string[];
-  filieres: string[];
-  matieres: string[];
-  autres: Record<string, unknown>;
+  /** Scope recorded on the affectation before the server refused them: shown, never sent. */
+  perimetre: Record<string, unknown> | null;
+  /** Message of the server that asked a motif for this line (422 REGLE_METIER, champ `motif`), until it is sent. */
+  motifServeur: string | null;
 };
 
 export type ValeursCompte = {
@@ -40,13 +41,8 @@ export type ValeursCompte = {
 };
 
 const jour = (iso: string | null) => (iso ? iso.slice(0, 10) : null);
-const chaines = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
 
 function ligne(code: string, a?: Compte['affectations'][number]): ProfilFormulaire {
-  const perimetre = a?.perimetre ?? {};
-  const autres = Object.fromEntries(
-    Object.entries(perimetre).filter(([k]) => !(CLES_PERIMETRE as readonly string[]).includes(k)),
-  );
   return {
     code,
     coche: !!a,
@@ -54,10 +50,8 @@ function ligne(code: string, a?: Compte['affectations'][number]): ProfilFormulai
     valideDu: jour(a?.valideDu ?? null),
     valideAu: jour(a?.valideAu ?? null),
     derogation: a?.derogation ?? '',
-    niveaux: chaines(perimetre.niveaux),
-    filieres: chaines(perimetre.filieres),
-    matieres: chaines(perimetre.matieres),
-    autres,
+    perimetre: a?.perimetre && Object.keys(a.perimetre).length ? a.perimetre : null,
+    motifServeur: null,
   };
 }
 
@@ -88,30 +82,53 @@ export function valeursInitiales(h: HabilitationsVue, compte?: Compte): ValeursC
 
 export const selection = (v: Pick<ValeursCompte, 'profils'>) => v.profils.filter((p) => p.coche).map((p) => p.code);
 
-/** Lines as the server will see them: in creation every ticked line is sent; in edit, new or changed lines only. */
+/** What the server records of a line: a change of one of these sends the line again. */
+const envoyable = (p: ProfilFormulaire) => JSON.stringify([p.valideDu, p.valideAu, p.derogation.trim()]);
+
+/**
+ * Lines as the server will see them: in creation every ticked line is sent; in edit, new or changed lines only,
+ * against the account as the server holds it (`initiales`).
+ */
 export function lignesEnvoi(
   v: Pick<ValeursCompte, 'profils'>,
   initiales?: Pick<ValeursCompte, 'profils'>,
 ): LigneEnvoi[] {
   return v.profils.map((p) => {
     const avant = initiales?.profils.find((x) => x.code === p.code);
-    const envoye = p.coche && (!avant?.coche || JSON.stringify(p) !== JSON.stringify(avant));
+    const envoye = p.coche && (!avant?.coche || envoyable(p) !== envoyable(avant));
     return { code: p.code, coche: p.coche, envoye };
   });
+}
+
+/** A motif goes with a line sent when a conditional cumul requires it, or when the server asked for it. */
+function motifRequis(h: HabilitationsVue, lignes: readonly LigneEnvoi[], p: ProfilFormulaire, i: number): boolean {
+  return derogationRequise(h, lignes, i) || (!!p.motifServeur && !!lignes[i]?.envoye);
+}
+
+/**
+ * Line refused by the server for want of a motif (422 REGLE_METIER, champ `motif`): an incompatible cumul that
+ * the faculty head must approve (separation.approbation_rf, not served by `GET /habilitations`), or a conditional
+ * cumul. The server names the profile by its label (`params.profil`): the first line sent that holds it. -1: none.
+ */
+export function ligneMotifExige(
+  h: HabilitationsVue,
+  v: Pick<ValeursCompte, 'profils'>,
+  initiales: Pick<ValeursCompte, 'profils'> | undefined,
+  erreur: unknown,
+): number {
+  if (!(erreur instanceof ApiError) || erreur.code !== 'REGLE_METIER' || erreur.champ !== 'motif') return -1;
+  const libelle = erreur.params?.profil;
+  const membre = h.profils.find((p) => p.libelle === libelle || p.libelleEn === libelle)?.code;
+  if (!membre) return -1;
+  const lignes = lignesEnvoi(v, initiales);
+  return v.profils.findIndex((p, i) => lignes[i]!.envoye && membres(h, p.code).includes(membre));
 }
 
 /** Lines removed in edit: ticked at opening, unticked now. */
 export const retraits = (v: Pick<ValeursCompte, 'profils'>) =>
   v.profils.filter((p) => !p.coche && p.affectationId).map((p) => p.affectationId!);
 
-function perimetre(p: ProfilFormulaire): Record<string, string[]> | null {
-  const valeurs: Record<string, unknown> = { ...p.autres };
-  for (const cle of CLES_PERIMETRE) if (p[cle].length) valeurs[cle] = p[cle];
-  const sortie = Object.fromEntries(Object.entries(valeurs).map(([k, x]) => [k, chaines(x)]));
-  return Object.keys(sortie).length ? sortie : null;
-}
-
-/** Profiles sent to the server, in the order of the lines; the derogation motif only where it is required. */
+/** Profiles sent to the server, in the order of the lines, without scope; the motif only where it is required. */
 export function demandes(h: HabilitationsVue, v: ValeursCompte, initiales?: ValeursCompte): AffectationEnvoyee[] {
   const lignes = lignesEnvoi(v, initiales);
   return v.profils.flatMap((p, i) =>
@@ -119,10 +136,9 @@ export function demandes(h: HabilitationsVue, v: ValeursCompte, initiales?: Vale
       ? [
           {
             profil: p.code,
-            perimetre: perimetre(p),
             valideDu: p.valideDu,
             valideAu: p.valideAu,
-            ...(derogationRequise(h, lignes, i) ? { motif: p.derogation.trim() } : {}),
+            ...(motifRequis(h, lignes, p, i) ? { motif: p.derogation.trim() } : {}),
           },
         ]
       : [],
@@ -175,8 +191,8 @@ export function modification(
 
 /**
  * Errors of the form, as catalogue keys by field path: identity (schemas of @fseg/contrats), validity dates,
- * derogation motif of a conditional cumul (criterion 2), incompatible cumul in STRICTE mode (criterion 1),
- * motif of a removal.
+ * derogation motif of a conditional cumul (criterion 2) or asked by the server, incompatible cumul in STRICTE mode
+ * (criterion 1), motif of a removal.
  */
 export function erreursCompte(
   h: HabilitationsVue,
@@ -200,7 +216,7 @@ export function erreursCompte(
     if (!p.coche) return;
     if (p.valideDu && p.valideAu && p.valideAu <= p.valideDu)
       erreurs[`profils.${i}.valideAu`] = 'erreurs.compte.validite';
-    if (derogationRequise(h, lignes, i) && !isMotifValid(p.derogation))
+    if (motifRequis(h, lignes, p, i) && !isMotifValid(p.derogation))
       erreurs[`profils.${i}.derogation`] = 'e20.erreurs.derogation';
     if (lignes[i]!.envoye && etatProfil(h, p.code, choisis).bloque)
       erreurs[`profils.${i}.coche`] = 'e20.erreurs.incompatible';

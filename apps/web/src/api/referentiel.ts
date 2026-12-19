@@ -91,7 +91,7 @@ export function useMaquettes(formationIds: string[], enabled: boolean) {
   });
 }
 
-/** `GET /sessions?annee=` (F-27 L). */
+/** `GET /sessions?annee=` (F-76 L). */
 export function useSessions(anneeId: string | undefined, enabled = true) {
   return useQuery({
     queryKey: referentielKeys.sessions(anneeId),

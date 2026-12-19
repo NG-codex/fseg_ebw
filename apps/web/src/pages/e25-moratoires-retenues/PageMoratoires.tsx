@@ -1,8 +1,10 @@
-import { Button } from '@mantine/core';
+import { MoratoireSchema } from '@fseg/contrats';
+import { Button, Select } from '@mantine/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import { errorMessage } from '../../api/client';
-import { useMoratoires } from '../../api/inscriptions';
+import { useMoratoires, type StatutMoratoire } from '../../api/inscriptions';
 import { Banner } from '../../components/Banner';
 import { Icon } from '../../components/Icon';
 import { TableauListe } from '../../components/TableauListe';
@@ -16,10 +18,14 @@ import { FenetreMoratoire } from './FenetreMoratoire';
 import { useColonnesMoratoires } from './useColonnesMoratoires';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** Statuses the server filters on (`GET /moratoires?statut=`), in the order of the contract. */
+const STATUTS = MoratoireSchema.shape.statut.options;
+const estStatut = (v: string | null): v is StatutMoratoire => STATUTS.some((s) => s === v);
 
 /**
  * É-25 Moratoires (`/inscriptions/moratoires`, F-61): decisions of the Dean recorded by GS (E), validated or cancelled
- * by RF (V). `?nouveau=1` (or `?nouveau=<inscription>` from É-07) opens the form, `?detail=<id>` a moratorium.
+ * by RF (V). `?nouveau=1` (or `?nouveau=<inscription>` from É-07) opens the form, `?detail=<id>` a moratorium,
+ * `?statut=` filters on a status of the server; an unknown status is ignored, with a note, and the year is shown.
  */
 export function PageMoratoires() {
   const { t } = useTranslation();
@@ -29,7 +35,20 @@ export function PageMoratoires() {
   const detail = useUrlModal('detail');
   const [highlighted, setHighlighted] = useState<string | null>(null);
   const [action, setAction] = useState<ActionMoratoire | null>(null);
-  const { data, isLoading, error } = useMoratoires(annee?.id);
+  const [params, setParams] = useSearchParams();
+  const statutDemande = params.get('statut');
+  const statut = estStatut(statutDemande) ? statutDemande : undefined;
+  const choisirStatut = (valeur: string | null) =>
+    setParams(
+      (actuels) => {
+        const suivants = new URLSearchParams(actuels);
+        if (valeur) suivants.set('statut', valeur);
+        else suivants.delete('statut');
+        return suivants;
+      },
+      { replace: true },
+    );
+  const { data, isLoading, error } = useMoratoires(annee?.id, statut);
   const colonnes = useColonnesMoratoires((moratoire) => setAction({ type: 'valider', moratoire }));
 
   const lignes = data ?? [];
@@ -60,6 +79,7 @@ export function PageMoratoires() {
         ]}
         actions={boutonNouveau}
       />
+      {statutDemande !== null && !statut && <Banner tone="info">{t('e25.moratoires.filtres.inconnu')}</Banner>}
       {error ? (
         <Banner tone="danger">{errorMessage(error)}</Banner>
       ) : (
@@ -71,11 +91,32 @@ export function PageMoratoires() {
           loading={isLoading}
           onRowClick={(m) => detail.open(m.id)}
           highlightedRowId={highlighted}
-          empty={{
-            title: t('e25.moratoires.vide.titre', { annee: label }),
-            text: t('e25.moratoires.vide.texte'),
-            action: boutonNouveau,
-          }}
+          filters={
+            <Select
+              aria-label={t('e25.moratoires.filtres.statut')}
+              placeholder={t('e25.moratoires.filtres.tous')}
+              clearable
+              w={260}
+              data={STATUTS.map((s) => ({ value: s, label: t(`e25.moratoires.statuts.${s}`) }))}
+              value={statut ?? null}
+              onChange={choisirStatut}
+            />
+          }
+          empty={
+            statut
+              ? {
+                  title: t('e25.moratoires.filtres.videTitre', {
+                    statut: t(`e25.moratoires.statuts.${statut}`),
+                    annee: label,
+                  }),
+                  text: t('e25.moratoires.filtres.videTexte'),
+                }
+              : {
+                  title: t('e25.moratoires.vide.titre', { annee: label }),
+                  text: t('e25.moratoires.vide.texte'),
+                  action: boutonNouveau,
+                }
+          }
         />
       )}
 

@@ -195,4 +195,25 @@ describe('É-25 Moratoires', { timeout: 60_000 }, () => {
       ]),
     );
   });
+
+  it('filters on the status read from the address (GET /moratoires?statut=EN_ATTENTE)', async () => {
+    const calls = render({ 'F-61': 'L' }, {}, '/inscriptions/moratoires?statut=EN_ATTENTE');
+    expect(await screen.findByText('DEC-2026-081')).toBeInTheDocument();
+    const requete = calls.mock.calls
+      .map(([u]) => new URL(String(u), 'http://localhost'))
+      .find((u) => u.pathname === '/api/v1/moratoires');
+    expect(requete?.searchParams.get('statut')).toBe('EN_ATTENTE');
+    expect(screen.getByRole('textbox', { name: 'Statut' })).toHaveValue('En attente de validation');
+    expect(screen.queryByText(/demandait un statut qui n'existe pas/)).not.toBeInTheDocument();
+  });
+
+  it('ignores an unknown status of the address with a note, and shows the whole year', async () => {
+    const calls = render({ 'F-61': 'L' }, {}, '/inscriptions/moratoires?statut=A_VALIDER');
+    expect(await screen.findByText(/demandait un statut qui n'existe pas/)).toBeInTheDocument();
+    expect(await screen.findByText('DEC-2026-082')).toBeInTheDocument();
+    const requetes = calls.mock.calls
+      .map(([u]) => new URL(String(u), 'http://localhost'))
+      .filter((u) => u.pathname === '/api/v1/moratoires');
+    expect(requetes.every((u) => !u.searchParams.has('statut'))).toBe(true);
+  });
 });

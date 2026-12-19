@@ -10,6 +10,7 @@ const ECRANS: Record<string, string> = {
   'E-05': '/imports',
   'E-06': '/etudiants',
   'E-07': '/inscriptions',
+  'E-08': '/inscriptions/autorisations',
   'E-09': '/evaluations/td',
   'E-10': '/evaluations/en-tetes',
   'E-11': '/evaluations/notes',
@@ -32,9 +33,10 @@ export function lienCarte(carte: Pick<Carte, 'ecran' | 'filtres'>): string | nul
 const MENUS: Record<string, string> = {
   'E-03': 'anneesMaquettes',
   'E-04': 'regles',
-  'E-05': 'etudiants',
+  'E-05': 'imports',
   'E-06': 'etudiants',
   'E-07': 'inscriptions',
+  'E-08': 'autorisations',
   'E-09': 'notesTd',
   'E-10': 'entetes',
   'E-11': 'saisieNotes',
@@ -43,7 +45,7 @@ const MENUS: Record<string, string> = {
   'E-20': 'comptes',
   'E-21': 'etablissement',
   'E-22': 'parcours',
-  'E-25': 'inscriptions',
+  'E-25': 'moratoires',
 };
 
 /** Translation key of the screen where a card is handled ("menu.controle"), or null if unknown. */

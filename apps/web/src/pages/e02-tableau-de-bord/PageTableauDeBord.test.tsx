@@ -70,6 +70,18 @@ describe('É-02 Dashboard', () => {
     expect(screen.getByText('Étape 1 sur 9 : Ouverte')).toBeInTheDocument();
   });
 
+  it('opens the follow-up of a session with F-28 only, the route of `GET /sessions/{id}`', async () => {
+    const sessions = [{ id: 's1', semestre: 1, type: 'NORMALE' as const, etat: 'SAISIE' as const, progression: 25 }];
+    mockApi({ 'GET /moi': testMoi({ 'F-76': ['L'] }), 'GET /tableau-de-bord': tableau({ sessions }) });
+    const { unmount } = renderWithProviders(<PageTableauDeBord />);
+    expect(await screen.findByText('Session normale du semestre 1')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ouvrir' })).not.toBeInTheDocument();
+    unmount();
+    mockApi({ 'GET /moi': testMoi({ 'F-28': ['L'] }), 'GET /tableau-de-bord': tableau({ sessions }) });
+    renderWithProviders(<PageTableauDeBord />);
+    expect(await screen.findByRole('button', { name: 'Ouvrir' })).toBeInTheDocument();
+  });
+
   it('shows the payments of each semester with the key figures right (F-47)', async () => {
     mockApi({
       'GET /moi': testMoi({ 'F-47': ['L'] }),
@@ -86,6 +98,16 @@ describe('É-02 card links', () => {
   it('has no link for a screen without an address of its own, but still names it', () => {
     expect(lienCarte({ ecran: 'E-22', filtres: {} })).toBeNull();
     expect(menuCarte({ ecran: 'E-22' })).toBe('menu.parcours');
+  });
+
+  it('names the entries of the menu where each card is handled (imports, moratoria, permission lists)', () => {
+    expect(menuCarte({ ecran: 'E-05' })).toBe('menu.imports');
+    expect(menuCarte({ ecran: 'E-25' })).toBe('menu.moratoires');
+    expect(menuCarte({ ecran: 'E-08' })).toBe('menu.autorisations');
+    expect(lienCarte({ ecran: 'E-08', filtres: {} })).toBe('/inscriptions/autorisations');
+    expect(lienCarte({ ecran: 'E-25', filtres: { statut: 'EN_ATTENTE' } })).toBe(
+      '/inscriptions/moratoires?statut=EN_ATTENTE',
+    );
   });
 });
 

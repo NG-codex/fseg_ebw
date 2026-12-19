@@ -30,7 +30,8 @@ export function PageSessions() {
   const [creee, setCreee] = useState<string | null>(null);
   const { data = [], isLoading } = useSessions(annee?.id);
   const sessions = useMemo(() => [...data].sort(ordre), [data]);
-  const peutCreer = can('F-27', 'E') || can('F-32', 'V');
+  // Normal session: `POST /sessions` (F-76 E); resit: `POST /sessions/{id}/rattrapage` (F-32 V).
+  const peutCreer = can('F-76', 'E') || can('F-32', 'V');
 
   const resume =
     isLoading || !label

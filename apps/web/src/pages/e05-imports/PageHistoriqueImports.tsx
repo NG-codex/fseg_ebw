@@ -103,7 +103,7 @@ export function PageHistoriqueImports() {
       <PageHeader
         title={t('e05.historique.titre')}
         subtitle={data && t('e05.historique.sousTitre', { count: data.length, n: formatNumber(data.length) })}
-        breadcrumbs={[{ label: t('menu.etudiants'), to: '/etudiants' }, { label: t('e05.historique.titre') }]}
+        breadcrumbs={[{ label: t('menu.parametrage') }, { label: t('e05.historique.titre') }]}
         actions={nouveau}
       />
       <ModalError error={error} />

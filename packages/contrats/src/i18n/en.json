@@ -1408,9 +1408,9 @@
     "evaluations": "Assessment",
     "notesTd": "Tutorial marks",
     "entetes": "Script headers",
-    "saisieNotes": "Mark entry",
+    "saisieNotes": "Exam marks",
     "controle": "Checks and de-anonymisation",
-    "sessions": "Sessions and board",
+    "sessions": "Sessions",
     "resultats": "Results",
     "requetes": "Complaints",
     "editions": "Documents",
@@ -1418,7 +1418,7 @@
     "parametrage": "Settings",
     "etablissement": "Institution",
     "anneesMaquettes": "Years and curricula",
-    "regles": "Rules",
+    "regles": "Assessment rules",
     "enseignantsSalles": "Lecturers and rooms",
     "parametrageExcel": "Settings by Excel file",
     "administration": "Administration",
@@ -1426,8 +1426,12 @@
     "journal": "Audit log",
     "sections": {
       "scolarite": "Student records",
-      "examens": "Examinations"
-    }
+      "examens": "Examinations",
+      "documents": "Documents"
+    },
+    "autorisations": "Permission to sit exams",
+    "moratoires": "Payment extensions",
+    "imports": "Imports"
   },
   "etatsSession": {
     "OUVERTE": "Open",
@@ -1804,12 +1808,13 @@
       "identifiantAide": "3 to 30 characters: lowercase letters, digits and dots (e.g. jc.mbarga). Unique, never reassigned.",
       "identifiantFixe": "The username never changes.",
       "profils": "Profiles",
-      "profilsAide": "Validity dates and scope are optional",
+      "profilsAide": "Validity dates are optional",
       "motDePasse": "Password",
       "motDePasseAide": "A temporary password will be generated and shown only once; the user will change it at first sign-in.",
       "motifRetrait": "Reason for removing the unticked profiles",
       "motifRetraitAide_one": "{{count}} profile will be removed: it stays in the account history.",
-      "motifRetraitAide_other": "{{count}} profiles will be removed: they stay in the account history."
+      "motifRetraitAide_other": "{{count}} profiles will be removed: they stay in the account history.",
+      "propreCompte": "You cannot change your own profiles: another administrator must do it."
     },
     "profils": {
       "validationRequise": "To be approved by the Dean",
@@ -1825,7 +1830,8 @@
       "matieres": "Courses",
       "derogation": "Reason for the exception",
       "condition": "Combination with {{profil}} accepted on condition: {{condition}}.",
-      "compose": "Groups: {{profils}}."
+      "compose": "Groups: {{profils}}.",
+      "perimetreEnregistre": "Recorded scope: {{perimetre}}. It is not applied and will be cleared if this profile is saved again."
     },
     "erreurs": {
       "derogation": "A reason for the exception is required (at least 10 characters) for this combination.",
@@ -1983,7 +1989,9 @@
         "rupture": {
           "EMPREINTE": "Line no. {{ligne}} was changed outside the application ({{lignes}} lines checked). Notify the administrator.",
           "CHAINAGE": "The chain is broken at line no. {{ligne}}: a line was deleted or added outside the application ({{lignes}} lines checked). Notify the administrator."
-        }
+        },
+        "perimetreTitre": "Check not available",
+        "perimetre": "The integrity check covers the whole journal: it is reserved for people who can view the entire journal. Your account only views part of the journal (for example the examinations). Ask the administrator to run it."
       },
       "sousTitre_one": "{{n}} operation recorded, read only: the log is never changed.",
       "sousTitre_other": "{{n}} operations recorded, read only: the log is never changed.",
@@ -2544,7 +2552,9 @@
         "banque": "Bank",
         "statut": "Status",
         "saisiLe": "Recorded on",
-        "motifAnnulation": "Reason for cancellation"
+        "motifAnnulation": "Reason for cancellation",
+        "motifRefus": "Reason for refusing cancellation",
+        "motifRefusPrecedent": "Reason for the previous refusal"
       },
       "demanderAnnulation": "Request cancellation",
       "validerAnnulation": "Approve cancellation",
@@ -2562,6 +2572,12 @@
         "titre": "Approve cancellation of receipt no. {{numero}}",
         "consequences": "The payment becomes \"Cancelled\" and no longer counts in the situation: the student's permission to sit exams and withheld results are recalculated.",
         "succes": "Cancellation of receipt no. {{numero}} approved."
+      },
+      "refuserAnnulation": "Refuse cancellation",
+      "confirmationRefus": {
+        "titre": "Refuse cancellation of receipt no. {{numero}}",
+        "consequences": "The payment stays valid and still counts in the student's situation. The reason for the refusal is kept with the receipt; a new cancellation request remains possible.",
+        "succes": "Cancellation of receipt no. {{numero}} refused."
       }
     },
     "inscription": {
@@ -2683,7 +2699,8 @@
       "dettes_other": "{{count}} debts from {{niveau}}",
       "sansInscription": "No registration",
       "sansInscriptionTexte": "This student has no registration: there is no programme to set up. The credits remain available.",
-      "inscritFormation": "Registered in {{formation}}"
+      "inscritFormation": "Registered in {{formation}}",
+      "sansProgramme": "Your account cannot view the year's programme (courses to take, retakes, debts): only the student's acquired credits are shown."
     },
     "synthese": {
       "aComposer_one": "{{count}} course to sit",
@@ -2884,7 +2901,14 @@
       "sousTitre_other": "{{count}} payment extension files in {{annee}}.",
       "sousTitreAttente_one": "{{count}} payment extension file in {{annee}}, {{attente}} of them to be approved by the head of the faculty.",
       "sousTitreAttente_other": "{{count}} payment extension files in {{annee}}, {{attente}} of them to be approved by the head of the faculty.",
-      "duDate": "of {{date}}"
+      "duDate": "of {{date}}",
+      "filtres": {
+        "statut": "Status",
+        "tous": "All statuses",
+        "inconnu": "The link you followed asked for a status that does not exist: all payment extensions of the year are shown. Choose a status in the list to filter.",
+        "videTitre": "No payment extension “{{statut}}” for {{annee}}",
+        "videTexte": "Clear the status filter to see all payment extensions of the year."
+      }
     },
     "nouveau": {
       "titre": "New payment extension",
@@ -3247,6 +3271,13 @@
     },
     "puces": {
       "anonyme": "Anonymous entry"
+    },
+    "sansSaisie": {
+      "titre": "Mark grid reserved for mark entry",
+      "texte": "This screen is used to enter exam marks by anonymity number. Your account is not allowed to enter these marks, so the grid is not shown.",
+      "imprimer": "Choose an exam to print the list of marks by anonymity number.",
+      "controle": "To check the marks and lift anonymity, open “Checks and de-anonymisation”.",
+      "ouvrirControle": "Open the checks"
     }
   },
   "e12": {
@@ -3376,6 +3407,22 @@
     },
     "tableau": {
       "titre": "Exams of the session"
+    },
+    "leveeMatiere": {
+      "action": "Lift anonymity for this course",
+      "titre": "Lift anonymity for course {{code}}",
+      "consequences": "After this step, the marks of this course will be linked to the students; the other courses of the session remain anonymous. The exam can no longer be sent back to mark entry, and any later correction will be logged as a change after lifting of anonymity.",
+      "mot": "LIFT",
+      "succes": "Anonymity of {{code}} lifted: its marks are linked to the students.",
+      "resultatTitre": "Anonymity of this course lifted",
+      "resultat": "Scripts linked to students: {{rattachees}}; scripts not linked: {{nonRattachees}}.",
+      "sessionLevee": "This was the last course: anonymity is lifted for the whole session.",
+      "raisons": {
+        "dejaLevee": "Anonymity is already lifted for this course.",
+        "etat": "A course can only be de-anonymised while the session is in mark entry or checked.",
+        "nonControlee": "First mark this exam as checked.",
+        "sansPointages": "Both checks of this exam (headers and marks) must be done."
+      }
     }
   },
   "e03": {

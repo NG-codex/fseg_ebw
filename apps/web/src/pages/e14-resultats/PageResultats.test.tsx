@@ -245,8 +245,15 @@ describe('É-14 Résultats', { timeout: 60_000 }, () => {
     expect(await screen.findByText('UE ECO1401 – Économie fondamentale (12 crédits)')).toBeInTheDocument();
   });
 
+  it('without F-76 the list of the sessions is not asked for (`GET /sessions`, F-76 L)', async () => {
+    const calls = render({ 'F-29': ['L'] }, '/resultats');
+    expect(await screen.findByText('Choisissez une session.')).toBeInTheDocument();
+    const chemins = calls.mock.calls.map(([u]) => new URL(String(u), 'http://localhost').pathname);
+    expect(chemins).not.toContain('/api/v1/sessions');
+  });
+
   it('without session, asks to choose one', async () => {
-    render({ 'F-27': ['L'], 'F-29': ['L'] }, '/resultats');
+    render({ 'F-76': ['L'], 'F-29': ['L'] }, '/resultats');
     expect(await screen.findByText('Choisissez une session.')).toBeInTheDocument();
     expect(
       await screen.findByText("1 session pour l'année 2026-2027 : choisissez-la pour afficher ses résultats."),

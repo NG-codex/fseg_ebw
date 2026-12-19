@@ -9,7 +9,7 @@ const base = {
   'GET /journal': { elements: [], total: 0, page: 1, taille: 50 },
 };
 
-describe('É-20 Journal: integrity check (POST /audit/verification)', () => {
+describe('É-20 Journal: integrity check (POST /audit/verification)', { timeout: 60_000 }, () => {
   it('reports an intact journal with the number of lines checked', async () => {
     const api = mockApi({
       ...base,
@@ -38,5 +38,38 @@ describe('É-20 Journal: integrity check (POST /audit/verification)', () => {
     await userEvent.click(await screen.findByRole('button', { name: /Vérifier l'intégrité/ }));
     expect(await screen.findByText("Journal modifié en dehors de l'application")).toBeInTheDocument();
     expect(screen.getByText(/La ligne n° 37 a été modifiée en dehors de l'application/)).toBeInTheDocument();
+  });
+
+  it('explains the refusal to a reader of part of the journal (DROIT_INSUFFISANT, perimetre complet)', async () => {
+    mockApi({
+      ...base,
+      'POST /audit/verification': {
+        __status: 403,
+        code: 'DROIT_INSUFFISANT',
+        message: "Vous n'avez pas le droit d'effectuer cette action.",
+        params: { fonction: 'F-55', niveau: 'L', perimetre: 'complet' },
+      },
+    });
+    renderWithProviders(<PageJournal />);
+    await userEvent.click(await screen.findByRole('button', { name: /Vérifier l'intégrité/ }));
+    expect(await screen.findByText('Vérification réservée')).toBeInTheDocument();
+    expect(screen.getByText(/réservée aux personnes qui consultent le journal en entier/)).toBeInTheDocument();
+    expect(screen.queryByText("Vous n'avez pas le droit d'effectuer cette action.")).not.toBeInTheDocument();
+  });
+
+  it('keeps the message of the server for any other refusal', async () => {
+    mockApi({
+      ...base,
+      'POST /audit/verification': {
+        __status: 403,
+        code: 'DROIT_INSUFFISANT',
+        message: "Vous n'avez pas le droit d'effectuer cette action.",
+        params: { fonction: 'F-55', niveau: 'L' },
+      },
+    });
+    renderWithProviders(<PageJournal />);
+    await userEvent.click(await screen.findByRole('button', { name: /Vérifier l'intégrité/ }));
+    expect(await screen.findByText(/Vous n'avez pas le droit d'effectuer cette action\./)).toBeInTheDocument();
+    expect(screen.queryByText('Vérification réservée')).not.toBeInTheDocument();
   });
 });

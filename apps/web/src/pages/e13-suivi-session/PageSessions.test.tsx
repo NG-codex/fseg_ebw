@@ -50,7 +50,7 @@ const sent = (calls: ReturnType<typeof mockApi>, path: string) =>
 
 describe('É-13 Sessions d’examen', { timeout: 60_000 }, () => {
   it('lists the sessions of the year with their state', async () => {
-    render({ 'F-27': ['L'], 'F-28': ['L'] }, [
+    render({ 'F-76': ['L'], 'F-28': ['L'] }, [
       session(11, 1, 'RATTRAPAGE', 'OUVERTE'),
       session(10, 1, 'NORMALE', 'PUBLIEE'),
     ]);
@@ -60,17 +60,26 @@ describe('É-13 Sessions d’examen', { timeout: 60_000 }, () => {
     expect(screen.getByText("2 sessions pour l'année 2026-2027.")).toBeInTheDocument();
     // Read-only: no creation.
     expect(screen.queryByRole('button', { name: 'Nouvelle session' })).not.toBeInTheDocument();
+    // The follow-up (GET /sessions/{id}) needs F-28.
+    expect(screen.getAllByRole('button', { name: /Ouvrir|Consulter/ })).toHaveLength(2);
   });
 
-  it('creates a normal session (POST /sessions, F-27 E)', async () => {
-    const calls = render({ 'F-27': ['E', 'L'] }, [], { 'POST /sessions': session(10, 1, 'NORMALE', 'OUVERTE') });
+  it('without F-28 the follow-up is not offered; F-27 E (calculation) alone does not create a session', async () => {
+    render({ 'F-76': ['L'], 'F-27': ['E', 'L'] }, [session(10, 1, 'NORMALE', 'SAISIE')]);
+    expect(await screen.findByText('Session normale – S1')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Ouvrir|Consulter/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Nouvelle session' })).not.toBeInTheDocument();
+  });
+
+  it('creates a normal session (POST /sessions, F-76 E)', async () => {
+    const calls = render({ 'F-76': ['E', 'L'] }, [], { 'POST /sessions': session(10, 1, 'NORMALE', 'OUVERTE') });
     fireEvent.click((await screen.findAllByRole('button', { name: 'Nouvelle session' }))[0]!);
     fireEvent.click(await screen.findByRole('button', { name: 'Créer la session' }));
     await waitFor(() => expect(sent(calls, '/sessions')).toEqual([{ anneeId: id(1), semestre: 1, type: 'NORMALE' }]));
   });
 
   it('refuses a resit before the normal session is published', async () => {
-    const calls = render({ 'F-27': ['E', 'L'], 'F-32': ['V'] }, [session(10, 1, 'NORMALE', 'CALCULEE')]);
+    const calls = render({ 'F-76': ['E', 'L'], 'F-32': ['V'] }, [session(10, 1, 'NORMALE', 'CALCULEE')]);
     fireEvent.click(await screen.findByRole('button', { name: 'Nouvelle session' }));
     fireEvent.click(await screen.findByRole('radio', { name: 'Session de rattrapage' }));
     fireEvent.click(screen.getByRole('button', { name: 'Créer la session' }));
@@ -83,11 +92,11 @@ describe('É-13 Sessions d’examen', { timeout: 60_000 }, () => {
   });
 
   it('creates the resit from the published normal session of the semester (F-32 V)', async () => {
-    const calls = render({ 'F-27': ['L'], 'F-32': ['V'] }, [session(10, 1, 'NORMALE', 'PUBLIEE')], {
+    const calls = render({ 'F-76': ['L'], 'F-32': ['V'] }, [session(10, 1, 'NORMALE', 'PUBLIEE')], {
       [`POST /sessions/${id(10)}/rattrapage`]: session(11, 1, 'RATTRAPAGE', 'OUVERTE'),
     });
     fireEvent.click(await screen.findByRole('button', { name: 'Nouvelle session' }));
-    // Only the resit is offered without F-27 E.
+    // Only the resit is offered without F-76 E.
     expect(screen.queryByRole('radio', { name: 'Session normale' })).not.toBeInTheDocument();
     fireEvent.click(await screen.findByRole('button', { name: 'Créer la session' }));
     await waitFor(() => expect(sent(calls, '/rattrapage')).toEqual([{ version: 3 }]));

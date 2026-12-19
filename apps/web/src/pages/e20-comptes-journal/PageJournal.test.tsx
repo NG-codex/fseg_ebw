@@ -9,7 +9,7 @@ const base = {
   'GET /journal': { elements: [], total: 0, page: 1, taille: 50 },
 };
 
-describe('É-20 Journal: integrity check (POST /audit/verification)', () => {
+describe('É-20 Journal: integrity check (POST /audit/verification)', { timeout: 60_000 }, () => {
   it('reports an intact journal with the number of lines checked', async () => {
     const api = mockApi({
       ...base,

@@ -1723,12 +1723,13 @@
       "identifiantAide": "3 to 30 characters: lowercase letters, digits and dots (e.g. jc.mbarga). Unique, never reassigned.",
       "identifiantFixe": "The username never changes.",
       "profils": "Profiles",
-      "profilsAide": "Validity dates and scope are optional",
+      "profilsAide": "Validity dates are optional",
       "motDePasse": "Password",
       "motDePasseAide": "A temporary password will be generated and shown only once; the user will change it at first sign-in.",
       "motifRetrait": "Reason for removing the unticked profiles",
       "motifRetraitAide_one": "{{count}} profile will be removed: it stays in the account history.",
-      "motifRetraitAide_other": "{{count}} profiles will be removed: they stay in the account history."
+      "motifRetraitAide_other": "{{count}} profiles will be removed: they stay in the account history.",
+      "propreCompte": "You cannot change your own profiles: another administrator must do it."
     },
     "profils": {
       "validationRequise": "To be approved by the Dean",
@@ -1744,7 +1745,8 @@
       "matieres": "Courses",
       "derogation": "Reason for the exception",
       "condition": "Combination with {{profil}} accepted on condition: {{condition}}.",
-      "compose": "Groups: {{profils}}."
+      "compose": "Groups: {{profils}}.",
+      "perimetreEnregistre": "Recorded scope: {{perimetre}}. It is not applied and will be cleared if this profile is saved again."
     },
     "erreurs": {
       "derogation": "A reason for the exception is required (at least 10 characters) for this combination.",

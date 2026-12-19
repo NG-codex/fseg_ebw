@@ -1723,12 +1723,13 @@
       "identifiantAide": "3 à 30 caractères : lettres minuscules, chiffres et points (ex. jc.mbarga). Unique, jamais réattribué.",
       "identifiantFixe": "L'identifiant ne change jamais.",
       "profils": "Profils",
-      "profilsAide": "Dates de validité et périmètre facultatifs",
+      "profilsAide": "Dates de validité facultatives",
       "motDePasse": "Mot de passe",
       "motDePasseAide": "Un mot de passe provisoire sera généré et affiché une seule fois ; l'utilisateur le changera à sa première connexion.",
       "motifRetrait": "Motif du retrait des profils décochés",
       "motifRetraitAide_one": "{{count}} profil sera retiré : il reste dans l'historique du compte.",
-      "motifRetraitAide_other": "{{count}} profils seront retirés : ils restent dans l'historique du compte."
+      "motifRetraitAide_other": "{{count}} profils seront retirés : ils restent dans l'historique du compte.",
+      "propreCompte": "Vous ne pouvez pas modifier vos propres profils : un autre administrateur doit le faire."
     },
     "profils": {
       "validationRequise": "Sera validé par le Doyen",
@@ -1744,7 +1745,8 @@
       "matieres": "Matières",
       "derogation": "Motif de la dérogation",
       "condition": "Cumul avec {{profil}} accepté sous condition : {{condition}}.",
-      "compose": "Regroupe : {{profils}}."
+      "compose": "Regroupe : {{profils}}.",
+      "perimetreEnregistre": "Périmètre enregistré : {{perimetre}}. Il n'est pas appliqué et sera effacé si ce profil est enregistré de nouveau."
     },
     "erreurs": {
       "derogation": "Motif de dérogation obligatoire (10 caractères au moins) pour ce cumul.",

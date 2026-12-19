@@ -1902,7 +1902,9 @@
         "rupture": {
           "EMPREINTE": "Line no. {{ligne}} was changed directly in the database ({{lignes}} lines checked). Notify the administrator.",
           "CHAINAGE": "The chain is broken at line no. {{ligne}}: a line was deleted or inserted directly in the database ({{lignes}} lines checked). Notify the administrator."
-        }
+        },
+        "perimetreTitre": "Check not available",
+        "perimetre": "The integrity check covers the whole journal: it is reserved for people who can view the entire journal. Your account only views part of the journal (for example the examinations). Ask the administrator to run it."
       },
       "sousTitre_one": "{{n}} operation recorded, read only: the log is never changed.",
       "sousTitre_other": "{{n}} operations recorded, read only: the log is never changed.",

@@ -1902,7 +1902,9 @@
         "rupture": {
           "EMPREINTE": "La ligne n° {{ligne}} a été modifiée directement en base ({{lignes}} lignes vérifiées). Prévenez l'administrateur.",
           "CHAINAGE": "La chaîne est rompue à la ligne n° {{ligne}} : une ligne a été supprimée ou insérée directement en base ({{lignes}} lignes vérifiées). Prévenez l'administrateur."
-        }
+        },
+        "perimetreTitre": "Vérification réservée",
+        "perimetre": "La vérification de l'intégrité porte sur tout le journal : elle est réservée aux personnes qui consultent le journal en entier. Votre compte ne consulte qu'une partie du journal (par exemple les examens). Demandez-la à l'administrateur."
       },
       "sousTitre_one": "{{n}} opération enregistrée, en lecture seule : le journal ne se modifie jamais.",
       "sousTitre_other": "{{n}} opérations enregistrées, en lecture seule : le journal ne se modifie jamais.",

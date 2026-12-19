@@ -486,7 +486,7 @@
         "PAYES": "Paid",
         "NON_PAYES": "Not paid"
       },
-      "moratoireEnAttente": "{{reference}} (to be approved by the head of the faculty)"
+      "moratoireEnAttente": "{{reference}} (awaiting approval)"
     }
   },
   "editions": {

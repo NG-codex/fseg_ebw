@@ -14,7 +14,7 @@ import { CLE_MENU_REPLIE } from './useMenuReplie';
 
 const CHARGER = 'Charger';
 const CONNEXION = 'Connexion';
-const DROITS = { 'F-07': ['L'], 'F-16': ['E'], 'F-20': ['E'], 'F-57': ['L'] } as const;
+const DROITS = { 'F-07': ['L'], 'F-08': ['L'], 'F-16': ['E'], 'F-20': ['E'], 'F-57': ['L'] } as const;
 
 /** Page of the test: input not saved yet, and a button whose request finds the session expired (401). */
 function PageSaisie() {
@@ -89,22 +89,16 @@ describe('AppLayout: side menu', () => {
     expect(screen.queryByRole('button', { name: 'Replier le menu' })).not.toBeInTheDocument();
   });
 
-  it('folds to its icons on a narrow window; sub-entries open next to their parent', async () => {
+  it('folds to its icons on a narrow window, every entry still named and the current page marked', async () => {
     fenetreEtroite();
     rendre();
     const nav = await screen.findByRole('navigation', { name: 'Navigation principale' });
     // Names stay readable by screen readers (and in tooltips), the current page marked.
     expect(await within(nav).findByRole('link', { name: 'Étudiants' })).toBeInTheDocument();
     expect(within(nav).getByRole('link', { name: 'Établissement' })).toBeInTheDocument();
-    const evaluations = within(nav).getByRole('button', { name: 'Évaluations' });
-    fireEvent.click(evaluations);
-    // jsdom gives every element a zero size: the floating dropdown believes its target hidden and hides itself.
-    const sousMenu = await screen.findByRole('menu', { hidden: true });
-    expect(within(sousMenu).getByRole('menuitem', { name: 'Notes de TD', hidden: true })).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
-    expect(within(sousMenu).getByRole('menuitem', { name: /En-têtes/, hidden: true })).toBeInTheDocument();
+    expect(within(nav).getByRole('link', { name: 'Notes de TD' })).toHaveAttribute('aria-current', 'page');
+    expect(within(nav).getByRole('link', { name: /En-têtes/ })).toBeInTheDocument();
+    expect(within(nav).queryByText('Étudiants', { selector: 'span:not([class])' })).not.toBeInTheDocument();
   });
 
   it('unfolds on request, and remembers it on the workstation', async () => {

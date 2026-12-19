@@ -486,7 +486,7 @@
         "PAYES": "Payés",
         "NON_PAYES": "Non payés"
       },
-      "moratoireEnAttente": "{{reference}} (à valider par le responsable de la faculté)"
+      "moratoireEnAttente": "{{reference}} (en attente de validation)"
     }
   },
   "editions": {

@@ -171,20 +171,10 @@ export const SCREEN_ROUTES: readonly ScreenRoute[] = [
     fonctions: ['F-25', 'F-26'],
     Page: page(e12, 'PageControle'),
   },
-  {
-    path: '/sessions',
-    ecran: 'É-13',
-    phase: 1,
-    fonctions: ['F-27', 'F-28', 'F-31', 'F-32'],
-    Page: page(e13, 'PageSessions'),
-  },
-  {
-    path: '/sessions/:sessionId',
-    ecran: 'É-13',
-    phase: 1,
-    fonctions: ['F-27', 'F-28', 'F-31', 'F-32'],
-    Page: page(e13, 'PageSuiviSession'),
-  },
+  // List of the sessions: `GET /sessions` (F-76 L). Follow-up of one session: `GET /sessions/{id}` and
+  // `GET /sessions/{id}/suivi` (F-28 L).
+  { path: '/sessions', ecran: 'É-13', phase: 1, fonctions: ['F-76'], Page: page(e13, 'PageSessions') },
+  { path: '/sessions/:sessionId', ecran: 'É-13', phase: 1, fonctions: ['F-28'], Page: page(e13, 'PageSuiviSession') },
   { path: '/resultats', ecran: 'É-14', phase: 1, fonctions: ['F-29', 'F-30'], Page: page(e14, 'PageResultats') },
   {
     path: '/sessions/:sessionId/resultats',

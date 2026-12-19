@@ -4,23 +4,21 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { etapesCycle, rangDansCycle } from '../../components/cycleSession';
 import { EmptyState } from '../../components/EmptyState';
-import { hasAnyRight } from '../../droits/droits';
 import { useDroits } from '../../droits/useDroits';
 import classes from './TableauDeBord.module.css';
 
-/** Functions that open the session follow-up (É-13, routes). */
-const FONCTIONS_SUIVI = ['F-27', 'F-28', 'F-31', 'F-32'] as const;
 const TERMINEES = new Set(['PUBLIEE', 'VERROUILLEE']);
 
 /**
  * Sessions of the year (É-02): one line per session, its cycle as segments (done in green, current in gold), the
- * step reached out of the steps of its cycle, and the follow-up (É-13) for accounts that may open it.
+ * step reached out of the steps of its cycle. The server sends them to whoever reads the list of the sessions
+ * (F-76 L) or follows their completeness (F-28 L); the follow-up (É-13, `GET /sessions/{id}`) opens with F-28 only.
  */
 export function SessionsAnnee({ sessions, titre }: { sessions: SessionTableau[]; titre: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { droits } = useDroits();
-  const peutOuvrir = hasAnyRight(droits, FONCTIONS_SUIVI);
+  const { can } = useDroits();
+  const peutOuvrir = can('F-28');
 
   return (
     <section aria-labelledby="e02-sessions">

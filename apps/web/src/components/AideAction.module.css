@@ -1,0 +1,58 @@
+/* "?" next to a button: small, quiet, the size of an icon; it never pushes the buttons around it. */
+.bouton {
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--fseg-ink-secondary);
+  cursor: pointer;
+  vertical-align: middle;
+}
+.bouton:hover,
+.bouton[aria-expanded='true'] {
+  background: var(--fseg-primary-container);
+  color: var(--fseg-primary);
+}
+.bouton:focus-visible {
+  outline: 2px solid var(--fseg-primary);
+  outline-offset: 2px;
+}
+
+/* Bubble: white card, serif title, short paragraphs; the headings of the parts in green. */
+.bulle {
+  padding: 14px 16px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--fseg-on-surface);
+}
+.titre {
+  margin: 0 0 6px;
+  font-family: var(--fseg-font-titre);
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--fseg-forest-dark);
+}
+.texte {
+  margin: 0;
+}
+.rubrique {
+  margin: 10px 0 2px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 700;
+  color: var(--fseg-primary);
+}
+
+/* A button and its "?" side by side (AvecAide). */
+.groupe {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 2px;
+}

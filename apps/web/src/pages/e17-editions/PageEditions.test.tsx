@@ -147,6 +147,7 @@ const RE: Moi['droits'] = {
   'F-27': ['E', 'L'],
   'F-28': ['E', 'L'],
   'F-44': ['E', 'L'],
+  'F-76': ['E', 'L'],
 };
 
 function render(droits: Moi['droits'] = RE, extra: Record<string, unknown> = {}, url = '/editions') {

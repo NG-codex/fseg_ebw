@@ -50,7 +50,7 @@ export function useSuiviSession(id: string | undefined) {
   });
 }
 
-/** `POST /sessions` (F-27 E): session of a semester; its épreuves are built from the programmes (RG-19). */
+/** `POST /sessions` (F-76 E): session of a semester; its épreuves are built from the programmes (RG-19). */
 export function useCreerSession() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -59,7 +59,7 @@ export function useCreerSession() {
   });
 }
 
-/** `POST /sessions/{id}/epreuves/generer` (F-27 E): builds the missing épreuves from the programmes, on demand. */
+/** `POST /sessions/{id}/epreuves/generer` (F-76 E): builds the missing épreuves from the programmes, on demand. */
 export function useGenererEpreuves(session: Pick<Session, 'id' | 'anneeId'>) {
   const queryClient = useQueryClient();
   return useMutation({

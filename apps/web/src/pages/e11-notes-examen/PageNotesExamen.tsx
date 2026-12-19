@@ -1,6 +1,7 @@
 import { Button, Switch, TextInput } from '@mantine/core';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import {
   useCommanderListe,
   useNotesEpreuve,
@@ -32,13 +33,16 @@ import { useSaisieNotesExamen } from './useSaisieNotesExamen';
  * anonymity numbers in fixed-width figures): fast keyboard entry of the marks of an épreuve,
  * without ever showing or asking for the student's identity (invariant 3): the grid comes from
  * `GET /epreuves/{id}/notes`, checked against its strict schema. F-23 (entry), F-24 (control list).
+ * The grid is read with F-23 L only: without it (examinations officer), the grid is not asked for and a note says
+ * what the screen is for and where to act; the control list can still be printed when the account may produce it.
  */
 export function PageNotesExamen() {
   const { t } = useTranslation();
   const { can } = useDroits();
   const courante = useEpreuveCourante();
   const { epreuve, session } = courante;
-  const vueQuery = useNotesEpreuve(epreuve?.id);
+  const lireNotes = can('F-23');
+  const vueQuery = useNotesEpreuve(epreuve?.id, lireNotes);
   const vue = vueQuery.data;
   const copies = useMemo(() => vue?.copies ?? [], [vue]);
   const saisie = useSaisieNotesExamen(epreuve?.id, copies);
@@ -55,8 +59,13 @@ export function PageNotesExamen() {
   const [cible, setCible] = useState<string | null>(null);
 
   const lignes = filtre ? copies.filter((c) => filtre.has(c.id)) : copies;
-  const sansNote = vue?.compteurs.sansNote ?? 0;
-  const notees = (vue?.compteurs.notees ?? 0) + (vue?.compteurs.absentes ?? 0);
+  // Counters of the grid, or of the épreuve when the grid is not read (account without F-23).
+  const compteurs = vue?.compteurs ?? (lireNotes ? undefined : epreuve?.compteurs);
+  const sansNote = compteurs?.sansNote ?? 0;
+  const notees = (compteurs?.notees ?? 0) + (compteurs?.absentes ?? 0);
+  // `POST /editions` LISTE_NOTES_ANONYMAT: F-24 E or F-25 V, and the production right F-44 E (editions service).
+  const peutImprimer = (can('F-24', 'E') || can('F-25', 'V')) && can('F-44', 'E');
+  const peutControler = can('F-25') || can('F-26');
 
   useEffect(() => {
     if (cible && grille.current?.focusRow(cible)) setCible(null);
@@ -119,14 +128,14 @@ export function PageNotesExamen() {
       <PageHeader
         title={t('e11.titre')}
         subtitle={
-          epreuve && vue
-            ? t('e11.sousTitre.compteurs', { copies: copies.length, notees, sansNote })
+          epreuve && compteurs
+            ? t('e11.sousTitre.compteurs', { copies: vue ? copies.length : compteurs.copies, notees, sansNote })
             : t('e11.sousTitre.anonyme')
         }
         breadcrumbs={[{ label: t('e11.filAriane.sessions'), to: '/sessions' }, { label: t('e11.filAriane.page') }]}
         actions={
           epreuve &&
-          can('F-24') && (
+          peutImprimer && (
             <>
               <Button
                 variant="default"
@@ -148,6 +157,32 @@ export function PageNotesExamen() {
         }
       />
 
+      {!lireNotes && (
+        <Banner
+          tone="info"
+          title={t('e11.sansSaisie.titre')}
+          action={
+            peutControler && (
+              <Button
+                component={Link}
+                to={courante.sessionId ? `/sessions/${courante.sessionId}/controle` : '/evaluations/controle'}
+                size="xs"
+                variant="default"
+              >
+                {t('e11.sansSaisie.ouvrirControle')}
+              </Button>
+            )
+          }
+        >
+          {[
+            t('e11.sansSaisie.texte'),
+            peutImprimer ? t('e11.sansSaisie.imprimer') : null,
+            peutControler ? t('e11.sansSaisie.controle') : null,
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        </Banner>
+      )}
       {!courante.lienDirect && (
         <SelecteurContexte
           depth="matiere"
@@ -173,7 +208,7 @@ export function PageNotesExamen() {
         <div className={classes.attente}>
           <EmptyState icon="assignment" title={t('e11.sansEpreuve.titre')} text={t('e11.sansEpreuve.texte')} />
         </div>
-      ) : (
+      ) : !lireNotes ? null : (
         <>
           {raisonLecture && <Banner tone="info">{raisonLecture}</Banner>}
           {vue?.contexte.notesTerminees && !close && <Banner tone="success">{t('e11.terminee')}</Banner>}

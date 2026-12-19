@@ -26,7 +26,7 @@ export function useFiltresResultats(sessionId: string | undefined) {
   const { can } = useDroits();
   const { annee } = useAnnee();
   const [params, setParams] = useSearchParams();
-  const { data: sessions = [] } = useSessions(annee?.id, can('F-27'));
+  const { data: sessions = [] } = useSessions(annee?.id, can('F-76'));
   const session = sessions.find((s) => s.id === sessionId);
 
   const vues: Vue[] = can('F-30') ? ['matiere', 'ue', 'semestre'] : ['matiere'];

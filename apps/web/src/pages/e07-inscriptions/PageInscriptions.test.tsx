@@ -152,8 +152,9 @@ describe('É-07 Inscriptions et paiements', { timeout: 60_000 }, () => {
     expect(within(dialog).queryByRole('button', { name: /Supprimer/ })).not.toBeInTheDocument();
     // Cancelling again is not possible: shown disabled, with its reason.
     expect(within(dialog).getByRole('button', { name: "Demander l'annulation" })).toBeDisabled();
-    // Approving a cancellation needs F-13 V: hidden for this account.
+    // Approving or refusing a cancellation needs F-13 V: hidden for this account.
     expect(within(dialog).queryByRole('button', { name: "Valider l'annulation" })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: "Refuser l'annulation" })).not.toBeInTheDocument();
   });
 
   it('hides the receipt and moratorium actions without F-12 E and F-61', async () => {
@@ -191,7 +192,7 @@ describe('É-07 Inscriptions et paiements', { timeout: 60_000 }, () => {
     await waitFor(() =>
       expect(within(dialog).getByRole('textbox', { name: 'Banque' })).toHaveValue('Banque Test (utilisée récemment)'),
     );
-    expect(within(dialog).getByText('D.U3 (3e tranche)')).toBeInTheDocument();
+    expect(within(dialog).getByText('Droits universitaires, tranche 3 (3e tranche)')).toBeInTheDocument();
     expect(within(dialog).getByText('Après ce reçu : autorisé à composer au semestre 2')).toBeInTheDocument();
 
     // jsdom does not submit a form from Enter when its submit button sits outside it (form attribute): click instead.
@@ -286,6 +287,7 @@ describe('É-07 Inscriptions et paiements', { timeout: 60_000 }, () => {
     fireEvent.click((await screen.findByText('REC-2026-01481')).closest('tr')!);
     let dialog = await dialogue('Reçu n° REC-2026-01481');
     expect(within(dialog).getByRole('button', { name: "Valider l'annulation" })).toBeDisabled();
+    expect(within(dialog).getByRole('button', { name: "Refuser l'annulation" })).toBeDisabled();
     expect(within(dialog).queryByRole('button', { name: "Demander l'annulation" })).not.toBeInTheDocument();
     fireEvent.click(within(dialog).getAllByRole('button', { name: 'Fermer' }).at(-1)!);
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
@@ -299,6 +301,44 @@ describe('É-07 Inscriptions et paiements', { timeout: 60_000 }, () => {
     fireEvent.click(within(confirmation).getByRole('checkbox'));
     fireEvent.click(within(confirmation).getByRole('button', { name: "Valider l'annulation" }));
     await waitFor(() => expect(posts(calls, `/paiements/${id(502)}/valider-annulation`)).toHaveLength(1));
+  });
+
+  it('refuses a requested cancellation with a motif (F-13 V); the refusal motif is shown on the receipt', async () => {
+    const calls = render(
+      { 'F-13': 'V' },
+      {
+        [`GET /inscriptions/${I1}`]: situation({
+          paiements: [
+            paiement(1, { motifAnnulation: 'Erreur de banque', motifRefusAnnulation: 'Reçu vérifié à la banque' }),
+            paiement(2, { montant: 10000, annulationEnAttente: true, motifAnnulation: 'Erreur de banque' }),
+          ],
+        }),
+        [`POST /paiements/${id(502)}/refuser-annulation`]: paiement(2, { motifRefusAnnulation: 'Reçu conforme' }),
+      },
+    );
+    fireEvent.click((await screen.findByText('REC-2026-01481')).closest('tr')!);
+    let dialog = await dialogue('Reçu n° REC-2026-01481');
+    expect(within(dialog).getByText("Motif du refus de l'annulation")).toBeInTheDocument();
+    expect(within(dialog).getByText('Reçu vérifié à la banque')).toBeInTheDocument();
+    fireEvent.click(within(dialog).getAllByRole('button', { name: 'Fermer' }).at(-1)!);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+    fireEvent.click(screen.getByText('REC-2026-01482').closest('tr')!);
+    dialog = await dialogue('Reçu n° REC-2026-01482');
+    fireEvent.click(within(dialog).getByRole('button', { name: "Refuser l'annulation" }));
+    const confirmation = await dialogue("Refuser l'annulation du reçu n° REC-2026-01482");
+    expect(within(confirmation).getByText(/Le paiement reste valide/)).toBeInTheDocument();
+    const confirmer = within(confirmation).getByRole('button', { name: "Refuser l'annulation" });
+    expect(confirmer).toBeDisabled();
+    fireEvent.change(within(confirmation).getByRole('textbox', { name: /Motif/ }), {
+      target: { value: 'Reçu conforme au relevé de la banque' },
+    });
+    fireEvent.click(confirmer);
+    await waitFor(() =>
+      expect(posts(calls, `/paiements/${id(502)}/refuser-annulation`)).toEqual([
+        { motif: 'Reçu conforme au relevé de la banque', version: 1 },
+      ]),
+    );
   });
 
   it('registers a student found by the search for the year (F-11 E)', async () => {

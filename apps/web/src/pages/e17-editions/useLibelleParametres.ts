@@ -20,7 +20,7 @@ export function useLibelleParametres() {
   const { can } = useDroits();
   const { annees, annee } = useAnnee();
   const libelle = useLibelleSession();
-  const { data: sessions } = useSessions(annee?.id, can('F-27'));
+  const { data: sessions } = useSessions(annee?.id, can('F-76'));
   // Stable while its data stay the same: the list columns are built from it (cells are not remounted).
   return useCallback(
     (parametres: Record<string, unknown>): string => {

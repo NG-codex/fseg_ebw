@@ -101,6 +101,8 @@ export function PageNotesTd() {
           .filter(Boolean)
           .join(' ');
 
+  // `POST /editions` NOTES_TD: F-19 E and the production right F-44 E (editions service).
+  const peutImprimer = can('F-19', 'E') && can('F-44', 'E');
   const commanderListe = async () => {
     if (!grille) return;
     const pret = await imprimer.mutateAsync({ type: 'NOTES_TD', parametres: { matiere: grille.matiere.id } });
@@ -112,7 +114,7 @@ export function PageNotesTd() {
       await grid.current?.flush();
       await terminer.mutateAsync(grille?.etat.version || undefined);
       notifySuccess(t('e09.notifications.terminee'));
-      if (can('F-19')) await commanderListe();
+      if (peutImprimer) await commanderListe();
     } catch (e) {
       notifyError(e);
     }
@@ -141,7 +143,7 @@ export function PageNotesTd() {
                 {t('e09.actions.importer')}
               </ActionDesactivee>
             )}
-            {can('F-19') && grille && (
+            {peutImprimer && grille && (
               <Button
                 variant="default"
                 leftSection={<Icon name="print" size={18} />}

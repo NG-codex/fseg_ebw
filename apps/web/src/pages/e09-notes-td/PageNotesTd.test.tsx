@@ -66,7 +66,7 @@ const grille = (extra: Partial<GrilleNotesTd> = {}): GrilleNotesTd => ({
   ...extra,
 });
 
-const OSE = { 'F-16': ['E'], 'F-17': ['E'], 'F-19': ['E'] } as const;
+const OSE = { 'F-16': ['E'], 'F-17': ['E'], 'F-19': ['E'], 'F-44': ['E'] } as const;
 
 function setup(
   data: GrilleNotesTd = grille(),
@@ -108,6 +108,8 @@ describe('É-09 Notes de TD', { timeout: 60_000 }, () => {
     expect(screen.getByText('18,00 / 20')).toBeInTheDocument();
     expect(screen.getAllByText('Sans note')).toHaveLength(2);
     expect(screen.getByLabelText('Présence et participation de 26EM0001A')).toHaveValue('7,00');
+    // F-19 E and F-44 E: the control list can be printed.
+    expect(screen.getByRole('button', { name: /Imprimer/ })).toBeInTheDocument();
   });
 
   it('CC_SEUL: a single column "Contrôle continu /20" and its badge (mockup V27b)', async () => {
@@ -192,6 +194,14 @@ describe('É-09 Notes de TD', { timeout: 60_000 }, () => {
     expect(screen.getByRole('button', { name: /Valider les notes de TD/ })).toBeDisabled();
     expect(screen.queryByRole('button', { name: /Importer depuis Excel/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Terminer la saisie/ })).not.toBeInTheDocument();
+    // Printing needs F-19 E and F-44 E (`POST /editions` NOTES_TD): F-19 L is not enough.
+    expect(screen.queryByRole('button', { name: /Imprimer/ })).not.toBeInTheDocument();
+  });
+
+  it('hides the printing with F-19 E but without the production right F-44 E', async () => {
+    setup(grille({}), { 'F-16': ['E'], 'F-19': ['E'] });
+    await screen.findByText('26EM0001A');
+    expect(screen.queryByRole('button', { name: /Imprimer/ })).not.toBeInTheDocument();
   });
 
   it('RE validates complete TD marks after a sensitive confirmation (POST …/valider)', async () => {

@@ -15,13 +15,27 @@ type Props = {
   size?: ModalSize;
   children: ReactNode;
   footer?: ReactNode;
+  /**
+   * Escape closes the modal (default). False for a modal that must not be closed by mistake (temporary password
+   * shown once): only its buttons close it.
+   */
+  closeOnEscape?: boolean;
 };
 
 /**
- * Common modal frame (rule 9, v3 look): centred over the dimmed list, focus trapped, Escape closes, a click outside
- * does not. Sizes: md 560 px, lg 800 px, full screen.
+ * Common modal frame (rule 9, v3 look): centred over the dimmed list, focus trapped, Escape closes (unless
+ * `closeOnEscape` is false), a click outside does not. Sizes: md 560 px, lg 800 px, full screen.
  */
-export function ModalFrame({ opened, onClose, title, icon, size = 'md', children, footer }: Props) {
+export function ModalFrame({
+  opened,
+  onClose,
+  title,
+  icon,
+  size = 'md',
+  children,
+  footer,
+  closeOnEscape = true,
+}: Props) {
   const { t } = useTranslation();
   const full = size === 'full';
   return (
@@ -35,7 +49,7 @@ export function ModalFrame({ opened, onClose, title, icon, size = 'md', children
       radius="lg"
       trapFocus
       returnFocus
-      closeOnEscape
+      closeOnEscape={closeOnEscape}
       closeOnClickOutside={false}
       styles={{ content: { overflow: 'hidden' }, body: { padding: 0, height: full ? '100%' : undefined } }}
     >

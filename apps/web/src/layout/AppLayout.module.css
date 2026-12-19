@@ -50,11 +50,11 @@
     opacity: 1;
   }
   75% {
-    width: 248px;
+    width: var(--fseg-largeur-menu, 248px);
     opacity: 1;
   }
   100% {
-    width: 248px;
+    width: var(--fseg-largeur-menu, 248px);
     opacity: 0;
   }
 }

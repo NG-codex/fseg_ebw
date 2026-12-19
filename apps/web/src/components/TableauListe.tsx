@@ -10,7 +10,9 @@ import {
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDroits } from '../droits/useDroits';
+import { DefilementTableau } from './DefilementTableau';
 import { EmptyState } from './EmptyState';
+import { EtatErreur } from './EtatErreur';
 import { Icon } from './Icon';
 import classes from './TableauListe.module.css';
 
@@ -34,6 +36,13 @@ type Props<T> = {
   refreshing?: boolean;
   /** Empty-list message and the action that fills it (rule 6). */
   empty?: { title: string; text?: string; action?: ReactNode };
+  /**
+   * Load failure (the query's `error`): shown in place of the empty state, never both. With rows still shown (a
+   * reload failed), a banner above them says they may be out of date.
+   */
+  error?: unknown;
+  /** Sends the load again (the query's `refetch`): "Try again" next to the error. */
+  onRetry?: () => void;
   /** Server-side pagination: total and current page (from 1). Absent: every row is shown. */
   pagination?: { total: number; page: number; onPageChange: (page: number) => void };
   onRowClick?: (row: T) => void;
@@ -50,7 +59,8 @@ type Props<T> = {
 
 /**
  * Paginated design-system list: sorting, filters, Excel export (F-44), clickable row opening its modal (rule 9).
- * The column headers stay in view under the application header while the rows scroll.
+ * The column headers stay in view under the application header while the rows scroll; a list wider than its card
+ * scrolls sideways. A load failure shows the error and "Try again", not an empty list.
  */
 export function TableauListe<T>({
   columns,
@@ -63,6 +73,8 @@ export function TableauListe<T>({
   loading,
   refreshing = false,
   empty,
+  error,
+  onRetry,
   pagination,
   onRowClick,
   selectedRowId,
@@ -154,7 +166,7 @@ export function TableauListe<T>({
       )}
       {filters && <div className={classes.filters}>{filters}</div>}
       {loading ? (
-        <div className={classes.scroll}>
+        <DefilementTableau>
           <VisuallyHidden role="status">{t('commun.etats.chargement')}</VisuallyHidden>
           <table className={tableClasses} aria-hidden="true">
             {entete}
@@ -170,35 +182,50 @@ export function TableauListe<T>({
               ))}
             </tbody>
           </table>
-        </div>
+        </DefilementTableau>
+      ) : error && data.length === 0 ? (
+        <EtatErreur error={error} onRetry={onRetry} retrying={refreshing} />
       ) : data.length === 0 ? (
         <EmptyState title={empty?.title ?? t('commun.liste.vide')} text={empty?.text} action={empty?.action} />
       ) : (
-        <div className={classes.scroll}>
-          <table className={tableClasses}>
-            {entete}
-            <tbody className={refreshing ? classes.refreshing : undefined}>
-              {table.getRowModel().rows.map((row) => (
-                <tr
-                  key={row.id}
-                  className={[
-                    row.id === selectedRowId ? classes.selected : '',
-                    row.id === highlighted ? classes.highlighted : '',
-                  ].join(' ')}
-                  onClick={onRowClick ? () => onRowClick(row.original) : undefined}
-                  onKeyDown={onRowClick ? (e) => e.key === 'Enter' && onRowClick(row.original) : undefined}
-                  tabIndex={onRowClick ? 0 : undefined}
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <td key={cell.id} className={cell.column.columnDef.meta?.alignRight ? classes.right : undefined}>
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <>
+          {error ? (
+            <div className={classes.erreur}>
+              <EtatErreur
+                error={error}
+                onRetry={onRetry}
+                retrying={refreshing}
+                compact
+                title={t('commun.etatErreur.donneesAnciennes')}
+              />
+            </div>
+          ) : null}
+          <DefilementTableau>
+            <table className={tableClasses}>
+              {entete}
+              <tbody className={refreshing ? classes.refreshing : undefined}>
+                {table.getRowModel().rows.map((row) => (
+                  <tr
+                    key={row.id}
+                    className={[
+                      row.id === selectedRowId ? classes.selected : '',
+                      row.id === highlighted ? classes.highlighted : '',
+                    ].join(' ')}
+                    onClick={onRowClick ? () => onRowClick(row.original) : undefined}
+                    onKeyDown={onRowClick ? (e) => e.key === 'Enter' && onRowClick(row.original) : undefined}
+                    tabIndex={onRowClick ? 0 : undefined}
+                  >
+                    {row.getVisibleCells().map((cell) => (
+                      <td key={cell.id} className={cell.column.columnDef.meta?.alignRight ? classes.right : undefined}>
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </DefilementTableau>
+        </>
       )}
       {pagination && pagination.total > PAGE_SIZE && (
         <div className={classes.footer}>

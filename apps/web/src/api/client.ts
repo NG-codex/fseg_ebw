@@ -1,9 +1,35 @@
-import { ErreurApiSchema, type ErreurApi } from '@fseg/contrats';
+import { ErreurApiSchema, type CategorieErreur, type ErreurApi } from '@fseg/contrats';
 import { APERCU } from '../apercu/apercu';
 import i18n from '../i18n';
 
 /** Prefix of every API route (GUIDE-DEVELOPPEMENT.md, conventions). */
 export const API_PREFIX = '/api/v1';
+
+/** Category of an error from its HTTP status, as the API derives it (answers without `categorie`, network). */
+export function categoryFromStatus(status: number): CategorieErreur {
+  if (status === 0 || status >= 500) return 'technique';
+  switch (status) {
+    case 401:
+      return 'authentification';
+    case 403:
+      return 'autorisation';
+    case 404:
+      return 'introuvable';
+    case 409:
+      return 'conflit';
+    case 422:
+      return 'regle_metier';
+    case 429:
+      return 'technique';
+    default:
+      return 'validation';
+  }
+}
+
+/** Codes for which the same request, sent again a little later, may succeed (as on the API). */
+const RETRYABLE_CODES = new Set(['RESEAU', 'CONFLIT_CONCURRENT', 'SERVICE_INDISPONIBLE', 'TROP_DE_TENTATIVES']);
+/** Gateway failures without an API answer (the API is restarting or stopped): worth trying again. */
+const UNAVAILABLE_STATUSES = new Set([502, 503, 504]);
 
 /** Error returned by the API, or network failure (`code` = `RESEAU`). */
 export class ApiError extends Error {
@@ -12,6 +38,10 @@ export class ApiError extends Error {
   readonly champ?: string;
   readonly params?: Record<string, unknown>;
   readonly correlation?: string;
+  /** Family of the error: set by the API, otherwise derived from the status (network failure: `technique`). */
+  readonly categorie: CategorieErreur;
+  /** True when the same request, sent again a little later, may succeed (network, busy or restarting service). */
+  readonly reessayable: boolean;
 
   constructor(status: number, body: ErreurApi) {
     super(body.message);
@@ -21,7 +51,24 @@ export class ApiError extends Error {
     this.champ = body.champ;
     this.params = body.params;
     this.correlation = body.correlation;
+    this.categorie = body.categorie ?? categoryFromStatus(status);
+    this.reessayable = body.reessayable ?? (RETRYABLE_CODES.has(body.code) || UNAVAILABLE_STATUSES.has(status));
   }
+}
+
+/** Family of any error (`technique` for an error that does not come from the API). */
+export function errorCategory(error: unknown): CategorieErreur {
+  return error instanceof ApiError ? error.categorie : 'technique';
+}
+
+/** True when sending the same request again a little later may succeed. */
+export function isRetryable(error: unknown): boolean {
+  return error instanceof ApiError && error.reessayable;
+}
+
+/** The server could not be reached (network cut, server stopped). */
+export function isNetworkError(error: unknown): boolean {
+  return error instanceof ApiError && error.code === 'RESEAU';
 }
 
 /** Subscribers notified when the session has expired (401): the layout sends the user back to sign-in. */
@@ -74,13 +121,24 @@ async function send(method: string, path: string, body?: Body, options: RequestO
     });
   } catch (e) {
     if (e instanceof DOMException && e.name === 'AbortError') throw e;
-    throw new ApiError(0, { code: 'RESEAU', message: i18n.t('erreurs.reseau') });
+    throw new ApiError(0, {
+      code: 'RESEAU',
+      message: i18n.t('erreurs.reseau'),
+      categorie: 'technique',
+      reessayable: true,
+    });
   }
   if (!response.ok) {
-    let errorBody: ErreurApi = {
-      code: 'ERREUR_INTERNE',
-      message: i18n.t('erreurs.api.ERREUR_INTERNE', { correlation: response.headers.get('X-Correlation-Id') ?? '—' }),
-    };
+    // No API answer (gateway): the service is restarting or stopped; otherwise an unexpected server error.
+    let errorBody: ErreurApi = UNAVAILABLE_STATUSES.has(response.status)
+      ? { code: 'SERVICE_INDISPONIBLE', message: i18n.t('erreurs.api.SERVICE_INDISPONIBLE') }
+      : {
+          code: 'ERREUR_INTERNE',
+          message: i18n.t('erreurs.api.ERREUR_INTERNE', {
+            correlation: response.headers.get('X-Correlation-Id') ?? '—',
+          }),
+          correlation: response.headers.get('X-Correlation-Id') ?? undefined,
+        };
     try {
       const parsed = ErreurApiSchema.safeParse(await response.json());
       if (parsed.success) errorBody = parsed.data;

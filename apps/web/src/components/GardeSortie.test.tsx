@@ -4,6 +4,7 @@ import { createMemoryRouter, Link, RouterProvider } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { cssVariablesResolver, theme } from '../theme';
 import { GardeSortie } from './GardeSortie';
+import { ETAT_SESSION_EXPIREE, saisieEnCours } from './saisieEnCours';
 
 const LIEN = 'Autre page';
 const SUIVANTE = 'Page suivante';
@@ -60,5 +61,19 @@ describe('GardeSortie', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Quitter sans enregistrer' }));
     expect(await screen.findByText(SUIVANTE)).toBeInTheDocument();
     expect(abandonner).toHaveBeenCalled();
+  });
+});
+
+describe('GardeSortie and an expired session', () => {
+  it('lets the redirection to sign-in through, and counts the unsaved input meanwhile', async () => {
+    const { router } = renderGarde(() => Promise.resolve(true));
+    expect(saisieEnCours()).toBe(true);
+    await act(async () => {
+      await router.navigate('/autre', { replace: true, state: ETAT_SESSION_EXPIREE });
+    });
+    expect(await screen.findByText(SUIVANTE)).toBeInTheDocument();
+    expect(screen.queryByText('Quitter sans enregistrer ?')).not.toBeInTheDocument();
+    // The guard went away with its page: nothing is left unsaved.
+    expect(saisieEnCours()).toBe(false);
   });
 });

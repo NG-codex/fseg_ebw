@@ -1,0 +1,15 @@
+/*
+ * clip, not hidden: no scroll container while the table fits, so its headers can stick under the application header.
+ * Wider than the card: the area scrolls sideways (the headers then scroll with it).
+ */
+.zone {
+  overflow-x: clip;
+}
+.deborde {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.deborde:focus-visible {
+  outline: 2px solid var(--fseg-primary);
+  outline-offset: -2px;
+}

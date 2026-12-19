@@ -16,7 +16,12 @@ html,
 body {
   background: var(--fseg-surface);
   color: var(--fseg-on-surface);
-  min-width: 1366px; /* minimum supported width (common frame): desktop application */
+  /*
+   * Minimum supported width (common frame: 1366 px, desktop application), measured on the content: beside the
+   * unfolded menu (248 px) it is 1366 px; beside the folded menu (narrow window, 72 px), the page may be 176 px
+   * narrower and the content keeps the same width (1118 px).
+   */
+  min-width: calc(1118px + var(--fseg-largeur-menu, 248px));
 }
 
 /* Tabular figures in tables (design system). */

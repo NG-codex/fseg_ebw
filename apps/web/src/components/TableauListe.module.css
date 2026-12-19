@@ -43,14 +43,8 @@
 .bar:not(:has(+ .filters)) {
   border-bottom: 1px solid var(--fseg-border-subtle);
 }
-.scroll {
-  overflow-x: clip;
-}
-/* Narrow screens: a wide list scrolls sideways (its headers then scroll with it). */
-@media (max-width: 1199px) {
-  .scroll {
-    overflow-x: auto;
-  }
+.erreur {
+  padding: 12px 20px 0;
 }
 .table {
   width: 100%;

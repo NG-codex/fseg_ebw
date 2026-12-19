@@ -230,3 +230,83 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
+
+/* Fold button (narrow window only): quiet, on the right of the faculty, or under the logo when folded. */
+.bascule {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--fseg-nav-text);
+  cursor: pointer;
+}
+.bascule:hover {
+  background: rgb(255 255 255 / 7%);
+  color: #fff;
+}
+.bascule:focus-visible {
+  outline: 2px solid var(--fseg-gold-accent);
+  outline-offset: 1px;
+}
+
+/*
+ * Folded menu (narrow window): icons only, centred in a 72 px rail; names in tooltips, headings turned into thin
+ * rules, the account reduced to its initials. Same colours, same active pill and gold bar.
+ */
+.replie .marque {
+  justify-content: center;
+  padding: 18px 0 8px;
+}
+.replie .bascule {
+  margin: 0 auto 4px;
+}
+.replie .nav {
+  align-items: center;
+  padding: 6px 10px 12px;
+}
+.replie .section {
+  align-items: center;
+}
+.replie .lien {
+  justify-content: center;
+  width: 48px;
+  min-height: 40px;
+  padding: 8px;
+  gap: 0;
+}
+/* Entry opening its sub-entries: a button that looks like the links (low specificity: hover and active still win). */
+:where(.replie) button.lien {
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.replie .lien.actif::before {
+  left: -10px;
+}
+.replie .lien:focus-visible {
+  outline: 2px solid var(--fseg-gold-accent);
+  outline-offset: 1px;
+}
+.separateur {
+  display: block;
+  width: 32px;
+  height: 1px;
+  margin: 8px 0 6px;
+  background: rgb(255 255 255 / 16%);
+}
+.replie .compte {
+  display: flex;
+  justify-content: center;
+  padding: 10px 0 14px;
+}
+.replie .compteBouton {
+  width: auto;
+  padding: 4px;
+}

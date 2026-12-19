@@ -41,7 +41,7 @@ describe('É-05 Imports', { timeout: 30_000 }, () => {
   it('offers only the types the account may write, preselects ?type= (F-07 E, F-17 E)', async () => {
     mockApi({ 'GET /moi': testMoi({ 'F-07': ['E', 'L'], 'F-17': ['E', 'L'] }) });
     renderWithProviders(<PageImport />, { url: '/imports/nouveau?type=reprise' });
-    expect(await screen.findByRole('radio', { name: 'Étudiants – reprise' })).toBeChecked();
+    expect(await screen.findByRole('radio', { name: "Étudiants de l'ancienne application" })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'Notes de TD' })).not.toBeChecked();
     expect(screen.getByRole('heading', { name: 'Importer un fichier' })).toBeInTheDocument();
   });
@@ -53,7 +53,7 @@ describe('É-05 Imports', { timeout: 30_000 }, () => {
     });
     renderWithProviders(<PageImport />, { url: `/imports/nouveau?type=ETUDIANTS&lot=${LOT}` });
     expect(await screen.findByText('reprise_test.xlsx')).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: 'Étudiants – reprise' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: "Étudiants de l'ancienne application" })).toBeChecked();
   });
 
   it('history: lists the batches with their status and filters by type from the URL', async () => {

@@ -292,8 +292,8 @@
       "referenceInconnue": "Aucun document édité sous cette référence.",
       "periode": "La date de fin doit suivre la date de début.",
       "date": "Saisissez une date au format AAAA-MM-JJ.",
-      "navigateurIndisponible": "Le moteur d'impression PDF n'est pas disponible sur le serveur. Prévenez l'administrateur.",
-      "fichierAbsent": "Le fichier de ce document est introuvable sur le serveur. Prévenez l'administrateur.",
+      "navigateurIndisponible": "L'impression des documents PDF est momentanément indisponible. Prévenez l'administrateur de l'application.",
+      "fichierAbsent": "Le fichier de ce document est introuvable. Prévenez l'administrateur de l'application.",
       "matiereOuUe": "Choisissez une matière ou une UE (une seule des deux).",
       "pvDefinitif": "Le PV des notes ne s'édite en définitif qu'après la délibération ou la publication de la session.",
       "inscriptionOuNiveau": "Choisissez un niveau, ou ouvrez le relevé depuis la situation de l'étudiant.",
@@ -308,7 +308,7 @@
     },
     "taches": {
       "echec": "Le traitement a échoué. Relancez-le ou prévenez l'administrateur en citant la référence {{correlation}}.",
-      "typeInconnu": "Ce traitement n'est pas pris en charge par le serveur."
+      "typeInconnu": "Ce traitement n'est pas pris en charge par l'application."
     },
     "notesTd": {
       "valeurRequise": "Saisissez au moins une note.",
@@ -357,7 +357,7 @@
       "nonValidable": "Seul un acquis historique non validé et non annulé se valide.",
       "dejaAnnule": "Cet acquis est déjà annulé."
     },
-    "reseau": "Le serveur ne répond pas. Vérifiez la connexion au réseau de la faculté, puis réessayez.",
+    "reseau": "L'application ne répond pas. Vérifiez la connexion au réseau de la faculté, puis réessayez.",
     "champ": {
       "obligatoire": "Ce champ est obligatoire.",
       "noteFormat": "Saisissez une note entre 0 et 20, avec 2 décimales au plus.",
@@ -463,7 +463,7 @@
         "PAYES": "Payés",
         "NON_PAYES": "Non payés"
       },
-      "moratoireEnAttente": "{{reference}} (en attente de validation)"
+      "moratoireEnAttente": "{{reference}} (à valider par le responsable de la faculté)"
     }
   },
   "editions": {
@@ -832,7 +832,7 @@
       "NOTE_MANQUANTE": "Note manquante",
       "HORS_BAREME": "Note hors barème",
       "PROGRAMME_NON_VALIDE": "Programme non validé",
-      "REGLE_NON_DEFINIE": "Capitalisation et passage en attente de la décision de la FSEG (Q7).",
+      "REGLE_NON_DEFINIE": "Capitalisation et passage : règle en attente de la décision de la faculté.",
       "MOYENNE_NON_CALCULEE": "Moyenne du semestre non calculée (matière sans note)",
       "EN_TETE_NON_RATTACHE": "En-têtes au matricule inconnu, ignorés par le calcul",
       "SANS_COPIE": "Inscrits sans copie, comptés absents"
@@ -846,7 +846,7 @@
       "titre": "Sessions d'examen",
       "nouvelle": "Nouvelle session",
       "vide": "Aucune session pour l'année {{annee}}.",
-      "videTexte": "Créez la session normale du premier semestre pour commencer la saisie des copies.",
+      "videTexte": "Le responsable des examens crée la session normale du premier semestre ; la saisie des copies peut ensuite commencer.",
       "resultats": "Résultats de la session",
       "resume_one": "{{count}} session pour l'année {{annee}}.",
       "resume_other": "{{count}} sessions pour l'année {{annee}}.",
@@ -873,7 +873,7 @@
       "etape": "{{n}}. {{etat}}",
       "courant": "État courant",
       "aVenir": "À venir",
-      "sansObjetAide": "Pas de délibération en session normale : les résultats se publient après le calcul (RG-10)."
+      "sansObjetAide": "Pas de délibération en session normale : les résultats se publient après le calcul."
     },
     "actions": {
       "jury": "Séance du jury",
@@ -925,14 +925,14 @@
       "etatRequis": "Possible seulement dans l'état « {{requis}} » (état actuel : « {{actuel}} »).",
       "calculAvantLevee": "Le calcul se lance quand l'anonymat de toutes les épreuves est levé (écran « Contrôle et levée d'anonymat »).",
       "calculApres": "Les résultats ne se recalculent plus dans l'état « {{actuel}} » : passez par une requête ou par une réouverture.",
-      "normaleSansDeliberation": "Pas de délibération en session normale : les résultats se publient après le calcul (RG-10).",
+      "normaleSansDeliberation": "Pas de délibération en session normale : les résultats se publient après le calcul.",
       "publicationDejaValidee": "La publication est déjà validée ; le responsable des examens peut publier.",
       "attenteValidation": "La publication doit d'abord être validée par le responsable de la faculté.",
       "delaiNonFixe": "La date limite des requêtes n'est pas encore fixée.",
       "delaiRequetes": "Le délai des requêtes court jusqu'au {{date}}.",
       "rattrapageApresPublication": "La session de rattrapage se crée après la publication de la session normale.",
       "aucunAdmis": "Aucun étudiant n'est admis au rattrapage.",
-      "aVenir": "Disponible dans un prochain incrément : le serveur ne sert pas encore cette action."
+      "aVenir": "Cette action n'est pas encore disponible dans l'application."
     },
     "completude": {
       "titre": "Complétude",
@@ -952,7 +952,7 @@
       "manquantes_one": "{{taux}} · {{count}} manquante",
       "manquantes_other": "{{taux}} · {{count}} manquantes",
       "vide": "Aucune épreuve dans cette session.",
-      "videTexte": "Les épreuves sont créées à partir des programmes des inscriptions (RG-19).",
+      "videTexte": "Les épreuves sont créées à partir des programmes des étudiants inscrits.",
       "tdComplets": "Complets",
       "tdManquants_one": "{{count}} note manquante",
       "tdManquants_other": "{{count}} notes manquantes"
@@ -993,8 +993,8 @@
         "HORS_BAREME_other": "{{matiere}} ({{count}} notes hors barème).",
         "PROGRAMME_NON_VALIDE_one": "{{count}} programme d'étudiant à valider avant le calcul.",
         "PROGRAMME_NON_VALIDE_other": "{{count}} programmes d'étudiants à valider avant le calcul.",
-        "REGLE_NON_DEFINIE_one": "Capitalisation et passage en attente de la décision de la FSEG (Q7).",
-        "REGLE_NON_DEFINIE_other": "Capitalisation et passage en attente de la décision de la FSEG (Q7).",
+        "REGLE_NON_DEFINIE_one": "Capitalisation et passage : règle en attente de la décision de la faculté.",
+        "REGLE_NON_DEFINIE_other": "Capitalisation et passage : règle en attente de la décision de la faculté.",
         "EN_TETE_NON_RATTACHE_one": "{{matiere}} ({{count}} en-tête au matricule inconnu, ignoré par le calcul).",
         "EN_TETE_NON_RATTACHE_other": "{{matiere}} ({{count}} en-têtes au matricule inconnu, ignorés par le calcul)."
       }
@@ -1015,7 +1015,7 @@
       "titre": "Rattrapage",
       "aria": "Session de rattrapage",
       "effectifs": "{{etudiants}} étudiants, {{matieres}} matières",
-      "texte": "Les étudiants ayant une matière non validée ou une absence dans une UE non validée sont admis au rattrapage pour cette matière (RG-11).",
+      "texte": "Les étudiants ayant une matière non validée ou une absence dans une UE non validée sont admis au rattrapage pour cette matière.",
       "avantCalcul": "Les admis au rattrapage sont connus après le calcul des résultats.",
       "creer": "Créer la session de rattrapage",
       "ouvrir": "Ouvrir la session de rattrapage",
@@ -1072,7 +1072,7 @@
       "ue": "UE {{code}} – {{intitule}} ({{credits}} crédits)",
       "semestre": "{{formation}} – Semestre {{semestre}} ({{credits}} crédits)",
       "vide": "Aucun résultat calculé.",
-      "videTexte": "Lancez le calcul depuis le suivi de session ; les résultats apparaissent ici sans aucune saisie."
+      "videTexte": "Les résultats s'affichent ici dès que le responsable des examens a lancé le calcul de la session (écran « Sessions et jury »)."
     },
     "colonnes": {
       "matricule": "Matricule",
@@ -1593,7 +1593,7 @@
       "avancement": "Avancement de la production",
       "terminee": "Le document « {{document}} » est prêt.",
       "echec": "La production du document a échoué",
-      "echecTexte": "Réessayez ; si l'échec persiste, signalez-le à la cellule informatique."
+      "echecTexte": "Réessayez ; si l'échec persiste, prévenez l'administrateur de l'application."
     },
     "apercu": {
       "titre": "Aperçu · Page 1",
@@ -1635,7 +1635,7 @@
       "parametres": "Paramètres",
       "date": "Édité le",
       "auteur": "Édité par",
-      "empreinte": "Empreinte SHA-256",
+      "empreinte": "Empreinte du fichier",
       "ouvrir": "Ouvrir le PDF archivé",
       "versionEntete": "Version de l'en-tête"
     },
@@ -1839,7 +1839,7 @@
         "ancienneValeur": "Ancienne valeur",
         "nouvelleValeur": "Nouvelle valeur",
         "motif": "Motif",
-        "adresseIp": "Adresse IP"
+        "adresseIp": "Adresse du poste"
       },
       "actions": {
         "MOT_DE_PASSE_REINITIALISE": "Réinitialisation du mot de passe",
@@ -1896,8 +1896,8 @@
         "valide": "{{lignes}} lignes vérifiées : aucune modification faite en dehors de l'application.",
         "ruptureTitre": "Journal modifié en dehors de l'application",
         "rupture": {
-          "EMPREINTE": "La ligne n° {{ligne}} a été modifiée directement en base ({{lignes}} lignes vérifiées). Prévenez l'administrateur.",
-          "CHAINAGE": "La chaîne est rompue à la ligne n° {{ligne}} : une ligne a été supprimée ou insérée directement en base ({{lignes}} lignes vérifiées). Prévenez l'administrateur."
+          "EMPREINTE": "La ligne n° {{ligne}} a été modifiée en dehors de l'application ({{lignes}} lignes vérifiées). Prévenez l'administrateur.",
+          "CHAINAGE": "La chaîne est rompue à la ligne n° {{ligne}} : une ligne a été supprimée ou ajoutée en dehors de l'application ({{lignes}} lignes vérifiées). Prévenez l'administrateur."
         }
       },
       "sousTitre_one": "{{n}} opération enregistrée, en lecture seule : le journal ne se modifie jamais.",
@@ -1925,7 +1925,7 @@
     "titre": "Importer un fichier",
     "historiqueLien": "Historique des imports",
     "types": {
-      "ETUDIANTS": "Étudiants – reprise",
+      "ETUDIANTS": "Étudiants de l'ancienne application",
       "NOTES_TD": "Notes de TD",
       "PARAMETRAGE": "Paramétrage"
     },
@@ -1973,7 +1973,7 @@
       "aria": "Aperçu des lignes du fichier",
       "differencesAria": "Différences avec les données déjà enregistrées",
       "ligne": "Ligne",
-      "formation": "Spécialité",
+      "formation": "Niveau et spécialité",
       "controle": "Contrôle",
       "motif": "Motif",
       "acceptee": "Acceptée",
@@ -2067,7 +2067,7 @@
     "ans_other": "{{count}} ans",
     "nonInscrit": "Non inscrit cette année",
     "actions": {
-      "importer": "Importer (reprise)",
+      "importer": "Importer depuis l'ancienne application",
       "secours": "Saisir un étudiant manquant"
     },
     "vide": {
@@ -2223,8 +2223,8 @@
       "credits": "Crédits capitalisés",
       "validation": "Validation",
       "valides": "Tous validés",
-      "enAttente_one": "{{count}} acquis en attente de validation",
-      "enAttente_other": "{{count}} acquis en attente de validation",
+      "enAttente_one": "{{count}} acquis à valider par le responsable des examens",
+      "enAttente_other": "{{count}} acquis à valider par le responsable des examens",
       "frise": "Parcours année par année",
       "creditsAnnee_one": "{{n}} crédit capitalisé",
       "creditsAnnee_other": "{{n}} crédits capitalisés",
@@ -2270,7 +2270,7 @@
       },
       "matriculePlaceholder": "Ex. 24EM0215C",
       "formatAttendu": "Format attendu : 2 chiffres, EM, 4 chiffres, 1 lettre (ex. 24EM0215C)",
-      "matriculeExiste": "Ce matricule existe déjà dans la base",
+      "matriculeExiste": "Ce matricule est déjà attribué à un étudiant",
       "matriculeOk": "Format valide · Matricule unique",
       "datePlaceholder": "JJ/MM/AAAA",
       "sexes": {
@@ -2286,8 +2286,8 @@
       "motif": "Motif de la saisie",
       "motifPlaceholder": "Ex. Absent du fichier de reprise du 12/10/2026",
       "enregistrer": "Enregistrer (à valider)",
-      "succes": "{{nom}} ({{matricule}}) enregistré en saisie de secours, à confirmer.",
-      "bandeau": "Saisie de secours : cette fiche sera confirmée quand l'import de reprise contiendra ce matricule.",
+      "succes": "{{nom}} ({{matricule}}) enregistré en saisie de secours : le responsable des examens doit maintenant valider la fiche.",
+      "bandeau": "Saisie de secours : sa validation revient au responsable des examens, jamais à son auteur. Elle sera confirmée quand l'import depuis l'ancienne application contiendra ce matricule.",
       "valider": "Valider la saisie de secours",
       "valide": "Saisie de secours validée."
     },
@@ -2358,13 +2358,13 @@
       },
       "moratoire": "Moratoire",
       "moratoireValeur": "N° {{reference}} jusqu'au {{date}}",
-      "moratoireNonValide": "N° {{reference}} (non validé)",
+      "moratoireNonValide": "N° {{reference}} (à valider par le responsable de la faculté)",
       "retenues": "Résultats retenus",
       "retenueSession": "S{{semestre}} – {{session}}",
       "aucun": "Aucun",
       "arriere": "Arriéré de {{montant}} sur les années précédentes. Un reçu peut lui être imputé (« Année d'imputation »).",
       "voirHistorique": "Voir toutes les années",
-      "programme": "Programme à générer et à faire valider (É-22).",
+      "programme": "Programme de l'année à générer par le gestionnaire de scolarité, puis à valider par le responsable des examens (écran « Parcours »).",
       "ouvrirParcours": "Ouvrir le parcours",
       "retenuesNombre_one": "{{count}} session retenue",
       "retenuesNombre_other": "{{count}} sessions retenues"
@@ -2433,7 +2433,7 @@
       "fcfa": "FCFA",
       "date": "Date du versement",
       "trancheImputee": "Tranche imputée automatiquement",
-      "trancheDu": "D.U{{tranche}} ({{libelle}})",
+      "trancheDu": "Droits universitaires, tranche {{tranche}} ({{libelle}})",
       "nouveauTotal": "Nouveau total réglé",
       "totalSurDroits": "{{total}} / {{droits}}",
       "effet": {
@@ -2464,14 +2464,14 @@
       "demanderAnnulation": "Demander l'annulation",
       "validerAnnulation": "Valider l'annulation",
       "raisons": {
-        "dejaDemandee": "Une annulation est déjà demandée ; elle attend sa validation.",
+        "dejaDemandee": "Une annulation est déjà demandée ; elle attend la validation du responsable de la faculté.",
         "dejaAnnule": "Ce paiement est déjà annulé.",
         "aucuneDemande": "Aucune annulation n'est demandée pour ce paiement."
       },
       "confirmationDemande": {
         "titre": "Demander l'annulation du reçu n° {{numero}}",
-        "consequences": "Le paiement n'est jamais supprimé : il reste visible, barré, avec le motif. Il continue de compter dans la situation de l'étudiant jusqu'à la validation de l'annulation.",
-        "succes": "Annulation du reçu n° {{numero}} demandée."
+        "consequences": "Le paiement n'est jamais supprimé : il reste visible, barré, avec le motif. Il compte dans la situation de l'étudiant jusqu'à ce que le responsable de la faculté valide l'annulation.",
+        "succes": "Annulation du reçu n° {{numero}} demandée : le responsable de la faculté doit maintenant la valider."
       },
       "confirmationValidation": {
         "titre": "Valider l'annulation du reçu n° {{numero}}",
@@ -2484,8 +2484,8 @@
       "formation": "Formation",
       "statut": "Statut",
       "arriere": "Cet étudiant a un arriéré de {{montant}} sur les années précédentes. L'inscription reste possible.",
-      "redoublements": "Le nombre maximal de redoublements est dépassé : l'inscription sera enregistrée mais signalée « à valider », et l'étudiant ne composera pas avant cette validation.",
-      "programme": "Programme à générer et à faire valider (É-22).",
+      "redoublements": "Le nombre maximal de redoublements est dépassé : l'inscription sera enregistrée, mais le responsable de la faculté devra la valider. L'étudiant ne composera pas avant cette validation.",
+      "programme": "Programme de l'année à générer par le gestionnaire de scolarité, puis à valider par le responsable des examens (écran « Parcours »).",
       "bouton": "Inscrire",
       "succes": "Inscription pour {{annee}} enregistrée."
     },
@@ -2549,7 +2549,7 @@
     "mention": {
       "seuilAtteint": "Seuil atteint",
       "moratoire": "Moratoire n° {{reference}} jusqu'au {{date}}",
-      "moratoireNonValide": "Moratoire n° {{reference}} non validé",
+      "moratoireNonValide": "Moratoire n° {{reference}} non validé par le responsable de la faculté",
       "aucunPaiement": "Aucun paiement",
       "seuilNonAtteint": "Seuil non atteint",
       "preinscription": "Bordereau de préinscription non payé",
@@ -2568,7 +2568,7 @@
       "autorise": "Autorisé à composer",
       "moratoire": "Moratoire",
       "moratoireValide": "N° {{reference}} jusqu'au {{date}}",
-      "moratoireNonValide": "N° {{reference}} jusqu'au {{date}} (non validé : sans effet)",
+      "moratoireNonValide": "N° {{reference}} jusqu'au {{date}} (sans effet tant que le responsable de la faculté ne l'a pas validé)",
       "ouvrirSituation": "Ouvrir la situation de l'étudiant"
     },
     "sousTitre_one": "{{count}} étudiant inscrit en {{formation}} ; seuil du semestre {{semestre}} : {{seuil}}.",
@@ -2607,7 +2607,7 @@
       "dispenses_one": "{{count}} dispense",
       "dispenses_other": "{{count}} dispenses",
       "valide": "Validé le {{date}} par {{auteur}}",
-      "aValider": "À valider — réservé au responsable des examens",
+      "aValider": "À valider par le responsable des examens",
       "aGenerer": "Programme à générer",
       "utilisable": "Programme utilisable (sans validation requise)"
     },
@@ -2624,7 +2624,7 @@
         "HISTORIQUE": "Historique"
       },
       "annule": "Annulé",
-      "enAttente": "En attente de validation",
+      "enAttente": "À valider par le responsable des examens",
       "valider": "Valider",
       "valideSucces": "Acquis {{code}} validé.",
       "annuler": "Annuler l'acquis",
@@ -2745,7 +2745,7 @@
       "compte_other": "{{count}} dossiers · Année {{annee}}",
       "nouveau": "Nouveau moratoire",
       "annuler": "Annuler le moratoire",
-      "nonValide": "Non validé",
+      "nonValide": "Non validé (la validation revient au responsable de la faculté)",
       "colonnes": {
         "matricule": "Matricule",
         "nom": "Nom",
@@ -2753,7 +2753,7 @@
         "reference": "Réf. décision",
         "date": "Date",
         "echeance": "Échéance",
-        "semestres": "Sem.",
+        "semestres": "Semestres",
         "montant": "Montant",
         "statut": "Statut",
         "validePar": "Validé par",
@@ -2797,8 +2797,8 @@
       },
       "sousTitre_one": "{{count}} dossier de moratoire en {{annee}}.",
       "sousTitre_other": "{{count}} dossiers de moratoire en {{annee}}.",
-      "sousTitreAttente_one": "{{count}} dossier de moratoire en {{annee}}, dont {{attente}} en attente de validation.",
-      "sousTitreAttente_other": "{{count}} dossiers de moratoire en {{annee}}, dont {{attente}} en attente de validation.",
+      "sousTitreAttente_one": "{{count}} dossier de moratoire en {{annee}}, dont {{attente}} à valider par le responsable de la faculté.",
+      "sousTitreAttente_other": "{{count}} dossiers de moratoire en {{annee}}, dont {{attente}} à valider par le responsable de la faculté.",
       "duDate": "du {{date}}"
     },
     "nouveau": {
@@ -2816,7 +2816,7 @@
       },
       "montant": "Montant différé (FCFA)",
       "motif": "Motif",
-      "succes": "Moratoire n° {{reference}} enregistré. Il sera sans effet tant qu'il n'est pas validé."
+      "succes": "Moratoire n° {{reference}} enregistré. Il reste sans effet tant que le responsable de la faculté ne l'a pas validé."
     },
     "erreurs": {
       "echeanceAvantDecision": "L'échéance ne peut pas précéder la date de la décision."
@@ -2871,7 +2871,7 @@
     },
     "validee": "Notes validées par {{nom}} le {{date}}.",
     "correctionApresValidation": "Toute correction exige un motif et reste tracée dans le journal.",
-    "terminee": "Saisie terminée par {{nom}} le {{date}} : la liste des notes de TD a été imprimée. Une correction rouvre la saisie et impose une nouvelle impression.",
+    "terminee": "Saisie terminée par {{nom}} le {{date}} : la liste des notes de TD a été imprimée. Prochaine étape : le responsable des examens valide les notes de TD. Une correction rouvre la saisie et impose une nouvelle impression.",
     "lectureSeule": {
       "anonymatLeve": "L'anonymat de la session de cette matière est levé : les notes de TD ne se modifient plus ici.",
       "validee": "Les notes de TD sont validées : seul le responsable des examens peut encore les corriger, avec un motif.",
@@ -2889,7 +2889,7 @@
     },
     "notifications": {
       "validee": "Notes de TD validées.",
-      "terminee": "Saisie terminée : la liste des notes de TD a été générée.",
+      "terminee": "Saisie terminée : la liste des notes de TD a été générée. Prochaine étape : le responsable des examens valide les notes de TD.",
       "listeTelechargee": "Liste des notes de TD téléchargée.",
       "listeEnPreparation": "La liste est en préparation : elle sera disponible dans le centre des éditions."
     },
@@ -2933,14 +2933,14 @@
       "session": "{{session}}, semestre {{n}}"
     },
     "resume": {
-      "aria": "Intervalle et compteurs de l'épreuve",
-      "intervalle": "Intervalle : {{premier}} à {{dernier}}",
-      "intervalles_one": "{{count}} intervalle par formation",
-      "intervalles_other": "{{count}} intervalles par formation",
-      "sansIntervalle": "Intervalle non renseigné",
+      "aria": "Plage et compteurs de l'épreuve",
+      "intervalle": "Plage : {{premier}} à {{dernier}}",
+      "intervalles_one": "{{count}} plage par formation",
+      "intervalles_other": "{{count}} plages par formation",
+      "sansIntervalle": "Plage non renseignée",
       "compteurs": "{{inscrits}} inscrits · {{saisis}} en-têtes saisis · {{restants}} restants"
     },
-    "terminee": "Saisie terminée le {{date}} par {{nom}} : la liste anonymats – matricules – noms a été imprimée. Tout nouvel en-tête rouvre la saisie et impose une nouvelle impression.",
+    "terminee": "Saisie terminée le {{date}} par {{nom}}. Prochaine étape : le responsable des examens imprime la liste de contrôle, puis un autre opérateur de saisie des en-têtes pointe les associations. Tout nouvel en-tête rouvre la saisie et annule ce pointage.",
     "raisons": {
       "etat": "La saisie des en-têtes n'est possible que lorsque la session est ouverte ou en saisie, avant la validation des notes.",
       "separation": "Vous avez saisi des notes de cette épreuve : la saisie de ses en-têtes revient à un autre opérateur (séparation des tâches).",
@@ -2948,13 +2948,13 @@
       "listeNonImprimee": "Terminez d'abord la saisie : la liste de contrôle doit être imprimée avant le pointage."
     },
     "notifications": {
-      "terminee": "Saisie terminée : la liste confidentielle a été générée.",
+      "terminee": "Saisie terminée. Prochaine étape : un autre opérateur de saisie des en-têtes pointe les associations sur la liste de contrôle.",
       "listeTelechargee": "Liste de contrôle téléchargée.",
       "listeEnPreparation": "La liste est en préparation : elle sera disponible dans le centre des éditions."
     },
     "terminer": {
       "titre": "Terminer la saisie des en-têtes de {{code}}",
-      "consequences": "La liste anonymats – matricules – noms « CONFIDENTIEL — Responsable des examens » sera générée et téléchargée. La saisie n'est close qu'après cette génération ; toute réimpression est journalisée. Étudiants autorisés encore sans en-tête : {{restants}}."
+      "consequences": "La liste confidentielle anonymats – matricules – noms sera commandée ; seul le responsable des examens pourra la télécharger. La saisie se clôt sans attendre ce document ; toute réimpression est journalisée. Étudiants autorisés encore sans en-tête : {{restants}}."
     },
     "saisie": {
       "aria": "Saisie de l'en-tête en cours",
@@ -2962,7 +2962,7 @@
       "rapide": "Saisie rapide au clavier",
       "numero": "N° d'anonymat",
       "matricule": "Matricule",
-      "horsPlage": "Numéro hors de l'intervalle de l'épreuve : l'en-tête sera enregistré et signalé.",
+      "horsPlage": "Numéro hors de la plage de l'épreuve : l'en-tête sera enregistré et signalé.",
       "identifie": "Étudiant identifié (comparer au nom manuscrit sur la copie)",
       "autorise": "Autorisé(e) à composer",
       "nonAutorise": "Non autorisé(e) à composer",
@@ -2983,12 +2983,12 @@
       "enregistre": "En-tête {{numero}} enregistré.",
       "NON_AUTORISE": "En-tête {{numero}} enregistré : composé sans autorisation — résultats retenus jusqu'à régularisation.",
       "MATRICULE_INCONNU": "Matricule {{matricule}} inconnu : en-tête {{numero}} placé dans les en-têtes non rattachés.",
-      "HORS_PLAGE": "En-tête {{numero}} enregistré : numéro hors de l'intervalle de l'épreuve."
+      "HORS_PLAGE": "En-tête {{numero}} enregistré : numéro hors de la plage de l'épreuve."
     },
     "signalements": {
       "NON_AUTORISE": "Non autorisé",
       "MATRICULE_INCONNU": "Non rattaché",
-      "HORS_PLAGE": "Hors intervalle",
+      "HORS_PLAGE": "Hors plage",
       "ANNULEE": "Annulée"
     },
     "derniers": {
@@ -3049,9 +3049,9 @@
       "titre": "Liste de contrôle",
       "confidentiel": "CONFIDENTIEL",
       "imprimer": "Imprimer la liste de contrôle anonymat + matricule + nom",
-      "pointer": "Associations pointées",
+      "pointer": "Pointer les associations",
       "dejaPointe": "Associations pointées le {{date}} par {{nom}}.",
-      "confirmationTitre": "Associations pointées pour {{code}}",
+      "confirmationTitre": "Pointer les associations de {{code}}",
       "confirmationTexte": "Vous confirmez avoir comparé, en-tête par en-tête, la liste de contrôle imprimée aux en-têtes des copies. Ce pointage est enregistré à votre nom dans le journal.",
       "pointe": "Pointage des associations enregistré.",
       "derniere": "Télécharger la liste du {{date}}"
@@ -3107,7 +3107,7 @@
     "doubleSaisie": "Double saisie (notes < 10 ou ≥ 18)",
     "allerA": {
       "libelle": "Aller au n°",
-      "exemple": "ex. AN-0108",
+      "exemple": "ex. 0108",
       "introuvable": "Numéro introuvable."
     },
     "colonnes": {
@@ -3134,18 +3134,18 @@
       "effacement": "Une note enregistrée ne s'efface pas : corrigez-la ou marquez la copie absente."
     },
     "lectureSeule": {
-      "close": "La saisie est close. Les corrections passent par le responsable des examens.",
+      "close": "La saisie est close. Pour corriger une note, le responsable des examens renvoie l'épreuve en saisie ; après la levée d'anonymat, faites une demande de correction.",
       "separation": "Vous avez saisi les en-têtes de cette épreuve : la saisie de ses notes revient à un autre opérateur (séparation des tâches).",
       "consultation": "Consultation seule : votre profil ne permet pas de saisir les notes."
     },
-    "terminee": "Saisie terminée : la liste de contrôle anonymats – notes a été commandée. Une correction rouvre la saisie et impose une nouvelle impression.",
+    "terminee": "Saisie terminée : la liste de contrôle anonymats – notes a été commandée. Prochaine étape : le responsable des examens pointe les notes contre la fiche de report. Une correction rouvre la saisie et annule ce pointage.",
     "raisons": {
       "sansNote_one": "Il reste {{count}} copie sans note.",
       "sansNote_other": "Il reste {{count}} copies sans note.",
       "excelIndisponible": "L'export Excel de cette liste n'est pas encore proposé : utilisez l'impression PDF."
     },
     "notifications": {
-      "terminee": "Saisie terminée : la liste de contrôle anonymats – notes a été générée.",
+      "terminee": "Saisie terminée : la liste de contrôle anonymats – notes a été commandée. Prochaine étape : le responsable des examens pointe les notes contre la fiche de report.",
       "listeTelechargee": "Liste de contrôle téléchargée.",
       "listeEnPreparation": "La liste est en préparation : elle sera disponible dans le centre des éditions."
     },
@@ -3202,7 +3202,7 @@
       "fiche": "Fiche {{reference}}",
       "pointee": "Pointée",
       "enAttente": "En attente",
-      "refRequise": "Réf. fiche requise"
+      "refRequise": "Référence de la fiche de report à saisir"
     },
     "statuts": {
       "LEVE": "Anonymat levé",
@@ -3220,7 +3220,7 @@
       "controlerPretes_other": "Marquer contrôlées les épreuves prêtes ({{count}})",
       "renvoyer": "Renvoyer en saisie",
       "corriger": "Corriger",
-      "pointerNotes": "Notes pointées contre la fiche de report",
+      "pointerNotes": "Pointer les notes contre la fiche de report",
       "lever": "Lever l'anonymat"
     },
     "raisons": {
@@ -3240,7 +3240,7 @@
       "compteurs": "{{copies}} copies · {{notees}} notées · {{absentes}} absentes · {{sansNote}} sans note",
       "pointages": "Double contrôle",
       "associationsPointees": "Associations pointées le {{date}} par {{nom}}.",
-      "associationsAPointer": "Associations à pointer par l'opérateur des en-têtes (écran « En-têtes de copies »).",
+      "associationsAPointer": "Associations à pointer par un opérateur de saisie des en-têtes qui ne les a pas saisies (écran « En-têtes de copies »).",
       "notesPointees": "Notes pointées contre la fiche de report {{reference}} le {{date}} par {{nom}}.",
       "reference": "Référence de la fiche de report de l'enseignant",
       "referenceExemple": "ex. FR-2027-014",
@@ -3327,7 +3327,7 @@
       "dejaFormations": "L'année {{annee}} a déjà des formations : la reprise ne s'applique qu'à une année vide.",
       "validerOuverture": "Valider l'ouverture",
       "cloturer": "Clôturer l'année",
-      "noteValidation": "Les actions « Valider l'ouverture » et « Clôturer l'année » demandent le droit de validation des années académiques.",
+      "noteValidation": "Le responsable de la faculté valide l'ouverture et la clôture d'une année. Il ne valide jamais l'ouverture d'une année qu'il a créée.",
       "vide": {
         "titre": "Aucune année académique",
         "texte": "Créez la première année pour y saisir les maquettes."
@@ -3337,7 +3337,7 @@
         "debut": "Date de début",
         "fin": "Date de fin"
       },
-      "creee": "L'année {{annee}} est créée, en préparation.",
+      "creee": "L'année {{annee}} est créée, en préparation : le responsable de la faculté doit en valider l'ouverture.",
       "dupliquee": "Les maquettes de {{source}} sont reprises dans {{annee}}.",
       "validee": "L'ouverture de l'année {{annee}} est validée.",
       "cloturee": "L'année {{annee}} est clôturée.",
@@ -3424,14 +3424,14 @@
       "cetteMatiere": "cette matière",
       "sansTd": "Sans TD",
       "figee": "Des notes existent pour {{code}} : les crédits, la pondération et le mode de TD ne se modifient plus.",
-      "aideTd": "Une matière à 100 % EE n'a pas de note de TD. Les enseignants s'affectent dans <lien>Affectation des enseignements</lien>.",
+      "aideTd": "Une matière notée à 100 % sur l'examen n'a pas de note de TD. Les enseignants s'affectent dans <lien>Affectation des enseignements</lien>.",
       "sansResponsable": "Sans responsable",
       "colonnes": {
         "code": "Code",
         "libelle": "Libellé",
-        "ee": "%EE",
-        "td": "%TD",
-        "tpe": "%TPE",
+        "ee": "Examen (%)",
+        "td": "TD (%)",
+        "tpe": "Travaux personnels (%)",
         "credits": "Crédits",
         "enseignant": "Enseignant"
       },
@@ -3440,9 +3440,9 @@
         "intitule": "Intitulé",
         "intituleEn": "Intitulé anglais",
         "credits": "Crédits",
-        "ee": "% EE",
-        "td": "% TD",
-        "tpe": "% TPE",
+        "ee": "Poids de l'examen (%)",
+        "td": "Poids des TD (%)",
+        "tpe": "Poids des travaux personnels (%)",
         "total": "Total",
         "mode": "Mode de TD"
       },
@@ -3467,7 +3467,7 @@
   "e04": {
     "titre": "Règles d'évaluation",
     "titreAnnee": "Règles d'évaluation {{annee}}",
-    "aConfirmer": "À confirmer ({{questions}})",
+    "aConfirmer": "Valeur provisoire, à confirmer par la faculté",
     "statuts": {
       "BROUILLON": "Brouillon",
       "EN_VIGUEUR": "En vigueur",
@@ -3480,11 +3480,11 @@
     "enregistrerBrouillon": "Enregistrer le brouillon",
     "soumettre": "Soumettre pour validation",
     "brouillonEnregistre": "Le brouillon est enregistré.",
-    "soumise": "La version est soumise pour validation.",
+    "soumise": "La version est soumise : le responsable des examens doit maintenant la valider.",
     "validee": "La version {{version}} est en vigueur ; la précédente est conservée.",
     "aucunJeu": {
       "titre": "Aucun jeu de règles pour {{annee}}",
-      "texte": "Le jeu de règles de l'année est créé avec l'année académique. Contactez l'administrateur."
+      "texte": "Le gestionnaire de scolarité le crée en chargeant le classeur de paramétrage (écran « Paramétrage par fichier Excel ») ; le responsable des examens le valide ensuite."
     },
     "raisons": {
       "anneeCloturee": "L'année est clôturée : ses règles ne se modifient plus.",
@@ -3513,7 +3513,7 @@
       "saisieTd": "Saisie des notes de TD par les enseignants"
     },
     "resumes": {
-      "td": "Présence /{{presence}} · CC /{{cc}}",
+      "td": "Présence /{{presence}} · Contrôle continu /{{cc}}",
       "arrondi_one": "{{count}} décimale",
       "arrondi_other": "{{count}} décimales",
       "bareme_one": "{{count}} tranche ({{premiere}} à {{derniere}})",
@@ -3583,7 +3583,7 @@
       "titre": "Tester une règle",
       "simulateur": "Simulateur",
       "choisirMatiere": "Choisir une matière de la maquette",
-      "ponderation": "{{ee}} % EE / {{td}} % TD",
+      "ponderation": "Examen {{ee}} % / TD {{td}} %",
       "presence": "Présence (/{{max}})",
       "controleContinu": "Contrôle continu (/{{max}})",
       "examen": "Examen (/20)",
@@ -3597,7 +3597,7 @@
         "ABSENT": "Absent"
       },
       "reglesInvalides": "Corrigez d'abord les règles signalées dans le formulaire.",
-      "noteTpe": "TPE (/20)"
+      "noteTpe": "Travaux personnels (/20)"
     },
     "historique": {
       "titre": "Historique des versions",
@@ -3637,8 +3637,8 @@
       "CHARGE_TD": "Chargé de TD"
     },
     "rolesCourts": {
-      "RESPONSABLE": "Resp.",
-      "CO_INTERVENANT": "Co-int.",
+      "RESPONSABLE": "Responsable",
+      "CO_INTERVENANT": "Co-intervenant",
       "CHARGE_TD": "TD"
     },
     "statuts": {
@@ -3722,7 +3722,7 @@
       "titre": "Affectation des enseignements",
       "reprendre": "Reprendre les affectations de {{annee}}",
       "reprendreConfirmer": "Reprendre les affectations",
-      "repriseConsequences": "Les affectations validées de {{source}} sont proposées pour les mêmes matières en {{cible}}. Elles restent à valider ; les affectations de {{source}} ne changent pas.",
+      "repriseConsequences": "Les affectations validées de {{source}} sont proposées pour les mêmes matières en {{cible}}. Le responsable de la faculté devra les valider ; les affectations de {{source}} ne changent pas.",
       "validerSelection": "Valider la sélection",
       "annee": "Année",
       "choisirFormation": "Choisissez une spécialité",
@@ -3749,14 +3749,14 @@
       "compteSansResponsable_other": "{{n}} sans responsable",
       "compteAValider_one": "{{n}} affectation à valider",
       "compteAValider_other": "{{n}} affectations à valider",
-      "repriseFaite_one": "{{n}} affectation de {{annee}} est reprise, à valider.",
-      "repriseFaite_other": "{{n}} affectations de {{annee}} sont reprises, à valider.",
+      "repriseFaite_one": "{{n}} affectation de {{annee}} est reprise, à valider par le responsable de la faculté.",
+      "repriseFaite_other": "{{n}} affectations de {{annee}} sont reprises, à valider par le responsable de la faculté.",
       "sousTitre_one": "{{n}} matière en {{formation}} ; {{avec}} avec responsable.",
       "sousTitre_other": "{{n}} matières en {{formation}} ; {{avec}} avec responsable.",
       "sousTitreSans_one": "{{n}} reste sans responsable.",
       "sousTitreSans_other": "{{n}} restent sans responsable.",
-      "sousTitreAValider_one": "{{n}} affectation attend sa validation.",
-      "sousTitreAValider_other": "{{n}} affectations attendent leur validation.",
+      "sousTitreAValider_one": "{{n}} affectation attend la validation du responsable de la faculté.",
+      "sousTitreAValider_other": "{{n}} affectations attendent la validation du responsable de la faculté.",
       "sousTitreFormations_one": "{{n}} formation en {{annee}}.",
       "sousTitreFormations_other": "{{n}} formations en {{annee}}."
     },
@@ -3776,8 +3776,8 @@
       "dateDebut": "Date de début",
       "autresSpecialites_one": "Affecter aussi dans l'autre spécialité de {{niveau}} qui a cette matière",
       "autresSpecialites_other": "Affecter aussi dans les {{n}} autres spécialités de {{niveau}} qui ont cette matière",
-      "proposee_one": "L'affectation est proposée ; elle attend la validation.",
-      "proposee_other": "{{n}} affectations sont proposées ; elles attendent la validation."
+      "proposee_one": "L'affectation est proposée ; le responsable de la faculté doit la valider.",
+      "proposee_other": "{{n}} affectations sont proposées ; le responsable de la faculté doit les valider."
     },
     "matiere": {
       "aucune": "Aucun enseignant affecté à cette matière.",
@@ -3987,7 +3987,7 @@
     },
     "notifications": {
       "brouillon": "Brouillon enregistré.",
-      "soumise": "Version soumise pour validation.",
+      "soumise": "Version soumise : le Doyen doit maintenant la valider.",
       "validee": "Version {{version}} validée."
     },
     "statuts": {
@@ -4132,8 +4132,8 @@
       "applique_one": "Le paramétrage est appliqué : {{n}} élément enregistré.",
       "applique_other": "Le paramétrage est appliqué : {{n}} éléments enregistrés.",
       "appliqueTitre": "Paramétrage appliqué",
-      "appliqueTexte_one": "{{n}} élément a été enregistré en une seule opération. Les validations demandées attendent leurs responsables.",
-      "appliqueTexte_other": "{{n}} éléments ont été enregistrés en une seule opération. Les validations demandées attendent leurs responsables.",
+      "appliqueTexte_one": "{{n}} élément a été enregistré en une seule opération. Les règles d'évaluation sont à valider par le responsable des examens ; les affectations et les profils soumis à validation, par le responsable de la faculté.",
+      "appliqueTexte_other": "{{n}} éléments ont été enregistrés en une seule opération. Les règles d'évaluation sont à valider par le responsable des examens ; les affectations et les profils soumis à validation, par le responsable de la faculté.",
       "abandonne": "Ce chargement a été abandonné : rien n'a été enregistré.",
       "nouveau": "Charger un autre classeur",
       "introuvable": "Ce chargement n'existe pas ou n'est plus accessible.",
@@ -4179,7 +4179,7 @@
     "descriptions": {
       "FORMATIONS": "Les formations ouvertes cette année (niveau, filière, spécialité).",
       "UE": "Les unités d'enseignement de chaque formation : code, intitulé, semestre, crédits.",
-      "MATIERES": "Les matières de chaque UE : crédits et poids de l'examen, des TD et des TPE.",
+      "MATIERES": "Les matières de chaque UE : crédits et poids de l'examen, des TD et des travaux personnels.",
       "REGLES": "Les règles de calcul de l'année (seuils, barèmes), une par ligne.",
       "ENSEIGNANTS": "La liste des enseignants et leurs coordonnées.",
       "AFFECTATIONS": "Qui enseigne quelle matière (responsable, intervenant, chargé de TD).",
@@ -4195,5 +4195,506 @@
       "suite_other": "… et {{count}} autres lignes dans le fichier.",
       "aucuneFeuille": "Cochez au moins une partie à inclure."
     }
+  },
+  "aide": {
+    "e03": {
+      "nouvelleAnnee": {
+        "quoi": "Crée une année académique, à l'état « En préparation ».",
+        "effet": "Rien n'y est encore possible : ni inscription, ni note, ni session.",
+        "qui": "Le gestionnaire de scolarité.",
+        "ensuite": "Reprenez les maquettes d'une année précédente, puis faites valider l'ouverture par le responsable de la faculté."
+      },
+      "reprendreMaquettes": {
+        "quoi": "Copie les formations, UE, matières et pondérations d'une année précédente dans l'année en préparation.",
+        "avant": "L'année en préparation ne doit encore avoir aucune formation.",
+        "effet": "Aucune note n'est copiée. Les maquettes de l'année d'origine ne changent pas.",
+        "qui": "Le gestionnaire de scolarité."
+      },
+      "validerOuverture": {
+        "quoi": "Ouvre l'année : inscriptions, notes et sessions peuvent y être enregistrées.",
+        "avant": "Une seule année est ouverte à la fois : la précédente doit être clôturée.",
+        "qui": "Le responsable de la faculté, jamais la personne qui a créé l'année."
+      },
+      "cloturer": {
+        "quoi": "Clôture l'année : plus aucune inscription, note ni maquette ne peut y être modifiée.",
+        "avant": "Toutes les sessions de l'année doivent être verrouillées. Un motif est demandé.",
+        "effet": "Les éditions et la consultation restent possibles.",
+        "qui": "Le responsable de la faculté."
+      },
+      "validerMaquette": {
+        "quoi": "Contrôle la maquette de la formation et l'enregistre comme validée.",
+        "avant": "Chaque UE doit contenir au moins une matière.",
+        "effet": "Un écart entre les crédits d'une UE et ceux de ses matières est signalé et empêche la validation.",
+        "qui": "Le gestionnaire de scolarité."
+      }
+    },
+    "e04": {
+      "enregistrerBrouillon": {
+        "quoi": "Enregistre vos modifications des règles d'évaluation sans les appliquer.",
+        "effet": "Les calculs continuent d'utiliser la version en vigueur.",
+        "qui": "Le gestionnaire de scolarité.",
+        "ensuite": "Soumettez la version quand elle est prête."
+      },
+      "soumettre": {
+        "quoi": "Transmet la version des règles pour validation.",
+        "effet": "La version ne se modifie plus.",
+        "qui": "Le gestionnaire de scolarité.",
+        "ensuite": "Le responsable des examens valide la version."
+      },
+      "valider": {
+        "quoi": "Met en vigueur la version soumise des règles d'évaluation.",
+        "effet": "Les prochains calculs de résultats utilisent cette version.",
+        "qui": "Le responsable des examens, jamais l'auteur de la version."
+      },
+      "tester": {
+        "quoi": "Calcule un exemple avec les règles affichées, pour vérifier un réglage.",
+        "effet": "Rien n'est enregistré."
+      }
+    },
+    "e05": {
+      "modele": {
+        "quoi": "Télécharge le classeur Excel à remplir pour le type d'import choisi."
+      },
+      "deposer": {
+        "quoi": "Envoie le fichier rempli pour analyse.",
+        "effet": "Rien n'est écrit : chaque ligne est vérifiée, puis marquée acceptée ou rejetée.",
+        "qui": "Le gestionnaire de scolarité pour les étudiants ; l'opérateur de saisie des en-têtes pour les notes de TD."
+      },
+      "importer": {
+        "quoi": "Enregistre les lignes acceptées du fichier.",
+        "avant": "Associez les colonnes obligatoires, puis cochez « J'ai vérifié l'aperçu ».",
+        "effet": "Pour les notes de TD, une seule ligne rejetée bloque tout l'import.",
+        "ensuite": "Téléchargez les lignes rejetées, corrigez-les, puis importez-les de nouveau."
+      },
+      "abandonner": {
+        "quoi": "Abandonne cet import.",
+        "effet": "Rien n'est écrit."
+      }
+    },
+    "e06": {
+      "importer": {
+        "quoi": "Ouvre l'assistant d'import des étudiants de l'ancienne application.",
+        "effet": "Les nouveaux étudiants ne s'importent pas : ils sont créés par la préinscription.",
+        "qui": "Le gestionnaire de scolarité."
+      },
+      "secours": {
+        "quoi": "Enregistre un ancien étudiant absent de l'import, pour ne pas bloquer son inscription.",
+        "effet": "La fiche sera confirmée quand l'import depuis l'ancienne application contiendra son matricule.",
+        "qui": "Le gestionnaire de scolarité.",
+        "ensuite": "Le responsable des examens valide la fiche."
+      },
+      "validerSecours": {
+        "quoi": "Valide une fiche créée en saisie de secours.",
+        "qui": "Le responsable des examens, jamais l'auteur de la saisie."
+      }
+    },
+    "e07": {
+      "inscrire": {
+        "quoi": "Inscrit l'étudiant dans une formation de l'année ouverte, avec son statut.",
+        "effet": "Un étudiant n'a qu'une inscription par année.",
+        "qui": "Le gestionnaire de scolarité.",
+        "ensuite": "Le gestionnaire de scolarité génère le programme de l'étudiant dans l'écran « Parcours »."
+      },
+      "enregistrerRecu": {
+        "quoi": "Enregistre un reçu de paiement bancaire de l'étudiant.",
+        "avant": "Un même reçu ne s'enregistre qu'une fois.",
+        "effet": "La tranche est imputée automatiquement et la situation de l'étudiant est mise à jour.",
+        "qui": "Le gestionnaire de scolarité."
+      },
+      "demanderAnnulation": {
+        "quoi": "Demande l'annulation d'un reçu enregistré par erreur, avec un motif.",
+        "effet": "Le reçu compte toujours tant que l'annulation n'est pas validée. Il n'est jamais supprimé.",
+        "qui": "Le gestionnaire de scolarité.",
+        "ensuite": "Le responsable de la faculté valide l'annulation."
+      },
+      "validerAnnulation": {
+        "quoi": "Valide l'annulation demandée : le reçu ne compte plus.",
+        "effet": "Le reçu reste visible, barré, avec son motif.",
+        "qui": "Le responsable de la faculté, jamais la personne qui a demandé l'annulation."
+      },
+      "documents": {
+        "quoi": "Imprime le certificat de scolarité ou le relevé de notes de l'étudiant.",
+        "avant": "Le certificat exige la première tranche payée ou un moratoire. Le relevé exige les droits entièrement payés.",
+        "qui": "Le gestionnaire de scolarité."
+      }
+    },
+    "e08": {
+      "exporter": {
+        "quoi": "Exporte en Excel la liste affichée des étudiants autorisés ou non à composer.",
+        "effet": "Un moratoire non validé n'autorise pas à composer."
+      }
+    },
+    "e09": {
+      "importer": {
+        "quoi": "Importe les notes de TD d'une matière depuis un fichier Excel.",
+        "effet": "Une seule ligne rejetée bloque tout l'import.",
+        "qui": "L'opérateur de saisie des en-têtes."
+      },
+      "enregistrer": {
+        "quoi": "Enregistre les notes de TD saisies dans la grille.",
+        "effet": "Modifier une note déjà saisie demande un motif.",
+        "qui": "L'opérateur de saisie des en-têtes ou l'enseignant de la matière."
+      },
+      "imprimer": {
+        "quoi": "Commande la liste des notes de TD de la matière.",
+        "effet": "Le document est mis à disposition dans le centre des éditions."
+      },
+      "terminer": {
+        "quoi": "Déclare terminée la saisie des notes de TD de la matière.",
+        "avant": "Chaque étudiant de la matière doit avoir sa note de TD.",
+        "effet": "La liste des notes de TD est commandée. Une correction rouvre la saisie.",
+        "ensuite": "Le responsable des examens valide les notes de TD."
+      },
+      "valider": {
+        "quoi": "Valide les notes de TD de la matière.",
+        "avant": "La saisie doit être terminée et aucune note ne doit manquer.",
+        "effet": "Seul le responsable des examens peut encore corriger ces notes.",
+        "qui": "Le responsable des examens, jamais l'auteur des notes."
+      }
+    },
+    "e10": {
+      "plage": {
+        "quoi": "Enregistre le premier et le dernier numéro des cahiers de l'épreuve.",
+        "effet": "Un numéro saisi hors de la plage est enregistré mais signalé. L'application n'attribue aucun numéro.",
+        "qui": "L'opérateur de saisie des en-têtes."
+      },
+      "saisirEnTete": {
+        "quoi": "Associe le numéro d'anonymat d'une copie au matricule écrit sur son en-tête.",
+        "avant": "Le programme de l'étudiant doit être validé.",
+        "effet": "Le premier en-tête fait passer la session en saisie.",
+        "qui": "L'opérateur de saisie des en-têtes. Il ne saisira pas les notes de cette épreuve."
+      },
+      "annuler": {
+        "quoi": "Annule une association erronée entre un numéro et un matricule, avec un motif.",
+        "avant": "Impossible si la copie a déjà une note.",
+        "effet": "L'association reste visible et le numéro peut être saisi de nouveau. La saisie des en-têtes est rouverte.",
+        "qui": "Le responsable des examens."
+      },
+      "rattacher": {
+        "quoi": "Rattache à un étudiant un en-tête dont le matricule n'a pas été reconnu.",
+        "effet": "La saisie des en-têtes est rouverte et le pointage des associations est à refaire.",
+        "qui": "Le responsable des examens."
+      },
+      "terminer": {
+        "quoi": "Déclare terminée la saisie des en-têtes de l'épreuve.",
+        "effet": "La liste confidentielle de contrôle est commandée ; seul le responsable des examens peut la télécharger.",
+        "qui": "L'opérateur de saisie des en-têtes.",
+        "ensuite": "Un autre opérateur de saisie des en-têtes pointe les associations."
+      },
+      "imprimerListe": {
+        "quoi": "Commande la liste confidentielle des numéros d'anonymat, matricules et noms de l'épreuve.",
+        "effet": "Chaque impression est enregistrée dans le journal.",
+        "qui": "Le responsable des examens."
+      },
+      "pointerAssociations": {
+        "quoi": "Confirme que la liste de contrôle a été comparée, en-tête par en-tête, aux copies.",
+        "avant": "La saisie des en-têtes doit être terminée.",
+        "qui": "Un opérateur de saisie des en-têtes qui n'a ni saisi ni terminé ces en-têtes.",
+        "ensuite": "Quand les notes sont aussi pointées, le responsable des examens marque l'épreuve contrôlée."
+      }
+    },
+    "e11": {
+      "saisir": {
+        "quoi": "Enregistre la note de chaque copie, repérée par son seul numéro d'anonymat.",
+        "effet": "Une correction après la fin de saisie rouvre la saisie et annule le pointage des notes.",
+        "qui": "L'opérateur de saisie des notes, s'il n'a pas vu la correspondance des copies de cette épreuve."
+      },
+      "imprimer": {
+        "quoi": "Commande la liste de contrôle des numéros d'anonymat et des notes de l'épreuve.",
+        "effet": "Le document est mis à disposition dans le centre des éditions."
+      },
+      "terminer": {
+        "quoi": "Déclare terminée la saisie des notes de l'épreuve.",
+        "avant": "Chaque copie doit avoir une note ou être marquée absente.",
+        "effet": "La liste de contrôle des numéros d'anonymat et des notes est commandée.",
+        "qui": "L'opérateur de saisie des notes.",
+        "ensuite": "Le responsable des examens pointe les notes contre la fiche de report."
+      }
+    },
+    "e12": {
+      "pointerNotes": {
+        "quoi": "Confirme que les notes saisies ont été comparées à la fiche de report de l'enseignant.",
+        "avant": "La saisie des notes doit être terminée. Saisissez la référence de la fiche.",
+        "qui": "Le responsable des examens, s'il n'a saisi aucune note de l'épreuve.",
+        "ensuite": "Quand les associations sont aussi pointées, marquez l'épreuve contrôlée."
+      },
+      "controler": {
+        "quoi": "Marque l'épreuve contrôlée : sa saisie est close.",
+        "avant": "Les en-têtes et les notes doivent être terminés, chaque copie notée ou absente.",
+        "effet": "La session passe à « Contrôlée » quand toutes ses épreuves le sont.",
+        "qui": "Le responsable des examens."
+      },
+      "renvoyer": {
+        "quoi": "Rouvre la saisie des notes d'une épreuve pour la corriger, avec un motif.",
+        "avant": "Impossible après la levée d'anonymat de l'épreuve.",
+        "effet": "La session revient en saisie. Les pointages devront être refaits.",
+        "qui": "Le responsable des examens."
+      },
+      "corriger": {
+        "quoi": "Corrige la note d'une copie, avec un motif.",
+        "effet": "L'ancienne note reste dans l'historique. Le pointage des notes est à refaire.",
+        "qui": "L'opérateur de saisie des notes."
+      },
+      "imprimerListe": {
+        "quoi": "Commande la liste des numéros d'anonymat et des notes, à comparer à la fiche de report."
+      },
+      "lever": {
+        "quoi": "Rattache les notes aux étudiants pour toute la session.",
+        "avant": "Toutes les épreuves doivent être contrôlées, avec leurs deux pointages. Un motif et le mot LEVER sont demandés.",
+        "effet": "Une correction ultérieure passe par une demande de correction, tracée dans le journal.",
+        "qui": "Le responsable des examens.",
+        "ensuite": "Le responsable des examens calcule les résultats (écran « Sessions et jury »)."
+      }
+    },
+    "e13": {
+      "nouvelleSession": {
+        "quoi": "Crée la session normale d'un semestre de l'année ouverte.",
+        "effet": "Une épreuve est créée pour chaque matière au programme des étudiants inscrits.",
+        "qui": "Le responsable des examens.",
+        "ensuite": "Les opérateurs saisissent les en-têtes des copies, puis les notes."
+      },
+      "calculer": {
+        "quoi": "Calcule les résultats de la session avec les règles d'évaluation en vigueur.",
+        "avant": "L'anonymat doit être levé. Une note manquante bloque le calcul, et rien n'est enregistré.",
+        "effet": "Un nouveau calcul remplace les résultats ; l'exécution précédente est conservée.",
+        "qui": "Le responsable des examens.",
+        "ensuite": "Vérifiez les résultats dans l'écran « Résultats »."
+      },
+      "creerRattrapage": {
+        "quoi": "Crée la session de rattrapage du semestre, avec une épreuve par matière concernée.",
+        "avant": "La session normale doit être publiée et compter au moins un étudiant admis au rattrapage.",
+        "qui": "Le responsable des examens."
+      }
+    },
+    "e14": {
+      "imprimer": {
+        "quoi": "Imprime les résultats affichés.",
+        "qui": "Le responsable des examens."
+      }
+    },
+    "e17": {
+      "genererPdf": {
+        "quoi": "Produit le document choisi en PDF, avec l'en-tête en vigueur de l'établissement.",
+        "effet": "Le document est préparé puis proposé au téléchargement."
+      },
+      "excel": {
+        "quoi": "Produit les mêmes données dans un classeur Excel.",
+        "effet": "Un fichier Excel n'est jamais une édition définitive."
+      },
+      "definitif": {
+        "quoi": "Produit la version officielle du document, sans la mention « PROVISOIRE ».",
+        "avant": "Pour un procès-verbal de notes, la session doit être délibérée ou publiée.",
+        "effet": "Le document reçoit une référence et une empreinte, puis il est archivé."
+      },
+      "verifier": {
+        "quoi": "Retrouve un document édité à partir de la référence imprimée dessus.",
+        "effet": "Vous pouvez comparer le papier au PDF archivé."
+      }
+    },
+    "e19": {
+      "affecter": {
+        "quoi": "Propose un enseignant pour une matière, avec son rôle et son volume horaire.",
+        "effet": "L'affectation reste sans effet tant qu'elle n'est pas validée.",
+        "qui": "Le gestionnaire de scolarité.",
+        "ensuite": "Le responsable de la faculté valide l'affectation."
+      },
+      "reprendre": {
+        "quoi": "Propose pour l'année les affectations validées d'une année précédente, sur les mêmes matières.",
+        "effet": "Les affectations de l'année précédente ne changent pas.",
+        "qui": "Le gestionnaire de scolarité.",
+        "ensuite": "Le responsable de la faculté valide les affectations proposées."
+      },
+      "valider": {
+        "quoi": "Valide les affectations proposées que vous avez cochées.",
+        "qui": "Le responsable de la faculté, jamais la personne qui les a proposées."
+      },
+      "refuser": {
+        "quoi": "Refuse les affectations proposées que vous avez cochées, avec un motif.",
+        "effet": "Elles sont annulées et restent visibles dans l'historique.",
+        "qui": "Le responsable de la faculté."
+      }
+    },
+    "e20": {
+      "nouveauCompte": {
+        "quoi": "Crée le compte d'un agent et lui attribue ses profils.",
+        "effet": "Les profils de responsable des examens et de secrétaire du jury restent sans effet avant validation.",
+        "qui": "L'administrateur de l'application. Personne ne s'attribue un profil à soi-même.",
+        "ensuite": "Le responsable de la faculté valide les profils qui le demandent."
+      },
+      "validerProfil": {
+        "quoi": "Rend effectif un profil, ou un cumul de profils, en attente de validation.",
+        "qui": "Le responsable de la faculté, jamais la personne qui a attribué le profil ni son titulaire."
+      },
+      "reinitialiser": {
+        "quoi": "Remplace le mot de passe d'un agent par un mot de passe provisoire.",
+        "effet": "Le mot de passe provisoire s'affiche une seule fois ; l'agent le change à sa prochaine connexion.",
+        "qui": "L'administrateur de l'application."
+      },
+      "verifierJournal": {
+        "quoi": "Vérifie que chaque ligne du journal est intacte et liée à la précédente.",
+        "effet": "Une rupture signale une modification faite en dehors de l'application."
+      }
+    },
+    "e21": {
+      "enregistrerBrouillon": {
+        "quoi": "Enregistre la nouvelle version de l'en-tête et du pied de page, sans l'appliquer.",
+        "effet": "Les documents gardent la version en vigueur tant que la nouvelle n'est pas validée.",
+        "qui": "Le gestionnaire de scolarité."
+      },
+      "soumettre": {
+        "quoi": "Transmet la version pour validation, avec sa date d'effet.",
+        "effet": "La version ne se modifie plus.",
+        "qui": "Le gestionnaire de scolarité.",
+        "ensuite": "Le responsable de la faculté (Doyen) valide la version."
+      },
+      "valider": {
+        "quoi": "Met en vigueur la version soumise à partir de sa date d'effet.",
+        "effet": "Les documents édités ensuite la portent. Les documents définitifs déjà archivés ne changent pas.",
+        "qui": "Le responsable de la faculté (Doyen), jamais l'auteur de la version."
+      }
+    },
+    "e22": {
+      "generer": {
+        "quoi": "Construit le programme de l'année de l'étudiant, à partir de sa formation et de ses acquis.",
+        "effet": "Les acquis ne sont jamais supprimés.",
+        "qui": "Le gestionnaire de scolarité.",
+        "ensuite": "Sauf pour un nouvel étudiant, le responsable des examens valide ensuite le programme."
+      },
+      "ajouterDette": {
+        "quoi": "Ajoute au programme une matière d'un niveau inférieur que l'étudiant doit encore valider.",
+        "avant": "Réservé à un étudiant en passage conditionnel, dans les limites fixées par les règles.",
+        "qui": "Le gestionnaire de scolarité."
+      },
+      "valider": {
+        "quoi": "Valide le programme de l'étudiant.",
+        "effet": "L'étudiant peut alors recevoir ses numéros d'anonymat.",
+        "qui": "Le responsable des examens, jamais la personne qui a préparé le programme."
+      },
+      "rouvrir": {
+        "quoi": "Rouvre un programme validé pour le modifier.",
+        "avant": "Impossible si des copies sont déjà enregistrées pour l'étudiant.",
+        "effet": "L'étudiant ne reçoit plus de numéro d'anonymat avant une nouvelle validation.",
+        "qui": "Le responsable des examens."
+      },
+      "saisirAcquis": {
+        "quoi": "Enregistre une matière acquise avant l'application, avec la référence de son procès-verbal.",
+        "effet": "L'acquis reste sans effet tant qu'il n'est pas validé.",
+        "qui": "Le gestionnaire de scolarité.",
+        "ensuite": "Le responsable des examens valide l'acquis."
+      },
+      "validerAcquis": {
+        "quoi": "Valide un acquis historique : la matière n'est plus à reprendre.",
+        "qui": "Le responsable des examens, jamais l'auteur de la saisie."
+      },
+      "annulerAcquis": {
+        "quoi": "Annule un acquis erroné, avec un motif.",
+        "effet": "L'acquis reste visible, marqué annulé.",
+        "qui": "Le responsable des examens."
+      }
+    },
+    "e25": {
+      "nouveau": {
+        "quoi": "Enregistre un moratoire de paiement accordé par décision du Doyen.",
+        "effet": "Le moratoire reste sans effet tant qu'il n'est pas validé.",
+        "qui": "Le gestionnaire de scolarité.",
+        "ensuite": "Le responsable de la faculté valide le moratoire."
+      },
+      "valider": {
+        "quoi": "Rend le moratoire effectif : l'étudiant peut composer jusqu'à l'échéance, sans avoir atteint le seuil de paiement.",
+        "effet": "Ses résultats restent retenus tant que le paiement n'est pas régularisé.",
+        "qui": "Le responsable de la faculté, jamais l'auteur de la saisie."
+      },
+      "refuser": {
+        "quoi": "Refuse le moratoire, avec un motif : il reste sans effet.",
+        "qui": "Le responsable de la faculté."
+      },
+      "annuler": {
+        "quoi": "Annule un moratoire, avec un motif : il n'autorise plus à composer.",
+        "effet": "Le moratoire n'est pas supprimé : il passe à l'état « Annulé ».",
+        "qui": "Le responsable de la faculté."
+      }
+    },
+    "e27": {
+      "telecharger": {
+        "quoi": "Télécharge le classeur de paramétrage de l'année, vierge ou rempli avec le paramétrage enregistré.",
+        "ensuite": "Remplissez-le dans Excel, sur votre poste, puis rechargez-le ici."
+      },
+      "charger": {
+        "quoi": "Envoie le classeur rempli pour analyse.",
+        "effet": "Rien n'est écrit : l'analyse vérifie les codes, les listes et les doublons."
+      },
+      "appliquer": {
+        "quoi": "Enregistre tout le contenu du classeur en une seule opération.",
+        "avant": "Le classeur ne doit contenir aucune erreur.",
+        "effet": "Les règles attendent la validation du responsable des examens ; affectations et profils, celle du responsable de la faculté.",
+        "qui": "Le gestionnaire de scolarité ou l'administrateur de l'application."
+      },
+      "abandonner": {
+        "quoi": "Abandonne ce classeur.",
+        "effet": "Rien n'est écrit."
+      }
+    }
+  },
+  "parcours": {
+    "epreuve": {
+      "titre": "Étapes de l'épreuve",
+      "etapes": {
+        "enTetes": {
+          "libelle": "En-têtes saisis et terminés",
+          "qui": "Opérateur de saisie des en-têtes"
+        },
+        "associations": {
+          "libelle": "Associations pointées",
+          "qui": "Un autre opérateur de saisie des en-têtes, qui ne les a pas saisies"
+        },
+        "notes": {
+          "libelle": "Notes saisies et terminées",
+          "qui": "Opérateur de saisie des notes, qui n'a pas vu la correspondance"
+        },
+        "notesPointees": {
+          "libelle": "Notes pointées contre la fiche de report",
+          "qui": "Responsable des examens, s'il n'a saisi aucune note de l'épreuve"
+        },
+        "controlee": {
+          "libelle": "Épreuve contrôlée",
+          "qui": "Responsable des examens"
+        },
+        "anonymatLeve": {
+          "libelle": "Anonymat levé",
+          "qui": "Responsable des examens"
+        },
+        "resultatsCalcules": {
+          "libelle": "Résultats calculés",
+          "qui": "Responsable des examens"
+        }
+      },
+      "etat": {
+        "fait": "Fait",
+        "enCours": "En cours",
+        "aVenir": "À venir",
+        "bloque": "Bloqué"
+      }
+    },
+    "ensuite": {
+      "finEnTetes": "Prochaine étape : un autre opérateur de saisie des en-têtes pointe les associations sur la liste de contrôle.",
+      "finNotesTd": "Prochaine étape : le responsable des examens valide les notes de TD de la matière.",
+      "finNotes": "Prochaine étape : le responsable des examens pointe les notes contre la fiche de report.",
+      "pointageAssociations": "Prochaine étape : quand les notes sont aussi pointées, le responsable des examens marque l'épreuve contrôlée.",
+      "pointageNotes": "Prochaine étape : quand les associations sont aussi pointées, le responsable des examens marque l'épreuve contrôlée.",
+      "controle": "Prochaine étape : quand toutes les épreuves sont contrôlées, le responsable des examens lève l'anonymat.",
+      "levee": "Prochaine étape : le responsable des examens calcule les résultats (écran « Sessions et jury »).",
+      "calcul": "Prochaine étape : le responsable des examens vérifie les résultats dans l'écran « Résultats ».",
+      "demandeAnnulationRecu": "Prochaine étape : le responsable de la faculté valide l'annulation du reçu.",
+      "moratoire": "Prochaine étape : le responsable de la faculté valide le moratoire ; il est sans effet avant.",
+      "propositionAffectation": "Prochaine étape : le responsable de la faculté valide l'affectation proposée.",
+      "soumissionRegles": "Prochaine étape : le responsable des examens valide la version des règles d'évaluation.",
+      "soumissionEtablissement": "Prochaine étape : le responsable de la faculté (Doyen) valide la version de l'en-tête et du pied de page.",
+      "attributionProfil": "Prochaine étape : le responsable de la faculté valide ce profil ; il est sans effet avant.",
+      "saisieSecours": "Prochaine étape : le responsable des examens valide la fiche saisie en secours.",
+      "generationProgramme": "Prochaine étape : sauf pour un nouvel étudiant, le responsable des examens valide le programme.",
+      "saisieAcquis": "Prochaine étape : le responsable des examens valide l'acquis historique."
+    },
+    "quatreYeux": "Une validation est toujours faite par une autre personne que celle qui a saisi ou proposé.",
+    "separation": "Qui saisit les en-têtes d'une épreuve, ou voit sa correspondance, n'en saisit pas les notes, et inversement."
   }
 }

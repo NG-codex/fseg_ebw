@@ -74,7 +74,7 @@ describe('É-25 Moratoires', { timeout: 60_000 }, () => {
     render({ 'F-61': 'L' });
     const actif = (await screen.findByText('26EM0117A')).closest('tr')!;
     expect(
-      screen.getByText('2 dossiers de moratoire en 2026-2027, dont 1 en attente de validation.'),
+      screen.getByText('2 dossiers de moratoire en 2026-2027, dont 1 à valider par le responsable de la faculté.'),
     ).toBeInTheDocument();
     expect(
       within(actif).getByText(

@@ -126,7 +126,9 @@ describe('É-08 Autorisations à composer', { timeout: 60_000 }, () => {
     render({}, {}, '/inscriptions/autorisations?onglet=non-autorises');
     const panel = await screen.findByRole('tabpanel');
     const nkolo = (await within(panel).findByText(nom('NKOLO Jean'))).closest('tr')!;
-    expect(within(nkolo).getByText('Moratoire n° DEC-2026-091 non validé')).toBeInTheDocument();
+    expect(
+      within(nkolo).getByText('Moratoire n° DEC-2026-091 non validé par le responsable de la faculté'),
+    ).toBeInTheDocument();
     expect(within(nkolo).getByText('Seuil non atteint')).toBeInTheDocument();
     expect(
       within(within(panel).getByText(nom('BILOUNGA Jean')).closest('tr')!).getByText(/1\sFCFA/),

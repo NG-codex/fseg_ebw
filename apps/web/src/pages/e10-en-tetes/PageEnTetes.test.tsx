@@ -106,7 +106,7 @@ describe('É-10 Saisie des en-têtes de copies', { timeout: 60_000 }, () => {
   it('number → Enter → matricule → Enter shows the student, Enter again saves (keyboard mode)', async () => {
     const { posts } = setup();
     const numero = await screen.findByLabelText("N° d'anonymat");
-    expect(screen.getByText('Intervalle : 0401 à 0702')).toBeInTheDocument();
+    expect(screen.getByText('Plage : 0401 à 0702')).toBeInTheDocument();
     expect(screen.getByText('En-têtes saisis : 189 sur 302 inscrits ; reste à saisir : 115.')).toBeInTheDocument();
     fireEvent.change(numero, { target: { value: '0589' } });
     entree(numero);
@@ -126,7 +126,7 @@ describe('É-10 Saisie des en-têtes de copies', { timeout: 60_000 }, () => {
   it('a number already used is refused before saving (criterion 2)', async () => {
     const { posts } = setup();
     const numero = await screen.findByLabelText("N° d'anonymat");
-    await waitFor(() => expect(screen.getByText('Intervalle : 0401 à 0702')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Plage : 0401 à 0702')).toBeInTheDocument());
     fireEvent.change(numero, { target: { value: '0588' } });
     await waitFor(() => {
       entree(numero);
@@ -228,16 +228,16 @@ describe('É-10 Saisie des en-têtes de copies', { timeout: 60_000 }, () => {
     expect(screen.getByRole('button', { name: /Plage de numéros/ })).toBeDisabled();
   });
 
-  it('"Associations pointées" is disabled until the entry is finished; the list is printed by the control right', async () => {
+  it('"Pointer les associations" is disabled until the entry is finished; the list is printed by the control right', async () => {
     setup();
     await screen.findByText('Liste de contrôle');
     expect(screen.getByText('CONFIDENTIEL')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Associations pointées/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Pointer les associations/ })).toBeDisabled();
     // LISTE_ANONYMATS also requires F-20 V (catalogue of the editions).
     expect(screen.queryByRole('button', { name: /Imprimer la liste de contrôle/ })).not.toBeInTheDocument();
   });
 
-  it('"Associations pointées" posts the check once the list is printed (RG-31)', async () => {
+  it('"Pointer les associations" posts the check once the list is printed (RG-31)', async () => {
     const { fetchSpy } = setup({
       [`GET /sessions/${SESSION}/epreuves`]: [
         { ...epreuve, enTetesTermines: { le: '2027-01-18T10:00:00.000Z', par: 'OPERATEUR Test' } },
@@ -245,10 +245,10 @@ describe('É-10 Saisie des en-têtes de copies', { timeout: 60_000 }, () => {
       [`POST /epreuves/${EPREUVE}/pointage-associations`]: epreuve,
     });
     await screen.findByText('Liste de contrôle');
-    fireEvent.click(screen.getByRole('button', { name: /Associations pointées/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Pointer les associations/ }));
     const modal = await screen.findByRole('dialog');
     fireEvent.click(within(modal).getByRole('checkbox'));
-    fireEvent.click(within(modal).getByRole('button', { name: /Associations pointées/ }));
+    fireEvent.click(within(modal).getByRole('button', { name: /Pointer les associations/ }));
     await waitFor(() =>
       expect(
         fetchSpy.mock.calls.some(([u, i]) => String(u).endsWith('/pointage-associations') && i?.method === 'POST'),
@@ -314,7 +314,7 @@ describe('É-10 Saisie des en-têtes de copies', { timeout: 60_000 }, () => {
     expect(await screen.findByText('ABENA')).toBeInTheDocument();
     expect(screen.queryByLabelText("N° d'anonymat")).not.toBeInTheDocument();
     expect(screen.getByText('En-têtes non rattachés (2)')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Associations pointées/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Pointer les associations/ })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Annuler' }));
     const modal = await screen.findByRole('dialog');
     fireEvent.change(within(modal).getByLabelText(/Motif/), {

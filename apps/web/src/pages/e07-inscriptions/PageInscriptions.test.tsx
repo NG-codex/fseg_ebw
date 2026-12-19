@@ -191,7 +191,7 @@ describe('É-07 Inscriptions et paiements', { timeout: 60_000 }, () => {
     await waitFor(() =>
       expect(within(dialog).getByRole('textbox', { name: 'Banque' })).toHaveValue('Banque Test (utilisée récemment)'),
     );
-    expect(within(dialog).getByText('D.U3 (3e tranche)')).toBeInTheDocument();
+    expect(within(dialog).getByText('Droits universitaires, tranche 3 (3e tranche)')).toBeInTheDocument();
     expect(within(dialog).getByText('Après ce reçu : autorisé à composer au semestre 2')).toBeInTheDocument();
 
     // jsdom does not submit a form from Enter when its submit button sits outside it (form attribute): click instead.

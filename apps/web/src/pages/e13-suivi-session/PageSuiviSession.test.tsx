@@ -135,9 +135,7 @@ describe('É-13 Suivi de session', { timeout: 60_000 }, () => {
     // Normal session: no provisional report nor deliberation (RG-10).
     expect(within(frise).queryByText(/PV provisoire|Délibérée/)).not.toBeInTheDocument();
     expect(
-      within(frise).getByText(
-        'Pas de délibération en session normale : les résultats se publient après le calcul (RG-10).',
-      ),
+      within(frise).getByText('Pas de délibération en session normale : les résultats se publient après le calcul.'),
     ).toBeInTheDocument();
     expect(await screen.findByText('98 % · 5 manquantes')).toBeInTheDocument();
     expect(screen.getByText('2 épreuves affichées · 99,1 % saisies')).toBeInTheDocument();
@@ -192,7 +190,7 @@ describe('É-13 Suivi de session', { timeout: 60_000 }, () => {
     };
     render(session('CALCULEE'), suivi('CALCULEE', { calcul: execution([anomalie]) as SuiviSession['calcul'] }));
     expect(
-      await screen.findByText('Capitalisation et passage en attente de la décision de la FSEG (Q7).'),
+      await screen.findByText('Capitalisation et passage : règle en attente de la décision de la faculté.'),
     ).toBeInTheDocument();
     expect(screen.getByText('Par M. Ndongo · règles version 2 · empreinte a1b2c3d4e5f6')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Recalculer les résultats' })).toBeEnabled();
@@ -223,7 +221,7 @@ describe('É-13 Suivi de session', { timeout: 60_000 }, () => {
     const pv = await screen.findByRole('button', { name: 'Éditer le PV provisoire' });
     expect(pv).toBeDisabled();
     expect(await raison(pv)).toBe(
-      'Pas de délibération en session normale : les résultats se publient après le calcul (RG-10).',
+      'Pas de délibération en session normale : les résultats se publient après le calcul.',
     );
     fireEvent.mouseLeave(pv.parentElement!);
     const publier = screen.getByRole('button', { name: 'Publier' });

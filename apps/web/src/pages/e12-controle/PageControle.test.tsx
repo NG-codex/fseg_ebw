@@ -186,7 +186,7 @@ describe('É-12 Contrôle et levée d’anonymat', { timeout: 60_000 }, () => {
     );
     const modal = await screen.findByRole('dialog');
     expect(within(modal).getByRole('button', { name: /Marquer contrôlée/ })).toBeDisabled();
-    expect(within(modal).getByRole('button', { name: /Notes pointées contre la fiche de report/ })).toBeDisabled();
+    expect(within(modal).getByRole('button', { name: /Pointer les notes contre la fiche de report/ })).toBeDisabled();
     expect(await within(modal).findByText('0412')).toBeInTheDocument();
     expect(within(modal).getByText('12,50')).toBeInTheDocument();
     // Without the marks entry right (F-23 E), no correction from this screen: the épreuve is sent back to entry.
@@ -209,7 +209,7 @@ describe('É-12 Contrôle et levée d’anonymat', { timeout: 60_000 }, () => {
     fireEvent.change(within(modal).getByLabelText(/Référence de la fiche de report/), {
       target: { value: 'FR-2027-021' },
     });
-    fireEvent.click(within(modal).getByRole('button', { name: /Notes pointées contre la fiche de report/ }));
+    fireEvent.click(within(modal).getByRole('button', { name: /Pointer les notes contre la fiche de report/ }));
     await waitFor(() =>
       expect(posted(spy, '/pointage-notes')).toEqual([{ referenceFicheReport: 'FR-2027-021', version: 3 }]),
     );

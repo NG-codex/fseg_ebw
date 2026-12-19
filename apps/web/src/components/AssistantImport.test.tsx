@@ -113,7 +113,7 @@ const deposer = (nom = 'reprise.xlsx', taille = 1000) => {
 describe('AssistantImport (É-05)', { timeout: 30_000 }, () => {
   it('offers only the types the account may import', () => {
     setup();
-    expect(screen.getByRole('radio', { name: 'Étudiants – reprise' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: "Étudiants de l'ancienne application" })).toBeChecked();
     expect(screen.queryByRole('radio', { name: 'Notes de TD' })).not.toBeInTheDocument();
   });
 

@@ -17,22 +17,27 @@ export type MenuEntry = {
    * Heading of the side menu under which a top-level entry is listed (translation key under "menu.sections.").
    * A top-level entry with children and no section is itself a heading, its children listed below it.
    */
-  section?: 'scolarite' | 'examens';
+  section?: 'scolarite' | 'examens' | 'documents';
   /** Paths (prefixes) that make the entry active, besides `path`. */
   activeOn?: readonly string[];
   children?: readonly MenuEntry[];
 };
 
+/**
+ * Entries in the order of the work: student records, then the examinations in the order of the cycle of a session,
+ * the documents, the settings and the administration. Each entry lists the F-xx functions of its screen route
+ * (routes/routes.tsx), so that an entry never leads to « Accès refusé ».
+ */
 export const MENU: readonly MenuEntry[] = [
   { key: 'tableauDeBord', path: '/', phase: 1, icon: 'dashboard', fonctions: [] },
+  // ── Scolarité
   {
     key: 'etudiants',
     path: '/etudiants',
     phase: 1,
     icon: 'group',
     section: 'scolarite',
-    fonctions: ['F-07', 'F-08', 'F-08bis', 'F-09'],
-    activeOn: ['/imports'],
+    fonctions: ['F-08', 'F-08bis', 'F-09'],
   },
   {
     key: 'inscriptions',
@@ -40,41 +45,60 @@ export const MENU: readonly MenuEntry[] = [
     phase: 1,
     icon: 'receipt_long',
     section: 'scolarite',
-    fonctions: ['F-11', 'F-12', 'F-13', 'F-14', 'F-15', 'F-61'],
+    fonctions: ['F-11', 'F-12', 'F-13', 'F-14'],
   },
   {
-    key: 'evaluations',
+    key: 'autorisations',
+    path: '/inscriptions/autorisations',
+    phase: 1,
+    icon: 'how_to_reg',
+    section: 'scolarite',
+    fonctions: ['F-15'],
+  },
+  {
+    key: 'moratoires',
+    path: '/inscriptions/moratoires',
+    phase: 1,
+    icon: 'event_busy',
+    section: 'scolarite',
+    fonctions: ['F-61'],
+  },
+  // ── Examens, in the order of the cycle of a session
+  { key: 'sessions', path: '/sessions', phase: 1, icon: 'event_note', section: 'examens', fonctions: ['F-76'] },
+  {
+    key: 'notesTd',
     path: '/evaluations/td',
+    phase: 1,
+    icon: 'edit_note',
+    section: 'examens',
+    fonctions: ['F-16', 'F-17', 'F-18', 'F-19'],
+  },
+  {
+    key: 'entetes',
+    path: '/evaluations/en-tetes',
+    phase: 1,
+    icon: 'assignment_ind',
+    section: 'examens',
+    fonctions: ['F-20', 'F-22'],
+    activeOn: ['/anonymats'],
+  },
+  {
+    key: 'saisieNotes',
+    path: '/evaluations/notes',
     phase: 1,
     icon: 'grading',
     section: 'examens',
-    fonctions: [],
-    children: [
-      { key: 'notesTd', path: '/evaluations/td', phase: 1, fonctions: ['F-16', 'F-17', 'F-18', 'F-19'] },
-      {
-        key: 'entetes',
-        path: '/evaluations/en-tetes',
-        phase: 1,
-        fonctions: ['F-20', 'F-22'],
-        activeOn: ['/anonymats'],
-      },
-      { key: 'saisieNotes', path: '/evaluations/notes', phase: 1, fonctions: ['F-23', 'F-24'], activeOn: ['/notes'] },
-      {
-        key: 'controle',
-        path: '/evaluations/controle',
-        phase: 1,
-        fonctions: ['F-25', 'F-26'],
-        activeOn: ['/controle'],
-      },
-    ],
+    fonctions: ['F-23', 'F-24'],
+    activeOn: ['/notes'],
   },
   {
-    key: 'sessions',
-    path: '/sessions',
+    key: 'controle',
+    path: '/evaluations/controle',
     phase: 1,
-    icon: 'event_note',
+    icon: 'verified',
     section: 'examens',
-    fonctions: ['F-27', 'F-28', 'F-31', 'F-32'],
+    fonctions: ['F-25', 'F-26'],
+    activeOn: ['/controle'],
   },
   {
     key: 'resultats',
@@ -85,7 +109,8 @@ export const MENU: readonly MenuEntry[] = [
     fonctions: ['F-29', 'F-30'],
     activeOn: ['/resultats'],
   },
-  { key: 'editions', path: '/editions', phase: 1, icon: 'print', section: 'examens', fonctions: ['F-43', 'F-44'] },
+  // ── Documents
+  { key: 'editions', path: '/editions', phase: 1, icon: 'print', section: 'documents', fonctions: ['F-43', 'F-44'] },
   {
     key: 'parametrage',
     path: '/parametrage/maquette',
@@ -117,6 +142,13 @@ export const MENU: readonly MenuEntry[] = [
         activeOn: ['/referentiels'],
       },
       { key: 'parametrageExcel', path: '/parametrage/fichier', phase: 1, icon: 'table_view', fonctions: ['F-71'] },
+      {
+        key: 'imports',
+        path: '/imports',
+        phase: 1,
+        icon: 'upload_file',
+        fonctions: ['F-06', 'F-07', 'F-17', 'F-71'],
+      },
     ],
   },
   {

@@ -68,7 +68,7 @@ export function PageResultats() {
       ? undefined
       : sessions.length > 0
         ? t('e14.sousTitreChoix', { count: sessions.length, annee: annee.libelle })
-        : can('F-27')
+        : can('F-76')
           ? t('e14.sousTitreAucune', { annee: annee.libelle })
           : undefined;
   const barre = {

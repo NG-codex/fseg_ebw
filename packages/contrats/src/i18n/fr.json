@@ -1334,9 +1334,9 @@
     "evaluations": "Évaluations",
     "notesTd": "Notes de TD",
     "entetes": "En-têtes de copies",
-    "saisieNotes": "Saisie des notes",
+    "saisieNotes": "Notes d'examen",
     "controle": "Contrôle et levée d'anonymat",
-    "sessions": "Sessions et jury",
+    "sessions": "Sessions",
     "resultats": "Résultats",
     "requetes": "Requêtes",
     "editions": "Éditions",
@@ -1344,7 +1344,7 @@
     "parametrage": "Paramétrage",
     "etablissement": "Établissement",
     "anneesMaquettes": "Années et maquettes",
-    "regles": "Règles",
+    "regles": "Règles d'évaluation",
     "enseignantsSalles": "Enseignants et salles",
     "parametrageExcel": "Paramétrage par fichier Excel",
     "administration": "Administration",
@@ -1352,8 +1352,12 @@
     "journal": "Journal",
     "sections": {
       "scolarite": "Scolarité",
-      "examens": "Examens"
-    }
+      "examens": "Examens",
+      "documents": "Documents"
+    },
+    "autorisations": "Autorisations à composer",
+    "moratoires": "Moratoires",
+    "imports": "Imports"
   },
   "etatsSession": {
     "OUVERTE": "Ouverte",

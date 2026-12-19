@@ -17,12 +17,12 @@ type Props = {
 
 const SEMESTRES = ['1', '2'];
 
-/** « Nouvelle session » (É-13, `md` modal): normal session (F-27 E) or resit from the normal session (F-32 V). */
+/** « Nouvelle session » (É-13, `md` modal): normal session (F-76 E) or resit from the normal session (F-32 V). */
 export function NouvelleSessionModal({ opened, onClose, anneeId, sessions, onCreated }: Props) {
   const { t } = useTranslation();
   const { can } = useDroits();
   const types: TypeSession[] = [
-    ...(can('F-27', 'E') ? (['NORMALE'] as const) : []),
+    ...(can('F-76', 'E') ? (['NORMALE'] as const) : []),
     ...(can('F-32', 'V') ? (['RATTRAPAGE'] as const) : []),
   ];
   const [type, setType] = useState<TypeSession>(types[0] ?? 'NORMALE');

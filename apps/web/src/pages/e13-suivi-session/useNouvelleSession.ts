@@ -5,7 +5,7 @@ import { useCreerRattrapage, useCreerSession } from '../../api/sessions';
 export type TypeSession = Session['type'];
 
 /**
- * Creation of a session (É-13, list): a normal session is created for a semester (`POST /sessions`, F-27 E); a resit
+ * Creation of a session (É-13, list): a normal session is created for a semester (`POST /sessions`, F-76 E); a resit
  * is created from the published normal session of the same semester (`POST /sessions/{id}/rattrapage`, F-32 V).
  */
 export function useNouvelleSession(anneeId: string | undefined, sessions: Session[]) {

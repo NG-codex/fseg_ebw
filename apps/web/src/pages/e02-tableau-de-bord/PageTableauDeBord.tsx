@@ -49,7 +49,9 @@ export function PageTableauDeBord() {
           <Button variant="default" leftSection={<Icon name="print" size={18} />} onClick={() => window.print()}>
             {t('e02.imprimer')}
           </Button>
-          {can('F-27', 'E') && <Button onClick={() => navigate('/sessions')}>{t('e02.lancerCalcul')}</Button>}
+          {can('F-27', 'E') && can('F-76') && (
+            <Button onClick={() => navigate('/sessions')}>{t('e02.lancerCalcul')}</Button>
+          )}
         </div>
       </header>
 

@@ -1334,9 +1334,9 @@
     "evaluations": "Assessment",
     "notesTd": "Tutorial marks",
     "entetes": "Script headers",
-    "saisieNotes": "Mark entry",
+    "saisieNotes": "Exam marks",
     "controle": "Checks and de-anonymisation",
-    "sessions": "Sessions and board",
+    "sessions": "Sessions",
     "resultats": "Results",
     "requetes": "Complaints",
     "editions": "Documents",
@@ -1344,7 +1344,7 @@
     "parametrage": "Settings",
     "etablissement": "Institution",
     "anneesMaquettes": "Years and curricula",
-    "regles": "Rules",
+    "regles": "Assessment rules",
     "enseignantsSalles": "Lecturers and rooms",
     "parametrageExcel": "Settings by Excel file",
     "administration": "Administration",
@@ -1352,8 +1352,12 @@
     "journal": "Audit log",
     "sections": {
       "scolarite": "Student records",
-      "examens": "Examinations"
-    }
+      "examens": "Examinations",
+      "documents": "Documents"
+    },
+    "autorisations": "Permission to sit exams",
+    "moratoires": "Payment extensions",
+    "imports": "Imports"
   },
   "etatsSession": {
     "OUVERTE": "Open",

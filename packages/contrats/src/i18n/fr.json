@@ -2602,7 +2602,8 @@
       "dettes_other": "{{count}} dettes de {{niveau}}",
       "sansInscription": "Aucune inscription",
       "sansInscriptionTexte": "Cet étudiant n'a pas d'inscription : aucun programme à établir. Ses acquis restent consultables.",
-      "inscritFormation": "Inscrit en {{formation}}"
+      "inscritFormation": "Inscrit en {{formation}}",
+      "sansProgramme": "Votre compte ne permet pas de consulter le programme de l'année (matières à suivre, reprises, dettes) : seuls les acquis de l'étudiant sont affichés."
     },
     "synthese": {
       "aComposer_one": "{{count}} matière à composer",
@@ -3166,6 +3167,13 @@
     },
     "puces": {
       "anonyme": "Saisie anonyme"
+    },
+    "sansSaisie": {
+      "titre": "Grille des notes réservée à la saisie",
+      "texte": "Cet écran sert à saisir les notes d'examen par numéro d'anonymat. Votre compte n'a pas le droit de saisir ces notes : la grille ne s'affiche pas.",
+      "imprimer": "Choisissez une épreuve pour imprimer la liste des notes par anonymat.",
+      "controle": "Pour vérifier les notes et lever l'anonymat, ouvrez « Contrôle et levée d'anonymat ».",
+      "ouvrirControle": "Ouvrir le contrôle"
     }
   },
   "e12": {

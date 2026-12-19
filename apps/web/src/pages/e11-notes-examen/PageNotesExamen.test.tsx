@@ -85,7 +85,7 @@ const vue = (liste: CopieAnonyme[] = copies, contexte: Partial<VueNotes['context
   copies: liste,
 });
 
-const OSN = { 'F-23': ['E'], 'F-24': ['E'] } as const;
+const OSN = { 'F-23': ['E'], 'F-24': ['E'], 'F-44': ['E'] } as const;
 
 function setup(overrides: MockResponses = {}, droits: Record<string, readonly ('E' | 'V' | 'L')[]> = OSN) {
   const puts: { url: string; body: unknown }[] = [];
@@ -242,14 +242,36 @@ describe('É-11 Saisie des notes par anonymat', { timeout: 60_000 }, () => {
     expect(screen.getByRole('button', { name: /Terminer la saisie/ }).parentElement).toBeInTheDocument();
   });
 
-  it('hides entry actions without the right F-23 E (consultation by RE)', async () => {
-    setup({}, { 'F-23': ['L'], 'F-24': ['L'] });
+  it('hides entry actions without the right F-23 E (consultation)', async () => {
+    setup({}, { 'F-23': ['L'], 'F-24': ['E'], 'F-44': ['E'] });
     await screen.findByText('0001');
     expect(screen.queryByRole('button', { name: /Terminer la saisie/ })).not.toBeInTheDocument();
     // No Excel format for this list on the server: the button of the mockup stays disabled.
     expect(screen.getByRole('button', { name: /Exporter Excel/ })).toBeDisabled();
     expect(screen.getByRole('button', { name: /Imprimer/ })).toBeInTheDocument();
     expect(screen.getByLabelText('Note pour 0002')).toBeDisabled();
+  });
+
+  it('without F-23 the grid is not asked for: a note explains the screen, printing stays (F-25 V, F-44 E)', async () => {
+    const { fetchSpy } = setup({}, { 'F-24': ['L'], 'F-25': ['V'], 'F-26': ['E'], 'F-44': ['E'] });
+    expect(await screen.findByText('Grille des notes réservée à la saisie')).toBeInTheDocument();
+    expect(await screen.findByText('ECO1101')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Imprimer/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ouvrir le contrôle' })).toHaveAttribute(
+      'href',
+      `/sessions/${SESSION}/controle`,
+    );
+    expect(screen.getByText(/^Copies notées : 1 sur 3, 2 sans note\./)).toBeInTheDocument();
+    expect(screen.queryByLabelText('Note pour 0002')).not.toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(fetchSpy.mock.calls.map(([u]) => String(u))).not.toContain(`/api/v1/epreuves/${EPREUVE}/notes`);
+  });
+
+  it('hides the printing without the right to produce the list (F-24 E or F-25 V, and F-44 E)', async () => {
+    setup({}, { 'F-24': ['L'] });
+    expect(await screen.findByText('ECO1101')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Imprimer/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Ouvrir le contrôle' })).not.toBeInTheDocument();
   });
 
   it('"Terminer la saisie" generates the control list once every copy has a mark (RG-53)', async () => {

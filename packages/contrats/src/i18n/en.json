@@ -2602,7 +2602,8 @@
       "dettes_other": "{{count}} debts from {{niveau}}",
       "sansInscription": "No registration",
       "sansInscriptionTexte": "This student has no registration: there is no programme to set up. The credits remain available.",
-      "inscritFormation": "Registered in {{formation}}"
+      "inscritFormation": "Registered in {{formation}}",
+      "sansProgramme": "Your account cannot view the year's programme (courses to take, retakes, debts): only the student's acquired credits are shown."
     },
     "synthese": {
       "aComposer_one": "{{count}} course to sit",
@@ -3166,6 +3167,13 @@
     },
     "puces": {
       "anonyme": "Anonymous entry"
+    },
+    "sansSaisie": {
+      "titre": "Mark grid reserved for mark entry",
+      "texte": "This screen is used to enter exam marks by anonymity number. Your account is not allowed to enter these marks, so the grid is not shown.",
+      "imprimer": "Choose an exam to print the list of marks by anonymity number.",
+      "controle": "To check the marks and lift anonymity, open “Checks and de-anonymisation”.",
+      "ouvrirControle": "Open the checks"
     }
   },
   "e12": {

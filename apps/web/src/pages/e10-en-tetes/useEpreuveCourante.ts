@@ -19,6 +19,8 @@ export const ETATS_PERMIS = {
   renvoi: ['SAISIE', 'CONTROLEE'],
   /** Lift anonymity: CONTROLEE. */
   levee: ['CONTROLEE'],
+  /** Lift the anonymity of one checked épreuve (`POST /epreuves/{id}/lever-anonymat`): SAISIE, CONTROLEE. */
+  leveeEpreuve: ['SAISIE', 'CONTROLEE'],
 } as const satisfies Record<string, readonly EtatSession[]>;
 
 /** True if the session state allows the action. */

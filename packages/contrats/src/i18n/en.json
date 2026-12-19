@@ -3322,6 +3322,22 @@
     },
     "tableau": {
       "titre": "Exams of the session"
+    },
+    "leveeMatiere": {
+      "action": "Lift anonymity for this course",
+      "titre": "Lift anonymity for course {{code}}",
+      "consequences": "After this step, the marks of this course will be linked to the students; the other courses of the session remain anonymous. The exam can no longer be sent back to mark entry, and any later correction will be logged as a change after lifting of anonymity.",
+      "mot": "LIFT",
+      "succes": "Anonymity of {{code}} lifted: its marks are linked to the students.",
+      "resultatTitre": "Anonymity of this course lifted",
+      "resultat": "Scripts linked to students: {{rattachees}}; scripts not linked: {{nonRattachees}}.",
+      "sessionLevee": "This was the last course: anonymity is lifted for the whole session.",
+      "raisons": {
+        "dejaLevee": "Anonymity is already lifted for this course.",
+        "etat": "A course can only be de-anonymised while the session is in mark entry or checked.",
+        "nonControlee": "First mark this exam as checked.",
+        "sansPointages": "Both checks of this exam (headers and marks) must be done."
+      }
     }
   },
   "e03": {

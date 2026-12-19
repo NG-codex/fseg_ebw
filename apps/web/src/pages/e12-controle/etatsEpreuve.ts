@@ -40,6 +40,18 @@ export function blocageControle(e: Epreuve, session: Session | undefined) {
 }
 
 /**
+ * Why the anonymity of this épreuve alone cannot be lifted (`POST /epreuves/{id}/lever-anonymat`, F-26 E): already
+ * lifted, session state, épreuve not checked, a check of RG-31 missing. Null: the action is allowed.
+ */
+export function blocageLeveeEpreuve(e: Epreuve, session: Session | undefined) {
+  if (e.anonymatLeve) return 'dejaLevee' as const;
+  if (!etatPermis(session?.etat, ETATS_PERMIS.leveeEpreuve)) return 'etat' as const;
+  if (!e.controlee) return 'nonControlee' as const;
+  if (!deuxPointages(e)) return 'sansPointages' as const;
+  return null;
+}
+
+/**
  * Why the anonymity cannot be lifted yet (criteria 1 and 4): épreuves not checked, épreuves without both checks,
  * session state. Empty lists and a valid state: the action is allowed.
  */

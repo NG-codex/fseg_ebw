@@ -1,9 +1,11 @@
-import type { CopieDetaillee, Epreuve, Session } from '@fseg/contrats';
+import type { CopieDetaillee, Epreuve, LeveeAnonymatResultat, Session } from '@fseg/contrats';
 import { Button, TextInput } from '@mantine/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { estDetaillee, useCopies, usePointageNotes } from '../../api/evaluations';
+import { estDetaillee, useCopies, useLeverAnonymatEpreuve, usePointageNotes } from '../../api/evaluations';
 import { ActionDesactivee } from '../../components/ActionDesactivee';
+import { Banner } from '../../components/Banner';
+import { ConfirmationSensible } from '../../components/ConfirmationSensible';
 import { FenetreDetail } from '../../components/FenetreDetail';
 import { Icon } from '../../components/Icon';
 import { Loading } from '../../components/Loading';
@@ -14,7 +16,7 @@ import { useDroits } from '../../droits/useDroits';
 import { BadgesSignalement } from '../e10-en-tetes/BadgesSignalement';
 import { signalementsCopie } from '../e10-en-tetes/controlesEnTete';
 import { ETATS_PERMIS, etatPermis } from '../e10-en-tetes/useEpreuveCourante';
-import { blocageControle } from './etatsEpreuve';
+import { blocageControle, blocageLeveeEpreuve } from './etatsEpreuve';
 import classes from './PageControle.module.css';
 
 type Props = {
@@ -29,7 +31,8 @@ type Props = {
 
 /**
  * Detail of an épreuve for the examinations officer (fiche É-12): anomalies, anonymity number + mark + versions,
- * the check of the marks against the teacher's report sheet (RG-31), and the actions on the épreuve. The copies come
+ * the check of the marks against the teacher's report sheet (RG-31), and the actions on the épreuve, among which the
+ * lifting of the anonymity of this matière alone (F-26 E, once checked with both checks done). The copies come
  * from the correspondence (F-20 V), loaded when the detail opens: the server journals that consultation.
  */
 export function FenetreEpreuve({
@@ -45,8 +48,15 @@ export function FenetreEpreuve({
   const { can } = useDroits();
   const copiesQuery = useCopies(epreuve?.id, !!epreuve);
   const pointer = usePointageNotes();
+  const lever = useLeverAnonymatEpreuve();
   const [reference, setReference] = useState('');
   const [tente, setTente] = useState(false);
+  const [confirmerLevee, setConfirmerLevee] = useState(false);
+  const [levee, setLevee] = useState<{
+    epreuveId: string;
+    resultat: LeveeAnonymatResultat['epreuves'][number] | undefined;
+    sessionLevee: boolean;
+  } | null>(null);
   if (!epreuve) return null;
 
   const copies = (copiesQuery.data ?? []).filter((c): c is CopieDetaillee => estDetaillee(c) && !c.annulee);
@@ -57,6 +67,27 @@ export function FenetreEpreuve({
   // A mark is corrected by `PUT /copies/{id}/note`, reserved to the marks entry right (F-23 E).
   const correction = ouvert && can('F-23', 'E');
   const blocage = blocageControle(epreuve, session);
+  const blocageLevee = blocageLeveeEpreuve(epreuve, session);
+  const resultatLevee = levee?.epreuveId === epreuve.id ? levee : null;
+  const fermerLevee = () => {
+    setConfirmerLevee(false);
+    lever.reset();
+  };
+  const leverAnonymat = (motif: string) =>
+    lever.mutate(
+      { epreuve, motif },
+      {
+        onSuccess: (r) => {
+          setConfirmerLevee(false);
+          setLevee({
+            epreuveId: epreuve.id,
+            resultat: r.epreuves.find((x) => x.epreuveId === epreuve.id),
+            sessionLevee: r.session.etat === 'ANONYMAT_LEVE',
+          });
+          notifySuccess(t('e12.leveeMatiere.succes', { code: epreuve.codeMatiere }));
+        },
+      },
+    );
   const raisonPointage = !ouvert
     ? t('e12.raisons.etatPointage')
     : epreuve.compteurs.sansNote > 0
@@ -79,155 +110,194 @@ export function FenetreEpreuve({
   };
 
   return (
-    <FenetreDetail
-      opened
-      onClose={onClose}
-      size="lg"
-      title={t('e12.detail.titre', {
-        code: epreuve.codeMatiere,
-        intitule: localized(epreuve.intitule, epreuve.intituleEn),
-      })}
-      error={copiesQuery.error ?? pointer.error}
-      actions={
-        <>
-          {epreuve.controlee && !epreuve.anonymatLeve && (
-            <Button variant="default" leftSection={<Icon name="undo" size={18} />} onClick={onRenvoyer}>
-              {t('e12.actions.renvoyer')}
-            </Button>
-          )}
-          <ActionDesactivee
-            reason={blocage ? t(`e12.raisons.controle.${blocage}`, { count: epreuve.compteurs.sansNote }) : null}
-            leftSection={<Icon name="verified" size={18} />}
-            loading={controleEnCours}
-            onClick={() => onControler(epreuve)}
-          >
-            {t('e12.actions.controler')}
-          </ActionDesactivee>
-        </>
-      }
-    >
-      <p className={classes.compteursDetail}>
-        {t('e12.detail.compteurs', {
-          copies: epreuve.compteurs.copies,
-          notees: epreuve.compteurs.notees,
-          absentes: epreuve.compteurs.absentes,
-          sansNote: epreuve.compteurs.sansNote,
+    <>
+      <FenetreDetail
+        opened
+        onClose={onClose}
+        size="lg"
+        title={t('e12.detail.titre', {
+          code: epreuve.codeMatiere,
+          intitule: localized(epreuve.intitule, epreuve.intituleEn),
         })}
-      </p>
-
-      <section className={classes.bloc} aria-label={t('e12.detail.pointages')}>
-        <h3 className={classes.blocTitre}>{t('e12.detail.pointages')}</h3>
-        <p className={classes.ligne}>
-          <Icon
-            name={epreuve.associationsPointees ? 'check_circle' : 'radio_button_unchecked'}
-            size={18}
-            color="var(--fseg-primary)"
-          />
-          {epreuve.associationsPointees
-            ? t('e12.detail.associationsPointees', {
-                date: formatDate(epreuve.associationsPointees.le),
-                nom: epreuve.associationsPointees.par ?? '—',
-              })
-            : t('e12.detail.associationsAPointer')}
-        </p>
-        {epreuve.notesPointees ? (
-          <p className={classes.ligne}>
-            <Icon name="check_circle" size={18} color="var(--fseg-primary)" />
-            {t('e12.detail.notesPointees', {
-              reference: epreuve.notesPointees.referenceFicheReport ?? '—',
-              date: formatDate(epreuve.notesPointees.le),
-              nom: epreuve.notesPointees.par ?? '—',
-            })}
-          </p>
-        ) : (
-          <div className={classes.formPointage}>
-            <TextInput
-              label={t('e12.detail.reference')}
-              placeholder={t('e12.detail.referenceExemple')}
-              value={reference}
-              onChange={(e) => setReference(e.currentTarget.value)}
-              disabled={raisonPointage !== null}
-              error={tente && reference.trim() === '' ? t('erreurs.champ.obligatoire') : undefined}
-              maxLength={60}
-            />
+        error={copiesQuery.error ?? pointer.error}
+        actions={
+          <>
+            {epreuve.controlee && !epreuve.anonymatLeve && (
+              <Button variant="default" leftSection={<Icon name="undo" size={18} />} onClick={onRenvoyer}>
+                {t('e12.actions.renvoyer')}
+              </Button>
+            )}
             <ActionDesactivee
-              variant="outline"
-              reason={raisonPointage}
-              leftSection={<Icon name="fact_check" size={18} />}
-              loading={pointer.isPending}
-              onClick={pointerNotes}
+              reason={blocage ? t(`e12.raisons.controle.${blocage}`, { count: epreuve.compteurs.sansNote }) : null}
+              leftSection={<Icon name="verified" size={18} />}
+              loading={controleEnCours}
+              onClick={() => onControler(epreuve)}
             >
-              {t('e12.actions.pointerNotes')}
+              {t('e12.actions.controler')}
             </ActionDesactivee>
-          </div>
+            {can('F-26', 'E') && (
+              <ActionDesactivee
+                color="brick"
+                reason={blocageLevee ? t(`e12.leveeMatiere.raisons.${blocageLevee}`) : null}
+                leftSection={<Icon name="lock_open" size={18} />}
+                onClick={() => setConfirmerLevee(true)}
+              >
+                {t('e12.leveeMatiere.action')}
+              </ActionDesactivee>
+            )}
+          </>
+        }
+      >
+        {resultatLevee && (
+          <Banner tone="success" icon="lock_open" title={t('e12.leveeMatiere.resultatTitre')}>
+            {[
+              resultatLevee.resultat &&
+                t('e12.leveeMatiere.resultat', {
+                  rattachees: resultatLevee.resultat.rattachees,
+                  nonRattachees: resultatLevee.resultat.nonRattachees,
+                }),
+              resultatLevee.sessionLevee ? t('e12.leveeMatiere.sessionLevee') : null,
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          </Banner>
         )}
-      </section>
+        <p className={classes.compteursDetail}>
+          {t('e12.detail.compteurs', {
+            copies: epreuve.compteurs.copies,
+            notees: epreuve.compteurs.notees,
+            absentes: epreuve.compteurs.absentes,
+            sansNote: epreuve.compteurs.sansNote,
+          })}
+        </p>
 
-      {(sansNote.length > 0 || corrigees.length > 0 || nonAutorisees.length > 0) && (
-        <section className={classes.bloc} aria-label={t('e12.detail.anomalies')}>
-          <h3 className={classes.blocTitre}>{t('e12.detail.anomalies')}</h3>
-          {sansNote.length > 0 && (
+        <section className={classes.bloc} aria-label={t('e12.detail.pointages')}>
+          <h3 className={classes.blocTitre}>{t('e12.detail.pointages')}</h3>
+          <p className={classes.ligne}>
+            <Icon
+              name={epreuve.associationsPointees ? 'check_circle' : 'radio_button_unchecked'}
+              size={18}
+              color="var(--fseg-primary)"
+            />
+            {epreuve.associationsPointees
+              ? t('e12.detail.associationsPointees', {
+                  date: formatDate(epreuve.associationsPointees.le),
+                  nom: epreuve.associationsPointees.par ?? '—',
+                })
+              : t('e12.detail.associationsAPointer')}
+          </p>
+          {epreuve.notesPointees ? (
             <p className={classes.ligne}>
-              {t('e12.detail.sansNote', { numeros: sansNote.map((c) => c.numeroAnonymat).join(', ') })}
+              <Icon name="check_circle" size={18} color="var(--fseg-primary)" />
+              {t('e12.detail.notesPointees', {
+                reference: epreuve.notesPointees.referenceFicheReport ?? '—',
+                date: formatDate(epreuve.notesPointees.le),
+                nom: epreuve.notesPointees.par ?? '—',
+              })}
             </p>
-          )}
-          {nonAutorisees.length > 0 && (
-            <p className={classes.ligne}>
-              {t('e12.detail.nonAutorisees', { numeros: nonAutorisees.map((c) => c.numeroAnonymat).join(', ') })}
-            </p>
-          )}
-          {corrigees.length > 0 && (
-            <p className={classes.ligne}>
-              {t('e12.detail.corrigees', { numeros: corrigees.map((c) => c.numeroAnonymat).join(', ') })}
-            </p>
+          ) : (
+            <div className={classes.formPointage}>
+              <TextInput
+                label={t('e12.detail.reference')}
+                placeholder={t('e12.detail.referenceExemple')}
+                value={reference}
+                onChange={(e) => setReference(e.currentTarget.value)}
+                disabled={raisonPointage !== null}
+                error={tente && reference.trim() === '' ? t('erreurs.champ.obligatoire') : undefined}
+                maxLength={60}
+              />
+              <ActionDesactivee
+                variant="outline"
+                reason={raisonPointage}
+                leftSection={<Icon name="fact_check" size={18} />}
+                loading={pointer.isPending}
+                onClick={pointerNotes}
+              >
+                {t('e12.actions.pointerNotes')}
+              </ActionDesactivee>
+            </div>
           )}
         </section>
-      )}
 
-      {copiesQuery.isLoading ? (
-        <Loading />
-      ) : (
-        <table className={classes.table} aria-label={t('e12.detail.copies')}>
-          <thead>
-            <tr>
-              <th>{t('e12.colonnes.anonymat')}</th>
-              <th className={classes.droite}>{t('e12.colonnes.note')}</th>
-              <th className={classes.droite}>{t('e12.colonnes.versions')}</th>
-              <th>{t('e12.colonnes.signalement')}</th>
-              {correction && <th aria-label={t('e12.colonnes.action')} />}
-            </tr>
-          </thead>
-          <tbody>
-            {copies.map((c) => (
-              <tr key={c.id}>
-                <td className={`fseg-code ${classes.numero}`}>{c.numeroAnonymat}</td>
-                <td className={classes.droite}>
-                  {c.absent ? (
-                    <StatusBadge tone="neutral">{t('e11.presence.ABSENT')}</StatusBadge>
-                  ) : c.versionNote === 0 ? (
-                    <StatusBadge tone="warning">{t('e12.detail.sansNoteBadge')}</StatusBadge>
-                  ) : (
-                    formatNote(c.note)
-                  )}
-                </td>
-                <td className={classes.droite}>
-                  <span className={classes.secondaire}>{c.versionNote}</span>
-                </td>
-                <td>
-                  <BadgesSignalement signalements={signalementsCopie(c)} />
-                </td>
-                {correction && (
-                  <td className={classes.droite}>
-                    <Button size="xs" variant="subtle" onClick={() => onCorriger(c)}>
-                      {t('e12.actions.corriger')}
-                    </Button>
-                  </td>
-                )}
+        {(sansNote.length > 0 || corrigees.length > 0 || nonAutorisees.length > 0) && (
+          <section className={classes.bloc} aria-label={t('e12.detail.anomalies')}>
+            <h3 className={classes.blocTitre}>{t('e12.detail.anomalies')}</h3>
+            {sansNote.length > 0 && (
+              <p className={classes.ligne}>
+                {t('e12.detail.sansNote', { numeros: sansNote.map((c) => c.numeroAnonymat).join(', ') })}
+              </p>
+            )}
+            {nonAutorisees.length > 0 && (
+              <p className={classes.ligne}>
+                {t('e12.detail.nonAutorisees', { numeros: nonAutorisees.map((c) => c.numeroAnonymat).join(', ') })}
+              </p>
+            )}
+            {corrigees.length > 0 && (
+              <p className={classes.ligne}>
+                {t('e12.detail.corrigees', { numeros: corrigees.map((c) => c.numeroAnonymat).join(', ') })}
+              </p>
+            )}
+          </section>
+        )}
+
+        {copiesQuery.isLoading ? (
+          <Loading />
+        ) : (
+          <table className={classes.table} aria-label={t('e12.detail.copies')}>
+            <thead>
+              <tr>
+                <th>{t('e12.colonnes.anonymat')}</th>
+                <th className={classes.droite}>{t('e12.colonnes.note')}</th>
+                <th className={classes.droite}>{t('e12.colonnes.versions')}</th>
+                <th>{t('e12.colonnes.signalement')}</th>
+                {correction && <th aria-label={t('e12.colonnes.action')} />}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </FenetreDetail>
+            </thead>
+            <tbody>
+              {copies.map((c) => (
+                <tr key={c.id}>
+                  <td className={`fseg-code ${classes.numero}`}>{c.numeroAnonymat}</td>
+                  <td className={classes.droite}>
+                    {c.absent ? (
+                      <StatusBadge tone="neutral">{t('e11.presence.ABSENT')}</StatusBadge>
+                    ) : c.versionNote === 0 ? (
+                      <StatusBadge tone="warning">{t('e12.detail.sansNoteBadge')}</StatusBadge>
+                    ) : (
+                      formatNote(c.note)
+                    )}
+                  </td>
+                  <td className={classes.droite}>
+                    <span className={classes.secondaire}>{c.versionNote}</span>
+                  </td>
+                  <td>
+                    <BadgesSignalement signalements={signalementsCopie(c)} />
+                  </td>
+                  {correction && (
+                    <td className={classes.droite}>
+                      <Button size="xs" variant="subtle" onClick={() => onCorriger(c)}>
+                        {t('e12.actions.corriger')}
+                      </Button>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </FenetreDetail>
+      <ConfirmationSensible
+        opened={confirmerLevee && blocageLevee === null}
+        onClose={fermerLevee}
+        title={t('e12.leveeMatiere.titre', { code: epreuve.codeMatiere })}
+        consequences={t('e12.leveeMatiere.consequences')}
+        confirmLabel={t('e12.leveeMatiere.action')}
+        confirmIcon="lock_open"
+        requireMotif
+        confirmWord={t('e12.leveeMatiere.mot')}
+        submitting={lever.isPending}
+        error={lever.error}
+        onConfirm={leverAnonymat}
+      />
+    </>
   );
 }

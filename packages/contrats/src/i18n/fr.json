@@ -3322,6 +3322,22 @@
     },
     "tableau": {
       "titre": "Épreuves de la session"
+    },
+    "leveeMatiere": {
+      "action": "Lever l'anonymat de cette matière",
+      "titre": "Lever l'anonymat de la matière {{code}}",
+      "consequences": "Après cette étape, les notes de cette matière seront rattachées aux étudiants ; les autres matières de la session restent anonymes. L'épreuve ne pourra plus être renvoyée en saisie, et toute correction ultérieure sera tracée comme modification après levée d'anonymat.",
+      "mot": "LEVER",
+      "succes": "Anonymat de {{code}} levé : ses notes sont rattachées aux étudiants.",
+      "resultatTitre": "Anonymat de cette matière levé",
+      "resultat": "Copies rattachées aux étudiants : {{rattachees}} ; copies non rattachées : {{nonRattachees}}.",
+      "sessionLevee": "C'était la dernière matière : l'anonymat de toute la session est levé.",
+      "raisons": {
+        "dejaLevee": "L'anonymat de cette matière est déjà levé.",
+        "etat": "La levée d'une matière n'est possible que lorsque la session est en saisie ou contrôlée.",
+        "nonControlee": "Marquez d'abord cette épreuve contrôlée.",
+        "sansPointages": "Les deux pointages de cette épreuve (en-têtes et notes) doivent être faits."
+      }
     }
   },
   "e03": {

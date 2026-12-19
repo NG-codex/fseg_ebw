@@ -364,6 +364,28 @@ export function usePointageNotes() {
 }
 
 /**
+ * `POST /epreuves/{id}/lever-anonymat` (F-26 E): lifts the anonymity of one checked épreuve with both checks done,
+ * with a motif and the confirmation "LEVER" (always this word, whatever the language of the screen); the session
+ * goes to ANONYMAT_LEVE with its last épreuve. Returns the session and, per épreuve, the copies linked or not.
+ */
+export function useLeverAnonymatEpreuve() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ epreuve, motif }: { epreuve: Epreuve; motif: string }) =>
+      api.post<LeveeAnonymatResultat>(`/epreuves/${epreuve.id}/lever-anonymat`, {
+        motif,
+        confirmation: 'LEVER',
+        version: epreuve.version,
+      }),
+    onSuccess: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: ['sessions'] }),
+        client.invalidateQueries({ queryKey: ['epreuves'] }),
+      ]),
+  });
+}
+
+/**
  * Session transitions of É-12: mark one épreuve (or all) checked, send it back to entry with a motif (F-25 V),
  * lift the anonymity of the session (F-26 E, typed confirmation "LEVER").
  */

@@ -44,6 +44,12 @@
 - Critère 11 (RG-53) : « Terminer la saisie » (`POST /epreuves/{id}/terminer-en-tetes`) enregistre la clôture et commande, dans la même transaction, la liste E-05 (LISTE_ANONYMATS, toujours définitive) ; le PDF est produit par la file des tâches (`listesControle.enTetes` de l'épreuve : édition, tâche, fichier prêt) ; la clôture n'attend pas le PDF. La liste n'est téléchargée qu'au droit F-20 V (RE), même par l'opérateur qui l'a commandée (critère 1, DA-42, DA-47). Toute nouvelle édition porte « Réimpression n° k » et est journalisée. Un en-tête saisi, annulé ou rattaché ensuite rouvre la saisie et efface le pointage des associations.
 - Critère 4 : la liste porte « CONFIDENTIEL — Responsable des examens », le cartouche complet, la fin de saisie et « saisi par » ; « Imprimer la liste anonymats-noms » = `POST /editions` `{ type: 'LISTE_ANONYMATS', parametres: { epreuve } }`, réservé à F-22 E et F-20 V (OSE ne l'a pas).
 
+## Nombre de présents (RG-56, 18/12/2026)
+- Carte « Présents » : l'opérateur saisit le nombre de présents relevé sur la feuille d'émargement (ou le PV de surveillance) et sa référence facultative : `PUT /epreuves/{id}/presents` `{ nombre, reference?, version? }` (F-20 E ; OSN : 403). L'épreuve renvoie `presents: { nombre, reference, saisiPar, saisiLe } | null` et, dans `compteurs`, `presents` et `ecart` (copies non annulées − présents ; `null` tant que le nombre n'est pas saisi).
+- **Écart bloquant** (décision du chef de produit du 18/12/2026) : « Terminer la saisie » est refusé sans nombre de présents (422 `erreurs.epreuve.presentsNonSaisis`, champ `nombrePresents`) ou si l'écart n'est pas nul (422 `erreurs.epreuve.ecartPresentsCopies`, paramètres `presents`, `copies`, `ecart`). L'opérateur vérifie alors les en-têtes saisis (oubli, double saisie à faire annuler par RE) ou le nombre relevé.
+- Un nombre modifié après « Terminer la saisie » rouvre la saisie et efface le pointage des associations, comme un en-tête. Refusé une fois l'épreuve contrôlée (409 `erreurs.epreuve.controlee`).
+- La liste E-05 porte en résumé « Présents : n — copies : n — écart : n ».
+
 ## Phase 3 (Q78)
 En complément de la saisie manuelle, qui reste le mode normal et inchangé : mode « Lecture » (**phase 3**, absent du POC) : dépôt d’un lot d'en-têtes numérisés, valeurs proposées (anonymat, matricule) à vérifier à côté des images, confirmation, puis enregistrement par la saisie habituelle (É-29, F-74, RG-49). Le mode manuel reste toujours disponible.
 

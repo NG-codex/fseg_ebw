@@ -137,4 +137,30 @@ validation_affectation: [RF]
       lireFichierHabilitations(fichier(`${base}separation: { mode: STRICTE, profils_composes: { C: [WW] } }\n`)),
     ).toThrow(/WW/);
   });
+
+  it('demandes de correction (RG-57) : objet ou fonction inconnus, niveau non accordé → démarrage refusé', () => {
+    const base =
+      'profils: [GS, RF]\nlibelles: { GS: G, RF: R }\nfonctions:\n' +
+      '  F-01: { libelle: x, droits: { GS: E, RF: V } }\n  F-02: { libelle: y, droits: { GS: L } }\n';
+    const section = (enTete: string) =>
+      `${base}demandes_correction:\n  EN_TETE: ${enTete}\n` +
+      ['NOTE_EXAMEN', 'NOTE_TD', 'MAQUETTE', 'ETABLISSEMENT']
+        .map((o) => `  ${o}: { demander: [F-01 E], traiter: F-01 V }\n`)
+        .join('');
+    const lire = (contenu: string) => () => lireFichierHabilitations(fichier(contenu));
+    expect(lire(section('{ demander: [F-99 E], traiter: F-01 V }'))).toThrow(/fonction inconnue F-99/);
+    expect(lire(section('{ demander: [F-02 E], traiter: F-01 V }'))).toThrow(/n'accorde le niveau E/);
+    expect(
+      lire(`${section('{ demander: [F-01 E], traiter: F-02 L }')}  AUTRE: { demander: [F-01 E], traiter: F-01 V }\n`),
+    ).toThrow(/invalide/);
+    const h = service(fichier(section('{ demander: [F-01 E], traiter: F-01 V }')));
+    expect(h.objetsDemandeCorrection()).toHaveLength(5);
+    expect(h.peutDemanderCorrection(['GS'], 'EN_TETE')).toBe(true);
+    expect(h.peutDemanderCorrection(['RF'], 'EN_TETE')).toBe(false);
+    expect(h.peutTraiterCorrection(['RF'], 'MAQUETTE')).toBe(true);
+    expect(h.peutTraiterCorrection(['GS'], 'MAQUETTE')).toBe(false);
+    const sans = service(fichier(base));
+    expect(sans.regleDemandeCorrection('NOTE_TD')).toEqual({ demander: [], traiter: null });
+    expect(sans.peutTraiterCorrection(['RF'], 'NOTE_TD')).toBe(false);
+  });
 });

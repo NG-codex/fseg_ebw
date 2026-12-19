@@ -9,6 +9,7 @@ import {
   LeveeAnonymatSchema,
   PointageAssociationsSchema,
   PointageNotesSchema,
+  PresentsSaisieSchema,
   TerminerSaisieSchema,
   type CopieDetaillee,
   type CopieMasquee,
@@ -18,6 +19,7 @@ import {
   type InscritEpreuve,
   type Intervalle,
   type LeveeAnonymatResultat,
+  type PresentsSaisie,
   type VueNotes,
   type z,
 } from '@fseg/contrats';
@@ -80,6 +82,16 @@ export class EpreuvesController {
     @Query(corps(InscritsRequeteSchema)) r: z.infer<typeof InscritsRequeteSchema>,
   ): Promise<InscritEpreuve[]> {
     return this.evaluations.inscrits(id, r.matricule);
+  }
+
+  // Nombre de présents relevé sur la feuille d'émargement (RG-56) : comparé aux copies à la fin de saisie.
+  @Put('epreuves/:id/presents')
+  @Droit('F-20', 'E')
+  saisirPresents(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(corps(PresentsSaisieSchema)) d: PresentsSaisie,
+  ): Promise<Epreuve> {
+    return this.evaluations.saisirPresents(id, d);
   }
 
   @Post('epreuves/:id/terminer-en-tetes')

@@ -8,6 +8,7 @@ import {
   ListeEditionsRequeteSchema,
   ParametresListeAutorisesSchema,
   ParametresListeEpreuveSchema,
+  ParametresFeuillePresenceSchema,
   ParametresCertificatScolariteSchema,
   ParametresNotesTdSchema,
   ParametresRecuPaiementSchema,
@@ -142,5 +143,18 @@ describe('contrats du centre des éditions (É-17)', () => {
     expect(aucun.error?.issues[0]).toMatchObject({ message: 'erreurs.editions.inscriptionOuNiveau', path: ['niveau'] });
     expect(ParametresReleveNotesSchema.safeParse({ inscription: u, niveau: 'L1' }).success).toBe(false);
     expect(EntreeCatalogueSchema.shape.groupe.safeParse('DOCUMENTS_ETUDIANT').success).toBe(true);
+  });
+
+  it('feuille de présence (décision du 18/12/2026) : session et épreuve obligatoires, salle facultative', () => {
+    const u = '00000000-0000-4000-8000-000000000001';
+    expect(TypeEditionDisponibleSchema.safeParse('FEUILLE_PRESENCE').success).toBe(true);
+    expect(ParametresFeuillePresenceSchema.safeParse({ session: u, epreuve: u }).success).toBe(true);
+    expect(ParametresFeuillePresenceSchema.parse({ session: u, epreuve: u, salle: ' Amphi 1 ' }).salle).toBe('Amphi 1');
+    expect(ParametresFeuillePresenceSchema.safeParse({ epreuve: u }).success).toBe(false);
+    expect(ParametresFeuillePresenceSchema.safeParse({ session: u, epreuve: u, salle: '' }).success).toBe(false);
+    expect(ParametresFeuillePresenceSchema.safeParse({ session: u, epreuve: u, salle: 'x'.repeat(81) }).success).toBe(
+      false,
+    );
+    expect(ParametresFeuillePresenceSchema.safeParse({ session: u, epreuve: u, autre: 1 }).success).toBe(false);
   });
 });

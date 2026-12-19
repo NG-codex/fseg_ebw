@@ -192,6 +192,8 @@ describe('I2-04 et I2-06 : listes imprimées en fin de saisie (RG-53, RG-31, DA-
         numeroAnonymat: '0404',
         matricule: jeu.e.E7.matricule,
       }).expect(201);
+      // RG-56 : nombre de présents saisi et égal au nombre de copies avant la fin de saisie.
+      await put(`/epreuves/${epreuve}/presents`, 'ose', { nombre: 4, reference: 'EM-0401' }).expect(200);
       const t = await post(`/epreuves/${epreuve}/terminer-en-tetes`, 'ose').expect(200);
       expect(t.body.enTetesTermines).not.toBeNull();
       expect(t.body.listesControle.notes).toBeNull();
@@ -225,6 +227,7 @@ describe('I2-04 et I2-06 : listes imprimées en fin de saisie (RG-53, RG-31, DA-
       'Saisi par :</span> Test ES.OSE, Test ES.AGENT',
       'Fin de saisie :</span> ',
       'Nombre de lignes : 4',
+      'Présents : 4 — copies : 4 — écart : 0', // RG-56
     ])
       expect(html).toContain(attendu);
     expect(html).not.toContain('class="filigrane"'); // toujours définitive

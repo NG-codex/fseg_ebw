@@ -531,8 +531,15 @@ describe('I2-05 notes par anonymat (É-11) et séparation', () => {
 });
 
 describe('I2-06 contrôle, double pointage et levée d’anonymat (É-12, RG-31, RG-53)', () => {
+  // RG-56 : nombre de présents égal au nombre de copies non annulées, saisi avant la fin de saisie des en-têtes.
+  async function presentsEgaux(code: string): Promise<void> {
+    const copies = (await get(`/epreuves/${ep[code]}`, 're').expect(200)).body.compteurs.copies as number;
+    await put(`/epreuves/${ep[code]}/presents`, 'ose', { nombre: copies, reference: `EM-${code}` }).expect(200);
+  }
+
   async function terminerTout(): Promise<void> {
     for (const code of ['MA1', 'MB3', 'MCOM']) {
+      await presentsEgaux(code);
       await post(`/epreuves/${ep[code]}/terminer-en-tetes`, 'ose').expect(200);
       await post(`/epreuves/${ep[code]}/terminer-notes`, 'osn').expect(200);
     }
@@ -543,6 +550,67 @@ describe('I2-06 contrôle, double pointage et levée d’anonymat (É-12, RG-31,
     expect(r.body.code).toBe('SAISIE_INCOMPLETE');
     expect(r.body.params.epreuves.length).toBe(3);
     await post(`/sessions/${sessionId}/controler`, 'osn').expect(403);
+  });
+
+  it('RG-56 : nombre de présents saisi par l’opérateur des en-têtes, écart bloquant à la fin de saisie', async () => {
+    const chemin = `/epreuves/${ep.MB3}`;
+    const copies = (await get(chemin, 're').expect(200)).body.compteurs.copies as number;
+    // Vue : rien de saisi, écart inconnu.
+    const avant = await get(chemin, 'ose').expect(200);
+    expect(avant.body.presents).toBeNull();
+    expect(avant.body.compteurs).toMatchObject({ presents: null, ecart: null });
+    // Sans nombre de présents : fin de saisie refusée.
+    const sans = await post(`${chemin}/terminer-en-tetes`, 'ose').expect(422);
+    expect(sans.body).toMatchObject({ code: 'REGLE_METIER', champ: 'nombrePresents' });
+    expect(sans.body.message).toContain('Saisissez le nombre de présents');
+    // Droit F-20 E : l'opérateur des notes reçoit 403 ; nombre négatif ou décimal refusé.
+    await put(`${chemin}/presents`, 'osn', { nombre: copies }).expect(403);
+    await put(`${chemin}/presents`, 'ose', { nombre: -1 }).expect(400);
+    await put(`${chemin}/presents`, 'ose', { nombre: 1.5 }).expect(400);
+    // Un présent de plus que de copies : écart -1, fin de saisie refusée avec les nombres.
+    const p = await put(`${chemin}/presents`, 'ose', { nombre: copies + 1, reference: 'EM-MB3' }).expect(200);
+    expect(p.body.presents).toMatchObject({ nombre: copies + 1, reference: 'EM-MB3' });
+    expect(p.body.presents.saisiPar).toBeTruthy();
+    expect(p.body.presents.saisiLe).toBeTruthy();
+    expect(p.body.compteurs).toMatchObject({ copies, presents: copies + 1, ecart: -1 });
+    const ecart = await post(`${chemin}/terminer-en-tetes`, 'ose').expect(422);
+    expect(ecart.body).toMatchObject({
+      code: 'REGLE_METIER',
+      champ: 'nombrePresents',
+      params: { presents: copies + 1, copies, ecart: -1 },
+    });
+    expect(ecart.body.message).toContain('écart de -1');
+    // Version périmée refusée ; nombre égal : fin de saisie acceptée.
+    await put(`${chemin}/presents`, 'ose', { nombre: copies, version: 1 }).expect(409);
+    const egal = await put(`${chemin}/presents`, 'ose', { nombre: copies, reference: 'EM-MB3' }).expect(200);
+    expect(egal.body.compteurs).toMatchObject({ presents: copies, ecart: 0 });
+    const t = await post(`${chemin}/terminer-en-tetes`, 'ose').expect(200);
+    expect(t.body.enTetesTermines).not.toBeNull();
+    // Le même nombre ne change rien ; un nombre corrigé rouvre la saisie des en-têtes, comme un en-tête.
+    expect(
+      (await put(`${chemin}/presents`, 'ose', { nombre: copies, reference: 'EM-MB3' })).body.enTetesTermines,
+    ).not.toBeNull();
+    const rouvert = await put(`${chemin}/presents`, 'ose', { nombre: copies + 2 }).expect(200);
+    expect(rouvert.body.enTetesTermines).toBeNull();
+    expect(rouvert.body.presents.reference).toBeNull();
+    const journal = await db.journalAudit.findMany({
+      where: {
+        objet: 'Epreuve',
+        objetId: ep.MB3,
+        action: { in: ['EPREUVE_PRESENTS_SAISIS', 'EPREUVE_EN_TETES_ROUVERTS'] },
+      },
+      orderBy: { id: 'asc' },
+    });
+    expect(journal.map((j) => j.action)).toEqual([
+      'EPREUVE_PRESENTS_SAISIS',
+      'EPREUVE_PRESENTS_SAISIS',
+      'EPREUVE_EN_TETES_ROUVERTS',
+      'EPREUVE_PRESENTS_SAISIS',
+    ]);
+    expect(journal.at(-1)).toMatchObject({
+      ancienneValeur: { nombre: copies, reference: 'EM-MB3' },
+      nouvelleValeur: { nombre: copies + 2, reference: null },
+    });
   });
 
   it('notes manquantes saisies, fins de saisie enregistrées (RG-53), pointages (RG-31)', async () => {
@@ -557,7 +625,21 @@ describe('I2-06 contrôle, double pointage et levée d’anonymat (É-12, RG-31,
     await terminerTout();
     const t = await get(`/epreuves/${ep.MA1}`, 're').expect(200);
     expect(t.body.enTetesTermines.par).toBeTruthy();
-    expect(t.body.compteurs).toMatchObject({ copies: 4, notees: 3, absentes: 1, sansNote: 0, annulees: 2 });
+    expect(t.body.compteurs).toMatchObject({
+      copies: 4,
+      notees: 3,
+      absentes: 1,
+      sansNote: 0,
+      annulees: 2,
+      presents: 4,
+      ecart: 0,
+    });
+    expect(t.body.presents).toMatchObject({ nombre: 4, reference: 'EM-MA1' });
+    const liste = (await get(`/sessions/${sessionId}/epreuves`, 're').expect(200)).body as {
+      id: string;
+      compteurs: { ecart: number | null };
+    }[];
+    expect(liste.map((e) => e.compteurs.ecart)).toEqual([0, 0, 0]);
     // Associations : F-25 E (opérateurs) ; notes : F-25 V (responsable des examens), avec la fiche de report.
     await post(`/epreuves/${ep.MA1}/pointage-associations`, 're').expect(403);
     await post(`/epreuves/${ep.MA1}/pointage-notes`, 'osn', { referenceFicheReport: 'FR-1' }).expect(403);
@@ -574,6 +656,20 @@ describe('I2-06 contrôle, double pointage et levée d’anonymat (É-12, RG-31,
     expect(n.body.notesPointees).toMatchObject({ referenceFicheReport: 'FR-1' });
   });
 
+  it('RG-56 : contrôle refusé pour une épreuve dont le nombre de présents diffère des copies', async () => {
+    // Données antérieures à la règle : écart enregistré malgré la fin de saisie (l'API ne le permet plus).
+    await db.epreuve.update({ where: { id: ep.MA1 }, data: { nombrePresents: 5 } });
+    const r = await post(`/sessions/${sessionId}/controler`, 're', { epreuveId: ep.MA1 }).expect(409);
+    expect(r.body.code).toBe('SAISIE_INCOMPLETE');
+    expect(r.body.params.epreuves).toEqual([
+      expect.objectContaining({ code: 'MA1', presents: 5, copies: 4, ecart: -1, motifs: ['ECART_PRESENTS_COPIES'] }),
+    ]);
+    await db.epreuve.update({ where: { id: ep.MA1 }, data: { nombrePresents: null } });
+    const sans = await post(`/sessions/${sessionId}/controler`, 're', { epreuveId: ep.MA1 }).expect(409);
+    expect(sans.body.params.epreuves[0].motifs).toEqual(['PRESENTS_NON_SAISIS']);
+    await db.epreuve.update({ where: { id: ep.MA1 }, data: { nombrePresents: 4 } });
+  });
+
   it('contrôle d’une épreuve : session encore en SAISIE, grille de l’épreuve close', async () => {
     const s = await post(`/sessions/${sessionId}/controler`, 're', { epreuveId: ep.MA1 }).expect(200);
     expect(s.body.etat).toBe('SAISIE');
@@ -582,6 +678,8 @@ describe('I2-06 contrôle, double pointage et levée d’anonymat (É-12, RG-31,
     expect(r.status).toBe(409);
     expect(r.body.message).toContain('la saisie est close');
     await post(`/epreuves/${ep.MA1}/terminer-en-tetes`, 'ose').expect(409);
+    const presents = await put(`/epreuves/${ep.MA1}/presents`, 'ose', { nombre: 3 }).expect(409);
+    expect(presents.body.message).toContain('la saisie est close');
     expect(
       (await post(`/sessions/${sessionId}/lever-anonymat`, 're', { motif: 'Levée de test', confirmation: 'LEVER' }))
         .body.code,
@@ -740,6 +838,7 @@ describe('I2-02 table des états : chaque action routée, dans chaque état (per
           numeroAnonymat: String((numero += 1)).padStart(4, '0'),
           matricule: jeu.inconnu,
         }),
+      SAISIR_PRESENTS: () => put(`/epreuves/${epreuve}/presents`, 'ose', { nombre: (numero += 1) }),
       TERMINER_EN_TETES: () => post(`/epreuves/${epreuve}/terminer-en-tetes`, 'ose'),
       ANNULER_EN_TETE: () => post(`/copies/${pourNote.id}/annuler`, 're', { motif }),
       RATTACHER_EN_TETE: () =>
@@ -760,6 +859,8 @@ describe('I2-02 table des états : chaque action routée, dans chaque état (per
       VALIDER_NOTES_TD: () => post(`${td}/valider`, 're'),
       CALCULER: () => post(`/sessions/${id}/calculer`, 'cisi'),
       CREER_RATTRAPAGE: () => post(`/sessions/${id}/rattrapage`, 'cisi'),
+      DEMANDER_CORRECTION: null, // demandes-correction.spec.ts (droit par objet, vérifié par le service)
+      APPLIQUER_CORRECTION: null,
       EDITER_PV_PROVISOIRE: null,
       SAISIR_DECISIONS: null,
       DELIBERER: null,

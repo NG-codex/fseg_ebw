@@ -125,7 +125,20 @@ export const EpreuveSchema = z.object({
     nonRattachees: z.number().int(),
     sansAutorisation: z.number().int(),
     horsIntervalle: z.number().int(),
+    // Nombre de présents relevé sur la feuille d'émargement (RG-56) et écart copies non annulées − présents ;
+    // null tant que le nombre n'est pas saisi. Toujours servis par l'API ; facultatifs dans le type (ajout compatible).
+    presents: z.number().int().nullable().optional(),
+    ecart: z.number().int().nullable().optional(),
   }),
+  presents: z
+    .object({
+      nombre: z.number().int(),
+      reference: z.string().nullable(),
+      saisiPar: z.string().nullable(),
+      saisiLe: z.string(),
+    })
+    .nullable()
+    .optional(),
   intervalles: z.array(
     z.object({ debut: z.string(), fin: z.string(), formationId: z.string().nullable(), effectif: z.number().int() }),
   ),
@@ -154,6 +167,13 @@ export const PointageNotesSchema = z.object({
   version: versionFacultative,
 });
 export const TerminerSaisieSchema = z.object({ version: versionFacultative }).default({});
+// Nombre de présents à l'épreuve (RG-56), relevé sur la feuille d'émargement ou le procès-verbal de surveillance.
+export const PresentsSaisieSchema = z.object({
+  nombre: z.number().int().min(0).max(100000),
+  reference: z.string().trim().min(1).max(80).optional(), // référence de la feuille d'émargement ou du PV
+  version: versionFacultative,
+});
+export type PresentsSaisie = z.infer<typeof PresentsSaisieSchema>;
 
 // ── En-têtes de copies (É-10)
 export const EnTeteSaisieSchema = z.object({

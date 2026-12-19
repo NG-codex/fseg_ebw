@@ -405,3 +405,40 @@ describe('gabarits : listes de contrôle et aperçu (I2-09, I1-05)', () => {
     expect(brouillon).toContain('Pied français'); // sans ligne anglaise : les lignes françaises
   });
 });
+
+describe('gabarits : feuille de présence (décision du 18/12/2026)', () => {
+  it('cases d’émargement vides et assez hautes pour signer, signatures des surveillants', () => {
+    const html = htmlDocument(
+      'liste.html',
+      {
+        ...document,
+        titre: 'FEUILLE DE PRÉSENCE',
+        sections: [
+          {
+            feuille: 'Liste',
+            nouvellePage: false,
+            colonnes: [
+              { libelle: 'N°', type: 'nombre' },
+              { libelle: 'Matricule' },
+              { libelle: 'N° de table / copie' },
+              { libelle: 'Signature', classe: 'emargement' },
+            ],
+            lignes: [[1, 'X1', null, null]],
+            resume: ['Nombre de présents : ________'],
+          },
+        ],
+        signatures: [
+          { qualite: 'Surveillant 1 (nom et signature)', nom: null },
+          { qualite: 'Surveillant 2 (nom et signature)', nom: null },
+        ],
+      },
+      { entete: '', provisoire: false, langue: 'FR' },
+    );
+    expect(html).toContain('<th scope="col" class="emargement">Signature</th>');
+    expect(html).toContain('<td>X1</td><td></td><td class="emargement"></td>');
+    expect(html).toContain('<p>Nombre de présents : ________</p>');
+    expect((html.match(/class="signature"/g) ?? []).length).toBe(2);
+    const css = readFileSync(join(RACINE, 'gabarits', '_style.css'), 'utf8');
+    expect(css).toMatch(/td\.emargement\s*\{\s*height:\s*8mm/);
+  });
+});

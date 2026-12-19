@@ -110,6 +110,7 @@ export const CONTRAINTES_UNIQUES: Record<string, ContrainteUnique> = {
     champ: null,
   },
   note_examen_copie_id_version_key: { table: 'note_examen', colonnes: ['copie_id', 'version'], champ: null },
+  demande_correction_numero_key: { table: 'demande_correction', colonnes: ['numero'], champ: null },
   execution_calcul_reference_key: { table: 'execution_calcul', colonnes: ['reference'], champ: null },
   execution_calcul_session_id_numero_key: {
     table: 'execution_calcul',

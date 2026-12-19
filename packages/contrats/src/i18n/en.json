@@ -46,7 +46,7 @@
       "DERNIER_ADMINISTRATEUR": "Not possible on the last active administrator: the application would be left without an administrator.",
       "PROPRE_COMPTE": "Not possible on your own account.",
       "SEPARATION_ANONYMAT": "You entered the script headers of this exam (or viewed its anonymity number – student correspondence): you cannot enter or view its marks before anonymity is lifted, and vice versa.",
-      "SAISIE_INCOMPLETE": "The check cannot be done: some exams are incomplete (entry not finished or scripts without a mark).",
+      "SAISIE_INCOMPLETE": "The check cannot be done: some exams are incomplete (entry not finished, scripts without a mark, number present not entered or different from the number of scripts).",
       "CONTROLE_MANQUANT": "Anonymity cannot be lifted: some exams do not have both checks (associations and marks).",
       "MATIERE_ACQUISE": "The student has already passed this course: no new script can be recorded.",
       "CALCUL_IMPOSSIBLE": "Calculation impossible: {{n}} blocking issue(s), including {{notesManquantes}} missing mark(s). Correct them and run the calculation again; nothing was saved.",
@@ -259,7 +259,16 @@
       "notesNonTerminees": "First finish the mark entry of the exam.",
       "referenceFiche": "Enter the reference of the teacher's mark sheet.",
       "controlee": "The exam has been checked: entry is closed. Corrections go through the head of examinations.",
-      "nonControlee": "No checked exam to send back to entry."
+      "nonControlee": "No checked exam to send back to entry.",
+      "presentsNonSaisis": "Enter the number of candidates present from the attendance sheet before finishing the entry.",
+      "ecartPresentsCopies": "The number of scripts ({{copies}}) does not match the number present ({{presents}}): difference of {{ecart}}. Check the entered headers or the number present.",
+      "incompletude": {
+        "EN_TETES_NON_TERMINES": "Header entry not finished",
+        "NOTES_NON_TERMINEES": "Mark entry not finished",
+        "COPIES_SANS_NOTE": "Scripts without a mark",
+        "PRESENTS_NON_SAISIS": "Number present not entered",
+        "ECART_PRESENTS_COPIES": "Difference between the number present and the number of scripts"
+      }
     },
     "session": {
       "rattrapage": "The resit session is created from the published normal session.",
@@ -304,7 +313,8 @@
       "releveRetenu": "Transcript not possible: {{nom}}'s results are withheld pending payment.",
       "releveSansResultat": "Transcript not possible: no result for {{nom}} has been computed yet for {{annee}}.",
       "releveAucunSolde": "No transcript to print: no {{niveau}} student has both results computed for {{annee}} and university fees fully paid.",
-      "releveDefinitif": "A final transcript is only possible once the year's session results are published; print it as provisional."
+      "releveDefinitif": "A final transcript is only possible once the year's session results are published; print it as provisional.",
+      "epreuveHorsSession": "This exam does not belong to the selected session."
     },
     "taches": {
       "echec": "The processing failed. Start it again or inform the administrator, quoting reference {{correlation}}.",
@@ -367,6 +377,19 @@
       "motDePasseLettre": "The password must contain at least one letter.",
       "motDePasseChiffre": "The password must contain at least one digit.",
       "confirmationDifferente": "The confirmation does not match the new password."
+    },
+    "demandeCorrection": {
+      "copieRequise": "Identify the script: its identifier, or the exam and the anonymity number.",
+      "valeurRequise": "Enter the registration number or the anonymity number to keep.",
+      "identique": "The proposed value is the same as the current value: there is nothing to correct.",
+      "sansNote": "No mark has been entered yet: use the normal entry rather than a correction request.",
+      "matriculeInconnu": "Registration number {{matricule}} does not match any student enrolled this year.",
+      "donneeModifiee": "The data has changed since the request was filed: reject it, then have a new request filed.",
+      "dejaTraitee": "This request has already been processed, rejected or cancelled.",
+      "automatique": "This request is applied automatically: use \"Apply\".",
+      "nonAutomatique": "This request is corrected through the curriculum or institution screens: make the correction, then mark it as done.",
+      "demandeurSeul": "Only the author of the request can cancel it.",
+      "pvDefinitif": "The final report of the session has been issued: corrections now go through student requests."
     }
   },
   "imports": {
@@ -477,7 +500,8 @@
       "LISTE_NOTES_ANONYMAT": "List of marks by anonymous number",
       "RECU_PAIEMENT": "Payment receipt",
       "CERTIFICAT_SCOLARITE": "Certificate of enrolment",
-      "RELEVE_NOTES": "Transcript of records"
+      "RELEVE_NOTES": "Transcript of records",
+      "FEUILLE_PRESENCE": "Attendance sheet"
     },
     "titres": {
       "LISTE_ETUDIANTS": "LIST OF STUDENTS",
@@ -489,7 +513,8 @@
       "LISTE_NOTES_ANONYMAT": "CHECK LIST OF MARKS BY ANONYMOUS NUMBER",
       "RECU_PAIEMENT": "PAYMENT RECEIPT",
       "CERTIFICAT_SCOLARITE": "CERTIFICATE OF ENROLMENT",
-      "RELEVE_NOTES": "Transcript of records"
+      "RELEVE_NOTES": "Transcript of records",
+      "FEUILLE_PRESENCE": "ATTENDANCE SHEET"
     },
     "groupes": {
       "LISTES": "Lists",
@@ -508,7 +533,8 @@
       "session": "Examination session",
       "ue": "Teaching unit",
       "matiere": "Course",
-      "epreuve": "Examination"
+      "epreuve": "Examination",
+      "salle": "Room"
     },
     "colonnes": {
       "numero": "No.",
@@ -547,7 +573,9 @@
       "presenceParticipation": "Attendance and participation",
       "controleContinu": "Continuous assessment",
       "totalTd": "Tutorial total /20",
-      "observation": "Remark"
+      "observation": "Remark",
+      "noTable": "Seat / script no.",
+      "signature": "Signature"
     },
     "cartouche": {
       "cycle": "Cycle",
@@ -587,7 +615,8 @@
       "finSaisie": "Entry closed",
       "dateHeure": "{{date}} at {{heure}}",
       "nonRenseigne": "—",
-      "enCours": "entry in progress"
+      "enCours": "entry in progress",
+      "salle": "Room"
     },
     "editionDu": "Printed on: {{date}}",
     "editionDuHeure": "Printed on: {{date}} at {{heure}}",
@@ -680,7 +709,8 @@
       "matriculeInconnu": "Unknown registration number",
       "absent": "Absent",
       "sansNote": "No mark",
-      "corrigee": "Corrected (version {{version}})"
+      "corrigee": "Corrected (version {{version}})",
+      "nonAutorise": "Not authorised to sit"
     },
     "mentions": {
       "confidentiel": "CONFIDENTIAL — Head of examinations",
@@ -690,7 +720,9 @@
       "lignes": "Number of lines: {{n}}",
       "notees": "Marks entered: {{n}}",
       "absents": "Absent: {{n}}",
-      "sansNote": "No mark: {{n}}"
+      "sansNote": "No mark: {{n}}",
+      "presents": "Present: {{presents}} — scripts: {{copies}} — difference: {{ecart}}",
+      "presentsNonSaisis": "Present: not entered — scripts: {{copies}}"
     },
     "signatures": {
       "enseignant": "The lecturer in charge"
@@ -726,7 +758,8 @@
       "GRILLE_MODULES": "Course unit grid",
       "STATISTIQUES": "Statistical tables",
       "RECU_PAIEMENT": "Payment receipt",
-      "CERTIFICAT_SCOLARITE": "Certificate of enrolment"
+      "CERTIFICAT_SCOLARITE": "Certificate of enrolment",
+      "FEUILLE_PRESENCE": "Attendance sheet"
     },
     "apercu": {
       "filigrane": "PREVIEW",
@@ -815,6 +848,12 @@
         },
         "mentionsGrille": "Comments: {{mentions}} (grading scale). GPA out of 4: average of the units' grade points weighted by their credits."
       }
+    },
+    "presence": {
+      "inscrits": "Number of registered students: {{n}}",
+      "nonAutorises": "of whom not authorised to sit: {{n}}",
+      "presents": "Number present: ________",
+      "surveillant": "Invigilator {{n}} (name and signature)"
     }
   },
   "notesTd": {
@@ -1139,7 +1178,8 @@
       "AFFECTATIONS_A_VALIDER": "Teacher assignments to validate",
       "ETABLISSEMENT_A_VALIDER": "Institution identity to validate",
       "MORATOIRES_A_VALIDER": "Payment deferrals to validate",
-      "CORRECTIONS_A_VALIDER": "Identity corrections to validate"
+      "CORRECTIONS_A_VALIDER": "Identity corrections to validate",
+      "DEMANDES_CORRECTION": "Pending correction requests"
     },
     "indicateurs": {
       "inscrits": "Registered",
@@ -1507,7 +1547,9 @@
       "MORATOIRES_A_VALIDER_one": "moratorium to validate",
       "MORATOIRES_A_VALIDER_other": "moratoriums to validate",
       "CORRECTIONS_A_VALIDER_one": "identity correction to validate",
-      "CORRECTIONS_A_VALIDER_other": "identity corrections to validate"
+      "CORRECTIONS_A_VALIDER_other": "identity corrections to validate",
+      "DEMANDES_CORRECTION_one": "pending correction request",
+      "DEMANDES_CORRECTION_other": "pending correction requests"
     },
     "indicateurs": {
       "titre": "Key figures",
@@ -4195,5 +4237,29 @@
       "suite_other": "… and {{count}} more rows in the file.",
       "aucuneFeuille": "Tick at least one part to include."
     }
+  },
+  "demandesCorrection": {
+    "objets": {
+      "EN_TETE": "Script header (registration or anonymity number)",
+      "NOTE_EXAMEN": "Exam mark",
+      "NOTE_TD": "Tutorial mark",
+      "MAQUETTE": "Curriculum (programme, unit, subject)",
+      "ETABLISSEMENT": "Institution identity"
+    },
+    "statuts": {
+      "EN_ATTENTE": "Pending",
+      "APPLIQUEE": "Applied",
+      "TRAITEE": "Done",
+      "REFUSEE": "Rejected",
+      "ANNULEE": "Cancelled"
+    },
+    "actions": {
+      "deposer": "Request a correction",
+      "appliquer": "Apply",
+      "traiter": "Mark as done",
+      "refuser": "Reject",
+      "annuler": "Cancel the request"
+    },
+    "recalculRequis": "Applied after the calculation: run the session calculation again."
   }
 }

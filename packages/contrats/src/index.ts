@@ -11,6 +11,7 @@ export * from './enseignants.js';
 export * from './programme.js';
 export * from './evaluations.js';
 export * from './notes-td.js';
+export * from './demandes-correction.js';
 export * from './taches.js';
 export * from './editions.js';
 export * from './resultats.js';

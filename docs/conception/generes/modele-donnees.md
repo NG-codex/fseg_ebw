@@ -284,7 +284,7 @@ erDiagram
 
 **Contraintes d'unicité** : unicité (ueId, code).
 
-**Relations** : appartient à **Ue** (plusieurs Matiere pour un Ue) par la clé étrangère `ueId` ; est référencée par **AffectationEnseignement** (un Matiere pour plusieurs AffectationEnseignement) par `AffectationEnseignement.matiereId` ; est référencée par **LigneProgramme** (un Matiere pour plusieurs LigneProgramme) par `LigneProgramme.matiereId` ; est référencée par **Acquis** (un Matiere pour plusieurs Acquis) par `Acquis.matiereId` (facultative) ; est référencée par **NoteTd** (un Matiere pour plusieurs NoteTd) par `NoteTd.matiereId` ; est référencée par **SaisieTd** (un Matiere pour plusieurs SaisieTd) par `SaisieTd.matiereId` ; est référencée par **Epreuve** (un Matiere pour plusieurs Epreuve) par `Epreuve.matiereId`.
+**Relations** : appartient à **Ue** (plusieurs Matiere pour un Ue) par la clé étrangère `ueId` ; est référencée par **AffectationEnseignement** (un Matiere pour plusieurs AffectationEnseignement) par `AffectationEnseignement.matiereId` ; est référencée par **LigneProgramme** (un Matiere pour plusieurs LigneProgramme) par `LigneProgramme.matiereId` ; est référencée par **Acquis** (un Matiere pour plusieurs Acquis) par `Acquis.matiereId` (facultative) ; est référencée par **NoteTd** (un Matiere pour plusieurs NoteTd) par `NoteTd.matiereId` ; est référencée par **SaisieTd** (un Matiere pour plusieurs SaisieTd) par `SaisieTd.matiereId` ; est référencée par **Epreuve** (un Matiere pour plusieurs Epreuve) par `Epreuve.matiereId` ; est référencée par **DemandeCorrection** (un Matiere pour plusieurs DemandeCorrection) par `DemandeCorrection.matiereId` (facultative).
 
 ### Table Enseignant
 
@@ -612,7 +612,7 @@ erDiagram
 
 **Contraintes d'unicité** : unicité (etudiantId, anneeLibelle).
 
-**Relations** : appartient à **Etudiant** (plusieurs Inscription pour un Etudiant) par la clé étrangère `etudiantId` ; appartient à **Formation** (plusieurs Inscription pour un Formation) par la clé étrangère `formationId` ; est référencée par **LigneProgramme** (un Inscription pour plusieurs LigneProgramme) par `LigneProgramme.inscriptionId` ; est référencée par **Paiement** (un Inscription pour plusieurs Paiement) par `Paiement.inscriptionId` ; est référencée par **NoteTd** (un Inscription pour plusieurs NoteTd) par `NoteTd.inscriptionId` ; est référencée par **Copie** (un Inscription pour plusieurs Copie) par `Copie.inscriptionId` (facultative) ; est référencée par **Resultat** (un Inscription pour plusieurs Resultat) par `Resultat.inscriptionId` ; est référencée par **DecisionJury** (un Inscription pour plusieurs DecisionJury) par `DecisionJury.inscriptionId` (facultative) ; est référencée par **Requete** (un Inscription pour plusieurs Requete) par `Requete.inscriptionId` ; est référencée par **Moratoire** (un Inscription pour plusieurs Moratoire) par `Moratoire.inscriptionId` ; est référencée par **RetenueResultats** (un Inscription pour plusieurs RetenueResultats) par `RetenueResultats.inscriptionId`.
+**Relations** : appartient à **Etudiant** (plusieurs Inscription pour un Etudiant) par la clé étrangère `etudiantId` ; appartient à **Formation** (plusieurs Inscription pour un Formation) par la clé étrangère `formationId` ; est référencée par **LigneProgramme** (un Inscription pour plusieurs LigneProgramme) par `LigneProgramme.inscriptionId` ; est référencée par **Paiement** (un Inscription pour plusieurs Paiement) par `Paiement.inscriptionId` ; est référencée par **NoteTd** (un Inscription pour plusieurs NoteTd) par `NoteTd.inscriptionId` ; est référencée par **Copie** (un Inscription pour plusieurs Copie) par `Copie.inscriptionId` (facultative) ; est référencée par **Resultat** (un Inscription pour plusieurs Resultat) par `Resultat.inscriptionId` ; est référencée par **DecisionJury** (un Inscription pour plusieurs DecisionJury) par `DecisionJury.inscriptionId` (facultative) ; est référencée par **Requete** (un Inscription pour plusieurs Requete) par `Requete.inscriptionId` ; est référencée par **DemandeCorrection** (un Inscription pour plusieurs DemandeCorrection) par `DemandeCorrection.inscriptionId` (facultative) ; est référencée par **Moratoire** (un Inscription pour plusieurs Moratoire) par `Moratoire.inscriptionId` ; est référencée par **RetenueResultats** (un Inscription pour plusieurs RetenueResultats) par `RetenueResultats.inscriptionId`.
 
 ### Table LigneProgramme
 
@@ -838,7 +838,7 @@ erDiagram
 
 **Contraintes d'unicité** : unicité (anneeId, semestre, type).
 
-**Relations** : appartient à **AnneeAcademique** (plusieurs Session pour un AnneeAcademique) par la clé étrangère `anneeId` ; est référencée par **HistoriqueEtatSession** (un Session pour plusieurs HistoriqueEtatSession) par `HistoriqueEtatSession.sessionId` ; est référencée par **Epreuve** (un Session pour plusieurs Epreuve) par `Epreuve.sessionId` ; est référencée par **ExecutionCalcul** (un Session pour plusieurs ExecutionCalcul) par `ExecutionCalcul.sessionId` ; est référencée par **Resultat** (un Session pour plusieurs Resultat) par `Resultat.sessionId` ; est référencée par **DecisionJury** (un Session pour plusieurs DecisionJury) par `DecisionJury.sessionId` ; est référencée par **Requete** (un Session pour plusieurs Requete) par `Requete.sessionId`.
+**Relations** : appartient à **AnneeAcademique** (plusieurs Session pour un AnneeAcademique) par la clé étrangère `anneeId` ; est référencée par **HistoriqueEtatSession** (un Session pour plusieurs HistoriqueEtatSession) par `HistoriqueEtatSession.sessionId` ; est référencée par **Epreuve** (un Session pour plusieurs Epreuve) par `Epreuve.sessionId` ; est référencée par **ExecutionCalcul** (un Session pour plusieurs ExecutionCalcul) par `ExecutionCalcul.sessionId` ; est référencée par **Resultat** (un Session pour plusieurs Resultat) par `Resultat.sessionId` ; est référencée par **DecisionJury** (un Session pour plusieurs DecisionJury) par `DecisionJury.sessionId` ; est référencée par **Requete** (un Session pour plusieurs Requete) par `Requete.sessionId` ; est référencée par **DemandeCorrection** (un Session pour plusieurs DemandeCorrection) par `DemandeCorrection.sessionId` (facultative).
 
 ### Table NoteTd
 
@@ -889,11 +889,15 @@ erDiagram
 | notesPointeesParId | TEXT |  | non |  | notes saisies pointées contre la fiche de report de l'enseignant |
 | notesPointeesLe | TIMESTAMP |  | non |  |  |
 | referenceFicheReport | TEXT |  | non |  | référence de la fiche de report signée par l'enseignant |
+| nombrePresents | INTEGER |  | non |  |  |
+| referencePresents | TEXT |  | non |  |  |
+| presentsSaisisParId | TEXT |  | non |  |  |
+| presentsSaisisLe | TIMESTAMP |  | non |  |  |
 | version | INTEGER |  | oui | 1 | Numéro de version de la ligne (contrôle des modifications simultanées : 409 VERSION_PERIMEE) |
 
 **Contraintes d'unicité** : unicité (matiereId, sessionId) ; unicité (sessionId, codeMatiere).
 
-**Relations** : appartient à **Matiere** (plusieurs Epreuve pour un Matiere) par la clé étrangère `matiereId` ; appartient à **Session** (plusieurs Epreuve pour un Session) par la clé étrangère `sessionId` ; appartient à **Salle** (plusieurs Epreuve pour un Salle) par la clé étrangère `salleId` ; est référencée par **Copie** (un Epreuve pour plusieurs Copie) par `Copie.epreuveId`.
+**Relations** : appartient à **Matiere** (plusieurs Epreuve pour un Matiere) par la clé étrangère `matiereId` ; appartient à **Session** (plusieurs Epreuve pour un Session) par la clé étrangère `sessionId` ; appartient à **Salle** (plusieurs Epreuve pour un Salle) par la clé étrangère `salleId` ; est référencée par **Copie** (un Epreuve pour plusieurs Copie) par `Copie.epreuveId` ; est référencée par **DemandeCorrection** (un Epreuve pour plusieurs DemandeCorrection) par `DemandeCorrection.epreuveId` (facultative).
 
 ### Table Copie
 
@@ -921,7 +925,7 @@ erDiagram
 
 **Index** : (epreuveId, numeroAnonymat) ; (epreuveId, inscriptionId).
 
-**Relations** : appartient à **Epreuve** (plusieurs Copie pour un Epreuve) par la clé étrangère `epreuveId` ; appartient à **Inscription** (plusieurs Copie pour un Inscription) par la clé étrangère `inscriptionId` ; est référencée par **NoteExamen** (un Copie pour plusieurs NoteExamen) par `NoteExamen.copieId`.
+**Relations** : appartient à **Epreuve** (plusieurs Copie pour un Epreuve) par la clé étrangère `epreuveId` ; appartient à **Inscription** (plusieurs Copie pour un Inscription) par la clé étrangère `inscriptionId` ; est référencée par **NoteExamen** (un Copie pour plusieurs NoteExamen) par `NoteExamen.copieId` ; est référencée par **DemandeCorrection** (un Copie pour plusieurs DemandeCorrection) par `DemandeCorrection.copieId` (facultative).
 
 ### Table NoteExamen
 
@@ -1205,7 +1209,7 @@ erDiagram
 | Colonne | Type SQL | Clé | Obligatoire | Valeur par défaut | Description |
 | --- | --- | --- | --- | --- | --- |
 | id | UUID (texte) | PK | oui | UUID généré | Identifiant technique de la ligne |
-| type | énumération TypeDocument |  | oui |  | valeurs : LISTE_ETUDIANTS, LISTE_PAIEMENTS, LISTE_AUTORISES, NOTES_TD, LISTE_ANONYMATS, LISTE_NOTES_ANONYMAT, RESULTATS_MATIERE, ADMIS_RATTRAPAGE, PV_UE, PV_RECAPITULATIF, PV_SYNTHESE_SEMESTRIELLE, PV_SYNTHESE_GENERALE, PV_RECAPITULATIF_CYCLE, LISTE_JURY, LISTE_ADMIS, LISTE_REDOUBLANTS, LISTE_DETTES, LISTE_RESULTATS_RETENUS, LISTE_MORATOIRES, FICHE_PREINSCRIPTION, LISTE_DOSSIERS_PREINSCRIPTION, LISTE_PREINSCRITS, PROGRAMME_ETUDIANT, CLASSEMENT, RELEVE_NOTES, RECU_PAIEMENT, CERTIFICAT_SCOLARITE, PROFIL_ACADEMIQUE, LISTE_MATIERES, GRILLE_MODULES, STATISTIQUES, SYNTHESE_PILOTAGE |
+| type | énumération TypeDocument |  | oui |  | valeurs : LISTE_ETUDIANTS, LISTE_PAIEMENTS, LISTE_AUTORISES, NOTES_TD, LISTE_ANONYMATS, LISTE_NOTES_ANONYMAT, RESULTATS_MATIERE, ADMIS_RATTRAPAGE, PV_UE, PV_RECAPITULATIF, PV_SYNTHESE_SEMESTRIELLE, PV_SYNTHESE_GENERALE, PV_RECAPITULATIF_CYCLE, LISTE_JURY, LISTE_ADMIS, LISTE_REDOUBLANTS, LISTE_DETTES, LISTE_RESULTATS_RETENUS, LISTE_MORATOIRES, FICHE_PREINSCRIPTION, LISTE_DOSSIERS_PREINSCRIPTION, LISTE_PREINSCRITS, PROGRAMME_ETUDIANT, CLASSEMENT, RELEVE_NOTES, RECU_PAIEMENT, CERTIFICAT_SCOLARITE, PROFIL_ACADEMIQUE, LISTE_MATIERES, GRILLE_MODULES, STATISTIQUES, SYNTHESE_PILOTAGE, FEUILLE_PRESENCE |
 | parametres | JSONB |  | oui |  | filtres utilisés (session, formation, UE…) |
 | definitif | BOOLEAN |  | oui | false |  |
 | langue | énumération Langue |  | non |  | langue d'édition ; null = document bilingue (Q59) ; valeurs : FR, EN |
@@ -1236,6 +1240,14 @@ erDiagram
     string id PK
     string matiereId FK
   }
+  DemandeCorrection {
+    string id PK
+    string sessionId FK
+    string epreuveId FK
+    string copieId FK
+    string matiereId FK
+    string inscriptionId FK
+  }
   SessionConnexion {
     string id PK
     string utilisateurId FK
@@ -1259,6 +1271,11 @@ erDiagram
   }
   Session ||--o{ HistoriqueEtatSession : "sessionId"
   Matiere ||--o| SaisieTd : "matiereId"
+  Session |o--o{ DemandeCorrection : "sessionId"
+  Epreuve |o--o{ DemandeCorrection : "epreuveId"
+  Copie |o--o{ DemandeCorrection : "copieId"
+  Matiere |o--o{ DemandeCorrection : "matiereId"
+  Inscription |o--o{ DemandeCorrection : "inscriptionId"
   Utilisateur ||--o{ SessionConnexion : "utilisateurId"
   PosteHorsLigne ||--o{ LotSynchronisation : "posteId"
   LotLecture ||--o{ ChampLu : "lotId"
@@ -1294,6 +1311,36 @@ erDiagram
 | version | INTEGER |  | oui | 1 | Numéro de version de la ligne (contrôle des modifications simultanées : 409 VERSION_PERIMEE) |
 
 **Relations** : appartient à **Matiere** (plusieurs SaisieTd pour un Matiere) par la clé étrangère `matiereId`.
+
+### Table DemandeCorrection
+
+| Colonne | Type SQL | Clé | Obligatoire | Valeur par défaut | Description |
+| --- | --- | --- | --- | --- | --- |
+| id | UUID (texte) | PK | oui | UUID généré | Identifiant technique de la ligne |
+| numero | TEXT | unique | oui |  | DC-AAAA-NNNN, attribué sous verrou consultatif |
+| objet | énumération ObjetDemandeCorrection |  | oui |  | valeurs : EN_TETE, NOTE_EXAMEN, NOTE_TD, MAQUETTE, ETABLISSEMENT |
+| sessionId | TEXT | FK → Session.id | non |  | session de l'épreuve, ou session normale du semestre (TD) |
+| epreuveId | TEXT | FK → Epreuve.id | non |  | Référence vers la table Epreuve |
+| copieId | TEXT | FK → Copie.id | non |  | Référence vers la table Copie |
+| matiereId | TEXT | FK → Matiere.id | non |  | Référence vers la table Matiere |
+| inscriptionId | TEXT | FK → Inscription.id | non |  | NOTE_TD seulement ; jamais pour une note d'examen |
+| cible | TEXT |  | non |  | MAQUETTE, ETABLISSEMENT : ce qui est à corriger (« UE ECO101 – intitulé ») |
+| valeurActuelle | JSONB |  | non |  | relevée par le serveur au dépôt |
+| valeurProposee | JSONB |  | oui |  |  |
+| motif | TEXT |  | oui |  | Motif saisi par l'utilisateur (obligatoire pour une correction ou une annulation) |
+| pieceReference | TEXT |  | non |  |  |
+| statut | énumération StatutDemandeCorrection |  | oui | EN_ATTENTE | État de la ligne ; valeurs : EN_ATTENTE, APPLIQUEE, TRAITEE, REFUSEE, ANNULEE |
+| recalculRequis | BOOLEAN |  | oui | false | appliquée après le calcul de la session |
+| demandeParId | TEXT |  | oui |  |  |
+| demandeLe | TIMESTAMP |  | oui | date et heure courantes |  |
+| traiteParId | TEXT |  | non |  |  |
+| traiteLe | TIMESTAMP |  | non |  |  |
+| motifDecision | TEXT |  | non |  |  |
+| version | INTEGER |  | oui | 1 | Numéro de version de la ligne (contrôle des modifications simultanées : 409 VERSION_PERIMEE) |
+
+**Index** : (statut, objet) ; (demandeParId) ; (epreuveId) ; (matiereId).
+
+**Relations** : appartient à **Session** (plusieurs DemandeCorrection pour un Session) par la clé étrangère `sessionId` ; appartient à **Epreuve** (plusieurs DemandeCorrection pour un Epreuve) par la clé étrangère `epreuveId` ; appartient à **Copie** (plusieurs DemandeCorrection pour un Copie) par la clé étrangère `copieId` ; appartient à **Matiere** (plusieurs DemandeCorrection pour un Matiere) par la clé étrangère `matiereId` ; appartient à **Inscription** (plusieurs DemandeCorrection pour un Inscription) par la clé étrangère `inscriptionId`.
 
 ### Table SessionConnexion
 
@@ -1445,7 +1492,9 @@ erDiagram
 | StatutRequete | RECUE, EN_COURS, FONDEE, NON_FONDEE |
 | TypeImport | ETUDIANTS, NOTES_TD, MAQUETTE, ACQUIS_HISTORIQUES, PARAMETRAGE |
 | StatutImport | ANALYSE, VALIDE, ABANDONNE |
-| TypeDocument | LISTE_ETUDIANTS, LISTE_PAIEMENTS, LISTE_AUTORISES, NOTES_TD, LISTE_ANONYMATS, LISTE_NOTES_ANONYMAT, RESULTATS_MATIERE, ADMIS_RATTRAPAGE, PV_UE, PV_RECAPITULATIF, PV_SYNTHESE_SEMESTRIELLE, PV_SYNTHESE_GENERALE, PV_RECAPITULATIF_CYCLE, LISTE_JURY, LISTE_ADMIS, LISTE_REDOUBLANTS, LISTE_DETTES, LISTE_RESULTATS_RETENUS, LISTE_MORATOIRES, FICHE_PREINSCRIPTION, LISTE_DOSSIERS_PREINSCRIPTION, LISTE_PREINSCRITS, PROGRAMME_ETUDIANT, CLASSEMENT, RELEVE_NOTES, RECU_PAIEMENT, CERTIFICAT_SCOLARITE, PROFIL_ACADEMIQUE, LISTE_MATIERES, GRILLE_MODULES, STATISTIQUES, SYNTHESE_PILOTAGE |
+| TypeDocument | LISTE_ETUDIANTS, LISTE_PAIEMENTS, LISTE_AUTORISES, NOTES_TD, LISTE_ANONYMATS, LISTE_NOTES_ANONYMAT, RESULTATS_MATIERE, ADMIS_RATTRAPAGE, PV_UE, PV_RECAPITULATIF, PV_SYNTHESE_SEMESTRIELLE, PV_SYNTHESE_GENERALE, PV_RECAPITULATIF_CYCLE, LISTE_JURY, LISTE_ADMIS, LISTE_REDOUBLANTS, LISTE_DETTES, LISTE_RESULTATS_RETENUS, LISTE_MORATOIRES, FICHE_PREINSCRIPTION, LISTE_DOSSIERS_PREINSCRIPTION, LISTE_PREINSCRITS, PROGRAMME_ETUDIANT, CLASSEMENT, RELEVE_NOTES, RECU_PAIEMENT, CERTIFICAT_SCOLARITE, PROFIL_ACADEMIQUE, LISTE_MATIERES, GRILLE_MODULES, STATISTIQUES, SYNTHESE_PILOTAGE, FEUILLE_PRESENCE |
+| ObjetDemandeCorrection | EN_TETE, NOTE_EXAMEN, NOTE_TD, MAQUETTE, ETABLISSEMENT |
+| StatutDemandeCorrection | EN_ATTENTE, APPLIQUEE, TRAITEE, REFUSEE, ANNULEE |
 | StatutCompte | ACTIF, DESACTIVE, SUPPRIME |
 | FormatEdition | PDF, XLSX |
 | StatutTache | EN_ATTENTE, EN_COURS, TERMINEE, ECHOUEE, ANNULEE |

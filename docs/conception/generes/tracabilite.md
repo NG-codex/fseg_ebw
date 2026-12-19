@@ -8,11 +8,11 @@ Chaque fonction du cahier d'analyse est suivie jusqu'à ses écrans, aux règles
 | --- | --- | --- | --- | --- | --- | --- |
 | F-01 | Gérer les années académiques | GS E, RE L, RF V | É-03 | RG-05, RG-32, RG-40, RG-41, RG-45 | 4 | TH-001 ; TR-03-01 à 11 |
 | F-02 | Gérer la structure des formations | GS E, OSE L, OSN L, RE L, RF L | É-03 | RG-05, RG-32, RG-40, RG-41, RG-45 | 4 | TH-002 ; TR-03-01 à 11 |
-| F-03 | Gérer les UE et matières | GS E, OSE L, OSN L, RE L, SJ L, ENS L, RF L | É-03 | RG-05, RG-32, RG-40, RG-41, RG-45 | 7 | TH-003 ; TR-03-01 à 11 |
+| F-03 | Gérer les UE et matières | GS E, OSE L, OSN L, RE L, SJ L, ENS L, RF L | É-03, É-30 | RG-05, RG-31, RG-32, RG-39, RG-40, RG-41, RG-45, RG-53, RG-57 | 7 | TH-003 ; TR-03-01 à 11 ; TR-30-01 à 07 |
 | F-04 | Dupliquer une maquette | GS E | É-03 | RG-05, RG-32, RG-40, RG-41, RG-45 | 1 | TH-004 ; TR-03-01 à 11 |
 | F-05 | Paramétrer les règles d'évaluation | GS E, RE V, SJ L, RF L | É-04 | RG-02 | 3 | TH-005 ; TR-04-01 à 04 |
 | F-06 | Importer la maquette depuis Excel | GS E | É-03, É-05 | RG-01, RG-05, RG-08, RG-26, RG-29, RG-32, RG-35, RG-40, RG-41, RG-45 | 1 | TH-006 ; TR-03-01 à 11 ; TR-05-01 à 05 |
-| F-57 | Paramétrer l'identité de l'établissement | GS E, RE L, RF V | É-21 | RG-41 | 7 | TH-007 ; TR-21-01 à 10 |
+| F-57 | Paramétrer l'identité de l'établissement | GS E, RE L, RF V | É-21, É-30 | RG-31, RG-39, RG-41, RG-53, RG-57 | 7 | TH-007 ; TR-21-01 à 10 ; TR-30-01 à 07 |
 | F-68 | Relire et corriger les traductions (glossaire) | GS E, RF V, RE L | É-21 | RG-41 | 2 | TH-008 ; TR-21-01 à 10 |
 | F-63 | Saisir et contrôler les dossiers de préinscription | GS E, RE L, RF L | É-23 | RG-32, RG-34, RG-36, RG-37, RG-48, RG-49 | 10 | TH-009 ; TR-23-01 à 10 |
 | F-64 | Valider un dossier et attribuer le matricule | GS E, RF L | É-23 | RG-32, RG-34, RG-36, RG-37, RG-48, RG-49 | 2 | TH-010 ; TR-23-01 à 10 |
@@ -33,17 +33,17 @@ Chaque fonction du cahier d'analyse est suivie jusqu'à ses écrans, aux règles
 | F-15 | Produire les listes d'autorisation à composer | GS E, OSE L, RE L, RF L | É-08 | RG-08, RG-09, RG-29 | 1 | TH-025 ; TR-08-01 à 05 |
 | F-61 | Enregistrer un moratoire accordé par le Doyen | GS E, RF V, RE L | É-25 | RG-08, RG-09, RG-29, RG-30 | 3 | TH-026 ; TR-25-01 à 04 |
 | F-62 | Suivre et lever les résultats retenus | GS L, RE L, SJ L, RF V | É-25 | RG-08, RG-09, RG-29, RG-30 | 2 | TH-027 ; TR-25-01 à 04 |
-| F-16 | Saisir les notes de TD | OSE E, RE L, ENS E | É-09 | RG-01, RG-07, RG-40, RG-53 | 5 | TH-028 ; TR-09-01 à 07 |
+| F-16 | Saisir les notes de TD | OSE E, RE L, ENS E | É-09, É-30 | RG-01, RG-07, RG-31, RG-39, RG-40, RG-53, RG-57 | 5 | TH-028 ; TR-09-01 à 07 ; TR-30-01 à 07 |
 | F-17 | Importer les notes de TD depuis Excel | OSE E, RE L | É-05, É-09 | RG-01, RG-07, RG-08, RG-26, RG-29, RG-35, RG-40, RG-53 | 1 | TH-029 ; TR-05-01 à 05 ; TR-09-01 à 07 |
-| F-18 | Valider les notes de TD | RE V | É-09 | RG-01, RG-07, RG-40, RG-53 | 2 | TH-030 ; TR-09-01 à 07 |
+| F-18 | Valider les notes de TD | RE V | É-09, É-30 | RG-01, RG-07, RG-31, RG-39, RG-40, RG-53, RG-57 | 2 | TH-030 ; TR-09-01 à 07 ; TR-30-01 à 07 |
 | F-19 | Imprimer les notes de TD | OSE E, RE L, ENS L | É-09 | RG-01, RG-07, RG-40, RG-53 | 1 | TH-031 ; TR-09-01 à 07 |
-| F-20 | Saisir les en-têtes de copies (anonymat + matricule) | OSE E, RE V | É-10 | RG-18, RG-19, RG-20, RG-31, RG-39, RG-49, RG-53 | 4 | TH-032 ; TR-10-01 à 11 |
-| F-21 | Générer les anonymats (non utilisé : anonymats au composteur, Q14) | RE E | É-10 | RG-18, RG-19, RG-20, RG-31, RG-39, RG-49, RG-53 | — | TH-033 ; TR-10-01 à 11 |
-| F-22 | Imprimer les listes anonymats-noms (contrôle) | OSE E, RE E | É-10 | RG-18, RG-19, RG-20, RG-31, RG-39, RG-49, RG-53 | 1 | TH-034 ; TR-10-01 à 11 |
-| F-23 | Saisir les notes d'examen | OSN E | É-11 | RG-49, RG-53 | 2 | TH-035 ; TR-11-01 à 06 |
+| F-20 | Saisir les en-têtes de copies (anonymat + matricule) | OSE E, RE V | É-10, É-30 | RG-18, RG-19, RG-20, RG-31, RG-39, RG-49, RG-53, RG-56, RG-57 | 4 | TH-032 ; TR-10-01 à 11 ; TR-30-01 à 07 |
+| F-21 | Générer les anonymats (non utilisé : anonymats au composteur, Q14) | RE E | É-10 | RG-18, RG-19, RG-20, RG-31, RG-39, RG-49, RG-53, RG-56 | — | TH-033 ; TR-10-01 à 11 |
+| F-22 | Imprimer les listes anonymats-noms (contrôle) | OSE E, RE E | É-10 | RG-18, RG-19, RG-20, RG-31, RG-39, RG-49, RG-53, RG-56 | 1 | TH-034 ; TR-10-01 à 11 |
+| F-23 | Saisir les notes d'examen | OSN E | É-11, É-30 | RG-31, RG-39, RG-49, RG-53, RG-57 | 2 | TH-035 ; TR-11-01 à 06 ; TR-30-01 à 07 |
 | F-24 | Imprimer les listes de notes par anonymat | OSN E, RE L | É-11 | RG-49, RG-53 | 2 | TH-036 ; TR-11-01 à 06 |
-| F-25 | Vérifier et corriger | OSE E, OSN E, RE V | É-12 | RG-31, RG-53 | 4 | TH-037 ; TR-12-01 à 05 |
-| F-26 | Lever l'anonymat | RE E | É-12 | RG-31, RG-53 | 1 | TH-038 ; TR-12-01 à 05 |
+| F-25 | Vérifier et corriger | OSE E, OSN E, RE V | É-12, É-30 | RG-31, RG-39, RG-53, RG-56, RG-57 | 4 | TH-037 ; TR-12-01 à 05 ; TR-30-01 à 07 |
+| F-26 | Lever l'anonymat | RE E | É-12 | RG-31, RG-53, RG-56 | 1 | TH-038 ; TR-12-01 à 05 |
 | F-27 | Calculer les notes finales | RE E, RF L | É-13 | RG-10, RG-12, RG-30 | 2 | TH-039 ; TR-13-01 à 04 |
 | F-28 | Contrôler la complétude | OSE L, OSN L, RE E | É-13 | RG-10, RG-12, RG-30 | 2 | TH-040 ; TR-13-01 à 04 |
 | F-76 | Ouvrir les sessions d'examen et en construire les épreuves | RE E, GS L, OSE L, OSN L, SJ L, RF L | É-13 | RG-10, RG-12, RG-30 | — | TH-041 ; TR-13-01 à 04 |
@@ -81,11 +81,12 @@ Chaque fonction du cahier d'analyse est suivie jusqu'à ses écrans, aux règles
 | F-53 | Gérer les rôles | ADM E, RF V | É-20 | RG-46, RG-50 | 1 | TH-073 ; TR-20-01 à 08 |
 | F-55 | Consulter le journal | ADM L, RE L, RF L | É-20 | RG-46, RG-50 | 2 | TH-074 ; TR-20-01 à 08 |
 | F-56 | Sauvegarder et restaurer | ADM E | É-20 | RG-46, RG-50 | 1 | TH-075 ; TR-20-01 à 08 |
+| F-77 | Demander la correction de la maquette ou de l'identité de l'établissement | RF E, GS L | É-30 | RG-31, RG-39, RG-53, RG-57 | — | TH-076 ; TR-30-01 à 07 |
 
-**Couverture** : fonctions rattachées à un écran 75 / 75 (100,0 %) ; fonctions portées par au moins une route du catalogue 74 / 75 (98,7 %) ; toutes les fonctions ont un test d'habilitation.
+**Couverture** : fonctions rattachées à un écran 76 / 76 (100,0 %) ; fonctions portées par au moins une route du catalogue 74 / 76 (97,4 %) ; toutes les fonctions ont un test d'habilitation.
 
 **Sans écran** : aucune.
 
-**Sans route au catalogue** : F-76.
+**Sans route au catalogue** : F-76, F-77.
 
-**Règles de gestion** : 57 règles ; 45 appliquées par au moins un écran ; les autres relèvent du moteur de calcul ou des éditions : RG-03, RG-04, RG-06, RG-11, RG-14, RG-15, RG-16, RG-17, RG-23b, RG-38, RG-47, RG-51.
+**Règles de gestion** : 59 règles ; 47 appliquées par au moins un écran ; les autres relèvent du moteur de calcul ou des éditions : RG-03, RG-04, RG-06, RG-11, RG-14, RG-15, RG-16, RG-17, RG-23b, RG-38, RG-47, RG-51.

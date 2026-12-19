@@ -5,7 +5,7 @@
 // Règle : un droit V ou E inclut L (en-tête du fichier) ; E et V sont distincts (exécuter n'est pas valider).
 import { readFileSync } from 'node:fs';
 import { Inject, Injectable } from '@nestjs/common';
-import { z } from '@fseg/contrats';
+import { ObjetDemandeCorrectionSchema, type ObjetDemandeCorrection, z } from '@fseg/contrats';
 import YAML from 'yaml';
 import { CONFIG, type Config } from '../config/config.js';
 import { contexteCourant } from '../commun/contexte.js';
@@ -14,6 +14,25 @@ import type { Langue } from '../commun/i18n.js';
 import type { NiveauDroit } from './droits.js';
 
 const NiveauSchema = z.enum(['E', 'V', 'L']);
+
+// Droit écrit « F-20 E » (section demandes_correction).
+const DroitTexteSchema = z
+  .string()
+  .regex(/^F-\w+ [EVL]$/)
+  .transform((t) => {
+    const [fonction, niveau] = t.split(' ') as [string, NiveauDroit];
+    return { fonction, niveau };
+  });
+const RegleDemandeSchema = z.object({ demander: z.array(DroitTexteSchema).min(1), traiter: DroitTexteSchema }).strict();
+// Un objet inconnu, ou un objet manquant, empêche le démarrage.
+const DemandesCorrectionSchema = z
+  .object(Object.fromEntries(ObjetDemandeCorrectionSchema.options.map((o) => [o, RegleDemandeSchema])))
+  .strict() as unknown as z.ZodType<Record<ObjetDemandeCorrection, z.infer<typeof RegleDemandeSchema>>>;
+
+export interface DroitRequis {
+  fonction: string;
+  niveau: NiveauDroit;
+}
 
 const FichierSchema = z
   .object({
@@ -43,6 +62,8 @@ const FichierSchema = z
     validation_affectation: z.array(z.string()).optional(),
     // Règle des quatre yeux : fonctions dont les opérations V sont refusées à l'auteur de ce qu'elles visent.
     quatre_yeux: z.array(z.string()).optional(),
+    // Demandes de correction (RG-57) : droits pour déposer et pour traiter, par objet. Sans section : personne.
+    demandes_correction: DemandesCorrectionSchema.optional(),
   })
   .passthrough()
   .superRefine((h, ctx) => {
@@ -62,6 +83,18 @@ const FichierSchema = z
       if (!droits) ctx.addIssue({ code: 'custom', message: `quatre_yeux : fonction inconnue ${f}` });
       else if (!Object.values(droits).includes('V'))
         ctx.addIssue({ code: 'custom', message: `quatre_yeux : ${f} n'accorde aucun droit V` });
+    }
+    for (const [objet, regle] of Object.entries(h.demandes_correction ?? {})) {
+      for (const d of [...regle.demander, regle.traiter]) {
+        const droits = h.fonctions[d.fonction]?.droits;
+        if (!droits)
+          ctx.addIssue({ code: 'custom', message: `demandes_correction.${objet} : fonction inconnue ${d.fonction}` });
+        else if (!Object.values(droits).some((n) => n === d.niveau || d.niveau === 'L'))
+          ctx.addIssue({
+            code: 'custom',
+            message: `demandes_correction.${objet} : ${d.fonction} n'accorde le niveau ${d.niveau} à aucun profil`,
+          });
+      }
     }
     for (const [compose, membres] of Object.entries(h.separation?.profils_composes ?? {})) {
       if (connus.has(compose))
@@ -186,6 +219,28 @@ export class HabilitationsService {
     for (const a of auteurs) {
       if (a === moi) throw erreurs.regleMetier(cle, { fonction });
     }
+  }
+
+  // ── Demandes de correction (RG-57, section demandes_correction)
+
+  objetsDemandeCorrection(): ObjetDemandeCorrection[] {
+    return [...ObjetDemandeCorrectionSchema.options];
+  }
+
+  // Droits qui permettent de déposer une demande sur cet objet (l'un suffit) et droit qui la traite. Sans section
+  // dans le fichier : aucun droit (personne ne dépose ni ne traite).
+  regleDemandeCorrection(objet: ObjetDemandeCorrection): { demander: DroitRequis[]; traiter: DroitRequis | null } {
+    const r = this.h.demandes_correction?.[objet];
+    return { demander: r?.demander ?? [], traiter: r?.traiter ?? null };
+  }
+
+  peutDemanderCorrection(profils: readonly string[], objet: ObjetDemandeCorrection): boolean {
+    return this.regleDemandeCorrection(objet).demander.some((d) => this.autorise(profils, d.fonction, d.niveau));
+  }
+
+  peutTraiterCorrection(profils: readonly string[], objet: ObjetDemandeCorrection): boolean {
+    const t = this.regleDemandeCorrection(objet).traiter;
+    return t !== null && this.autorise(profils, t.fonction, t.niveau);
   }
 
   // Le niveau demandé est-il accordé par au moins un des profils ? (V ou E accordent aussi L.)

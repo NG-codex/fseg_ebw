@@ -36,6 +36,7 @@ export const TypeDocumentSchema = z.enum([
   'GRILLE_MODULES',
   'STATISTIQUES',
   'SYNTHESE_PILOTAGE',
+  'FEUILLE_PRESENCE',
 ]);
 export type TypeDocument = z.infer<typeof TypeDocumentSchema>;
 

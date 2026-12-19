@@ -2816,7 +2816,14 @@
       "sousTitre_other": "{{count}} payment extension files in {{annee}}.",
       "sousTitreAttente_one": "{{count}} payment extension file in {{annee}}, {{attente}} awaiting validation.",
       "sousTitreAttente_other": "{{count}} payment extension files in {{annee}}, {{attente}} of them awaiting validation.",
-      "duDate": "of {{date}}"
+      "duDate": "of {{date}}",
+      "filtres": {
+        "statut": "Status",
+        "tous": "All statuses",
+        "inconnu": "The link you followed asked for a status that does not exist: all payment extensions of the year are shown. Choose a status in the list to filter.",
+        "videTitre": "No payment extension “{{statut}}” for {{annee}}",
+        "videTexte": "Clear the status filter to see all payment extensions of the year."
+      }
     },
     "nouveau": {
       "titre": "New payment extension",

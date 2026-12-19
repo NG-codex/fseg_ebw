@@ -2816,7 +2816,14 @@
       "sousTitre_other": "{{count}} dossiers de moratoire en {{annee}}.",
       "sousTitreAttente_one": "{{count}} dossier de moratoire en {{annee}}, dont {{attente}} en attente de validation.",
       "sousTitreAttente_other": "{{count}} dossiers de moratoire en {{annee}}, dont {{attente}} en attente de validation.",
-      "duDate": "du {{date}}"
+      "duDate": "du {{date}}",
+      "filtres": {
+        "statut": "Statut",
+        "tous": "Tous les statuts",
+        "inconnu": "Le lien suivi demandait un statut qui n'existe pas : tous les moratoires de l'année sont affichés. Choisissez un statut dans la liste pour filtrer.",
+        "videTitre": "Aucun moratoire « {{statut}} » pour {{annee}}",
+        "videTexte": "Videz le filtre de statut pour voir tous les moratoires de l'année."
+      }
     },
     "nouveau": {
       "titre": "Nouveau moratoire",

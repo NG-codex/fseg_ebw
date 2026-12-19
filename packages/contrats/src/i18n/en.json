@@ -2467,7 +2467,9 @@
         "banque": "Bank",
         "statut": "Status",
         "saisiLe": "Recorded on",
-        "motifAnnulation": "Reason for cancellation"
+        "motifAnnulation": "Reason for cancellation",
+        "motifRefus": "Reason for refusing cancellation",
+        "motifRefusPrecedent": "Reason for the previous refusal"
       },
       "demanderAnnulation": "Request cancellation",
       "validerAnnulation": "Approve cancellation",
@@ -2485,6 +2487,12 @@
         "titre": "Approve cancellation of receipt no. {{numero}}",
         "consequences": "The payment becomes \"Cancelled\" and no longer counts in the situation: the student's permission to sit exams and withheld results are recalculated.",
         "succes": "Cancellation of receipt no. {{numero}} approved."
+      },
+      "refuserAnnulation": "Refuse cancellation",
+      "confirmationRefus": {
+        "titre": "Refuse cancellation of receipt no. {{numero}}",
+        "consequences": "The payment stays valid and still counts in the student's situation. The reason for the refusal is kept with the receipt; a new cancellation request remains possible.",
+        "succes": "Cancellation of receipt no. {{numero}} refused."
       }
     },
     "inscription": {

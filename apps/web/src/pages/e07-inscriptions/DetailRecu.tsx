@@ -2,7 +2,11 @@ import type { Paiement } from '@fseg/contrats';
 import { Button } from '@mantine/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useDemanderAnnulationPaiement, useValiderAnnulationPaiement } from '../../api/inscriptions';
+import {
+  useDemanderAnnulationPaiement,
+  useRefuserAnnulationPaiement,
+  useValiderAnnulationPaiement,
+} from '../../api/inscriptions';
 import { ActionDesactivee } from '../../components/ActionDesactivee';
 import { ConfirmationSensible } from '../../components/ConfirmationSensible';
 import { FenetreDetail } from '../../components/FenetreDetail';
@@ -22,15 +26,17 @@ type Props = {
 };
 
 /**
- * Receipt detail (rule 9, size md), with the printing of the faculty's receipt (F-42). No deletion: a cancellation is requested with a motif (F-13 E), then validated
- * (F-13 V); until validated the payment still counts (É-07, actions; invariant 1).
+ * Receipt detail (rule 9, size md), with the printing of the faculty's receipt (F-42). No deletion: a cancellation
+ * is requested with a motif (F-13 E), then validated or refused with a motif (F-13 V, by another person); until
+ * validated the payment still counts (É-07, actions; invariant 1). A refused request can be made again.
  */
 export function DetailRecu({ paiement, onClose, onImprimer }: Props) {
   const { t } = useTranslation();
   const { can } = useDroits();
-  const [confirmation, setConfirmation] = useState<'demande' | 'validation' | null>(null);
+  const [confirmation, setConfirmation] = useState<'demande' | 'validation' | 'refus' | null>(null);
   const demande = useDemanderAnnulationPaiement();
   const validation = useValiderAnnulationPaiement();
+  const refus = useRefuserAnnulationPaiement();
   const etat = etatPaiement(paiement);
   const numero = paiement.numeroRecu;
 
@@ -50,7 +56,11 @@ export function DetailRecu({ paiement, onClose, onImprimer }: Props) {
     setConfirmation(null);
     demande.reset();
     validation.reset();
+    refus.reset();
   };
+  const motifDemande = paiement.motifAnnulation && (
+    <div>{t('e07.recus.motifAnnulation', { motif: paiement.motifAnnulation })}</div>
+  );
 
   return (
     <>
@@ -85,9 +95,18 @@ export function DetailRecu({ paiement, onClose, onImprimer }: Props) {
               </ActionDesactivee>
             )}
             {can('F-13', 'V') && (
-              <ActionDesactivee color="brick" reason={raisonValidation} onClick={() => setConfirmation('validation')}>
-                {t('e07.detailRecu.validerAnnulation')}
-              </ActionDesactivee>
+              <>
+                <ActionDesactivee
+                  variant="default"
+                  reason={raisonValidation}
+                  onClick={() => setConfirmation('refus')}
+                >
+                  {t('e07.detailRecu.refuserAnnulation')}
+                </ActionDesactivee>
+                <ActionDesactivee color="brick" reason={raisonValidation} onClick={() => setConfirmation('validation')}>
+                  {t('e07.detailRecu.validerAnnulation')}
+                </ActionDesactivee>
+              </>
             )}
           </>
         }
@@ -135,6 +154,14 @@ export function DetailRecu({ paiement, onClose, onImprimer }: Props) {
               <dd>{paiement.motifAnnulation}</dd>
             </div>
           )}
+          {paiement.motifRefusAnnulation && (
+            <div className={classes.detailsWide}>
+              <dt>
+                {t(etat === 'VALIDE' ? 'e07.detailRecu.champs.motifRefus' : 'e07.detailRecu.champs.motifRefusPrecedent')}
+              </dt>
+              <dd>{paiement.motifRefusAnnulation}</dd>
+            </div>
+          )}
         </dl>
       </FenetreDetail>
 
@@ -167,9 +194,7 @@ export function DetailRecu({ paiement, onClose, onImprimer }: Props) {
         consequences={
           <>
             {t('e07.detailRecu.confirmationValidation.consequences')}
-            {paiement.motifAnnulation && (
-              <div>{t('e07.recus.motifAnnulation', { motif: paiement.motifAnnulation })}</div>
-            )}
+            {motifDemande}
           </>
         }
         confirmLabel={t('e07.detailRecu.validerAnnulation')}
@@ -183,6 +208,33 @@ export function DetailRecu({ paiement, onClose, onImprimer }: Props) {
             {
               onSuccess: () => {
                 notifySuccess(t('e07.detailRecu.confirmationValidation.succes', { numero }));
+                fermerConfirmation();
+              },
+            },
+          )
+        }
+      />
+      <ConfirmationSensible
+        opened={confirmation === 'refus'}
+        onClose={fermerConfirmation}
+        title={t('e07.detailRecu.confirmationRefus.titre', { numero })}
+        consequences={
+          <>
+            {t('e07.detailRecu.confirmationRefus.consequences')}
+            {motifDemande}
+          </>
+        }
+        confirmLabel={t('e07.detailRecu.refuserAnnulation')}
+        confirmIcon="undo"
+        requireMotif
+        submitting={refus.isPending}
+        error={refus.error}
+        onConfirm={(motif) =>
+          refus.mutate(
+            { id: paiement.id, motif, version: paiement.version },
+            {
+              onSuccess: () => {
+                notifySuccess(t('e07.detailRecu.confirmationRefus.succes', { numero }));
                 fermerConfirmation();
               },
             },

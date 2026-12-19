@@ -2467,7 +2467,9 @@
         "banque": "Banque",
         "statut": "Statut",
         "saisiLe": "Enregistré le",
-        "motifAnnulation": "Motif de l'annulation"
+        "motifAnnulation": "Motif de l'annulation",
+        "motifRefus": "Motif du refus de l'annulation",
+        "motifRefusPrecedent": "Motif du refus précédent"
       },
       "demanderAnnulation": "Demander l'annulation",
       "validerAnnulation": "Valider l'annulation",
@@ -2485,6 +2487,12 @@
         "titre": "Valider l'annulation du reçu n° {{numero}}",
         "consequences": "Le paiement passe à l'état « Annulé » et ne compte plus dans la situation : les autorisations à composer et les résultats retenus de l'étudiant sont recalculés.",
         "succes": "Annulation du reçu n° {{numero}} validée."
+      },
+      "refuserAnnulation": "Refuser l'annulation",
+      "confirmationRefus": {
+        "titre": "Refuser l'annulation du reçu n° {{numero}}",
+        "consequences": "Le paiement reste valide et continue de compter dans la situation de l'étudiant. Le motif du refus est conservé avec le reçu ; une nouvelle demande d'annulation reste possible.",
+        "succes": "Annulation du reçu n° {{numero}} refusée."
       }
     },
     "inscription": {

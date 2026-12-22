@@ -4,6 +4,8 @@
 # "Auto" = opération déclenchée par le système, non exposée comme route.
 # Le garde serveur considère qu'un droit V ou E inclut L.
 # Périmètre ENS « matieres » = matières où l'enseignant a une affectation VALIDEE en cours (RG-40) ; « soi » = sa propre fiche.
+# Pour un étudiant (F-09, F-60) : inscription dont le programme porte une de ces matières, ligne non annulée et non
+# dispensée (dette d'un niveau inférieur comprise, RG-19, RG-22) ; jamais la seule formation.
 #
 # IMPORTANT — Les profils ci-dessous sont des PROPOSITIONS soumises à la validation de la FSEG (questionnaire, H7).
 # La FSEG peut en modifier, en regrouper ou en ajouter. Ce fichier est la seule liste qui fait foi :

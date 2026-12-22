@@ -349,12 +349,19 @@ describe('É-19 affectations (F-67, RG-40)', () => {
 });
 
 describe('É-19 critère 4 : périmètre de l’enseignant tiré de ses affectations validées en cours', () => {
-  it('sans affectation : liste d’étudiants vide ; chargé de TD validé : sa formation ; après clôture : plus rien', async () => {
+  it('sans affectation : liste d’étudiants vide ; chargé de TD validé : les inscrits de sa matière ; après clôture : plus rien', async () => {
     const etudiants = async () =>
       (await http().get('/api/v1/etudiants?taille=200').set('Cookie', cookies.ENS!).expect(200)).body;
     expect((await etudiants()).total).toBe(0);
     const l1 = (await formations(anneeDuJeu)).find((f) => f.intitule === 'L1 SEG')!;
     const matiere = (await maquette(l1.id)).ues[0]!.matieres[0]!;
+    // Un inscrit de L1 dont le programme porte la matière (périmètre tiré du programme, RG-19).
+    const inscrit = await db.inscription.findFirstOrThrow({
+      where: { formationId: l1.id, programme: { none: { matiereId: matiere.id } } },
+    });
+    const ligne = await db.ligneProgramme.create({
+      data: { inscriptionId: inscrit.id, matiereId: matiere.id, type: 'COURANTE', creeParId: ensUtilisateur },
+    });
     const [a] = (
       await proposer({
         matiereId: matiere.id,
@@ -367,7 +374,7 @@ describe('É-19 critère 4 : périmètre de l’enseignant tiré de ses affectat
     expect((await etudiants()).total).toBe(0); // proposée : pas encore de périmètre
     await decider({ ids: [a!.id], decision: 'VALIDER' }).expect(200);
     const vus = await etudiants();
-    expect(vus.total).toBeGreaterThan(0);
+    expect(vus.elements.map((e: { id: string }) => e.id)).toContain(inscrit.etudiantId);
     expect(vus.elements.every((e: { inscription: { niveau: string } }) => e.inscription.niveau === 'L1')).toBe(true);
     // L'enseignant ne lit que ses propres affectations (périmètre « soi » de F-67).
     const siennes = (
@@ -381,5 +388,6 @@ describe('É-19 critère 4 : périmètre de l’enseignant tiré de ses affectat
       .send({ dateFin: '2026-12-01', motif: 'Fin de la charge de TD du groupe A' })
       .expect(200);
     expect((await etudiants()).total).toBe(0);
+    await db.ligneProgramme.delete({ where: { id: ligne.id } }); // ligne propre à ce test
   });
 });

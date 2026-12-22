@@ -107,10 +107,46 @@ describe('É-06 étudiants (I1-08)', () => {
         creeParId: u.id,
       },
     });
-    const vus = (await lister('ENS', 'taille=200').expect(200)).body.elements as LigneEtudiant[];
-    expect(vus.length).toBeGreaterThan(0);
-    expect(vus.every((e) => e.inscription?.niveau === 'L3' && e.inscription?.specialite === 'CCA')).toBe(true);
-    await http().get(`/api/v1/etudiants/${autre}`).set('Cookie', cookies.ENS!).expect(404);
+    // Le programme fait foi, pas la formation (RG-19, invariant 12). Deux inscrits de la formation de la matière, sans
+    // programme sur elle : l'un la suit, l'autre en est dispensé (acquis, RG-20) ; un inscrit d'une autre formation
+    // la doit (dette, RG-22).
+    const { formationId } = await db.ue.findUniqueOrThrow({ where: { id: matiere.ueId } });
+    const [suit, dispense] = await db.inscription.findMany({
+      where: { formationId, programme: { none: { matiereId: matiere.id } } },
+      orderBy: { id: 'asc' },
+      take: 2,
+    });
+    const doit = await db.inscription.findFirstOrThrow({
+      where: { etudiantId: autre, formation: { annee: { libelle: ANNEE } } },
+    });
+    const avant = new Set(
+      ((await lister('ENS', 'taille=200').expect(200)).body.elements as LigneEtudiant[]).map((e) => e.id),
+    );
+    // Sans ligne de programme, être inscrit dans la formation de la matière ne suffit pas.
+    expect(avant.has(suit!.etudiantId)).toBe(false);
+    const lignes = await Promise.all(
+      [
+        { inscriptionId: suit!.id, type: 'COURANTE' as const, dispensee: false },
+        { inscriptionId: dispense!.id, type: 'COURANTE' as const, dispensee: true },
+        { inscriptionId: doit.id, type: 'DETTE' as const, dispensee: false },
+      ].map((l) => db.ligneProgramme.create({ data: { ...l, matiereId: matiere.id, creeParId: u.id } })),
+    );
+    try {
+      const vus = (await lister('ENS', 'taille=200').expect(200)).body.elements as LigneEtudiant[];
+      expect(vus.map((e) => e.id).sort()).toEqual([...new Set([...avant, suit!.etudiantId, autre])].sort());
+      // Fiche et acquis : visibles pour qui suit ou doit la matière, introuvables pour le dispensé.
+      await http().get(`/api/v1/etudiants/${suit!.etudiantId}`).set('Cookie', cookies.ENS!).expect(200);
+      await http().get(`/api/v1/etudiants/${autre}`).set('Cookie', cookies.ENS!).expect(200);
+      await http().get(`/api/v1/etudiants/${dispense!.etudiantId}`).set('Cookie', cookies.ENS!).expect(404);
+      await http().get(`/api/v1/etudiants/${suit!.etudiantId}/acquis`).set('Cookie', cookies.ENS!).expect(200);
+      await http().get(`/api/v1/etudiants/${dispense!.etudiantId}/acquis`).set('Cookie', cookies.ENS!).expect(404);
+      // Une ligne annulée ne compte plus.
+      await db.ligneProgramme.update({ where: { id: lignes[2]!.id }, data: { annulee: true } });
+      await http().get(`/api/v1/etudiants/${autre}`).set('Cookie', cookies.ENS!).expect(404);
+    } finally {
+      // Lignes propres à ce test : retirées pour ne pas changer les programmes des autres suites.
+      await db.ligneProgramme.deleteMany({ where: { id: { in: lignes.map((l) => l.id) } } });
+    }
   });
 
   it('critère 4 : coordonnées modifiables (version vérifiée, journal), identité et matricule jamais', async () => {

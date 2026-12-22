@@ -1,6 +1,6 @@
 // Référentiel étudiants (É-06, I1-08) : recherche, fiche, coordonnées (F-08), saisie de secours (F-08 bis).
 // Ce que chacun voit dépend de ses droits : paiements avec F-14, notes et résultats avec F-60 ; l'enseignant ne
-// voit que les étudiants inscrits dans une formation où il a une affectation validée en cours (périmètre « matieres »).
+// voit que les étudiants dont le programme porte une de ses matières (périmètre « matieres », RG-40, RG-19).
 // L'identité n'est jamais modifiée ici (invariant 13, RG-35) ; le matricule jamais.
 import { Injectable } from '@nestjs/common';
 import type { CoordonneesEtudiant, EtudiantsRequete, LigneEtudiant, SaisieSecours } from '@fseg/contrats';
@@ -9,7 +9,7 @@ import { AuditService } from '../audit/audit.service.js';
 import { contexteCourant } from '../commun/contexte.js';
 import { erreurs } from '../commun/erreurs.js';
 import { HabilitationsService } from '../comptes/habilitations.service.js';
-import { affectationEnCours } from '../enseignants/perimetre.js';
+import { inscriptionDesMatieres } from '../enseignants/perimetre.js';
 import { AutorisationsService } from '../inscriptions/autorisations.service.js';
 import { AnneesService } from '../parametrage/annees.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -40,32 +40,20 @@ export class EtudiantsService {
     return contexteCourant()?.profils ?? [];
   }
 
-  // Périmètre de l'enseignant (F-09, perimetre ENS : matieres) : formations de l'année contenant une matière où il a
-  // une affectation VALIDEE en cours (RG-40). null = aucune restriction.
-  private async formationsPermises(anneeId: string): Promise<string[] | null> {
+  // Périmètre de l'enseignant (F-09, perimetre ENS : matieres) : filtre des inscriptions dont le programme porte une
+  // de ses matières (RG-40, RG-19). null = aucune restriction ; un périmètre autre que « matieres » ne laisse rien voir.
+  private perimetreInscriptions(): Prisma.InscriptionWhereInput | null {
     const perimetres = this.habilitations.perimetres(this.profils(), 'F-09', 'L');
     if (perimetres === null) return null;
-    if (!perimetres.has('matieres')) return [];
-    const utilisateurId = contexteCourant()!.utilisateurId!;
-    const formations = await this.prisma.client.formation.findMany({
-      where: {
-        anneeId,
-        ues: {
-          some: {
-            matieres: { some: { affectations: { some: affectationEnCours(utilisateurId) } } },
-          },
-        },
-      },
-      select: { id: true },
-    });
-    return formations.map((f) => f.id);
+    if (!perimetres.has('matieres')) return { id: { in: [] } };
+    return inscriptionDesMatieres(contexteCourant()!.utilisateurId!);
   }
 
   async lister(
     r: EtudiantsRequete,
   ): Promise<{ elements: LigneEtudiant[]; total: number; page: number; taille: number }> {
     const annee = await this.annees.anneeOuOuverte(r.annee);
-    const permises = await this.formationsPermises(annee.id);
+    const perimetre = this.perimetreInscriptions();
     const voitPaiements = this.habilitations.autorise(this.profils(), 'F-14', 'L');
 
     // Recherche sans accents ni casse (É-06 critère 1) : extension unaccent de PostgreSQL.
@@ -81,9 +69,8 @@ export class EtudiantsService {
       anneeId: annee.id,
       ...(r.niveau ? { niveau: { code: r.niveau } } : {}),
       ...(r.specialite ? (r.specialite === '-' ? { specialiteId: null } : { specialite: { code: r.specialite } }) : {}),
-      ...(permises ? { id: { in: permises } } : {}),
     };
-    const filtreInscription = r.niveau || r.specialite || r.statut || permises;
+    const filtreInscription = r.niveau || r.specialite || r.statut || perimetre;
     const where: Prisma.EtudiantWhereInput = {
       ...(idsRecherche ? { id: { in: idsRecherche } } : {}),
       ...(r.matricule ? { matricule: r.matricule } : {}),
@@ -95,7 +82,7 @@ export class EtudiantsService {
           ? { confirmeParImport: true }
           : {}),
       ...(filtreInscription
-        ? { inscriptions: { some: { formation, ...(r.statut ? { statut: r.statut } : {}) } } }
+        ? { inscriptions: { some: { formation, ...(r.statut ? { statut: r.statut } : {}), ...(perimetre ?? {}) } } }
         : {}),
     };
     const [champ, sens] = r.tri.split(':') as ['matricule' | 'noms', 'asc' | 'desc'];
@@ -167,10 +154,16 @@ export class EtudiantsService {
       },
     });
     if (!e) throw erreurs.introuvable({ objet: 'Etudiant' });
-    // Hors du périmètre de l'enseignant : 404 (on ne révèle pas l'existence de l'étudiant).
+    // Hors du périmètre de l'enseignant : 404 (on ne révèle pas l'existence de l'étudiant). Inscription de l'année
+    // ouverte dont le programme porte une de ses matières.
     const annee = await this.annees.anneeOuOuverte();
-    const permises = await this.formationsPermises(annee.id);
-    if (permises && !e.inscriptions.some((i) => permises.includes(i.formationId)))
+    const perimetre = this.perimetreInscriptions();
+    if (
+      perimetre &&
+      !(await this.prisma.client.inscription.count({
+        where: { etudiantId: id, formation: { anneeId: annee.id }, ...perimetre },
+      }))
+    )
       throw erreurs.introuvable({ objet: 'Etudiant' });
 
     const voitPaiements = this.habilitations.autorise(this.profils(), 'F-14', 'L');

@@ -6,7 +6,7 @@
 - **Objectif** : retrouver un étudiant et voir son parcours ; saisir exceptionnellement un étudiant manquant.
 
 ## Liste
-`TableauListe` : matricule, noms et prénoms, sexe, âge (calculé), niveau, filière, statut d'inscription, badge « Secours non confirmé » le cas échéant. Recherche plein texte (matricule, nom, prénom), filtres niveau / filière / sexe / nationalité. ENS : uniquement les étudiants inscrits à ses matières.
+`TableauListe` : matricule, noms et prénoms, sexe, âge (calculé), niveau, filière, statut d'inscription, badge « Secours non confirmé » le cas échéant. Recherche plein texte (matricule, nom, prénom), filtres niveau / filière / sexe / nationalité. ENS : uniquement les étudiants inscrits à ses matières, c'est-à-dire dont le programme de l'année porte une de ses matières sur une ligne non annulée et non dispensée (dette d'un niveau inférieur comprise) ; une inscription dans la formation ne suffit pas.
 
 ## Fiche (lecture seule)
 Ouverte depuis la liste dans un panneau latéral à droite (`PanneauLateral`, adresse `/etudiants?detail=<id>`), exception à la règle 9 du gabarit décidée le 15/12/2026 (DA-53). La liste reste utilisable et ne garde que le matricule, le nom, la formation et le statut ; un clic sur une autre ligne remplace la fiche ; Échap ou « Fermer » la referme. Onglets, en pastilles :

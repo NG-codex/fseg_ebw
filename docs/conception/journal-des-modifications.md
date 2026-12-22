@@ -13,6 +13,12 @@ Format d'une entrée :
 - Décision : DA-xx (si une décision d'architecture est prise ou modifiée).
 ```
 
+## 2026-12-22 — Image de l'API : mysql2 vulnérable dans l'outil de migration (analyse Trivy sur main)
+- Quoi : `deploiement/docker/api.Dockerfile`, étape de l'outil de migration (CLI Prisma et dotenv installés par npm dans `/sortie/migration`) : le `package.json` généré reprend désormais **tout** le bloc `overrides` de `pnpm-workspace.yaml` (`effect`, `unzipper`, `mysql2`), lu par Node ; la construction s'arrête si ce bloc ne peut pas être lu. Seule la version d'`effect` y était recopiée.
+- Pourquoi : après la fusion de la demande #26 dans `main`, l'analyse Trivy de l'image `fseg-api` a échoué sur `mysql2` 3.24.4 (CVE-2026-139877, niveau « high », corrigée en 3.25.0) : npm ignore les `overrides` de pnpm, et l'exception ajoutée par #26 pour l'espace de travail n'atteignait pas l'outil de migration. L'analyse ne tourne que sur `main` et les étiquettes, d'où un échec après fusion seulement. Vérifié en rejouant l'installation de l'image : `mysql2` 3.24.4 avec l'ancienne recopie, 3.27.0 avec la nouvelle.
+- Écarts : image complète et analyse Trivy non rejouées sur le poste (espace disque insuffisant) : elles le seront par l'intégration continue sur `main` après fusion. Une prochaine exception ajoutée à `pnpm-workspace.yaml` atteint l'image sans autre modification.
+- Sections du dossier mises à jour : § 0 (version 0.73), § 12 (arborescence : description d'`api.Dockerfile`).
+
 ## 2026-12-22 — Dépendance indirecte vulnérable : mysql2 (contrôle « pnpm audit » de l'intégration continue)
 - Quoi : `overrides` de `pnpm-workspace.yaml` : `mysql2` ≥ 3.25.0 (résolu en 3.27.0), au lieu de la 3.24.4 imposée par `prisma` 7.10.1. Restent deux avis de niveau modéré, non bloquants : `uuid` 8.3.2 (via `exceljs`) et `i18next` 25 (interface web).
 - Pourquoi : avis GHSA-f763-mv98-7rv9 (injection SQL sous le mode `NO_BACKSLASH_ESCAPES` de MySQL), de niveau « high » : `pnpm audit --prod --audit-level high` bloquait l'étape Qualité de toute demande de fusion, `main` compris. Le pilote MySQL n'est jamais chargé par l'application, qui n'utilise que PostgreSQL ; la version corrigée est imposée en attendant une version de `prisma` qui la reprenne. `prisma validate`, `migrate status`, `generate`, le typage et les tests de l'API passent avec la 3.27.0.

@@ -289,11 +289,45 @@
 .puceEcart :global(.material-symbols-outlined) {
   color: var(--fseg-on-danger-bg);
 }
-.presentsChiffres {
-  margin: 0;
-  font-size: 15px;
-  line-height: 22px;
+/* Coherence of the numbers (RG-58): one row per number of the chain, its check on the right. */
+.effectifs {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 20px;
+}
+.effectifs th,
+.effectifs td {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--fseg-border-subtle);
+  vertical-align: top;
+}
+.effectifs tr:last-child th,
+.effectifs tr:last-child td {
+  border-bottom: 0;
+}
+.effectifs th {
+  text-align: left;
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
   color: var(--fseg-on-surface);
+}
+.effectifAide {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  color: var(--fseg-ink-secondary);
+}
+.effectifNombre {
+  padding-inline: 12px;
+  text-align: right;
+  font-family: var(--fseg-font-code);
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--fseg-forest-dark);
+}
+.effectifEtat {
+  text-align: right;
+  white-space: nowrap;
 }

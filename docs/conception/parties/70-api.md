@@ -113,8 +113,8 @@ Choix : une transaction expirée ou impossible à ouvrir à temps (P2028) donne 
 | POST | `/preinscription/dossiers/{id}/rejeter` | Rejeter (motif) | F-63 E |
 | POST | `/preinscription/dossiers/{id}/valider` | Valider et attribuer le matricule (RG-34) | F-64 E |
 | POST | `/preinscription/dossiers/{id}/rattacher` | Rattacher à un étudiant existant | F-64 E |
-| GET | `/etudiants?q=` | Recherche (sans accents ni casse) | F-09 L |
-| GET | `/etudiants/{id}` | Fiche | F-09 L |
+| GET | `/etudiants?q=` | Recherche (sans accents ni casse) ; périmètre ENS : étudiants dont le programme porte une de ses matières | F-09 L |
+| GET | `/etudiants/{id}` | Fiche ; hors du périmètre ENS : 404 | F-09 L |
 | GET | `/etudiants/{id}/corrections` | Historique des corrections | F-65 L |
 | POST | `/etudiants/{id}/corrections` | Demander une correction | F-65 E |
 | POST | `/corrections/{id}/valider` | Valider | F-65 V |
@@ -122,7 +122,7 @@ Choix : une transaction expirée ou impossible à ouvrir à temps (P2028) donne 
 | POST | `/etudiants/secours` | Saisie de secours | F-08bis E |
 | PATCH | `/etudiants/{id}` | Mise à jour des données non identitaires (adresse, téléphone, courriel) ; l'identité passe par une correction (RG-35) | F-08 E |
 | POST | `/etudiants/{id}/blocages` | Bloquer un matricule (motif) ; `PATCH /blocages/{id}` pour débloquer (évolution ultérieure, RG-43) | F-69 E, F-69 V |
-| GET | `/etudiants/{id}/acquis` | Acquis (parcours) | F-60 L |
+| GET | `/etudiants/{id}/acquis` | Acquis (parcours) ; périmètre ENS : étudiant de ses matières (sinon 404), acquis de même code que ses matières | F-60 L |
 | POST | `/etudiants/{id}/acquis` | Acquis historique | F-59 E |
 | POST | `/acquis/{id}/valider` | Valider un acquis historique | F-59 V |
 | POST | `/acquis/{id}/annuler` | Annuler un acquis (motif) | F-59 V |
@@ -162,6 +162,9 @@ Choix : une transaction expirée ou impossible à ouvrir à temps (P2028) donne 
 | GET | `/sessions?annee=` | Sessions | F-27 L |
 | GET | `/sessions/{id}` | État, frise, complétude | F-28 L |
 | GET | `/sessions/{id}/epreuves` | Épreuves | F-20 L |
+| GET | `/sessions/{id}/coherence` | Cohérence des effectifs de chaque épreuve de la session (RG-58) : inscrits, solvables, présents, copies, en-têtes rattachés, quatre contrôles et suite à donner aux copies sans étudiant ; nombres et codes seulement | F-28 L |
+| GET | `/epreuves/{id}/coherence` | Cohérence des effectifs d'une épreuve (RG-58), même forme | F-28 L |
+| GET | `/epreuves/{id}/sans-en-tete` | Inscrits attendus sans en-tête rattaché (RG-58) : identité, formation, autorisation à composer ; jamais de numéro d'anonymat ; 403 `SEPARATION_ANONYMAT` avant la levée d'anonymat pour qui a saisi des notes de l'épreuve | F-20 L |
 | POST | `/epreuves/{id}/copies` | Associer un anonymat (ou un intervalle) | F-20 E |
 | POST | `/copies/{id}/annuler` | Annuler une association (motif) | F-20 V |
 | GET | `/epreuves/{id}/copies` | Copies : anonymat et indicateur « a une note » pour OSN ; derniers en-têtes saisis par lui-même pour OSE ; correspondance complète pour RE | F-20 L, F-23 E |

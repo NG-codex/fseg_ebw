@@ -8,9 +8,10 @@ import type { TypeEditionDisponible } from '@fseg/contrats';
 import type { AnneeAcademique, Prisma } from '../generated/prisma/client.js';
 import { erreurs } from '../commun/erreurs.js';
 import { traduire, type Langue } from '../commun/i18n.js';
+import { inscritsAttendus } from '../evaluations/attendus.regles.js';
 import { AutorisationsService } from '../inscriptions/autorisations.service.js';
 import { AnneesService } from '../parametrage/annees.service.js';
-import { libelleFormation, lignesComposant } from '../parcours/programme.regles.js';
+import { libelleFormation } from '../parcours/programme.regles.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { formatDate, formatHeure, formatNombre, type Cellule, type Colonne, type DocumentListe } from './gabarits.js';
 
@@ -319,7 +320,7 @@ export class ListesService {
       throw erreurs.regleMetier('erreurs.editions.epreuveHorsSession', {}, 'parametres.epreuve');
   }
 
-  // Inscrits attendus à l'épreuve, même règle que la liste d'identification d'É-10 et le suivi de la session :
+  // Inscrits attendus à l'épreuve (attendus.regles.ts, règle partagée avec la cohérence des effectifs, RG-58) :
   // session normale, lignes de programme utilisable, non annulées ni dispensées, qui portent la matière (par son
   // code, toutes formations confondues) ; session de rattrapage, admis au rattrapage de la matière par la dernière
   // exécution du calcul de la session normale. Triés par nom ; la mention « Non autorisé à composer » vient du
@@ -334,7 +335,7 @@ export class ListesService {
     });
     if (!e) throw erreurs.introuvable({ objet: 'Epreuve' });
     const s = e.session;
-    const ids = await this.inscritsEpreuve(s, e.codeMatiere);
+    const ids = (await inscritsAttendus(db, s, e.codeMatiere)).get(e.codeMatiere) ?? [];
     const inscriptions = await db.inscription.findMany({
       where: { id: { in: ids } },
       include: { etudiant: true, formation: { include: { niveau: true, filiere: true, specialite: true } } },
@@ -398,37 +399,6 @@ export class ListesService {
       // Signatures des surveillants, quand l'établissement n'a pas paramétré de signataires pour ce type (É-21).
       signatures: [1, 2].map((n) => ({ qualite: t('editions.presence.surveillant', { n }), nom: null })),
     };
-  }
-
-  private async inscritsEpreuve(
-    s: { id: string; anneeId: string; semestre: number; type: 'NORMALE' | 'RATTRAPAGE' },
-    codeMatiere: string,
-  ): Promise<string[]> {
-    const db = this.prisma.client;
-    if (s.type === 'NORMALE') {
-      const lignes = await db.ligneProgramme.findMany({
-        where: lignesComposant(s.anneeId, s.semestre, codeMatiere),
-        select: { inscriptionId: true },
-      });
-      return [...new Set(lignes.map((l) => l.inscriptionId))];
-    }
-    const normale = await db.session.findUnique({
-      where: { anneeId_semestre_type: { anneeId: s.anneeId, semestre: s.semestre, type: 'NORMALE' } },
-      select: { id: true },
-    });
-    const execution = normale
-      ? await db.executionCalcul.findFirst({ where: { sessionId: normale.id }, orderBy: { numero: 'desc' } })
-      : null;
-    const admis = (execution?.admisRattrapage ?? []) as { inscriptionId: string; matiereIds: string[] }[];
-    const deLaMatiere = new Set(
-      (
-        await db.matiere.findMany({
-          where: { id: { in: [...new Set(admis.flatMap((a) => a.matiereIds))] }, code: codeMatiere },
-          select: { id: true },
-        })
-      ).map((m) => m.id),
-    );
-    return [...new Set(admis.filter((a) => a.matiereIds.some((m) => deLaMatiere.has(m))).map((a) => a.inscriptionId))];
   }
 
   private intitule(x: Intitule, langue: Langue): string {

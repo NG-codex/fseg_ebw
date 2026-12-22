@@ -245,6 +245,76 @@ export const InscritEpreuveSchema = z
   .strict();
 export type InscritEpreuve = z.infer<typeof InscritEpreuveSchema>;
 
+// ── Cohérence des effectifs d'une épreuve (RG-58 ; É-10, É-12)
+// Cinq nombres comptés sur la même épreuve : inscrits attendus (ceux de la feuille de présence), solvables
+// (autorisés à composer), présents (RG-56, null tant que le nombre n'est pas saisi), copies enregistrées et
+// en-têtes rattachés à un étudiant. Quatre contrôles, dans l'ordre : solvables ≤ inscrits, présents ≤ solvables,
+// copies ≤ présents, en-têtes = copies ; `ecart` est le dépassement constaté (0 si conforme, null en attente du
+// nombre de présents). Réponse STRICTE et sans identité : elle est servie à tout lecteur de l'épreuve (F-28 L),
+// opérateur des notes compris (invariant 3).
+export const CodeControleEffectifsSchema = z.enum([
+  'SOLVABLES_INSCRITS',
+  'PRESENTS_SOLVABLES',
+  'COPIES_PRESENTS',
+  'EN_TETES_COPIES',
+]);
+export type CodeControleEffectifs = z.infer<typeof CodeControleEffectifsSchema>;
+export const EtatControleEffectifsSchema = z.enum(['CONFORME', 'ALERTE', 'EN_ATTENTE']);
+export type EtatControleEffectifs = z.infer<typeof EtatControleEffectifsSchema>;
+// Suite à donner à une copie dont l'étudiant n'est pas connu : rien ; un seul inscrit attendu n'a pas d'en-tête, il
+// est proposé ; plusieurs copies ou plusieurs candidats, le responsable des examens tranche ; aucun inscrit attendu
+// sans en-tête, la copie n'est à aucun d'eux et il tranche aussi.
+export const ResolutionEnTetesSchema = z.enum(['AUCUNE', 'PROPOSITION', 'ARBITRAGE', 'SANS_CANDIDAT']);
+export type ResolutionEnTetes = z.infer<typeof ResolutionEnTetesSchema>;
+
+export const CoherenceEpreuveSchema = z
+  .object({
+    epreuveId: z.string(),
+    codeMatiere: z.string(),
+    effectifs: z
+      .object({
+        inscrits: z.number().int(),
+        solvables: z.number().int(),
+        presents: z.number().int().nullable(),
+        copies: z.number().int(),
+        enTetes: z.number().int(),
+      })
+      .strict(),
+    controles: z.array(
+      z
+        .object({
+          code: CodeControleEffectifsSchema,
+          etat: EtatControleEffectifsSchema,
+          ecart: z.number().int().nullable(),
+        })
+        .strict(),
+    ),
+    identification: z
+      .object({
+        copiesNonRattachees: z.number().int(), // copies − en-têtes
+        enTetesRestants: z.number().int().nullable(), // présents dont la copie n'est pas encore enregistrée
+        candidats: z.number().int(), // inscrits attendus sans en-tête rattaché
+        resolution: ResolutionEnTetesSchema,
+      })
+      .strict(),
+  })
+  .strict();
+export type CoherenceEpreuve = z.infer<typeof CoherenceEpreuveSchema>;
+
+// Inscrit attendu à l'épreuve qui n'a pas d'en-tête rattaché (É-10, F-20 L) : son identité et son inscription, pour
+// le rattachement ; JAMAIS de numéro d'anonymat (schéma strict).
+export const EtudiantSansEnTeteSchema = z
+  .object({
+    inscriptionId: z.string(),
+    matricule: z.string(),
+    noms: z.string(),
+    prenoms: z.string(),
+    formation: z.string(),
+    autorise: z.boolean(),
+  })
+  .strict();
+export type EtudiantSansEnTete = z.infer<typeof EtudiantSansEnTeteSchema>;
+
 export const AnnulationCopieSchema = z.object({ motif: MotifSchema, version: versionFacultative });
 export const RattachementCopieSchema = z.object({
   inscriptionId: z.string().uuid(),

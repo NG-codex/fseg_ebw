@@ -1,20 +1,23 @@
-import type { CopieDetaillee, Epreuve, LeveeAnonymatResultat, Session } from '@fseg/contrats';
+import type { CoherenceEpreuve, CopieDetaillee, Epreuve, LeveeAnonymatResultat, Session } from '@fseg/contrats';
 import { Button, TextInput } from '@mantine/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { usePeutEditer } from '../../api/editions';
-import { estDetaillee, useCopies, useImprimerFeuillePresence, usePointageNotes } from '../../api/evaluations';
+import { Link } from 'react-router-dom';
+import { estDetaillee, useCopies, usePointageNotes } from '../../api/evaluations';
 import { ActionDesactivee } from '../../components/ActionDesactivee';
 import { Banner } from '../../components/Banner';
 import { FenetreDetail } from '../../components/FenetreDetail';
 import { Icon } from '../../components/Icon';
 import { Loading } from '../../components/Loading';
-import { notifyError, notifySuccess } from '../../components/notifications';
+import { notifySuccess } from '../../components/notifications';
 import { StatusBadge } from '../../components/StatusBadge';
 import { formatDate, formatNote, localized } from '../../i18n/formats';
 import { useDroits } from '../../droits/useDroits';
 import { BadgesSignalement } from '../e10-en-tetes/BadgesSignalement';
+import { BoutonFeuillePresence } from '../e10-en-tetes/BoutonFeuillePresence';
+import { ControlesEffectifs } from '../e10-en-tetes/ControlesEffectifs';
 import { signalementsCopie } from '../e10-en-tetes/controlesEnTete';
+import { bilanEffectifs } from '../e10-en-tetes/effectifs';
 import { PucePresents } from '../e10-en-tetes/PucePresents';
 import { ETATS_PERMIS, etatPermis } from '../e10-en-tetes/useEpreuveCourante';
 import { BoutonDemandeCorrection } from '../e30-demandes-correction/BoutonDemandeCorrection';
@@ -24,6 +27,8 @@ import classes from './PageControle.module.css';
 
 type Props = {
   epreuve: Epreuve | undefined;
+  /** Coherence of the numbers of the épreuve (RG-58); absent: not read or not loaded. */
+  coherence?: CoherenceEpreuve;
   session: Session | undefined;
   onClose: () => void;
   onControler: (epreuve: Epreuve) => void;
@@ -36,10 +41,12 @@ type Props = {
  * Detail of an épreuve for the examinations officer (fiche É-12): anomalies, anonymity number + mark + versions,
  * the check of the marks against the teacher's report sheet (RG-31), and the actions on the épreuve, among which the
  * lifting of the anonymity of this matière alone (F-26 E, once checked with both checks done). The copies come
- * from the correspondence (F-20 V), loaded when the detail opens: the server journals that consultation.
+ * from the correspondence (F-20 V), loaded when the detail opens: the server journals that consultation. The numbers
+ * of the épreuve are compared in a block (RG-58) which names no student: a copy is linked on the headers screen.
  */
 export function FenetreEpreuve({
   epreuve,
+  coherence,
   session,
   onClose,
   onControler,
@@ -51,8 +58,6 @@ export function FenetreEpreuve({
   const { can } = useDroits();
   const copiesQuery = useCopies(epreuve?.id, !!epreuve);
   const pointer = usePointageNotes();
-  const feuille = useImprimerFeuillePresence();
-  const peutImprimerFeuille = usePeutEditer('FEUILLE_PRESENCE');
   const [reference, setReference] = useState('');
   const [tente, setTente] = useState(false);
   const [confirmerLevee, setConfirmerLevee] = useState(false);
@@ -79,15 +84,6 @@ export function FenetreEpreuve({
       resultat: r.epreuves.find((x) => x.epreuveId === epreuve.id),
       sessionLevee: r.session.etat === 'ANONYMAT_LEVE',
     });
-  const imprimerFeuille = () =>
-    feuille.mutate(
-      { epreuve },
-      {
-        onSuccess: (pret) =>
-          notifySuccess(t(pret ? 'e10.presents.feuilleTelechargee' : 'e10.presents.feuilleEnPreparation')),
-        onError: notifyError,
-      },
-    );
   const raisonPointage = !ouvert
     ? t('e12.raisons.etatPointage')
     : epreuve.compteurs.sansNote > 0
@@ -122,16 +118,7 @@ export function FenetreEpreuve({
         error={copiesQuery.error ?? pointer.error}
         actions={
           <>
-            {peutImprimerFeuille && (
-              <Button
-                variant="subtle"
-                leftSection={<Icon name="print" size={18} />}
-                loading={feuille.isPending}
-                onClick={imprimerFeuille}
-              >
-                {t('e10.presents.imprimerFeuille')}
-              </Button>
-            )}
+            <BoutonFeuillePresence epreuve={epreuve} variant="subtle" />
             {/* A lifted épreuve is no longer sent back to entry: its data are corrected by a request (RG-57). */}
             {epreuve.anonymatLeve && can('F-25', 'V') && (
               <BoutonDemandeCorrection
@@ -192,6 +179,26 @@ export function FenetreEpreuve({
             sansNote: epreuve.compteurs.sansNote,
           })}
         </p>
+
+        {coherence && (
+          <section className={classes.bloc} aria-label={t('e12.effectifs.titre')}>
+            <h3 className={classes.blocTitre}>{t('e12.effectifs.titre')}</h3>
+            <ControlesEffectifs coherence={coherence} peutRattacher={can('F-20', 'V')} />
+            {can('F-20') &&
+              (bilanEffectifs(coherence).alertes > 0 || coherence.identification.resolution !== 'AUCUNE') && (
+                <div>
+                  <Button
+                    component={Link}
+                    to={`/sessions/${epreuve.sessionId}/epreuves/${epreuve.id}/anonymats`}
+                    variant="default"
+                    leftSection={<Icon name="badge" size={18} />}
+                  >
+                    {t('e12.effectifs.ouvrirEnTetes')}
+                  </Button>
+                </div>
+              )}
+          </section>
+        )}
 
         <section className={classes.bloc} aria-label={t('e12.detail.pointages')}>
           <h3 className={classes.blocTitre}>{t('e12.detail.pointages')}</h3>

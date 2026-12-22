@@ -38,11 +38,16 @@ Règle d'état : la session passe automatiquement de SAISIE à CONTROLEE quand t
 - « Imprimer la liste anonymat + note » : `POST /editions` `{ type: 'LISTE_NOTES_ANONYMAT', parametres: { epreuve } }` (F-24 E ou F-25 V), aussi commandée par « Terminer la saisie » des notes (`listesControle.notes`) ; sans identité ; refusée (403 `SEPARATION_ANONYMAT`) à qui a vu la correspondance de l'épreuve avant la levée, y compris par le téléchargement de la liste des anonymats.
 - Levée : toutes les épreuves ensemble, `{ motif, confirmation: 'LEVER' }` ; refus 409 `CONTROLE_MANQUANT` avec la liste des épreuves et des pointages manquants ; réponse : session et rapprochement par épreuve.
 
+## Cohérence des effectifs (RG-58, 22/12/2026)
+- Tableau des épreuves, colonne « État » : pastilles tirées de `GET /sessions/{id}/coherence` (F-28 L) : « Effectifs : n alertes » (contrôles en défaut), « Copie à trancher » (arbitrage, ou aucun candidat), « Étudiant proposé » (proposition). Une épreuve cohérente n'en porte aucune.
+- Détail d'une épreuve : bloc « Cohérence des effectifs » avec les cinq nombres (inscrits, solvables, présents, copies, en-têtes rattachés), l'état de chaque contrôle, les alertes et la suite proposée, **sans aucune identité** : cet écran montre des numéros d'anonymat et des notes, l'étudiant proposé n'y est donc jamais nommé et la liste des inscrits sans en-tête n'y est pas demandée. Le lien « Traiter dans les en-têtes de copies » (comptes qui ont F-20) ouvre É-10 sur l'épreuve, où se font la vérification et le rattachement.
+- Ces alertes n'ajoutent aucun refus au contrôle ni à la levée d'anonymat : seuls les motifs de RG-56 bloquent « Marquer contrôlée ».
+
 ## Réalisation de l'interface (12/12/2026)
 
 Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, titres en serif, badges en pastilles, champs arrondis ; phrase-résumé (épreuves pointées, contrôlées, levée) ; tableau des épreuves au style commun, codes en chasse fixe.
 
-Écran `apps/web/src/pages/e12-controle` (routes `/evaluations/controle` et `/sessions/:sessionId/controle`), branché sur `GET /sessions/{id}`, `GET /sessions/{id}/epreuves`, `GET /epreuves/{id}/copies`, `POST /epreuves/{id}/pointage-notes`, `POST /sessions/{id}/controler`, `POST /sessions/{id}/renvoyer-saisie`, `POST /sessions/{id}/lever-anonymat` et `POST /editions` (`LISTE_NOTES_ANONYMAT`). En aperçu, l'écran s'affiche vide.
+Écran `apps/web/src/pages/e12-controle` (routes `/evaluations/controle` et `/sessions/:sessionId/controle`), branché sur `GET /sessions/{id}`, `GET /sessions/{id}/epreuves`, `GET /sessions/{id}/coherence`, `GET /epreuves/{id}/copies`, `POST /epreuves/{id}/pointage-notes`, `POST /sessions/{id}/controler`, `POST /sessions/{id}/renvoyer-saisie`, `POST /sessions/{id}/lever-anonymat` et `POST /editions` (`LISTE_NOTES_ANONYMAT`). En aperçu, l'écran s'affiche vide.
 
 - **Contrôle épreuve par épreuve** : « Marquer contrôlées les épreuves prêtes » envoie une demande par épreuve (`epreuveId`), avec la version de la session renvoyée à chaque réponse.
 - **Levée d'anonymat** : le serveur exige un motif et le mot « LEVER » saisi ; la confirmation les demande tous les deux.

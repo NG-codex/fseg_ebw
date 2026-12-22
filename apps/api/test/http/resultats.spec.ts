@@ -617,6 +617,21 @@ describe('É-13 critère 4 : session de rattrapage, épreuves des seules matièr
     await copie(e.get('RM3')!, ins.B!, '12');
     const suivi = await get(`/sessions/${sr}/suivi`, 're').expect(200);
     expect(suivi.body.completude.epreuves.find((x: { code: string }) => x.code === 'RM3').sansCopie).toBe(1);
+    // RG-58 : en rattrapage, les inscrits attendus sont les admis de la matière (feuille de présence), pas tout
+    // le programme ; RM3 a deux admis et une seule copie.
+    const coherence = await get(`/sessions/${sr}/coherence`, 're').expect(200);
+    expect(
+      (
+        coherence.body as {
+          codeMatiere: string;
+          effectifs: { inscrits: number; copies: number; enTetes: number };
+          identification: { candidats: number };
+        }[]
+      ).map((x) => [x.codeMatiere, x.effectifs.inscrits, x.effectifs.copies, x.identification.candidats]),
+    ).toEqual([
+      ['RM1', 2, 2, 0],
+      ['RM3', 2, 1, 1],
+    ]);
     const r = await post(`/sessions/${sr}/calculer`, 're').expect(200);
     expect(r.body.calcul.reference).toBe(`CALC-${jeu.libelle}-S1R-001`);
     expect(r.body.rattrapage).toBeNull();

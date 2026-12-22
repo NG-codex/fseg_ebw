@@ -3114,7 +3114,8 @@
       "formation": "Formation",
       "signalement": "Signalement",
       "saisie": "Saisi le",
-      "action": "Action"
+      "action": "Action",
+      "autorisation": "Autorisation"
     },
     "associations": {
       "titre": "En-têtes saisis",
@@ -3143,17 +3144,23 @@
         "sansAutorisation": "Étudiants dont la copie est enregistrée sans autorisation : leurs résultats sont retenus jusqu'à régularisation.",
         "nonRattaches": "En-têtes dont le matricule écrit ne correspond à aucun étudiant : à rattacher avec un motif."
       },
-      "listeIndisponible": "Liste non disponible pour le moment : seul le nombre est connu.",
-      "reserve": "Le détail de cette liste est réservé au contrôle des en-têtes (responsable des examens)."
+      "reserve": "Le détail de cette liste est réservé au contrôle des en-têtes (responsable des examens).",
+      "reserveEnTetes": "Cette liste est réservée aux personnes chargées des en-têtes (saisie ou contrôle)."
     },
     "rattachement": {
       "bouton": "Rattacher",
       "titre": "Rattacher l'en-tête {{numero}}",
-      "texte": "Matricule écrit sur l'en-tête : {{matricule}}. Saisissez le matricule exact de l'étudiant.",
+      "texte": "Matricule écrit sur l'en-tête : {{matricule}}.",
       "matricule": "Matricule de l'étudiant",
       "enregistrer": "Rattacher",
       "fait": "En-tête {{numero}} rattaché.",
-      "introuvable": "Aucun étudiant du semestre n'a le matricule {{matricule}}."
+      "introuvable": "Aucun étudiant du semestre n'a le matricule {{matricule}}.",
+      "etudiant": "Étudiant",
+      "propose": "Proposé : c'est le seul inscrit attendu sans en-tête. Vérifiez sur la copie et la feuille de présence avant de rattacher.",
+      "aChoisir_one": "Un inscrit attendu n'a pas d'en-tête. Vérifiez sur la copie et la feuille de présence que c'est bien lui.",
+      "aChoisir_other": "{{count}} inscrits attendus n'ont pas d'en-tête : choisissez l'étudiant d'après la copie et la feuille de présence.",
+      "autre": "Un autre étudiant (saisir son matricule)",
+      "matriculeAide": "Matricule exact de l'étudiant, tel qu'il figure dans son inscription."
     },
     "controle": {
       "titre": "Liste de contrôle",
@@ -3186,34 +3193,94 @@
       "compteurs": "En-têtes saisis : {{saisis}} sur {{inscrits}} inscrits ; reste à saisir : {{restants}}."
     },
     "presents": {
-      "titre": "Présents à l’épreuve",
-      "nonSaisi": "Non saisi",
-      "accord": "Conforme",
-      "ecart": "Écart {{ecart}}",
-      "chiffres": "Copies : {{copies}} / présents : {{presents}}",
       "puce": "Copies {{copies}} / présents {{presents}}",
       "puceEcart": "Copies {{copies}} / présents {{presents}} (écart {{ecart}})",
       "puceNonSaisi": "Copies {{copies}} / présents : non saisi",
-      "saisiPar": "Feuille {{reference}}, saisie par {{nom}} le {{date}}.",
-      "ecartBloquant": "Tant que le nombre de copies diffère du nombre de présents, la saisie ne peut pas être terminée : vérifiez les en-têtes ou le nombre de présents.",
-      "saisir": "Saisir le nombre de présents",
-      "modifier": "Modifier le nombre de présents",
       "imprimerFeuille": "Imprimer la feuille de présence",
       "feuilleTelechargee": "Feuille de présence téléchargée.",
       "feuilleEnPreparation": "La feuille de présence est en préparation : vous la retrouverez dans le centre des éditions.",
-      "fenetreTitre": "Nombre de présents – {{code}}",
-      "texte": "Recopiez le nombre de présents relevé sur la feuille d’émargement ou le procès-verbal de surveillance. Il sera comparé aux {{copies}} copies saisies.",
-      "rouvre": "La saisie des en-têtes est terminée : modifier ce nombre la rouvrira, et la liste de contrôle devra être imprimée de nouveau.",
-      "nombre": "Nombre de présents",
-      "nombreInvalide": "Saisissez un nombre entier, 0 ou plus.",
-      "reference": "Référence de la feuille de présence",
-      "referenceExemple": "Ex. : émargement salle A, PV n° 12",
-      "enregistrer": "Enregistrer",
-      "enregistre": "Nombre de présents enregistré.",
       "raisons": {
         "nonSaisis": "Saisissez d’abord le nombre de présents relevé sur la feuille d’émargement.",
         "ecart": "Le nombre de copies ({{copies}}) ne correspond pas au nombre de présents ({{presents}}) : corrigez les en-têtes ou le nombre de présents."
       }
+    },
+    "effectifs": {
+      "titre": "Cohérence des effectifs",
+      "aria": "Effectifs de l'épreuve et leurs contrôles",
+      "lignes": {
+        "inscrits": "Inscrits",
+        "solvables": "Solvables",
+        "presents": "Présents",
+        "copies": "Copies",
+        "enTetes": "En-têtes rattachés"
+      },
+      "aides": {
+        "inscrits": "attendus à l'épreuve",
+        "solvables": "autorisés à composer ; au plus les inscrits",
+        "presents": "relevés en salle ; au plus les solvables",
+        "copies": "en-têtes saisis ; au plus les présents",
+        "enTetes": "copies dont l'étudiant est connu ; autant que de copies"
+      },
+      "aSaisir": "à saisir",
+      "etats": {
+        "CONFORME": "Conforme",
+        "ALERTE": "Alerte",
+        "EN_ATTENTE": "En attente"
+      },
+      "bilan": {
+        "CONFORME": "Tout est conforme",
+        "EN_ATTENTE": "Présents à saisir",
+        "alertes_one": "{{count}} alerte",
+        "alertes_other": "{{count}} alertes"
+      },
+      "alertes": {
+        "SOLVABLES_INSCRITS": "{{solvables}} solvables pour {{inscrits}} inscrits : ce n'est pas possible. Signalez cette anomalie à l'administrateur de l'application.",
+        "PRESENTS_SOLVABLES_one": "{{presents}} présents pour {{solvables}} solvables : un présent de trop. Un étudiant non autorisé à composer était en salle (sa copie est acceptée, ses résultats sont retenus), ou le nombre de présents est à vérifier sur la feuille de présence.",
+        "PRESENTS_SOLVABLES_other": "{{presents}} présents pour {{solvables}} solvables : {{count}} présents de trop. Des étudiants non autorisés à composer étaient en salle (leurs copies sont acceptées, leurs résultats sont retenus), ou le nombre de présents est à vérifier sur la feuille de présence.",
+        "COPIES_PRESENTS_one": "{{copies}} copies pour {{presents}} présents : une copie de trop. Un en-tête a été saisi deux fois ou par erreur : le responsable des examens l'annule, avec un motif. Sinon, le nombre de présents est à corriger.",
+        "COPIES_PRESENTS_other": "{{copies}} copies pour {{presents}} présents : {{count}} copies de trop. Des en-têtes ont été saisis deux fois ou par erreur : le responsable des examens les annule, avec un motif. Sinon, le nombre de présents est à corriger.",
+        "EN_TETES_COPIES_one": "Une copie n'est rattachée à aucun étudiant : le matricule écrit sur son en-tête est inconnu.",
+        "EN_TETES_COPIES_other": "{{count}} copies ne sont rattachées à aucun étudiant : le matricule écrit sur leur en-tête est inconnu."
+      },
+      "attentePresents": "Le nombre de présents n'est pas encore saisi : il ne peut être comparé ni aux solvables ni aux copies.",
+      "restants_one": "D'après le nombre de présents, il reste un en-tête à saisir.",
+      "restants_other": "D'après le nombre de présents, il reste {{count}} en-têtes à saisir.",
+      "suites": {
+        "proposition": "Proposition",
+        "aTrancher": "À trancher par le responsable des examens",
+        "propositionCopieNom": "{{nom}} ({{matricule}}, {{formation}}) est le seul inscrit attendu sans en-tête : la copie non rattachée est très probablement la sienne.",
+        "propositionCopie": "Un seul inscrit attendu n'a pas d'en-tête : la copie non rattachée est très probablement la sienne.",
+        "propositionEnTeteNom": "Il reste un en-tête à saisir, et {{nom}} ({{matricule}}, {{formation}}) est le seul inscrit attendu qui n'en a pas : c'est très probablement le sien.",
+        "propositionEnTete": "Il reste un en-tête à saisir, et un seul inscrit attendu n'en a pas : c'est très probablement le sien.",
+        "nonAutorise": "Cet étudiant n'est pas autorisé à composer : ses résultats seront retenus jusqu'à régularisation.",
+        "parResponsable": "Le responsable des examens vérifie, puis rattache la copie à cet étudiant, avec un motif.",
+        "arbitrage": "Copies sans étudiant : {{copies}}. Inscrits attendus sans en-tête : {{candidats}}. L'application ne peut pas désigner l'étudiant de chaque copie : le responsable des examens tranche, d'après les copies et la feuille de présence.",
+        "sansCandidatCopie_one": "Une copie est sans étudiant alors que tous les inscrits attendus ont déjà leur en-tête : elle vient d'un étudiant qui n'est pas attendu à cette épreuve, ou d'un en-tête saisi deux fois.",
+        "sansCandidatCopie_other": "{{count}} copies sont sans étudiant alors que tous les inscrits attendus ont déjà leur en-tête : elles viennent d'étudiants qui ne sont pas attendus à cette épreuve, ou d'en-têtes saisis deux fois.",
+        "sansCandidatEnTete_one": "D'après le nombre de présents, il reste un en-tête à saisir, alors que tous les inscrits attendus ont déjà le leur : un étudiant qui n'est pas attendu à cette épreuve a composé, ou le nombre de présents est à vérifier.",
+        "sansCandidatEnTete_other": "D'après le nombre de présents, il reste {{count}} en-têtes à saisir, alors que tous les inscrits attendus ont déjà le leur : des étudiants qui ne sont pas attendus à cette épreuve ont composé, ou le nombre de présents est à vérifier."
+      },
+      "actions": {
+        "rattacher_one": "Rattacher la copie",
+        "rattacher_other": "Rattacher les {{count}} copies",
+        "voirSansEnTete_one": "Voir l'étudiant sans en-tête",
+        "voirSansEnTete_other": "Voir les {{count}} étudiants sans en-tête",
+        "saisirPresents": "Saisir le nombre de présents",
+        "modifierPresents": "Modifier le nombre de présents"
+      },
+      "presents": {
+        "trace": "Présents saisis le {{date}} par {{nom}}.",
+        "traceReference": "Présents saisis le {{date}} par {{nom}} (référence : {{reference}}).",
+        "titre": "Nombre de présents de {{code}}",
+        "texte": "Reportez le nombre de présents relevé sur la feuille de présence ou le procès-verbal de surveillance. Il est comparé au nombre d'étudiants solvables et au nombre de copies ; « Terminer la saisie » demande autant de copies que de présents.",
+        "rouvre": "La saisie des en-têtes de cette épreuve est terminée : modifier ce nombre la rouvre et efface le pointage des associations.",
+        "nombre": "Nombre de présents",
+        "reference": "Référence de la feuille de présence ou du procès-verbal (facultative)",
+        "erreurNombre": "Saisissez le nombre de présents (un nombre entier, zéro ou plus).",
+        "enregistrer": "Enregistrer le nombre",
+        "enregistre": "Nombre de présents enregistré."
+      },
+      "aideSansEnTete": "Une copie dont l'en-tête manque ou est illisible se saisit quand même : son numéro, puis le matricule tel qu'il est écrit (ou « INCONNU » s'il n'y en a pas). Elle rejoint les en-têtes non rattachés, et l'étudiant est proposé au responsable des examens."
     }
   },
   "e11": {
@@ -3475,6 +3542,14 @@
     "incompletes": {
       "titre": "Le contrôle est impossible pour ces épreuves",
       "chiffres": "copies {{copies}}, présents {{presents}}, écart {{ecart}}"
+    },
+    "effectifs": {
+      "titre": "Cohérence des effectifs",
+      "alertes_one": "Effectifs : {{count}} alerte",
+      "alertes_other": "Effectifs : {{count}} alertes",
+      "aTrancher": "Copie à trancher",
+      "proposition": "Étudiant proposé",
+      "ouvrirEnTetes": "Traiter dans les en-têtes de copies"
     }
   },
   "e03": {

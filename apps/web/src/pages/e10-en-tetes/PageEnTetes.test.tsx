@@ -1,8 +1,17 @@
-import type { CopieDetaillee, EnTeteSaisi, Epreuve, InscritEpreuve, Session } from '@fseg/contrats';
+import type {
+  CoherenceEpreuve,
+  CopieDetaillee,
+  EnTeteSaisi,
+  Epreuve,
+  EtudiantSansEnTete,
+  InscritEpreuve,
+  Session,
+} from '@fseg/contrats';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { mockApi, renderWithProviders, testMoi, type MockResponses } from '../../test/render';
-import { effectifPlage, horsPlages } from './controlesEnTete';
+import { anomaliesEpreuve, effectifPlage, horsPlages } from './controlesEnTete';
+import { aTrancher, bilanEffectifs } from './effectifs';
 import { PageEnTetes } from './PageEnTetes';
 
 const SESSION = '00000000-0000-4000-8000-0000000000a1';
@@ -344,37 +353,21 @@ describe('É-10 Nombre de présents et feuille de présence (RG-56)', { timeout:
     presents: { nombre: presents, reference: 'PV 12', saisiPar: 'OPERATEUR', saisiLe: '2027-01-15T10:00:00.000Z' },
   });
 
-  it('"Terminer la saisie" waits for the number present, entered by PUT …/presents', async () => {
-    const puts: unknown[] = [];
-    setup({
-      [`PUT /epreuves/${EPREUVE}/presents`]: (body: unknown) => {
-        puts.push(body);
-        return saisiAvec(189);
-      },
-    });
+  it('"Terminer la saisie" waits for the number of students present (entered in the coherence card)', async () => {
+    setup();
     expect(await screen.findByText('Copies 189 / présents : non saisi')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Terminer la saisie/ })).toBeDisabled();
-    fireEvent.click(screen.getByRole('button', { name: 'Saisir le nombre de présents' }));
-    const modal = await screen.findByRole('dialog');
-    fireEvent.change(within(modal).getByLabelText(/Nombre de présents/), { target: { value: '189' } });
-    fireEvent.change(within(modal).getByLabelText('Référence de la feuille de présence'), {
-      target: { value: 'PV 12' },
-    });
-    fireEvent.click(within(modal).getByRole('button', { name: 'Enregistrer' }));
-    await waitFor(() => expect(puts).toEqual([{ nombre: 189, reference: 'PV 12', version: 5 }]));
   });
 
   it('a gap between copies and students present is shown in red and blocks the end of the entry', async () => {
     setup({ [`GET /sessions/${SESSION}/epreuves`]: [saisiAvec(190)] });
     expect(await screen.findByText('Copies 189 / présents 190 (écart -1)')).toBeInTheDocument();
-    expect(screen.getByText('Écart -1')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Terminer la saisie/ })).toBeDisabled();
   });
 
   it('matching numbers: the chip is green and "Terminer la saisie" is enabled', async () => {
     setup({ [`GET /sessions/${SESSION}/epreuves`]: [saisiAvec(189)] });
     expect(await screen.findByText('Copies 189 / présents 189')).toBeInTheDocument();
-    expect(screen.getByText('Conforme')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Terminer la saisie/ })).toBeEnabled();
   });
 
@@ -394,7 +387,8 @@ describe('É-10 Nombre de présents et feuille de présence (RG-56)', { timeout:
     );
     URL.createObjectURL = vi.fn(() => 'blob:feuille');
     URL.revokeObjectURL = vi.fn();
-    fireEvent.click(await screen.findByRole('button', { name: 'Imprimer la feuille de présence' }));
+    // The button waits for the catalogue of editions, read after the épreuve.
+    fireEvent.click(await screen.findByRole('button', { name: 'Imprimer la feuille de présence' }, { timeout: 8000 }));
     await waitFor(() =>
       expect(commandes).toEqual([
         {
@@ -447,5 +441,435 @@ describe('É-10 Nombre de présents et feuille de présence (RG-56)', { timeout:
         },
       ]),
     );
+  });
+});
+
+// ─────────────────────────── Coherence of the numbers (RG-58) ───────────────────────────
+
+const CANDIDATE = '00000000-0000-4000-8000-0000000000c1';
+const AUTRE_CANDIDATE = '00000000-0000-4000-8000-0000000000c2';
+const OSE_LECTEUR = { ...OSE, 'F-28': ['L'] } as const;
+const RE = { 'F-20': ['V'], 'F-22': ['E'], 'F-25': ['V'], 'F-28': ['E'] } as const;
+
+/** 30 registered, 29 allowed, 30 present, 30 copies of which one has no student: one candidate left. */
+const coherence = (extra: Partial<CoherenceEpreuve> = {}): CoherenceEpreuve => ({
+  epreuveId: EPREUVE,
+  codeMatiere: 'POE1401',
+  effectifs: { inscrits: 30, solvables: 29, presents: 30, copies: 30, enTetes: 29 },
+  controles: [
+    { code: 'SOLVABLES_INSCRITS', etat: 'CONFORME', ecart: 0 },
+    { code: 'PRESENTS_SOLVABLES', etat: 'ALERTE', ecart: 1 },
+    { code: 'COPIES_PRESENTS', etat: 'CONFORME', ecart: 0 },
+    { code: 'EN_TETES_COPIES', etat: 'ALERTE', ecart: 1 },
+  ],
+  identification: { copiesNonRattachees: 1, enTetesRestants: 0, candidats: 1, resolution: 'PROPOSITION' },
+  ...extra,
+});
+
+const sansEnTete = (extra: Partial<EtudiantSansEnTete> = {}): EtudiantSansEnTete => ({
+  inscriptionId: CANDIDATE,
+  matricule: '26EM0204D',
+  noms: 'BIKOE',
+  prenoms: 'Carine',
+  formation: 'L1 SEG',
+  autorise: true,
+  ...extra,
+});
+
+const nonRattachee: CopieDetaillee = {
+  id: COPIE,
+  numeroAnonymat: '0592',
+  matriculeSaisi: '26EM0731A',
+  rattachement: 'MATRICULE_INCONNU',
+  inscriptionId: null,
+  matricule: null,
+  noms: null,
+  prenoms: null,
+  formation: null,
+  composeSansAutorisation: false,
+  horsIntervalle: false,
+  note: null,
+  absent: false,
+  versionNote: 0,
+  annulee: false,
+  motifAnnulation: null,
+  motifRattachement: null,
+  saisiPar: 'OPERATEUR Test',
+  saisiLe: '2027-01-18T09:00:00.000Z',
+  version: 3,
+};
+
+/** Modal whose title is the given text: the modals carry no accessible name, and two may be open at once. */
+const fenetre = async (titre: string) => {
+  const titreFenetre = await screen.findByRole('heading', { name: titre, hidden: true });
+  return titreFenetre.closest<HTMLElement>('[role="dialog"]')!;
+};
+
+const appels = (spy: ReturnType<typeof mockApi>, fin: string, methode = 'GET') =>
+  spy.mock.calls.filter(
+    ([u, i]) => new URL(String(u), 'http://x').pathname.endsWith(fin) && (i?.method ?? 'GET') === methode,
+  );
+
+describe('É-10 Cohérence des effectifs (RG-58)', { timeout: 60_000 }, () => {
+  it('shows the five numbers, one alert per failed check and the proposed student (operator)', async () => {
+    setup(
+      {
+        [`GET /epreuves/${EPREUVE}/coherence`]: coherence(),
+        [`GET /epreuves/${EPREUVE}/sans-en-tete`]: [sansEnTete()],
+      },
+      OSE_LECTEUR,
+    );
+    const carte = await screen.findByRole('region', { name: 'Cohérence des effectifs' });
+    const lignes = await within(carte).findAllByRole('row');
+    expect(lignes.map((l) => within(l).getAllByRole('cell')[0]?.textContent)).toEqual(['30', '29', '30', '30', '29']);
+    expect(within(lignes[0]!).getByRole('rowheader')).toHaveTextContent('Inscrits');
+    expect(within(lignes[1]!).getByText('Conforme')).toBeInTheDocument();
+    expect(within(lignes[2]!).getByText('Alerte')).toBeInTheDocument();
+    expect(within(lignes[4]!).getByText('Alerte')).toBeInTheDocument();
+    expect(within(carte).getByText('2 alertes')).toBeInTheDocument();
+    expect(within(carte).getByText(/30 présents pour 29 solvables : un présent de trop/)).toBeInTheDocument();
+    expect(within(carte).getByText(/Une copie n'est rattachée à aucun étudiant/)).toBeInTheDocument();
+    // The only expected student without a header is named; the operator cannot link the copy.
+    expect(
+      await within(carte).findByText(
+        'BIKOE Carine (26EM0204D, L1 SEG) est le seul inscrit attendu sans en-tête : la copie non rattachée est très probablement la sienne.',
+      ),
+    ).toBeInTheDocument();
+    expect(within(carte).getByText(/Le responsable des examens vérifie, puis rattache la copie/)).toBeInTheDocument();
+    expect(within(carte).queryByRole('button', { name: 'Rattacher la copie' })).not.toBeInTheDocument();
+    // Same number on the list button as in the coherence (1 candidate), not the one derived from the counters.
+    expect(screen.getByText('Étudiants sans en-tête (1)')).toBeInTheDocument();
+  });
+
+  it('without the number of students present, two checks wait and the operator enters it (RG-56)', async () => {
+    const puts: unknown[] = [];
+    setup(
+      {
+        [`GET /epreuves/${EPREUVE}/coherence`]: coherence({
+          effectifs: { inscrits: 30, solvables: 29, presents: null, copies: 12, enTetes: 12 },
+          controles: [
+            { code: 'SOLVABLES_INSCRITS', etat: 'CONFORME', ecart: 0 },
+            { code: 'PRESENTS_SOLVABLES', etat: 'EN_ATTENTE', ecart: null },
+            { code: 'COPIES_PRESENTS', etat: 'EN_ATTENTE', ecart: null },
+            { code: 'EN_TETES_COPIES', etat: 'CONFORME', ecart: 0 },
+          ],
+          identification: { copiesNonRattachees: 0, enTetesRestants: null, candidats: 18, resolution: 'AUCUNE' },
+        }),
+        [`PUT /epreuves/${EPREUVE}/presents`]: (body: unknown) => {
+          puts.push(body);
+          return { ...epreuve, version: 6 };
+        },
+      },
+      OSE_LECTEUR,
+    );
+    const carte = await screen.findByRole('region', { name: 'Cohérence des effectifs' });
+    expect(await within(carte).findByText('Présents à saisir')).toBeInTheDocument();
+    expect(within(carte).getByText('à saisir')).toBeInTheDocument();
+    expect(within(carte).getAllByText('En attente')).toHaveLength(2);
+    expect(within(carte).getByText(/Le nombre de présents n'est pas encore saisi/)).toBeInTheDocument();
+    fireEvent.click(within(carte).getByRole('button', { name: 'Saisir le nombre de présents' }));
+    const modal = await screen.findByRole('dialog');
+    fireEvent.click(within(modal).getByRole('button', { name: 'Enregistrer le nombre' }));
+    expect(await within(modal).findByText(/Saisissez le nombre de présents/)).toBeInTheDocument();
+    expect(puts).toHaveLength(0);
+    fireEvent.change(within(modal).getByRole('textbox', { name: 'Nombre de présents' }), { target: { value: '30' } });
+    fireEvent.change(within(modal).getByRole('textbox', { name: /Référence de la feuille de présence/ }), {
+      target: { value: ' PV-12 ' },
+    });
+    fireEvent.click(within(modal).getByRole('button', { name: 'Enregistrer le nombre' }));
+    await waitFor(() => expect(puts).toEqual([{ nombre: 30, reference: 'PV-12', version: 5 }]));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument(), { timeout: 8000 });
+  });
+
+  it('the number of students present already entered is shown with its author; closed entry: action disabled', async () => {
+    setup(
+      {
+        [`GET /sessions/${SESSION}`]: { ...session, etat: 'CONTROLEE' },
+        [`GET /sessions/${SESSION}/epreuves`]: [
+          {
+            ...epreuve,
+            presents: {
+              nombre: 30,
+              reference: 'PV-12',
+              saisiPar: 'OPERATEUR Test',
+              saisiLe: '2027-01-18T10:00:00.000Z',
+            },
+          },
+        ],
+        [`GET /epreuves/${EPREUVE}/coherence`]: coherence(),
+        [`GET /epreuves/${EPREUVE}/sans-en-tete`]: [sansEnTete()],
+      },
+      OSE_LECTEUR,
+    );
+    const carte = await screen.findByRole('region', { name: 'Cohérence des effectifs' });
+    expect(
+      within(carte).getByText('Présents saisis le 18/01/2027 par OPERATEUR Test (référence : PV-12).'),
+    ).toBeInTheDocument();
+    expect(within(carte).getByRole('button', { name: 'Modifier le nombre de présents' })).toBeDisabled();
+  });
+
+  it('the list of the students without a header opens without reading the correspondence (control right)', async () => {
+    const spy = setup(
+      {
+        [`GET /epreuves/${EPREUVE}/coherence`]: coherence({
+          identification: { copiesNonRattachees: 0, enTetesRestants: 2, candidats: 2, resolution: 'AUCUNE' },
+        }),
+        [`GET /epreuves/${EPREUVE}/sans-en-tete`]: [
+          sansEnTete(),
+          sansEnTete({
+            inscriptionId: AUTRE_CANDIDATE,
+            matricule: '26EM0311K',
+            noms: 'ESSOMBA',
+            prenoms: 'Paul',
+            autorise: false,
+          }),
+        ],
+        [`GET /epreuves/${EPREUVE}/copies`]: [nonRattachee],
+      },
+      RE,
+    ).fetchSpy;
+    const carte = await screen.findByRole('region', { name: 'Cohérence des effectifs' });
+    expect(
+      await within(carte).findByText("D'après le nombre de présents, il reste 2 en-têtes à saisir."),
+    ).toBeInTheDocument();
+    fireEvent.click(await screen.findByText('Étudiants sans en-tête (2)'));
+    const modal = await screen.findByRole('dialog');
+    expect(await within(modal).findByText('BIKOE')).toBeInTheDocument();
+    expect(within(modal).getByText('26EM0311K')).toBeInTheDocument();
+    expect(within(modal).getByText('Autorisé(e) à composer')).toBeInTheDocument();
+    expect(within(modal).getByText('Non autorisé(e) à composer')).toBeInTheDocument();
+    // Identity only: no anonymity number column, and the correspondence is not asked for.
+    expect(within(modal).queryByText('Anonymat')).not.toBeInTheDocument();
+    expect(appels(spy, `/epreuves/${EPREUVE}/copies`)).toHaveLength(0);
+  });
+
+  it('control right: the proposed student is preselected and the copy is linked to that inscription', async () => {
+    const rattachements: unknown[] = [];
+    const spy = setup(
+      {
+        [`GET /epreuves/${EPREUVE}/coherence`]: coherence(),
+        [`GET /epreuves/${EPREUVE}/sans-en-tete`]: [sansEnTete()],
+        [`GET /epreuves/${EPREUVE}/copies`]: [nonRattachee],
+        [`POST /copies/${COPIE}/rattacher`]: (body: unknown) => {
+          rattachements.push(body);
+          return { ...nonRattachee, rattachement: 'RATTACHEE', inscriptionId: CANDIDATE };
+        },
+      },
+      RE,
+    ).fetchSpy;
+    const carte = await screen.findByRole('region', { name: 'Cohérence des effectifs' });
+    expect(
+      await within(carte).findByText(/BIKOE Carine \(26EM0204D, L1 SEG\) est le seul inscrit attendu/),
+    ).toBeInTheDocument();
+    expect(within(carte).queryByText(/Le responsable des examens vérifie/)).not.toBeInTheDocument();
+    // Nothing of the correspondence is read before the examinations officer asks for the unlinked headers.
+    expect(appels(spy, `/epreuves/${EPREUVE}/copies`)).toHaveLength(0);
+    fireEvent.click(within(carte).getByRole('button', { name: 'Rattacher la copie' }));
+    const liste = await screen.findByRole('dialog');
+    expect(await within(liste).findByText('26EM0731A')).toBeInTheDocument();
+    fireEvent.click(within(liste).getByRole('button', { name: 'Rattacher' }));
+    const modal = await fenetre("Rattacher l'en-tête 0592");
+    expect(within(modal).getByRole('textbox', { name: 'Étudiant' })).toHaveValue('BIKOE Carine · 26EM0204D · L1 SEG');
+    expect(within(modal).getByText(/Proposé : c'est le seul inscrit attendu sans en-tête/)).toBeInTheDocument();
+    expect(within(modal).queryByLabelText(/Matricule de l'étudiant/)).not.toBeInTheDocument();
+    // The motif stays mandatory: a proposal is confirmed by the examinations officer, never applied alone.
+    fireEvent.click(within(modal).getByRole('button', { name: 'Rattacher' }));
+    expect(await within(modal).findByText('Le motif doit compter au moins 10 caractères.')).toBeInTheDocument();
+    expect(rattachements).toHaveLength(0);
+    fireEvent.change(within(modal).getByLabelText(/Motif/), {
+      target: { value: 'Seul inscrit sans en-tête, vérifié sur la feuille de présence' },
+    });
+    fireEvent.click(within(modal).getByRole('button', { name: 'Rattacher' }));
+    await waitFor(() =>
+      expect(rattachements).toEqual([
+        {
+          inscriptionId: CANDIDATE,
+          motif: 'Seul inscrit sans en-tête, vérifié sur la feuille de présence',
+          version: 3,
+        },
+      ]),
+    );
+    // The inscription comes from the proposal: the students of the semester are not searched.
+    expect(appels(spy, '/autorisations')).toHaveLength(0);
+  });
+
+  it('control right: several copies or candidates, nobody is proposed and the officer chooses', async () => {
+    const rattachements: unknown[] = [];
+    setup(
+      {
+        [`GET /epreuves/${EPREUVE}/coherence`]: coherence({
+          effectifs: { inscrits: 30, solvables: 29, presents: 30, copies: 30, enTetes: 28 },
+          controles: [
+            { code: 'SOLVABLES_INSCRITS', etat: 'CONFORME', ecart: 0 },
+            { code: 'PRESENTS_SOLVABLES', etat: 'ALERTE', ecart: 1 },
+            { code: 'COPIES_PRESENTS', etat: 'CONFORME', ecart: 0 },
+            { code: 'EN_TETES_COPIES', etat: 'ALERTE', ecart: 2 },
+          ],
+          identification: { copiesNonRattachees: 2, enTetesRestants: 0, candidats: 2, resolution: 'ARBITRAGE' },
+        }),
+        [`GET /epreuves/${EPREUVE}/sans-en-tete`]: [
+          sansEnTete(),
+          sansEnTete({
+            inscriptionId: AUTRE_CANDIDATE,
+            matricule: '26EM0311K',
+            noms: 'ESSOMBA',
+            prenoms: 'Paul',
+            autorise: false,
+          }),
+        ],
+        [`GET /epreuves/${EPREUVE}/copies`]: [nonRattachee],
+        [`POST /copies/${COPIE}/rattacher`]: (body: unknown) => {
+          rattachements.push(body);
+          return { ...nonRattachee, rattachement: 'RATTACHEE', inscriptionId: AUTRE_CANDIDATE };
+        },
+      },
+      RE,
+    );
+    const carte = await screen.findByRole('region', { name: 'Cohérence des effectifs' });
+    expect(await within(carte).findByText('À trancher par le responsable des examens')).toBeInTheDocument();
+    expect(
+      within(carte).getByText(/Copies sans étudiant : 2\. Inscrits attendus sans en-tête : 2\./),
+    ).toBeInTheDocument();
+    expect(within(carte).getByText(/2 copies ne sont rattachées à aucun étudiant/)).toBeInTheDocument();
+    expect(within(carte).getByRole('button', { name: 'Voir les 2 étudiants sans en-tête' })).toBeInTheDocument();
+    fireEvent.click(within(carte).getByRole('button', { name: 'Rattacher les 2 copies' }));
+    const liste = await screen.findByRole('dialog');
+    fireEvent.click(await within(liste).findByRole('button', { name: 'Rattacher' }));
+    const modal = await fenetre("Rattacher l'en-tête 0592");
+    const etudiant = within(modal).getByRole('textbox', { name: 'Étudiant' });
+    expect(etudiant).toHaveValue('');
+    expect(
+      within(modal).getByText(/2 inscrits attendus n'ont pas d'en-tête : choisissez l'étudiant/),
+    ).toBeInTheDocument();
+    fireEvent.change(within(modal).getByLabelText(/Motif/), {
+      target: { value: 'Nom lu sur la copie par le surveillant' },
+    });
+    // No student chosen: nothing is sent.
+    fireEvent.click(within(modal).getByRole('button', { name: 'Rattacher' }));
+    expect(await within(modal).findByText('Ce champ est obligatoire.')).toBeInTheDocument();
+    expect(rattachements).toHaveLength(0);
+    fireEvent.click(etudiant);
+    fireEvent.click(
+      await screen.findByRole('option', {
+        name: 'ESSOMBA Paul · 26EM0311K · L1 SEG · Non autorisé(e) à composer',
+        hidden: true,
+      }),
+    );
+    fireEvent.click(within(modal).getByRole('button', { name: 'Rattacher' }));
+    await waitFor(() =>
+      expect(rattachements).toEqual([
+        { inscriptionId: AUTRE_CANDIDATE, motif: 'Nom lu sur la copie par le surveillant', version: 3 },
+      ]),
+    );
+  });
+
+  it('control right: another student is still reachable by matricule (student not expected at the épreuve)', async () => {
+    const rattachements: unknown[] = [];
+    const HORS_LISTE = '00000000-0000-4000-8000-0000000000c9';
+    const spy = setup(
+      {
+        [`GET /epreuves/${EPREUVE}/coherence`]: coherence(),
+        [`GET /epreuves/${EPREUVE}/sans-en-tete`]: [sansEnTete()],
+        [`GET /epreuves/${EPREUVE}/copies`]: [nonRattachee],
+        'GET /autorisations': { elements: [{ inscriptionId: HORS_LISTE, matricule: '26EM0731B' }] },
+        [`POST /copies/${COPIE}/rattacher`]: (body: unknown) => {
+          rattachements.push(body);
+          return { ...nonRattachee, rattachement: 'RATTACHEE', inscriptionId: HORS_LISTE };
+        },
+      },
+      RE,
+      `/sessions/${SESSION}/epreuves/${EPREUVE}/anonymats?anomalies=nonRattaches`,
+    ).fetchSpy;
+    const liste = await screen.findByRole('dialog');
+    fireEvent.click(await within(liste).findByRole('button', { name: 'Rattacher' }));
+    const modal = await fenetre("Rattacher l'en-tête 0592");
+    const etudiant = within(modal).getByRole('textbox', { name: 'Étudiant' });
+    await waitFor(() => expect(etudiant).toHaveValue('BIKOE Carine · 26EM0204D · L1 SEG'));
+    fireEvent.click(etudiant);
+    fireEvent.click(
+      await screen.findByRole('option', { name: 'Un autre étudiant (saisir son matricule)', hidden: true }),
+    );
+    fireEvent.change(within(modal).getByLabelText(/Matricule de l'étudiant/), { target: { value: '26em0731b' } });
+    fireEvent.change(within(modal).getByLabelText(/Motif/), {
+      target: { value: 'Matricule mal recopié sur la copie' },
+    });
+    fireEvent.click(within(modal).getByRole('button', { name: 'Rattacher' }));
+    await waitFor(() =>
+      expect(rattachements).toEqual([
+        { inscriptionId: HORS_LISTE, motif: 'Matricule mal recopié sur la copie', version: 3 },
+      ]),
+    );
+    expect(appels(spy, '/autorisations')).toHaveLength(1);
+  });
+
+  it('the proposal names nobody when the list is refused (separation), and the card survives a failed load', async () => {
+    setup(
+      {
+        [`GET /epreuves/${EPREUVE}/coherence`]: coherence({
+          identification: { copiesNonRattachees: 0, enTetesRestants: 1, candidats: 1, resolution: 'PROPOSITION' },
+        }),
+        [`GET /epreuves/${EPREUVE}/sans-en-tete`]: {
+          __status: 403,
+          code: 'SEPARATION_ANONYMAT',
+          message: 'Vous avez saisi des notes de cette épreuve.',
+        },
+      },
+      OSE_LECTEUR,
+    );
+    const carte = await screen.findByRole('region', { name: 'Cohérence des effectifs' });
+    expect(
+      await within(carte).findByText(
+        "Il reste un en-tête à saisir, et un seul inscrit attendu n'en a pas : c'est très probablement le sien.",
+      ),
+    ).toBeInTheDocument();
+    expect(within(carte).queryByText(/BIKOE/)).not.toBeInTheDocument();
+  });
+
+  it('a failed load of the coherence is shown in the card with "Réessayer"', async () => {
+    setup(
+      {
+        [`GET /epreuves/${EPREUVE}/coherence`]: {
+          __status: 503,
+          code: 'SERVICE_INDISPONIBLE',
+          message: 'Service indisponible.',
+        },
+      },
+      OSE_LECTEUR,
+    );
+    const carte = await screen.findByRole('region', { name: 'Cohérence des effectifs' });
+    expect(await within(carte).findByText('Service indisponible.')).toBeInTheDocument();
+    expect(within(carte).getByRole('button', { name: 'Réessayer' })).toBeInTheDocument();
+    // The entry itself is not blocked.
+    expect(screen.getByLabelText("N° d'anonymat")).toBeEnabled();
+  });
+
+  it('without F-28 the card is not shown and the coherence is not asked for', async () => {
+    const { fetchSpy } = setup();
+    await screen.findByLabelText("N° d'anonymat");
+    expect(screen.queryByRole('region', { name: 'Cohérence des effectifs' })).not.toBeInTheDocument();
+    expect(appels(fetchSpy, '/coherence')).toHaveLength(0);
+    expect(appels(fetchSpy, '/sans-en-tete')).toHaveLength(0);
+  });
+
+  it('derives the verdict of an épreuve and the number of students without a header', () => {
+    expect(bilanEffectifs(coherence())).toEqual({ etat: 'ALERTE', alertes: 2 });
+    const conforme = coherence({
+      controles: coherence().controles.map((c) => ({ ...c, etat: 'CONFORME' as const, ecart: 0 })),
+      identification: { copiesNonRattachees: 0, enTetesRestants: 0, candidats: 0, resolution: 'AUCUNE' },
+    });
+    expect(bilanEffectifs(conforme)).toEqual({ etat: 'CONFORME', alertes: 0 });
+    const attente = coherence({
+      controles: conforme.controles.map((c, i) => (i === 1 ? { ...c, etat: 'EN_ATTENTE' as const, ecart: null } : c)),
+    });
+    expect(bilanEffectifs(attente)).toEqual({ etat: 'EN_ATTENTE', alertes: 0 });
+    expect(aTrancher(coherence())).toBe(false);
+    const cas = (resolution: CoherenceEpreuve['identification']['resolution']) =>
+      coherence({ identification: { ...coherence().identification, resolution } });
+    expect(aTrancher(cas('ARBITRAGE'))).toBe(true);
+    expect(aTrancher(cas('SANS_CANDIDAT'))).toBe(true);
+    expect(aTrancher(cas('AUCUNE'))).toBe(false);
+    // Without the coherence: registered minus linked headers; with it: the candidates counted by the server.
+    expect(anomaliesEpreuve(epreuve)).toEqual({ sansEnTete: 115, sansAutorisation: 4, nonRattaches: 2 });
+    expect(anomaliesEpreuve(epreuve, coherence()).sansEnTete).toBe(1);
   });
 });

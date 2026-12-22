@@ -22,11 +22,11 @@ RUN pnpm --filter @fseg/api deploy --prod --legacy /sortie/apps/api \
       cible="$(readlink -f /sortie/apps/api/node_modules/@fseg/$p)"; rm -rf "$cible/dist"; cp -r packages/$p/dist "$cible/dist"; \
     done \
  && rm -rf /sortie/apps/api/src /sortie/apps/api/test
-# Outil de migration (CLI Prisma et dotenv, versions du verrou) à la racine, avec le schéma et ses migrations ; même
-# version imposée d'effect que l'espace de travail (overrides de pnpm-workspace.yaml).
+# Outil de migration (CLI Prisma et dotenv, versions du verrou) à la racine, avec le schéma et ses migrations.
+# npm ignore les overrides de pnpm : toutes celles de pnpm-workspace.yaml (bloc « overrides: ») sont recopiées, dont
+# effect et mysql2, dépendances indirectes de prisma ; la construction s'arrête si ce bloc ne peut pas être lu.
 RUN mkdir -p /sortie/migration && cd /sortie/migration \
- && export EFFECT="$(sed -n 's/^  effect: *//p' /depot/pnpm-workspace.yaml)" \
- && node -e "const v=p=>require('/depot/node_modules/'+p+'/package.json').version;require('fs').writeFileSync('package.json',JSON.stringify({private:true,type:'module',dependencies:{prisma:v('prisma'),dotenv:v('dotenv')},overrides:{effect:process.env.EFFECT}}))" \
+ && node -e "const fs=require('fs');const v=p=>require('/depot/node_modules/'+p+'/package.json').version;const b=fs.readFileSync('/depot/pnpm-workspace.yaml','utf8').split(/^overrides:$/m)[1];if(!b)throw new Error('pnpm-workspace.yaml : bloc overrides introuvable');const o={};for(const l of b.split('\n')){if(/^\S/.test(l))break;const m=l.match(/^  ([^\s#:][^:]*): *(\S+)/);if(m)o[m[1].replace(/['\x22]/g,'')]=m[2].replace(/['\x22]/g,'')}if(!Object.keys(o).length)throw new Error('pnpm-workspace.yaml : aucune override');fs.writeFileSync('package.json',JSON.stringify({private:true,type:'module',dependencies:{prisma:v('prisma'),dotenv:v('dotenv')},overrides:o}))" \
  && npm install --omit=dev --no-audit --no-fund \
  && cp -r /depot/prisma /depot/prisma.config.ts /sortie/migration/
 

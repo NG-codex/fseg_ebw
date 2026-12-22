@@ -3114,7 +3114,8 @@
       "formation": "Programme",
       "signalement": "Flag",
       "saisie": "Entered on",
-      "action": "Action"
+      "action": "Action",
+      "autorisation": "Authorisation"
     },
     "associations": {
       "titre": "Headers entered",
@@ -3143,17 +3144,23 @@
         "sansAutorisation": "Students whose script was saved without authorisation: their results are withheld until settled.",
         "nonRattaches": "Headers whose written student ID matches no student: to be linked with a reason."
       },
-      "listeIndisponible": "List not available yet: only the number is known.",
-      "reserve": "The detail of this list is reserved for the control of headers (examinations officer)."
+      "reserve": "The detail of this list is reserved for the control of headers (examinations officer).",
+      "reserveEnTetes": "This list is reserved for the people in charge of the headers (entry or control)."
     },
     "rattachement": {
       "bouton": "Link",
       "titre": "Link header {{numero}}",
-      "texte": "Student ID written on the header: {{matricule}}. Enter the student's exact ID.",
+      "texte": "Student ID written on the header: {{matricule}}.",
       "matricule": "Student ID",
       "enregistrer": "Link",
       "fait": "Header {{numero}} linked.",
-      "introuvable": "No student of the semester has the student ID {{matricule}}."
+      "introuvable": "No student of the semester has the student ID {{matricule}}.",
+      "etudiant": "Student",
+      "propose": "Suggested: this is the only expected student without a header. Check the script and the attendance sheet before linking.",
+      "aChoisir_one": "One expected student has no header. Check on the script and the attendance sheet that it is theirs.",
+      "aChoisir_other": "{{count}} expected students have no header: choose the student from the script and the attendance sheet.",
+      "autre": "Another student (enter the student ID)",
+      "matriculeAide": "Exact student ID, as recorded in the registration."
     },
     "controle": {
       "titre": "Control list",
@@ -3186,34 +3193,94 @@
       "compteurs": "Headers entered: {{saisis}} of {{inscrits}} registered; still to enter: {{restants}}."
     },
     "presents": {
-      "titre": "Students present",
-      "nonSaisi": "Not entered",
-      "accord": "Matching",
-      "ecart": "Gap {{ecart}}",
-      "chiffres": "Copies: {{copies}} / present: {{presents}}",
       "puce": "Copies {{copies}} / present {{presents}}",
       "puceEcart": "Copies {{copies}} / present {{presents}} (gap {{ecart}})",
       "puceNonSaisi": "Copies {{copies}} / present: not entered",
-      "saisiPar": "Sheet {{reference}}, entered by {{nom}} on {{date}}.",
-      "ecartBloquant": "As long as the number of copies differs from the number of students present, the entry cannot be finished: check the headers or the number present.",
-      "saisir": "Enter the number present",
-      "modifier": "Change the number present",
       "imprimerFeuille": "Print the attendance sheet",
       "feuilleTelechargee": "Attendance sheet downloaded.",
       "feuilleEnPreparation": "The attendance sheet is being prepared: you will find it in the documents centre.",
-      "fenetreTitre": "Students present – {{code}}",
-      "texte": "Copy the number of students present from the attendance sheet or the invigilation report. It will be compared with the {{copies}} copies entered.",
-      "rouvre": "The header entry is finished: changing this number will reopen it, and the control list will have to be printed again.",
-      "nombre": "Number of students present",
-      "nombreInvalide": "Enter a whole number, 0 or more.",
-      "reference": "Reference of the attendance sheet",
-      "referenceExemple": "E.g. room A sheet, report no. 12",
-      "enregistrer": "Save",
-      "enregistre": "Number of students present saved.",
       "raisons": {
         "nonSaisis": "First enter the number of students present read on the attendance sheet.",
         "ecart": "The number of copies ({{copies}}) does not match the number of students present ({{presents}}): correct the headers or the number present."
       }
+    },
+    "effectifs": {
+      "titre": "Consistency of the numbers",
+      "aria": "Numbers of the exam and their checks",
+      "lignes": {
+        "inscrits": "Registered",
+        "solvables": "Cleared",
+        "presents": "Present",
+        "copies": "Scripts",
+        "enTetes": "Linked headers"
+      },
+      "aides": {
+        "inscrits": "expected at the exam",
+        "solvables": "authorised to sit; at most the registered students",
+        "presents": "counted in the room; at most the cleared students",
+        "copies": "headers entered; at most the students present",
+        "enTetes": "scripts whose student is known; as many as scripts"
+      },
+      "aSaisir": "to be entered",
+      "etats": {
+        "CONFORME": "Consistent",
+        "ALERTE": "Alert",
+        "EN_ATTENTE": "Waiting"
+      },
+      "bilan": {
+        "CONFORME": "All consistent",
+        "EN_ATTENTE": "Attendance to enter",
+        "alertes_one": "{{count}} alert",
+        "alertes_other": "{{count}} alerts"
+      },
+      "alertes": {
+        "SOLVABLES_INSCRITS": "{{solvables}} cleared students for {{inscrits}} registered: this cannot be. Report this anomaly to the administrator of the application.",
+        "PRESENTS_SOLVABLES_one": "{{presents}} present for {{solvables}} cleared students: one too many. A student who is not authorised to sit was in the room (the script is accepted, the results are withheld), or the number of students present must be checked on the attendance sheet.",
+        "PRESENTS_SOLVABLES_other": "{{presents}} present for {{solvables}} cleared students: {{count}} too many. Students who are not authorised to sit were in the room (their scripts are accepted, their results are withheld), or the number of students present must be checked on the attendance sheet.",
+        "COPIES_PRESENTS_one": "{{copies}} scripts for {{presents}} students present: one script too many. A header was entered twice or by mistake: the examinations officer cancels it, with a reason. Otherwise the number of students present must be corrected.",
+        "COPIES_PRESENTS_other": "{{copies}} scripts for {{presents}} students present: {{count}} scripts too many. Headers were entered twice or by mistake: the examinations officer cancels them, with a reason. Otherwise the number of students present must be corrected.",
+        "EN_TETES_COPIES_one": "One script is linked to no student: the student ID written on its header is unknown.",
+        "EN_TETES_COPIES_other": "{{count}} scripts are linked to no student: the student ID written on their header is unknown."
+      },
+      "attentePresents": "The number of students present has not been entered yet: it cannot be compared with the cleared students or with the scripts.",
+      "restants_one": "According to the number of students present, one header is still to be entered.",
+      "restants_other": "According to the number of students present, {{count}} headers are still to be entered.",
+      "suites": {
+        "proposition": "Suggestion",
+        "aTrancher": "To be decided by the examinations officer",
+        "propositionCopieNom": "{{nom}} ({{matricule}}, {{formation}}) is the only expected student without a header: the unlinked script is most probably theirs.",
+        "propositionCopie": "Only one expected student has no header: the unlinked script is most probably theirs.",
+        "propositionEnTeteNom": "One header is still to be entered, and {{nom}} ({{matricule}}, {{formation}}) is the only expected student without one: it is most probably theirs.",
+        "propositionEnTete": "One header is still to be entered, and only one expected student has none: it is most probably theirs.",
+        "nonAutorise": "This student is not authorised to sit: the results will be withheld until settled.",
+        "parResponsable": "The examinations officer checks, then links the script to this student, with a reason.",
+        "arbitrage": "Scripts without a student: {{copies}}. Expected students without a header: {{candidats}}. The application cannot tell which student each script belongs to: the examinations officer decides, from the scripts and the attendance sheet.",
+        "sansCandidatCopie_one": "One script has no student although every expected student already has a header: it comes from a student who is not expected at this exam, or from a header entered twice.",
+        "sansCandidatCopie_other": "{{count}} scripts have no student although every expected student already has a header: they come from students who are not expected at this exam, or from headers entered twice.",
+        "sansCandidatEnTete_one": "According to the number of students present, one header is still to be entered, although every expected student already has one: a student who is not expected at this exam sat it, or the number of students present must be checked.",
+        "sansCandidatEnTete_other": "According to the number of students present, {{count}} headers are still to be entered, although every expected student already has one: students who are not expected at this exam sat it, or the number of students present must be checked."
+      },
+      "actions": {
+        "rattacher_one": "Link the script",
+        "rattacher_other": "Link the {{count}} scripts",
+        "voirSansEnTete_one": "See the student without a header",
+        "voirSansEnTete_other": "See the {{count}} students without a header",
+        "saisirPresents": "Enter the number of students present",
+        "modifierPresents": "Change the number of students present"
+      },
+      "presents": {
+        "trace": "Attendance entered on {{date}} by {{nom}}.",
+        "traceReference": "Attendance entered on {{date}} by {{nom}} (reference: {{reference}}).",
+        "titre": "Number of students present for {{code}}",
+        "texte": "Copy the number of students present from the attendance sheet or the invigilation report. It is compared with the number of cleared students and with the number of scripts; \"Finish entry\" requires as many scripts as students present.",
+        "rouvre": "Header entry for this exam is finished: changing this number reopens it and clears the check of the links.",
+        "nombre": "Number of students present",
+        "reference": "Reference of the attendance sheet or of the report (optional)",
+        "erreurNombre": "Enter the number of students present (a whole number, zero or more).",
+        "enregistrer": "Save the number",
+        "enregistre": "Number of students present saved."
+      },
+      "aideSansEnTete": "A script whose header is missing or unreadable is entered all the same: its number, then the student ID as written (or \"UNKNOWN\" if there is none). It joins the unlinked headers, and the student is suggested to the examinations officer."
     }
   },
   "e11": {
@@ -3475,6 +3542,14 @@
     "incompletes": {
       "titre": "These exams cannot be checked",
       "chiffres": "copies {{copies}}, present {{presents}}, gap {{ecart}}"
+    },
+    "effectifs": {
+      "titre": "Consistency of the numbers",
+      "alertes_one": "Numbers: {{count}} alert",
+      "alertes_other": "Numbers: {{count}} alerts",
+      "aTrancher": "Script to decide",
+      "proposition": "Student suggested",
+      "ouvrirEnTetes": "Handle in the script headers"
     }
   },
   "e03": {

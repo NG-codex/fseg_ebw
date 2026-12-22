@@ -8,6 +8,7 @@ import { AuditService } from '../audit/audit.service.js';
 import { contexteCourant } from '../commun/contexte.js';
 import { ErreurApi, erreurs } from '../commun/erreurs.js';
 import { HabilitationsService } from '../comptes/habilitations.service.js';
+import { affectationEnCours, inscriptionDesMatieres } from '../enseignants/perimetre.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 // Acquis utilisables (RG-26) : non annulés, calculés par l'application ou historiques validés par RE.
@@ -55,27 +56,25 @@ export class AcquisService {
     );
   }
 
-  // GET /etudiants/{id}/acquis (F-60 L) : toutes années ; périmètre ENS : les codes de ses matières (RG-40).
+  // GET /etudiants/{id}/acquis (F-60 L) : toutes années ; périmètre ENS : un étudiant dont le programme porte une de
+  // ses matières (sinon 404, comme la fiche), et seulement les acquis de même code que ses matières (RG-40).
   async lister(etudiantId: string): Promise<Acquis[]> {
     if (!(await this.prisma.client.etudiant.findUnique({ where: { id: etudiantId }, select: { id: true } })))
       throw erreurs.introuvable({ objet: 'Etudiant' });
     const perimetres = this.habilitations.perimetres(contexteCourant()?.profils ?? [], 'F-60', 'L');
     let codes: string[] | undefined;
     if (perimetres !== null) {
-      const matieres = perimetres.has('matieres')
-        ? await this.prisma.client.matiere.findMany({
-            where: {
-              affectations: {
-                some: {
-                  statut: 'VALIDEE',
-                  dateFin: null,
-                  enseignant: { utilisateurId: contexteCourant()!.utilisateurId! },
-                },
-              },
-            },
-            select: { code: true },
-          })
-        : [];
+      const utilisateurId = contexteCourant()!.utilisateurId!;
+      const visible =
+        perimetres.has('matieres') &&
+        (await this.prisma.client.inscription.count({
+          where: { etudiantId, ...inscriptionDesMatieres(utilisateurId) },
+        })) > 0;
+      if (!visible) throw erreurs.introuvable({ objet: 'Etudiant' });
+      const matieres = await this.prisma.client.matiere.findMany({
+        where: { affectations: { some: affectationEnCours(utilisateurId) } },
+        select: { code: true },
+      });
       codes = matieres.map((m) => m.code);
     }
     const acquis = await this.prisma.client.acquis.findMany({

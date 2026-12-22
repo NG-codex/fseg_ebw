@@ -1,4 +1,4 @@
-import type { CopieDetaillee, Epreuve, Session } from '@fseg/contrats';
+import type { CoherenceEpreuve, CopieDetaillee, Epreuve, Session } from '@fseg/contrats';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { mockApi, renderWithProviders, testMoi, type MockResponses } from '../../test/render';
@@ -84,6 +84,21 @@ const copie: CopieDetaillee = {
   saisiLe: '2027-01-15T10:00:00.000Z',
   version: 1,
 };
+
+/** Coherence of an épreuve (RG-58): by default every check passes and nothing is left to identify. */
+const coherence = (e: Epreuve, extra: Partial<CoherenceEpreuve> = {}): CoherenceEpreuve => ({
+  epreuveId: e.id,
+  codeMatiere: e.codeMatiere,
+  effectifs: { inscrits: 302, solvables: 302, presents: 302, copies: 302, enTetes: 302 },
+  controles: [
+    { code: 'SOLVABLES_INSCRITS', etat: 'CONFORME', ecart: 0 },
+    { code: 'PRESENTS_SOLVABLES', etat: 'CONFORME', ecart: 0 },
+    { code: 'COPIES_PRESENTS', etat: 'CONFORME', ecart: 0 },
+    { code: 'EN_TETES_COPIES', etat: 'CONFORME', ecart: 0 },
+  ],
+  identification: { copiesNonRattachees: 0, enTetesRestants: 0, candidats: 0, resolution: 'AUCUNE' },
+  ...extra,
+});
 
 type DroitsTest = Record<string, readonly ('E' | 'V' | 'L')[]>;
 const RE: DroitsTest = { 'F-20': ['V'], 'F-24': ['L'], 'F-25': ['V'], 'F-26': ['E'], 'F-28': ['E'] };
@@ -318,6 +333,97 @@ describe('É-12 Contrôle et levée d’anonymat', { timeout: 60_000 }, () => {
     );
     const modal = await screen.findByRole('dialog');
     expect(within(modal).queryByRole('button', { name: "Lever l'anonymat de cette matière" })).not.toBeInTheDocument();
+  });
+
+  it('flags in the table the épreuves whose numbers do not match (RG-58)', async () => {
+    const spy = setup([prete, sansPointage, enSaisie], {
+      [`GET /sessions/${SESSION}/coherence`]: [
+        coherence(prete),
+        coherence(sansPointage, {
+          effectifs: { inscrits: 302, solvables: 300, presents: 301, copies: 302, enTetes: 300 },
+          controles: [
+            { code: 'SOLVABLES_INSCRITS', etat: 'CONFORME', ecart: 0 },
+            { code: 'PRESENTS_SOLVABLES', etat: 'ALERTE', ecart: 1 },
+            { code: 'COPIES_PRESENTS', etat: 'ALERTE', ecart: 1 },
+            { code: 'EN_TETES_COPIES', etat: 'ALERTE', ecart: 2 },
+          ],
+          identification: { copiesNonRattachees: 2, enTetesRestants: 0, candidats: 2, resolution: 'ARBITRAGE' },
+        }),
+        coherence(enSaisie, {
+          effectifs: { inscrits: 302, solvables: 302, presents: 302, copies: 302, enTetes: 301 },
+          controles: [
+            { code: 'SOLVABLES_INSCRITS', etat: 'CONFORME', ecart: 0 },
+            { code: 'PRESENTS_SOLVABLES', etat: 'CONFORME', ecart: 0 },
+            { code: 'COPIES_PRESENTS', etat: 'CONFORME', ecart: 0 },
+            { code: 'EN_TETES_COPIES', etat: 'ALERTE', ecart: 1 },
+          ],
+          identification: { copiesNonRattachees: 1, enTetesRestants: 0, candidats: 1, resolution: 'PROPOSITION' },
+        }),
+      ],
+    });
+    const ligne = (code: string) => screen.getByText(`Matière ${code}`).closest('tr')!;
+    await screen.findByText('Matière MAE1406');
+    expect(await within(ligne('CPT1404')).findByText('Effectifs : 3 alertes')).toBeInTheDocument();
+    expect(within(ligne('CPT1404')).getByText('Copie à trancher')).toBeInTheDocument();
+    expect(within(ligne('MAT2405')).getByText('Effectifs : 1 alerte')).toBeInTheDocument();
+    expect(within(ligne('MAT2405')).getByText('Étudiant proposé')).toBeInTheDocument();
+    // A coherent épreuve carries no badge of the numbers.
+    expect(within(ligne('MAE1406')).queryByText(/Effectifs/)).not.toBeInTheDocument();
+    expect(within(ligne('MAE1406')).queryByText('Copie à trancher')).not.toBeInTheDocument();
+    expect(spy).toBeDefined();
+  });
+
+  it('detail: the numbers of the épreuve, its alerts and the way to the headers, without any student name', async () => {
+    const spy = setup(
+      [enSaisie],
+      {
+        [`GET /epreuves/${enSaisie.id}/copies`]: [copie],
+        [`GET /sessions/${SESSION}/coherence`]: [
+          coherence(enSaisie, {
+            effectifs: { inscrits: 302, solvables: 302, presents: 302, copies: 302, enTetes: 301 },
+            controles: [
+              { code: 'SOLVABLES_INSCRITS', etat: 'CONFORME', ecart: 0 },
+              { code: 'PRESENTS_SOLVABLES', etat: 'CONFORME', ecart: 0 },
+              { code: 'COPIES_PRESENTS', etat: 'CONFORME', ecart: 0 },
+              { code: 'EN_TETES_COPIES', etat: 'ALERTE', ecart: 1 },
+            ],
+            identification: { copiesNonRattachees: 1, enTetesRestants: 0, candidats: 1, resolution: 'PROPOSITION' },
+          }),
+        ],
+      },
+      RE,
+      `?epreuve=${enSaisie.id}`,
+    );
+    const modal = await screen.findByRole('dialog');
+    const bloc = await within(modal).findByRole('region', { name: 'Cohérence des effectifs' });
+    expect(within(bloc).getByText(/Une copie n'est rattachée à aucun étudiant/)).toBeInTheDocument();
+    expect(
+      within(bloc).getByText(
+        "Un seul inscrit attendu n'a pas d'en-tête : la copie non rattachée est très probablement la sienne.",
+      ),
+    ).toBeInTheDocument();
+    expect(within(bloc).getByRole('link', { name: 'Traiter dans les en-têtes de copies' })).toHaveAttribute(
+      'href',
+      `/sessions/${SESSION}/epreuves/${enSaisie.id}/anonymats`,
+    );
+    // This screen shows anonymity numbers and marks: the students without a header are never asked for here.
+    expect(spy.mock.calls.some(([u]) => String(u).includes('/sans-en-tete'))).toBe(false);
+  });
+
+  it('detail: a coherent épreuve shows its numbers without the link to the headers', async () => {
+    setup(
+      [prete],
+      {
+        [`GET /epreuves/${prete.id}/copies`]: [copie],
+        [`GET /sessions/${SESSION}/coherence`]: [coherence(prete)],
+      },
+      RE,
+      `?epreuve=${prete.id}`,
+    );
+    const modal = await screen.findByRole('dialog');
+    const bloc = await within(modal).findByRole('region', { name: 'Cohérence des effectifs' });
+    expect(within(bloc).getAllByText('Conforme')).toHaveLength(4);
+    expect(within(bloc).queryByRole('link')).not.toBeInTheDocument();
   });
 
   it('derives the status, counters and blockers of the épreuves', () => {

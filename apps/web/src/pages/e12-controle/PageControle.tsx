@@ -5,6 +5,7 @@ import { useParams } from 'react-router-dom';
 import { errorMessage } from '../../api/client';
 import {
   estDetaillee,
+  useCoherenceSession,
   useCommanderListe,
   useCopies,
   useEpreuves,
@@ -60,6 +61,9 @@ export function PageControle() {
       ),
     [epreuvesQuery.data, lienDirect, libelle],
   );
+  // Coherence of the numbers of each épreuve (RG-58, F-28 L): flagged in the table, detailed in the épreuve.
+  const { data: coherence } = useCoherenceSession(sessionId, can('F-28'));
+  const coherences = useMemo(() => new Map((coherence ?? []).map((c) => [c.epreuveId, c])), [coherence]);
   const imprimer = useCommanderListe();
   const [impression, setImpression] = useState<string | null>(null);
   const transitions = useTransitionsSession(sessionId);
@@ -154,6 +158,7 @@ export function PageControle() {
         <>
           <TableauEpreuves
             epreuves={epreuves}
+            coherences={coherences}
             loading={false}
             onOuvrir={controle ? (e) => detail.open(e.id) : undefined}
             onImprimer={can('F-24') ? imprimerListe : undefined}
@@ -190,6 +195,7 @@ export function PageControle() {
             <FenetreEpreuve
               key={epreuve?.id}
               epreuve={epreuve}
+              coherence={epreuve ? coherences.get(epreuve.id) : undefined}
               session={session}
               onClose={detail.close}
               onControler={(e) => void controler([e.id])}

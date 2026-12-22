@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CoherenceEpreuveSchema,
   CopieAnonymeSchema,
   CopieMasqueeSchema,
   EnTeteSaisieSchema,
   EnTeteSaisiSchema,
+  EtudiantSansEnTeteSchema,
   InscritEpreuveSchema,
   InscritsRequeteSchema,
   IntervalleSchema,
@@ -158,5 +160,54 @@ describe('formes strictes des réponses servies aux opérateurs (invariant 3)', 
       aDejaUneCopie: false,
     };
     expect(InscritEpreuveSchema.safeParse({ ...inscrit, numeroAnonymat: '0401' }).success).toBe(false);
+  });
+
+  it('cohérence des effectifs (RG-58) : des nombres et des codes, aucune identité à aucun niveau', () => {
+    const coherence = {
+      epreuveId: 'e',
+      codeMatiere: 'MA1',
+      effectifs: { inscrits: 30, solvables: 28, presents: null, copies: 27, enTetes: 26 },
+      controles: [
+        { code: 'SOLVABLES_INSCRITS', etat: 'CONFORME', ecart: 0 },
+        { code: 'PRESENTS_SOLVABLES', etat: 'EN_ATTENTE', ecart: null },
+        { code: 'COPIES_PRESENTS', etat: 'EN_ATTENTE', ecart: null },
+        { code: 'EN_TETES_COPIES', etat: 'ALERTE', ecart: 1 },
+      ],
+      identification: { copiesNonRattachees: 1, enTetesRestants: null, candidats: 4, resolution: 'ARBITRAGE' },
+    };
+    expect(CoherenceEpreuveSchema.parse(coherence)).toEqual(coherence);
+    expect(CoherenceEpreuveSchema.safeParse({ ...coherence, candidats: [{ matricule: 'M' }] }).success).toBe(false);
+    expect(
+      CoherenceEpreuveSchema.safeParse({ ...coherence, effectifs: { ...coherence.effectifs, noms: 'X' } }).success,
+    ).toBe(false);
+    expect(
+      CoherenceEpreuveSchema.safeParse({
+        ...coherence,
+        identification: { ...coherence.identification, matricule: 'M' },
+      }).success,
+    ).toBe(false);
+    expect(
+      CoherenceEpreuveSchema.safeParse({
+        ...coherence,
+        controles: [{ code: 'EN_TETES_COPIES', etat: 'ALERTE', ecart: 1, numeroAnonymat: '0401' }],
+      }).success,
+    ).toBe(false);
+    expect(
+      CoherenceEpreuveSchema.safeParse({ ...coherence, controles: [{ code: 'AUTRE', etat: 'ALERTE', ecart: 1 }] })
+        .success,
+    ).toBe(false);
+  });
+
+  it('inscrits sans en-tête : identité pour le rattachement, jamais de numéro d’anonymat', () => {
+    const etudiant = {
+      inscriptionId: 'i',
+      matricule: 'M',
+      noms: 'N',
+      prenoms: 'P',
+      formation: 'L1 SEG',
+      autorise: false,
+    };
+    expect(EtudiantSansEnTeteSchema.parse(etudiant)).toEqual(etudiant);
+    expect(EtudiantSansEnTeteSchema.safeParse({ ...etudiant, numeroAnonymat: '0401' }).success).toBe(false);
   });
 });

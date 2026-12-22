@@ -1,4 +1,6 @@
 import {
+  CoherenceEpreuveSchema,
+  EtudiantSansEnTeteSchema,
   VueNotesSchema,
   type Autorisations,
   type CopieAnonyme,
@@ -30,8 +32,8 @@ import { api, saveFile } from './client';
 
 /**
  * Client of the evaluations (docs/conception/parties/70-api.md, « Évaluations et sessions »): TD marks (É-09),
- * copy headers (É-10), exam marks by anonymity number (É-11), control and lifting of anonymity (É-12). Every query
- * is disabled in the screen preview (`actif`).
+ * copy headers (É-10), exam marks by anonymity number (É-11), control and lifting of anonymity (É-12), coherence of
+ * the numbers of an épreuve (RG-58). Every query is disabled in the screen preview (`actif`).
  */
 export const evaluationsKeys = {
   matieresTd: (filtres: ListeMatieresTdRequete) => ['notes-td', filtres] as const,
@@ -45,6 +47,10 @@ export const evaluationsKeys = {
   notes: (epreuveId: string | undefined) => ['epreuves', epreuveId ?? null, 'notes'] as const,
   inscrits: (epreuveId: string | undefined, matricule: string) =>
     ['epreuves', epreuveId ?? null, 'inscrits', matricule] as const,
+  // Under the keys of the épreuve and of the session: reloaded with them after any write (useInvalidateEpreuve).
+  coherence: (epreuveId: string | undefined) => ['epreuves', epreuveId ?? null, 'coherence'] as const,
+  sansEnTete: (epreuveId: string | undefined) => ['epreuves', epreuveId ?? null, 'sans-en-tete'] as const,
+  coherenceSession: (sessionId: string | undefined) => ['sessions', sessionId ?? null, 'coherence'] as const,
 };
 
 // ─────────────────────────── Printed lists (RG-53) ───────────────────────────
@@ -183,7 +189,10 @@ export function useEpreuve(epreuveId: string | undefined) {
   });
 }
 
-/** Reloads everything a write on an épreuve can change: the épreuve, its copies and marks, the session. */
+/**
+ * Reloads everything a write on an épreuve can change: the épreuve, its copies and marks, the session. The keys are
+ * prefixes: the coherence of the numbers and the students without a header (RG-58) are reloaded with them.
+ */
 function useInvalidateEpreuve() {
   const client = useQueryClient();
   return (epreuve: Pick<Epreuve, 'id' | 'sessionId'> | undefined) =>
@@ -200,6 +209,58 @@ export function useFixerIntervalle(epreuve: Epreuve | undefined) {
   return useMutation({
     mutationFn: (body: Intervalle) => api.put<Epreuve>(`/epreuves/${epreuve?.id}/intervalle`, body),
     onSuccess: () => invalidate(epreuve),
+  });
+}
+
+/**
+ * `PUT /epreuves/{id}/presents` (F-20 E, RG-56): number of students present, read on the attendance sheet, with its
+ * optional reference. Compared with the copies and the students allowed to compose (RG-58).
+ */
+export function useSaisirPresents(epreuve: Epreuve | undefined) {
+  const invalidate = useInvalidateEpreuve();
+  return useMutation({
+    mutationFn: (body: { nombre: number; reference?: string }) =>
+      api.put<Epreuve>(`/epreuves/${epreuve?.id}/presents`, { ...body, version: epreuve?.version }),
+    onSuccess: () => invalidate(epreuve),
+  });
+}
+
+// ─────────────────────────── Coherence of the numbers (RG-58) ───────────────────────────
+
+/**
+ * `GET /epreuves/{id}/coherence` (F-28 L): registered, allowed to compose, present, copies and linked headers of the
+ * épreuve, the four checks and what to do with a copy whose student is unknown. Checked with the strict schema: the
+ * answer carries no identity and no anonymity number (invariant 3). `enabled` false: not asked for.
+ */
+export function useCoherenceEpreuve(epreuveId: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: evaluationsKeys.coherence(epreuveId),
+    queryFn: async () => CoherenceEpreuveSchema.parse(await api.get<unknown>(`/epreuves/${epreuveId}/coherence`)),
+    enabled: actif(!!epreuveId && enabled),
+  });
+}
+
+/** `GET /sessions/{id}/coherence` (F-28 L): the same numbers and checks for every épreuve of the session (É-12). */
+export function useCoherenceSession(sessionId: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: evaluationsKeys.coherenceSession(sessionId),
+    queryFn: async () =>
+      CoherenceEpreuveSchema.array().parse(await api.get<unknown>(`/sessions/${sessionId}/coherence`)),
+    enabled: actif(!!sessionId && enabled),
+  });
+}
+
+/**
+ * `GET /epreuves/{id}/sans-en-tete` (F-20 L): students expected at the épreuve who have no linked header, with their
+ * inscription for the link. Never an anonymity number (strict schema); refused by the server, before the anonymity is
+ * lifted, to whoever entered marks of the épreuve (RG-39). Asked for on demand only.
+ */
+export function useEtudiantsSansEnTete(epreuveId: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: evaluationsKeys.sansEnTete(epreuveId),
+    queryFn: async () =>
+      EtudiantSansEnTeteSchema.array().parse(await api.get<unknown>(`/epreuves/${epreuveId}/sans-en-tete`)),
+    enabled: actif(!!epreuveId && enabled),
   });
 }
 
@@ -258,21 +319,35 @@ export class MatriculeIntrouvable extends Error {}
 
 /**
  * `POST /copies/{id}/rattacher` (F-20 V): links a header with an unknown matricule to a student, with a motif. The
- * route expects the inscription: it is looked up by matricule in the students of the semester (`GET /autorisations`,
- * F-15 L), the only list that gives it to the control right.
+ * route expects the inscription: it is the one of the student chosen among those without a header (`inscriptionId`,
+ * RG-58), or it is looked up by matricule in the students of the semester (`GET /autorisations`, F-15 L).
  */
 export function useRattacherCopie(epreuve: Epreuve | undefined, anneeId: string | undefined) {
   const invalidate = useInvalidateEpreuve();
   const client = useQueryClient();
   return useMutation({
-    mutationFn: async ({ copie, matricule, motif }: { copie: CopieDetaillee; matricule: string; motif: string }) => {
-      const { elements } = await api.get<Autorisations>('/autorisations', {
-        params: { annee: anneeId, semestre: epreuve?.semestre },
-      });
-      const inscription = elements.find((e) => e.matricule.toUpperCase() === matricule.trim().toUpperCase());
-      if (!inscription) throw new MatriculeIntrouvable(matricule);
+    mutationFn: async ({
+      copie,
+      inscriptionId,
+      matricule = '',
+      motif,
+    }: {
+      copie: CopieDetaillee;
+      inscriptionId?: string;
+      matricule?: string;
+      motif: string;
+    }) => {
+      let cible = inscriptionId;
+      if (!cible) {
+        const { elements } = await api.get<Autorisations>('/autorisations', {
+          params: { annee: anneeId, semestre: epreuve?.semestre },
+        });
+        const inscription = elements.find((e) => e.matricule.toUpperCase() === matricule.trim().toUpperCase());
+        if (!inscription) throw new MatriculeIntrouvable(matricule);
+        cible = inscription.inscriptionId;
+      }
       return api.post<CopieDetaillee>(`/copies/${copie.id}/rattacher`, {
-        inscriptionId: inscription.inscriptionId,
+        inscriptionId: cible,
         motif,
         version: copie.version,
       });

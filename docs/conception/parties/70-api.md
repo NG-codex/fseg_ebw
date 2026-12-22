@@ -162,6 +162,9 @@ Choix : une transaction expirée ou impossible à ouvrir à temps (P2028) donne 
 | GET | `/sessions?annee=` | Sessions | F-27 L |
 | GET | `/sessions/{id}` | État, frise, complétude | F-28 L |
 | GET | `/sessions/{id}/epreuves` | Épreuves | F-20 L |
+| GET | `/sessions/{id}/coherence` | Cohérence des effectifs de chaque épreuve de la session (RG-58) : inscrits, solvables, présents, copies, en-têtes rattachés, quatre contrôles et suite à donner aux copies sans étudiant ; nombres et codes seulement | F-28 L |
+| GET | `/epreuves/{id}/coherence` | Cohérence des effectifs d'une épreuve (RG-58), même forme | F-28 L |
+| GET | `/epreuves/{id}/sans-en-tete` | Inscrits attendus sans en-tête rattaché (RG-58) : identité, formation, autorisation à composer ; jamais de numéro d'anonymat ; 403 `SEPARATION_ANONYMAT` avant la levée d'anonymat pour qui a saisi des notes de l'épreuve | F-20 L |
 | POST | `/epreuves/{id}/copies` | Associer un anonymat (ou un intervalle) | F-20 E |
 | POST | `/copies/{id}/annuler` | Annuler une association (motif) | F-20 V |
 | GET | `/epreuves/{id}/copies` | Copies : anonymat et indicateur « a une note » pour OSN ; derniers en-têtes saisis par lui-même pour OSE ; correspondance complète pour RE | F-20 L, F-23 E |

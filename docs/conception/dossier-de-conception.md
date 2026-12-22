@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.72 – document vivant (dépôt GitHub) |
+| Version | 0.73 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -48,6 +48,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 
 | Version | Date | Auteur | Objet |
 | --- | --- | --- | --- |
+| 0.73 | 22/12/2026 | PapsonBoyRaphael | Image de l'API : l'outil de migration installé par npm reprend toutes les versions imposées de `pnpm-workspace.yaml` (mysql2 vulnérable relevé par l'analyse Trivy sur main) |
 | 0.72 | 22/12/2026 | PapsonBoyRaphael | Périmètre de l'enseignant sur les étudiants tiré du programme de l'inscription (ses matières, dettes comprises, dispensés exclus) et non plus de la formation (É-06 critère 3) |
 | 0.71 | 18/12/2026 | L. JOEL | Demandes de correction des en-têtes, des notes d'examen et de TD, de la maquette et de l'identité de l'établissement, décision du chef de produit du 18/12/2026 (RG-57, É-30, F-77) |
 | 0.70 | 18/12/2026 | L. JOEL | Feuille de présence d’une épreuve au centre des éditions (décision du chef de produit du 18/12/2026) |
@@ -716,7 +717,8 @@ gestion-academique-fseg/
                   d'installation de PostgreSQL et de sauvegarde
                   docker/<nom>.Dockerfile : une image par fichier, construite et analysée par l'intégration continue
                   (api.Dockerfile : API, Chromium sans interface, migrations au démarrage par api-demarrage.sh ;
-                  mises à jour de sécurité de Debian, sans npm ni corepack à l'exécution)
+                  mises à jour de sécurité de Debian, sans npm ni corepack à l'exécution ; l'outil de migration,
+                  installé par npm, reprend toutes les versions imposées du bloc overrides de pnpm-workspace.yaml)
   docs/           documentation, registre des décisions ; versions/ : une note par version livrée
   scripts/
     ci/           logique de l'intégration continue et de la livraison, rejouable sur un poste

@@ -94,6 +94,34 @@ export function useCommanderListe() {
   });
 }
 
+/**
+ * `POST /editions` FEUILLE_PRESENCE (attendance sheet of an épreuve, decision of 18/12/2026): PDF in the language of
+ * the screen, not final, then download as for the control lists. Produced only by the accounts whose catalogue
+ * (`GET /editions/catalogue`) offers it.
+ */
+export function useImprimerFeuillePresence() {
+  return useMutation({
+    mutationFn: async ({
+      epreuve,
+      salle,
+    }: {
+      epreuve: Pick<Epreuve, 'id' | 'sessionId' | 'codeMatiere'>;
+      salle?: string;
+    }) => {
+      const langue = i18n.language === 'en' ? 'en' : 'fr';
+      const parametres = { session: epreuve.sessionId, epreuve: epreuve.id, ...(salle ? { salle } : {}) };
+      const { editionId } = await api.post<EditionCreee>('/editions', {
+        type: 'FEUILLE_PRESENCE',
+        parametres,
+        format: 'pdf',
+        langue,
+        definitive: false,
+      });
+      return attendreEtTelecharger(editionId, `feuille-presence-${epreuve.codeMatiere}.pdf`);
+    },
+  });
+}
+
 /** Downloads the control list ordered by "Terminer la saisie" of an épreuve, once produced. */
 export function useTelechargerListeEpreuve() {
   return useMutation({

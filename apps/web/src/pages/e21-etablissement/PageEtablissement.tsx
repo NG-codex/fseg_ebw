@@ -22,6 +22,8 @@ import { StatusBadge } from '../../components/StatusBadge';
 import { useUrlModal } from '../../components/useUrlModal';
 import { useDroits } from '../../droits/useDroits';
 import { PageHeader } from '../../layout/PageHeader';
+import { SiDroit } from '../../droits/SiDroit';
+import { BoutonDemandeCorrection } from '../e30-demandes-correction/BoutonDemandeCorrection';
 import { ApercuEntete } from './ApercuEntete';
 import { ApercuImprime } from './ApercuImprime';
 import { ApercuPied } from './ApercuPied';
@@ -145,9 +147,15 @@ export function PageEtablissement() {
         subtitle={sousTitre}
         breadcrumbs={[{ label: t('menu.parametrage') }, { label: t('e21.titre') }]}
         actions={
-          courante && (
-            <StatusBadge tone={TONS_STATUT[courante.statut]}>{t(`e21.statuts.${courante.statut}`)}</StatusBadge>
-          )
+          <>
+            {courante && (
+              <StatusBadge tone={TONS_STATUT[courante.statut]}>{t(`e21.statuts.${courante.statut}`)}</StatusBadge>
+            )}
+            {/* The faculty reports a mistake of the institution's identity to the registrar (RG-57, F-77 E). */}
+            <SiDroit fonction="F-77" niveau="E">
+              <BoutonDemandeCorrection contextes={[{ objet: 'ETABLISSEMENT' }]} />
+            </SiDroit>
+          </>
         }
       />
       {isLoading ? (

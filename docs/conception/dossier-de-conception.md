@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.74 – document vivant (dépôt GitHub) |
+| Version | 0.75 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -48,6 +48,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 
 | Version | Date | Auteur | Objet |
 | --- | --- | --- | --- |
+| 0.75 | 22/12/2026 | Équipe de développement | Interface des retours du 18/12/2026 : nombre de présents et feuille de présence (É-10), colonne « Anonymat » et levée par matière depuis le tableau (É-12), écran des demandes de correction et dépôt depuis les écrans de saisie (É-30) |
 | 0.74 | 22/12/2026 | PapsonBoyRaphael | Cohérence des effectifs d'une épreuve (RG-58, provisoire) : inscrits, solvables, présents, copies et en-têtes rattachés comparés sur É-10 et É-12 ; alertes sans nouveau blocage ; étudiant proposé pour une copie sans en-tête, arbitrage du responsable des examens à partir de deux ; saisie du nombre de présents à l'écran |
 | 0.73 | 22/12/2026 | PapsonBoyRaphael | Image de l'API : l'outil de migration installé par npm reprend toutes les versions imposées de `pnpm-workspace.yaml` (mysql2 vulnérable relevé par l'analyse Trivy sur main) |
 | 0.72 | 22/12/2026 | PapsonBoyRaphael | Périmètre de l'enseignant sur les étudiants tiré du programme de l'inscription (ses matières, dettes comprises, dispensés exclus) et non plus de la formation (É-06 critère 3) |
@@ -674,7 +675,7 @@ Les écrans sont conçus pour du personnel non informaticien qui saisit beaucoup
 | É-27 | Paramétrage par modèle Excel : génération du classeur (vide ou pré-rempli), rechargement, analyse feuille par feuille, application en une transaction, validations habituelles | GS ; ADM (comptes) ; RE, RF (lecture) | F-71 |
 | É-28 | Préinscription hors ligne (guichet mobile, PWA) et synchronisation ; administration des portables (version 1.1) | GS ; ADM (portables) | F-72 |
 | É-29 | Lecture automatique des documents numérisés : dossiers, en-têtes, fiches de report, vérification et confirmation (version 1.1) | GS ; OSE ; OSN | F-73, F-74, F-75 |
-| É-30 | Demandes de correction : en-tête de copie, note d'examen, note de TD (appliquées par le serveur) ; maquette et identité de l'établissement (faites par la scolarité, puis marquées traitées) (RG-57) | OSE, OSN, RE, RF déposent ; RE et GS traitent | F-77 et section `demandes_correction` |
+| É-30 | Demandes de correction : en-tête de copie, note d'examen, note de TD (appliquées par le serveur) ; maquette et identité de l'établissement (faites par la scolarité, puis marquées traitées) (RG-57) ; déposées depuis É-09, É-10, É-11, É-12, É-03 et É-21 | OSE, OSN, RE, RF déposent ; RE et GS traitent | F-77 et section `demandes_correction` |
 | É-26 | Tableau de bord de pilotage de la faculté : effectifs, préinscription, paiements, examens, résultats, jury, requêtes, enseignements, évolution sur cinq ans | RF | F-70 |
 
 **Réalisation de l'interface** (`apps/web`, DA-51)

@@ -9,6 +9,7 @@ import type {
 } from '@fseg/contrats';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { actif } from '../apercu/apercu';
+import { useDroits } from '../droits/useDroits';
 import { api } from './client';
 
 /** TanStack Query keys of the documents centre (É-17). */
@@ -28,13 +29,23 @@ export const tacheEnCours = (tache: Pick<Tache, 'etat'> | undefined) =>
   tache?.etat === 'EN_ATTENTE' || tache?.etat === 'EN_COURS';
 
 /** `GET /editions/catalogue` (F-44 L): documents the account may produce, already filtered by its rights (criterion 3). */
-export function useCatalogueEditions() {
+export function useCatalogueEditions(enabled = true) {
   return useQuery({
     queryKey: editionsKeys.catalogue,
     queryFn: () => api.get<EntreeCatalogue[]>('/editions/catalogue'),
-    enabled: actif(true),
+    enabled: actif(enabled),
     staleTime: 5 * 60_000,
   });
+}
+
+/**
+ * True if the account may produce this type of document: the catalogue (`GET /editions/catalogue`, F-44 L) lists
+ * only the types it may edit. Used by the shortcuts of the entry screens (attendance sheet on É-10 and É-12).
+ */
+export function usePeutEditer(type: EntreeCatalogue['type']) {
+  const { can } = useDroits();
+  const { data } = useCatalogueEditions(can('F-44'));
+  return !!data?.some((e) => e.type === type);
 }
 
 /** `GET /editions?auteur=moi&limite=10` (F-44 L): « Mes dernières éditions », most recent first. */

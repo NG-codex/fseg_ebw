@@ -23,8 +23,10 @@ import { useDroits } from '../../droits/useDroits';
 import { formatDate } from '../../i18n/formats';
 import { PageHeader } from '../../layout/PageHeader';
 import { anomaliesEpreuve } from './controlesEnTete';
+import { BoutonDemandeCorrection } from '../e30-demandes-correction/BoutonDemandeCorrection';
 import { AssociationsEnTetes } from './AssociationsEnTetes';
 import { BandeauEpreuve } from './BandeauEpreuve';
+import { BoutonFeuillePresence } from './BoutonFeuillePresence';
 import { CarteEffectifs } from './CarteEffectifs';
 import { DerniersEnTetes } from './DerniersEnTetes';
 import { FenetreAnomalies } from './FenetreAnomalies';
@@ -34,6 +36,8 @@ import { FenetreRattachement } from './FenetreRattachement';
 import { ListeControle } from './ListeControle';
 import classes from './PageEnTetes.module.css';
 import { PanneauAnomalies, type TypeAnomalie } from './PanneauAnomalies';
+import { blocagePresents, presentsEpreuve } from './presents';
+import { PucePresents } from './PucePresents';
 import { RetourEnTete } from './RetourEnTete';
 import { SaisieEnTete } from './SaisieEnTete';
 import { ETATS_PERMIS, etatPermis, useEpreuveCourante } from './useEpreuveCourante';
@@ -98,6 +102,20 @@ export function PageEnTetes() {
     : epreuve.controlee || epreuve.anonymatLeve || !etatPermis(session?.etat, ETATS_PERMIS.enTetes)
       ? t('e10.raisons.etat')
       : null;
+  // RG-56: the gap between present students and copies blocks the end of the entry (no motif: correct it).
+  const blocage = epreuve ? blocagePresents(epreuve) : null;
+  const raisonTerminer =
+    raison ??
+    (blocage === 'nonSaisis'
+      ? t('e10.presents.raisons.nonSaisis')
+      : blocage === 'ecart' && epreuve
+        ? t('e10.presents.raisons.ecart', presentsEpreuve(epreuve))
+        : null);
+  // Once the entry is finished, checked or lifted, a header is corrected by a request (RG-57, É-30).
+  const demandePossible =
+    !!epreuve &&
+    (!!epreuve.enTetesTermines || !!epreuve.controlee || epreuve.anonymatLeve) &&
+    (peutSaisir || can('F-25', 'V'));
 
   const lancerTerminer = async () => {
     try {
@@ -131,24 +149,29 @@ export function PageEnTetes() {
         }
         breadcrumbs={[{ label: t('e10.filAriane.sessions'), to: '/sessions' }, { label: t('e10.titre') }]}
         actions={
-          epreuve &&
-          peutSaisir && (
+          epreuve && (
             <>
-              <ActionDesactivee
-                variant="default"
-                reason={raison}
-                leftSection={<Icon name="tag" size={18} />}
-                onClick={() => plage.open()}
-              >
-                {t('e10.actions.plage')}
-              </ActionDesactivee>
-              <ActionDesactivee
-                reason={raison}
-                leftSection={<Icon name="print" size={18} />}
-                onClick={() => confirmationTerminer.open()}
-              >
-                {t('e10.actions.terminer')}
-              </ActionDesactivee>
+              <BoutonFeuillePresence epreuve={epreuve} />
+              {demandePossible && <BoutonDemandeCorrection contextes={[{ objet: 'EN_TETE', epreuveId: epreuve.id }]} />}
+              {peutSaisir && (
+                <ActionDesactivee
+                  variant="default"
+                  reason={raison}
+                  leftSection={<Icon name="tag" size={18} />}
+                  onClick={() => plage.open()}
+                >
+                  {t('e10.actions.plage')}
+                </ActionDesactivee>
+              )}
+              {peutSaisir && (
+                <ActionDesactivee
+                  reason={raisonTerminer}
+                  leftSection={<Icon name="print" size={18} />}
+                  onClick={() => confirmationTerminer.open()}
+                >
+                  {t('e10.actions.terminer')}
+                </ActionDesactivee>
+              )}
             </>
           )
         }
@@ -175,6 +198,7 @@ export function PageEnTetes() {
               <Icon name="tag" size={18} color="var(--fseg-primary)" />
               {intervalle ?? t('e10.resume.sansIntervalle')}
             </span>
+            <PucePresents epreuve={epreuve} />
           </BandeauEpreuve>
 
           {epreuve.enTetesTermines && (
@@ -275,7 +299,7 @@ export function PageEnTetes() {
           )}
           {presents.opened && peutSaisir && <FenetrePresents epreuve={epreuve} opened onClose={presents.close} />}
           <ConfirmationSensible
-            opened={confirmationTerminer.opened && peutSaisir}
+            opened={confirmationTerminer.opened && peutSaisir && raisonTerminer === null}
             onClose={confirmationTerminer.close}
             title={t('e10.terminer.titre', { code: epreuve.codeMatiere })}
             consequences={t('e10.terminer.consequences', { restants: nombres?.sansEnTete ?? 0 })}

@@ -18,6 +18,7 @@ import { SiDroit } from '../../droits/SiDroit';
 import { useDroits } from '../../droits/useDroits';
 import { formatNumber, localized } from '../../i18n/formats';
 import { PageHeader } from '../../layout/PageHeader';
+import { BoutonDemandeCorrection } from '../e30-demandes-correction/BoutonDemandeCorrection';
 import { ArbreFormations } from './ArbreFormations';
 import { ordonnerFormations } from './ordonnerFormations';
 import { CarteUe } from './CarteUe';
@@ -99,6 +100,10 @@ export function VueMaquette() {
         breadcrumbs={[{ label: t('menu.parametrage') }, { label: t('e03.maquette.titre', { annee: label ?? '' }) }]}
         actions={
           <>
+            {/* The faculty reports a mistake of the maquette to the registrar (RG-57, F-77 E). */}
+            <SiDroit fonction="F-77" niveau="E">
+              <BoutonDemandeCorrection contextes={[{ objet: 'MAQUETTE' }]} />
+            </SiDroit>
             {/* No « maquette » import type in the backend yet (F-06 will follow): the workbook of É-27 replaces it. */}
             <SiDroit fonction="F-71" niveau="E">
               {raisonLecture ? (

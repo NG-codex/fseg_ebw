@@ -83,3 +83,10 @@ Correctifs d'ergonomie (15/12/2026) : l'état d'enregistrement et la première e
 - **Rattachement** : la route attend l'inscription. Elle est donnée par la liste des inscrits sans en-tête quand le responsable des examens y choisit l'étudiant (RG-58) ; pour « un autre étudiant », elle est retrouvée par matricule dans `GET /autorisations` (F-15 L), car `GET /epreuves/{id}/inscrits` ne la donne pas et n'est ouverte qu'à F-20 E. **À prévoir côté serveur** : un rattachement par matricule.
 - **Liste confidentielle** : elle n'est imprimable qu'avec F-22 E **et** F-20 V (catalogue des éditions) ; la dernière liste commandée par « Terminer la saisie » se télécharge depuis la carte.
 - **Séparation des tâches** : l'épreuve n'indique pas qui a saisi quoi ; le refus du serveur (`SEPARATION_ANONYMAT`) s'affiche sous la carte de saisie.
+
+## Réalisation de l'interface : présents, feuille de présence, demande de correction (22/12/2026)
+- **Puce « copies / présents »** dans le bandeau de l'épreuve, toujours visible : verte quand l'écart est nul, rouge avec l'écart signé sinon, « non saisi » tant que le nombre manque.
+- **Saisie du nombre de présents** : dans la carte « Cohérence des effectifs » (RG-58), qui l'a reprise ; il n'y a pas de carte distincte des présents.
+- **« Terminer la saisie »** est désactivé avec la raison (nombre non saisi, ou copies et présents différents) ; le refus 422 du serveur reste affiché s'il survient.
+- **« Imprimer la feuille de présence »**, dans les actions de l'écran (même bouton dans le détail d'une épreuve d'É-12) : `POST /editions` `FEUILLE_PRESENCE` (session et épreuve, PDF, langue de l'interface, provisoire), puis téléchargement ; montré seulement si le catalogue des éditions du compte offre ce type.
+- **« Demander une correction »** (objet « En-tête de copie », É-30) dans l'en-tête de page, une fois la saisie terminée, l'épreuve contrôlée ou l'anonymat levé : copie désignée par son numéro d'anonymat, matricule à rattacher ou numéro d'anonymat à retenir, motif.

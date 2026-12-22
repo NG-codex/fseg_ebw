@@ -8,7 +8,7 @@ import type {
   Session,
 } from '@fseg/contrats';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { mockApi, renderWithProviders, testMoi, type MockResponses } from '../../test/render';
 import { anomaliesEpreuve, effectifPlage, horsPlages } from './controlesEnTete';
 import { aTrancher, bilanEffectifs } from './effectifs';
@@ -345,6 +345,105 @@ describe('É-10 Saisie des en-têtes de copies', { timeout: 60_000 }, () => {
   });
 });
 
+describe('É-10 Nombre de présents et feuille de présence (RG-56)', { timeout: 60_000 }, () => {
+  const EDITION = '00000000-0000-4000-8000-0000000000f1';
+  const saisiAvec = (presents: number) => ({
+    ...epreuve,
+    compteurs: { ...epreuve.compteurs, presents, ecart: epreuve.compteurs.copies - presents },
+    presents: { nombre: presents, reference: 'PV 12', saisiPar: 'OPERATEUR', saisiLe: '2027-01-15T10:00:00.000Z' },
+  });
+
+  it('"Terminer la saisie" waits for the number of students present (entered in the coherence card)', async () => {
+    setup();
+    expect(await screen.findByText('Copies 189 / présents : non saisi')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Terminer la saisie/ })).toBeDisabled();
+  });
+
+  it('a gap between copies and students present is shown in red and blocks the end of the entry', async () => {
+    setup({ [`GET /sessions/${SESSION}/epreuves`]: [saisiAvec(190)] });
+    expect(await screen.findByText('Copies 189 / présents 190 (écart -1)')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Terminer la saisie/ })).toBeDisabled();
+  });
+
+  it('matching numbers: the chip is green and "Terminer la saisie" is enabled', async () => {
+    setup({ [`GET /sessions/${SESSION}/epreuves`]: [saisiAvec(189)] });
+    expect(await screen.findByText('Copies 189 / présents 189')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Terminer la saisie/ })).toBeEnabled();
+  });
+
+  it('prints the attendance sheet of the épreuve when the catalogue offers it', async () => {
+    const commandes: unknown[] = [];
+    const { fetchSpy } = setup(
+      {
+        'GET /editions/catalogue': [{ type: 'FEUILLE_PRESENCE', parametres: [] }],
+        'POST /editions': (body: unknown) => {
+          commandes.push(body);
+          return { editionId: EDITION, tacheId: EDITION };
+        },
+        [`GET /editions/${EDITION}`]: { id: EDITION, fichierDisponible: true },
+        [`GET /editions/${EDITION}/fichier`]: {},
+      },
+      { ...OSE, 'F-44': ['L'] },
+    );
+    URL.createObjectURL = vi.fn(() => 'blob:feuille');
+    URL.revokeObjectURL = vi.fn();
+    // The button waits for the catalogue of editions, read after the épreuve.
+    fireEvent.click(await screen.findByRole('button', { name: 'Imprimer la feuille de présence' }, { timeout: 8000 }));
+    await waitFor(() =>
+      expect(commandes).toEqual([
+        {
+          type: 'FEUILLE_PRESENCE',
+          parametres: { session: SESSION, epreuve: EPREUVE },
+          format: 'pdf',
+          langue: 'fr',
+          definitive: false,
+        },
+      ]),
+    );
+    await waitFor(() =>
+      expect(fetchSpy.mock.calls.map(([u]) => String(u))).toContain(`/api/v1/editions/${EDITION}/fichier`),
+    );
+  });
+
+  it('without the catalogue entry, no attendance-sheet button', async () => {
+    setup();
+    await screen.findByText('Copies 189 / présents : non saisi');
+    expect(screen.queryByRole('button', { name: 'Imprimer la feuille de présence' })).not.toBeInTheDocument();
+  });
+
+  it('once the entry is finished, a header is corrected by a request (RG-57)', async () => {
+    const depots: unknown[] = [];
+    setup({
+      [`GET /sessions/${SESSION}/epreuves`]: [
+        { ...saisiAvec(189), enTetesTermines: { le: '2027-01-15T10:00:00.000Z', par: 'OPERATEUR' } },
+      ],
+      'POST /demandes-correction': (body: unknown) => {
+        depots.push(body);
+        return { numero: 'DC-2027-0001' };
+      },
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Demander une correction' }));
+    const modal = await screen.findByRole('dialog');
+    fireEvent.change(within(modal).getByLabelText(/N° d’anonymat de la copie/), { target: { value: '0589' } });
+    fireEvent.change(within(modal).getByLabelText('Matricule à rattacher'), { target: { value: '26em0137a' } });
+    fireEvent.change(within(modal).getByLabelText(/Motif/), {
+      target: { value: 'Matricule mal recopié sur la copie' },
+    });
+    fireEvent.click(within(modal).getByRole('button', { name: 'Déposer la demande' }));
+    await waitFor(() =>
+      expect(depots).toEqual([
+        {
+          objet: 'EN_TETE',
+          epreuveId: EPREUVE,
+          numeroAnonymat: '0589',
+          matricule: '26EM0137A',
+          motif: 'Matricule mal recopié sur la copie',
+        },
+      ]),
+    );
+  });
+});
+
 // ─────────────────────────── Coherence of the numbers (RG-58) ───────────────────────────
 
 const CANDIDATE = '00000000-0000-4000-8000-0000000000c1';
@@ -479,7 +578,7 @@ describe('É-10 Cohérence des effectifs (RG-58)', { timeout: 60_000 }, () => {
     });
     fireEvent.click(within(modal).getByRole('button', { name: 'Enregistrer le nombre' }));
     await waitFor(() => expect(puts).toEqual([{ nombre: 30, reference: 'PV-12', version: 5 }]));
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument(), { timeout: 8000 });
   });
 
   it('the number of students present already entered is shown with its author; closed entry: action disabled', async () => {

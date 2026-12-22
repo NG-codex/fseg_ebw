@@ -1431,7 +1431,8 @@
     },
     "autorisations": "Autorisations à composer",
     "moratoires": "Moratoires",
-    "imports": "Imports"
+    "imports": "Imports",
+    "demandesCorrection": "Demandes de correction"
   },
   "etatsSession": {
     "OUVERTE": "Ouverte",
@@ -3191,6 +3192,18 @@
       "attente": "Chaque en-tête détaché reçoit son numéro d'anonymat et le matricule écrit par l'étudiant.",
       "compteurs": "En-têtes saisis : {{saisis}} sur {{inscrits}} inscrits ; reste à saisir : {{restants}}."
     },
+    "presents": {
+      "puce": "Copies {{copies}} / présents {{presents}}",
+      "puceEcart": "Copies {{copies}} / présents {{presents}} (écart {{ecart}})",
+      "puceNonSaisi": "Copies {{copies}} / présents : non saisi",
+      "imprimerFeuille": "Imprimer la feuille de présence",
+      "feuilleTelechargee": "Feuille de présence téléchargée.",
+      "feuilleEnPreparation": "La feuille de présence est en préparation : vous la retrouverez dans le centre des éditions.",
+      "raisons": {
+        "nonSaisis": "Saisissez d’abord le nombre de présents relevé sur la feuille d’émargement.",
+        "ecart": "Le nombre de copies ({{copies}}) ne correspond pas au nombre de présents ({{presents}}) : corrigez les en-têtes ou le nombre de présents."
+      }
+    },
     "effectifs": {
       "titre": "Cohérence des effectifs",
       "aria": "Effectifs de l'épreuve et leurs contrôles",
@@ -3396,7 +3409,9 @@
       "anonymat": "N° d'anonymat",
       "note": "Note /20",
       "versions": "Versions",
-      "signalement": "Signalement"
+      "signalement": "Signalement",
+      "presents": "Présents",
+      "etatAnonymat": "Anonymat"
     },
     "pointage": {
       "aPointer": "À pointer",
@@ -3422,7 +3437,7 @@
       "renvoyer": "Renvoyer en saisie",
       "corriger": "Corriger",
       "pointerNotes": "Pointer les notes contre la fiche de report",
-      "lever": "Lever l'anonymat"
+      "lever": "Lever toutes les épreuves prêtes"
     },
     "raisons": {
       "controle": {
@@ -3508,6 +3523,25 @@
         "nonControlee": "Marquez d'abord cette épreuve contrôlée.",
         "sansPointages": "Les deux pointages de cette épreuve (en-têtes et notes) doivent être faits."
       }
+    },
+    "presents": {
+      "nonSaisi": "Non saisi",
+      "ecart": "Écart {{ecart}}"
+    },
+    "anonymat": {
+      "LEVE": "Levé",
+      "PRETE": "Prête",
+      "lever": "Lever",
+      "manque": "Manque : {{liste}}",
+      "manques": {
+        "controle": "contrôle",
+        "associations": "pointage des en-têtes",
+        "notes": "pointage des notes"
+      }
+    },
+    "incompletes": {
+      "titre": "Le contrôle est impossible pour ces épreuves",
+      "chiffres": "copies {{copies}}, présents {{presents}}, écart {{ecart}}"
     },
     "effectifs": {
       "titre": "Cohérence des effectifs",
@@ -4945,5 +4979,112 @@
       "annuler": "Annuler la demande"
     },
     "recalculRequis": "Appliquée après le calcul : relancez le calcul de la session."
+  },
+  "e30": {
+    "titre": "Demandes de correction",
+    "sousTitreAttente": "Les demandes que vous avez déposées et celles que vous pouvez traiter.",
+    "sousTitre_one": "{{count}} demande affichée, dont {{enAttente}} en attente.",
+    "sousTitre_other": "{{count}} demandes affichées, dont {{enAttente}} en attente.",
+    "objetsCourts": {
+      "EN_TETE": "En-tête de copie",
+      "NOTE_EXAMEN": "Note d’examen",
+      "NOTE_TD": "Note de TD",
+      "MAQUETTE": "Maquette",
+      "ETABLISSEMENT": "Établissement"
+    },
+    "colonnes": {
+      "numero": "Numéro",
+      "date": "Date",
+      "objet": "Objet",
+      "valeurs": "Actuel / proposé",
+      "demandePar": "Demandée par",
+      "statut": "Statut"
+    },
+    "filtres": {
+      "statut": "Statut",
+      "tousStatuts": "Tous les statuts",
+      "objet": "Objet",
+      "tousObjets": "Tous les objets",
+      "mien": "Mes demandes seulement"
+    },
+    "liste": {
+      "titre": "Demandes",
+      "compte_one": "{{count}} demande",
+      "compte_other": "{{count}} demandes",
+      "numero": "n° {{numero}}",
+      "recalcul": "Recalcul nécessaire"
+    },
+    "vide": {
+      "titre": "Aucune demande",
+      "texte": "Une demande se dépose depuis l’écran de saisie, quand la correction directe n’est plus possible (saisie terminée, épreuve contrôlée ou anonymat levé)."
+    },
+    "valeurs": {
+      "numeroAnonymat": "N° d’anonymat",
+      "matricule": "Matricule",
+      "note": "Note",
+      "absent": "Absent",
+      "presenceParticipation": "Présence et participation",
+      "controleContinu": "Contrôle continu",
+      "total": "Note de TD"
+    },
+    "creation": {
+      "deposer": "Déposer la demande",
+      "depuisSaisie": "Depuis l’écran de saisie",
+      "champInvalide": "Valeur invalide.",
+      "aide": {
+        "EN_TETE": "Indiquez la copie par son numéro d’anonymat, puis le matricule à rattacher ou le numéro d’anonymat à retenir. Le responsable des examens appliquera la correction.",
+        "NOTE_EXAMEN": "Indiquez la copie par son numéro d’anonymat (jamais par le nom de l’étudiant), puis la note à retenir ou « Absent ». Le responsable des examens appliquera la correction.",
+        "NOTE_TD": "Choisissez l’étudiant et saisissez les valeurs à retenir ; un champ laissé vide reste inchangé. Le responsable des examens appliquera la correction.",
+        "MAQUETTE": "Décrivez l’élément de la maquette à corriger et la correction attendue. La scolarité la fera dans l’écran des maquettes, puis marquera la demande traitée.",
+        "ETABLISSEMENT": "Décrivez l’élément de l’identité de l’établissement à corriger et la correction attendue. La scolarité la fera dans l’écran de l’établissement, puis marquera la demande traitée."
+      }
+    },
+    "champs": {
+      "numeroAnonymat": "N° d’anonymat de la copie",
+      "matricule": "Matricule à rattacher",
+      "nouveauNumeroAnonymat": "N° d’anonymat à retenir",
+      "note": "Note proposée",
+      "absent": "Absent à l’épreuve",
+      "etudiant": "Étudiant",
+      "aucunEtudiant": "Aucun étudiant ne correspond.",
+      "presenceParticipation": "Présence et participation proposée",
+      "controleContinu": "Contrôle continu proposé",
+      "videInchange": "Laissez vide une valeur qui ne change pas.",
+      "cible": "Élément à corriger",
+      "cibleExemple": {
+        "MAQUETTE": "Ex. : UE ECO101, intitulé",
+        "ETABLISSEMENT": "Ex. : adresse postale"
+      },
+      "valeurProposee": "Correction attendue",
+      "pieceReference": "Référence de la pièce justificative",
+      "pieceAide": "Facultatif : PV, fiche de report, courrier…"
+    },
+    "notifications": {
+      "deposee": "Demande {{numero}} déposée.",
+      "appliquer": "Demande {{numero}} appliquée.",
+      "traiter": "Demande {{numero}} marquée traitée.",
+      "refuser": "Demande {{numero}} refusée.",
+      "annuler": "Demande {{numero}} annulée."
+    },
+    "detail": {
+      "titre": "Demande {{numero}}",
+      "chargement": "Demande de correction",
+      "cible": "Objet de la demande",
+      "avant": "Valeur actuelle",
+      "apres": "Valeur proposée",
+      "motif": "Motif",
+      "piece": "Pièce justificative",
+      "demande": "Déposée",
+      "decision": "Décision",
+      "parLe": "par {{nom}} le {{date}}",
+      "commentaire": "Commentaire",
+      "commentaireAide": "Facultatif pour appliquer ou marquer traitée, obligatoire pour refuser (10 caractères au moins).",
+      "corrigerAilleurs": "Faites d’abord la correction dans l’écran concerné, puis marquez la demande traitée.",
+      "ouvrir": {
+        "MAQUETTE": "Ouvrir les maquettes",
+        "ETABLISSEMENT": "Ouvrir l’établissement"
+      },
+      "versRequetes": "Le PV définitif de la session est édité : la correction doit maintenant passer par une requête de l’étudiant."
+    }
   }
 }

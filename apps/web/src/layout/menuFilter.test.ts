@@ -5,7 +5,8 @@ import { activeKey, sectionsMenu, visibleMenu } from './menuFilter';
 describe('Side menu filtered by rights and delivered phase (V00)', () => {
   it('shows only the entries on which the account has at least one right', () => {
     const keys = visibleMenu({ 'F-23': ['E'], 'F-24': ['E'] }, 1).map((e) => e.key);
-    expect(keys).toEqual(['tableauDeBord', 'saisieNotes']);
+    // F-23 also files correction requests on exam marks (RG-57, É-30).
+    expect(keys).toEqual(['tableauDeBord', 'saisieNotes', 'demandesCorrection']);
   });
 
   it('lists the sessions with F-76 only: a teacher (F-31, F-29) does not see them', () => {
@@ -108,7 +109,7 @@ describe('Side menu headings (v3)', () => {
       { titre: 'menu.sections.scolarite', entrees: ['etudiants', 'inscriptions', 'autorisations', 'moratoires'] },
       {
         titre: 'menu.sections.examens',
-        entrees: ['sessions', 'notesTd', 'entetes', 'saisieNotes', 'controle', 'resultats'],
+        entrees: ['sessions', 'notesTd', 'entetes', 'saisieNotes', 'controle', 'demandesCorrection', 'resultats'],
       },
       { titre: 'menu.sections.documents', entrees: ['editions'] },
       { titre: 'menu.parametrage', entrees: ['etablissement', 'regles', 'imports'] },

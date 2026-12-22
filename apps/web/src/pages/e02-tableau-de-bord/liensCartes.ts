@@ -19,6 +19,7 @@ const ECRANS: Record<string, string> = {
   'E-20': '/administration/comptes',
   'E-21': '/parametrage/etablissement',
   'E-25': '/inscriptions/moratoires',
+  'E-30': '/demandes-correction',
 };
 
 /** Target screen of a "To do" card with its filters pre-filled (É-02, actions), or null if not available yet. */
@@ -46,6 +47,7 @@ const MENUS: Record<string, string> = {
   'E-21': 'etablissement',
   'E-22': 'parcours',
   'E-25': 'moratoires',
+  'E-30': 'demandesCorrection',
 };
 
 /** Translation key of the screen where a card is handled ("menu.controle"), or null if unknown. */

@@ -19,6 +19,7 @@ import { SelecteurContexte } from '../../components/SelecteurContexte';
 import { StaleVersionBanner } from '../../components/StaleVersionBanner';
 import { useDroits } from '../../droits/useDroits';
 import { PageHeader } from '../../layout/PageHeader';
+import { BoutonDemandeCorrection } from '../e30-demandes-correction/BoutonDemandeCorrection';
 import { errorMessage } from '../../api/client';
 import { BandeauEpreuve } from '../e10-en-tetes/BandeauEpreuve';
 import { ETATS_PERMIS, etatPermis, useEpreuveCourante } from '../e10-en-tetes/useEpreuveCourante';
@@ -115,6 +116,12 @@ export function PageNotesExamen() {
       { onSuccess: fini, onError: notifyError },
     );
 
+  // Marks finished, checked or lifted: a mark is corrected by a request, by anonymity number (RG-57, É-30).
+  const demandePossible =
+    !!epreuve &&
+    (!!vue?.contexte.notesTerminees || close || !!epreuve.notesTerminees || epreuve.anonymatLeve) &&
+    (peutSaisir || can('F-25', 'V'));
+
   const raisonTerminer = !epreuve
     ? null
     : lectureSeule
@@ -135,23 +142,30 @@ export function PageNotesExamen() {
         breadcrumbs={[{ label: t('e11.filAriane.sessions'), to: '/sessions' }, { label: t('e11.filAriane.page') }]}
         actions={
           epreuve &&
-          peutImprimer && (
+          (peutImprimer || demandePossible) && (
             <>
-              <Button
-                variant="default"
-                leftSection={<Icon name="print" size={18} />}
-                loading={imprimer.isPending}
-                onClick={imprimerListe}
-              >
-                {t('e11.actions.imprimer')}
-              </Button>
-              <ActionDesactivee
-                variant="default"
-                reason={t('e11.raisons.excelIndisponible')}
-                leftSection={<Icon name="download" size={18} />}
-              >
-                {t('e11.actions.exporterExcel')}
-              </ActionDesactivee>
+              {demandePossible && (
+                <BoutonDemandeCorrection contextes={[{ objet: 'NOTE_EXAMEN', epreuveId: epreuve.id }]} />
+              )}
+              {peutImprimer && (
+                <Button
+                  variant="default"
+                  leftSection={<Icon name="print" size={18} />}
+                  loading={imprimer.isPending}
+                  onClick={imprimerListe}
+                >
+                  {t('e11.actions.imprimer')}
+                </Button>
+              )}
+              {peutImprimer && (
+                <ActionDesactivee
+                  variant="default"
+                  reason={t('e11.raisons.excelIndisponible')}
+                  leftSection={<Icon name="download" size={18} />}
+                >
+                  {t('e11.actions.exporterExcel')}
+                </ActionDesactivee>
+              )}
             </>
           )
         }

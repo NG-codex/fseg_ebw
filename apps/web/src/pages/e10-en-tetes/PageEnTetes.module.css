@@ -269,3 +269,31 @@
 .nowrap {
   white-space: nowrap;
 }
+
+/* Students present against copies (RG-56): green when they match, red with the gap otherwise. */
+.puceAccord {
+  background: var(--fseg-success-bg);
+  box-shadow: 0 0 0 1px var(--fseg-success-border);
+  color: var(--fseg-on-success-bg);
+  font-weight: 600;
+}
+.puceAccord :global(.material-symbols-outlined) {
+  color: var(--fseg-on-success-bg);
+}
+.puceEcart {
+  background: var(--fseg-danger-bg);
+  box-shadow: 0 0 0 1px var(--fseg-danger);
+  color: var(--fseg-on-danger-bg);
+  font-weight: 600;
+}
+.puceEcart :global(.material-symbols-outlined) {
+  color: var(--fseg-on-danger-bg);
+}
+.presentsChiffres {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--fseg-on-surface);
+}

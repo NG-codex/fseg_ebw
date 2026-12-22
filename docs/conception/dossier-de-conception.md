@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.71 – document vivant (dépôt GitHub) |
+| Version | 0.72 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -48,6 +48,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 
 | Version | Date | Auteur | Objet |
 | --- | --- | --- | --- |
+| 0.72 | 22/12/2026 | Équipe de développement | Interface des retours du 18/12/2026 : nombre de présents et feuille de présence (É-10), colonne « Anonymat » et levée par matière depuis le tableau (É-12), écran des demandes de correction et dépôt depuis les écrans de saisie (É-30) |
 | 0.71 | 18/12/2026 | L. JOEL | Demandes de correction des en-têtes, des notes d'examen et de TD, de la maquette et de l'identité de l'établissement, décision du chef de produit du 18/12/2026 (RG-57, É-30, F-77) |
 | 0.70 | 18/12/2026 | L. JOEL | Feuille de présence d’une épreuve au centre des éditions (décision du chef de produit du 18/12/2026) |
 | 0.69 | 18/12/2026 | L. JOEL | Nombre de présents comparé aux copies, écart bloquant à la fin de saisie des en-têtes et au contrôle (RG-56) ; libellés des profils OSE et OSN |
@@ -668,7 +669,7 @@ Les écrans sont conçus pour du personnel non informaticien qui saisit beaucoup
 | É-27 | Paramétrage par modèle Excel : génération du classeur (vide ou pré-rempli), rechargement, analyse feuille par feuille, application en une transaction, validations habituelles | GS ; ADM (comptes) ; RE, RF (lecture) | F-71 |
 | É-28 | Préinscription hors ligne (guichet mobile, PWA) et synchronisation ; administration des portables (version 1.1) | GS ; ADM (portables) | F-72 |
 | É-29 | Lecture automatique des documents numérisés : dossiers, en-têtes, fiches de report, vérification et confirmation (version 1.1) | GS ; OSE ; OSN | F-73, F-74, F-75 |
-| É-30 | Demandes de correction : en-tête de copie, note d'examen, note de TD (appliquées par le serveur) ; maquette et identité de l'établissement (faites par la scolarité, puis marquées traitées) (RG-57) | OSE, OSN, RE, RF déposent ; RE et GS traitent | F-77 et section `demandes_correction` |
+| É-30 | Demandes de correction : en-tête de copie, note d'examen, note de TD (appliquées par le serveur) ; maquette et identité de l'établissement (faites par la scolarité, puis marquées traitées) (RG-57) ; déposées depuis É-09, É-10, É-11, É-12, É-03 et É-21 | OSE, OSN, RE, RF déposent ; RE et GS traitent | F-77 et section `demandes_correction` |
 | É-26 | Tableau de bord de pilotage de la faculté : effectifs, préinscription, paiements, examens, résultats, jury, requêtes, enseignements, évolution sur cinq ans | RF | F-70 |
 
 **Réalisation de l'interface** (`apps/web`, DA-51)

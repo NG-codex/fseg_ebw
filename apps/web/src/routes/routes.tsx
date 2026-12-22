@@ -34,6 +34,7 @@ const e21 = () => import('../pages/e21-etablissement');
 const e22 = () => import('../pages/e22-parcours');
 const e25 = () => import('../pages/e25-moratoires-retenues');
 const e27 = () => import('../pages/e27-parametrage-excel');
+const e30 = () => import('../pages/e30-demandes-correction');
 
 type ScreenRoute = {
   path: string;
@@ -170,6 +171,15 @@ export const SCREEN_ROUTES: readonly ScreenRoute[] = [
     phase: 1,
     fonctions: ['F-25', 'F-26'],
     Page: page(e12, 'PageControle'),
+  },
+  // Correction requests (RG-57): any account that may file or handle one (section demandes_correction of
+  // habilitations.yaml); the server filters the list and checks each object.
+  {
+    path: '/demandes-correction',
+    ecran: 'É-30',
+    phase: 1,
+    fonctions: ['F-77', 'F-20', 'F-23', 'F-25', 'F-16', 'F-18'],
+    Page: page(e30, 'PageDemandesCorrection'),
   },
   // List of the sessions: `GET /sessions` (F-76 L). Follow-up of one session: `GET /sessions/{id}` and
   // `GET /sessions/{id}/suivi` (F-28 L).

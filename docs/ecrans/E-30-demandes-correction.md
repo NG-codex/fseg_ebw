@@ -19,3 +19,13 @@
 5. Le responsable de la faculté dépose une demande de maquette ; la scolarité la marque traitée ; l'opérateur des en-têtes ne peut pas en déposer (403).
 6. Seul le demandeur annule sa demande en attente.
 7. La liste ne montre que les demandes du compte et celles dont il traite l'objet ; avant la levée, la séparation RG-39 s'applique aux demandes comme aux saisies.
+
+## Réalisation de l'interface (22/12/2026)
+Écran `apps/web/src/pages/e30-demandes-correction`, entrée « Demandes de correction » du menu Examens, branché sur `GET /demandes-correction`, `GET /demandes-correction/{id}`, `POST /demandes-correction` et `POST /demandes-correction/{id}/{appliquer|traiter|refuser|annuler}`.
+
+- **Accès** : la route s'ouvre avec l'une des fonctions F-77, F-20, F-23, F-25, F-16 ou F-18 ; la liste ne contient que ce que le serveur sert au compte. La carte `DEMANDES_CORRECTION` du tableau de bord ouvre l'écran avec ses filtres (statut « en attente »).
+- **Filtres** dans l'adresse (`statut`, `objet`, `epreuve`, `matiere`, `mien`) : un lien garde la sélection.
+- **Liste** : numéro, date, objet et cible (code de la matière et numéro d'anonymat, jamais de nom), valeur actuelle → valeur proposée, demandeur, statut, « Recalcul nécessaire ».
+- **Détail** (fenêtre `lg`) : avant / après, motif, pièce, dépôt et décision ; boutons tirés de `actions` ; commentaire facultatif pour appliquer ou marquer traitée, obligatoire pour refuser (10 caractères au moins). Maquette et établissement : lien vers l'écran où faire la correction avant de la marquer traitée. PV définitif édité (409, `params.pvDefinitif`) : encadré qui renvoie vers les requêtes des étudiants ; conflit de version : « Recharger ».
+- **Dépôt** : « Demander une correction » propose ici la maquette et l'établissement (F-77 E) ; les autres objets renvoient à leur écran de saisie, où le bouton préremplit le contexte : É-10 (en-tête), É-11 (note d'examen), É-09 (note de TD, étudiant choisi dans la grille, « présence et participation » absent en mode CC seul), É-12 (épreuve levée : note d'examen ou en-tête), É-03 et É-21 (F-77 E). Le bouton n'apparaît qu'une fois la correction directe impossible (saisie terminée, épreuve contrôlée ou anonymat levé). Le corps est vérifié par `DemandeCorrectionCreationSchema` avant l'envoi ; une note s'écrit « 14,5 » et part « 14.5 ».
+- **Écart** : F-03 et F-57 (traitement de la maquette et de l'établissement) n'ouvrent pas la route à eux seuls ; la scolarité y accède par F-77 L et par la carte du tableau de bord.

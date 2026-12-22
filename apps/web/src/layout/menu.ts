@@ -101,6 +101,14 @@ export const MENU: readonly MenuEntry[] = [
     activeOn: ['/controle'],
   },
   {
+    key: 'demandesCorrection',
+    path: '/demandes-correction',
+    phase: 1,
+    icon: 'rate_review',
+    section: 'examens',
+    fonctions: ['F-77', 'F-20', 'F-23', 'F-25', 'F-16', 'F-18'],
+  },
+  {
     key: 'resultats',
     path: '/resultats',
     phase: 1,

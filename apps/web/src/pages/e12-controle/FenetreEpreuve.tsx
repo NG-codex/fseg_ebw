@@ -2,20 +2,23 @@ import type { CopieDetaillee, Epreuve, LeveeAnonymatResultat, Session } from '@f
 import { Button, TextInput } from '@mantine/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { estDetaillee, useCopies, useLeverAnonymatEpreuve, usePointageNotes } from '../../api/evaluations';
+import { usePeutEditer } from '../../api/editions';
+import { estDetaillee, useCopies, useImprimerFeuillePresence, usePointageNotes } from '../../api/evaluations';
 import { ActionDesactivee } from '../../components/ActionDesactivee';
 import { Banner } from '../../components/Banner';
-import { ConfirmationSensible } from '../../components/ConfirmationSensible';
 import { FenetreDetail } from '../../components/FenetreDetail';
 import { Icon } from '../../components/Icon';
 import { Loading } from '../../components/Loading';
-import { notifySuccess } from '../../components/notifications';
+import { notifyError, notifySuccess } from '../../components/notifications';
 import { StatusBadge } from '../../components/StatusBadge';
 import { formatDate, formatNote, localized } from '../../i18n/formats';
 import { useDroits } from '../../droits/useDroits';
 import { BadgesSignalement } from '../e10-en-tetes/BadgesSignalement';
 import { signalementsCopie } from '../e10-en-tetes/controlesEnTete';
+import { PucePresents } from '../e10-en-tetes/PucePresents';
 import { ETATS_PERMIS, etatPermis } from '../e10-en-tetes/useEpreuveCourante';
+import { BoutonDemandeCorrection } from '../e30-demandes-correction/BoutonDemandeCorrection';
+import { ConfirmationLeveeMatiere } from './ConfirmationLeveeMatiere';
 import { blocageControle, blocageLeveeEpreuve } from './etatsEpreuve';
 import classes from './PageControle.module.css';
 
@@ -48,7 +51,8 @@ export function FenetreEpreuve({
   const { can } = useDroits();
   const copiesQuery = useCopies(epreuve?.id, !!epreuve);
   const pointer = usePointageNotes();
-  const lever = useLeverAnonymatEpreuve();
+  const feuille = useImprimerFeuillePresence();
+  const peutImprimerFeuille = usePeutEditer('FEUILLE_PRESENCE');
   const [reference, setReference] = useState('');
   const [tente, setTente] = useState(false);
   const [confirmerLevee, setConfirmerLevee] = useState(false);
@@ -69,23 +73,19 @@ export function FenetreEpreuve({
   const blocage = blocageControle(epreuve, session);
   const blocageLevee = blocageLeveeEpreuve(epreuve, session);
   const resultatLevee = levee?.epreuveId === epreuve.id ? levee : null;
-  const fermerLevee = () => {
-    setConfirmerLevee(false);
-    lever.reset();
-  };
-  const leverAnonymat = (motif: string) =>
-    lever.mutate(
-      { epreuve, motif },
+  const apresLevee = (r: LeveeAnonymatResultat) =>
+    setLevee({
+      epreuveId: epreuve.id,
+      resultat: r.epreuves.find((x) => x.epreuveId === epreuve.id),
+      sessionLevee: r.session.etat === 'ANONYMAT_LEVE',
+    });
+  const imprimerFeuille = () =>
+    feuille.mutate(
+      { epreuve },
       {
-        onSuccess: (r) => {
-          setConfirmerLevee(false);
-          setLevee({
-            epreuveId: epreuve.id,
-            resultat: r.epreuves.find((x) => x.epreuveId === epreuve.id),
-            sessionLevee: r.session.etat === 'ANONYMAT_LEVE',
-          });
-          notifySuccess(t('e12.leveeMatiere.succes', { code: epreuve.codeMatiere }));
-        },
+        onSuccess: (pret) =>
+          notifySuccess(t(pret ? 'e10.presents.feuilleTelechargee' : 'e10.presents.feuilleEnPreparation')),
+        onError: notifyError,
       },
     );
   const raisonPointage = !ouvert
@@ -122,6 +122,25 @@ export function FenetreEpreuve({
         error={copiesQuery.error ?? pointer.error}
         actions={
           <>
+            {peutImprimerFeuille && (
+              <Button
+                variant="subtle"
+                leftSection={<Icon name="print" size={18} />}
+                loading={feuille.isPending}
+                onClick={imprimerFeuille}
+              >
+                {t('e10.presents.imprimerFeuille')}
+              </Button>
+            )}
+            {/* A lifted épreuve is no longer sent back to entry: its data are corrected by a request (RG-57). */}
+            {epreuve.anonymatLeve && can('F-25', 'V') && (
+              <BoutonDemandeCorrection
+                contextes={[
+                  { objet: 'NOTE_EXAMEN', epreuveId: epreuve.id },
+                  { objet: 'EN_TETE', epreuveId: epreuve.id },
+                ]}
+              />
+            )}
             {epreuve.controlee && !epreuve.anonymatLeve && (
               <Button variant="default" leftSection={<Icon name="undo" size={18} />} onClick={onRenvoyer}>
                 {t('e12.actions.renvoyer')}
@@ -162,6 +181,9 @@ export function FenetreEpreuve({
               .join(' ')}
           </Banner>
         )}
+        <div className="fseg-puces">
+          <PucePresents epreuve={epreuve} />
+        </div>
         <p className={classes.compteursDetail}>
           {t('e12.detail.compteurs', {
             copies: epreuve.compteurs.copies,
@@ -285,18 +307,11 @@ export function FenetreEpreuve({
           </table>
         )}
       </FenetreDetail>
-      <ConfirmationSensible
+      <ConfirmationLeveeMatiere
+        epreuve={epreuve}
         opened={confirmerLevee && blocageLevee === null}
-        onClose={fermerLevee}
-        title={t('e12.leveeMatiere.titre', { code: epreuve.codeMatiere })}
-        consequences={t('e12.leveeMatiere.consequences')}
-        confirmLabel={t('e12.leveeMatiere.action')}
-        confirmIcon="lock_open"
-        requireMotif
-        confirmWord={t('e12.leveeMatiere.mot')}
-        submitting={lever.isPending}
-        error={lever.error}
-        onConfirm={leverAnonymat}
+        onClose={() => setConfirmerLevee(false)}
+        onLevee={apresLevee}
       />
     </>
   );

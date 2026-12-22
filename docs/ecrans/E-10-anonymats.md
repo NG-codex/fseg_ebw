@@ -68,3 +68,10 @@ Correctifs d'ergonomie (15/12/2026) : l'état d'enregistrement et la première e
 - **Rattachement** : la route attend l'inscription. Celle-ci est retrouvée par matricule dans `GET /autorisations` (F-15 L), car `GET /epreuves/{id}/inscrits` ne la donne pas et n'est ouverte qu'à F-20 E. **À prévoir côté serveur** : un rattachement par matricule.
 - **Liste confidentielle** : elle n'est imprimable qu'avec F-22 E **et** F-20 V (catalogue des éditions) ; la dernière liste commandée par « Terminer la saisie » se télécharge depuis la carte.
 - **Séparation des tâches** : l'épreuve n'indique pas qui a saisi quoi ; le refus du serveur (`SEPARATION_ANONYMAT`) s'affiche sous la carte de saisie.
+
+## Réalisation de l'interface : présents, feuille de présence, demande de correction (22/12/2026)
+- **Puce « copies / présents »** dans le bandeau de l'épreuve, toujours visible : verte quand l'écart est nul, rouge avec l'écart signé sinon, « non saisi » tant que le nombre manque.
+- **Carte « Présents à l'épreuve »** en tête de la colonne de droite : nombre, référence, auteur et date de la saisie, badge de l'écart, rappel que l'écart bloque la fin de saisie. « Saisir » (ou « Modifier ») ouvre une fenêtre : nombre entier, référence facultative ; après « Terminer la saisie », un avertissement rappelle que modifier le nombre rouvre la saisie. Le bouton est soumis à F-20 E et à l'état de la session, comme la saisie des en-têtes.
+- **« Terminer la saisie »** est désactivé avec la raison (nombre non saisi, ou copies et présents différents) ; le refus 422 du serveur reste affiché s'il survient.
+- **« Imprimer la feuille de présence »** : `POST /editions` `FEUILLE_PRESENCE` (session et épreuve, PDF, langue de l'interface, provisoire), puis téléchargement ; montré seulement si le catalogue des éditions du compte offre ce type.
+- **« Demander une correction »** (objet « En-tête de copie », É-30) dans l'en-tête de page, une fois la saisie terminée, l'épreuve contrôlée ou l'anonymat levé : copie désignée par son numéro d'anonymat, matricule à rattacher ou numéro d'anonymat à retenir, motif.

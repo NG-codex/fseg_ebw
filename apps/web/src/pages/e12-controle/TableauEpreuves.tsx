@@ -7,7 +7,8 @@ import { Icon } from '../../components/Icon';
 import { StatusBadge, type Tone } from '../../components/StatusBadge';
 import { TableauListe } from '../../components/TableauListe';
 import { formatDate, localized } from '../../i18n/formats';
-import { nombreAnomalies, statutEpreuve, type StatutEpreuve } from './etatsEpreuve';
+import { presentsEpreuve } from '../e10-en-tetes/presents';
+import { etatAnonymat, nombreAnomalies, statutEpreuve, type StatutEpreuve } from './etatsEpreuve';
 import classes from './PageControle.module.css';
 
 const TONS: Record<StatutEpreuve, Tone> = {
@@ -26,13 +27,15 @@ type Props = {
   /** Prints the anonymity number + mark list (F-24); absent: column hidden. */
   onImprimer?: (epreuve: Epreuve) => void;
   impressionEnCours: string | null;
+  /** Lifts the anonymity of a ready épreuve (F-26 E); absent: no button in the anonymity column. */
+  onLever?: (epreuve: Epreuve) => void;
 };
 
 /**
  * Épreuves of the session (mockup V30): counters, the two checks of RG-31 with date and author, status and the
  * anonymity number + mark list. No identity is shown in this table.
  */
-export function TableauEpreuves({ epreuves, loading, onOuvrir, onImprimer, impressionEnCours }: Props) {
+export function TableauEpreuves({ epreuves, loading, onOuvrir, onImprimer, impressionEnCours, onLever }: Props) {
   const { t } = useTranslation();
   const columns = useMemo<ColumnDef<Epreuve, unknown>[]>(() => {
     const pointe = (fait: boolean, haut: string, bas: string) => (
@@ -83,6 +86,26 @@ export function TableauEpreuves({ epreuves, loading, onOuvrir, onImprimer, impre
         meta: { alignRight: true },
       },
       {
+        id: 'presents',
+        header: t('e12.colonnes.presents'),
+        accessorFn: (e) => presentsEpreuve(e).presents,
+        meta: { alignRight: true },
+        cell: ({ row: { original: e } }) => {
+          const { presents, ecart } = presentsEpreuve(e);
+          if (presents === null) return <StatusBadge tone="neutral">{t('e12.presents.nonSaisi')}</StatusBadge>;
+          return ecart === 0 ? (
+            presents
+          ) : (
+            <span className={classes.etat}>
+              {presents}
+              <StatusBadge tone="danger">
+                {t('e12.presents.ecart', { ecart: ecart !== null && ecart > 0 ? `+${ecart}` : ecart })}
+              </StatusBadge>
+            </span>
+          );
+        },
+      },
+      {
         id: 'associations',
         header: t('e12.colonnes.associations'),
         enableSorting: false,
@@ -120,6 +143,37 @@ export function TableauEpreuves({ epreuves, loading, onOuvrir, onImprimer, impre
         },
       },
     ];
+    colonnes.push({
+      id: 'anonymat',
+      header: t('e12.colonnes.etatAnonymat'),
+      accessorFn: (e) => etatAnonymat(e).statut,
+      cell: ({ row: { original: e } }) => {
+        const { statut, manques } = etatAnonymat(e);
+        if (statut === 'LEVE') return <StatusBadge tone="primary">{t('e12.anonymat.LEVE')}</StatusBadge>;
+        if (statut === 'MANQUE')
+          return (
+            <span className={classes.secondaire}>
+              {t('e12.anonymat.manque', { liste: manques.map((m) => t(`e12.anonymat.manques.${m}`)).join(', ') })}
+            </span>
+          );
+        return onLever ? (
+          <Button
+            size="xs"
+            color="brick"
+            variant="light"
+            leftSection={<Icon name="lock_open" size={16} />}
+            onClick={(ev) => {
+              ev.stopPropagation();
+              onLever(e);
+            }}
+          >
+            {t('e12.anonymat.lever')}
+          </Button>
+        ) : (
+          <StatusBadge tone="success">{t('e12.anonymat.PRETE')}</StatusBadge>
+        );
+      },
+    });
     if (onImprimer)
       colonnes.push({
         id: 'action',
@@ -142,7 +196,7 @@ export function TableauEpreuves({ epreuves, loading, onOuvrir, onImprimer, impre
         ),
       });
     return colonnes;
-  }, [t, onImprimer, impressionEnCours]);
+  }, [t, onImprimer, impressionEnCours, onLever]);
 
   return (
     <TableauListe

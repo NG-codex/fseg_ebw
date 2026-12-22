@@ -20,6 +20,7 @@ import { useUrlModal } from '../../components/useUrlModal';
 import { useDroits } from '../../droits/useDroits';
 import { formatDate, localized } from '../../i18n/formats';
 import { PageHeader } from '../../layout/PageHeader';
+import { BoutonDemandeCorrection } from '../e30-demandes-correction/BoutonDemandeCorrection';
 import { FenetreCorrections } from '../e11-notes-examen/FenetreCorrections';
 import { formatMax } from '../e11-notes-examen/saisieNotes';
 import { GrilleNotesTd } from './GrilleNotesTd';
@@ -121,6 +122,9 @@ export function PageNotesTd() {
   };
 
   const bornes = grille?.matiere.bornes;
+  // The grid can no longer be changed by this account (finished, validated, anonymity lifted): a TD mark is then
+  // corrected by a request handled by the examinations officer (RG-57, É-30).
+  const demandePossible = !!grille && !modifiable && (can('F-16', 'E') || can('F-25', 'V'));
 
   return (
     <>
@@ -133,6 +137,21 @@ export function PageNotesTd() {
         ]}
         actions={
           <>
+            {demandePossible && grille && (
+              <BoutonDemandeCorrection
+                contextes={[
+                  {
+                    objet: 'NOTE_TD',
+                    matiereId: grille.matiere.id,
+                    ccSeul: grille.matiere.modeTd === 'CC_SEUL',
+                    etudiants: grille.lignes.map((l) => ({
+                      inscriptionId: l.inscriptionId,
+                      libelle: `${l.matricule} – ${l.noms} ${l.prenoms}`,
+                    })),
+                  },
+                ]}
+              />
+            )}
             {can('F-17', 'E') && (
               <ActionDesactivee
                 variant="default"

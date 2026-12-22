@@ -129,7 +129,7 @@ describe('É-12 Contrôle et levée d’anonymat', { timeout: 60_000 }, () => {
     await screen.findByText('Matière MAE1406');
     expect(screen.getByText('3 épreuves ne sont pas contrôlées : MAE1406, CPT1404, MAT2405.')).toBeInTheDocument();
     expect(screen.getByText("2 épreuves n'ont pas leurs deux pointages : CPT1404, MAT2405.")).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Lever l'anonymat/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Lever toutes les épreuves prêtes/ })).toBeDisabled();
   });
 
   it('lifts the anonymity with the session version after the sensitive confirmation', async () => {
@@ -143,12 +143,12 @@ describe('É-12 Contrôle et levée d’anonymat', { timeout: 60_000 }, () => {
       [`POST /sessions/${SESSION}/lever-anonymat`]: { session, epreuves: [] },
     });
     await screen.findByText('Matière MAE1406');
-    fireEvent.click(screen.getByRole('button', { name: /Lever l'anonymat/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Lever toutes les épreuves prêtes/ }));
     const modal = await screen.findByRole('dialog');
     expect(within(modal).getByText(/les notes seront rattachées aux étudiants/)).toBeInTheDocument();
     fireEvent.change(within(modal).getByLabelText(/Motif/), { target: { value: 'Délibération du semestre 1' } });
     fireEvent.change(within(modal).getByLabelText(/LEVER/), { target: { value: 'LEVER' } });
-    fireEvent.click(within(modal).getByRole('button', { name: /Lever l'anonymat/ }));
+    fireEvent.click(within(modal).getByRole('button', { name: /Lever toutes les épreuves prêtes/ }));
     await waitFor(() =>
       expect(posted(spy, '/lever-anonymat')).toEqual([
         { motif: 'Délibération du semestre 1', version: 4, confirmation: 'LEVER' },
@@ -159,7 +159,7 @@ describe('É-12 Contrôle et levée d’anonymat', { timeout: 60_000 }, () => {
   it('hides the lifting without F-26 and the detail without F-25 V (operators)', async () => {
     setup([prete], {}, { 'F-25': ['E'], 'F-24': ['E'] });
     await screen.findByText('Matière MAE1406');
-    expect(screen.queryByRole('button', { name: /Lever l'anonymat/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Lever toutes les épreuves prêtes/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Marquer contrôlées/ })).not.toBeInTheDocument();
     fireEvent.click(screen.getByText('Matière MAE1406'));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -274,8 +274,9 @@ describe('É-12 Contrôle et levée d’anonymat', { timeout: 60_000 }, () => {
     );
     const modal = await screen.findByRole('dialog');
     fireEvent.click(within(modal).getByRole('button', { name: "Lever l'anonymat de cette matière" }));
-    const confirmation = (await screen.findByRole('heading', { name: "Lever l'anonymat de la matière MAE1406" }))
-      .closest<HTMLElement>('[role="dialog"]')!;
+    const confirmation = (
+      await screen.findByRole('heading', { name: "Lever l'anonymat de la matière MAE1406" })
+    ).closest<HTMLElement>('[role="dialog"]')!;
     expect(within(confirmation).getByText(/les autres matières de la session restent anonymes/)).toBeInTheDocument();
     fireEvent.change(within(confirmation).getByLabelText(/Motif/), {
       target: { value: 'Délibération anticipée de la matière' },
@@ -290,6 +291,80 @@ describe('É-12 Contrôle et levée d’anonymat', { timeout: 60_000 }, () => {
     expect(
       await screen.findByText('Copies rattachées aux étudiants : 300 ; copies non rattachées : 2.'),
     ).toBeInTheDocument();
+  });
+
+  it('anonymity column: lifted, missing checks, or a "Lift" button that lifts the matière alone', async () => {
+    const controlee = epreuve(1, 'MAE1406', { controlee: trace('M. Ndongo') });
+    const levee = epreuve(4, 'ECO1401', { controlee: trace('M. Ndongo'), anonymatLeve: true });
+    const spy = setup([controlee, sansPointage, levee], {
+      [`POST /epreuves/${controlee.id}/lever-anonymat`]: {
+        session,
+        epreuves: [{ epreuveId: controlee.id, code: 'MAE1406', rattachees: 300, nonRattachees: 2 }],
+      },
+    });
+    await screen.findByText('Matière MAE1406');
+    expect(screen.getByText('Levé')).toBeInTheDocument();
+    expect(screen.getByText('Manque : contrôle, pointage des notes')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Lever' }));
+    const confirmation = (
+      await screen.findByRole('heading', { name: "Lever l'anonymat de la matière MAE1406" })
+    ).closest<HTMLElement>('[role="dialog"]')!;
+    fireEvent.change(within(confirmation).getByLabelText(/Motif/), {
+      target: { value: 'Délibération anticipée de la matière' },
+    });
+    fireEvent.change(within(confirmation).getByLabelText(/LEVER/), { target: { value: 'LEVER' } });
+    fireEvent.click(within(confirmation).getByRole('button', { name: "Lever l'anonymat de cette matière" }));
+    await waitFor(() =>
+      expect(posted(spy, `/epreuves/${controlee.id}/lever-anonymat`)).toEqual([
+        { motif: 'Délibération anticipée de la matière', confirmation: 'LEVER', version: 3 },
+      ]),
+    );
+  });
+
+  it('a refused control (409 SAISIE_INCOMPLETE) lists each épreuve with its reasons', async () => {
+    setup([prete], {
+      [`POST /sessions/${SESSION}/controler`]: {
+        __status: 409,
+        code: 'SAISIE_INCOMPLETE',
+        message: 'Le contrôle est impossible : des épreuves ne sont pas complètes.',
+        params: {
+          epreuves: [
+            {
+              epreuveId: prete.id,
+              code: 'MAE1406',
+              copies: 302,
+              presents: 300,
+              ecart: 2,
+              motifs: ['ECART_PRESENTS_COPIES'],
+            },
+          ],
+        },
+      },
+    });
+    fireEvent.click(await screen.findByRole('button', { name: /Marquer contrôlée l'épreuve prête/ }));
+    expect(await screen.findByText('Le contrôle est impossible pour ces épreuves')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /Écart entre le nombre de présents et le nombre de copies \(copies 302, présents 300, écart 2\)/,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('presents column: the gap with the copies is shown on the épreuve', async () => {
+    setup([epreuve(1, 'MAE1406', { compteurs: { ...prete.compteurs, presents: 300, ecart: 2 } }), sansPointage]);
+    await screen.findByText('Matière MAE1406');
+    expect(screen.getByText('Écart +2')).toBeInTheDocument();
+    expect(screen.getByText('Non saisi')).toBeInTheDocument();
+  });
+
+  it('a lifted épreuve offers a correction request instead of "Renvoyer en saisie"', async () => {
+    const levee = epreuve(4, 'ECO1401', { controlee: trace('M. Ndongo'), anonymatLeve: true });
+    setup([levee], { [`GET /epreuves/${levee.id}/copies`]: [copie] }, RE, `?epreuve=${levee.id}`);
+    const modal = await screen.findByRole('dialog');
+    expect(within(modal).queryByRole('button', { name: 'Renvoyer en saisie' })).not.toBeInTheDocument();
+    fireEvent.click(within(modal).getByRole('button', { name: 'Demander une correction' }));
+    expect(await screen.findByRole('radio', { name: 'Note d’examen' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'En-tête de copie' })).toBeInTheDocument();
   });
 
   it('detail: the lifting of a matière is disabled until it is checked with both checks done', async () => {

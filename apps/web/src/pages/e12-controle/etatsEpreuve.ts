@@ -64,3 +64,36 @@ export function blocagesLevee(epreuves: Epreuve[], session: Session | undefined)
     aucune: actives.length === 0,
   };
 }
+
+/** What the anonymity of one épreuve still needs: the épreuve checked and the two checks of RG-31. */
+export type ManqueLevee = 'controle' | 'associations' | 'notes';
+
+/**
+ * Anonymity column of É-12: lifted, ready to lift, or what is missing (checked, associations checked, marks
+ * checked), from `notesValidees` (served as `controlee`), `associationsPointees`, `notesPointees`, `anonymatLeve`.
+ */
+export function etatAnonymat(e: Epreuve): { statut: 'LEVE' | 'PRETE' | 'MANQUE'; manques: ManqueLevee[] } {
+  if (e.anonymatLeve) return { statut: 'LEVE', manques: [] };
+  const manques: ManqueLevee[] = [];
+  if (!e.controlee) manques.push('controle');
+  if (!e.associationsPointees) manques.push('associations');
+  if (!e.notesPointees) manques.push('notes');
+  return { statut: manques.length === 0 ? 'PRETE' : 'MANQUE', manques };
+}
+
+/** One épreuve of a 409 `SAISIE_INCOMPLETE` answer to `POST /sessions/{id}/controler` (`params.epreuves`). */
+export type EpreuveIncomplete = {
+  epreuveId: string;
+  code: string;
+  copies: number;
+  presents: number | null;
+  ecart: number | null;
+  motifs: string[];
+};
+
+/** Épreuves listed by a refused control, or an empty list when the error is another one. */
+export function epreuvesIncompletes(error: unknown): EpreuveIncomplete[] {
+  if (!error || typeof error !== 'object' || !('code' in error) || error.code !== 'SAISIE_INCOMPLETE') return [];
+  const params = 'params' in error ? (error.params as { epreuves?: unknown } | undefined) : undefined;
+  return Array.isArray(params?.epreuves) ? (params.epreuves as EpreuveIncomplete[]) : [];
+}

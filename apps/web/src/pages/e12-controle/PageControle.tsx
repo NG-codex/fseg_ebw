@@ -28,7 +28,14 @@ import { useAnnee } from '../../context/annee';
 import { useDroits } from '../../droits/useDroits';
 import { PageHeader } from '../../layout/PageHeader';
 import { ETATS_PERMIS, etatPermis } from '../e10-en-tetes/useEpreuveCourante';
-import { blocageControle, deuxPointages, resumeSession } from './etatsEpreuve';
+import { ConfirmationLeveeMatiere } from './ConfirmationLeveeMatiere';
+import {
+  blocageControle,
+  deuxPointages,
+  epreuvesIncompletes,
+  resumeSession,
+  type EpreuveIncomplete,
+} from './etatsEpreuve';
 import { FenetreCorrectionNote } from './FenetreCorrectionNote';
 import { FenetreEpreuve } from './FenetreEpreuve';
 import classes from './PageControle.module.css';
@@ -62,6 +69,9 @@ export function PageControle() {
   );
   const imprimer = useCommanderListe();
   const [impression, setImpression] = useState<string | null>(null);
+  // Épreuve whose anonymity is being lifted from the table, and épreuves listed by a refused control (409).
+  const [aLever, setALever] = useState<Epreuve | null>(null);
+  const [incompletes, setIncompletes] = useState<EpreuveIncomplete[]>([]);
   const transitions = useTransitionsSession(sessionId);
   const detail = useUrlModal('epreuve');
   const correction = useUrlModal('corriger');
@@ -89,12 +99,15 @@ export function PageControle() {
   };
   // One épreuve at a time (`POST /sessions/{id}/controler` with its id), each answer carrying the new session version.
   const controler = async (ids: string[]) => {
+    setIncompletes([]);
     try {
       let version = session?.version;
       for (const epreuveId of ids) version = (await transitions.controler.mutateAsync({ epreuveId, version })).version;
       notifySuccess(t('e12.notifications.controlees', { count: ids.length }));
     } catch (e) {
-      notifyError(e);
+      const liste = epreuvesIncompletes(e);
+      if (liste.length > 0) setIncompletes(liste);
+      else notifyError(e);
     }
   };
 
@@ -152,13 +165,30 @@ export function PageControle() {
         <Banner tone="danger">{errorMessage(sessionQuery.error ?? epreuvesQuery.error)}</Banner>
       ) : (
         <>
+          {incompletes.length > 0 && (
+            <Banner tone="danger" title={t('e12.incompletes.titre')}>
+              <ul className={classes.incompletes}>
+                {incompletes.map((e) => (
+                  <li key={e.epreuveId}>
+                    <span className="fseg-code">{e.code}</span>
+                    {' : '}
+                    {e.motifs.map((m) => t(`erreurs.epreuve.incompletude.${m}`)).join(' ; ')}
+                    {e.motifs.includes('ECART_PRESENTS_COPIES') &&
+                      ` (${t('e12.incompletes.chiffres', { copies: e.copies, presents: e.presents ?? '—', ecart: e.ecart ?? '—' })})`}
+                  </li>
+                ))}
+              </ul>
+            </Banner>
+          )}
           <TableauEpreuves
             epreuves={epreuves}
             loading={false}
             onOuvrir={controle ? (e) => detail.open(e.id) : undefined}
             onImprimer={can('F-24') ? imprimerListe : undefined}
             impressionEnCours={impression}
+            onLever={can('F-26', 'E') ? setALever : undefined}
           />
+          {aLever && <ConfirmationLeveeMatiere epreuve={aLever} opened onClose={() => setALever(null)} />}
           <PiedLevee session={session} epreuves={epreuves} />
 
           {epreuve && copieCorrigee ? (

@@ -1,6 +1,6 @@
 import type { CopieDetaillee, EnTeteSaisi, Epreuve, InscritEpreuve, Session } from '@fseg/contrats';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { mockApi, renderWithProviders, testMoi, type MockResponses } from '../../test/render';
 import { effectifPlage, horsPlages } from './controlesEnTete';
 import { PageEnTetes } from './PageEnTetes';
@@ -333,5 +333,119 @@ describe('É-10 Saisie des en-têtes de copies', { timeout: 60_000 }, () => {
     expect(horsPlages('0457', plages)).toBe(false);
     expect(horsPlages('AN-1', plages)).toBe(false);
     expect(horsPlages('0400', [])).toBe(false);
+  });
+});
+
+describe('É-10 Nombre de présents et feuille de présence (RG-56)', { timeout: 60_000 }, () => {
+  const EDITION = '00000000-0000-4000-8000-0000000000f1';
+  const saisiAvec = (presents: number) => ({
+    ...epreuve,
+    compteurs: { ...epreuve.compteurs, presents, ecart: epreuve.compteurs.copies - presents },
+    presents: { nombre: presents, reference: 'PV 12', saisiPar: 'OPERATEUR', saisiLe: '2027-01-15T10:00:00.000Z' },
+  });
+
+  it('"Terminer la saisie" waits for the number present, entered by PUT …/presents', async () => {
+    const puts: unknown[] = [];
+    setup({
+      [`PUT /epreuves/${EPREUVE}/presents`]: (body: unknown) => {
+        puts.push(body);
+        return saisiAvec(189);
+      },
+    });
+    expect(await screen.findByText('Copies 189 / présents : non saisi')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Terminer la saisie/ })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Saisir le nombre de présents' }));
+    const modal = await screen.findByRole('dialog');
+    fireEvent.change(within(modal).getByLabelText(/Nombre de présents/), { target: { value: '189' } });
+    fireEvent.change(within(modal).getByLabelText('Référence de la feuille de présence'), {
+      target: { value: 'PV 12' },
+    });
+    fireEvent.click(within(modal).getByRole('button', { name: 'Enregistrer' }));
+    await waitFor(() => expect(puts).toEqual([{ nombre: 189, reference: 'PV 12', version: 5 }]));
+  });
+
+  it('a gap between copies and students present is shown in red and blocks the end of the entry', async () => {
+    setup({ [`GET /sessions/${SESSION}/epreuves`]: [saisiAvec(190)] });
+    expect(await screen.findByText('Copies 189 / présents 190 (écart -1)')).toBeInTheDocument();
+    expect(screen.getByText('Écart -1')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Terminer la saisie/ })).toBeDisabled();
+  });
+
+  it('matching numbers: the chip is green and "Terminer la saisie" is enabled', async () => {
+    setup({ [`GET /sessions/${SESSION}/epreuves`]: [saisiAvec(189)] });
+    expect(await screen.findByText('Copies 189 / présents 189')).toBeInTheDocument();
+    expect(screen.getByText('Conforme')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Terminer la saisie/ })).toBeEnabled();
+  });
+
+  it('prints the attendance sheet of the épreuve when the catalogue offers it', async () => {
+    const commandes: unknown[] = [];
+    const { fetchSpy } = setup(
+      {
+        'GET /editions/catalogue': [{ type: 'FEUILLE_PRESENCE', parametres: [] }],
+        'POST /editions': (body: unknown) => {
+          commandes.push(body);
+          return { editionId: EDITION, tacheId: EDITION };
+        },
+        [`GET /editions/${EDITION}`]: { id: EDITION, fichierDisponible: true },
+        [`GET /editions/${EDITION}/fichier`]: {},
+      },
+      { ...OSE, 'F-44': ['L'] },
+    );
+    URL.createObjectURL = vi.fn(() => 'blob:feuille');
+    URL.revokeObjectURL = vi.fn();
+    fireEvent.click(await screen.findByRole('button', { name: 'Imprimer la feuille de présence' }));
+    await waitFor(() =>
+      expect(commandes).toEqual([
+        {
+          type: 'FEUILLE_PRESENCE',
+          parametres: { session: SESSION, epreuve: EPREUVE },
+          format: 'pdf',
+          langue: 'fr',
+          definitive: false,
+        },
+      ]),
+    );
+    await waitFor(() =>
+      expect(fetchSpy.mock.calls.map(([u]) => String(u))).toContain(`/api/v1/editions/${EDITION}/fichier`),
+    );
+  });
+
+  it('without the catalogue entry, no attendance-sheet button', async () => {
+    setup();
+    await screen.findByText('Copies 189 / présents : non saisi');
+    expect(screen.queryByRole('button', { name: 'Imprimer la feuille de présence' })).not.toBeInTheDocument();
+  });
+
+  it('once the entry is finished, a header is corrected by a request (RG-57)', async () => {
+    const depots: unknown[] = [];
+    setup({
+      [`GET /sessions/${SESSION}/epreuves`]: [
+        { ...saisiAvec(189), enTetesTermines: { le: '2027-01-15T10:00:00.000Z', par: 'OPERATEUR' } },
+      ],
+      'POST /demandes-correction': (body: unknown) => {
+        depots.push(body);
+        return { numero: 'DC-2027-0001' };
+      },
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Demander une correction' }));
+    const modal = await screen.findByRole('dialog');
+    fireEvent.change(within(modal).getByLabelText(/N° d’anonymat de la copie/), { target: { value: '0589' } });
+    fireEvent.change(within(modal).getByLabelText('Matricule à rattacher'), { target: { value: '26em0137a' } });
+    fireEvent.change(within(modal).getByLabelText(/Motif/), {
+      target: { value: 'Matricule mal recopié sur la copie' },
+    });
+    fireEvent.click(within(modal).getByRole('button', { name: 'Déposer la demande' }));
+    await waitFor(() =>
+      expect(depots).toEqual([
+        {
+          objet: 'EN_TETE',
+          epreuveId: EPREUVE,
+          numeroAnonymat: '0589',
+          matricule: '26EM0137A',
+          motif: 'Matricule mal recopié sur la copie',
+        },
+      ]),
+    );
   });
 });

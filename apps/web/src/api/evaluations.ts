@@ -16,6 +16,7 @@ import {
   type LeveeAnonymatResultat,
   type LigneNoteTd,
   type ListeMatieresTdRequete,
+  type PresentsSaisie,
   type MatiereTd,
   type SaisieNote,
   type SaisieNoteTd,
@@ -84,6 +85,34 @@ export function useCommanderListe() {
       const langue = i18n.language === 'en' ? 'en' : 'fr';
       const { editionId } = await api.post<EditionCreee>('/editions', { type, parametres, langue });
       return attendreEtTelecharger(editionId, `${type.toLowerCase()}.pdf`);
+    },
+  });
+}
+
+/**
+ * `POST /editions` FEUILLE_PRESENCE (attendance sheet of an épreuve, decision of 18/12/2026): PDF in the language of
+ * the screen, not final, then download as for the control lists. Produced only by the accounts whose catalogue
+ * (`GET /editions/catalogue`) offers it.
+ */
+export function useImprimerFeuillePresence() {
+  return useMutation({
+    mutationFn: async ({
+      epreuve,
+      salle,
+    }: {
+      epreuve: Pick<Epreuve, 'id' | 'sessionId' | 'codeMatiere'>;
+      salle?: string;
+    }) => {
+      const langue = i18n.language === 'en' ? 'en' : 'fr';
+      const parametres = { session: epreuve.sessionId, epreuve: epreuve.id, ...(salle ? { salle } : {}) };
+      const { editionId } = await api.post<EditionCreee>('/editions', {
+        type: 'FEUILLE_PRESENCE',
+        parametres,
+        format: 'pdf',
+        langue,
+        definitive: false,
+      });
+      return attendreEtTelecharger(editionId, `feuille-presence-${epreuve.codeMatiere}.pdf`);
     },
   });
 }
@@ -279,6 +308,20 @@ export function useRattacherCopie(epreuve: Epreuve | undefined, anneeId: string 
     },
     onSuccess: () =>
       Promise.all([invalidate(epreuve), client.invalidateQueries({ queryKey: evaluationsKeys.copies(epreuve?.id) })]),
+  });
+}
+
+/**
+ * `PUT /epreuves/{id}/presents` (F-20 E, RG-56): number of students present, read on the attendance sheet, and its
+ * reference. A gap with the number of copies blocks the end of the header entry; a change after "Terminer"
+ * reopens the header entry (server).
+ */
+export function useSaisirPresents(epreuve: Epreuve | undefined) {
+  const invalidate = useInvalidateEpreuve();
+  return useMutation({
+    mutationFn: (body: Omit<PresentsSaisie, 'version'>) =>
+      api.put<Epreuve>(`/epreuves/${epreuve?.id}/presents`, { ...body, version: epreuve?.version }),
+    onSuccess: () => invalidate(epreuve),
   });
 }
 

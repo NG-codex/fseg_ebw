@@ -179,3 +179,9 @@
   font-size: 12px;
   line-height: 18px;
 }
+
+/* Épreuves refused by the control (409 SAISIE_INCOMPLETE), one line each with its reasons. */
+.incompletes {
+  margin: 0;
+  padding-left: 18px;
+}

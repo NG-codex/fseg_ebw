@@ -1431,7 +1431,8 @@
     },
     "autorisations": "Permission to sit exams",
     "moratoires": "Payment extensions",
-    "imports": "Imports"
+    "imports": "Imports",
+    "demandesCorrection": "Correction requests"
   },
   "etatsSession": {
     "OUVERTE": "Open",
@@ -3183,6 +3184,36 @@
     "sousTitre": {
       "attente": "Each detached header receives its anonymity number and the matricule written by the student.",
       "compteurs": "Headers entered: {{saisis}} of {{inscrits}} registered; still to enter: {{restants}}."
+    },
+    "presents": {
+      "titre": "Students present",
+      "nonSaisi": "Not entered",
+      "accord": "Matching",
+      "ecart": "Gap {{ecart}}",
+      "chiffres": "Copies: {{copies}} / present: {{presents}}",
+      "puce": "Copies {{copies}} / present {{presents}}",
+      "puceEcart": "Copies {{copies}} / present {{presents}} (gap {{ecart}})",
+      "puceNonSaisi": "Copies {{copies}} / present: not entered",
+      "saisiPar": "Sheet {{reference}}, entered by {{nom}} on {{date}}.",
+      "ecartBloquant": "As long as the number of copies differs from the number of students present, the entry cannot be finished: check the headers or the number present.",
+      "saisir": "Enter the number present",
+      "modifier": "Change the number present",
+      "imprimerFeuille": "Print the attendance sheet",
+      "feuilleTelechargee": "Attendance sheet downloaded.",
+      "feuilleEnPreparation": "The attendance sheet is being prepared: you will find it in the documents centre.",
+      "fenetreTitre": "Students present – {{code}}",
+      "texte": "Copy the number of students present from the attendance sheet or the invigilation report. It will be compared with the {{copies}} copies entered.",
+      "rouvre": "The header entry is finished: changing this number will reopen it, and the control list will have to be printed again.",
+      "nombre": "Number of students present",
+      "nombreInvalide": "Enter a whole number, 0 or more.",
+      "reference": "Reference of the attendance sheet",
+      "referenceExemple": "E.g. room A sheet, report no. 12",
+      "enregistrer": "Save",
+      "enregistre": "Number of students present saved.",
+      "raisons": {
+        "nonSaisis": "First enter the number of students present read on the attendance sheet.",
+        "ecart": "The number of copies ({{copies}}) does not match the number of students present ({{presents}}): correct the headers or the number present."
+      }
     }
   },
   "e11": {
@@ -3311,7 +3342,9 @@
       "anonymat": "Anonymous no.",
       "note": "Mark /20",
       "versions": "Versions",
-      "signalement": "Flag"
+      "signalement": "Flag",
+      "presents": "Present",
+      "etatAnonymat": "Anonymity"
     },
     "pointage": {
       "aPointer": "To check",
@@ -3337,7 +3370,7 @@
       "renvoyer": "Send back to entry",
       "corriger": "Correct",
       "pointerNotes": "Check the marks against the report sheet",
-      "lever": "Lift anonymity"
+      "lever": "Lift all ready exams"
     },
     "raisons": {
       "controle": {
@@ -3423,6 +3456,25 @@
         "nonControlee": "First mark this exam as checked.",
         "sansPointages": "Both checks of this exam (headers and marks) must be done."
       }
+    },
+    "presents": {
+      "nonSaisi": "Not entered",
+      "ecart": "Gap {{ecart}}"
+    },
+    "anonymat": {
+      "LEVE": "Lifted",
+      "PRETE": "Ready",
+      "lever": "Lift",
+      "manque": "Missing: {{liste}}",
+      "manques": {
+        "controle": "check",
+        "associations": "header check",
+        "notes": "mark check"
+      }
+    },
+    "incompletes": {
+      "titre": "These exams cannot be checked",
+      "chiffres": "copies {{copies}}, present {{presents}}, gap {{ecart}}"
     }
   },
   "e03": {
@@ -4852,5 +4904,112 @@
       "annuler": "Cancel the request"
     },
     "recalculRequis": "Applied after the calculation: run the session calculation again."
+  },
+  "e30": {
+    "titre": "Correction requests",
+    "sousTitreAttente": "The requests you filed and those you may handle.",
+    "sousTitre_one": "{{count}} request shown, {{enAttente}} pending.",
+    "sousTitre_other": "{{count}} requests shown, {{enAttente}} pending.",
+    "objetsCourts": {
+      "EN_TETE": "Copy header",
+      "NOTE_EXAMEN": "Exam mark",
+      "NOTE_TD": "TD mark",
+      "MAQUETTE": "Curriculum",
+      "ETABLISSEMENT": "Institution"
+    },
+    "colonnes": {
+      "numero": "Number",
+      "date": "Date",
+      "objet": "Subject",
+      "valeurs": "Current / proposed",
+      "demandePar": "Requested by",
+      "statut": "Status"
+    },
+    "filtres": {
+      "statut": "Status",
+      "tousStatuts": "All statuses",
+      "objet": "Subject",
+      "tousObjets": "All subjects",
+      "mien": "My requests only"
+    },
+    "liste": {
+      "titre": "Requests",
+      "compte_one": "{{count}} request",
+      "compte_other": "{{count}} requests",
+      "numero": "no. {{numero}}",
+      "recalcul": "Recalculation needed"
+    },
+    "vide": {
+      "titre": "No request",
+      "texte": "A request is filed from the entry screen, once the direct correction is no longer possible (entry finished, exam checked or anonymity lifted)."
+    },
+    "valeurs": {
+      "numeroAnonymat": "Anonymity no.",
+      "matricule": "Student number",
+      "note": "Mark",
+      "absent": "Absent",
+      "presenceParticipation": "Attendance and participation",
+      "controleContinu": "Continuous assessment",
+      "total": "TD mark"
+    },
+    "creation": {
+      "deposer": "File the request",
+      "depuisSaisie": "From the entry screen",
+      "champInvalide": "Invalid value.",
+      "aide": {
+        "EN_TETE": "Name the copy by its anonymity number, then the student number to link or the anonymity number to keep. The examinations officer will apply the correction.",
+        "NOTE_EXAMEN": "Name the copy by its anonymity number (never by the student’s name), then the mark to keep or “Absent”. The examinations officer will apply the correction.",
+        "NOTE_TD": "Choose the student and enter the values to keep; a field left empty is unchanged. The examinations officer will apply the correction.",
+        "MAQUETTE": "Describe the item of the curriculum to correct and the expected correction. The registrar will make it in the curriculum screen, then mark the request handled.",
+        "ETABLISSEMENT": "Describe the item of the institution’s identity to correct and the expected correction. The registrar will make it in the institution screen, then mark the request handled."
+      }
+    },
+    "champs": {
+      "numeroAnonymat": "Anonymity no. of the copy",
+      "matricule": "Student number to link",
+      "nouveauNumeroAnonymat": "Anonymity no. to keep",
+      "note": "Proposed mark",
+      "absent": "Absent from the exam",
+      "etudiant": "Student",
+      "aucunEtudiant": "No matching student.",
+      "presenceParticipation": "Proposed attendance and participation",
+      "controleContinu": "Proposed continuous assessment",
+      "videInchange": "Leave empty a value that does not change.",
+      "cible": "Item to correct",
+      "cibleExemple": {
+        "MAQUETTE": "E.g. UE ECO101, title",
+        "ETABLISSEMENT": "E.g. postal address"
+      },
+      "valeurProposee": "Expected correction",
+      "pieceReference": "Reference of the supporting document",
+      "pieceAide": "Optional: report, mark sheet, letter…"
+    },
+    "notifications": {
+      "deposee": "Request {{numero}} filed.",
+      "appliquer": "Request {{numero}} applied.",
+      "traiter": "Request {{numero}} marked handled.",
+      "refuser": "Request {{numero}} refused.",
+      "annuler": "Request {{numero}} cancelled."
+    },
+    "detail": {
+      "titre": "Request {{numero}}",
+      "chargement": "Correction request",
+      "cible": "Subject of the request",
+      "avant": "Current value",
+      "apres": "Proposed value",
+      "motif": "Reason",
+      "piece": "Supporting document",
+      "demande": "Filed",
+      "decision": "Decision",
+      "parLe": "by {{nom}} on {{date}}",
+      "commentaire": "Comment",
+      "commentaireAide": "Optional to apply or mark handled, required to refuse (at least 10 characters).",
+      "corrigerAilleurs": "First make the correction in the screen concerned, then mark the request handled.",
+      "ouvrir": {
+        "MAQUETTE": "Open the curricula",
+        "ETABLISSEMENT": "Open the institution"
+      },
+      "versRequetes": "The final report of the session is issued: the correction must now go through a request of the student."
+    }
   }
 }

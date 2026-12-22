@@ -49,3 +49,10 @@ Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, ti
 - **Détail d'une épreuve** : il lit la correspondance (F-20 V), chargée à l'ouverture et journalisée par le serveur. Il montre la note et le numéro de version de chaque copie. **Manque du serveur** : l'historique des versions d'une note n'est pas servi, seul le numéro de version s'affiche.
 - **Correction d'une note** : `PUT /copies/{id}/note` exige F-23 E, que le responsable des examens n'a pas. Le bouton « Corriger » n'apparaît qu'avec ce droit ; sinon l'épreuve est renvoyée en saisie et la note se corrige dans É-11.
 - **Filtre par formation** : une épreuve nomme ses formations (« L1 SEG ») ; le filtre du sélecteur compare ce libellé.
+
+## Réalisation de l'interface : présents, levée par matière, demande de correction (22/12/2026)
+- **Colonne « Présents »** : nombre de présents de l'épreuve, badge rouge « Écart ±n » quand il diffère des copies, « Non saisi » sinon.
+- **Colonne « Anonymat »** : « Levé » ; « Prête » avec un bouton « Lever » (F-26 E) qui ouvre la confirmation sensible de la levée de la matière (motif et mot « LEVER ») ; ou ce qui manque (« contrôle », « pointage des en-têtes », « pointage des notes »). Le serveur décide (409 `CONTROLE_MANQUANT` affiché).
+- **Bouton de session** : « Lever toutes les épreuves prêtes » (même route `POST /sessions/{id}/lever-anonymat`).
+- **Contrôle refusé** (409 `SAISIE_INCOMPLETE`) : encadré listant chaque épreuve avec ses motifs (`erreurs.epreuve.incompletude.*`) et, pour un écart, les copies, les présents et l'écart.
+- **Détail d'une épreuve** : puce « copies / présents », bouton de la feuille de présence (si le catalogue l'offre) ; épreuve levée : plus de « Renvoyer en saisie », mais « Demander une correction » (note d'examen ou en-tête de copie, É-30) au droit F-25 V.

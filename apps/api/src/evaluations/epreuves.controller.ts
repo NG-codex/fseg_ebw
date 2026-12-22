@@ -1,4 +1,5 @@
-// Épreuves d'une session, en-têtes et notes par anonymat (É-10, É-11, É-12 ; contrat de l'interface § 2.6).
+// Épreuves d'une session, en-têtes et notes par anonymat, cohérence des effectifs (É-10, É-11, É-12 ; RG-58 ;
+// contrat de l'interface § 2.6).
 // Les droits sont ceux de la table des états (sessions.etats.ts), vérifiée par un test.
 import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Put, Query } from '@nestjs/common';
 import {
@@ -11,11 +12,13 @@ import {
   PointageNotesSchema,
   PresentsSaisieSchema,
   TerminerSaisieSchema,
+  type CoherenceEpreuve,
   type CopieDetaillee,
   type CopieMasquee,
   type EnTeteSaisi,
   type EnTeteSaisie,
   type Epreuve,
+  type EtudiantSansEnTete,
   type InscritEpreuve,
   type Intervalle,
   type LeveeAnonymatResultat,
@@ -26,6 +29,7 @@ import {
 import { corps } from '../commun/validation.js';
 import { Droit } from '../comptes/droits.js';
 import { SessionsService } from '../sessions/sessions.service.js';
+import { CoherenceService } from './coherence.service.js';
 import { EvaluationsService } from './evaluations.service.js';
 
 @Controller()
@@ -33,6 +37,7 @@ export class EpreuvesController {
   constructor(
     private readonly evaluations: EvaluationsService,
     private readonly sessions: SessionsService,
+    private readonly coherence: CoherenceService,
   ) {}
 
   @Get('sessions/:id/epreuves')
@@ -45,6 +50,27 @@ export class EpreuvesController {
   @Droit('F-28', 'L')
   lire(@Param('id', ParseUUIDPipe) id: string): Promise<Epreuve> {
     return this.evaluations.lireEpreuve(id);
+  }
+
+  // Cohérence des effectifs (RG-58) : inscrits, solvables, présents, copies, en-têtes ; quatre contrôles et la suite
+  // à donner aux copies sans étudiant. Des nombres et des codes seulement (schéma strict CoherenceEpreuveSchema).
+  @Get('sessions/:id/coherence')
+  @Droit('F-28', 'L')
+  coherenceSession(@Param('id', ParseUUIDPipe) id: string): Promise<CoherenceEpreuve[]> {
+    return this.coherence.deSession(id);
+  }
+
+  @Get('epreuves/:id/coherence')
+  @Droit('F-28', 'L')
+  coherenceEpreuve(@Param('id', ParseUUIDPipe) id: string): Promise<CoherenceEpreuve> {
+    return this.coherence.deEpreuve(id);
+  }
+
+  // Inscrits attendus sans en-tête rattaché (RG-58) : identités pour le rattachement, aucun numéro d'anonymat.
+  @Get('epreuves/:id/sans-en-tete')
+  @Droit('F-20', 'L')
+  sansEnTete(@Param('id', ParseUUIDPipe) id: string): Promise<EtudiantSansEnTete[]> {
+    return this.coherence.sansEnTete(id);
   }
 
   @Put('epreuves/:id/intervalle')

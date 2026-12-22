@@ -1,7 +1,8 @@
-import type { CopieDetaillee, Epreuve, LeveeAnonymatResultat, Session } from '@fseg/contrats';
+import type { CoherenceEpreuve, CopieDetaillee, Epreuve, LeveeAnonymatResultat, Session } from '@fseg/contrats';
 import { Button, TextInput } from '@mantine/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { estDetaillee, useCopies, useLeverAnonymatEpreuve, usePointageNotes } from '../../api/evaluations';
 import { ActionDesactivee } from '../../components/ActionDesactivee';
 import { Banner } from '../../components/Banner';
@@ -14,13 +15,17 @@ import { StatusBadge } from '../../components/StatusBadge';
 import { formatDate, formatNote, localized } from '../../i18n/formats';
 import { useDroits } from '../../droits/useDroits';
 import { BadgesSignalement } from '../e10-en-tetes/BadgesSignalement';
+import { ControlesEffectifs } from '../e10-en-tetes/ControlesEffectifs';
 import { signalementsCopie } from '../e10-en-tetes/controlesEnTete';
+import { bilanEffectifs } from '../e10-en-tetes/effectifs';
 import { ETATS_PERMIS, etatPermis } from '../e10-en-tetes/useEpreuveCourante';
 import { blocageControle, blocageLeveeEpreuve } from './etatsEpreuve';
 import classes from './PageControle.module.css';
 
 type Props = {
   epreuve: Epreuve | undefined;
+  /** Coherence of the numbers of the épreuve (RG-58); absent: not read or not loaded. */
+  coherence?: CoherenceEpreuve;
   session: Session | undefined;
   onClose: () => void;
   onControler: (epreuve: Epreuve) => void;
@@ -33,10 +38,12 @@ type Props = {
  * Detail of an épreuve for the examinations officer (fiche É-12): anomalies, anonymity number + mark + versions,
  * the check of the marks against the teacher's report sheet (RG-31), and the actions on the épreuve, among which the
  * lifting of the anonymity of this matière alone (F-26 E, once checked with both checks done). The copies come
- * from the correspondence (F-20 V), loaded when the detail opens: the server journals that consultation.
+ * from the correspondence (F-20 V), loaded when the detail opens: the server journals that consultation. The numbers
+ * of the épreuve are compared in a block (RG-58) which names no student: a copy is linked on the headers screen.
  */
 export function FenetreEpreuve({
   epreuve,
+  coherence,
   session,
   onClose,
   onControler,
@@ -170,6 +177,26 @@ export function FenetreEpreuve({
             sansNote: epreuve.compteurs.sansNote,
           })}
         </p>
+
+        {coherence && (
+          <section className={classes.bloc} aria-label={t('e12.effectifs.titre')}>
+            <h3 className={classes.blocTitre}>{t('e12.effectifs.titre')}</h3>
+            <ControlesEffectifs coherence={coherence} peutRattacher={can('F-20', 'V')} />
+            {can('F-20') &&
+              (bilanEffectifs(coherence).alertes > 0 || coherence.identification.resolution !== 'AUCUNE') && (
+                <div>
+                  <Button
+                    component={Link}
+                    to={`/sessions/${epreuve.sessionId}/epreuves/${epreuve.id}/anonymats`}
+                    variant="default"
+                    leftSection={<Icon name="badge" size={18} />}
+                  >
+                    {t('e12.effectifs.ouvrirEnTetes')}
+                  </Button>
+                </div>
+              )}
+          </section>
+        )}
 
         <section className={classes.bloc} aria-label={t('e12.detail.pointages')}>
           <h3 className={classes.blocTitre}>{t('e12.detail.pointages')}</h3>

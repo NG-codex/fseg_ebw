@@ -1,4 +1,4 @@
-import type { CopieDetaillee, Epreuve } from '@fseg/contrats';
+import type { CoherenceEpreuve, CopieDetaillee, Epreuve } from '@fseg/contrats';
 
 /** Flags of a copy header (RG-39): saved, but to be checked. */
 export type SignalementEnTete = 'NON_AUTORISE' | 'MATRICULE_INCONNU' | 'HORS_PLAGE';
@@ -33,13 +33,17 @@ export const signalementsCopie = (
 ];
 
 /**
- * Counters of the anomaly panel, from the counters of the épreuve: students of the matière without a linked header
- * (registered minus linked headers), copies without authorisation, unlinked headers.
+ * Counters of the anomaly panel: expected students without a linked header, copies without authorisation, unlinked
+ * headers. The first one comes from the coherence of the épreuve when it is known (RG-58: the expected students are
+ * those of the attendance sheet, the admitted ones in a resit session); otherwise it is derived from the counters of
+ * the épreuve (registered minus linked headers).
  */
-export function anomaliesEpreuve(epreuve: Epreuve) {
+export function anomaliesEpreuve(epreuve: Epreuve, coherence?: CoherenceEpreuve) {
   const { copies, nonRattachees, sansAutorisation } = epreuve.compteurs;
   return {
-    sansEnTete: Math.max(0, epreuve.inscrits - (copies - nonRattachees)),
+    sansEnTete: coherence
+      ? coherence.identification.candidats
+      : Math.max(0, epreuve.inscrits - (copies - nonRattachees)),
     sansAutorisation,
     nonRattaches: nonRattachees,
   };

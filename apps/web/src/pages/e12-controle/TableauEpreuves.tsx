@@ -1,4 +1,4 @@
-import type { Epreuve } from '@fseg/contrats';
+import type { CoherenceEpreuve, Epreuve } from '@fseg/contrats';
 import { Button } from '@mantine/core';
 import type { ColumnDef } from '@tanstack/react-table';
 import { useMemo } from 'react';
@@ -7,6 +7,7 @@ import { Icon } from '../../components/Icon';
 import { StatusBadge, type Tone } from '../../components/StatusBadge';
 import { TableauListe } from '../../components/TableauListe';
 import { formatDate, localized } from '../../i18n/formats';
+import { aTrancher, bilanEffectifs } from '../e10-en-tetes/effectifs';
 import { nombreAnomalies, statutEpreuve, type StatutEpreuve } from './etatsEpreuve';
 import classes from './PageControle.module.css';
 
@@ -20,6 +21,8 @@ const TONS: Record<StatutEpreuve, Tone> = {
 
 type Props = {
   epreuves: Epreuve[];
+  /** Coherence of the numbers per épreuve (RG-58, `GET /sessions/{id}/coherence`); absent: not read or not loaded. */
+  coherences?: ReadonlyMap<string, CoherenceEpreuve>;
   loading: boolean;
   /** Opens the detail of an épreuve (control right only: it shows the marks). */
   onOuvrir?: (epreuve: Epreuve) => void;
@@ -30,9 +33,10 @@ type Props = {
 
 /**
  * Épreuves of the session (mockup V30): counters, the two checks of RG-31 with date and author, status and the
- * anonymity number + mark list. No identity is shown in this table.
+ * anonymity number + mark list. The status also flags the épreuves whose numbers do not match (RG-58): alerts, a
+ * copy the examinations officer has to decide on, a student proposed. No identity is shown in this table.
  */
-export function TableauEpreuves({ epreuves, loading, onOuvrir, onImprimer, impressionEnCours }: Props) {
+export function TableauEpreuves({ epreuves, coherences, loading, onOuvrir, onImprimer, impressionEnCours }: Props) {
   const { t } = useTranslation();
   const columns = useMemo<ColumnDef<Epreuve, unknown>[]>(() => {
     const pointe = (fait: boolean, haut: string, bas: string) => (
@@ -111,10 +115,19 @@ export function TableauEpreuves({ epreuves, loading, onOuvrir, onImprimer, impre
         cell: ({ row: { original: e } }) => {
           const statut = statutEpreuve(e);
           const anomalies = nombreAnomalies(e);
+          const coherence = coherences?.get(e.id);
+          const alertes = coherence ? bilanEffectifs(coherence).alertes : 0;
           return (
             <span className={classes.etat}>
               <StatusBadge tone={TONS[statut]}>{t(`e12.statuts.${statut}`)}</StatusBadge>
               {anomalies > 0 && <StatusBadge tone="danger">{t('e12.anomalies', { count: anomalies })}</StatusBadge>}
+              {alertes > 0 && <StatusBadge tone="danger">{t('e12.effectifs.alertes', { count: alertes })}</StatusBadge>}
+              {coherence && aTrancher(coherence) && (
+                <StatusBadge tone="warning">{t('e12.effectifs.aTrancher')}</StatusBadge>
+              )}
+              {coherence?.identification.resolution === 'PROPOSITION' && (
+                <StatusBadge tone="info">{t('e12.effectifs.proposition')}</StatusBadge>
+              )}
             </span>
           );
         },
@@ -142,7 +155,7 @@ export function TableauEpreuves({ epreuves, loading, onOuvrir, onImprimer, impre
         ),
       });
     return colonnes;
-  }, [t, onImprimer, impressionEnCours]);
+  }, [t, coherences, onImprimer, impressionEnCours]);
 
   return (
     <TableauListe

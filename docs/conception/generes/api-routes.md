@@ -47,6 +47,7 @@
 | GET | `/api/v1/enseignants/:id` | F-49 (L) | apps/api/src/enseignants/enseignants.controller.ts |
 | PATCH | `/api/v1/enseignants/:id` | F-49 (E) | apps/api/src/enseignants/enseignants.controller.ts |
 | GET | `/api/v1/epreuves/:id` | F-28 (L) | apps/api/src/evaluations/epreuves.controller.ts |
+| GET | `/api/v1/epreuves/:id/coherence` | F-28 (L) | apps/api/src/evaluations/epreuves.controller.ts |
 | GET | `/api/v1/epreuves/:id/copies` | F-20 (L) | apps/api/src/evaluations/epreuves.controller.ts |
 | POST | `/api/v1/epreuves/:id/copies` | F-20 (E) | apps/api/src/evaluations/epreuves.controller.ts |
 | GET | `/api/v1/epreuves/:id/inscrits` | F-20 (E) | apps/api/src/evaluations/epreuves.controller.ts |
@@ -56,6 +57,7 @@
 | POST | `/api/v1/epreuves/:id/pointage-associations` | F-25 (E) | apps/api/src/evaluations/epreuves.controller.ts |
 | POST | `/api/v1/epreuves/:id/pointage-notes` | F-25 (V) | apps/api/src/evaluations/epreuves.controller.ts |
 | PUT | `/api/v1/epreuves/:id/presents` | F-20 (E) | apps/api/src/evaluations/epreuves.controller.ts |
+| GET | `/api/v1/epreuves/:id/sans-en-tete` | F-20 (L) | apps/api/src/evaluations/epreuves.controller.ts |
 | POST | `/api/v1/epreuves/:id/terminer-en-tetes` | F-20 (E) | apps/api/src/evaluations/epreuves.controller.ts |
 | POST | `/api/v1/epreuves/:id/terminer-notes` | F-23 (E) | apps/api/src/evaluations/epreuves.controller.ts |
 | GET | `/api/v1/etablissement` | F-57 (L) | apps/api/src/etablissement/etablissement.controller.ts |
@@ -140,6 +142,7 @@
 | POST | `/api/v1/sessions` | F-76 (E) | apps/api/src/sessions/sessions.controller.ts |
 | GET | `/api/v1/sessions/:id` | F-28 (L) | apps/api/src/sessions/sessions.controller.ts |
 | POST | `/api/v1/sessions/:id/calculer` | F-27 (E) | apps/api/src/resultats/resultats.controller.ts |
+| GET | `/api/v1/sessions/:id/coherence` | F-28 (L) | apps/api/src/evaluations/epreuves.controller.ts |
 | POST | `/api/v1/sessions/:id/controler` | F-25 (V) | apps/api/src/sessions/sessions.controller.ts |
 | GET | `/api/v1/sessions/:id/epreuves` | F-28 (L) | apps/api/src/evaluations/epreuves.controller.ts |
 | POST | `/api/v1/sessions/:id/epreuves/generer` | F-76 (E) | apps/api/src/sessions/sessions.controller.ts |

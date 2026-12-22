@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.73 – document vivant (dépôt GitHub) |
+| Version | 0.74 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -48,6 +48,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 
 | Version | Date | Auteur | Objet |
 | --- | --- | --- | --- |
+| 0.74 | 22/12/2026 | PapsonBoyRaphael | Cohérence des effectifs d'une épreuve (RG-58, provisoire) : inscrits, solvables, présents, copies et en-têtes rattachés comparés sur É-10 et É-12 ; alertes sans nouveau blocage ; étudiant proposé pour une copie sans en-tête, arbitrage du responsable des examens à partir de deux ; saisie du nombre de présents à l'écran |
 | 0.73 | 22/12/2026 | PapsonBoyRaphael | Image de l'API : l'outil de migration installé par npm reprend toutes les versions imposées de `pnpm-workspace.yaml` (mysql2 vulnérable relevé par l'analyse Trivy sur main) |
 | 0.72 | 22/12/2026 | PapsonBoyRaphael | Périmètre de l'enseignant sur les étudiants tiré du programme de l'inscription (ses matières, dettes comprises, dispensés exclus) et non plus de la formation (É-06 critère 3) |
 | 0.71 | 18/12/2026 | L. JOEL | Demandes de correction des en-têtes, des notes d'examen et de TD, de la maquette et de l'identité de l'établissement, décision du chef de produit du 18/12/2026 (RG-57, É-30, F-77) |
@@ -506,6 +507,8 @@ La session normale du 1er semestre passe directement de « Calculée » à « Pu
 
 **Demandes de correction (RG-57, É-30)** : de « Ouverte » à « Délibérée », un en-tête de copie, une note d'examen ou une note de TD se corrige sur demande motivée, appliquée par le responsable des examens (actions `DEMANDER_CORRECTION` et `APPLIQUER_CORRECTION` de la table des états). Elles sont refusées en « Publiée » et « Verrouillée », ou dès qu'un PV définitif de la session est édité : les requêtes des étudiants prennent le relais. Une correction appliquée sur une épreuve contrôlée annule le pointage concerné (RG-31) tant que l'anonymat n'est pas levé ; appliquée après le calcul, la demande porte « recalcul requis ».
 
+**Cohérence des effectifs (RG-58, É-10, É-12)** : pendant la saisie et jusqu'au contrôle, l'application compare pour chaque épreuve les inscrits attendus, les solvables (autorisés à composer), les présents (RG-56), les copies et les en-têtes rattachés, et signale chaque écart (`GET /epreuves/{id}/coherence`, `GET /sessions/{id}/coherence`). Ces alertes ne changent aucun état et n'ajoutent aucun refus : les blocages restent ceux de RG-56. Pour une copie sans étudiant, le seul inscrit attendu sans en-tête est proposé ; à partir de deux copies, ou de plusieurs candidats, le responsable des examens tranche et rattache (F-20 V, motif). Lecture seule : rien n'est écrit ni journalisé.
+
 <!-- inclure: parties/35-cycle-de-vie.md -->
 
 ## 8. API REST
@@ -541,6 +544,7 @@ L'interface et le serveur communiquent uniquement par une API REST en JSON, docu
 | `/sessions` et ses actions | Cycle de vie (section 7) | RE, SJ |
 | `/sessions/{id}/epreuves`, `/epreuves/{id}`, `/epreuves/{id}/intervalle`, `/epreuves/{id}/inscrits`, `/epreuves/{id}/presents`, `/epreuves/{id}/terminer-en-tetes`, `/terminer-notes`, `/pointage-associations`, `/pointage-notes` | Épreuves, plages, nombre de présents (RG-56, écart bloquant), encart d'identification, fins de saisie, double contrôle | OSE, OSN, RE |
 | `/epreuves/{id}/copies`, `/copies/{id}/annuler`, `/copies/{id}/rattacher` | Saisie des en-têtes de copies ; annulation et rattachement motivés | OSE (numéros seuls) ; correspondance complète au seul droit F-20 V (RE) |
+| `/epreuves/{id}/coherence`, `/sessions/{id}/coherence`, `/epreuves/{id}/sans-en-tete` | Cohérence des effectifs d'une épreuve (RG-58) : cinq nombres, quatre contrôles et suite à donner aux copies sans étudiant, en nombres et en codes seulement ; inscrits attendus sans en-tête rattaché, sans numéro d'anonymat | Cohérence : OSE, OSN, RE (F-28 L) ; inscrits sans en-tête : OSE, RE (F-20 L), refusés avant la levée à qui a saisi des notes de l'épreuve |
 | `/epreuves/{id}/notes`, `/copies/{id}/note` | Grille anonyme et saisie des notes d'examen (nouvelle version à chaque correction) | OSN |
 | `/sessions/{id}/controler`, `/renvoyer-saisie`, `/lever-anonymat` | Contrôle et levée d'anonymat (É-12) | RE |
 | `/notes-td`, `/matieres/{id}/notes-td` (`/{inscriptionId}`, `/{inscriptionId}/historique`, `/{inscriptionId}/corriger`, `/terminer`, `/valider`) | Liste des matières avec TD, grille nominative, saisie (nouvelle version à chaque écriture), historique, fin de saisie, validation, correction après validation ; import par `/imports` (type NOTES_TD) | OSE ; RE valide et corrige après validation ; ENS lit ses matières (saisie si `saisieTdParEnseignant`) |
@@ -567,7 +571,7 @@ La sécurité vise d'abord l'intégrité des notes : personne, administrateur co
 | Falsification de requête | Cookie `SameSite=Strict` et refus (403 `ORIGINE_REFUSEE`) de toute écriture dont l'en-tête `Origin` diffère de l'hôte de l'application (DA-29) ; Nginx doit transmettre l'en-tête `Host` d'origine |
 | Incompatibilités | Vérifiées à chaque attribution de profil, d'après `habilitations.yaml` (partie 86) : en mode `STRICTE`, un cumul interdit est refusé (409 `PROFILS_INCOMPATIBLES`) ; en mode `EQUIPE_REDUITE` (RG-50), il est permis, journalisé (`CUMUL_SIGNALE`) et signalé au responsable de la faculté ; un cumul sous condition exige un motif de dérogation et est signalé ; le profil composé « Agent CISI » s'attribue en une fois ; les profils RE et SJ restent sans effet (ni à la connexion ni dans `/moi`) tant que le responsable de la faculté ne les a pas validés (DA-35) |
 | Comptes | Créés par l'administrateur sans mot de passe saisi : mot de passe provisoire tiré au hasard, renvoyé une seule fois, jamais enregistré en clair ni journalisé, changement imposé à la première connexion ; désactivation, réinitialisation et suppression ferment les sessions ouvertes dans la même transaction ; ni son propre compte, ni le dernier administrateur actif (compte qui détient F-52 E) ne peuvent être désactivés ou supprimés ; un compte qui a servi n'est supprimé que logiquement, son identifiant n'est jamais réattribué (RG-46) |
-| Anonymat | Les écrans et l'API de saisie ne renvoient que le numéro de copie ; la correspondance avec l'étudiant n'est servie qu'au responsable des examens |
+| Anonymat | Les écrans et l'API de saisie ne renvoient que le numéro de copie ; la correspondance avec l'étudiant n'est servie qu'au responsable des examens ; la cohérence des effectifs (RG-58) ne sert que des nombres, et la liste des inscrits sans en-tête ne porte aucun numéro d'anonymat |
 | Intégrité | Notes, paiements et décisions en versions successives ; contraintes en base (bornes, unicités) en plus des contrôles applicatifs |
 | Journal d'audit | Écrit dans la même transaction que l'opération ; table en ajout seul, protégée par des droits PostgreSQL qui interdisent la modification et la suppression au compte de l'application ; **chaque ligne chaînée à la précédente par une empreinte SHA-256**, vérifiée chaque nuit et ancrée hors de la base (C17, DA-20) : une modification faite directement en base devient visible |
 | Documents définitifs | Référence unique et empreinte du PDF archivé ; un document papier se vérifie par sa référence dans le centre des éditions (É-17) |
@@ -651,9 +655,9 @@ Les écrans sont conçus pour du personnel non informaticien qui saisit beaucoup
 | É-07 | Inscription et reçus de paiement | GS | F-11 à F-14 |
 | É-08 | Autorisations à composer | GS | F-15 |
 | É-09 | Grille de saisie des notes de TD | OSE | F-16, F-18, F-19 |
-| É-10 | Saisie des en-têtes de copies | OSE, RE | F-20 à F-22 |
+| É-10 | Saisie des en-têtes de copies ; nombre de présents et cohérence des effectifs, étudiant proposé pour une copie sans en-tête (RG-56, RG-58) | OSE, RE | F-20 à F-22 |
 | É-11 | Grille de saisie des notes par anonymat | OSN | F-23, F-24 |
-| É-12 | Contrôle et levée d'anonymat | RE | F-25, F-26 |
+| É-12 | Contrôle et levée d'anonymat ; alertes de cohérence des effectifs par épreuve, sans identité (RG-58) | RE | F-25, F-26 |
 | É-13 | Suivi de session (état, anomalies, calcul) | RE | F-27, F-28, F-31 |
 | É-14 | Résultats par matière et par UE | RE, SJ, ENS, RF | F-29, F-30 |
 | É-15 | Séance du jury : PV provisoire, décisions, aperçu | SJ, RE | F-33 à F-36 |

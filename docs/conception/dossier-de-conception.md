@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.71 – document vivant (dépôt GitHub) |
+| Version | 0.72 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -48,6 +48,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 
 | Version | Date | Auteur | Objet |
 | --- | --- | --- | --- |
+| 0.72 | 22/12/2026 | PapsonBoyRaphael | Périmètre de l'enseignant sur les étudiants tiré du programme de l'inscription (ses matières, dettes comprises, dispensés exclus) et non plus de la formation (É-06 critère 3) |
 | 0.71 | 18/12/2026 | L. JOEL | Demandes de correction des en-têtes, des notes d'examen et de TD, de la maquette et de l'identité de l'établissement, décision du chef de produit du 18/12/2026 (RG-57, É-30, F-77) |
 | 0.70 | 18/12/2026 | L. JOEL | Feuille de présence d’une épreuve au centre des éditions (décision du chef de produit du 18/12/2026) |
 | 0.69 | 18/12/2026 | L. JOEL | Nombre de présents comparé aux copies, écart bloquant à la fin de saisie des en-têtes et au contrôle (RG-56) ; libellés des profils OSE et OSN |
@@ -561,7 +562,7 @@ La sécurité vise d'abord l'intégrité des notes : personne, administrateur co
 | Domaine | Mesure |
 | --- | --- |
 | Authentification | Comptes nominatifs ; mots de passe hachés en argon2id (DA-26) ; 10 caractères minimum, une lettre et un chiffre, différent de l'identifiant ; changement obligatoire à la première connexion, appliqué par le serveur (seules les routes du compte connecté répondent) ; blocage de 15 minutes après 5 échecs consécutifs, même avec le bon mot de passe ; au plus 20 tentatives par minute et par adresse IP ; message d'échec identique pour un identifiant inconnu et un mauvais mot de passe ; session par jeton aléatoire de 256 bits dans un cookie `HttpOnly`, `SameSite=Strict`, `Secure` en production, dont seule l'empreinte est en base, expirant après 30 minutes d'inactivité (DA-29) ; chaque tentative journalisée (CONNEXION_REUSSIE, CONNEXION_ECHOUEE, COMPTE_BLOQUE, CONNEXION_REFUSEE) |
-| Habilitations | Chaque route déclare son accès (`@Droit('F-xx', niveau)`, `@Connecte()` ou `@Public()`, DA-28) ; un garde global, appliqué à toutes les routes, refuse une route sans déclaration, exige la session, puis le droit lu dans `habilitations.yaml` (fichier validé au démarrage) ; les périmètres (ENS : ses matières ; RE : les examens au journal) et l'état de la session d'examen sont vérifiés par chaque service ; un test parcourt toutes les routes de l'application et, pour chaque profil, vérifie l'accès accordé ou le refus 403 |
+| Habilitations | Chaque route déclare son accès (`@Droit('F-xx', niveau)`, `@Connecte()` ou `@Public()`, DA-28) ; un garde global, appliqué à toutes les routes, refuse une route sans déclaration, exige la session, puis le droit lu dans `habilitations.yaml` (fichier validé au démarrage) ; les périmètres (ENS : ses matières, et pour les étudiants ceux dont le programme porte une de ses matières sur une ligne non annulée et non dispensée ; RE : les examens au journal) et l'état de la session d'examen sont vérifiés par chaque service ; un test parcourt toutes les routes de l'application et, pour chaque profil, vérifie l'accès accordé ou le refus 403 |
 | Falsification de requête | Cookie `SameSite=Strict` et refus (403 `ORIGINE_REFUSEE`) de toute écriture dont l'en-tête `Origin` diffère de l'hôte de l'application (DA-29) ; Nginx doit transmettre l'en-tête `Host` d'origine |
 | Incompatibilités | Vérifiées à chaque attribution de profil, d'après `habilitations.yaml` (partie 86) : en mode `STRICTE`, un cumul interdit est refusé (409 `PROFILS_INCOMPATIBLES`) ; en mode `EQUIPE_REDUITE` (RG-50), il est permis, journalisé (`CUMUL_SIGNALE`) et signalé au responsable de la faculté ; un cumul sous condition exige un motif de dérogation et est signalé ; le profil composé « Agent CISI » s'attribue en une fois ; les profils RE et SJ restent sans effet (ni à la connexion ni dans `/moi`) tant que le responsable de la faculté ne les a pas validés (DA-35) |
 | Comptes | Créés par l'administrateur sans mot de passe saisi : mot de passe provisoire tiré au hasard, renvoyé une seule fois, jamais enregistré en clair ni journalisé, changement imposé à la première connexion ; désactivation, réinitialisation et suppression ferment les sessions ouvertes dans la même transaction ; ni son propre compte, ni le dernier administrateur actif (compte qui détient F-52 E) ne peuvent être désactivés ou supprimés ; un compte qui a servi n'est supprimé que logiquement, son identifiant n'est jamais réattribué (RG-46) |

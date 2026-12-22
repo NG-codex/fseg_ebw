@@ -113,8 +113,8 @@ Choix : une transaction expirée ou impossible à ouvrir à temps (P2028) donne 
 | POST | `/preinscription/dossiers/{id}/rejeter` | Rejeter (motif) | F-63 E |
 | POST | `/preinscription/dossiers/{id}/valider` | Valider et attribuer le matricule (RG-34) | F-64 E |
 | POST | `/preinscription/dossiers/{id}/rattacher` | Rattacher à un étudiant existant | F-64 E |
-| GET | `/etudiants?q=` | Recherche (sans accents ni casse) | F-09 L |
-| GET | `/etudiants/{id}` | Fiche | F-09 L |
+| GET | `/etudiants?q=` | Recherche (sans accents ni casse) ; périmètre ENS : étudiants dont le programme porte une de ses matières | F-09 L |
+| GET | `/etudiants/{id}` | Fiche ; hors du périmètre ENS : 404 | F-09 L |
 | GET | `/etudiants/{id}/corrections` | Historique des corrections | F-65 L |
 | POST | `/etudiants/{id}/corrections` | Demander une correction | F-65 E |
 | POST | `/corrections/{id}/valider` | Valider | F-65 V |
@@ -122,7 +122,7 @@ Choix : une transaction expirée ou impossible à ouvrir à temps (P2028) donne 
 | POST | `/etudiants/secours` | Saisie de secours | F-08bis E |
 | PATCH | `/etudiants/{id}` | Mise à jour des données non identitaires (adresse, téléphone, courriel) ; l'identité passe par une correction (RG-35) | F-08 E |
 | POST | `/etudiants/{id}/blocages` | Bloquer un matricule (motif) ; `PATCH /blocages/{id}` pour débloquer (évolution ultérieure, RG-43) | F-69 E, F-69 V |
-| GET | `/etudiants/{id}/acquis` | Acquis (parcours) | F-60 L |
+| GET | `/etudiants/{id}/acquis` | Acquis (parcours) ; périmètre ENS : étudiant de ses matières (sinon 404), acquis de même code que ses matières | F-60 L |
 | POST | `/etudiants/{id}/acquis` | Acquis historique | F-59 E |
 | POST | `/acquis/{id}/valider` | Valider un acquis historique | F-59 V |
 | POST | `/acquis/{id}/annuler` | Annuler un acquis (motif) | F-59 V |

@@ -20,7 +20,9 @@ allowBuilds:
 # le script ne sert qu'à recompiler.
   '@parcel/watcher': false
 # Versions corrigées imposées aux dépendances indirectes signalées par pnpm audit (niveau « high », bloquant en
-# intégration continue) : effect (ReDoS, via prisma) et unzipper (Zip Slip, via exceljs).
+# intégration continue) : effect (ReDoS, via prisma), unzipper (Zip Slip, via exceljs) et mysql2 (injection SQL,
+# via prisma ; pilote MySQL jamais chargé par l'application, qui n'utilise que PostgreSQL).
 overrides:
   effect: ^3.22.1
   unzipper: ^0.12.5
+  mysql2: ^3.25.0

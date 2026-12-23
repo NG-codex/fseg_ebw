@@ -38,6 +38,12 @@ export class EtudiantsController {
     return this.etudiants.fiche(id);
   }
 
+  @Get(':id/requetes')
+  @Droit('F-39', 'L')
+  requetes(@Param('id', ParseUUIDPipe) id: string) {
+    return this.etudiants.requetes(id);
+  }
+
   @Patch(':id')
   @Droit('F-08', 'E')
   modifierCoordonnees(

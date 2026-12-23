@@ -214,6 +214,8 @@ export type Edition = z.infer<typeof EditionSchema>;
 // GET /editions?auteur=moi&limite=10 (« Mes dernières éditions »).
 export const ListeEditionsRequeteSchema = z.object({
   auteur: z.enum(['moi']).optional(),
+  // Documents édités d'un étudiant (reçus, certificats, relevés ; onglet Documents de la fiche, É-06, DA-55).
+  etudiant: z.string().uuid().optional(),
   limite: z.coerce.number().int().min(1).max(50).default(10),
 });
 

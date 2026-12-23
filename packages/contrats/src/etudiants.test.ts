@@ -1,10 +1,34 @@
 import { describe, expect, it } from 'vitest';
-import { CoordonneesEtudiantSchema, EtudiantsRequeteSchema, SaisieSecoursSchema, telephone } from './etudiants.js';
+import {
+  CoordonneesEtudiantSchema,
+  EtudiantsRequeteSchema,
+  RequeteEtudiantSchema,
+  SaisieSecoursSchema,
+  telephone,
+} from './etudiants.js';
 
 const messages = (r: { success: boolean; error?: { issues: { message: string }[] } }) =>
   r.success ? [] : r.error!.issues.map((i) => i.message);
 
 describe('contrats des étudiants (É-06)', () => {
+  it('RequeteEtudiantSchema : requête d’un étudiant, matière facultative, statut connu', () => {
+    const r = {
+      id: 'r',
+      annee: '2026-2027',
+      semestre: 1,
+      typeSession: 'NORMALE',
+      matiere: { code: 'ECO111', intitule: 'Microéconomie' },
+      motif: 'Note absente',
+      statut: 'RECUE',
+      decisionMotif: null,
+      recueLe: '2027-02-01T10:00:00.000Z',
+      traiteeLe: null,
+    };
+    expect(RequeteEtudiantSchema.safeParse(r).success).toBe(true);
+    expect(RequeteEtudiantSchema.safeParse({ ...r, matiere: null }).success).toBe(true);
+    expect(RequeteEtudiantSchema.safeParse({ ...r, statut: 'AUTRE' }).success).toBe(false);
+  });
+
   it('téléphone : +237 facultatif, espaces permis, enregistré sous la forme +2376XXXXXXXX', () => {
     expect(telephone.parse('6 91 22 48 15')).toBe('+237691224815');
     expect(telephone.parse('+237 6 91 22 48 15')).toBe('+237691224815');

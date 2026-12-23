@@ -31,7 +31,7 @@ Chaque fonction du cahier d'analyse est suivie jusqu'à ses écrans, aux règles
 | F-13 | Corriger ou annuler un paiement | GS E, RF V | É-07 | RG-18, RG-24, RG-25, RG-29, RG-30, RG-37b, RG-42, RG-52, RG-54, RG-55 | 2 | TH-023 ; TR-07-01 à 06 |
 | F-14 | Consulter la situation financière | GS L, RE L, RF L | É-07 | RG-18, RG-24, RG-25, RG-29, RG-30, RG-37b, RG-42, RG-52, RG-54, RG-55 | 1 | TH-024 ; TR-07-01 à 06 |
 | F-15 | Produire les listes d'autorisation à composer | GS E, OSE L, RE L, RF L | É-08 | RG-08, RG-09, RG-29 | 1 | TH-025 ; TR-08-01 à 05 |
-| F-61 | Enregistrer un moratoire accordé par le Doyen | GS E, RF V, RE L | É-25 | RG-08, RG-09, RG-29, RG-30 | 3 | TH-026 ; TR-25-01 à 04 |
+| F-61 | Enregistrer un moratoire accordé par le Doyen | GS E, RF V, RE L | É-25 | RG-08, RG-09, RG-29, RG-30 | 4 | TH-026 ; TR-25-01 à 04 |
 | F-62 | Suivre et lever les résultats retenus | GS L, RE L, SJ L, RF V | É-25 | RG-08, RG-09, RG-29, RG-30 | 2 | TH-027 ; TR-25-01 à 04 |
 | F-16 | Saisir les notes de TD | OSE E, RE L, ENS E | É-09, É-30 | RG-01, RG-07, RG-31, RG-39, RG-40, RG-53, RG-57, RG-65 | 5 | TH-028 ; TR-09-01 à 07 ; TR-30-01 à 07 |
 | F-17 | Importer les notes de TD depuis Excel | OSE E, RE L | É-05, É-09 | RG-01, RG-07, RG-08, RG-26, RG-29, RG-35, RG-40, RG-53, RG-65 | 1 | TH-029 ; TR-05-01 à 05 ; TR-09-01 à 07 |
@@ -57,12 +57,12 @@ Chaque fonction du cahier d'analyse est suivie jusqu'à ses écrans, aux règles
 | F-36 | Produire le PV définitif et verrouiller | RE V, SJ L, RF L | É-15, É-17 | RG-10, RG-13, RG-23, RG-27, RG-28, RG-30, RG-54, RG-55, RG-63, RG-64 | 2 | TH-049 ; TR-15-01 à 09 ; TR-17-01 à 11 |
 | F-37 | Enregistrer une requête | GS E, RE L, RF L | É-16 | RG-39 | 1 | TH-050 ; TR-16-01 à 03 |
 | F-38 | Traiter une requête | RE V, RF L | É-16 | RG-39 | 1 | TH-051 ; TR-16-01 à 03 |
-| F-39 | Suivre les requêtes | GS L, RE L, RF L | É-16 | RG-39 | 1 | TH-052 ; TR-16-01 à 03 |
+| F-39 | Suivre les requêtes | GS L, RE L, RF L | É-16 | RG-39 | 2 | TH-052 ; TR-16-01 à 03 |
 | F-40 | Publier les résultats | RE E, RF V | É-13 | RG-10, RG-12, RG-30, RG-65 | 1 | TH-053 ; TR-13-01 à 04 |
 | F-41 | Éditer les PV | GS E, RE E, SJ E, ENS L, RF E | É-17 | RG-23, RG-27, RG-28, RG-30, RG-54, RG-55, RG-63, RG-64 | 1 | TH-054 ; TR-17-01 à 11 |
 | F-42 | Éditer les documents étudiant | GS E, RE L, RF L | É-17 | RG-23, RG-27, RG-28, RG-30, RG-54, RG-55, RG-63, RG-64 | 1 | TH-055 ; TR-17-01 à 11 |
 | F-43 | Éditer les listes | GS E, OSE L, RE E, ENS L, RF L | É-17 | RG-23, RG-27, RG-28, RG-30, RG-54, RG-55, RG-63, RG-64 | 1 | TH-056 ; TR-17-01 à 11 |
-| F-44 | Produire en PDF et Excel | GS E, OSE E, OSN E, RE E, SJ E, ENS L, RF E | É-17 | RG-23, RG-27, RG-28, RG-30, RG-54, RG-55, RG-63, RG-64 | 3 | TH-057 ; TR-17-01 à 11 |
+| F-44 | Produire en PDF et Excel | GS E, OSE E, OSN E, RE E, SJ E, ENS L, RF E | É-17 | RG-23, RG-27, RG-28, RG-30, RG-54, RG-55, RG-63, RG-64 | 4 | TH-057 ; TR-17-01 à 11 |
 | F-45 | Statistiques des effectifs | GS E, RE L, RF L | É-18 | RG-28, RG-30 | 1 | TH-058 ; TR-18-01 à 06 |
 | F-46 | Statistiques des résultats | GS E, RE E, SJ L, RF L | É-18 | RG-28, RG-30 | 1 | TH-059 ; TR-18-01 à 06 |
 | F-47 | Statistiques des paiements (par niveau et globales, arriérés) | GS E, RF L | É-18 | RG-28, RG-30 | 1 | TH-060 ; TR-18-01 à 06 |

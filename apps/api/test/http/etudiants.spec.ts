@@ -292,3 +292,41 @@ describe('É-06 étudiants (I1-08)', () => {
     await valider(f, cookies.GSRE!).expect(200);
   });
 });
+
+// Onglets de la fiche en grande fenêtre (DA-55) : requêtes, moratoires et documents édités d'un étudiant.
+describe('É-06 fiche : requêtes, moratoires et documents de l’étudiant (DA-55)', () => {
+  const idDe = async (matricule: string) =>
+    (await lister('GS', `matricule=${matricule}`).expect(200)).body.elements[0].id as string;
+
+  it('GET /etudiants/{id}/requetes : GS 200, OSE et ENS 403, étudiant inconnu 404', async () => {
+    const id = await idDe('26EM0001A');
+    const r = await http().get(`/api/v1/etudiants/${id}/requetes`).set('Cookie', cookies.GS!).expect(200);
+    expect(Array.isArray(r.body)).toBe(true);
+    await http().get(`/api/v1/etudiants/${id}/requetes`).set('Cookie', cookies.OSE!).expect(403);
+    await http().get(`/api/v1/etudiants/${id}/requetes`).set('Cookie', cookies.ENS!).expect(403);
+    await http()
+      .get('/api/v1/etudiants/00000000-0000-4000-8000-000000000000/requetes')
+      .set('Cookie', cookies.GS!)
+      .expect(404);
+  });
+
+  it('GET /moratoires?etudiant= : ceux de l’étudiant seulement (GS 200), OSE 403', async () => {
+    const id = await idDe('26EM0001A');
+    const r = await http().get(`/api/v1/moratoires?etudiant=${id}`).set('Cookie', cookies.GS!).expect(200);
+    const matricules = new Set((r.body as { matricule: string }[]).map((m) => m.matricule));
+    expect([...matricules].every((m) => m === '26EM0001A')).toBe(true);
+    await http().get(`/api/v1/moratoires?etudiant=${id}`).set('Cookie', cookies.OSE!).expect(403);
+  });
+
+  it('GET /editions?etudiant= : documents de l’étudiant (GS 200) ; l’opérateur des notes ne voit aucun document étudiant', async () => {
+    const id = await idDe('26EM0001A');
+    const r = await http().get(`/api/v1/editions?etudiant=${id}`).set('Cookie', cookies.GS!).expect(200);
+    expect(
+      (r.body as { type: string }[]).every((e) =>
+        ['RECU_PAIEMENT', 'CERTIFICAT_SCOLARITE', 'RELEVE_NOTES'].includes(e.type),
+      ),
+    ).toBe(true);
+    const osn = await http().get(`/api/v1/editions?etudiant=${id}`).set('Cookie', cookies.OSN!).expect(200);
+    expect(osn.body).toEqual([]);
+  });
+});

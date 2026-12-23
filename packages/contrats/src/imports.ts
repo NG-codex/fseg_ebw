@@ -2,8 +2,9 @@
 import { z } from 'zod';
 import { RapportParametrageSchema } from './parametrage-fichier.js';
 
-// Types d'import disponibles dans cette version (ETUDIANTS, NOTES_TD, PARAMETRAGE avec I1-13 ; MAQUETTE ensuite).
-export const TypeImportDisponibleSchema = z.enum(['ETUDIANTS', 'NOTES_TD', 'PARAMETRAGE']);
+// Types d'import disponibles dans cette version (ETUDIANTS, NOTES_TD, PARAMETRAGE avec I1-13, ACQUIS_HISTORIQUES avec
+// I1-12 ; MAQUETTE ensuite).
+export const TypeImportDisponibleSchema = z.enum(['ETUDIANTS', 'NOTES_TD', 'ACQUIS_HISTORIQUES', 'PARAMETRAGE']);
 export type TypeImportDisponible = z.infer<typeof TypeImportDisponibleSchema>;
 
 export const DepotImportSchema = z.object({
@@ -60,6 +61,18 @@ export const LotImportVueSchema = z.object({
             presenceParticipation: z.string().nullable(),
             controleContinu: z.string().nullable(),
             total: z.string().nullable(),
+          })
+          .nullable()
+          .optional(),
+        // ACQUIS_HISTORIQUES : valeurs lues de l'acquis (niveau UE ou MATIERE, note retenue en chaîne décimale)
+        acquis: z
+          .object({
+            niveau: z.string().nullable(),
+            code: z.string().nullable(),
+            anneeLibelle: z.string().nullable(),
+            noteFinale: z.string().nullable(),
+            creditsAcquis: z.string().nullable(),
+            referencePv: z.string().nullable(),
           })
           .nullable()
           .optional(),

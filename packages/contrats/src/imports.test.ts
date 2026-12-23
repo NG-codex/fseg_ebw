@@ -9,9 +9,10 @@ import {
 } from './imports.js';
 
 describe('contrats de l’assistant d’import (É-05)', () => {
-  it('TypeImportDisponibleSchema : ETUDIANTS et NOTES_TD disponibles', () => {
+  it('TypeImportDisponibleSchema : ETUDIANTS, NOTES_TD et ACQUIS_HISTORIQUES disponibles', () => {
     expect(TypeImportDisponibleSchema.safeParse('ETUDIANTS').success).toBe(true);
     expect(TypeImportDisponibleSchema.safeParse('NOTES_TD').success).toBe(true);
+    expect(TypeImportDisponibleSchema.safeParse('ACQUIS_HISTORIQUES').success).toBe(true);
     expect(TypeImportDisponibleSchema.safeParse('MAQUETTE').success).toBe(false);
   });
 
@@ -78,6 +79,18 @@ describe('contrats de l’assistant d’import (É-05)', () => {
     const td = { presenceParticipation: '6.5', controleContinu: '10', total: '16.5' };
     const ligne = { ...lot.details[0]!, apercu: { ...lot.details[0]!.apercu, notesTd: td } };
     expect(LotImportVueSchema.safeParse({ ...lot, type: 'NOTES_TD', matiereId: 'm1', details: [ligne] }).success).toBe(
+      true,
+    );
+    const acquis = {
+      niveau: 'MATIERE',
+      code: 'ECO101',
+      anneeLibelle: '2024-2025',
+      noteFinale: '12.5',
+      creditsAcquis: null,
+      referencePv: 'PV-2025-L1-07',
+    };
+    const ligneAcquis = { ...lot.details[0]!, apercu: { ...lot.details[0]!.apercu, acquis } };
+    expect(LotImportVueSchema.safeParse({ ...lot, type: 'ACQUIS_HISTORIQUES', details: [ligneAcquis] }).success).toBe(
       true,
     );
   });

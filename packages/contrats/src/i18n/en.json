@@ -94,7 +94,9 @@
       "sessionPubliee": "The results of this session are already published: a moratorium no longer has any effect on it.",
       "pieceInconnue": "One of the ticked documents does not exist or is no longer used: reload the list of documents.",
       "demandeExistante": "This student already has a pending request or an active moratorium for this session.",
-      "echeancePassee": "The due date of this moratorium has passed: it can no longer be validated. Refuse it or record a new request."
+      "echeancePassee": "The due date of this moratorium has passed: it can no longer be validated. Refuse it or record a new request.",
+      "pieceJointeFormat": "The file must be a PDF or an image (PNG or JPEG).",
+      "pieceJointeFermee": "This request is closed (refused, cancelled, expired or settled): no more documents can be attached."
     },
     "autorisations": {
       "sansJeuRegles": "No validated rule set for this year: the thresholds are not defined.",
@@ -138,7 +140,11 @@
         "matiereAcquise": "Student {{matricule}} has already passed this course.",
         "sansNote": "No mark on this line: nothing is imported for this student.",
         "notesInchangees": "Marks identical to those already recorded.",
-        "noteIncomplete": "Incomplete line: the tutorial mark will be computed once both marks are entered."
+        "noteIncomplete": "Incomplete line: the tutorial mark will be computed once both marks are entered.",
+        "matriculeInconnu": "No student has registration number {{matricule}}.",
+        "niveauAcquis": "The level “{{valeur}}” is not recognised: enter UE or MATIERE.",
+        "acquisDouble": "Credit {{code}} of student {{matricule}} already appears on line {{premiere}}.",
+        "valeurInvalide": "The value in column “{{champ}}” is not valid."
       },
       "toutOuRien": "The file contains {{rejetees}} rejected line(s): correct them and import again. Nothing was written."
     },
@@ -496,6 +502,20 @@
         "codeMatiere": "COURSE CODE",
         "annee": "YEAR",
         "controle": "CHECK"
+      }
+    },
+    "acquis": {
+      "feuille": "Historical credits",
+      "colonnes": {
+        "matricule": "REGISTRATION NUMBER",
+        "nomsPrenoms": "SURNAMES AND FIRST NAMES",
+        "anneeLibelle": "YEAR EARNED",
+        "niveau": "LEVEL (UE or MATIERE)",
+        "code": "CODE",
+        "noteFinale": "MARK KEPT",
+        "noteTd": "TUTORIAL MARK",
+        "creditsAcquis": "CREDITS",
+        "referencePv": "REPORT REFERENCE"
       }
     }
   },
@@ -913,6 +933,26 @@
       "nonAutorises": "of whom not authorised to sit: {{n}}",
       "presents": "Number present: ________",
       "surveillant": "Invigilator {{n}} (name and signature)"
+    },
+    "parcoursNiveau": {
+      "type": "Programmes by level",
+      "titre": "Repeating students and debts: {{niveau}}",
+      "sections": {
+        "redoublants": "Repeating students of the level",
+        "dettes": "Debts in this level (students enrolled in the next level)",
+        "passages": "Conditional progressions to the next level"
+      },
+      "colonnes": {
+        "redoublements": "Repeats",
+        "reprises": "Courses retaken",
+        "dispensees": "Courses exempted",
+        "etat": "Programme",
+        "codesDus": "Courses owed at this level",
+        "nombreDettes": "Debts",
+        "creditsDettes": "Credits of the debts"
+      },
+      "depassement": "{{n}} (above the maximum: {{max}})",
+      "limites": "Debt limit (RG-22): {{ue}} units, {{credits}} credits."
     }
   },
   "notesTd": {
@@ -2337,7 +2377,8 @@
     "types": {
       "ETUDIANTS": "Students from the former application",
       "NOTES_TD": "Tutorial marks",
-      "PARAMETRAGE": "Settings"
+      "PARAMETRAGE": "Settings",
+      "ACQUIS_HISTORIQUES": "Historical credits"
     },
     "etapes": {
       "aria": "Steps of the import wizard",
@@ -2427,7 +2468,8 @@
     "apres": {
       "ETUDIANTS": "See the students",
       "NOTES_TD": "See the tutorial marks",
-      "PARAMETRAGE": "See the settings"
+      "PARAMETRAGE": "See the settings",
+      "ACQUIS_HISTORIQUES": "See the study paths"
     },
     "historique": {
       "titre": "Import history",
@@ -3089,6 +3131,50 @@
   },
   "e22": {
     "titre": "Study record and programme",
+    "liste": {
+      "titre": "Programmes by level",
+      "sousTitre": "{{niveau}}, {{annee}}: {{redoublants}} repeating student(s), {{dettes}} student(s) with debts, {{aValider}} programme(s) to validate.",
+      "niveaux": "Levels of the year",
+      "aucunNiveau": "No programme is open in the selected year.",
+      "imprimer": "Print the level list",
+      "effectif_one": "{{count}} student",
+      "effectif_other": "{{count}} students",
+      "effectifLimites_one": "{{count}} student · debt limit: {{ue}} units, {{credits}} credits",
+      "effectifLimites_other": "{{count}} students · debt limit: {{ue}} units, {{credits}} credits",
+      "depassement": "{{n}} (above {{max}})",
+      "filtres": {
+        "filiere": "Field",
+        "etat": "Programme state",
+        "toutes": "All",
+        "tous": "All"
+      },
+      "sections": {
+        "redoublants": {
+          "titre": "Repeating students of the level",
+          "vide": "No repeating student is enrolled at this level."
+        },
+        "dettes": {
+          "titre": "Debts in this level",
+          "vide": "No student of the next level owes a course of this level."
+        },
+        "passages": {
+          "titre": "Conditional progressions to the next level",
+          "vide": "No student of this level moved up with debts."
+        }
+      },
+      "colonnes": {
+        "matricule": "Registration number",
+        "nom": "Name",
+        "formation": "Programme",
+        "redoublements": "Repeats",
+        "reprises": "Courses retaken",
+        "dispensees": "Courses exempted",
+        "codesDus": "Courses owed at this level",
+        "nombreDettes": "Debts",
+        "creditsDettes": "Credits of the debts",
+        "etat": "Programme state"
+      }
+    },
     "etats": {
       "A_GENERER": "To generate",
       "A_VALIDER": "To validate",
@@ -3407,6 +3493,13 @@
       "libelle": "Label",
       "libelleEn": "English label",
       "ajouter": "Add"
+    },
+    "piecesJointes": {
+      "titre": "Attached documents (PDF or images of the file)",
+      "aucune": "No attached document.",
+      "ajouter": "Attach a file",
+      "deposee": "added by {{nom}} on {{date}}",
+      "tropVolumineux": "The file {{nom}} is larger than 10 MB."
     }
   },
   "e09": {

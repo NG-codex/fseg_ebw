@@ -9,6 +9,7 @@ import { formatAmount, formatDate } from '../../i18n/formats';
 import { libelleEtudiant } from '../e07-inscriptions/libelles';
 import classes from './E25.module.css';
 import { referenceMoratoire, useLibellePiece, useLibelleSessionMoratoire } from './libelles';
+import { PiecesJointes } from './PiecesJointes';
 import { TON_MORATOIRE } from './statuts';
 
 type Props = {
@@ -144,6 +145,7 @@ export function DetailMoratoire({ moratoire: m, onClose, onValider, onRefuser, o
             )}
           </dd>
         </div>
+        <PiecesJointes moratoire={m} />
         {m.motif && (
           <div className={classes.wide}>
             <dt>{t('e25.nouveau.motif')}</dt>

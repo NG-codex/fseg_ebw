@@ -231,6 +231,56 @@ describe('É-25 moratoires (RG-29, RG-61)', () => {
     expect(liste.body.some((m: { id: string }) => m.id === cree.body.id)).toBe(true);
   });
 
+  it('pièce jointe (É-25) : PDF ou image déposé par GS, lu par RF, jamais par un profil sans F-61 ; demande close : 409', async () => {
+    const inscription = await db.inscription.findFirstOrThrow({ where: { etudiant: { matricule: '26EM0036A' } } });
+    const cree = await http()
+      .post(`/api/v1/inscriptions/${inscription.id}/moratoires`)
+      .set('Cookie', gs)
+      .send({
+        sessionId: await sessionDe(inscription.id),
+        pieces: (await pieces()).slice(0, 1),
+        montantAAtteindre: 30000,
+        echeance: '2099-06-30',
+        motif: 'Dossier scanné à joindre',
+      })
+      .expect(201);
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]);
+    const joindre = (cookie: string, contenu: Buffer, nom: string) =>
+      http()
+        .post(`/api/v1/moratoires/${cree.body.id}/pieces-jointes`)
+        .set('Cookie', cookie)
+        .attach('fichier', contenu, nom);
+
+    await joindre(rf, png, 'dossier.png').expect(403); // F-61 V sans E
+    const r = await joindre(gs, png, 'dossier.png').expect(201);
+    expect(r.body.piecesJointes).toEqual([
+      expect.objectContaining({ nomFichier: 'dossier.png', typeMime: 'image/png', taille: png.length }),
+    ]);
+    expect((await joindre(gs, Buffer.from('pas un PDF'), 'dossier.pdf').expect(422)).body.champ).toBe('fichier');
+    const pieceId = r.body.piecesJointes[0].id as string;
+    const lu = await http()
+      .get(`/api/v1/moratoires/${cree.body.id}/pieces-jointes/${pieceId}`)
+      .set('Cookie', rf)
+      .expect(200);
+    expect(lu.headers['content-type']).toContain('image/png');
+    expect(Buffer.compare(lu.body as Buffer, png)).toBe(0);
+    await preparerCompte(db, 'test.ose', { profils: ['OSE'] });
+    const ose = await connecter(app, 'test.ose');
+    await http().get(`/api/v1/moratoires/${cree.body.id}/pieces-jointes/${pieceId}`).set('Cookie', ose).expect(403);
+    const journal = await db.journalAudit.findFirst({
+      where: { objetId: cree.body.id, action: 'MORATOIRE_PIECE_JOINTE_DEPOSEE' },
+    });
+    expect(journal).not.toBeNull();
+
+    // Demande refusée : close, on n'y joint plus rien.
+    await http()
+      .post(`/api/v1/moratoires/${cree.body.id}/refuser`)
+      .set('Cookie', rf)
+      .send({ motif: 'Fin du test des pièces jointes', version: r.body.version })
+      .expect(200);
+    await joindre(gs, png, 'autre.png').expect(409);
+  });
+
   it('quatre yeux (F-61) : GS + RF ne valide, ne refuse ni n’annule la demande qu’il a saisie', async () => {
     const inscription = await db.inscription.findFirstOrThrow({ where: { etudiant: { matricule: '26EM0037A' } } });
     const sessionId = await sessionDe(inscription.id);

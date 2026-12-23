@@ -2,8 +2,9 @@
 // données ; correspondance des colonnes modifiable ; aperçu (acceptées, rejetées avec motif, différences) ;
 // exécution en UNE transaction, journalisée, qui refait l'analyse sur l'état courant de la base : si elle ne
 // donne plus le même résultat que l'aperçu validé par l'utilisateur, rien n'est écrit (409, nouvelle analyse).
-// Types disponibles : ETUDIANTS (reprise, F-07), NOTES_TD (F-17, une matière par fichier, tout ou rien, RG-51) et
-// PARAMETRAGE (classeur de paramétrage, F-71, É-27), confié à ParametrageFichierService. MAQUETTE (F-06) suivra.
+// Types disponibles : ETUDIANTS (reprise, F-07), NOTES_TD (F-17, une matière par fichier, tout ou rien, RG-51),
+// ACQUIS_HISTORIQUES (F-59, acquis en attente de validation RE, RG-26) et PARAMETRAGE (classeur de paramétrage, F-71,
+// É-27), confié à ParametrageFichierService. MAQUETTE (F-06) suivra.
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -21,6 +22,7 @@ import { NotesTdService, type MatiereTdComplete } from '../notes-td/notes-td.ser
 import { AnneesService } from '../parametrage/annees.service.js';
 import { libelleFormation } from '../parcours/programme.regles.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { analyserLigneAcquis, CHAMPS_ACQUIS, type ContexteAcquis, type LigneAcquis } from './acquis.js';
 import { type ChampAttendu, champsManquants, type Correspondance, proposerCorrespondance } from './correspondance.js';
 import {
   ALTERNATIVES_NOMS,
@@ -44,6 +46,7 @@ import {
 const FONCTION_PAR_TYPE: Record<TypeImportDisponible, string> = {
   ETUDIANTS: 'F-07',
   NOTES_TD: 'F-17',
+  ACQUIS_HISTORIQUES: 'F-59',
   PARAMETRAGE: 'F-71',
 };
 
@@ -51,11 +54,12 @@ const FONCTION_PAR_TYPE: Record<TypeImportDisponible, string> = {
 const DEFINITIONS: Record<TypeImportDisponible, { champs: ChampAttendu[]; alternatives: string[][]; cle: string }> = {
   ETUDIANTS: { champs: CHAMPS_ETUDIANTS, alternatives: ALTERNATIVES_NOMS, cle: 'imports.etudiants' },
   NOTES_TD: { champs: CHAMPS_NOTES_TD, alternatives: ALTERNATIVES_NOTES_TD, cle: 'imports.notesTd' },
+  ACQUIS_HISTORIQUES: { champs: CHAMPS_ACQUIS, alternatives: [], cle: 'imports.acquis' },
   // Classeur de paramétrage : analysé feuille par feuille par ParametrageFichierService, sans colonnes attendues.
   PARAMETRAGE: { champs: [], alternatives: [], cle: 'imports.parametrage' }, // i18n:ignorer (préfixe de colonnes, aucune colonne)
 };
 
-type Ligne = LigneAnalysee | LigneNotesTd;
+type Ligne = LigneAnalysee | LigneNotesTd | LigneAcquis;
 
 interface RapportLot {
   entetes: string[];
@@ -253,6 +257,32 @@ export class ImportsService {
               { validee: false },
             );
           }
+        } else if (type === 'ACQUIS_HISTORIQUES') {
+          // Acquis historiques (RG-26) : créés en attente de validation par RE, comme la saisie à l'écran (F-59 E).
+          for (const l of actuel.lignes as LigneAcquis[]) {
+            if (l.statut !== 'ACCEPTEE' || !l.acquis || !l.etudiantId) continue;
+            const d = l.acquis;
+            const cree = await tx.acquis.create({
+              data: {
+                etudiantId: l.etudiantId,
+                niveau: d.niveau,
+                code: d.code,
+                anneeLibelle: d.anneeLibelle,
+                noteFinale: d.noteFinale ?? null,
+                noteTd: d.noteTd ?? null,
+                creditsAcquis: d.creditsAcquis ?? null,
+                origine: 'HISTORIQUE',
+                referencePv: d.referencePv,
+                creeParId: auteurId,
+              },
+            });
+            await this.audit.ecrire(tx, {
+              action: 'ACQUIS_HISTORIQUE_SAISI',
+              objet: 'Acquis',
+              objetId: cree.id,
+              nouvelleValeur: { etudiantId: l.etudiantId, ...d, lotImportId: id },
+            });
+          }
         } else {
           let compteurs: Record<string, number> = {};
           for (const l of (actuel.lignes as LigneAnalysee[]).filter((x) => x.statut === 'ACCEPTEE')) {
@@ -323,16 +353,17 @@ export class ImportsService {
     return this.parametrage.rapportFichier(lot, langue);
   }
 
-  // Modèle à télécharger : vide (ETUDIANTS) ; pour NOTES_TD, fichier pré-rempli de la matière (RG-51).
+  // Modèle à télécharger : vide (ETUDIANTS, ACQUIS_HISTORIQUES) ; pour NOTES_TD, fichier pré-rempli de la matière (RG-51).
   async modele(typeDemande: string, langue: Langue, matiereId?: string): Promise<Buffer> {
     const type = this.exigerDroit(typeDemande, 'L');
     if (type === 'NOTES_TD') {
       if (!matiereId) throw erreurs.validation({ champ: 'matiere', cle: 'erreurs.notesTd.matiereRequise' });
       return this.modeleNotesTd(matiereId, langue);
     }
+    const def = type === 'ACQUIS_HISTORIQUES' ? DEFINITIONS.ACQUIS_HISTORIQUES : DEFINITIONS.ETUDIANTS;
     const classeur = new ExcelJS.Workbook();
-    const feuille = classeur.addWorksheet(traduire('imports.etudiants.feuille', langue));
-    feuille.addRow(CHAMPS_ETUDIANTS.map((c) => traduire(`imports.etudiants.colonnes.${c.champ}`, langue)));
+    const feuille = classeur.addWorksheet(traduire(`${def.cle}.feuille`, langue));
+    feuille.addRow(def.champs.map((c) => traduire(`${def.cle}.colonnes.${c.champ}`, langue)));
     feuille.getRow(1).font = { bold: true };
     feuille.columns.forEach((c) => (c.width = 18));
     return Buffer.from(await classeur.xlsx.writeBuffer());
@@ -419,10 +450,37 @@ export class ImportsService {
       );
       return { entetes: classeur.entetes, correspondance, manquants, lignes };
     }
+    if (type === 'ACQUIS_HISTORIQUES') {
+      const ctx = await this.contexteAcquis(db);
+      const dejaVus = new Map<string, number>();
+      const lignes = classeur.lignes.map((l) =>
+        analyserLigneAcquis(l.numero, l.cellules, correspondance, ctx, dejaVus),
+      );
+      return { entetes: classeur.entetes, correspondance, manquants, lignes };
+    }
     const ctx = await this.contexteEtudiants(db, annee);
     const dejaVus = { matricules: new Map<string, number>(), recus: new Map<string, number>() };
     const lignes = classeur.lignes.map((l) => analyserLigne(l.numero, l.cellules, correspondance, ctx, dejaVus));
     return { entetes: classeur.entetes, correspondance, manquants, lignes };
+  }
+
+  // Acquis historiques : étudiants par matricule et acquis non annulés déjà présents (un seul par niveau et code).
+  private async contexteAcquis(db: Tx): Promise<ContexteAcquis> {
+    const etudiants = new Map(
+      (await db.etudiant.findMany({ select: { id: true, matricule: true, noms: true, prenoms: true } })).map((e) => [
+        e.matricule.toUpperCase(),
+        { id: e.id, noms: e.noms, prenoms: e.prenoms },
+      ]),
+    );
+    const existants = new Map(
+      (
+        await db.acquis.findMany({
+          where: { annule: false },
+          select: { etudiantId: true, niveau: true, code: true, anneeLibelle: true },
+        })
+      ).map((x) => [`${x.etudiantId}|${x.niveau}|${x.code}`, x.anneeLibelle]),
+    );
+    return { etudiants, existants };
   }
 
   private async contexteNotesTd(db: Tx, matiereId: string): Promise<ContexteNotesTd> {

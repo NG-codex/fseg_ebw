@@ -41,6 +41,7 @@ const moratoire = (n: number, statut: string, valide: boolean, extra: Record<str
   valideLe: valide ? '2026-11-16T10:00:00.000Z' : null,
   motifValidation: valide ? 'Pièces vérifiées' : null,
   motifStatut: null,
+  piecesJointes: [],
   version: 1,
   ...extra,
 });
@@ -265,6 +266,44 @@ describe('É-25 Moratoires', { timeout: 60_000 }, () => {
         { motif: 'Décision retirée par le Doyen', version: 1 },
       ]),
     );
+  });
+
+  it('GS attaches a PDF to a request (POST /moratoires/{id}/pieces-jointes); the file opens from the detail', async () => {
+    const jointe = {
+      id: id(900),
+      nomFichier: 'dossier-atangana.pdf',
+      typeMime: 'application/pdf',
+      taille: 1200,
+      deposePar: 'Agent SCOLARITE',
+      deposeLe: '2026-12-23T08:00:00.000Z',
+    };
+    const calls = render(
+      { 'F-61': 'E' },
+      {
+        [`POST /moratoires/${id(401)}/pieces-jointes`]: moratoire(1, 'EN_ATTENTE', false, { piecesJointes: [jointe] }),
+      },
+    );
+    fireEvent.click(await screen.findByText('26EM0117A'));
+    const dialog = await dialogue('Moratoire n° DEC-2026-081');
+    expect(within(dialog).getByText('Aucune pièce jointe.')).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: /Joindre un fichier/ })).toBeInTheDocument();
+    const champ = dialog.querySelector<HTMLInputElement>('input[type="file"]')!;
+    fireEvent.change(champ, {
+      target: { files: [new File(['%PDF-1.4'], 'dossier-atangana.pdf', { type: 'application/pdf' })] },
+    });
+    const lien = await within(dialog).findByRole('link', { name: 'dossier-atangana.pdf' });
+    expect(lien).toHaveAttribute('href', `/api/v1/moratoires/${id(401)}/pieces-jointes/${id(900)}`);
+    const envois = posts(calls, `/moratoires/${id(401)}/pieces-jointes`);
+    expect(envois).toHaveLength(1);
+    expect(envois[0]).toBeInstanceOf(FormData);
+  });
+
+  it('a reader sees the attached documents without the button to attach one', async () => {
+    render({ 'F-61': 'L' });
+    fireEvent.click(await screen.findByText('26EM0117A'));
+    const dialog = await dialogue('Moratoire n° DEC-2026-081');
+    expect(within(dialog).getByText('Aucune pièce jointe.')).toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: /Joindre un fichier/ })).not.toBeInTheDocument();
   });
 
   it('filters on the status read from the address (GET /moratoires?statut=EN_ATTENTE)', async () => {

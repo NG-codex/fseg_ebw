@@ -19,6 +19,7 @@ describe('Side menu filtered by rights and delivered phase (V00)', () => {
     // An account with F-15 only (header operator) no longer reaches « Inscriptions et paiements » (F-11 to F-14).
     expect(visibleMenu({ 'F-15': ['L'] }, 1).map((e) => e.key)).toEqual(['tableauDeBord', 'autorisations']);
     expect(visibleMenu({ 'F-61': ['L'] }, 1).map((e) => e.key)).toEqual(['tableauDeBord', 'moratoires']);
+    expect(visibleMenu({ 'F-58': ['L'] }, 1).map((e) => e.key)).toEqual(['tableauDeBord', 'parcours']);
   });
 
   it('lists the imports under the settings (F-06, F-07, F-17, F-71)', () => {

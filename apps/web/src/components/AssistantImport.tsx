@@ -47,6 +47,7 @@ const TAILLE_MAX = 10 * 1024 * 1024;
 const APERCU: Record<TypeImportDisponible, readonly string[]> = {
   ETUDIANTS: ['matricule', 'nomsPrenoms', 'dateNaissance', 'formation'],
   NOTES_TD: ['matricule', 'nomsPrenoms', 'presenceParticipation', 'controleContinu', 'noteTd'],
+  ACQUIS_HISTORIQUES: ['matricule', 'nomsPrenoms', 'anneeLibelle', 'niveau', 'code', 'noteFinale', 'referencePv'],
   PARAMETRAGE: [],
 };
 const IGNORER = '__ignorer';
@@ -73,6 +74,13 @@ function valeurApercu(detail: Detail, code: string): string {
       return note(a.notesTd?.controleContinu);
     case 'noteTd':
       return note(a.notesTd?.total);
+    case 'anneeLibelle':
+    case 'niveau':
+    case 'code':
+    case 'referencePv':
+      return a.acquis?.[code] ?? '';
+    case 'noteFinale':
+      return note(a.acquis?.noteFinale);
     default:
       return '';
   }

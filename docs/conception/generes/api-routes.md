@@ -127,6 +127,8 @@
 | PATCH | `/api/v1/moi/langue` | connecté (tout profil) | apps/api/src/auth/auth.controller.ts |
 | GET | `/api/v1/moratoires` | F-61 (L) | apps/api/src/inscriptions/inscriptions.module.ts |
 | POST | `/api/v1/moratoires/:id/annuler` | F-61 (V) | apps/api/src/inscriptions/inscriptions.module.ts |
+| POST | `/api/v1/moratoires/:id/pieces-jointes` | F-61 (E) | apps/api/src/inscriptions/inscriptions.module.ts |
+| GET | `/api/v1/moratoires/:id/pieces-jointes/:pieceId` | F-61 (L) | apps/api/src/inscriptions/inscriptions.module.ts |
 | POST | `/api/v1/moratoires/:id/refuser` | F-61 (V) | apps/api/src/inscriptions/inscriptions.module.ts |
 | POST | `/api/v1/moratoires/:id/valider` | F-61 (V) | apps/api/src/inscriptions/inscriptions.module.ts |
 | GET | `/api/v1/moratoires/pieces` | F-61 (L) | apps/api/src/inscriptions/inscriptions.module.ts |
@@ -143,6 +145,8 @@
 | POST | `/api/v1/paiements/:id/valider-annulation` | F-13 (V) | apps/api/src/inscriptions/inscriptions.module.ts |
 | GET | `/api/v1/parametrage/modele` | F-71 (L) | apps/api/src/imports/imports.module.ts |
 | GET | `/api/v1/parametrage/modele/apercu` | F-71 (L) | apps/api/src/imports/imports.module.ts |
+| GET | `/api/v1/parcours` | F-58 (L) | apps/api/src/parcours/liste-parcours.controller.ts |
+| GET | `/api/v1/parcours/impression` | F-58 (L) | apps/api/src/parcours/liste-parcours.controller.ts |
 | POST | `/api/v1/programmes/generer` | F-58 (E) | apps/api/src/parcours/programme.controller.ts |
 | GET | `/api/v1/referentiel/cycles` | connecté (tout profil) | apps/api/src/parametrage/referentiel.controller.ts |
 | GET | `/api/v1/referentiel/filieres` | connecté (tout profil) | apps/api/src/parametrage/referentiel.controller.ts |

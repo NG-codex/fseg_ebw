@@ -728,7 +728,7 @@ erDiagram
 
 **Contraintes d'unicité** : unicité (inscriptionId, referenceDecision).
 
-**Relations** : appartient à **Inscription** (plusieurs Moratoire pour un Inscription) par la clé étrangère `inscriptionId` ; appartient à **Session** (plusieurs Moratoire pour un Session) par la clé étrangère `sessionId`.
+**Relations** : appartient à **Inscription** (plusieurs Moratoire pour un Inscription) par la clé étrangère `inscriptionId` ; appartient à **Session** (plusieurs Moratoire pour un Session) par la clé étrangère `sessionId` ; est référencée par **PieceJointeMoratoire** (un Moratoire pour plusieurs PieceJointeMoratoire) par `PieceJointeMoratoire.moratoireId`.
 
 ### Table RetenueResultats
 
@@ -1272,6 +1272,10 @@ erDiagram
   TacheDifferee {
     string id PK
   }
+  PieceJointeMoratoire {
+    string id PK
+    string moratoireId FK
+  }
   PieceMoratoire {
     string id PK
   }
@@ -1307,6 +1311,7 @@ erDiagram
   Matiere |o--o{ DemandeCorrection : "matiereId"
   Inscription |o--o{ DemandeCorrection : "inscriptionId"
   Utilisateur ||--o{ SessionConnexion : "utilisateurId"
+  Moratoire ||--o{ PieceJointeMoratoire : "moratoireId"
   PosteHorsLigne ||--o{ LotSynchronisation : "posteId"
   LotLecture ||--o{ ChampLu : "lotId"
   Notification ||--o{ NotificationLecture : "notificationId"
@@ -1410,6 +1415,24 @@ erDiagram
 | termineLe | TIMESTAMP |  | non |  |  |
 
 **Index** : (statut, priorite, creeLe).
+
+### Table PieceJointeMoratoire
+
+| Colonne | Type SQL | Clé | Obligatoire | Valeur par défaut | Description |
+| --- | --- | --- | --- | --- | --- |
+| id | UUID (texte) | PK | oui | UUID généré | Identifiant technique de la ligne |
+| moratoireId | TEXT | FK → Moratoire.id | oui |  | Référence vers la table Moratoire |
+| nomFichier | TEXT |  | oui |  | nom d'origine, affiché seulement |
+| typeMime | TEXT |  | oui |  | application/pdf, image/png ou image/jpeg, reconnu au contenu du fichier |
+| taille | INTEGER |  | oui |  | octets |
+| fichierChemin | TEXT |  | oui |  | Chemin du fichier archivé sur le serveur |
+| empreinte | TEXT |  | oui |  | SHA-256 du fichier |
+| deposeParId | TEXT |  | oui |  |  |
+| deposeLe | TIMESTAMP |  | oui | date et heure courantes |  |
+
+**Index** : (moratoireId).
+
+**Relations** : appartient à **Moratoire** (plusieurs PieceJointeMoratoire pour un Moratoire) par la clé étrangère `moratoireId`.
 
 ### Table PieceMoratoire
 

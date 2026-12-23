@@ -56,6 +56,14 @@ export const MENU: readonly MenuEntry[] = [
     fonctions: ['F-15'],
   },
   {
+    key: 'parcours',
+    path: '/parcours',
+    phase: 1,
+    icon: 'route',
+    section: 'scolarite',
+    fonctions: ['F-58'],
+  },
+  {
     key: 'moratoires',
     path: '/inscriptions/moratoires',
     phase: 1,

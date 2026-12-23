@@ -51,7 +51,11 @@ const epreuve: Epreuve = {
     nonRattachees: 2,
     sansAutorisation: 4,
     horsIntervalle: 0,
+    presents: 189,
+    ecart: 0,
   },
+  // RG-59: the number of signatures comes before any header.
+  presents: { nombre: 189, reference: 'PV 12', saisiPar: 'OPERATEUR', saisiLe: '2027-01-15T10:00:00.000Z' },
   intervalles: [{ debut: '0401', fin: '0702', formationId: null, effectif: 302 }],
   enTetesTermines: null,
   notesTerminees: null,
@@ -354,16 +358,22 @@ describe('É-10 Nombre de présents et feuille de présence (RG-56)', { timeout:
     presents: { nombre: presents, reference: 'PV 12', saisiPar: 'OPERATEUR', saisiLe: '2027-01-15T10:00:00.000Z' },
   });
 
-  it('"Terminer la saisie" waits for the number of students present (entered in the coherence card)', async () => {
-    setup();
+  it('RG-59: headers and "Terminer la saisie" wait for the number of signatures', async () => {
+    const sansPresents = {
+      ...epreuve,
+      compteurs: { ...epreuve.compteurs, presents: null, ecart: null },
+      presents: null,
+    };
+    setup({ [`GET /sessions/${SESSION}/epreuves`]: [sansPresents] });
     expect(await screen.findByText('Copies 189 / présents : non saisi')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Terminer la saisie/ })).toBeDisabled();
+    expect(screen.getAllByText(/Saisissez d'abord le nombre d'émargés/).length).toBeGreaterThan(0);
   });
 
-  it('a gap between copies and students present is shown in red and blocks the end of the entry', async () => {
+  it('a gap between copies and signatures is shown in red, as a warning: the entry can be finished', async () => {
     setup({ [`GET /sessions/${SESSION}/epreuves`]: [saisiAvec(190)] });
     expect(await screen.findByText('Copies 189 / présents 190 (écart -1)')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Terminer la saisie/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Terminer la saisie/ })).toBeEnabled();
   });
 
   it('matching numbers: the chip is green and "Terminer la saisie" is enabled', async () => {
@@ -408,7 +418,7 @@ describe('É-10 Nombre de présents et feuille de présence (RG-56)', { timeout:
 
   it('without the catalogue entry, no attendance-sheet button', async () => {
     setup();
-    await screen.findByText('Copies 189 / présents : non saisi');
+    await screen.findByText('Copies 189 / présents 189');
     expect(screen.queryByRole('button', { name: 'Imprimer la feuille de présence' })).not.toBeInTheDocument();
   });
 
@@ -546,6 +556,9 @@ describe('É-10 Cohérence des effectifs (RG-58)', { timeout: 60_000 }, () => {
     const puts: unknown[] = [];
     setup(
       {
+        [`GET /sessions/${SESSION}/epreuves`]: [
+          { ...epreuve, compteurs: { ...epreuve.compteurs, presents: null, ecart: null }, presents: null },
+        ],
         [`GET /epreuves/${EPREUVE}/coherence`]: coherence({
           effectifs: { inscrits: 30, solvables: 29, presents: null, copies: 12, enTetes: 12 },
           controles: [

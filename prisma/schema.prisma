@@ -991,12 +991,17 @@ model Epreuve {
   notesPointeesParId            String?   @map("notes_pointees_par_id") // notes saisies pointées contre la fiche de report de l'enseignant
   notesPointeesLe               DateTime? @map("notes_pointees_le")
   referenceFicheReport          String?   @map("reference_fiche_report") // référence de la fiche de report signée par l'enseignant
-  // Nombre de présents relevé sur la feuille d'émargement ou le PV de surveillance (RG-56) : un écart avec le nombre
-  // de copies non annulées bloque la fin de saisie des en-têtes et le contrôle (décision du 18/12/2026).
+  // Nombre d'émargés relevé sur la feuille de présence (RG-56, RG-59) : saisi avant tout en-tête ; un écart avec le
+  // nombre de copies non annulées est une alerte, il ne bloque plus rien (décision de l'utilisateur du 23/12/2026).
   nombrePresents                Int?      @map("nombre_presents")
   referencePresents             String?   @map("reference_presents")
   presentsSaisisParId           String?   @map("presents_saisis_par_id")
   presentsSaisisLe              DateTime? @map("presents_saisis_le")
+  // Levée d'anonymat (RG-60) : date, auteur, motif et alertes au moment de la levée (« Observations » des PV).
+  anonymatLeveLe                DateTime? @map("anonymat_leve_le")
+  anonymatLeveParId             String?   @map("anonymat_leve_par_id")
+  motifLevee                    String?   @map("motif_levee")
+  alertesLevee                  Json      @default("[]") @map("alertes_levee")
   version                       Int       @default(1)
   copies                        Copie[]
   demandesCorrection            DemandeCorrection[]

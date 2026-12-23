@@ -10,7 +10,13 @@ import { AuditService } from '../audit/audit.service.js';
 import { contexteCourant } from '../commun/contexte.js';
 import { ErreurApi, erreurs } from '../commun/erreurs.js';
 import { HabilitationsService } from '../comptes/habilitations.service.js';
-import { aSaisiDesNotes, completude } from '../evaluations/copies.regles.js';
+import { alertesEpreuve, aSaisiDesNotes, completude } from '../evaluations/copies.regles.js';
+
+// Copie lue pour les alertes à la levée : rattachement et note courante (RG-60).
+const COPIE_ALERTES = {
+  rattachement: true,
+  notes: { orderBy: { version: 'desc' as const }, take: 1, select: { presence: true } },
+} as const;
 import { lignesComposant } from '../parcours/programme.regles.js';
 import { AnneesService } from '../parametrage/annees.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -268,7 +274,7 @@ export class SessionsService {
       const s = await this.ouvrir(tx, trouvee.sessionId, 'LEVER_ANONYMAT_EPREUVE', { exclusif: true });
       const e = await tx.epreuve.findUniqueOrThrow({
         where: { id: epreuveId },
-        include: { copies: { where: { annulee: false }, select: { rattachement: true } } },
+        include: { copies: { where: { annulee: false }, select: COPIE_ALERTES } },
       });
       if (version !== undefined && version !== e.version) throw erreurs.versionPerimee();
       if (e.anonymatLeve) throw new ErreurApi(409, 'ETAT_INVALIDE', { cle: 'erreurs.epreuve.anonymatDejaLeve' });
@@ -286,8 +292,7 @@ export class SessionsService {
             ],
           },
         });
-      await tx.epreuve.update({ where: { id: e.id }, data: { anonymatLeve: true, version: { increment: 1 } } });
-      await this.audit.ecrire(tx, { action: 'EPREUVE_ANONYMAT_LEVE', objet: 'Epreuve', objetId: e.id, motif });
+      await this.marquerLevee(tx, e, motif);
       const restantes = await tx.epreuve.count({ where: { sessionId: s.id, anonymatLeve: false } });
       if (restantes === 0) await this.changerEtat(tx, s, 'LEVER_ANONYMAT', motif);
       return [
@@ -309,7 +314,7 @@ export class SessionsService {
       const s = await this.ouvrir(tx, id, 'LEVER_ANONYMAT', { exclusif: true, version });
       const epreuves = await tx.epreuve.findMany({
         where: { sessionId: id, anonymatLeve: false }, // les épreuves déjà levées une à une le restent
-        include: { copies: { where: { annulee: false }, select: { rattachement: true } } },
+        include: { copies: { where: { annulee: false }, select: COPIE_ALERTES } },
         orderBy: { codeMatiere: 'asc' },
       });
       const manquantes = epreuves
@@ -321,10 +326,7 @@ export class SessionsService {
           notes: e.notesPointeesLe !== null,
         }));
       if (manquantes.length) throw new ErreurApi(409, 'CONTROLE_MANQUANT', { params: { epreuves: manquantes } });
-      await tx.epreuve.updateMany({
-        where: { sessionId: id, anonymatLeve: false },
-        data: { anonymatLeve: true, version: { increment: 1 } },
-      });
+      for (const e of epreuves) await this.marquerLevee(tx, e, motif, false);
       await this.changerEtat(tx, s, 'LEVER_ANONYMAT', motif);
       return epreuves.map((e) => ({
         epreuveId: e.id,
@@ -334,6 +336,35 @@ export class SessionsService {
       }));
     });
     return { session: await this.lire(id), epreuves: rapprochement };
+  }
+
+  // Levée d'une épreuve (RG-60) : date, auteur, motif et alertes du moment conservés sur l'épreuve ; une levée malgré
+  // une alerte reste possible, son motif est repris dans la zone « Observations » des PV.
+  private async marquerLevee(
+    tx: Tx,
+    e: { id: string; nombrePresents: number | null; copies: Parameters<typeof alertesEpreuve>[1] },
+    motif: string,
+    journal = true,
+  ): Promise<void> {
+    const alertes = alertesEpreuve(e.nombrePresents, e.copies);
+    await tx.epreuve.update({
+      where: { id: e.id },
+      data: {
+        anonymatLeve: true,
+        anonymatLeveLe: new Date(),
+        anonymatLeveParId: this.auteur(),
+        motifLevee: motif,
+        alertesLevee: alertes,
+        version: { increment: 1 },
+      },
+    });
+    await this.audit.ecrire(tx, {
+      action: journal ? 'EPREUVE_ANONYMAT_LEVE' : 'EPREUVE_ANONYMAT_LEVE_AVEC_SESSION',
+      objet: 'Epreuve',
+      objetId: e.id,
+      nouvelleValeur: { alertes },
+      motif,
+    });
   }
 
   // ── Forme de l'API

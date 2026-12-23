@@ -10,6 +10,7 @@ import {
   InscritsRequeteSchema,
   IntervalleSchema,
   LeveeAnonymatSchema,
+  PublicationSessionSchema,
   NoteSurVingtSchema,
   PointageNotesSchema,
   PresentsSaisieSchema,
@@ -94,6 +95,11 @@ describe('contrats des sessions et des en-têtes (É-10, É-13)', () => {
     expect(
       messages(LeveeAnonymatSchema.safeParse({ motif: 'Levée après double contrôle', confirmation: 'oui' })),
     ).toContain('erreurs.anonymat.confirmation');
+  });
+
+  it('PublicationSessionSchema : motif obligatoire, version facultative', () => {
+    expect(PublicationSessionSchema.safeParse({ motif: 'Publication du semestre 1', version: 3 }).success).toBe(true);
+    expect(PublicationSessionSchema.safeParse({ version: 3 }).success).toBe(false);
   });
 
   it('GenerationProgrammesSchema : une formation ou une année', () => {

@@ -76,6 +76,9 @@ export const ChangementModeCalculSchema = z.object({
   version: versionFacultative,
 });
 export type ChangementModeCalcul = z.infer<typeof ChangementModeCalculSchema>;
+// POST /sessions/{id}/publier (RG-30, F-40 V) : motif obligatoire, version lue de la session (invariant 10).
+export const PublicationSessionSchema = z.object({ motif: MotifSchema, version: versionFacultative });
+export type PublicationSession = z.infer<typeof PublicationSessionSchema>;
 
 // POST /sessions/{id}/controler et /renvoyer-saisie : une épreuve, ou toutes les épreuves de la session.
 export const ControleSessionSchema = z.object({ epreuveId: z.string().uuid().optional(), version: versionFacultative });

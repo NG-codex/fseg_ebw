@@ -950,7 +950,6 @@
     "actions": {
       "jury": "Séance du jury",
       "pvProvisoire": "Éditer le PV provisoire",
-      "validerPublication": "Valider la publication",
       "publier": "Publier",
       "verrouiller": "Verrouiller",
       "rouvrir": "Rouvrir"
@@ -967,15 +966,9 @@
         "bouton": "Éditer le PV provisoire",
         "succes": "PV provisoire édité : la session est prête pour la séance du jury."
       },
-      "validation": {
-        "titre": "Valider la publication ?",
-        "consequences": "Le responsable des examens pourra ensuite publier les résultats. Cette validation est enregistrée au journal.",
-        "bouton": "Valider la publication",
-        "succes": "Publication validée."
-      },
       "publier": {
         "titre": "Publier les résultats ?",
-        "consequences": "Les résultats deviennent officiels et le délai des requêtes commence. Cette action est enregistrée au journal.",
+        "consequences": "La session passe à l'état « Publiée » et ses résultats deviennent officiels. Les étudiants qui n'ont pas payé ce qui est exigé (droits de l'année, ou montant fixé par leur moratoire) ont leurs résultats retenus : ils n'apparaissent sur aucun document publié tant que le paiement n'est pas fait. Le responsable des examens ne peut plus recalculer. Cette action est enregistrée au journal.",
         "bouton": "Publier les résultats",
         "mot": "PUBLIER",
         "succes": "Résultats publiés."
@@ -998,8 +991,6 @@
       "calculAvantLevee": "Le calcul se lance quand l'anonymat de toutes les épreuves est levé (écran « Contrôle et levée d'anonymat »).",
       "calculApres": "Les résultats ne se recalculent plus dans l'état « {{actuel}} » : passez par une requête ou par une réouverture.",
       "normaleSansDeliberation": "Pas de délibération en session normale : les résultats se publient après le calcul.",
-      "publicationDejaValidee": "La publication est déjà validée ; le responsable des examens peut publier.",
-      "attenteValidation": "La publication doit d'abord être validée par le responsable de la faculté.",
       "delaiNonFixe": "La date limite des requêtes n'est pas encore fixée.",
       "delaiRequetes": "Le délai des requêtes court jusqu'au {{date}}.",
       "rattrapageApresPublication": "La session de rattrapage se crée après la publication de la session normale.",

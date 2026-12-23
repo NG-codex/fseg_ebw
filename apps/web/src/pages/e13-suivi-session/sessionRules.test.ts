@@ -1,6 +1,6 @@
 import type { Session } from '@fseg/contrats';
 import { describe, expect, it } from 'vitest';
-import { etapesFrise, raisonCalcul, raisonRattrapage } from './sessionRules';
+import { etapesFrise, raisonCalcul, raisonPublication, raisonRattrapage } from './sessionRules';
 
 const session = (partiel: Partial<Session>): Session => ({
   id: 's1',
@@ -52,5 +52,15 @@ describe('É-13 reasons', () => {
       'e13.raisons.aucunAdmis',
     );
     expect(raisonRattrapage(session({ etat: 'PUBLIEE', actionsPermises: ['CREER_RATTRAPAGE'] }), 12)).toBeNull();
+  });
+
+  it('publishes a calculated normal session or a deliberated resit, when the server lists it', () => {
+    expect(raisonPublication(session({ etat: 'CALCULEE', actionsPermises: ['PUBLIER'] }))).toBeNull();
+    expect(raisonPublication(session({ etat: 'ANONYMAT_LEVE' }))).toEqual({
+      cle: 'e13.raisons.etatRequis',
+      params: { requis: 'CALCULEE', actuel: 'ANONYMAT_LEVE' },
+    });
+    expect(raisonPublication(session({ type: 'RATTRAPAGE', etat: 'CALCULEE' }))?.params?.requis).toBe('DELIBEREE');
+    expect(raisonPublication(undefined)?.cle).toBe('e13.raisons.aVenir');
   });
 });

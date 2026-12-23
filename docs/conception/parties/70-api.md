@@ -194,7 +194,7 @@ Choix : une transaction expirée ou impossible à ouvrir à temps (P2028) donne 
 | POST | `/sessions/{id}/decisions` | Enregistrer une décision du jury | F-34 E |
 | POST | `/decisions/{id}/annuler` | Annuler une décision (motif) | F-34 E |
 | POST | `/sessions/{id}/deliberer` | Clore la délibération | F-34 E |
-| POST | `/sessions/{id}/publier` | Publier (crée les retenues, RG-30) | F-40 E |
+| POST | `/sessions/{id}/publier` | Publier avec un motif (crée les retenues dans la même transaction, RG-30, DA-63) | F-40 V |
 | POST | `/sessions/{id}/verrouiller` | Verrouiller | F-36 V |
 | POST | `/sessions/{id}/rouvrir` | Rouvrir (motif) | F-36 V |
 | GET | `/sessions/{id}/retenues` | Résultats retenus | F-62 L |

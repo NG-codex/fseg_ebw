@@ -1,5 +1,6 @@
 import type {
   ChangementModeCalcul,
+  PublicationSession,
   ResultatsMatiere,
   ResultatsRequete,
   ResultatsUe,
@@ -90,6 +91,19 @@ export function useChangerModeCalcul(session: Pick<Session, 'id' | 'anneeId' | '
   return useMutation({
     mutationFn: (body: Omit<ChangementModeCalcul, 'version'>) =>
       api.post<Session>(`/sessions/${session.id}/mode-calcul`, { ...body, version: session.version }),
+    onSuccess: () => invalidateSession(queryClient, session.id, session.anneeId),
+  });
+}
+
+/**
+ * `POST /sessions/{id}/publier` (F-40 V, RG-30): publishes a calculated session with a motif; the server creates in
+ * the same transaction the withheld results of the students who have not paid what is required.
+ */
+export function usePublierSession(session: Pick<Session, 'id' | 'anneeId' | 'version'>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Omit<PublicationSession, 'version'>) =>
+      api.post<Session>(`/sessions/${session.id}/publier`, { ...body, version: session.version }),
     onSuccess: () => invalidateSession(queryClient, session.id, session.anneeId),
   });
 }

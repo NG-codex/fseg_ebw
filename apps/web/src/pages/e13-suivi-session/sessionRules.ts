@@ -66,7 +66,19 @@ export function raisonRattrapage(
 }
 
 /**
- * Provisional report, publication, locking: declared in the state table but not yet served by the server (later
- * increments). Shown as on the mockup, disabled with this reason.
+ * Publication (F-40 V): a normal session once calculated (no deliberation, RG-10), a resit once deliberated.
+ */
+export function raisonPublication(session: Pick<Session, 'type' | 'etat' | 'actionsPermises'> | undefined): Raison {
+  if (permise(session, 'PUBLIER')) return null;
+  if (!session) return { cle: 'e13.raisons.aVenir' };
+  return {
+    cle: 'e13.raisons.etatRequis',
+    params: { requis: session.type === 'NORMALE' ? 'CALCULEE' : 'DELIBEREE', actuel: session.etat },
+  };
+}
+
+/**
+ * Provisional report and locking: declared in the state table but not yet served by the server (later increments).
+ * Shown as on the mockup, disabled with this reason.
  */
 export const RAISON_A_VENIR: Raison = { cle: 'e13.raisons.aVenir' };

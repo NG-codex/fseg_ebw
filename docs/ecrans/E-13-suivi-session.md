@@ -18,7 +18,7 @@
 - Recalcul possible en CALCULEE (remplace les résultats ; ancienne exécution conservée).
 - RG-12 non définie : anomalie REGLE_NON_DEFINIE non bloquante, affichée en orange avec le texte « Capitalisation et passage en attente de la décision de la FSEG (Q7). »
 - Publier une SN S1 directement depuis CALCULEE (RG-10) ; sinon depuis DELIBEREE.
-- La publication crée, dans la même transaction, les `RetenueResultats` des étudiants n'ayant pas atteint le seuil de publication ou sous moratoire non régularisé (RG-30) ; la `ConfirmationSensible` affiche « 12 étudiants auront leurs résultats retenus » avec un lien vers la liste (É-25).
+- La publication crée, dans la même transaction, les `RetenueResultats` des étudiants n'ayant pas atteint le seuil de publication ou sous moratoire non régularisé (RG-30) ; la `ConfirmationSensible` rappelle que leurs résultats seront retenus (le nombre et le lien vers la liste d'É-25 sont à venir).
 - Verrouiller : seulement après la date limite des requêtes.
 
 ## Critères d'acceptation
@@ -40,10 +40,16 @@ Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, ti
 Écrans `/sessions` (liste, création) et `/sessions/{id}` (suivi) branchés sur les routes servies : `GET /sessions`, `POST /sessions`, `GET /sessions/{id}`, `GET /sessions/{id}/suivi`, `POST /sessions/{id}/calculer`, `POST /sessions/{id}/rattrapage`. Les actions proposées suivent `Session.actionsPermises` ; les états hors sujet d'une session normale (PV provisoire, délibérée) sont grisés dans la frise.
 
 Écarts avec la fiche, la maquette et le serveur :
-- « Éditer le PV provisoire », « Publier », « Verrouiller », « Rouvrir » et « Valider la publication » n'ont pas encore de route : boutons visibles mais désactivés, avec la raison « disponible dans une prochaine version ».
+- « Éditer le PV provisoire », « Verrouiller » et « Rouvrir » n'ont pas encore de route : boutons visibles mais désactivés, avec la raison « disponible dans une prochaine version ». « Publier » est servi depuis le 23/12/2026 (voir plus bas) ; « Valider la publication » n'existe plus.
 - Pas de champ `dateLimiteRequetes` sur la session : la colonne « Date limite des requêtes » de la liste est retirée.
 - Complétude : pas de formation par épreuve ni d'anonymat par épreuve dans `SuiviSession` ; la colonne « Anonymat » est déduite de l'état de la session (levé à partir de ANONYMAT_LEVE).
 
 ## Mode de calcul de la session (RG-65, 23/12/2026)
 
 « Nouvelle session » : choix du calcul de la note finale (pondéré, par défaut, ou moyenne simple), avec l'explication et l'exemple ; le rattrapage reprend le mode de la session normale. Suivi : bloc « Calcul de la note finale » (`ModeCalculSession`) et, pour le responsable des examens (F-76 E) sur une session normale non publiée, « Changer le mode de calcul » : nouveau mode et motif obligatoire (`POST /sessions/{id}/mode-calcul`) ; une session déjà calculée est recalculée aussitôt.
+
+## Publication (RG-30, 23/12/2026)
+
+« Publier » est affiché pour le droit F-40 V (responsable de la faculté) : actif quand la session le permet (`actionsPermises` contient `PUBLIER` : « Calculée » pour une session normale, « Délibérée » pour un rattrapage), sinon désactivé avec l'état requis. Il ouvre la `ConfirmationSensible` : conséquences (session publiée, résultats retenus des étudiants qui n'ont pas payé ce qui est exigé, plus de recalcul), motif obligatoire et mot « PUBLIER » à saisir ; puis `POST /sessions/{id}/publier` avec la version lue. Le serveur crée les retenues dans la même transaction (dossier § 7, DA-63).
+
+Écarts : circuit en une seule étape, au droit qui valide (F-40 V) ; le responsable des examens (F-40 E) ne voit pas le bouton. La confirmation ne donne pas encore le nombre d'étudiants retenus ni le lien vers la liste (É-25). Le verrouillage reste désactivé : la création des acquis au verrouillage (RG-26) n'est pas encore écrite.

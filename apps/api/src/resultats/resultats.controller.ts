@@ -4,10 +4,12 @@ import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query } fr
 import {
   CalculSessionSchema,
   ChangementModeCalculSchema,
+  PublicationSessionSchema,
   RattrapageCreationSchema,
   ResultatsRequeteSchema,
   ResultatsUeRequeteSchema,
   type ChangementModeCalcul,
+  type PublicationSession,
   type ResultatsMatiere,
   type ResultatsRequete,
   type ResultatsUe,
@@ -19,6 +21,7 @@ import {
 import { corps } from '../commun/validation.js';
 import { Droit } from '../comptes/droits.js';
 import { CalculService } from './calcul.service.js';
+import { PublicationService } from './publication.service.js';
 import { ResultatsService } from './resultats.service.js';
 
 @Controller('sessions')
@@ -26,7 +29,20 @@ export class ResultatsController {
   constructor(
     private readonly calcul: CalculService,
     private readonly resultats: ResultatsService,
+    private readonly publication: PublicationService,
   ) {}
+
+  // Publication (RG-30) : retenues créées dans la même transaction. Une seule étape, au droit qui valide (F-40 V,
+  // responsable de la faculté) ; la préparation par le responsable des examens (F-40 E) reste à servir.
+  @Post(':id/publier')
+  @Droit('F-40', 'V')
+  @HttpCode(200)
+  publier(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(corps(PublicationSessionSchema)) d: PublicationSession,
+  ): Promise<Session> {
+    return this.publication.publier(id, d.motif, d.version);
+  }
 
   @Post(':id/calculer')
   @Droit('F-27', 'E')

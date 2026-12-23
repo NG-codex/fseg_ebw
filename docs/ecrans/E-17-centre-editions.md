@@ -22,7 +22,8 @@
 | Liste d'anonymats | LISTE_ANONYMATS | RE | épreuve | PDF (confidentiel) |
 | Liste de notes par anonymat | LISTE_NOTES_ANONYMAT | OSN | épreuve | PDF |
 | Feuille de présence (décision du chef de produit du 18/12/2026) | FEUILLE_PRESENCE | GS, RE | session, épreuve, salle (facultative, imprimée seulement) | PDF, Excel |
-| Résultats par matière | RESULTATS_MATIERE | RE | session, matière | PDF, Excel |
+| Résultats par matière (PV des notes) | RESULTATS_MATIERE | RE, GS, SJ, RF (F-41 E) ; ENS lit ses matières | session, matière ou UE | PDF, Excel |
+| PV des notes de TD | PV_NOTES_TD | RE, GS, SJ, RF (F-41 E) ; ENS lit ses matières | matière, UE, ou formation et semestre | PDF, Excel |
 | Admis au rattrapage | ADMIS_RATTRAPAGE | RE, GS | session, formation | PDF, Excel |
 | PV par UE | PV_UE | RE | session, UE | PDF |
 | PV récapitulatif | PV_RECAPITULATIF | RE | session, formation | PDF, Excel |
@@ -90,3 +91,7 @@ Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, ti
 ## Documents de l'étudiant (16/12/2026)
 
 Le catalogue gagne le groupe « Documents de l'étudiant » avec le relevé de notes en masse : année, niveau (obligatoire) et spécialité ; une note rappelle que seuls les étudiants aux droits universitaires de l'année entièrement payés et aux résultats calculés et non retenus sont imprimés (RG-55). Le relevé est provisoire (filigrane) tant que les sessions de l'année ne sont pas publiées ; le définitif est refusé avant. Le reçu de paiement et le certificat de scolarité ne figurent pas au catalogue : ils se demandent depuis la situation de l'étudiant (É-07).
+
+## PV refusé (23/12/2026, RG-63, RG-64)
+
+Un PV des notes incomplet est refusé par le serveur (409 `PV_INCOMPLET`) : l'aperçu affiche à la place la liste de ce qui manque, une ligne par matière et par motif (saisie non terminée, copies sans note, anonymat non levé, notes de TD manquantes ou non validées) et, le cas échéant, « Les résultats de la session ne sont pas encore calculés ».

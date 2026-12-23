@@ -99,14 +99,16 @@ const valeurs = (f: ExcelJS.Worksheet) => {
 };
 
 describe('É-17 catalogue et droits par type (critère 3)', () => {
-  it('le gestionnaire de scolarité voit les trois listes, la feuille de présence et le relevé de notes, avec leurs paramètres déclarés', async () => {
+  it('le gestionnaire de scolarité voit les trois listes, la feuille de présence, le relevé de notes et les PV des notes, avec leurs paramètres déclarés', async () => {
     const r = await http().get('/api/v1/editions/catalogue').set('Cookie', cookies.GS!).expect(200);
     expect(r.body.map((e: { type: string }) => e.type).sort()).toEqual([
       'FEUILLE_PRESENCE',
       'LISTE_AUTORISES',
       'LISTE_ETUDIANTS',
       'LISTE_PAIEMENTS',
+      'PV_NOTES_TD', // F-41 E (23/12/2026)
       'RELEVE_NOTES',
+      'RESULTATS_MATIERE', // F-41 E (23/12/2026)
     ]);
     const autorises = r.body.find((e: { type: string }) => e.type === 'LISTE_AUTORISES');
     expect(autorises).toMatchObject({ fonction: 'F-43', formats: ['pdf', 'xlsx'], libelle: 'Autorisés à composer' });
@@ -122,7 +124,8 @@ describe('É-17 catalogue et droits par type (critère 3)', () => {
     const ose = await http().get('/api/v1/editions/catalogue').set('Cookie', cookies.OSE!).expect(200);
     expect(ose.body.map((e: { type: string }) => e.type)).toEqual(['NOTES_TD']); // sa liste de contrôle (I2-09)
     const rf = await http().get('/api/v1/editions/catalogue').set('Cookie', cookies.RF!).expect(200);
-    expect(rf.body).toEqual([]);
+    // RF tire les PV (F-41 E et F-44 E, décision de l'utilisateur du 23/12/2026), pas les listes.
+    expect(rf.body.map((e: { type: string }) => e.type)).toEqual(['RESULTATS_MATIERE', 'PV_NOTES_TD']);
     await http().get('/api/v1/editions/catalogue').set('Cookie', cookies.ADM!).expect(403);
   });
 

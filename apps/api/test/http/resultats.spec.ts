@@ -32,7 +32,14 @@ const get = (chemin: string, compte: string) => http().get(api(chemin)).set('Coo
 const post = (chemin: string, compte: string, corps: object = {}) =>
   http().post(api(chemin)).set('Cookie', c[compte]!).send(corps);
 
-const COMPTES: Record<string, string[]> = { re: ['RE'], ose: ['OSE'], rf: ['RF'], gs: ['GS'], ens: ['ENS'] };
+const COMPTES: Record<string, string[]> = {
+  re: ['RE'],
+  ose: ['OSE'],
+  rf: ['RF'],
+  gs: ['GS'],
+  ens: ['ENS'],
+  sj: ['SJ'],
+};
 
 async function noteTd(inscription: string, matiere: string, presence: string, cc: string) {
   await db.noteTd.create({
@@ -455,11 +462,11 @@ describe('RESULTATS_MATIERE : PV des notes par matière (cartouche complet, tran
     const cat = await get('/editions/catalogue', 're').expect(200);
     expect(cat.body.find((x: { type: string }) => x.type === 'RESULTATS_MATIERE')).toMatchObject({
       groupe: 'PV',
-      fonction: 'F-29',
+      fonction: 'F-41',
     });
     const demande = (compte: string, parametres: object, autres: object = {}) =>
       post('/editions', compte, { type: 'RESULTATS_MATIERE', parametres, ...autres });
-    await demande('gs', { session: sessionId, matiere: m.RM1 }).expect(403);
+    await demande('ose', { session: sessionId, matiere: m.RM1 }).expect(403); // F-41 : RE, GS, SJ, RF (23/12/2026)
     expect((await demande('re', { session: sessionId, matiere: m.RM1, ue: u.RU1 })).status).toBe(400);
     expect((await demande('re', { session: sessionId })).status).toBe(400);
     const definitif = await demande('re', { session: sessionId, matiere: m.RM1 }, { definitive: true });
@@ -468,6 +475,58 @@ describe('RESULTATS_MATIERE : PV des notes par matière (cartouche complet, tran
     const s2 = await db.matiere.findFirstOrThrow({ where: { code: 'MS2', ue: { formationId: jeu.formationL1 } } });
     expect((await demande('re', { session: sessionId, matiere: s2.id })).status).toBe(422);
     expect((await demande('re', { session: sessionId, ue: '00000000-0000-4000-8000-000000000000' })).status).toBe(404);
+  });
+
+  it('RG-63 : PV refusé (409 PV_INCOMPLET) tant que l’anonymat d’une matière n’est pas levé ; tiré par GS, SJ, RF', async () => {
+    await db.epreuve.update({ where: { id: ep.RM2! }, data: { anonymatLeve: false } });
+    try {
+      const refus = await post('/editions', 're', {
+        type: 'RESULTATS_MATIERE',
+        parametres: { session: sessionId, ue: u.RU1 },
+      }).expect(409);
+      expect(refus.body.code).toBe('PV_INCOMPLET');
+      expect(refus.body.params.manques).toEqual(
+        expect.arrayContaining([expect.objectContaining({ code: 'RM2', motif: 'ANONYMAT_NON_LEVE' })]),
+      );
+      expect(refus.body.params.manques.some((x: { code: string }) => x.code === 'RM1')).toBe(false);
+    } finally {
+      await db.epreuve.update({ where: { id: ep.RM2! }, data: { anonymatLeve: true } });
+    }
+    for (const compte of ['gs', 'sj', 'rf'])
+      await post('/editions', compte, {
+        type: 'RESULTATS_MATIERE',
+        parametres: { session: sessionId, matiere: m.RM1 },
+        format: 'xlsx',
+      }).expect(202);
+  });
+
+  it('RG-64 : PV des notes de TD refusé tant que les notes ne sont pas toutes saisies et validées', async () => {
+    const demande = (compte: string, parametres: object) =>
+      post('/editions', compte, { type: 'PV_NOTES_TD', parametres, format: 'xlsx' });
+    const refus = await demande('re', { matiere: m.RM2 }).expect(409);
+    expect(refus.body.code).toBe('PV_INCOMPLET');
+    expect(refus.body.params.manques).toEqual([
+      { code: 'RM2', intitule: 'Matière RM2', motif: 'NOTES_TD_NON_VALIDEES' },
+    ]);
+    const td = await db.noteTd.findFirstOrThrow({ where: { inscriptionId: ins.D!, matiereId: m.RM2! } });
+    await db.noteTd.update({ where: { id: td.id }, data: { total: null } });
+    try {
+      const manque = await demande('re', { ue: u.RU1 }).expect(409);
+      expect(manque.body.params.manques).toEqual(
+        expect.arrayContaining([{ code: 'RM2', intitule: 'Matière RM2', motif: 'NOTES_TD_MANQUANTES', n: 1 }]),
+      );
+    } finally {
+      await db.noteTd.update({ where: { id: td.id }, data: { total: '11' } });
+    }
+    expect((await demande('re', { matiere: m.RM1, ue: u.RU1 })).status).toBe(400);
+    await db.saisieTd.upsert({
+      where: { matiereId: m.RM1! },
+      create: { matiereId: m.RM1!, valideeLe: new Date(), valideeParId: ids.re! },
+      update: { valideeLe: new Date(), valideeParId: ids.re! },
+    });
+    await demande('ose', { matiere: m.RM1 }).expect(403);
+    const r = await demande('gs', { matiere: m.RM1 }).expect(202);
+    expect(await attendre(r.body.tacheId)).toMatchObject({ etat: 'TERMINEE' });
   });
 
   it('UE en Excel : un PV par matière, cartouche complet, tableau, répartition par tranches à la fin', async () => {
@@ -564,7 +623,7 @@ describe('Éditions : périmètre de l’enseignant, liste des paiements, phase 
       const refus = await get(`/editions/${id}`, 'ens').expect(403);
       expect(refus.body).toMatchObject({
         code: 'DROIT_INSUFFISANT',
-        params: { fonction: 'F-29', niveau: 'L', perimetre: 'matieres' },
+        params: { fonction: 'F-41', niveau: 'L', perimetre: 'matieres' },
       });
       await get(`/editions/${id}/fichier`, 'ens').expect(403);
     }

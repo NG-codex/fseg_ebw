@@ -5,6 +5,9 @@ import { Banner } from '../../components/Banner';
 import { EmptyState } from '../../components/EmptyState';
 import { Icon } from '../../components/Icon';
 import { ModalError } from '../../components/ModalError';
+import { ApiError } from '../../api/client';
+import { ManquesPv } from './ManquesPv';
+import { manquesPv } from './manquesPv';
 import classes from './Editions.module.css';
 import type { Fichier } from './useProductionEdition';
 
@@ -44,7 +47,11 @@ export function ApercuEdition({ libelle, enCours, pourcentage, fichier, echec, e
       </div>
       <div className={classes.preview}>
         <div className={classes.sheet}>
-          {erreur ? (
+          {erreur instanceof ApiError && manquesPv(erreur) !== null ? (
+            <div className={classes.progress}>
+              <ManquesPv error={erreur} manques={manquesPv(erreur) ?? []} />
+            </div>
+          ) : erreur ? (
             <div className={classes.progress}>
               <ModalError error={erreur} />
             </div>

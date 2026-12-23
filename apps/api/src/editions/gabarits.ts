@@ -60,6 +60,8 @@ export interface Section {
   // PV : encadrés sous le tableau ; le résumé n'est alors imprimé que dans l'export Excel.
   bilan?: Bilan;
   imprimes?: string[]; // lignes imprimées sous le bilan (résultats non publiés…)
+  // PV : zone « Observations » en bas du PV (motif d'une levée d'anonymat malgré une alerte), imprimée si non vide.
+  observations?: string[];
   excelSeulement?: boolean; // partie détaillée propre à l'export Excel (tranches avec pourcentages et cumuls)
 }
 
@@ -357,6 +359,12 @@ function htmlBilan(b: Bilan): string {
   );
 }
 
+function htmlObservations(observations: string[] | undefined, langue: Langue): string {
+  if (!observations?.length) return '';
+  const lignesO = observations.map((o) => `<p>${echapper(o)}</p>`).join('');
+  return `<section class="bilan"><div class="bloc"><p class="titre-bloc">${echapper(traduire('editions.pv.observations', langue))}</p>${lignesO}</div></section>`;
+}
+
 function htmlSection(s: Section, langue: Langue, tete: string): string {
   const aligner = (c: Colonne) => {
     const classes = [
@@ -390,7 +398,7 @@ function htmlSection(s: Section, langue: Langue, tete: string): string {
     `<section class="partie${s.nouvellePage ? ' nouvelle-page' : ''}">${s.tete ? tete : ''}` +
     `${cartouche}${titre}` +
     `<table class="liste"><thead><tr>${tetes}</tr></thead><tbody>${corps}</tbody></table>` +
-    `${s.bilan ? htmlBilan(s.bilan) : ''}<div class="resume">${resume}</div></section>`
+    `${s.bilan ? htmlBilan(s.bilan) : ''}<div class="resume">${resume}</div>${htmlObservations(s.observations, langue)}</section>`
   );
 }
 

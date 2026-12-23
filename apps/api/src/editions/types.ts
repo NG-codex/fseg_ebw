@@ -8,6 +8,7 @@ import {
   ParametresListeAutorisesSchema,
   ParametresListeEpreuveSchema,
   ParametresNotesTdSchema,
+  ParametresPvNotesTdSchema,
   ParametresListeEtudiantsSchema,
   ParametresListePaiementsSchema,
   ParametresResultatsMatiereSchema,
@@ -160,13 +161,14 @@ export const TYPES: Record<TypeEditionDisponible, DefinitionType> = {
       { nom: 'salle', type: 'texte', obligatoire: false, source: null },
     ],
   },
-  // PV des notes par matière (partie 50, G1) : un PV par matière, ou par matière d'une UE.
+  // PV des notes par matière (partie 50, G1) : un PV par matière, ou par matière d'une UE. Édité au droit F-41 E
+  // (RE, GS, SJ, RF ; décision de l'utilisateur du 23/12/2026), lu par l'enseignant pour ses matières (F-41 L).
   RESULTATS_MATIERE: {
     groupe: 'PV',
     source: 'pv',
     confidentiel: false,
     definitiveImposee: false,
-    fonction: 'F-29',
+    fonction: 'F-41',
     formats: ['pdf', 'xlsx'],
     langues: ['fr', 'en'],
     definitivePermise: true,
@@ -178,6 +180,31 @@ export const TYPES: Record<TypeEditionDisponible, DefinitionType> = {
     schema: ParametresResultatsMatiereSchema,
     parametres: [
       { nom: 'session', type: 'session', obligatoire: true, source: '/sessions' },
+      { nom: 'ue', type: 'ue', obligatoire: false, source: null },
+      { nom: 'matiere', type: 'matiere', obligatoire: false, source: null },
+    ],
+  },
+  // PV des notes de TD (RG-64, décision de l'utilisateur du 23/12/2026) : une matière, une UE ou une formation et un
+  // semestre ; un PV par matière à TD ; refusé tant que les notes de TD ne sont pas saisies et validées.
+  PV_NOTES_TD: {
+    groupe: 'PV',
+    source: 'pv',
+    confidentiel: false,
+    definitiveImposee: false,
+    fonction: 'F-41',
+    formats: ['pdf', 'xlsx'],
+    langues: ['fr', 'en'],
+    definitivePermise: true,
+    phase: 1,
+    codeReference: 'PV',
+    gabarit: 'pv.html',
+    paysage: false,
+    publie: false,
+    schema: ParametresPvNotesTdSchema,
+    parametres: [
+      annee,
+      { nom: 'formation', type: 'formation', obligatoire: false, source: null },
+      { nom: 'semestre', type: 'semestre', obligatoire: false, source: null },
       { nom: 'ue', type: 'ue', obligatoire: false, source: null },
       { nom: 'matiere', type: 'matiere', obligatoire: false, source: null },
     ],

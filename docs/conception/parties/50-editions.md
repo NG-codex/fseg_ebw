@@ -53,6 +53,8 @@ Les PV de la liste des admis décrits en G4 sont remplacés par ces documents du
 
 ### G1. PV des notes par matière (« PROCÈS VERBAL DES NOTES »)
 
+Condition (RG-63, 23/12/2026) : refusé (409 `PV_INCOMPLET`, liste de ce qui manque) tant qu'une matière du PV n'a pas toutes ses notes saisies et son anonymat levé, ou que les résultats ne sont pas calculés. Zone « Observations » en bas du PV, imprimée si `observationsPv` renvoie des lignes. Le PV des notes de TD (`PV_NOTES_TD`, RG-64) reprend la même mise en page (en-tête, cartouche sur deux colonnes, tableau n°, matricule, noms, présence et participation, contrôle continu, total TD), un PV par matière à TD.
+
 Document observé : Licence 1, matière IDR1403 « Introduction au droit », semestre 2, session de rattrapage, année 2025/2026, format portrait (photographie du 01/12/2026). **Format retenu : portrait** (décision du 07/12/2026).
 
 **Redoublants et dettes (RG-47)** : les redoublants du niveau figurent dans le tableau principal, avec le badge « R » après le nom ; les étudiants inscrits au niveau supérieur qui doivent cette matière figurent après le tableau principal, dans une section « Étudiants en dette inscrits au niveau supérieur » (même colonnes, niveau d'inscription indiqué) ; ils ne comptent pas dans les statistiques de la matière en pied de PV.

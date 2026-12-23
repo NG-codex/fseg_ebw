@@ -3,6 +3,9 @@
 import type { Decimal } from 'decimal.js';
 
 export type ModeTd = 'PRESENCE_ET_CC' | 'CC_SEUL';
+// RG-65 : calcul de la note finale de matière choisi pour la session (PONDERE : maquette, RG-02 ; SIMPLE : moyenne
+// arithmétique des notes de la matière, sans poids).
+export type ModeCalcul = 'PONDERE' | 'SIMPLE';
 export type TypeLigneProgramme = 'COURANTE' | 'REPRISE' | 'DETTE';
 export type StatutInscriptionCalcul = 'NOUVEAU' | 'REDOUBLANT' | 'PASSAGE_CONDITIONNEL';
 export type StatutResultat = 'VALIDE' | 'NON_VALIDE' | 'ABSENT' | 'INCOMPLET';
@@ -110,7 +113,8 @@ export interface DecisionJury {
 }
 
 export interface EntreeCalcul {
-  session: { id: string; semestre: 1 | 2; type: 'NORMALE' | 'RATTRAPAGE' };
+  // modeCalcul : RG-65 (PONDERE par défaut) ; le rattrapage reprend celui de la session normale.
+  session: { id: string; semestre: 1 | 2; type: 'NORMALE' | 'RATTRAPAGE'; modeCalcul?: ModeCalcul };
   matieres: MatiereCalcul[];
   ues: UeCalcul[];
   inscriptions: InscriptionCalcul[];

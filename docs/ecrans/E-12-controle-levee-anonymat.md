@@ -61,3 +61,7 @@ Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, ti
 - **Bouton de session** : « Lever toutes les épreuves prêtes » (même route `POST /sessions/{id}/lever-anonymat`).
 - **Contrôle refusé** (409 `SAISIE_INCOMPLETE`) : encadré listant chaque épreuve avec ses motifs (`erreurs.epreuve.incompletude.*`) et, pour un écart, les copies, les présents et l'écart.
 - **Détail d'une épreuve** : puce « copies / présents », bouton de la feuille de présence (si le catalogue l'offre) ; épreuve levée : plus de « Renvoyer en saisie », mais « Demander une correction » (note d'examen ou en-tête de copie, É-30) au droit F-25 V.
+
+## Mode de calcul de la session (RG-65, 23/12/2026)
+
+Le mode de calcul de la session (RG-65) est rappelé au-dessus du tableau des épreuves (`ModeCalculSession`).

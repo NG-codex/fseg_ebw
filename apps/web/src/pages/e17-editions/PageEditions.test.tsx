@@ -24,6 +24,7 @@ const session = (n: number, type: Session['type'], etat: Session['etat']): Sessi
   version: 3,
   frise: [],
   historique: [],
+  modeCalcul: 'PONDERE',
   actionsPermises: [],
 });
 const libelle = (code: string, texte: string) => ({ code, libelle: texte, libelleEn: null });

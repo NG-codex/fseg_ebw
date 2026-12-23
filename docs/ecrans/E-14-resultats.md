@@ -37,3 +37,7 @@ Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, ti
 - La liste des sessions (`GET /sessions`) et leur libellé exigent F-27 : GS, SJ et ENS ne choisissent pas la session depuis `/resultats` ; ils y arrivent par le lien d'une session.
 - Le sélecteur de session, absent de la maquette, est ajouté quand l'adresse n'en donne pas.
 - Pas de statistiques ni d'impression pour la vue semestre (aucune statistique ni type de document servis pour elle).
+
+## Mode de calcul de la session (RG-65, 23/12/2026)
+
+Le mode de calcul de la session (RG-65) est rappelé au-dessus des statistiques (`ModeCalculSession`) ; il n'apparaît sur aucun document imprimé.

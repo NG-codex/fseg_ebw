@@ -11,6 +11,7 @@ import { PageHeader } from '../../layout/PageHeader';
 import { ActionsEtat } from './ActionsEtat';
 import { BlocCalcul } from './BlocCalcul';
 import { BlocCompletude } from './BlocCompletude';
+import { BlocModeCalcul } from './BlocModeCalcul';
 import { BlocRattrapage } from './BlocRattrapage';
 import { BlocSynthese } from './BlocSynthese';
 import { FriseEtats } from './FriseEtats';
@@ -76,6 +77,7 @@ export function PageSuiviSession() {
           {!!suivi.data?.synthese.length && <BlocSynthese sessionId={sessionId!} suivi={suivi.data} />}
         </div>
         <div className={classes.droite}>
+          <BlocModeCalcul session={session} suivi={suivi.data} />
           <BlocCalcul session={session} suivi={suivi.data} />
           {session?.type !== 'RATTRAPAGE' && can('F-31') && <BlocRattrapage session={session} suivi={suivi.data} />}
         </div>

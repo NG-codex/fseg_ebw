@@ -46,3 +46,7 @@ Correctifs d'ergonomie (15/12/2026) : l'état d'enregistrement et la première e
 - **Historique** : la version d'une ligne (v2…) se survole ; l'historique est chargé à la demande (`…/historique`). Une version importée est marquée « importée ».
 - **Matière sans TD** : le serveur refuse la grille (`erreurs.notesTd.sansTd`) ; l'écran affiche son message, il n'existe plus d'état « sans TD » côté interface.
 - **Liste de contrôle** : « Terminer la saisie » commande la liste au serveur, puis l'écran la télécharge dès qu'elle est produite ; sinon elle reste au centre des éditions.
+
+## Mode de calcul de la session (RG-65, 23/12/2026)
+
+Le mode de calcul de la session normale du semestre (RG-65) est rappelé sous la grille (composant `ModeCalculSession` : une phrase et un exemple chiffré), à titre d'information.

@@ -1,4 +1,4 @@
-import type { Session } from '@fseg/contrats';
+import type { ModeCalcul, Session } from '@fseg/contrats';
 import { useTranslation } from 'react-i18next';
 import { useCreerRattrapage, useCreerSession } from '../../api/sessions';
 
@@ -25,8 +25,8 @@ export function useNouvelleSession(anneeId: string | undefined, sessions: Sessio
   };
 
   /** Sends the creation; resolves with the created session. */
-  const creer = async (type: TypeSession, semestre: 1 | 2): Promise<Session> => {
-    if (type === 'NORMALE') return normale.mutateAsync({ anneeId: anneeId!, semestre, type: 'NORMALE' });
+  const creer = async (type: TypeSession, semestre: 1 | 2, modeCalcul: ModeCalcul = 'PONDERE'): Promise<Session> => {
+    if (type === 'NORMALE') return normale.mutateAsync({ anneeId: anneeId!, semestre, type: 'NORMALE', modeCalcul });
     const sn = sessions.find((s) => s.type === 'NORMALE' && s.semestre === semestre)!;
     return rattrapage.mutateAsync(sn);
   };

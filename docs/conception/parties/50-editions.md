@@ -117,7 +117,7 @@ Types `PV_SYNTHESE_SEMESTRIELLE` (G2), `PV_SYNTHESE_GENERALE` (G3) et `PV_RECAPI
 - **Observations** : motif d'une levée d'anonymat faite malgré une alerte (RG-60) sur une épreuve des sessions du PV (semestriel, annuel).
 - **Résultats retenus** : même règle que les autres PV (`retenue.pvJuryInclutRetenus`).
 - **Fonction réutilisable** : `PvSyntheseService.syntheseAnnuelle(formationId, { publie? })` (exportée par le module des éditions) : formation, crédits de chaque semestre, étudiants triés par noms avec leurs deux semestres, moyenne, cote, mention, crédits requis et capitalisés, pourcentage, décision (null, Q7), nombre de résultats retenus exclus, dernière exécution et jeu de règles. Les listes du jury de synthèse (RG-44) s'en servent.
-- **Écarts** : ligne `DETTE` sans partie propre « Matières dues d'un niveau inférieur » (RG-23) ; acquis des années antérieures non rappelés ; année antérieure sans résultat dans l'application (reprise) imprimée « — », moyenne du cycle alors non calculée.
+- **Écarts** : ligne `DETTE` sans partie propre « Matières dues d'un niveau inférieur » (RG-23) ; acquis des années antérieures non rappelés ; année antérieure sans résultat dans l'application (reprise) imprimée avec le tiret des valeurs absentes, moyenne du cycle alors non calculée.
 
 ### G3. PV annuel de synthèse des résultats
 

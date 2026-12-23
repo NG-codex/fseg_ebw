@@ -1211,6 +1211,10 @@ model Requete {
   statut            StatutRequete @default(RECUE)
   decisionMotif     String?       @map("decision_motif")
   nouvelleNote      Decimal?      @map("nouvelle_note") @db.Decimal(4, 2)
+  // Requête fondée avec une note (RG-15) : version de la note d'examen créée par la décision (l'ancienne est la
+  // version précédente de la même copie) et exécution du recalcul de la session, écrites dans la même transaction.
+  noteExamenId      String?       @map("note_examen_id")
+  executionId       String?       @map("execution_id")
   recueParId        String        @map("recue_par_id")
   traiteeParId      String?       @map("traitee_par_id")
   recueLe           DateTime      @default(now()) @map("recue_le")

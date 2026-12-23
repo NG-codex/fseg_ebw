@@ -306,7 +306,7 @@ stop
 | 5 | Produire le PV définitif | RE | É-15, É-17 | F-36 | DELIBEREE | — |
 | 6 | Demander la publication avec un motif ; l'application annonce le nombre de résultats qui seront retenus, par motif | RE | É-13 (suivi et liste des sessions) | F-40 (E) | — (demande en attente) | Une seule demande en attente par session |
 | 7 | Valider la publication (saisie de « PUBLIER ») ou refuser la demande avec un motif (la demande est close, jamais supprimée ; la session reste inchangée) | RF (V) | É-13 (liste des sessions et suivi) | F-40 (V) | PUBLIEE (validée) ; inchangé (refusée) | Demande en attente ; confirmation sensible ; retenues créées (RG-30) |
-| 8 | Après le délai des requêtes (W-08) : verrouiller (acquis créés) ; une réouverture exige un motif et annule les acquis de la session | RE | É-13 | F-36 | VERROUILLEE ; DELIBEREE (réouverture) | Délai des requêtes écoulé (non contrôlé à ce jour) |
+| 8 | Après le délai des requêtes (W-08) : verrouiller (acquis créés) ; une réouverture exige un motif et annule les acquis de la session | RE | É-13 | F-36 | VERROUILLEE ; DELIBEREE (réouverture) | Date limite des requêtes passée et aucune requête à traiter (refus avec le nombre de requêtes ou la date) |
 
 ### W-08 Requêtes
 
@@ -314,7 +314,7 @@ stop
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Enregistrer la requête de l'étudiant (matière, motif, pièce jointe) | GS | É-16 | F-37 | RECUE | Session PUBLIEE ; dans le délai fixé par le jeu de règles |
 | 2 | Prendre en charge, examiner la copie et la fiche de report | RE | É-16 | F-38 | EN_COURS | RE non affecté à la matière (RG-21) |
-| 3a | Requête fondée : saisir la note corrigée ; recalcul ; documents à rééditer signalés | RE (V) | É-16 | F-38 | FONDEE | Motif = référence de la requête ; nouvelle version de la note |
+| 3a | Requête fondée : saisir la note corrigée ; nouvelle version de la note d'examen et recalcul de la session dans la même transaction ; documents à rééditer signalés | RE (V) | É-16 | F-38 | FONDEE | Session PUBLIEE (verrouillée : rouvrir d'abord) ; copie de l'étudiant pour la matière ; motif = référence de la requête ; l'ancienne version est conservée |
 | 3b | Requête non fondée : clôturer avec motif | RE (V) | É-16 | F-38 | NON_FONDEE | Motif obligatoire |
 | 4 | Suivre les requêtes (délais, taux de requêtes fondées) | GS, RF | É-16, É-26 | F-39 | — | — |
 | 5 | Si l'étudiant devient admis : il figure sur la liste additive après requêtes (W-09) | automatique | É-17 | — | — | Liste initiale déjà signée |

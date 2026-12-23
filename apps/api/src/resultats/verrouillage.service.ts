@@ -2,15 +2,19 @@
 // le changement d'état, l'historique et le journal :
 // - verrouillage (PUBLIEE → VERROUILLEE, F-36 V) : un `Acquis` (origine CALCUL) par matière ou UE validée de la
 //   dernière exécution du calcul (`acquisACreer`, produit par le moteur) ; un acquis actif déjà créé pour le même
-//   résultat n'est pas recréé (opération idempotente) ;
+//   résultat n'est pas recréé (opération idempotente) ; refusé (422) tant qu'une requête de la session reste à
+//   traiter ou que la date limite des requêtes n'est pas passée (W-08, requetes.regles.ts) ;
 // - réouverture (VERROUILLEE → DELIBEREE, F-36 V) : les acquis CALCUL issus de la session sont annulés avec le motif
 //   de la réouverture, jamais supprimés (invariant 12) ; le verrouillage suivant les recrée depuis le dernier calcul.
 import { Injectable } from '@nestjs/common';
 import type { Session as SessionVue } from '@fseg/contrats';
-import type { Prisma } from '../generated/prisma/client.js';
+import type { Prisma, Session } from '../generated/prisma/client.js';
 import { AuditService } from '../audit/audit.service.js';
 import { contexteCourant } from '../commun/contexte.js';
+import { erreurs } from '../commun/erreurs.js';
+import { AnneesService } from '../parametrage/annees.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { dateLimiteRequetes, jjMmAaaa, STATUTS_A_TRAITER } from '../requetes/requetes.regles.js';
 import { SessionsService } from '../sessions/sessions.service.js';
 
 type Tx = Prisma.TransactionClient;
@@ -31,11 +35,13 @@ export class VerrouillageService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly sessions: SessionsService,
+    private readonly annees: AnneesService,
   ) {}
 
   async verrouiller(id: string, motif: string, version?: number): Promise<SessionVue> {
     await this.prisma.client.$transaction(async (tx) => {
       const s = await this.sessions.ouvrir(tx, id, 'VERROUILLER', { exclusif: true, version });
+      await this.verifierRequetes(tx, s);
       const crees = await this.creerAcquis(tx, s.id);
       await this.sessions.changerEtat(tx, s, 'VERROUILLER', motif);
       await this.audit.ecrire(tx, {
@@ -66,6 +72,17 @@ export class VerrouillageService {
       });
     });
     return this.sessions.lire(id);
+  }
+
+  // W-08 : les requêtes sont closes avant le verrouillage (sous le verrou exclusif de la session, qui exclut un
+  // traitement simultané). Sans date limite calculable (ni date de la session, ni publication), seul le reste à
+  // traiter est contrôlé.
+  private async verifierRequetes(tx: Tx, s: Session): Promise<void> {
+    const n = await tx.requete.count({ where: { sessionId: s.id, statut: { in: STATUTS_A_TRAITER } } });
+    if (n > 0) throw erreurs.regleMetier('erreurs.session.requetesATraiter', { n });
+    const limite = await dateLimiteRequetes(tx, this.annees, s);
+    if (limite && Date.now() <= limite.getTime())
+      throw erreurs.regleMetier('erreurs.session.delaiRequetes', { date: jjMmAaaa(limite) });
   }
 
   private async resultatsDeLaSession(tx: Tx, sessionId: string): Promise<string[]> {

@@ -55,9 +55,9 @@ Chaque fonction du cahier d'analyse est suivie jusqu'à ses écrans, aux règles
 | F-34 | Enregistrer les décisions collectives du jury | RE L, SJ E, RF L | É-13, É-15 | RG-10, RG-12, RG-13, RG-19, RG-26, RG-28, RG-30, RG-65 | 3 | TH-047 ; TR-13-01 à 04 ; TR-15-01 à 09 |
 | F-35 | Enregistrer les décisions individuelles du jury (désactivé : bornes seules, Q8) | RE L, SJ E, RF L | É-15 | RG-10, RG-13, RG-28 | — | TH-048 ; TR-15-01 à 09 |
 | F-36 | Produire le PV définitif et verrouiller | RE V, SJ L, RF L | É-13, É-15, É-17 | RG-10, RG-12, RG-13, RG-19, RG-23, RG-26, RG-27, RG-28, RG-30, RG-54, RG-55, RG-63, RG-64, RG-65 | 2 | TH-049 ; TR-13-01 à 04 ; TR-15-01 à 09 ; TR-17-01 à 11 |
-| F-37 | Enregistrer une requête | GS E, RE L, RF L | É-16 | RG-39 | 1 | TH-050 ; TR-16-01 à 03 |
-| F-38 | Traiter une requête | RE V, RF L | É-16 | RG-39 | 1 | TH-051 ; TR-16-01 à 03 |
-| F-39 | Suivre les requêtes | GS L, RE L, RF L | É-16 | RG-39 | 3 | TH-052 ; TR-16-01 à 03 |
+| F-37 | Enregistrer une requête | GS E, RE L, RF L | É-16 | RG-15, RG-39 | 1 | TH-050 ; TR-16-01 à 03 |
+| F-38 | Traiter une requête | RE V, RF L | É-16 | RG-15, RG-39 | 1 | TH-051 ; TR-16-01 à 03 |
+| F-39 | Suivre les requêtes | GS L, RE L, RF L | É-16 | RG-15, RG-39 | 3 | TH-052 ; TR-16-01 à 03 |
 | F-40 | Publier les résultats | RE E, RF V | É-13 | RG-10, RG-12, RG-19, RG-26, RG-30, RG-65 | 4 | TH-053 ; TR-13-01 à 04 |
 | F-41 | Éditer les PV | GS E, RE E, SJ E, ENS L, RF E | É-17 | RG-23, RG-27, RG-28, RG-30, RG-54, RG-55, RG-63, RG-64 | 1 | TH-054 ; TR-17-01 à 11 |
 | F-42 | Éditer les documents étudiant | GS E, RE L, RF L | É-17 | RG-23, RG-27, RG-28, RG-30, RG-54, RG-55, RG-63, RG-64 | 1 | TH-055 ; TR-17-01 à 11 |
@@ -90,4 +90,4 @@ Chaque fonction du cahier d'analyse est suivie jusqu'à ses écrans, aux règles
 
 **Sans route au catalogue** : F-76, F-77, F-80.
 
-**Règles de gestion** : 66 règles ; 54 appliquées par au moins un écran ; les autres relèvent du moteur de calcul ou des éditions : RG-03, RG-04, RG-06, RG-11, RG-14, RG-15, RG-16, RG-17, RG-23b, RG-38, RG-47, RG-51.
+**Règles de gestion** : 66 règles ; 55 appliquées par au moins un écran ; les autres relèvent du moteur de calcul ou des éditions : RG-03, RG-04, RG-06, RG-11, RG-14, RG-16, RG-17, RG-23b, RG-38, RG-47, RG-51.

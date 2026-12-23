@@ -198,7 +198,7 @@ Choix : une transaction expirée ou impossible à ouvrir à temps (P2028) donne 
 | POST | `/sessions/{id}/publication/refus` | Refuser la demande en attente avec un motif ; la demande est close, la session inchangée | F-40 V |
 | GET | `/sessions/{id}/publication/apercu` | Nombre de retenues par motif que la publication créerait (rien n'est écrit) et demande en attente (auteur, date, motif) | F-40 L |
 | POST | `/sessions/{id}/publier` | Publier avec un motif, sur une demande en attente (409 `ETAT_INVALIDE` sinon) ; crée les retenues et clôt la demande dans la même transaction (RG-30, DA-63) | F-40 V |
-| POST | `/sessions/{id}/verrouiller` | Verrouiller | F-36 V |
+| POST | `/sessions/{id}/verrouiller` | Verrouiller ; refusé (422) tant qu'une requête de la session reste à traiter ou avant la date limite des requêtes | F-36 V |
 | POST | `/sessions/{id}/rouvrir` | Rouvrir (motif) | F-36 V |
 | GET | `/sessions/{id}/retenues` | Résultats retenus | F-62 L |
 | POST | `/retenues/{id}/lever` | Lever une retenue (motif) | F-62 V |
@@ -209,8 +209,8 @@ Choix : une transaction expirée ou impossible à ouvrir à temps (P2028) donne 
 | --- | --- | --- | --- |
 | POST | `/requetes` | Enregistrer une requête : session « Publiée » (sinon 409 `ETAT_SESSION_INVALIDE`), inscription de l'année de la session, avant la date limite (date de la session, sinon publication + `delaiRequetesJours` ; sinon 422 avec la date) ; numéro `REQ-AAAA-NNNN` | F-37 E |
 | GET | `/requetes?sessionId=&matiereId=&inscriptionId=&statut=` | Suivi (date limite de la session comprise) | F-39 L |
-| GET | `/requetes/{id}` | Une requête | F-39 L |
-| POST | `/requetes/{id}/traiter` | Décision « Fondée » (note proposée) ou « Non fondée », motif obligatoire, version lue (409 `VERSION_PERIMEE`, déjà traitée : 409 `ETAT_INVALIDE`) ; la nouvelle version de la note et le recalcul ne sont pas encore branchés | F-38 V |
+| GET | `/requetes/{id}` | Une requête, avec `correction` pour une requête fondée avec une note | F-39 L |
+| POST | `/requetes/{id}/traiter` | Décision « Fondée » (note proposée) ou « Non fondée », motif obligatoire, version lue (409 `VERSION_PERIMEE`, déjà traitée : 409 `ETAT_INVALIDE`) ; session publiée seulement (409 `ETAT_SESSION_INVALIDE`) ; fondée avec une note : nouvelle version de la note d'examen et recalcul de la session dans la même transaction (RG-15 ; sans copie de l'étudiant ou note inchangée : 422 ; recalcul impossible : 409 `CALCUL_IMPOSSIBLE`, rien n'est écrit) ; la réponse porte `correction` (ancienne et nouvelle note, version, référence du recalcul, documents à rééditer) | F-38 V |
 | GET | `/editions/catalogue` | Documents permis au profil | F-44 L |
 | GET | `/taches/{id}` | Avancement d'une tâche différée (édition, import, calcul, paquet de retour) lancée par l'utilisateur : statut, pourcentage, résultat ou erreur | Droit de la fonction qui a lancé la tâche |
 | GET | `/editions?etudiant=` | Documents édités d'un étudiant (reçus, certificats, relevés ; fiche, DA-55), dans les droits de lecture de la liste | F-44 L |

@@ -52,6 +52,39 @@ describe('requêtes (É-16)', () => {
         traiteeLe: null,
         traiteeParId: null,
         dateLimite: null,
+        correction: null,
+      }).success,
+    ).toBe(true);
+    expect(
+      RequeteSchema.safeParse({
+        id,
+        numero: 'REQ-2026-0002',
+        version: 2,
+        inscriptionId: id,
+        matricule: 'M1',
+        nom: 'A B',
+        sessionId: id,
+        matiereId: id,
+        matiere: 'Maths',
+        motif,
+        statut: 'FONDEE',
+        decisionMotif: motif,
+        nouvelleNote: '12.50',
+        recueLe: '2026-12-23T00:00:00.000Z',
+        recueParId: id,
+        traiteeLe: '2026-12-24T00:00:00.000Z',
+        traiteeParId: id,
+        dateLimite: null,
+        correction: {
+          ancienneNote: null,
+          ancienneAbsent: true,
+          nouvelleNote: '12.50',
+          versionNote: 2,
+          calcul: 'CALC-2026-2027-S1N-002',
+          documentsAReediter: [
+            { id, type: 'RESULTATS_MATIERE', reference: null, definitif: false, editeLe: '2026-12-23T00:00:00.000Z' },
+          ],
+        },
       }).success,
     ).toBe(true);
   });

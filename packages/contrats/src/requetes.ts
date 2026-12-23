@@ -1,8 +1,10 @@
 // Requêtes des étudiants (É-16, F-37 à F-39, RG-15). Une requête est enregistrée par la scolarité (F-37 E) sur une
 // session publiée, avant la date limite (date de la session, sinon publication + `delaiRequetesJours` du jeu de
 // règles) ; elle est traitée par le responsable des examens (F-38 V) : « Fondée » ou « Non fondée », motif
-// obligatoire, version vérifiée (invariant 10). Une requête fondée porte la note proposée ; la note elle-même
-// change par une nouvelle version et un recalcul du moteur (invariant 6), jamais par la requête.
+// obligatoire, version vérifiée (invariant 10). Une requête fondée avec une note proposée crée, dans la même
+// transaction que la décision, une nouvelle version de la note d'examen (motif « Requête REQ-… : … ») et relance le
+// calcul de la session par le moteur (RG-15, invariant 6) ; la vue donne l'ancienne et la nouvelle note, la référence
+// du recalcul et les documents déjà édités à rééditer (aucune réédition automatique).
 import { z } from 'zod';
 import { MotifSchema } from './commun.js';
 import { NoteSurVingtSchema } from './evaluations.js';
@@ -42,6 +44,28 @@ export const RequeteTraitementSchema = z
   .strict();
 export type RequeteTraitement = z.infer<typeof RequeteTraitementSchema>;
 
+// Document déjà édité, touché par la correction d'une requête fondée (session de la requête, ou relevé de
+// l'inscription) : à rééditer par les éditions (É-17) ; l'ancien reste archivé tel quel.
+export const DocumentAReediterSchema = z.object({
+  id: uuid,
+  type: z.string(), // type de document (TypeDocument), libellé « editions.libelles.<type> »
+  reference: z.string().nullable(), // document définitif seulement
+  definitif: z.boolean(),
+  editeLe: z.string(),
+});
+export type DocumentAReediter = z.infer<typeof DocumentAReediterSchema>;
+
+// Correction faite par une requête fondée avec une note (RG-15).
+export const CorrectionRequeteSchema = z.object({
+  ancienneNote: z.string().nullable(), // null : étudiant noté absent (ou sans note) avant la requête
+  ancienneAbsent: z.boolean(),
+  nouvelleNote: z.string(),
+  versionNote: z.number().int(), // version de la note d'examen créée par la décision
+  calcul: z.string().nullable(), // référence de l'exécution du recalcul (CALC-…)
+  documentsAReediter: z.array(DocumentAReediterSchema),
+});
+export type CorrectionRequete = z.infer<typeof CorrectionRequeteSchema>;
+
 export const RequeteSchema = z.object({
   id: uuid,
   numero: z.string().nullable(),
@@ -61,5 +85,6 @@ export const RequeteSchema = z.object({
   traiteeLe: z.string().nullable(),
   traiteeParId: z.string().nullable(),
   dateLimite: z.string().nullable(),
+  correction: CorrectionRequeteSchema.nullable(), // requête fondée avec une note ; null sinon
 });
 export type Requete = z.infer<typeof RequeteSchema>;

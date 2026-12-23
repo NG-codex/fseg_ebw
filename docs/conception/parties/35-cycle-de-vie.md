@@ -13,8 +13,8 @@ Le tableau des états permis par action est dans les règles de gestion (Livre 4
 | CALCULEE → PV_PROVISOIRE | `POST /editions` (PV provisoire) | F-33 E | Session de rattrapage (RG-10) | PV provisoire en filigrane ; fiches de délibération par tranches (RG-28) |
 | PV_PROVISOIRE → DELIBEREE | `POST /sessions/{id}/deliberer` | F-34 E | Référence des éléments de délibération signés et fichier numérisé déposés | Décisions figées ; recalcul avec les décisions ; PV définitif possible |
 | CALCULEE → PUBLIEE (normale) ; DELIBEREE → PUBLIEE (rattrapage) | `POST /sessions/{id}/publier` | F-40 V (RF), en une seule étape (DA-63) ; la préparation par RE (F-40 E) est à venir | Motif obligatoire ; version lue | Retenues créées dans la même transaction (RG-30 : seuil du moratoire validé de la session, sinon `retenue.seuilPublication`), journal `RETENUES_CREEES` ; date limite des requêtes : à venir |
-| PUBLIEE → PUBLIEE | `POST /requetes/{id}/traiter` (fondée) | F-38 V | Date limite des requêtes non dépassée | Nouvelle version de la note ; recalcul ; documents concernés « remplacés » ; liste additive (§ 7.3) |
-| PUBLIEE → VERROUILLEE | `POST /sessions/{id}/verrouiller` | F-36 V | Date limite des requêtes dépassée ; aucune requête en cours | Acquis créés (RG-26) ; plus aucune écriture |
+| PUBLIEE → PUBLIEE | `POST /requetes/{id}/traiter` (fondée avec une note) | F-38 V | Requête enregistrée avant la date limite (contrôlée à l'enregistrement) ; copie de l'étudiant pour la matière | Nouvelle version de la note ; recalcul dans la même transaction ; documents édités signalés « à rééditer » ; liste additive : à venir (§ 7.3) |
+| PUBLIEE → VERROUILLEE | `POST /sessions/{id}/verrouiller` | F-36 V | Date limite des requêtes dépassée ; aucune requête reçue ou en cours (sinon 422) | Acquis créés (RG-26) ; plus aucune écriture |
 | VERROUILLEE → DELIBEREE | `POST /sessions/{id}/rouvrir` | F-36 V | Motif obligatoire ; validation de RF | Acquis de la session annulés avec le motif ; ils seront recréés au nouveau verrouillage |
 
 Les numéros de fonctions sont ceux du cahier d'analyse ; la matrice des droits fait foi.
@@ -35,22 +35,21 @@ Les numéros de fonctions sont ceux du cahier d'analyse ; la matrice des droits 
 Le recalcul est toujours **complet** sur la session : le moteur est rapide à l'échelle d'une faculté et un recalcul partiel risquerait d'oublier une propagation (matière → UE → semestre → année → décision). Ce qui est ciblé, c'est la comparaison et ses conséquences.
 
 ```text
-procédure traiterRequeteFondee(requete, nouvelleNote):
-    transaction:
-        verrou consultatif(session)
-        exiger session.etat = PUBLIEE et maintenant ≤ session.dateLimiteRequetes
-        créer NoteExamen(version + 1, valeur = nouvelleNote, motif = requete.reference)
-        requete.statut ← FONDEE ; journal REQUETE_FONDEE
-    avant ← dernière ExecutionCalcul de la session
-    apres ← calculerSession(session)                      # séquence de calcul, décisions comprises
-    differences ← comparer(avant.resultats, apres.resultats) par (inscription, niveau, référence)
-    pour chaque inscription i touchée par differences:
-        pour chaque DocumentEdite définitif d contenant i et non remplacé:
-            d.remplaceParId ← nouvelle édition à produire ; signaler à RE
-        si statut(i) passe de NON_VALIDE à VALIDE au niveau de la décision du jury:
-            ajouter i à la ListeJury ADDITIVE_APRES_REQUETES (brouillon)
-    retourner differences                                  # affichées à RE avant fermeture de la requête
+procédure traiterRequeteFondee(requete, nouvelleNote, motif):          # requetes.service.ts
+    transaction (délai 120 s):
+        verrou consultatif exclusif(session) ; exiger session.etat = PUBLIEE   # sinon 409 ETAT_SESSION_INVALIDE
+        verrou de ligne(requete) ; exiger statut ∈ {RECUE, EN_COURS} et version lue
+        copie ← copie non annulée de l'étudiant à l'épreuve (session, code de la matière)   # sinon 422
+        exiger nouvelleNote ≠ note actuelle de la copie                                      # sinon 422
+        créer NoteExamen(version + 1, valeur = nouvelleNote, motif = "Requête " + requete.numero + " : " + motif)
+        apres ← calculerSession(session)          # nouvelle ExecutionCalcul ; la précédente est conservée
+        requete.statut ← FONDEE ; requete.noteExamenId, requete.executionId ← créés ; journal REQUETE_FONDEE
+    à la lecture de la requête : documents à rééditer ← DocumentEdite de la session ou de l'inscription, édités
+        avant la décision, d'un type qui porte des notes, dont les filtres (matière, UE, formation) désignent
+        l'étudiant ; ils restent archivés tels quels, la réédition se fait par É-17
 ```
+
+Écarts avec la conception d'origine : la comparaison des exécutions (`differences`), le marquage `remplaceParId` des documents et l'ajout à la liste additive après requêtes (W-09) ne sont pas faits ; le recalcul est synchrone, dans la transaction de la décision.
 
 Après le verrouillage, une requête ne peut plus être traitée sans réouverture (VERROUILLEE → DELIBEREE, motif et validation de RF).
 

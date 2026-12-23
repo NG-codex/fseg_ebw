@@ -6,7 +6,9 @@
     "requete": {
       "dejaTraitee": "This request has already been processed.",
       "horsDelai": "The deadline for requests on this session expired on {{date}}.",
-      "autreAnnee": "The selected enrolment does not belong to the year of the session."
+      "autreAnnee": "The selected enrolment does not belong to the year of the session.",
+      "sansCopie": "No script of the student is recorded for this course in this session: their mark cannot be corrected through this request.",
+      "noteInchangee": "The proposed mark is the same as the student's current exam mark."
     },
     "jeuRegles": {
       "decimalInvalide": "Enter a positive number with at most two decimal places.",
@@ -296,7 +298,9 @@
       "anneeCloturee": "The academic year is closed.",
       "modeCalculRattrapage": "The resit session uses the calculation mode of the normal session: change it on the normal session.",
       "modeCalculInchange": "The session already uses this calculation mode.",
-      "deliberationNonPrevue": "This session is not deliberated (rule set): publish it directly after the calculation."
+      "deliberationNonPrevue": "This session is not deliberated (rule set): publish it directly after the calculation.",
+      "requetesATraiter": "The session cannot be locked: student requests still to process on this session: {{n}}. Process them on the Requests screen, then lock.",
+      "delaiRequetes": "The session cannot be locked before the end of the request period: students may still file requests until {{date}}."
     },
     "programme": {
       "perimetreRequis": "Choose a programme or a year.",
@@ -1008,7 +1012,7 @@
       },
       "verrouiller": {
         "titre": "Lock the session?",
-        "consequences": "No mark or decision can be changed any more. The students' acquired credits (validated courses and teaching units) are created. Reopening will require a reason. This action is recorded in the audit log.",
+        "consequences": "No mark or decision can be changed any more. The students' acquired credits (validated courses and teaching units) are created. Locking is only possible after the request deadline, once every request has been processed. Reopening will require a reason. This action is recorded in the audit log.",
         "bouton": "Lock the session",
         "succes": "Session locked."
       },
@@ -1340,11 +1344,26 @@
         "FONDEE": "{{date}}: complaint upheld",
         "NON_FONDEE": "{{date}}: complaint rejected"
       },
-      "noteNonAppliquee": "The proposed mark is recorded with the decision. The new version of the student's mark and the recalculation of the results are not yet done by the application."
+      "sansCorrection": "Complaint upheld without a proposed mark: the student's mark and results have not changed.",
+      "correction": {
+        "titre": "Mark correction",
+        "ancienne": "Previous exam mark",
+        "nouvelle": "New exam mark",
+        "absent": "Absent",
+        "version": "{{note}} / 20 (version {{version}})",
+        "calcul": "Recalculation of the session",
+        "documents": "Documents to reprint",
+        "documentsAide": "These documents were printed before the correction; they stay archived as they are. Reprint them from the Documents screen so that they carry the new mark.",
+        "aucunDocument": "No document already printed is affected by the correction.",
+        "document": "{{type}} of {{date}}",
+        "definitif": "Final {{reference}}",
+        "provisoire": "Provisional"
+      },
+      "noteCorrigee": "{{date}}: exam mark corrected and session results recalculated"
     },
     "traitement": {
       "titre": "Decision",
-      "aide": "An upheld complaint may carry the proposed mark; the reason for the decision is asked at confirmation. The decision is final.",
+      "aide": "An upheld complaint with a proposed mark corrects the student's exam mark and recalculates the session; the reason for the decision is asked at confirmation. The decision is final.",
       "note": "Proposed mark (/20)",
       "noteAide": "Optional, only if the complaint is upheld.",
       "fondee": "Uphold",
@@ -1359,8 +1378,8 @@
         "FONDEE": "Uphold complaint {{numero}}?",
         "NON_FONDEE": "Reject complaint {{numero}}?"
       },
-      "fondeeAvecNote": "The decision is final: the complaint cannot be processed again. The proposed mark ({{note}} / 20) is recorded with the decision; the student's mark and results are not yet changed by the application.",
-      "fondeeSansNote": "The decision is final: the complaint cannot be processed again. The student's mark and results are not yet changed by the application.",
+      "fondeeAvecNote": "The decision is final: the complaint cannot be processed again. A new version of the student's exam mark ({{note}} / 20) is created, the previous one is kept, and the results of the session are recalculated. Documents already printed stay archived and are flagged for reprinting.",
+      "fondeeSansNote": "The decision is final: the complaint cannot be processed again. Without a proposed mark, the student's mark and results do not change.",
       "nonFondee": "The decision is final: the complaint cannot be processed again. The student keeps their mark.",
       "bouton": {
         "FONDEE": "Uphold",

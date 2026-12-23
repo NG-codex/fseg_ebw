@@ -145,8 +145,8 @@ Certaines tâches ne devraient pas être tenues par la même personne, parce que
 
 La FSEG indique que le personnel de la cellule informatique effectue tous les travaux, sans répartition entre ses agents, et trouve les profils proposés lourds pour un travail rapide (réponses H1, H4, H7 du 06/12/2026). La solution retenue en tient compte (règle RG-50) :
 
-- un profil « Agent CISI », qui regroupe les tâches de la cellule, s'attribue en une fois à la création du compte ;
-- les cumuls de profils sont permis, mais enregistrés et signalés au responsable de la faculté ;
+- un profil « Agent CISI », qui regroupe les tâches de la cellule, s'attribue à la création du compte : l'administrateur coche expressément les rôles qui entrent dans ses attributions ;
+- les cumuls de profils incompatibles sont signalés dès la saisie et restent sans effet tant que le Doyen ne les a pas validés expressément, avec un motif obligatoire ; il peut aussi les refuser (demande de l'utilisateur du 23/12/2026, à confirmer par la FSEG) ;
 - **un seul contrôle reste impératif** : sur une même épreuve, la personne qui a saisi les en-têtes (anonymat et matricule) ne saisit pas les notes ; avec trois agents, il suffit de se répartir les épreuves ;
 - le double pointage par la commission de contrôle, extérieure à la cellule, reste obligatoire avant la levée de l'anonymat ;
 - chaque document de contrôle et chaque PV indique qui a saisi et qui a contrôlé.

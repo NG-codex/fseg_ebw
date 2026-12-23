@@ -17,12 +17,12 @@ Chaque fonction du cahier d'analyse est suivie jusqu'à ses écrans, aux règles
 | F-63 | Saisir et contrôler les dossiers de préinscription | GS E, RE L, RF L | É-23 | RG-32, RG-34, RG-36, RG-37, RG-48, RG-49 | 10 | TH-009 ; TR-23-01 à 10 |
 | F-64 | Valider un dossier et attribuer le matricule | GS E, RF L | É-23 | RG-32, RG-34, RG-36, RG-37, RG-48, RG-49 | 2 | TH-010 ; TR-23-01 à 10 |
 | F-65 | Corriger l'identité d'un étudiant | GS E, RF V, RE L | É-24 | RG-35 | 4 | TH-011 ; TR-24-01 à 04 |
-| F-69 | Bloquer ou débloquer un matricule | GS E, RF V, RE L | É-06 | RG-08, RG-35, RG-43 | 1 | TH-012 ; TR-06-01 à 08 |
+| F-69 | Bloquer ou débloquer un matricule | GS E, RF V, RE L | É-06 | RG-08, RG-30, RG-35, RG-43 | 1 | TH-012 ; TR-06-01 à 08 |
 | F-66 | Gérer la campagne de préinscription | GS E, RF V | É-23 | RG-32, RG-34, RG-36, RG-37, RG-48, RG-49 | 3 | TH-013 ; TR-23-01 à 10 |
 | F-07 | Importer les étudiants (reprise des données) | GS E | É-05 | RG-01, RG-08, RG-26, RG-29, RG-35 | 1 | TH-014 ; TR-05-01 à 05 |
-| F-08 | Mettre à jour les étudiants | GS E | É-05, É-06 | RG-01, RG-08, RG-26, RG-29, RG-35, RG-43 | 1 | TH-015 ; TR-05-01 à 05 ; TR-06-01 à 08 |
-| F-08bis | Saisir un étudiant manquant (secours) | GS E, RE V, RF L | É-06 | RG-08, RG-35, RG-43 | 1 | TH-016 ; TR-06-01 à 08 |
-| F-09 | Rechercher et consulter un étudiant | GS L, OSE L, RE L, SJ L, ENS L, RF L | É-06 | RG-08, RG-35, RG-43 | 2 | TH-017 ; TR-06-01 à 08 |
+| F-08 | Mettre à jour les étudiants | GS E | É-05, É-06 | RG-01, RG-08, RG-26, RG-29, RG-30, RG-35, RG-43 | 1 | TH-015 ; TR-05-01 à 05 ; TR-06-01 à 08 |
+| F-08bis | Saisir un étudiant manquant (secours) | GS E, RE V, RF L | É-06 | RG-08, RG-30, RG-35, RG-43 | 1 | TH-016 ; TR-06-01 à 08 |
+| F-09 | Rechercher et consulter un étudiant | GS L, OSE L, RE L, SJ L, ENS L, RF L | É-06 | RG-08, RG-30, RG-35, RG-43 | 2 | TH-017 ; TR-06-01 à 08 |
 | F-58 | Gérer le programme d'une inscription (reprises, dettes, dispenses) | GS E, RE V, SJ L, RF L | É-22 | RG-19, RG-20, RG-21, RG-22, RG-25, RG-26 | 7 | TH-018 ; TR-22-01 à 08 |
 | F-59 | Reprendre les acquis antérieurs (historique) | GS E, RE V, RF L | É-05, É-22 | RG-01, RG-08, RG-19, RG-20, RG-21, RG-22, RG-25, RG-26, RG-29, RG-35 | 4 | TH-019 ; TR-05-01 à 05 ; TR-22-01 à 08 |
 | F-60 | Consulter le parcours et les acquis d'un étudiant | GS L, RE L, SJ L, ENS L, RF L | É-22 | RG-19, RG-20, RG-21, RG-22, RG-25, RG-26 | 1 | TH-020 ; TR-22-01 à 08 |
@@ -57,7 +57,7 @@ Chaque fonction du cahier d'analyse est suivie jusqu'à ses écrans, aux règles
 | F-36 | Produire le PV définitif et verrouiller | RE V, SJ L, RF L | É-15, É-17 | RG-10, RG-13, RG-23, RG-27, RG-28, RG-30, RG-54, RG-55, RG-63, RG-64 | 2 | TH-049 ; TR-15-01 à 09 ; TR-17-01 à 11 |
 | F-37 | Enregistrer une requête | GS E, RE L, RF L | É-16 | RG-39 | 1 | TH-050 ; TR-16-01 à 03 |
 | F-38 | Traiter une requête | RE V, RF L | É-16 | RG-39 | 1 | TH-051 ; TR-16-01 à 03 |
-| F-39 | Suivre les requêtes | GS L, RE L, RF L | É-16 | RG-39 | 2 | TH-052 ; TR-16-01 à 03 |
+| F-39 | Suivre les requêtes | GS L, RE L, RF L | É-16 | RG-39 | 3 | TH-052 ; TR-16-01 à 03 |
 | F-40 | Publier les résultats | RE E, RF V | É-13 | RG-10, RG-12, RG-19, RG-26, RG-30, RG-65 | 1 | TH-053 ; TR-13-01 à 04 |
 | F-41 | Éditer les PV | GS E, RE E, SJ E, ENS L, RF E | É-17 | RG-23, RG-27, RG-28, RG-30, RG-54, RG-55, RG-63, RG-64 | 1 | TH-054 ; TR-17-01 à 11 |
 | F-42 | Éditer les documents étudiant | GS E, RE L, RF L | É-17 | RG-23, RG-27, RG-28, RG-30, RG-54, RG-55, RG-63, RG-64 | 1 | TH-055 ; TR-17-01 à 11 |
@@ -77,10 +77,10 @@ Chaque fonction du cahier d'analyse est suivie jusqu'à ses écrans, aux règles
 | F-50 | Gérer les salles | GS E, RE L, RF L | É-19 | RG-40 | 2 | TH-069 ; TR-19-01 à 07 |
 | F-51 | Effectifs par enseignant | GS E, RE L, ENS L, RF L | É-19 | RG-40 | 1 | TH-070 ; TR-19-01 à 07 |
 | F-67 | Affecter les enseignants aux matières | GS E, RF V, RE L, ENS L | É-19 | RG-40 | 6 | TH-071 ; TR-19-01 à 07 |
-| F-52 | Gérer les comptes (créer, modifier, activer, désactiver, supprimer, réinitialiser le mot de passe) | ADM E | É-01, É-20, É-28 | RG-33, RG-34, RG-36, RG-37, RG-46, RG-48, RG-50 | 9 | TH-072 ; TR-01-01 à 06 ; TR-20-01 à 08 ; TR-28-01 à 08 |
-| F-53 | Gérer les rôles | ADM E, RF V | É-20 | RG-46, RG-50 | 1 | TH-073 ; TR-20-01 à 08 |
-| F-55 | Consulter le journal | ADM L, RE L, RF L | É-20 | RG-46, RG-50 | 2 | TH-074 ; TR-20-01 à 08 |
-| F-56 | Sauvegarder et restaurer | ADM E | É-20 | RG-46, RG-50 | 1 | TH-075 ; TR-20-01 à 08 |
+| F-52 | Gérer les comptes (créer, modifier, activer, désactiver, supprimer, réinitialiser le mot de passe) | ADM E | É-01, É-20, É-28 | RG-33, RG-34, RG-36, RG-37, RG-46, RG-48, RG-50 | 9 | TH-072 ; TR-01-01 à 06 ; TR-20-01 à 10 ; TR-28-01 à 08 |
+| F-53 | Gérer les rôles | ADM E, RF V | É-20 | RG-46, RG-50 | 1 | TH-073 ; TR-20-01 à 10 |
+| F-55 | Consulter le journal | ADM L, RE L, RF L | É-20 | RG-46, RG-50 | 2 | TH-074 ; TR-20-01 à 10 |
+| F-56 | Sauvegarder et restaurer | ADM E | É-20 | RG-46, RG-50 | 1 | TH-075 ; TR-20-01 à 10 |
 | F-77 | Demander la correction de la maquette ou de l'identité de l'établissement | RF E, GS L | É-30 | RG-31, RG-39, RG-53, RG-57 | — | TH-076 ; TR-30-01 à 07 |
 | F-80 | Paramétrer les pièces du dossier de moratoire | GS E, RF L, RE L | É-25 | RG-08, RG-09, RG-29, RG-30, RG-61 | — | TH-077 ; TR-25-01 à 04 |
 

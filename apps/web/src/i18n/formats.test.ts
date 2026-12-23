@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { formatAmount, formatDate, formatNote, formatNumber, formatPercent, localized } from './formats';
+import {
+  formatAmount,
+  formatDate,
+  formatNote,
+  formatNumber,
+  formatPercent,
+  localized,
+  profilEnToutesLettres,
+} from './formats';
 import i18n from './index';
 
 // French thousands separator: narrow no-break space (Intl); before FCFA and %: no-break space.
@@ -30,5 +38,17 @@ describe('Formats by language', () => {
     expect(formatDate(null)).toBe('');
     expect(formatNote(null)).toBe('');
     expect(formatNote('20')).toBe('20,00');
+  });
+
+  it('Profile written in full with its code, in the chosen language; the code alone without a label', async () => {
+    expect(profilEnToutesLettres('RE', 'Responsable des examens', 'Head of examinations')).toBe(
+      'Responsable des examens (RE)',
+    );
+    expect(profilEnToutesLettres('NOUVEAU', null, null)).toBe('NOUVEAU');
+    expect(profilEnToutesLettres('GS', 'GS', null)).toBe('GS');
+    await i18n.changeLanguage('en');
+    expect(profilEnToutesLettres('RE', 'Responsable des examens', 'Head of examinations')).toBe(
+      'Head of examinations (RE)',
+    );
   });
 });

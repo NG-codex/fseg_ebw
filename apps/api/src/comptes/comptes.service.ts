@@ -130,6 +130,7 @@ export class ComptesService {
         profils,
       })),
       incompatibilites: h.incompatibilites(),
+      cumulsAValider: h.incompatibilites().filter(([a, b]) => h.approbationRequise(a, b)),
       sousCondition: h.sousCondition(),
     };
   }
@@ -327,38 +328,75 @@ export class ComptesService {
     return this.consulter(utilisateurId);
   }
 
-  // Validation par le responsable de la faculté d'un profil de validation_affectation (RE, SJ) : il prend effet.
-  async validerAffectation(affectationId: string): Promise<Compte> {
+  // Validation par le responsable de la faculté d'un profil en attente : profil de validation_affectation (RE, SJ),
+  // motif facultatif ; cumul incompatible (validation_requise, dérogation du Doyen, DA-64), motif obligatoire,
+  // conservé sur l'affectation. Le profil prend effet.
+  async validerAffectation(affectationId: string, motif?: string): Promise<Compte> {
     const utilisateurId = await this.prisma.client.$transaction(async (tx) => {
-      const r = await this.chargerAffectation(tx, affectationId);
-      if (!r.actif || !this.sessions.aValider(r) || r.valideParId !== null)
-        throw erreurs.etatInvalide({ actif: r.actif, valide: r.valideParId !== null });
-      if (r.utilisateurId === this.auteurId) throw erreurs.regleMetier('erreurs.compte.validationPropre');
-      // Quatre yeux (F-53) : pas par celui qui a attribué le profil (l'affectation ne garde pas son auteur : journal).
-      this.habilitations.exigerAutreAuteur(
-        'F-53',
-        await this.audit.auteurs(tx, 'AffectationRole', r.id, ['PROFIL_ATTRIBUE']),
-      );
+      const r = await this.decisionPossible(tx, affectationId, 'erreurs.compte.validationPropre');
+      if (r.validationRequise && !motif)
+        throw erreurs.validation({
+          champ: 'motif',
+          cle: 'erreurs.compte.motifDoyenRequis',
+          params: { profil: this.libelle(r.profil) },
+        });
       await tx.affectationRole.update({
         where: { id: r.id },
-        data: { valideParId: this.auteurId, valideLe: new Date() },
+        data: { valideParId: this.auteurId, valideLe: new Date(), motifValidation: motif ?? null },
       });
       await this.audit.ecrire(tx, {
         action: 'PROFIL_VALIDE',
         objet: 'AffectationRole',
         objetId: r.id,
-        nouvelleValeur: { utilisateurId: r.utilisateurId, profil: r.profil },
+        nouvelleValeur: { utilisateurId: r.utilisateurId, profil: r.profil, derogationDoyen: r.validationRequise },
+        motif: motif ?? null,
       });
       return r.utilisateurId;
     });
     return this.consulter(utilisateurId);
   }
 
+  // Refus par le responsable de la faculté d'un profil en attente, motif obligatoire : l'affectation est désactivée
+  // (actif = false), jamais effacée ; elle reste dans l'historique du compte.
+  async refuserAffectation(affectationId: string, motif: string): Promise<Compte> {
+    const utilisateurId = await this.prisma.client.$transaction(async (tx) => {
+      const r = await this.decisionPossible(tx, affectationId, 'erreurs.compte.refusPropre');
+      await tx.affectationRole.update({ where: { id: r.id }, data: { actif: false } });
+      await this.audit.ecrire(tx, {
+        action: 'PROFIL_REFUSE',
+        objet: 'AffectationRole',
+        objetId: r.id,
+        ancienneValeur: { utilisateurId: r.utilisateurId, profil: r.profil, actif: true },
+        nouvelleValeur: { actif: false, derogationDoyen: r.validationRequise },
+        motif,
+      });
+      return r.utilisateurId;
+    });
+    return this.consulter(utilisateurId);
+  }
+
+  // Affectation sur laquelle le responsable de la faculté peut décider : active et en attente de validation (sinon
+  // 409) ; ni son propre profil (422), ni un profil qu'il a lui-même attribué (quatre yeux, F-53, 422).
+  private async decisionPossible(tx: Tx, affectationId: string, clePropre: string): Promise<AffectationRole> {
+    const r = await this.chargerAffectation(tx, affectationId);
+    if (!r.actif || !this.sessions.aValider(r) || r.valideParId !== null)
+      throw erreurs.etatInvalide({ actif: r.actif, valide: r.valideParId !== null });
+    if (r.utilisateurId === this.auteurId) throw erreurs.regleMetier(clePropre);
+    // Quatre yeux (F-53) : pas par celui qui a attribué le profil (l'affectation ne garde pas son auteur : journal).
+    this.habilitations.exigerAutreAuteur(
+      'F-53',
+      await this.audit.auteurs(tx, 'AffectationRole', r.id, ['PROFIL_ATTRIBUE']),
+    );
+    return r;
+  }
+
   // Contrôle de compatibilité (partie 86, RG-50) puis enregistrement des profils demandés :
-  //  - profil inconnu de habilitations.yaml → 422 ; profil composé (AGENT_CISI) → ses profils ;
+  //  - profil inconnu de habilitations.yaml → 422 ; profil composé (AGENT_CISI) → les profils choisis parmi les
+  //    siens (`profils`, au moins un ; 400 hors du profil composé ou pour un profil simple), à défaut tous ;
   //  - cumul incompatible : refusé en mode STRICTE (409 PROFILS_INCOMPATIBLES), permis, journalisé et signalé à RF
-  //    en mode EQUIPE_REDUITE ; s'il implique un profil de separation.approbation_rf (ADM), motif obligatoire et
-  //    affectation sans effet jusqu'à la validation de RF ;
+  //    en mode EQUIPE_REDUITE ; s'il est soumis à la validation de RF (separation.approbation_rf, DA-64), les
+  //    profils de la paire attribués par cette demande restent sans effet (validation_requise) jusqu'à la
+  //    validation expresse de RF, motif de l'administrateur facultatif ; un profil déjà détenu garde son effet ;
   //  - cumul sous condition : motif de dérogation obligatoire, journalisé et signalé à RF ; les cumuls internes à un
   //    profil composé en sont dispensés (le profil composé est la dérogation, RG-50) ;
   //  - profil de validation_affectation (RE, SJ) : en attente de validation par RF, sans effet jusque-là.
@@ -373,55 +411,51 @@ export class ComptesService {
     if (a.perimetre && Object.keys(a.perimetre).length)
       throw erreurs.regleMetier('erreurs.compte.perimetreNonPrisEnCharge', undefined, 'perimetre');
     const h = this.habilitations;
-    const composes = h.profilsComposes();
-    const compose = Object.hasOwn(composes, a.profil);
-    const codes = compose ? [...new Set(composes[a.profil])] : h.existe(a.profil) ? [a.profil] : null;
-    if (!codes) throw erreurs.regleMetier('erreurs.compte.profilInconnu', { profil: a.profil }, 'profil');
+    const compose = Object.hasOwn(h.profilsComposes(), a.profil);
+    const codes = this.profilsDemandes(a);
     const existants = (await tx.affectationRole.findMany({ where: { utilisateurId, actif: true } }))
       .map((r) => r.profil)
       .filter((p) => !codes.includes(p));
     const signales: CumulVue[] = [];
-    let derogation = false;
-    let approbation = false; // cumul incompatible soumis à la validation de RF (separation.approbation_rf)
+    const derogations = new Set<string>(); // profils attribués sur dérogation d'un cumul sous condition
+    const enAttente = new Set<string>(); // profils attribués sans effet jusqu'à la validation expresse de RF
     for (const [i, profil] of codes.entries()) {
       for (const autre of [...existants, ...codes.slice(i + 1)]) {
         const cumul = h.cumul(profil, autre);
         if (!cumul) continue;
+        const attribueAussi = codes.includes(autre);
         if (cumul.nature === 'INCOMPATIBLE') {
           if (h.modeSeparation === 'STRICTE') throw this.incompatibles(profil, autre);
           if (h.approbationRequise(profil, autre)) {
-            if (!a.motif)
-              throw erreurs.regleMetier(
-                'erreurs.compte.approbationRequise',
-                { profil: this.libelle(profil), autre: this.libelle(autre) },
-                'motif',
-              );
-            approbation = true;
+            enAttente.add(profil);
+            if (attribueAussi) enAttente.add(autre);
           }
           signales.push({ profils: [profil, autre], nature: 'INCOMPATIBLE', condition: null });
-        } else if (!(compose && codes.includes(autre))) {
+        } else if (!(compose && attribueAussi)) {
           if (!a.motif)
             throw erreurs.regleMetier(
               'erreurs.compte.derogationRequise',
               { profil: this.libelle(profil), autre: this.libelle(autre), condition: cumul.condition },
               'motif',
             );
-          derogation = true;
+          derogations.add(profil);
           signales.push({ profils: [profil, autre], nature: 'SOUS_CONDITION', condition: cumul.condition });
         }
       }
     }
     for (const profil of codes) {
+      const derogationDoyen = enAttente.has(profil);
       const donnees = {
         actif: true,
         perimetre: Prisma.DbNull,
         valideDu: a.valideDu ?? null,
         valideAu: a.valideAu ?? null,
-        derogation: derogation || approbation ? a.motif! : null,
-        validationRequise: approbation,
+        derogation: derogations.has(profil) || derogationDoyen ? (a.motif ?? null) : null,
+        validationRequise: derogationDoyen,
         // Une nouvelle attribution (dates, périmètre) d'un profil à valider attend une nouvelle validation.
         valideParId: null,
         valideLe: null,
+        motifValidation: null,
       };
       const r = await tx.affectationRole.upsert({
         where: { utilisateurId_profil: { utilisateurId, profil } },
@@ -436,9 +470,12 @@ export class ComptesService {
           utilisateurId,
           profil,
           compose: compose ? a.profil : null,
+          // Profils choisis parmi ceux du profil composé (tous, sans choix) : la trace de l'attribution expresse.
+          profilsChoisis: compose ? codes : null,
           valideDu: iso(a.valideDu ?? null),
           valideAu: iso(a.valideAu ?? null),
-          enAttenteValidation: h.aValider(profil) || approbation,
+          enAttenteValidation: h.aValider(profil) || derogationDoyen,
+          derogationDoyen,
         },
         motif: a.motif ?? null,
       });
@@ -448,9 +485,38 @@ export class ComptesService {
         action: 'CUMUL_SIGNALE',
         objet: 'Utilisateur',
         objetId: utilisateurId,
-        nouvelleValeur: { ...s, mode: h.modeSeparation },
+        nouvelleValeur: { ...s, mode: h.modeSeparation, validationDoyen: h.approbationRequise(...s.profils) },
         motif: a.motif ?? null,
       });
+  }
+
+  // Profils qu'une demande attribue, dans l'ordre du fichier des habilitations : le profil lui-même, ou ceux du
+  // profil composé (les profils choisis, à défaut tous). Profil inconnu : 422 ; choix pour un profil simple ou hors
+  // du profil composé : 400.
+  private profilsDemandes(a: AffectationDemande): string[] {
+    const h = this.habilitations;
+    const membres = Object.hasOwn(h.profilsComposes(), a.profil) ? [...new Set(h.profilsComposes()[a.profil])] : null;
+    if (!membres && !h.existe(a.profil))
+      throw erreurs.regleMetier('erreurs.compte.profilInconnu', { profil: a.profil }, 'profil');
+    if (!a.profils) return membres ?? [a.profil];
+    if (!membres)
+      throw erreurs.validation({
+        champ: 'profils',
+        cle: 'erreurs.compte.choixSansCompose',
+        params: { profil: this.libelle(a.profil) },
+      });
+    const intrus = a.profils.find((p) => !membres.includes(p));
+    if (intrus !== undefined)
+      throw erreurs.validation({
+        champ: 'profils',
+        cle: 'erreurs.compte.choixHorsCompose',
+        params: {
+          choisi: h.existe(intrus) ? this.libelle(intrus) : intrus,
+          profil: this.libelle(a.profil),
+          membres: membres.map((m) => this.libelle(m)).join(', '),
+        },
+      });
+    return membres.filter((m) => a.profils!.includes(m));
   }
 
   // ── Outils
@@ -618,6 +684,8 @@ export class ComptesService {
       derogation: r.derogation,
       actif: r.actif,
       enAttenteValidation: r.actif && this.sessions.aValider(r) && r.valideParId === null,
+      derogationDoyen: r.validationRequise,
+      motifValidation: r.motifValidation,
       valideLe: iso(r.valideLe),
       enVigueur: this.sessions.enVigueur(r),
     };

@@ -1,26 +1,28 @@
 import type { AffectationSignalee, HabilitationsVue } from '@fseg/contrats';
-import { Button } from '@mantine/core';
 import type { ColumnDef } from '@tanstack/react-table';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAffectationsSignalees, useValiderAffectation } from '../../api/comptes';
-import { notifyError, notifySuccess } from '../../components/notifications';
+import { useAffectationsSignalees } from '../../api/comptes';
 import { StatusBadge } from '../../components/StatusBadge';
 import { TableauListe } from '../../components/TableauListe';
 import { useDroits } from '../../droits/useDroits';
-import { libelleProfil, libelleValidite, nomComplet } from './affichage';
+import { libelleProfil, libelleValidite, nomComplet, raisonIncompatibilite } from './affichage';
 import classes from './Comptes.module.css';
+import { DecisionProfil } from './DecisionProfil';
 
 /**
- * Profiles waiting for the faculty head (validation of a profile of `validation_affectation`) or reported to them
- * (derogation, incompatible cumul allowed in a reduced team), `GET /affectations-profils` (F-53 L, RG-50). Shown
- * only when there is one; "Validate" needs F-53 V and is refused by the server on one's own profile.
+ * Profiles waiting for the Dean (validation of a profile of `validation_affectation`, or a profile held on an
+ * incompatible cumul, DA-64) or reported to them (derogation of a conditional cumul), `GET /affectations-profils`
+ * (F-53 L, RG-50): account, profile, the profile it conflicts with and why, motif of the administrator. Shown only
+ * when there is one; "Validate" and "Refuse" need F-53 V, each with a motif.
  */
+const incompatibles = (a: AffectationSignalee) =>
+  a.cumuls.filter((c) => c.nature === 'INCOMPATIBLE').flatMap((c) => c.profils.filter((p) => p !== a.profil));
+
 export function AffectationsSignalees({ habilitations }: { habilitations: HabilitationsVue | undefined }) {
   const { t } = useTranslation();
   const { can } = useDroits();
   const { data } = useAffectationsSignalees();
-  const valider = useValiderAffectation();
   const peutValider = can('F-53', 'V');
 
   const columns = useMemo<ColumnDef<AffectationSignalee, unknown>[]>(
@@ -44,6 +46,25 @@ export function AffectationsSignalees({ habilitations }: { habilitations: Habili
             {libelleProfil(row.original.profil, habilitations, row.original)}
           </span>
         ),
+      },
+      {
+        id: 'incompatibleAvec',
+        header: t('e20.signalees.colonnes.incompatibleAvec'),
+        enableSorting: false,
+        cell: ({ row }) => {
+          const a = row.original;
+          const autres = incompatibles(a);
+          if (!autres.length) return null;
+          return (
+            <div className={`${classes.badges} ${classes.badgesLongs}`}>
+              {autres.map((autre) => (
+                <span key={autre} className={classes.derogation}>
+                  {raisonIncompatibilite({ profil: a.profil, autre }, habilitations, t)}
+                </span>
+              ))}
+            </div>
+          );
+        },
       },
       {
         id: 'validite',
@@ -70,7 +91,14 @@ export function AffectationsSignalees({ habilitations }: { habilitations: Habili
                 </StatusBadge>
               ))}
               {a.derogation && (
-                <span className={classes.derogation}>{t('e20.detail.derogation', { motif: a.derogation })}</span>
+                <span className={classes.derogation}>
+                  {t(a.derogationDoyen ? 'e20.signalees.motifAdministrateur' : 'e20.detail.derogation', {
+                    motif: a.derogation,
+                  })}
+                </span>
+              )}
+              {a.motifValidation && (
+                <span className={classes.derogation}>{t('e20.detail.motifDoyen', { motif: a.motifValidation })}</span>
               )}
             </div>
           );
@@ -83,22 +111,16 @@ export function AffectationsSignalees({ habilitations }: { habilitations: Habili
         meta: { alignRight: true },
         cell: ({ row }) =>
           row.original.enAttenteValidation && peutValider ? (
-            <Button
-              size="xs"
-              loading={valider.isPending && valider.variables === row.original.id}
-              onClick={() =>
-                valider.mutate(row.original.id, {
-                  onSuccess: () => notifySuccess(t('e20.notifications.profilValide')),
-                  onError: notifyError,
-                })
-              }
-            >
-              {t('commun.actions.valider')}
-            </Button>
+            <DecisionProfil
+              affectation={row.original}
+              identifiant={row.original.utilisateur.identifiant}
+              habilitations={habilitations}
+              incompatibleAvec={incompatibles(row.original)}
+            />
           ) : null,
       },
     ],
-    [t, habilitations, peutValider, valider],
+    [t, habilitations, peutValider],
   );
 
   if (!data?.length) return null;

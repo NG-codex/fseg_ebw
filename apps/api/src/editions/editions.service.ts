@@ -53,6 +53,7 @@ import { DocumentsEtudiantService, estTypeDocumentEtudiant } from './documents-e
 import { estTypeControle, ListesControleService } from './listes-controle.service.js';
 import { ListesService, type ParametresPresence } from './listes.service.js';
 import { NavigateurPdf } from './navigateur.js';
+import { PvFormationService, type ParametresPvFormation } from './pv-formation.service.js';
 import { PvService, type ParametresPv, type ParametresPvTd } from './pv.service.js';
 import { estTypeDisponible, fonctionLecture, TYPES, type DefinitionType } from './types.js';
 
@@ -171,6 +172,7 @@ export class EditionsService implements OnModuleInit {
     private readonly taches: TachesService,
     private readonly listes: ListesService,
     private readonly pv: PvService,
+    private readonly pvFormation: PvFormationService,
     private readonly controle: ListesControleService,
     private readonly documents: DocumentsEtudiantService,
     private readonly navigateur: NavigateurPdf,
@@ -256,6 +258,12 @@ export class EditionsService implements OnModuleInit {
     if (definitive && d.format !== 'pdf') throw erreurs.regleMetier('erreurs.editions.definitivePdf', {}, 'definitive');
     if (d.type === 'PV_NOTES_TD')
       await this.pv.verifierDemandeTd(parametres as unknown as ParametresPvTd, d.langue === 'en' ? 'EN' : 'FR');
+    else if (d.type === 'PV_RECAPITULATIF')
+      await this.pvFormation.verifierDemande(
+        parametres as unknown as ParametresPvFormation,
+        definitive,
+        d.langue === 'en' ? 'EN' : 'FR',
+      );
     else if (def.groupe === 'PV')
       await this.pv.verifierDemande(parametres as unknown as ParametresPv, definitive, d.langue === 'en' ? 'EN' : 'FR');
     if (estTypeDocumentEtudiant(d.type)) await this.documents.verifierDemande(d.type, parametres, definitive);
@@ -485,17 +493,22 @@ export class EditionsService implements OnModuleInit {
             maintenant,
             definitif: doc.definitif,
           })
-        : type === 'PV_NOTES_TD'
-          ? await this.pv.construireTd(parametres as unknown as ParametresPvTd, langue, { maintenant })
-          : estTypeControle(type)
-            ? await this.controle.construire(type, parametres, langue, maintenant)
-            : estTypeDocumentEtudiant(type)
-              ? await this.documents.construire(type, parametres, langue, {
-                  maintenant,
-                  reference: doc.reference,
-                  etablissement: doc.etablissement,
-                })
-              : await this.listes.construire(type, parametres, langue, { maintenant, publie: def.publie });
+        : type === 'PV_RECAPITULATIF'
+          ? await this.pvFormation.construire(parametres as unknown as ParametresPvFormation, langue, {
+              maintenant,
+              definitif: doc.definitif,
+            })
+          : type === 'PV_NOTES_TD'
+            ? await this.pv.construireTd(parametres as unknown as ParametresPvTd, langue, { maintenant })
+            : estTypeControle(type)
+              ? await this.controle.construire(type, parametres, langue, maintenant)
+              : estTypeDocumentEtudiant(type)
+                ? await this.documents.construire(type, parametres, langue, {
+                    maintenant,
+                    reference: doc.reference,
+                    etablissement: doc.etablissement,
+                  })
+                : await this.listes.construire(type, parametres, langue, { maintenant, publie: def.publie });
     // Zones de signature : celles de l'établissement pour ce type, à défaut celles proposées par le document.
     const signataires = signatairesDepuisEtablissement(doc.etablissement, type, langue);
     if (signataires.length) contenu.signatures = signataires;

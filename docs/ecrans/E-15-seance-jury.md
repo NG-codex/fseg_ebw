@@ -36,3 +36,12 @@
 7. Décision CREDITS_ANNUELS [45 ; 50[ → 60 : les étudiants concernés passent à 60 crédits ; UE marquées « acquise par décision du jury » (E27).
 8. « Marquer délibérée » refusé sans la référence et le PDF des éléments de délibération : « Joignez les éléments de délibération signés par le jury. »
 9. Une session normale ne propose pas de séance du jury ; ses résultats se publient après calcul.
+
+## État de réalisation (23/12/2026)
+
+Routes servies, écran non livré :
+- `POST /sessions/{id}/pv-provisoire` (F-33 E) : CALCULEE → PV_PROVISOIRE, session de rattrapage seulement (`deliberation.sessions`) ; bouton sur É-13. Le PV provisoire est le PV des notes tiré des éditions (filigrane « PROVISOIRE »).
+- `GET /sessions/{id}/decisions` (F-34 L) et `POST /sessions/{id}/decisions` (F-34 E) : décisions **collectives** (portée, bornes avec borne supérieure exclue, note ou crédits attribués, date du jury, motif), suivies du recalcul par le moteur dans la même transaction ; la note calculée reste visible à côté de la note délibérée (É-14).
+- `POST /sessions/{id}/deliberer` (F-34 E) : PV_PROVISOIRE → DELIBEREE.
+
+Restent : l'écran lui-même (PV interactif, panneau des décisions, aperçu avant / après), l'annulation motivée d'une décision, les décisions individuelles (F-35, fermées tant que `deliberation.individuelles` est faux, Q8) et le PV définitif (F-36, avec le verrouillage).

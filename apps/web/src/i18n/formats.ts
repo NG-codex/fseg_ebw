@@ -68,3 +68,12 @@ export function localized(fr: string | null | undefined, en: string | null | und
   if (i18n.language === 'en' && en) return en;
   return fr ?? en ?? '';
 }
+
+/**
+ * Profile written in full with its code, « Responsable des examens (RE) » (decision of 23/12/2026): the label comes
+ * from habilitations.yaml in the chosen language; without a label, the code alone (invariant 11).
+ */
+export function profilEnToutesLettres(code: string, fr: string | null | undefined, en: string | null | undefined): string {
+  const libelle = localized(fr, en);
+  return libelle && libelle !== code ? `${libelle} (${code})` : code;
+}

@@ -54,11 +54,19 @@ export class MoratoiresService {
     const inscription: Prisma.InscriptionWhereInput = etudiantId
       ? { etudiantId }
       : { formation: { anneeId: (await this.annees.anneeOuOuverte(anneeId)).id } };
+    // Expiration (DA-65) : un moratoire validé dont l'échéance est passée est EXPIRE, calculé à la lecture.
+    const maintenant = new Date();
+    const echu: Prisma.MoratoireWhereInput = {
+      statut: 'ACTIF',
+      valideParId: { not: null },
+      echeance: { lt: maintenant },
+    };
     const where: Prisma.MoratoireWhereInput = {
       inscription,
       ...(statut === 'EN_ATTENTE' ? { statut: 'ACTIF', valideParId: null } : {}),
-      ...(statut === 'ACTIF' ? { statut: 'ACTIF', valideParId: { not: null } } : {}),
-      ...(statut && statut !== 'EN_ATTENTE' && statut !== 'ACTIF' ? { statut } : {}),
+      ...(statut === 'ACTIF' ? { statut: 'ACTIF', valideParId: { not: null }, echeance: { gte: maintenant } } : {}),
+      ...(statut === 'EXPIRE' ? { OR: [{ statut: 'EXPIRE' }, echu] } : {}),
+      ...(statut && statut !== 'EN_ATTENTE' && statut !== 'ACTIF' && statut !== 'EXPIRE' ? { statut } : {}),
     };
     const lignes = await this.prisma.client.moratoire.findMany({
       where,
@@ -260,6 +268,12 @@ export class MoratoiresService {
     return m.statut === 'ACTIF' && m.valideParId === null;
   }
 
+  // Échéance dépassée sans régularisation (DA-65) : le moratoire validé est affiché EXPIRE ; ses retenues restent
+  // (RG-30) jusqu'au paiement (levée automatique, DA-37) ou à une levée manuelle motivée (F-62 V).
+  private echu(m: { statut: string; valideParId: string | null; echeance: Date }, maintenant: Date): boolean {
+    return m.statut === 'ACTIF' && m.valideParId !== null && m.echeance < maintenant;
+  }
+
   private statut(statut: 'REFUSE' | 'ANNULE', motif: string): Prisma.MoratoireUpdateInput {
     return { statut, motifStatut: motif, statutParId: contexteCourant()!.utilisateurId!, statutLe: new Date() };
   }
@@ -310,6 +324,7 @@ export class MoratoiresService {
         `${u.prenoms} ${u.nom}`.trim(),
       ]),
     );
+    const maintenant = new Date();
     return lignes.map((m) => {
       const f = m.inscription.formation;
       return {
@@ -330,7 +345,7 @@ export class MoratoiresService {
         semestres: m.semestres,
         montantDiffere: m.montantDiffere,
         motif: m.motif,
-        statut: this.enAttente(m) ? 'EN_ATTENTE' : m.statut,
+        statut: this.enAttente(m) ? 'EN_ATTENTE' : this.echu(m, maintenant) ? 'EXPIRE' : m.statut,
         saisiLe: m.creeLe.toISOString(),
         validePar: m.valideParId ? (valideurs.get(m.valideParId) ?? null) : null,
         valideLe: m.valideLe?.toISOString() ?? null,

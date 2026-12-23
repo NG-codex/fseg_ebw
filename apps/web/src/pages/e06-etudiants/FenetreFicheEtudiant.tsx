@@ -65,7 +65,11 @@ export function FenetreFicheEtudiant({ id, onClose, anneeLibelle, navigation }: 
           visible: etudiant.paiements !== null,
           contenu: () => <OngletPaiements etudiant={etudiant} />,
         },
-        { cle: 'resultats', visible: etudiant.resultats !== null, contenu: () => <OngletResultats /> },
+        {
+          cle: 'resultats',
+          visible: etudiant.resultats !== null,
+          contenu: () => <OngletResultats etudiantId={etudiant.id} />,
+        },
         {
           cle: 'parcours',
           visible: can('F-60'),

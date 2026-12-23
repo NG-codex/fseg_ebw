@@ -8,7 +8,7 @@ import {
 import { ApiError } from '../../api/client';
 import type { AffectationEnvoyee, CreationCompte, ModificationCompte } from '../../api/comptes';
 import { isMotifValid } from '../../components/motif';
-import { derogationRequise, etatProfil, membres, type LigneEnvoi } from './compatibilite';
+import { aValiderParDoyen, derogationRequise, etatProfil, membres, type Choix, type LigneEnvoi } from './compatibilite';
 
 /**
  * One line of the form (V47): a profile or a composite profile, ticked or not, validity, derogation. No scope of
@@ -17,6 +17,8 @@ import { derogationRequise, etatProfil, membres, type LigneEnvoi } from './compa
 export type ProfilFormulaire = {
   code: string;
   coche: boolean;
+  /** Composite profile only: the member profiles ticked, the only ones attributed (none at first, DA-64). */
+  choisis: string[];
   /** Active affectation of the account for this profile (edit only): unticking it removes it with a motif. */
   affectationId: string | null;
   valideDu: string | null;
@@ -46,6 +48,7 @@ function ligne(code: string, a?: Compte['affectations'][number]): ProfilFormulai
   return {
     code,
     coche: !!a,
+    choisis: [],
     affectationId: a?.id ?? null,
     valideDu: jour(a?.valideDu ?? null),
     valideAu: jour(a?.valideAu ?? null),
@@ -82,8 +85,14 @@ export function valeursInitiales(h: HabilitationsVue, compte?: Compte): ValeursC
 
 export const selection = (v: Pick<ValeursCompte, 'profils'>) => v.profils.filter((p) => p.coche).map((p) => p.code);
 
+/** Member profiles ticked on each line, for the compatibility of composite profiles (DA-64). */
+export const choixDe = (v: Pick<ValeursCompte, 'profils'>): Choix =>
+  Object.fromEntries(v.profils.map((p) => [p.code, p.choisis]));
+
+const estCompose = (h: HabilitationsVue, code: string) => h.profilsComposes.some((c) => c.code === code);
+
 /** What the server records of a line: a change of one of these sends the line again. */
-const envoyable = (p: ProfilFormulaire) => JSON.stringify([p.valideDu, p.valideAu, p.derogation.trim()]);
+const envoyable = (p: ProfilFormulaire) => JSON.stringify([p.valideDu, p.valideAu, p.derogation.trim(), p.choisis]);
 
 /**
  * Lines as the server will see them: in creation every ticked line is sent; in edit, new or changed lines only,
@@ -101,14 +110,35 @@ export function lignesEnvoi(
 }
 
 /** A motif goes with a line sent when a conditional cumul requires it, or when the server asked for it. */
-function motifRequis(h: HabilitationsVue, lignes: readonly LigneEnvoi[], p: ProfilFormulaire, i: number): boolean {
-  return derogationRequise(h, lignes, i) || (!!p.motifServeur && !!lignes[i]?.envoye);
+export function motifRequis(
+  h: HabilitationsVue,
+  v: Pick<ValeursCompte, 'profils'>,
+  lignes: readonly LigneEnvoi[],
+  i: number,
+): boolean {
+  const p = v.profils[i]!;
+  return derogationRequise(h, lignes, i, choixDe(v)) || (!!p.motifServeur && !!lignes[i]?.envoye);
 }
 
 /**
- * Line refused by the server for want of a motif (422 REGLE_METIER, champ `motif`): an incompatible cumul that
- * the faculty head must approve (separation.approbation_rf, not served by `GET /habilitations`), or a conditional
- * cumul. The server names the profile by its label (`params.profil`): the first line sent that holds it. -1: none.
+ * A line sent that creates an incompatible cumul the Dean must validate (DA-64): the motif of the administrator is
+ * optional there, and shown to the Dean when given.
+ */
+export function motifFacultatif(
+  h: HabilitationsVue,
+  v: Pick<ValeursCompte, 'profils'>,
+  lignes: readonly LigneEnvoi[],
+  i: number,
+): boolean {
+  const p = v.profils[i]!;
+  if (!p.coche || !lignes[i]?.envoye || motifRequis(h, v, lignes, i)) return false;
+  return etatProfil(h, p.code, selection(v), choixDe(v)).incompatibleAvec.some((c) => aValiderParDoyen(h, c));
+}
+
+/**
+ * Line refused by the server for want of a motif (422 REGLE_METIER, champ `motif`): a conditional cumul whose
+ * order the form could not foresee. The server names the profile by its label (`params.profil`): the first line
+ * sent that holds it. -1: none.
  */
 export function ligneMotifExige(
   h: HabilitationsVue,
@@ -121,28 +151,36 @@ export function ligneMotifExige(
   const membre = h.profils.find((p) => p.libelle === libelle || p.libelleEn === libelle)?.code;
   if (!membre) return -1;
   const lignes = lignesEnvoi(v, initiales);
-  return v.profils.findIndex((p, i) => lignes[i]!.envoye && membres(h, p.code).includes(membre));
+  const choix = choixDe(v);
+  return v.profils.findIndex((p, i) => lignes[i]!.envoye && membres(h, p.code, choix).includes(membre));
 }
 
 /** Lines removed in edit: ticked at opening, unticked now. */
 export const retraits = (v: Pick<ValeursCompte, 'profils'>) =>
   v.profils.filter((p) => !p.coche && p.affectationId).map((p) => p.affectationId!);
 
-/** Profiles sent to the server, in the order of the lines, without scope; the motif only where it is required. */
+/**
+ * Profiles sent to the server, in the order of the lines, without scope; a composite profile with the members
+ * ticked; the motif where it is required, or where the administrator gave one for the Dean.
+ */
 export function demandes(h: HabilitationsVue, v: ValeursCompte, initiales?: ValeursCompte): AffectationEnvoyee[] {
   const lignes = lignesEnvoi(v, initiales);
-  return v.profils.flatMap((p, i) =>
-    lignes[i]!.envoye
-      ? [
-          {
-            profil: p.code,
-            valideDu: p.valideDu,
-            valideAu: p.valideAu,
-            ...(motifRequis(h, lignes, p, i) ? { motif: p.derogation.trim() } : {}),
-          },
-        ]
-      : [],
-  );
+  return v.profils.flatMap((p, i) => {
+    if (!lignes[i]!.envoye) return [];
+    const motif =
+      motifRequis(h, v, lignes, i) || (motifFacultatif(h, v, lignes, i) && p.derogation.trim())
+        ? { motif: p.derogation.trim() }
+        : {};
+    return [
+      {
+        profil: p.code,
+        ...(estCompose(h, p.code) ? { profils: p.choisis } : {}),
+        valideDu: p.valideDu,
+        valideAu: p.valideAu,
+        ...motif,
+      },
+    ];
+  });
 }
 
 const vide = (s: string) => (s.trim() ? s.trim() : null);
@@ -191,8 +229,9 @@ export function modification(
 
 /**
  * Errors of the form, as catalogue keys by field path: identity (schemas of @fseg/contrats), validity dates,
- * derogation motif of a conditional cumul (criterion 2) or asked by the server, incompatible cumul in STRICTE mode
- * (criterion 1), motif of a removal.
+ * members of a composite profile (at least one), derogation motif of a conditional cumul (criterion 2) or asked by
+ * the server, optional motif for the Dean too short, incompatible cumul in STRICTE mode (criterion 1), motif of a
+ * removal.
  */
 export function erreursCompte(
   h: HabilitationsVue,
@@ -210,15 +249,20 @@ export function erreursCompte(
   if (!courriel.success) erreurs.courriel = courriel.error.issues[0]?.message ?? 'erreurs.compte.courriel';
   const telephone = CompteCreationSchema.shape.telephone.safeParse(vide(v.telephone));
   if (!telephone.success) erreurs.telephone = telephone.error.issues[0]?.message ?? 'erreurs.etudiant.telephone';
-  const choisis = selection(v);
+  const coches = selection(v);
+  const choix = choixDe(v);
   const lignes = lignesEnvoi(v, initiales);
   v.profils.forEach((p, i) => {
     if (!p.coche) return;
     if (p.valideDu && p.valideAu && p.valideAu <= p.valideDu)
       erreurs[`profils.${i}.valideAu`] = 'erreurs.compte.validite';
-    if (motifRequis(h, lignes, p, i) && !isMotifValid(p.derogation))
+    if (lignes[i]!.envoye && estCompose(h, p.code) && p.choisis.length === 0)
+      erreurs[`profils.${i}.choisis`] = 'e20.erreurs.choixCompose';
+    if (motifRequis(h, v, lignes, i) && !isMotifValid(p.derogation))
       erreurs[`profils.${i}.derogation`] = 'e20.erreurs.derogation';
-    if (lignes[i]!.envoye && etatProfil(h, p.code, choisis).bloque)
+    else if (motifFacultatif(h, v, lignes, i) && p.derogation.trim() && !isMotifValid(p.derogation))
+      erreurs[`profils.${i}.derogation`] = 'erreurs.motif.tropCourt';
+    if (lignes[i]!.envoye && etatProfil(h, p.code, coches, choix).bloque)
       erreurs[`profils.${i}.coche`] = 'e20.erreurs.incompatible';
   });
   if (!creation && retraits(v).length && !isMotifValid(v.motifRetrait))

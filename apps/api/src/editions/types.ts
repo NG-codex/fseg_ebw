@@ -9,6 +9,7 @@ import {
   ParametresListeEpreuveSchema,
   ParametresNotesTdSchema,
   ParametresPvNotesTdSchema,
+  ParametresPvFormationSchema,
   ParametresListeEtudiantsSchema,
   ParametresListePaiementsSchema,
   ParametresResultatsMatiereSchema,
@@ -147,8 +148,9 @@ export const TYPES: Record<TypeEditionDisponible, DefinitionType> = {
     schema: ParametresListeAutorisesSchema,
     parametres: [{ nom: 'semestre', type: 'semestre', obligatoire: true, source: null }, ...formation],
   },
-  // Feuille de présence d'une épreuve (décision du chef de produit du 18/12/2026) : imprimée par GS et RE avant
-  // l'examen ; inscrits à la matière, émargement et signatures des surveillants. La salle n'est qu'imprimée.
+  // Feuille de présence d'une épreuve (décisions du 18/12/2026 et du 23/12/2026) : imprimée à la demande par GS et RE,
+  // par matière (l'épreuve) et, au choix, par formation ; inscrits à la matière (session normale, non-autorisés
+  // signalés) ou admis au rattrapage autorisés ; signature à la remise et observations. La salle n'est qu'imprimée.
   FEUILLE_PRESENCE: {
     ...liste,
     formats: [...liste.formats],
@@ -158,6 +160,7 @@ export const TYPES: Record<TypeEditionDisponible, DefinitionType> = {
     parametres: [
       { nom: 'session', type: 'session', obligatoire: true, source: '/sessions' },
       epreuve,
+      { nom: 'formation', type: 'formation', obligatoire: false, source: null },
       { nom: 'salle', type: 'texte', obligatoire: false, source: null },
     ],
   },
@@ -207,6 +210,30 @@ export const TYPES: Record<TypeEditionDisponible, DefinitionType> = {
       { nom: 'semestre', type: 'semestre', obligatoire: false, source: null },
       { nom: 'ue', type: 'ue', obligatoire: false, source: null },
       { nom: 'matiere', type: 'matiere', obligatoire: false, source: null },
+    ],
+  },
+  // PV par formation (décision de l'utilisateur du 23/12/2026) : récapitulatif d'une formation pour une session (un
+  // semestre), une ligne par étudiant (moyennes des UE, du semestre, crédits, décision) ; mêmes droits et même refus
+  // qu'un PV des notes (F-41, RG-63) ; A4 portrait, comme le PV des notes (la feuille de style impose le portrait).
+  PV_RECAPITULATIF: {
+    groupe: 'PV',
+    source: 'pv',
+    confidentiel: false,
+    definitiveImposee: false,
+    fonction: 'F-41',
+    formats: ['pdf', 'xlsx'],
+    langues: ['fr', 'en'],
+    definitivePermise: true,
+    phase: 1,
+    codeReference: 'PV',
+    gabarit: 'pv.html',
+    paysage: false,
+    publie: false,
+    schema: ParametresPvFormationSchema,
+    parametres: [
+      annee,
+      { nom: 'session', type: 'session', obligatoire: true, source: '/sessions' },
+      { nom: 'formation', type: 'formation', obligatoire: true, source: null },
     ],
   },
   // Listes de contrôle imprimées en fin de saisie (RG-53, E-04 à E-06) : PDF seulement, toujours définitives

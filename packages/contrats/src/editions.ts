@@ -19,6 +19,7 @@ export const TypeEditionDisponibleSchema = z.enum([
   'RELEVE_NOTES',
   'FEUILLE_PRESENCE',
   'PV_NOTES_TD',
+  'PV_RECAPITULATIF',
 ]);
 export type TypeEditionDisponible = z.infer<typeof TypeEditionDisponibleSchema>;
 
@@ -63,12 +64,14 @@ export const ParametresListeAutorisesSchema = z.object({ ...filtresFormation, se
 // anonymat (E-06) d'une épreuve.
 export const ParametresNotesTdSchema = z.object({ matiere: z.string().uuid() }).strict();
 export const ParametresListeEpreuveSchema = z.object({ epreuve: z.string().uuid() }).strict();
-// Feuille de présence d'une épreuve (décision du chef de produit du 18/12/2026) : la session, une épreuve de cette
-// session et la salle à imprimer (texte libre, imprimé seulement ; à défaut, la salle de l'épreuve).
+// Feuille de présence d'une épreuve (décisions du 18/12/2026 et du 23/12/2026) : la session, une épreuve (une
+// matière) de cette session, la formation à imprimer (facultative : à défaut, toutes les formations de la matière) et
+// la salle à imprimer (texte libre, imprimé seulement ; à défaut, la salle de l'épreuve).
 export const ParametresFeuillePresenceSchema = z
   .object({
     session: z.string().uuid(),
     epreuve: z.string().uuid(),
+    formation: z.string().uuid().optional(),
     salle: z.string().trim().min(1).max(80).optional(),
   })
   .strict();
@@ -102,6 +105,12 @@ export const ParametresPvNotesTdSchema = z
     message: 'erreurs.editions.semestreFormation',
     path: ['semestre'],
   });
+
+// PV par formation (PV_RECAPITULATIF, décision de l'utilisateur du 23/12/2026) : récapitulatif d'une formation (niveau,
+// filière, spécialité) pour une session, donc un semestre ; une ligne par étudiant. L'année ne sert qu'au formulaire.
+export const ParametresPvFormationSchema = z
+  .object({ annee: z.string().uuid().optional(), session: z.string().uuid(), formation: z.string().uuid() })
+  .strict();
 
 // Refus d'un PV incomplet (409 PV_INCOMPLET, RG-63 et RG-64) : `params.manques`, une ligne par ce qui manque.
 // Matière (code et intitulé) ; `n` : nombre de notes manquantes quand il est connu. CALCUL_NON_FAIT vaut pour la

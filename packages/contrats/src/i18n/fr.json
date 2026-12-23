@@ -3,6 +3,11 @@
     "titre": "Gestion académique de la FSEG"
   },
   "erreurs": {
+    "requete": {
+      "dejaTraitee": "Cette requête a déjà été traitée.",
+      "horsDelai": "Le délai des requêtes de cette session a expiré le {{date}}.",
+      "autreAnnee": "L'inscription choisie n'appartient pas à l'année de la session."
+    },
     "jeuRegles": {
       "decimalInvalide": "Saisissez un nombre positif avec au plus deux décimales.",
       "noteHorsBareme": "Une note doit être comprise entre 0 et 20.",
@@ -195,14 +200,18 @@
       "validite": "La fin de validité doit suivre le début.",
       "profilInconnu": "Le profil « {{profil}} » n'existe pas dans la liste des profils.",
       "derogationRequise": "Le cumul des profils « {{profil}} » et « {{autre}} » est soumis à condition ({{condition}}) : le motif de la dérogation est obligatoire.",
-      "approbationRequise": "Le cumul des profils « {{profil}} » et « {{autre}} » est une dérogation soumise à la validation du responsable de la faculté : le motif est obligatoire.",
       "perimetreNonPrisEnCharge": "Le périmètre propre à une affectation n’est pas encore pris en charge : seuls s’appliquent les périmètres du profil (par exemple, pour un enseignant, ses matières).",
       "confirmationIdentifiant": "L'identifiant ressaisi ne correspond pas à celui du compte.",
       "validationPropre": "Vous ne pouvez pas valider un profil qui vous est attribué.",
       "incompatibles": {
         "generique": "Le profil « {{profil}} » est incompatible avec le profil « {{autre}} » : la même personne saisirait et contrôlerait les mêmes données.",
         "OSE_OSN": "Un même agent ne peut pas saisir les en-têtes et les notes (séparation anonymat / notes)."
-      }
+      },
+      "choixVide": "Cochez au moins un des profils du profil composé.",
+      "choixSansCompose": "Le choix des profils n'est possible qu'avec un profil composé : « {{profil}} » n'en est pas un.",
+      "choixHorsCompose": "Le profil « {{choisi}} » ne fait pas partie du profil composé « {{profil}} » ({{membres}}).",
+      "motifDoyenRequis": "Le profil « {{profil}} » a été attribué malgré une incompatibilité : pour le valider, le motif du Doyen est obligatoire (10 caractères au moins).",
+      "refusPropre": "Vous ne pouvez pas refuser un profil qui vous est attribué."
     },
     "etablissement": {
       "ligneVide": "Une ligne ne peut pas être vide : supprimez-la.",
@@ -286,7 +295,8 @@
       "rattrapage": "La session de rattrapage se crée depuis la session normale publiée.",
       "anneeCloturee": "L'année académique est clôturée.",
       "modeCalculRattrapage": "La session de rattrapage reprend le mode de calcul de la session normale : changez-le sur la session normale.",
-      "modeCalculInchange": "La session utilise déjà ce mode de calcul."
+      "modeCalculInchange": "La session utilise déjà ce mode de calcul.",
+      "deliberationNonPrevue": "Cette session ne passe pas par la délibération (jeu de règles) : publiez-la directement après le calcul."
     },
     "programme": {
       "perimetreRequis": "Choisissez une formation ou une année.",
@@ -407,6 +417,10 @@
       "nonAutomatique": "Cette demande se corrige par les écrans de la maquette ou de l'établissement : faites la correction, puis marquez-la traitée.",
       "demandeurSeul": "Seul l'auteur de la demande peut l'annuler.",
       "pvDefinitif": "Le PV définitif de la session est édité : les corrections passent désormais par les requêtes des étudiants."
+    },
+    "deliberation": {
+      "champRequis": "Renseignez ce champ de la décision du jury.",
+      "bornes": "La borne inférieure doit être plus petite que la borne supérieure."
     }
   },
   "imports": {
@@ -519,7 +533,8 @@
       "CERTIFICAT_SCOLARITE": "Certificat de scolarité",
       "RELEVE_NOTES": "Relevé de notes",
       "FEUILLE_PRESENCE": "Feuille de présence",
-      "PV_NOTES_TD": "PV des notes de TD"
+      "PV_NOTES_TD": "PV des notes de TD",
+      "PV_RECAPITULATIF": "PV par formation"
     },
     "titres": {
       "LISTE_ETUDIANTS": "LISTE DES ÉTUDIANTS",
@@ -533,7 +548,8 @@
       "CERTIFICAT_SCOLARITE": "CERTIFICAT DE SCOLARITÉ",
       "RELEVE_NOTES": "Relevé de notes",
       "FEUILLE_PRESENCE": "FEUILLE DE PRÉSENCE",
-      "PV_NOTES_TD": "PROCÈS-VERBAL DES NOTES DE TD"
+      "PV_NOTES_TD": "PROCÈS-VERBAL DES NOTES DE TD",
+      "PV_RECAPITULATIF": "PROCÈS VERBAL RÉCAPITULATIF DES RÉSULTATS"
     },
     "groupes": {
       "LISTES": "Listes",
@@ -594,7 +610,12 @@
       "totalTd": "Total TD /20",
       "observation": "Observation",
       "noTable": "N° de table / copie",
-      "signature": "Signature"
+      "signature": "Signature",
+      "signatureRemise": "Signature à la remise",
+      "observations": "Observations",
+      "moyenneSemestre": "Moy. semestre /20",
+      "creditsSemestre": "Crédits acquis",
+      "ueMoyenne": "{{code}} /20"
     },
     "cartouche": {
       "cycle": "Cycle",
@@ -723,7 +744,12 @@
         "trancheFermee": "[{{min}}-{{max}}]"
       },
       "libellePiedTd": "PV des notes de TD · une page par matière",
-      "observations": "Observations"
+      "observations": "Observations",
+      "libellePiedFormation": "PV par formation · une ligne par étudiant",
+      "referenceFormation": "PV {{annee}} / {{formation}} / S{{semestre}} / {{session}}",
+      "formationTitre": "{{niveau}} – {{parcours}} · semestre {{semestre}}",
+      "uesLegende": "UE : {{liste}}",
+      "validesSemestre": "Semestre validé : {{n}}"
     },
     "observations": {
       "sansAutorisation": "Composé sans autorisation",
@@ -1881,7 +1907,13 @@
       "motifRetrait": "Motif du retrait des profils décochés",
       "motifRetraitAide_one": "{{count}} profil sera retiré : il reste dans l'historique du compte.",
       "motifRetraitAide_other": "{{count}} profils seront retirés : ils restent dans l'historique du compte.",
-      "propreCompte": "Vous ne pouvez pas modifier vos propres profils : un autre administrateur doit le faire."
+      "propreCompte": "Vous ne pouvez pas modifier vos propres profils : un autre administrateur doit le faire.",
+      "incompatibles": {
+        "titre": "Rôles incompatibles",
+        "paire": "« {{profil}} » et « {{autre}} » : {{raison}}",
+        "doyen": "Vous pouvez enregistrer, mais ces rôles ne prendront effet qu'après la validation du Doyen, qui devra donner un motif. Le Doyen peut aussi les refuser.",
+        "signale": "Vous pouvez enregistrer : ce cumul sera journalisé et signalé au Doyen."
+      }
     },
     "profils": {
       "validationRequise": "Sera validé par le Doyen",
@@ -1898,11 +1930,16 @@
       "derogation": "Motif de la dérogation",
       "condition": "Cumul avec {{profil}} accepté sous condition : {{condition}}.",
       "compose": "Regroupe : {{profils}}.",
-      "perimetreEnregistre": "Périmètre enregistré : {{perimetre}}. Il n'est pas appliqué et sera effacé si ce profil est enregistré de nouveau."
+      "perimetreEnregistre": "Périmètre enregistré : {{perimetre}}. Il n'est pas appliqué et sera effacé si ce profil est enregistré de nouveau.",
+      "choixCompose": "Rôles qui entrent dans ses attributions",
+      "choixComposeAide": "Cochez au moins un rôle : seuls les rôles cochés sont attribués.",
+      "cumulValidationDoyen": "{{raisons}} Ce cumul ne prendra effet qu'après la validation du Doyen.",
+      "derogationFacultative": "Motif du cumul (facultatif, transmis au Doyen)"
     },
     "erreurs": {
       "derogation": "Motif de dérogation obligatoire (10 caractères au moins) pour ce cumul.",
-      "incompatible": "Ce profil ne peut pas être cumulé avec un profil déjà coché."
+      "incompatible": "Ce profil ne peut pas être cumulé avec un profil déjà coché.",
+      "choixCompose": "Cochez au moins un rôle de ce profil composé."
     },
     "detail": {
       "titre": "Compte {{identifiant}}",
@@ -1918,10 +1955,11 @@
       "motifStatut": "Motif du dernier changement d'état",
       "profils": "Profils, validité et périmètre",
       "aucunProfil": "Aucun profil attribué.",
-      "enAttenteValidation": "En attente de validation par le Doyen",
+      "enAttenteValidation": "En attente de validation du Doyen",
       "profilRetire": "Retiré",
       "perimetre": "Périmètre : {{perimetre}}",
-      "derogation": "Dérogation : {{motif}}"
+      "derogation": "Dérogation : {{motif}}",
+      "motifDoyen": "Validé par le Doyen sur dérogation : {{motif}}"
     },
     "historique": {
       "date": "Date",
@@ -1954,7 +1992,8 @@
       "active": "Compte {{identifiant}} activé.",
       "supprime": "Compte {{identifiant}} supprimé.",
       "debloque": "Compte {{identifiant}} débloqué.",
-      "profilValide": "Profil validé."
+      "profilValide": "Profil validé.",
+      "profilRefuse": "Profil refusé."
     },
     "remise": {
       "titre": "Mot de passe provisoire",
@@ -2026,7 +2065,8 @@
         "SESSION_MODE_CALCUL_CHANGE": "Mode de calcul de la session changé",
         "EDITION_DEFINITIVE": "Édition définitive",
         "PAIEMENT_ENREGISTRE": "Paiement enregistré",
-        "INSCRIPTION_CREEE": "Inscription créée"
+        "INSCRIPTION_CREEE": "Inscription créée",
+        "PROFIL_REFUSE": "Refus d'un profil"
       },
       "objets": {
         "Utilisateur": "Compte",
@@ -2074,12 +2114,22 @@
         "compte": "Compte",
         "profil": "Profil",
         "validite": "Validité",
-        "signalement": "Signalement"
+        "signalement": "Signalement",
+        "incompatibleAvec": "Incompatible avec"
       },
       "cumul": {
         "INCOMPATIBLE": "Cumul incompatible : {{profils}}",
         "SOUS_CONDITION": "Cumul sous condition : {{profils}}"
-      }
+      },
+      "motifAdministrateur": "Motif de l'administrateur : {{motif}}"
+    },
+    "decision": {
+      "validerTitre": "Valider le profil {{profil}} de {{identifiant}}",
+      "valider": "Le profil prendra effet immédiatement pour ce compte.",
+      "validerDerogation": "Ce profil est incompatible avec : {{autres}}. En le validant, vous accordez une dérogation et le cumul prend effet immédiatement. Votre motif est obligatoire ; il est conservé et journalisé.",
+      "refuserTitre": "Refuser le profil {{profil}} de {{identifiant}}",
+      "refuser": "Le profil ne sera pas attribué : il est désactivé et reste dans l'historique du compte. Votre motif est obligatoire.",
+      "refuserBouton": "Refuser"
     }
   },
   "e05": {
@@ -2414,7 +2464,32 @@
         "ABSENT": "Absent",
         "INCOMPLET": "Incomplet"
       },
-      "aVenir": "Les notes et résultats s'afficheront ici après le calcul de la première session d'examen."
+      "aVenir": "Les notes et résultats s'afficheront ici après le calcul de la première session d'examen.",
+      "notesTd": "Notes de TD {{annee}} · {{formation}}",
+      "types": {
+        "NORMALE": "session normale",
+        "RATTRAPAGE": "rattrapage"
+      },
+      "execution": "Calcul {{reference}} du {{le}}",
+      "nonCalculee": "Session pas encore calculée : notes d'examen seulement.",
+      "retenus": "Résultats retenus",
+      "retenue": {
+        "NON_PAYE": "Résultats retenus : droits universitaires non soldés (reste {{montant}}). Ils ne figurent sur aucun document publié.",
+        "MORATOIRE": "Résultats retenus : moratoire non régularisé (reste {{montant}}). Ils ne figurent sur aucun document publié."
+      },
+      "masques": "Ils ne sont visibles qu'avec le droit de suivre les résultats retenus.",
+      "noteDeliberee": "Note délibérée",
+      "credits": "Crédits acquis",
+      "synthese": "UE, semestre et année",
+      "moyenne": "Moyenne",
+      "creditsAcquis": "Crédits acquis",
+      "mention": "Mention",
+      "niveaux": {
+        "UE": "UE",
+        "SEMESTRE": "Semestre",
+        "ANNEE": "Année"
+      },
+      "absent": "Absent"
     },
     "historique": {
       "titre": "Historique des opérations",
@@ -2424,7 +2499,23 @@
         "SECOURS": "Fiche créée par une saisie de secours (matricule {{matricule}})"
       },
       "inscription": "Inscription administrative {{annee}}",
-      "secoursValide": "Saisie de secours validée par le responsable des examens"
+      "secoursValide": "Saisie de secours validée par le responsable des examens",
+      "par": "par {{nom}}",
+      "blocage": "Matricule bloqué - motif : {{motif}} - décision : {{reference}}",
+      "deblocage": "Matricule débloqué - motif : {{motif}}",
+      "correctionDemandee": "Correction demandée : {{champ}} « {{ancienne}} » en « {{nouvelle}} » - motif : {{motif}}",
+      "correctionValidee": "Correction validée : {{champ}} « {{ancienne}} » devient « {{nouvelle}} »",
+      "correctionRejetee": "Correction refusée : {{champ}} « {{ancienne}} » en « {{nouvelle}} » - motif : {{motif}}",
+      "champs": {
+        "noms": "noms",
+        "prenoms": "prénoms",
+        "dateNaissance": "date de naissance",
+        "lieuNaissance": "lieu de naissance",
+        "sexe": "sexe",
+        "nationalite": "nationalité",
+        "region": "région d'origine",
+        "departement": "département d'origine"
+      }
     },
     "secours": {
       "titre": "Saisie de secours d'un étudiant",
@@ -2959,6 +3050,49 @@
     }
   },
   "e25": {
+    "onglets": {
+      "moratoires": "Moratoires",
+      "retenues": "Résultats retenus"
+    },
+    "retenues": {
+      "aria": "Liste des résultats retenus",
+      "colonnes": {
+        "matricule": "Matricule",
+        "etudiant": "Étudiant",
+        "formation": "Formation",
+        "session": "Session",
+        "motif": "Motif",
+        "montantDu": "Montant dû",
+        "date": "Retenu le",
+        "statut": "Statut"
+      },
+      "motifs": {
+        "NON_PAYE": "Non payé",
+        "MORATOIRE": "Moratoire"
+      },
+      "statuts": {
+        "ACTIVE": "Retenu",
+        "LEVEE": "Levé"
+      },
+      "leveeAutomatique": "Levé le {{date}} (paiement)",
+      "leveeManuelle": "Levé le {{date}} par {{par}}",
+      "lever": "Lever la retenue",
+      "filtres": {
+        "session": "Session",
+        "toutesSessions": "Toutes les sessions",
+        "statut": "Statut de la retenue",
+        "tous": "Tous les statuts"
+      },
+      "vide": {
+        "titre": "Aucun résultat retenu",
+        "texte": "Les retenues sont créées à la publication d'une session pour les étudiants qui n'ont pas atteint leur seuil de paiement."
+      },
+      "confirmation": {
+        "titre": "Lever la retenue de {{etudiant}}",
+        "consequences": "Les résultats de {{etudiant}} ({{matricule}}) apparaîtront sur les listes publiées et les relevés. La levée est définitive et journalisée avec votre motif.",
+        "succes": "Retenue de {{etudiant}} levée."
+      }
+    },
     "titre": "Moratoires et résultats retenus",
     "semestreCourt": "S{{semestre}}",
     "moratoires": {
@@ -5250,5 +5384,28 @@
     "ECART_NOTES_PRESENTS": "Le nombre de notes saisies diffère du nombre d'émargés.",
     "COPIES_SANS_NOTE": "Des copies n'ont pas encore de note.",
     "EN_TETES_NON_RATTACHES": "Des en-têtes portent un matricule inconnu."
+  },
+  "notifications": {
+    "titre": "Notifications",
+    "ouvrir": "Notifications ({{nombre}} non lues)",
+    "aucune": "Aucune notification.",
+    "toutLu": "Tout marquer comme lu",
+    "enTetesValides": "Épreuve {{matiere}} : les en-têtes sont validés, le pointage des associations vous attend.",
+    "notesValidees": "Épreuve {{matiere}} : les notes sont validées, le pointage des notes vous attend.",
+    "saisieRenvoyee": "Épreuve {{matiere}} : votre saisie vous est renvoyée par le responsable des examens. Motif : {{motif}}",
+    "autreRenvoye": "Épreuve {{matiere}} : l'autre saisie est renvoyée en correction (motif : {{motif}}). Votre validation est conservée.",
+    "anonymatLeve": "Épreuve {{matiere}} : l'anonymat est levé, la saisie est close."
+  },
+  "schemaCircuit": {
+    "titre": "Aide : le circuit d'une épreuve",
+    "etapes": {
+      "emarges": "Opérateur des en-têtes : saisit d'abord le nombre d'émargés (la présence fait foi).",
+      "enTetes": "Opérateur des en-têtes : saisit les en-têtes (anonymat et matricule), puis valide sa saisie. → Le responsable des examens est notifié.",
+      "notes": "Opérateur des notes : saisit les notes par numéro d'anonymat, puis valide sa saisie. → Le responsable des examens est notifié.",
+      "controle": "Responsable des examens : pointe les associations et les notes ; les écarts sont des alertes, pas des blocages.",
+      "renvoi": "En cas d'erreur, il renvoie en saisie celui que l'erreur concerne, avec un motif ; l'autre garde sa validation. → Les deux sont notifiés.",
+      "levee": "Sinon, il lève l'anonymat avec un motif. → Les deux opérateurs sont notifiés ; la saisie de l'épreuve est close."
+    },
+    "notifications": "Les notifications s'affichent sous la cloche, en haut de l'écran."
   }
 }

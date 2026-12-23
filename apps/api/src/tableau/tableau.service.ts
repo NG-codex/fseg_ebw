@@ -319,7 +319,12 @@ export class TableauService {
               where: {
                 actif: true,
                 valideParId: null,
-                profil: { in: this.habilitations.profils.filter((p) => this.habilitations.aValider(p)) },
+                utilisateur: { statut: { not: 'SUPPRIME' } },
+                // Profils de validation_affectation (RE, SJ) et cumuls incompatibles à valider par le Doyen (DA-64).
+                OR: [
+                  { profil: { in: this.habilitations.profils.filter((p) => this.habilitations.aValider(p)) } },
+                  { validationRequise: true },
+                ],
               },
             }),
           ),

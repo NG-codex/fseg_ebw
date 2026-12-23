@@ -11,11 +11,15 @@ import { FenetreFormulaire } from '../../components/FenetreFormulaire';
 import { Icon } from '../../components/Icon';
 import { notifySuccess } from '../../components/notifications';
 import { useDroits } from '../../droits/useDroits';
+import { libelleProfil, raisonIncompatibilite } from './affichage';
 import { BlocProfil } from './BlocProfil';
 import classes from './Comptes.module.css';
+import { cumulsIncompatibles } from './compatibilite';
 import {
+  choixDe,
   erreursCompte,
   ligneMotifExige,
+  lignesEnvoi,
   modification,
   nouveauCompte,
   retraits,
@@ -71,6 +75,11 @@ export function FormulaireCompte({ opened, onClose, habilitations, compte, onCre
     if (i >= 0 && e instanceof ApiError) form.setFieldValue(`profils.${i}.motifServeur`, e.message);
   };
   const motifSurLigne = ligneMotifExige(habilitations, form.values, actuelles, mutation.error) >= 0;
+  // Incompatible cumuls about to be created (EQUIPE_REDUITE): named before saving, which stays allowed (DA-64).
+  const cumuls =
+    habilitations.modeSeparation === 'EQUIPE_REDUITE'
+      ? cumulsIncompatibles(habilitations, lignesEnvoi(form.values, actuelles), choixDe(form.values))
+      : [];
 
   const soumettre = form.onSubmit((v) => {
     if (!compte) {
@@ -202,6 +211,31 @@ export function FormulaireCompte({ opened, onClose, habilitations, compte, onCre
             ))}
           </Stack>
         </DatesProvider>
+        {cumuls.length > 0 && (
+          <div role="alert" className={classes.avertissementCumuls}>
+            <strong>
+              <Icon name="warning" size={16} /> {t('e20.formulaire.incompatibles.titre')}
+            </strong>
+            <ul>
+              {cumuls.map((c) => (
+                <li key={`${c.profil}-${c.autre}`}>
+                  {t('e20.formulaire.incompatibles.paire', {
+                    profil: libelleProfil(c.profil, habilitations),
+                    autre: libelleProfil(c.autre, habilitations),
+                    raison: raisonIncompatibilite(c, habilitations, t),
+                  })}
+                </li>
+              ))}
+            </ul>
+            <p>
+              {t(
+                cumuls.some((c) => c.doyen)
+                  ? 'e20.formulaire.incompatibles.doyen'
+                  : 'e20.formulaire.incompatibles.signale',
+              )}
+            </p>
+          </div>
+        )}
         {!creation && retraits(form.values).length > 0 && (
           <Textarea
             mt="sm"

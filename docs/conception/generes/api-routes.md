@@ -10,6 +10,7 @@
 | POST | `/api/v1/affectations` | F-67 (E) | apps/api/src/enseignants/enseignants.controller.ts |
 | GET | `/api/v1/affectations-profils` | F-53 (L) | apps/api/src/comptes/comptes.controller.ts |
 | DELETE | `/api/v1/affectations-profils/:id` | F-53 (E) | apps/api/src/comptes/comptes.controller.ts |
+| POST | `/api/v1/affectations-profils/:id/refuser` | F-53 (V) | apps/api/src/comptes/comptes.controller.ts |
 | POST | `/api/v1/affectations-profils/:id/valider` | F-53 (V) | apps/api/src/comptes/comptes.controller.ts |
 | POST | `/api/v1/affectations/:id/annuler` | F-67 (E) | apps/api/src/enseignants/enseignants.controller.ts |
 | POST | `/api/v1/affectations/:id/cloturer` | F-67 (E) | apps/api/src/enseignants/enseignants.controller.ts |
@@ -78,6 +79,7 @@
 | GET | `/api/v1/etudiants/:id/acquis` | F-60 (L) | apps/api/src/parcours/programme.controller.ts |
 | POST | `/api/v1/etudiants/:id/acquis` | F-59 (E) | apps/api/src/parcours/programme.controller.ts |
 | GET | `/api/v1/etudiants/:id/requetes` | F-39 (L) | apps/api/src/etudiants/etudiants.module.ts |
+| GET | `/api/v1/etudiants/:id/resultats` | F-60 (L) | apps/api/src/etudiants/etudiants.module.ts |
 | POST | `/api/v1/etudiants/:id/valider-secours` | F-08bis (V) | apps/api/src/etudiants/etudiants.module.ts |
 | POST | `/api/v1/etudiants/secours` | F-08bis (E) | apps/api/src/etudiants/etudiants.module.ts |
 | GET | `/api/v1/formations` | F-02 (L) | apps/api/src/parametrage/maquette.controller.ts |
@@ -131,6 +133,10 @@
 | POST | `/api/v1/moratoires/pieces` | F-80 (E) | apps/api/src/inscriptions/inscriptions.module.ts |
 | PATCH | `/api/v1/moratoires/pieces/:id` | F-80 (E) | apps/api/src/inscriptions/inscriptions.module.ts |
 | GET | `/api/v1/notes-td` | F-16 (L) | apps/api/src/notes-td/notes-td.controller.ts |
+| GET | `/api/v1/notifications` | connecté (tout profil) | apps/api/src/notifications/notifications.controller.ts |
+| POST | `/api/v1/notifications/:id/lu` | connecté (tout profil) | apps/api/src/notifications/notifications.controller.ts |
+| GET | `/api/v1/notifications/non-lues` | connecté (tout profil) | apps/api/src/notifications/notifications.controller.ts |
+| POST | `/api/v1/notifications/tout-lu` | connecté (tout profil) | apps/api/src/notifications/notifications.controller.ts |
 | POST | `/api/v1/paiements/:id/annuler` | F-13 (E) | apps/api/src/inscriptions/inscriptions.module.ts |
 | POST | `/api/v1/paiements/:id/certifier` | F-12 (E) | apps/api/src/inscriptions/inscriptions.module.ts |
 | POST | `/api/v1/paiements/:id/refuser-annulation` | F-13 (V) | apps/api/src/inscriptions/inscriptions.module.ts |
@@ -142,6 +148,12 @@
 | GET | `/api/v1/referentiel/filieres` | connecté (tout profil) | apps/api/src/parametrage/referentiel.controller.ts |
 | GET | `/api/v1/referentiel/niveaux` | connecté (tout profil) | apps/api/src/parametrage/referentiel.controller.ts |
 | GET | `/api/v1/referentiel/specialites` | connecté (tout profil) | apps/api/src/parametrage/referentiel.controller.ts |
+| GET | `/api/v1/requetes` | F-39 (L) | apps/api/src/requetes/requetes.controller.ts |
+| POST | `/api/v1/requetes` | F-37 (E) | apps/api/src/requetes/requetes.controller.ts |
+| GET | `/api/v1/requetes/:id` | F-39 (L) | apps/api/src/requetes/requetes.controller.ts |
+| POST | `/api/v1/requetes/:id/traiter` | F-38 (V) | apps/api/src/requetes/requetes.controller.ts |
+| GET | `/api/v1/retenues` | F-62 (L) | apps/api/src/inscriptions/inscriptions.module.ts |
+| POST | `/api/v1/retenues/:id/lever` | F-62 (V) | apps/api/src/inscriptions/inscriptions.module.ts |
 | GET | `/api/v1/sante` | public (sans connexion) | apps/api/src/sante/sante.controller.ts |
 | GET | `/api/v1/sessions` | F-76 (L) | apps/api/src/sessions/sessions.controller.ts |
 | POST | `/api/v1/sessions` | F-76 (E) | apps/api/src/sessions/sessions.controller.ts |
@@ -149,16 +161,22 @@
 | POST | `/api/v1/sessions/:id/calculer` | F-27 (E) | apps/api/src/resultats/resultats.controller.ts |
 | GET | `/api/v1/sessions/:id/coherence` | F-28 (L) | apps/api/src/evaluations/epreuves.controller.ts |
 | POST | `/api/v1/sessions/:id/controler` | F-25 (V) | apps/api/src/sessions/sessions.controller.ts |
+| GET | `/api/v1/sessions/:id/decisions` | F-34 (L) | apps/api/src/resultats/deliberation.controller.ts |
+| POST | `/api/v1/sessions/:id/decisions` | F-34 (E) | apps/api/src/resultats/deliberation.controller.ts |
+| POST | `/api/v1/sessions/:id/deliberer` | F-34 (E) | apps/api/src/resultats/deliberation.controller.ts |
 | GET | `/api/v1/sessions/:id/epreuves` | F-28 (L) | apps/api/src/evaluations/epreuves.controller.ts |
 | POST | `/api/v1/sessions/:id/epreuves/generer` | F-76 (E) | apps/api/src/sessions/sessions.controller.ts |
 | POST | `/api/v1/sessions/:id/lever-anonymat` | F-26 (E) | apps/api/src/sessions/sessions.controller.ts |
 | POST | `/api/v1/sessions/:id/mode-calcul` | F-76 (E) | apps/api/src/resultats/resultats.controller.ts |
 | POST | `/api/v1/sessions/:id/publier` | F-40 (V) | apps/api/src/resultats/resultats.controller.ts |
+| POST | `/api/v1/sessions/:id/pv-provisoire` | F-33 (E) | apps/api/src/resultats/deliberation.controller.ts |
 | POST | `/api/v1/sessions/:id/rattrapage` | F-32 (V) | apps/api/src/resultats/resultats.controller.ts |
 | POST | `/api/v1/sessions/:id/renvoyer-saisie` | F-25 (V) | apps/api/src/sessions/sessions.controller.ts |
 | GET | `/api/v1/sessions/:id/resultats` | F-29 (L) | apps/api/src/resultats/resultats.controller.ts |
 | GET | `/api/v1/sessions/:id/resultats/ue` | F-30 (L) | apps/api/src/resultats/resultats.controller.ts |
+| POST | `/api/v1/sessions/:id/rouvrir` | F-36 (V) | apps/api/src/resultats/verrouillage.controller.ts |
 | GET | `/api/v1/sessions/:id/suivi` | F-28 (L) | apps/api/src/resultats/resultats.controller.ts |
+| POST | `/api/v1/sessions/:id/verrouiller` | F-36 (V) | apps/api/src/resultats/verrouillage.controller.ts |
 | GET | `/api/v1/tableau-de-bord` | connecté (tout profil) | apps/api/src/tableau/tableau.module.ts |
 | GET | `/api/v1/taches/:id` | connecté (tout profil) | apps/api/src/taches/taches.controller.ts |
 | PATCH | `/api/v1/ues/:id` | F-03 (E) | apps/api/src/parametrage/maquette.controller.ts |

@@ -25,10 +25,12 @@ interface FiltresFormation {
 type Libelle = { libelle: string; libelleEn: string | null };
 type Intitule = { code: string; intitule: string; intituleEn: string | null; credits: Prisma.Decimal };
 
-// Feuille de présence : l'épreuve de la session ; la salle imprimée (à défaut, celle de l'épreuve).
+// Feuille de présence : l'épreuve (la matière) de la session ; la formation (facultative : à défaut, toutes celles
+// de la matière) ; la salle imprimée (à défaut, celle de l'épreuve).
 export interface ParametresPresence {
   session: string;
   epreuve: string;
+  formation?: string;
   salle?: string;
 }
 
@@ -310,12 +312,14 @@ export class ListesService {
     };
   }
 
-  // ─── FEUILLE_PRESENCE (décision du chef de produit du 18/12/2026) : émargement des inscrits à une épreuve ───
+  // ─── FEUILLE_PRESENCE (décisions du 18/12/2026 et du 23/12/2026) : émargement des inscrits à une épreuve ───
 
-  // Demande : l'épreuve existe (404) et appartient à la session choisie (422).
+  // Demande : l'épreuve existe (404) et appartient à la session choisie (422) ; la formation choisie existe (404).
   async verifierPresence(p: ParametresPresence): Promise<void> {
     const e = await this.prisma.client.epreuve.findUnique({ where: { id: p.epreuve }, select: { sessionId: true } });
     if (!e) throw erreurs.introuvable({ objet: 'Epreuve' });
+    if (p.formation && !(await this.prisma.client.formation.findUnique({ where: { id: p.formation } })))
+      throw erreurs.introuvable({ objet: 'Formation' });
     if (e.sessionId !== p.session)
       throw erreurs.regleMetier('erreurs.editions.epreuveHorsSession', {}, 'parametres.epreuve');
   }
@@ -324,8 +328,11 @@ export class ListesService {
   // session normale, lignes de programme utilisable, non annulées ni dispensées, qui portent la matière (par son
   // code, toutes formations confondues) ; session de rattrapage, admis au rattrapage de la matière par la dernière
   // exécution du calcul de la session normale. Triés par nom ; la mention « Non autorisé à composer » vient du
-  // service des autorisations (RG-08, RG-09, RG-29). Aucun numéro d'anonymat : les colonnes N° de table / copie et
-  // Signature sont laissées vides pour l'émargement.
+  // service des autorisations (RG-08, RG-09, RG-29). Nouveau format (décision de l'utilisateur du 23/12/2026) : à la
+  // demande, par matière et, au choix, par formation ; en session normale, tous les inscrits de la matière, les
+  // non-autorisés signalés « Non autorisé à composer » ; en rattrapage, seulement les admis au rattrapage autorisés.
+  // Colonnes : N°, matricule, noms et prénoms, formation, signature à la remise, observations. Aucun numéro
+  // d'anonymat.
   private async presence(p: ParametresPresence, { langue, maintenant }: Construction): Promise<DocumentListe> {
     const db = this.prisma.client;
     const t = (cle: string, v?: Record<string, unknown>) => traduire(cle, langue, v);
@@ -336,29 +343,37 @@ export class ListesService {
     if (!e) throw erreurs.introuvable({ objet: 'Epreuve' });
     const s = e.session;
     const ids = (await inscritsAttendus(db, s, e.codeMatiere)).get(e.codeMatiere) ?? [];
-    const inscriptions = await db.inscription.findMany({
-      where: { id: { in: ids } },
+    const toutes = await db.inscription.findMany({
+      where: { id: { in: ids }, ...(p.formation ? { formationId: p.formation } : {}) },
       include: { etudiant: true, formation: { include: { niveau: true, filiere: true, specialite: true } } },
       orderBy: [{ etudiant: { noms: 'asc' } }, { etudiant: { prenoms: 'asc' } }, { etudiant: { matricule: 'asc' } }],
     });
-    const autorisations = inscriptions.length
+    const autorisations = toutes.length
       ? await this.autorisations.autorisationsDe(
           s.anneeId,
-          inscriptions.map((i) => i.id),
+          toutes.map((i) => i.id),
           s.semestre === 2 ? 2 : 1,
         )
       : new Map<string, { autorise: boolean }>();
     const nonAutorise = (id: string) => !(autorisations.get(id)?.autorise ?? false);
+    const inscriptions = s.type === 'RATTRAPAGE' ? toutes.filter((i) => !nonAutorise(i.id)) : toutes;
     const lignes: Cellule[][] = inscriptions.map((i, n) => [
       n + 1,
       i.etudiant.matricule,
       `${i.etudiant.noms} ${i.etudiant.prenoms}`.trim(),
       libelleFormation(i.formation),
+      null,
       nonAutorise(i.id) ? t('editions.observations.nonAutorise') : null,
-      null,
-      null,
     ]);
-    const formations = [...new Set(inscriptions.map((i) => libelleFormation(i.formation)))].sort();
+    const choisie = p.formation
+      ? await db.formation.findUnique({
+          where: { id: p.formation },
+          include: { niveau: true, filiere: true, specialite: true },
+        })
+      : null;
+    const formations = choisie
+      ? [libelleFormation(choisie)]
+      : [...new Set(inscriptions.map((i) => libelleFormation(i.formation)))].sort();
     const vide = t('editions.cartouche.nonRenseigne');
     const nonAutorises = inscriptions.filter((i) => nonAutorise(i.id)).length;
     return {
@@ -383,10 +398,9 @@ export class ListesService {
             this.col('numero', langue, 'nombre', '9mm'),
             this.col('matricule', langue, 'texte', '22mm'),
             this.col('nomsPrenoms', langue),
-            this.col('formation', langue, 'texte', '16mm'),
-            this.col('observation', langue, 'texte', '28mm'),
-            this.col('noTable', langue, 'texte', '22mm'),
-            { ...this.col('signature', langue, 'texte', '30mm'), classe: 'emargement' },
+            this.col('formation', langue, 'texte', '18mm'),
+            { ...this.col('signatureRemise', langue, 'texte', '34mm'), classe: 'emargement' },
+            this.col('observations', langue, 'texte', '32mm'),
           ],
           lignes,
           resume: [

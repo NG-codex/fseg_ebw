@@ -1,5 +1,5 @@
 import { MoratoireSchema } from '@fseg/contrats';
-import { Button, Group, Select } from '@mantine/core';
+import { Button, Group, Select, Tabs } from '@mantine/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
@@ -17,6 +17,7 @@ import { FicheDepuisEcran } from '../e06-etudiants/FicheDepuisEcran';
 import { DetailMoratoire } from './DetailMoratoire';
 import { FenetreMoratoire } from './FenetreMoratoire';
 import { FenetrePieces } from './FenetrePieces';
+import { OngletRetenues } from './OngletRetenues';
 import { useColonnesMoratoires } from './useColonnesMoratoires';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -70,29 +71,8 @@ export function PageMoratoires() {
     </Button>
   );
 
-  return (
+  const listeMoratoires = (
     <>
-      <PageHeader
-        title={t('e25.moratoires.titre')}
-        subtitle={
-          data &&
-          t(enAttente > 0 ? 'e25.moratoires.sousTitreAttente' : 'e25.moratoires.sousTitre', {
-            count: data.length,
-            annee: label,
-            attente: enAttente,
-          })
-        }
-        breadcrumbs={[
-          { label: t('e07.titre'), to: can('F-14') ? '/inscriptions' : undefined },
-          { label: t('e25.moratoires.titre') },
-        ]}
-        actions={
-          <Group gap="sm">
-            {boutonPieces}
-            {boutonNouveau}
-          </Group>
-        }
-      />
       {statutDemande !== null && !statut && <Banner tone="info">{t('e25.moratoires.filtres.inconnu')}</Banner>}
       {error ? (
         <Banner tone="danger">{errorMessage(error)}</Banner>
@@ -133,7 +113,46 @@ export function PageMoratoires() {
           }
         />
       )}
+    </>
+  );
 
+  return (
+    <>
+      <PageHeader
+        title={t('e25.moratoires.titre')}
+        subtitle={
+          data &&
+          t(enAttente > 0 ? 'e25.moratoires.sousTitreAttente' : 'e25.moratoires.sousTitre', {
+            count: data.length,
+            annee: label,
+            attente: enAttente,
+          })
+        }
+        breadcrumbs={[
+          { label: t('e07.titre'), to: can('F-14') ? '/inscriptions' : undefined },
+          { label: t('e25.moratoires.titre') },
+        ]}
+        actions={
+          <Group gap="sm">
+            {boutonPieces}
+            {boutonNouveau}
+          </Group>
+        }
+      />
+      {can('F-62', 'L') ? (
+        <Tabs defaultValue="moratoires" keepMounted={false}>
+          <Tabs.List mb="md">
+            <Tabs.Tab value="moratoires">{t('e25.onglets.moratoires')}</Tabs.Tab>
+            <Tabs.Tab value="retenues">{t('e25.onglets.retenues')}</Tabs.Tab>
+          </Tabs.List>
+          <Tabs.Panel value="moratoires">{listeMoratoires}</Tabs.Panel>
+          <Tabs.Panel value="retenues">
+            <OngletRetenues />
+          </Tabs.Panel>
+        </Tabs>
+      ) : (
+        listeMoratoires
+      )}
       {nouveau.value && canSaisir && (
         <FenetreMoratoire
           inscriptionId={UUID.test(nouveau.value) ? nouveau.value : undefined}

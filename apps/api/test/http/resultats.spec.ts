@@ -595,6 +595,103 @@ describe('RESULTATS_MATIERE : PV des notes par matière (cartouche complet, tran
   );
 });
 
+describe('PV_RECAPITULATIF : PV par formation (décision du 23/12/2026)', () => {
+  const demande = (compte: string, parametres: object, autres: object = {}) =>
+    post('/editions', compte, { type: 'PV_RECAPITULATIF', parametres, ...autres });
+
+  it('catalogue (F-41), droits (OSE 403) et contrôles de la demande (400, 404, 422)', async () => {
+    const cat = await get('/editions/catalogue', 're').expect(200);
+    const entree = cat.body.find((x: { type: string }) => x.type === 'PV_RECAPITULATIF');
+    expect(entree).toMatchObject({
+      groupe: 'PV',
+      fonction: 'F-41',
+      formats: ['pdf', 'xlsx'],
+      libelle: 'PV par formation',
+    });
+    expect(entree.parametres.map((p: { nom: string; obligatoire: boolean }) => [p.nom, p.obligatoire])).toEqual([
+      ['annee', false],
+      ['session', true],
+      ['formation', true],
+    ]);
+    await demande('ose', { session: sessionId, formation: jeu.formationL1 }).expect(403);
+    expect((await demande('re', { session: sessionId })).status).toBe(400);
+    const inconnue = '00000000-0000-4000-8000-000000000000';
+    expect((await demande('re', { session: sessionId, formation: inconnue })).status).toBe(404);
+    const definitif = await demande('re', { session: sessionId, formation: jeu.formationL1 }, { definitive: true });
+    expect(definitif.status).toBe(422);
+  });
+
+  it('RG-63 : refusé (409 PV_INCOMPLET) tant que l’anonymat d’une matière de la formation n’est pas levé', async () => {
+    await db.epreuve.update({ where: { id: ep.RM2! }, data: { anonymatLeve: false } });
+    try {
+      const refus = await demande('re', { session: sessionId, formation: jeu.formationL1 }).expect(409);
+      expect(refus.body.code).toBe('PV_INCOMPLET');
+      expect(refus.body.params.manques).toEqual(
+        expect.arrayContaining([expect.objectContaining({ code: 'RM2', motif: 'ANONYMAT_NON_LEVE' })]),
+      );
+    } finally {
+      await db.epreuve.update({ where: { id: ep.RM2! }, data: { anonymatLeve: true } });
+    }
+  });
+
+  it('Excel : une ligne par étudiant, moyennes des UE et du semestre, crédits et décision du moteur', async () => {
+    const r = await demande('gs', { session: sessionId, formation: jeu.formationL1 }, { format: 'xlsx' }).expect(202);
+    expect((await attendre(r.body.tacheId)).etat).toBe('TERMINEE');
+    const execution = await db.executionCalcul.findFirstOrThrow({ where: { sessionId }, orderBy: { numero: 'desc' } });
+    const f = await http()
+      .get(api(`/editions/${r.body.editionId}/fichier`))
+      .set('Cookie', c.gs!)
+      .buffer(true)
+      .parse(binaire)
+      .expect(200);
+    const classeur = new ExcelJS.Workbook();
+    await classeur.xlsx.load(f.body as unknown as ArrayBuffer);
+    const lignes: unknown[][] = [];
+    classeur.worksheets[0]!.eachRow((x) => lignes.push((x.values as unknown[]).slice(1)));
+    const texte = JSON.stringify(lignes);
+    for (const attendu of [
+      'PROCÈS VERBAL RÉCAPITULATIF DES RÉSULTATS',
+      'Semestre 1',
+      'Provisoire',
+      'RU1 /20',
+      'RU2 /20',
+      'Moy. semestre /20',
+      'Crédits acquis',
+      execution.reference,
+      'ALPHA Essai',
+    ])
+      expect(texte).toContain(attendu);
+    // Une ligne par résultat de semestre de la formation produit par le moteur, aucune autre.
+    const semestres = await db.resultat.findMany({
+      where: {
+        executionId: execution.id,
+        niveau: 'SEMESTRE',
+        referenceId: 'S1',
+        inscription: { formationId: jeu.formationL1 },
+      },
+      include: { inscription: { include: { etudiant: true } } },
+    });
+    expect(semestres.length).toBeGreaterThan(0);
+    for (const s of semestres) expect(texte).toContain(s.inscription.etudiant.matricule);
+    const a = semestres.find((s) => s.inscriptionId === ins.A)!;
+    const ligneA = lignes.find((l) => l.includes(a.inscription.etudiant.matricule))!;
+    const moyenne = a.noteDeliberee ?? a.noteCalculee;
+    if (moyenne !== null) expect(ligneA).toContain(Number(moyenne.toString()));
+  });
+
+  const decrirePdf = chromiumDisponible() ? it : it.skip;
+  decrirePdf(
+    'PDF provisoire : le document est produit (paysage, gabarit des PV)',
+    async () => {
+      const r = await demande('re', { session: sessionId, formation: jeu.formationL1 }).expect(202);
+      expect((await attendre(r.body.tacheId)).etat).toBe('TERMINEE');
+      const doc = await db.documentEdite.findUniqueOrThrow({ where: { id: r.body.editionId } });
+      expect(doc.fichierChemin).toBeTruthy();
+    },
+    60_000,
+  );
+});
+
 describe('Éditions : périmètre de l’enseignant, liste des paiements, phase livrée', () => {
   const demander = async (compte: string, type: string, parametres: object): Promise<string> =>
     (await post('/editions', compte, { type, parametres, format: 'xlsx' }).expect(202)).body.editionId;
@@ -753,7 +850,82 @@ describe('É-13 publication de la session (RG-30, RG-29, RG-61) : retenues dans 
   });
 });
 
+describe('É-25 résultats retenus (RG-30, F-62) : liste, levée manuelle motivée, moratoire expiré (DA-65)', () => {
+  // Retenues posées directement (indépendantes du circuit de publication, couvert plus haut).
+  const retenue = (inscriptionId: string, montantDu: number) =>
+    db.retenueResultats.upsert({
+      where: { inscriptionId_sessionId: { inscriptionId, sessionId } },
+      create: { inscriptionId, sessionId, motif: 'NON_PAYE', montantDu },
+      update: {},
+    });
+
+  it('droits : liste F-62 L (GS, RE, SJ, RF), levée F-62 V (RF) ; l’opérateur et la scolarité sont refusés', async () => {
+    const r = await retenue(ins.E!, 50000);
+    await get(`/retenues?session=${sessionId}`, 'ose').expect(403);
+    for (const compte of ['gs', 're', 'sj', 'rf']) await get(`/retenues?session=${sessionId}`, compte).expect(200);
+    await post(`/retenues/${r.id}/lever`, 'gs', { motif: 'Essai' }).expect(403);
+    await post(`/retenues/${r.id}/lever`, 're', { motif: 'Essai' }).expect(403);
+    expect(await db.retenueResultats.findUniqueOrThrow({ where: { id: r.id } })).toMatchObject({ leveeLe: null });
+  });
+
+  it('levée manuelle : motif obligatoire, journal, une seule fois, retenue conservée, filtres par statut', async () => {
+    const d = await retenue(ins.D!, 25000);
+    const actives = await get(`/retenues?session=${sessionId}&statut=ACTIVE`, 'gs').expect(200);
+    expect(actives.body.find((x: { id: string }) => x.id === d.id)).toMatchObject({
+      statut: 'ACTIVE',
+      motif: 'NON_PAYE',
+      montantDu: 25000,
+      levee: null,
+      session: { id: sessionId },
+    });
+    const sansMotif = await post(`/retenues/${d.id}/lever`, 'rf', {});
+    expect([sansMotif.status, sansMotif.body.champ]).toEqual([400, 'motif']);
+    const r = await post(`/retenues/${d.id}/lever`, 'rf', { motif: 'Décision du Doyen' }).expect(200);
+    expect(r.body).toMatchObject({ statut: 'LEVEE', levee: 'MANUELLE', motifLevee: 'Décision du Doyen' });
+    expect(r.body.leveePar).toBeTruthy();
+    const encore = await post(`/retenues/${d.id}/lever`, 'rf', { motif: 'Seconde levée demandée' });
+    expect([encore.status, encore.body.code]).toEqual([409, 'ETAT_INVALIDE']);
+    const levees = await get(`/retenues?session=${sessionId}&statut=LEVEE`, 'sj').expect(200);
+    expect(levees.body.map((x: { id: string }) => x.id)).toContain(d.id);
+    const restantes = await get(`/retenues?session=${sessionId}&statut=ACTIVE`, 'sj').expect(200);
+    expect(restantes.body.map((x: { id: string }) => x.id)).not.toContain(d.id);
+    expect(await db.retenueResultats.findUniqueOrThrow({ where: { id: d.id } })).toMatchObject({
+      leveeParId: ids.rf,
+      motifLevee: 'Décision du Doyen',
+    });
+    const journal = await db.journalAudit.findMany({ where: { objetId: d.id, action: 'RETENUE_LEVEE' } });
+    expect(journal).toHaveLength(1);
+    await post('/retenues/00000000-0000-4000-8000-000000000000/lever', 'rf', { motif: 'Essai de levée' }).expect(404);
+  });
+
+  it('DA-65 : un moratoire validé à l’échéance passée est affiché EXPIRE ; sa retenue reste active', async () => {
+    const { etudiantId } = await db.inscription.findUniqueOrThrow({ where: { id: ins.E! } });
+    const m = await db.moratoire.create({
+      data: {
+        inscriptionId: ins.E!,
+        sessionId,
+        montantAAtteindre: 40000,
+        echeance: new Date('2001-01-01'),
+        semestres: [1],
+        motif: 'Moratoire échu',
+        saisiParId: ids.gs!,
+        valideParId: ids.rf!,
+        valideLe: new Date(),
+      },
+    });
+    const tous = await get(`/moratoires?etudiant=${etudiantId}`, 'gs').expect(200);
+    expect(tous.body.find((x: { id: string }) => x.id === m.id)).toMatchObject({ statut: 'EXPIRE' });
+    const expires = await get(`/moratoires?etudiant=${etudiantId}&statut=EXPIRE`, 'gs').expect(200);
+    expect(expires.body.map((x: { id: string }) => x.id)).toContain(m.id);
+    const actifs = await get(`/moratoires?etudiant=${etudiantId}&statut=ACTIF`, 'gs').expect(200);
+    expect(actifs.body.map((x: { id: string }) => x.id)).not.toContain(m.id);
+    const retenues = await get(`/retenues?session=${sessionId}&statut=ACTIVE`, 'gs').expect(200);
+    expect(retenues.body.map((x: { inscriptionId: string }) => x.inscriptionId)).toContain(ins.E!);
+  });
+});
+
 describe('É-13 critère 4 : session de rattrapage, épreuves des seules matières concernées, calcul SR', () => {
+  const MOTIF = 'Délibération du jury de rattrapage';
   let sr = '';
   it('création depuis la session normale publiée (F-32 V)', async () => {
     await post(`/sessions/${sessionId}/rattrapage`, 'ose').expect(403);
@@ -812,5 +984,46 @@ describe('É-13 critère 4 : session de rattrapage, épreuves des seules matièr
       mentionRattrapage: '(R)',
       statut: 'VALIDE',
     });
+  });
+
+  it('RG-10 : PV provisoire (F-33 E) refusé hors rattrapage et hors état, puis CALCULEE → PV_PROVISOIRE', async () => {
+    await post(`/sessions/${sr}/pv-provisoire`, 'sj', { motif: MOTIF }).expect(403);
+    await post(`/sessions/${sr}/pv-provisoire`, 'rf', { motif: MOTIF }).expect(403);
+    expect((await post(`/sessions/${sessionId}/pv-provisoire`, 're', { motif: MOTIF })).body.code).toBe(
+      'ETAT_SESSION_INVALIDE',
+    );
+    expect((await post(`/sessions/${sr}/pv-provisoire`, 're', {})).status).toBe(400);
+    const r = await post(`/sessions/${sr}/pv-provisoire`, 're', { motif: MOTIF }).expect(200);
+    expect(r.body.etat).toBe('PV_PROVISOIRE');
+    expect(r.body.historique.at(-1)).toMatchObject({ etat: 'PV_PROVISOIRE', action: 'EDITER_PV_PROVISOIRE' });
+    // Rattrapage seulement (deliberation.sessions) : plus de calcul direct, la publication attend la délibération.
+    expect((await post(`/sessions/${sr}/publier`, 'rf', { motif: MOTIF })).body.code).toBe('ETAT_SESSION_INVALIDE');
+  });
+
+  it('RG-13 : décision collective du jury (F-34 E, SJ) enregistrée puis recalculée par le moteur ; délibération close', async () => {
+    const decision = {
+      portee: 'MATIERE',
+      referenceId: m.RM1,
+      borneInferieure: '13',
+      borneSuperieure: '14',
+      noteAttribuee: '14',
+      dateJury: '2002-03-01',
+      motif: MOTIF,
+    };
+    await post(`/sessions/${sr}/decisions`, 're', decision).expect(403);
+    await get(`/sessions/${sr}/decisions`, 'ose').expect(403);
+    const invalide = await post(`/sessions/${sr}/decisions`, 'sj', { ...decision, borneSuperieure: '12' });
+    expect(invalide.status).toBe(400);
+    const execAvant = await db.executionCalcul.count({ where: { sessionId: sr } });
+    const r = await post(`/sessions/${sr}/decisions`, 'sj', decision).expect(201);
+    expect(r.body).toMatchObject([{ type: 'COLLECTIVE', portee: 'MATIERE', noteAttribuee: '14.00', ordre: 1 }]);
+    expect(await db.executionCalcul.count({ where: { sessionId: sr } })).toBe(execAvant + 1);
+    const l = await get(`/sessions/${sr}/resultats?matiere=${m.RM1}`, 're').expect(200);
+    expect(ligne(l.body.lignes, 'B', 'RM1')).toMatchObject({ noteCalculee: '13.10', noteDeliberee: '14.00' });
+    expect((await get(`/sessions/${sr}/decisions`, 're').expect(200)).body).toHaveLength(1);
+    await post(`/sessions/${sr}/deliberer`, 're', { motif: MOTIF }).expect(403);
+    const d = await post(`/sessions/${sr}/deliberer`, 'sj', { motif: MOTIF }).expect(200);
+    expect(d.body.etat).toBe('DELIBEREE');
+    expect((await post(`/sessions/${sr}/deliberer`, 'sj', { motif: MOTIF })).status).toBe(409);
   });
 });

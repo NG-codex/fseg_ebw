@@ -1346,7 +1346,10 @@ model AffectationRole {
   // Cumul incompatible soumis à la validation de RF (separation.approbation_rf, équipe réduite) : sans effet tant
   // que valideParId est vide, comme un profil de validation_affectation.
   validationRequise Boolean  @default(false) @map("validation_requise")
-  actif         Boolean     @default(true) // false = profil retiré (jamais supprimé)
+  // Motif de la validation expresse par RF d'un cumul incompatible (dérogation du Doyen, obligatoire quand
+  // validationRequise est vrai ; DA-64). Vidé à chaque nouvelle attribution du profil.
+  motifValidation String?   @map("motif_validation")
+  actif         Boolean     @default(true) // false = profil retiré ou refusé par RF (jamais supprimé)
   creeLe        DateTime    @default(now()) @map("cree_le")
 
   @@unique([utilisateurId, profil])

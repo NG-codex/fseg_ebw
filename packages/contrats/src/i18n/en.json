@@ -195,14 +195,18 @@
       "validite": "The end of validity must follow the start.",
       "profilInconnu": "The profile “{{profil}}” is not in the list of profiles.",
       "derogationRequise": "Combining the profiles “{{profil}}” and “{{autre}}” is conditional ({{condition}}): the reason for the exemption is required.",
-      "approbationRequise": "Combining the “{{profil}}” and “{{autre}}” profiles is an exception that the head of faculty must approve: a reason is required.",
       "perimetreNonPrisEnCharge": "A scope specific to an assignment is not supported yet: only the profile scopes apply (for example, a teacher’s own subjects).",
       "confirmationIdentifiant": "The username you re-entered does not match the account.",
       "validationPropre": "You cannot validate a profile assigned to yourself.",
       "incompatibles": {
         "generique": "The profile “{{profil}}” is incompatible with the profile “{{autre}}”: the same person would enter and check the same data.",
         "OSE_OSN": "The same agent cannot enter both script headers and marks (anonymity / marks separation)."
-      }
+      },
+      "choixVide": "Tick at least one of the profiles of the composite profile.",
+      "choixSansCompose": "Profiles can only be chosen for a composite profile: “{{profil}}” is not one.",
+      "choixHorsCompose": "The profile “{{choisi}}” is not part of the composite profile “{{profil}}” ({{membres}}).",
+      "motifDoyenRequis": "The profile “{{profil}}” was assigned despite an incompatibility: the Dean's reason is required to approve it (at least 10 characters).",
+      "refusPropre": "You cannot refuse a profile assigned to yourself."
     },
     "etablissement": {
       "ligneVide": "A line cannot be empty: delete it.",
@@ -1881,7 +1885,13 @@
       "motifRetrait": "Reason for removing the unticked profiles",
       "motifRetraitAide_one": "{{count}} profile will be removed: it stays in the account history.",
       "motifRetraitAide_other": "{{count}} profiles will be removed: they stay in the account history.",
-      "propreCompte": "You cannot change your own profiles: another administrator must do it."
+      "propreCompte": "You cannot change your own profiles: another administrator must do it.",
+      "incompatibles": {
+        "titre": "Incompatible roles",
+        "paire": "“{{profil}}” and “{{autre}}”: {{raison}}",
+        "doyen": "You can save, but these roles will only take effect once the Dean approves them, giving a reason. The Dean can also refuse them.",
+        "signale": "You can save: this combination will be logged and reported to the Dean."
+      }
     },
     "profils": {
       "validationRequise": "To be approved by the Dean",
@@ -1898,11 +1908,16 @@
       "derogation": "Reason for the exception",
       "condition": "Combination with {{profil}} accepted on condition: {{condition}}.",
       "compose": "Groups: {{profils}}.",
-      "perimetreEnregistre": "Recorded scope: {{perimetre}}. It is not applied and will be cleared if this profile is saved again."
+      "perimetreEnregistre": "Recorded scope: {{perimetre}}. It is not applied and will be cleared if this profile is saved again.",
+      "choixCompose": "Roles within the agent's duties",
+      "choixComposeAide": "Tick at least one role: only the ticked roles are assigned.",
+      "cumulValidationDoyen": "{{raisons}} This combination will only take effect once the Dean approves it.",
+      "derogationFacultative": "Reason for the combination (optional, passed on to the Dean)"
     },
     "erreurs": {
       "derogation": "A reason for the exception is required (at least 10 characters) for this combination.",
-      "incompatible": "This profile cannot be combined with a profile already ticked."
+      "incompatible": "This profile cannot be combined with a profile already ticked.",
+      "choixCompose": "Tick at least one role of this composite profile."
     },
     "detail": {
       "titre": "Account {{identifiant}}",
@@ -1918,10 +1933,11 @@
       "motifStatut": "Reason for the last status change",
       "profils": "Profiles, validity and scope",
       "aucunProfil": "No profile assigned.",
-      "enAttenteValidation": "Awaiting approval by the Dean",
+      "enAttenteValidation": "Awaiting the Dean's approval",
       "profilRetire": "Removed",
       "perimetre": "Scope: {{perimetre}}",
-      "derogation": "Exception: {{motif}}"
+      "derogation": "Exception: {{motif}}",
+      "motifDoyen": "Approved by the Dean as an exception: {{motif}}"
     },
     "historique": {
       "date": "Date",
@@ -1954,7 +1970,8 @@
       "active": "Account {{identifiant}} activated.",
       "supprime": "Account {{identifiant}} deleted.",
       "debloque": "Account {{identifiant}} unlocked.",
-      "profilValide": "Profile approved."
+      "profilValide": "Profile approved.",
+      "profilRefuse": "Profile refused."
     },
     "remise": {
       "titre": "Temporary password",
@@ -2026,7 +2043,8 @@
         "SESSION_MODE_CALCUL_CHANGE": "Session calculation mode changed",
         "EDITION_DEFINITIVE": "Final edition",
         "PAIEMENT_ENREGISTRE": "Payment recorded",
-        "INSCRIPTION_CREEE": "Registration created"
+        "INSCRIPTION_CREEE": "Registration created",
+        "PROFIL_REFUSE": "Profile refused"
       },
       "objets": {
         "Utilisateur": "Account",
@@ -2074,12 +2092,22 @@
         "compte": "Account",
         "profil": "Profile",
         "validite": "Validity",
-        "signalement": "Report"
+        "signalement": "Report",
+        "incompatibleAvec": "Incompatible with"
       },
       "cumul": {
         "INCOMPATIBLE": "Incompatible combination: {{profils}}",
         "SOUS_CONDITION": "Conditional combination: {{profils}}"
-      }
+      },
+      "motifAdministrateur": "Administrator's reason: {{motif}}"
+    },
+    "decision": {
+      "validerTitre": "Approve the {{profil}} profile of {{identifiant}}",
+      "valider": "The profile will take effect immediately for this account.",
+      "validerDerogation": "This profile is incompatible with: {{autres}}. By approving it, you grant an exception and the combination takes effect immediately. Your reason is required; it is kept and logged.",
+      "refuserTitre": "Refuse the {{profil}} profile of {{identifiant}}",
+      "refuser": "The profile will not be assigned: it is deactivated and stays in the account history. Your reason is required.",
+      "refuserBouton": "Refuse"
     }
   },
   "e05": {

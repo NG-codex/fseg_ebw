@@ -145,18 +145,23 @@ donnees_sensibles:
   exports_nominatifs: [GS, RE, RF]
 
 separation:                  # RG-50 ; mode validé par RF et journalisé
-  mode: EQUIPE_REDUITE       # STRICTE : cumuls « incompatibilites » refusés ; EQUIPE_REDUITE : permis, journalisés, signalés à RF
+  mode: EQUIPE_REDUITE       # STRICTE : cumuls « incompatibilites » refusés ; EQUIPE_REDUITE : permis, journalisés, signalés à RF (validés par RF selon approbation_rf)
   bloquant_toujours:         # contrôles maintenus quel que soit le mode
     - meme_epreuve_en_tetes_et_notes   # RG-39 : l'auteur des en-têtes d'une épreuve n'en saisit pas les notes
     - attribution_a_soi_meme           # nul ne s'attribue un profil (F-53) : l'auteur de l'attribution n'en est jamais le titulaire
     - validation_par_son_auteur        # quatre yeux : on ne valide jamais ce qu'on a soi-même saisi (liste quatre_yeux)
-  # Cumul incompatible impliquant l'un de ces profils, en mode EQUIPE_REDUITE : motif de dérogation obligatoire et
-  # affectation sans effet tant que RF ne l'a pas validée (dérogation temporaire de l'administrateur, partie 86).
-  approbation_rf: [ADM]
+  # Cumul incompatible (liste `incompatibilites`) soumis, en mode EQUIPE_REDUITE, à la validation expresse de RF
+  # (dérogation du Doyen, DA-64) : TOUS = tout cumul incompatible ; une liste de profils = seulement les cumuls qui
+  # impliquent l'un d'eux (ex. [ADM]). Les deux profils de la paire attribués ensemble (ou le profil attribué, si
+  # l'autre est déjà détenu) restent sans effet tant que RF ne les a pas validés avec un motif obligatoire ; RF peut
+  # aussi les refuser, avec un motif. Le motif de l'administrateur est alors facultatif (partie 86).
+  approbation_rf: TOUS
   profils_composes:
-    AGENT_CISI: [GS, OSE, OSN, RE, SJ] # attribué en une fois à la création du compte (H1)
+    # Profils proposés à l'attribution du profil composé : l'administrateur coche ceux qui entrent dans les
+    # attributions de l'agent (au moins un) ; sans choix (paramétrage par fichier, É-27), tous sont attribués.
+    AGENT_CISI: [GS, OSE, OSN, RE, SJ]
 
-incompatibilites:            # cumul refusé à l'affectation en mode STRICTE (F-53)
+incompatibilites:            # cumul refusé à l'affectation en mode STRICTE ; soumis à la validation de RF en EQUIPE_REDUITE (F-53)
   - [ADM, GS]
   - [ADM, OSE]
   - [ADM, OSN]

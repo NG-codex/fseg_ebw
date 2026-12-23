@@ -8,7 +8,6 @@ import {
   useReinitialiserMotDePasse,
   useCompte,
   useSupprimerCompte,
-  useValiderAffectation,
 } from '../../api/comptes';
 import { ActionDesactivee } from '../../components/ActionDesactivee';
 import { ConfirmationSensible } from '../../components/ConfirmationSensible';
@@ -28,6 +27,7 @@ import {
   nomComplet,
   TONS_ETAT,
 } from './affichage';
+import { DecisionProfil } from './DecisionProfil';
 import classes from './Comptes.module.css';
 import { HistoriqueCompte } from './HistoriqueCompte';
 import type { RemiseMotDePasse } from './MotDePasseRemis';
@@ -56,7 +56,6 @@ export function DetailCompte({ id, onClose, onModifier, onMotDePasse, habilitati
   const supprimer = useSupprimerCompte();
   const reinitialiser = useReinitialiserMotDePasse();
   const debloquer = useDebloquerCompte();
-  const valider = useValiderAffectation();
 
   const fermerConfirmation = () => {
     setConfirmation(null);
@@ -168,20 +167,21 @@ export function DetailCompte({ id, onClose, onModifier, onMotDePasse, habilitati
                               {t('e20.detail.derogation', { motif: a.derogation })}
                             </span>
                           )}
+                          {a.derogationDoyen && a.motifValidation && (
+                            <span className={classes.derogation}>
+                              {t('e20.detail.motifDoyen', { motif: a.motifValidation })}
+                            </span>
+                          )}
                         </div>
                         {a.enAttenteValidation && can('F-53', 'V') && (
-                          <Button
-                            size="xs"
-                            loading={valider.isPending && valider.variables === a.id}
-                            onClick={() =>
-                              valider.mutate(a.id, {
-                                onSuccess: () => notifySuccess(t('e20.notifications.profilValide')),
-                                onError: notifyError,
-                              })
-                            }
-                          >
-                            {t('commun.actions.valider')}
-                          </Button>
+                          <DecisionProfil
+                            affectation={a}
+                            identifiant={compte.identifiant}
+                            habilitations={habilitations}
+                            incompatibleAvec={compte.cumuls
+                              .filter((c) => c.nature === 'INCOMPATIBLE' && c.profils.includes(a.profil))
+                              .flatMap((c) => c.profils.filter((p) => p !== a.profil))}
+                          />
                         )}
                       </li>
                     ))}

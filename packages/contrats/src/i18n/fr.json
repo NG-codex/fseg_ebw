@@ -195,14 +195,18 @@
       "validite": "La fin de validité doit suivre le début.",
       "profilInconnu": "Le profil « {{profil}} » n'existe pas dans la liste des profils.",
       "derogationRequise": "Le cumul des profils « {{profil}} » et « {{autre}} » est soumis à condition ({{condition}}) : le motif de la dérogation est obligatoire.",
-      "approbationRequise": "Le cumul des profils « {{profil}} » et « {{autre}} » est une dérogation soumise à la validation du responsable de la faculté : le motif est obligatoire.",
       "perimetreNonPrisEnCharge": "Le périmètre propre à une affectation n’est pas encore pris en charge : seuls s’appliquent les périmètres du profil (par exemple, pour un enseignant, ses matières).",
       "confirmationIdentifiant": "L'identifiant ressaisi ne correspond pas à celui du compte.",
       "validationPropre": "Vous ne pouvez pas valider un profil qui vous est attribué.",
       "incompatibles": {
         "generique": "Le profil « {{profil}} » est incompatible avec le profil « {{autre}} » : la même personne saisirait et contrôlerait les mêmes données.",
         "OSE_OSN": "Un même agent ne peut pas saisir les en-têtes et les notes (séparation anonymat / notes)."
-      }
+      },
+      "choixVide": "Cochez au moins un des profils du profil composé.",
+      "choixSansCompose": "Le choix des profils n'est possible qu'avec un profil composé : « {{profil}} » n'en est pas un.",
+      "choixHorsCompose": "Le profil « {{choisi}} » ne fait pas partie du profil composé « {{profil}} » ({{membres}}).",
+      "motifDoyenRequis": "Le profil « {{profil}} » a été attribué malgré une incompatibilité : pour le valider, le motif du Doyen est obligatoire (10 caractères au moins).",
+      "refusPropre": "Vous ne pouvez pas refuser un profil qui vous est attribué."
     },
     "etablissement": {
       "ligneVide": "Une ligne ne peut pas être vide : supprimez-la.",
@@ -1881,7 +1885,13 @@
       "motifRetrait": "Motif du retrait des profils décochés",
       "motifRetraitAide_one": "{{count}} profil sera retiré : il reste dans l'historique du compte.",
       "motifRetraitAide_other": "{{count}} profils seront retirés : ils restent dans l'historique du compte.",
-      "propreCompte": "Vous ne pouvez pas modifier vos propres profils : un autre administrateur doit le faire."
+      "propreCompte": "Vous ne pouvez pas modifier vos propres profils : un autre administrateur doit le faire.",
+      "incompatibles": {
+        "titre": "Rôles incompatibles",
+        "paire": "« {{profil}} » et « {{autre}} » : {{raison}}",
+        "doyen": "Vous pouvez enregistrer, mais ces rôles ne prendront effet qu'après la validation du Doyen, qui devra donner un motif. Le Doyen peut aussi les refuser.",
+        "signale": "Vous pouvez enregistrer : ce cumul sera journalisé et signalé au Doyen."
+      }
     },
     "profils": {
       "validationRequise": "Sera validé par le Doyen",
@@ -1898,11 +1908,16 @@
       "derogation": "Motif de la dérogation",
       "condition": "Cumul avec {{profil}} accepté sous condition : {{condition}}.",
       "compose": "Regroupe : {{profils}}.",
-      "perimetreEnregistre": "Périmètre enregistré : {{perimetre}}. Il n'est pas appliqué et sera effacé si ce profil est enregistré de nouveau."
+      "perimetreEnregistre": "Périmètre enregistré : {{perimetre}}. Il n'est pas appliqué et sera effacé si ce profil est enregistré de nouveau.",
+      "choixCompose": "Rôles qui entrent dans ses attributions",
+      "choixComposeAide": "Cochez au moins un rôle : seuls les rôles cochés sont attribués.",
+      "cumulValidationDoyen": "{{raisons}} Ce cumul ne prendra effet qu'après la validation du Doyen.",
+      "derogationFacultative": "Motif du cumul (facultatif, transmis au Doyen)"
     },
     "erreurs": {
       "derogation": "Motif de dérogation obligatoire (10 caractères au moins) pour ce cumul.",
-      "incompatible": "Ce profil ne peut pas être cumulé avec un profil déjà coché."
+      "incompatible": "Ce profil ne peut pas être cumulé avec un profil déjà coché.",
+      "choixCompose": "Cochez au moins un rôle de ce profil composé."
     },
     "detail": {
       "titre": "Compte {{identifiant}}",
@@ -1918,10 +1933,11 @@
       "motifStatut": "Motif du dernier changement d'état",
       "profils": "Profils, validité et périmètre",
       "aucunProfil": "Aucun profil attribué.",
-      "enAttenteValidation": "En attente de validation par le Doyen",
+      "enAttenteValidation": "En attente de validation du Doyen",
       "profilRetire": "Retiré",
       "perimetre": "Périmètre : {{perimetre}}",
-      "derogation": "Dérogation : {{motif}}"
+      "derogation": "Dérogation : {{motif}}",
+      "motifDoyen": "Validé par le Doyen sur dérogation : {{motif}}"
     },
     "historique": {
       "date": "Date",
@@ -1954,7 +1970,8 @@
       "active": "Compte {{identifiant}} activé.",
       "supprime": "Compte {{identifiant}} supprimé.",
       "debloque": "Compte {{identifiant}} débloqué.",
-      "profilValide": "Profil validé."
+      "profilValide": "Profil validé.",
+      "profilRefuse": "Profil refusé."
     },
     "remise": {
       "titre": "Mot de passe provisoire",
@@ -2026,7 +2043,8 @@
         "SESSION_MODE_CALCUL_CHANGE": "Mode de calcul de la session changé",
         "EDITION_DEFINITIVE": "Édition définitive",
         "PAIEMENT_ENREGISTRE": "Paiement enregistré",
-        "INSCRIPTION_CREEE": "Inscription créée"
+        "INSCRIPTION_CREEE": "Inscription créée",
+        "PROFIL_REFUSE": "Refus d'un profil"
       },
       "objets": {
         "Utilisateur": "Compte",
@@ -2074,12 +2092,22 @@
         "compte": "Compte",
         "profil": "Profil",
         "validite": "Validité",
-        "signalement": "Signalement"
+        "signalement": "Signalement",
+        "incompatibleAvec": "Incompatible avec"
       },
       "cumul": {
         "INCOMPATIBLE": "Cumul incompatible : {{profils}}",
         "SOUS_CONDITION": "Cumul sous condition : {{profils}}"
-      }
+      },
+      "motifAdministrateur": "Motif de l'administrateur : {{motif}}"
+    },
+    "decision": {
+      "validerTitre": "Valider le profil {{profil}} de {{identifiant}}",
+      "valider": "Le profil prendra effet immédiatement pour ce compte.",
+      "validerDerogation": "Ce profil est incompatible avec : {{autres}}. En le validant, vous accordez une dérogation et le cumul prend effet immédiatement. Votre motif est obligatoire ; il est conservé et journalisé.",
+      "refuserTitre": "Refuser le profil {{profil}} de {{identifiant}}",
+      "refuser": "Le profil ne sera pas attribué : il est désactivé et reste dans l'historique du compte. Votre motif est obligatoire.",
+      "refuserBouton": "Refuser"
     }
   },
   "e05": {

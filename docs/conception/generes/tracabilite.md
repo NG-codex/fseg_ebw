@@ -77,10 +77,10 @@ Chaque fonction du cahier d'analyse est suivie jusqu'à ses écrans, aux règles
 | F-50 | Gérer les salles | GS E, RE L, RF L | É-19 | RG-40 | 2 | TH-069 ; TR-19-01 à 07 |
 | F-51 | Effectifs par enseignant | GS E, RE L, ENS L, RF L | É-19 | RG-40 | 1 | TH-070 ; TR-19-01 à 07 |
 | F-67 | Affecter les enseignants aux matières | GS E, RF V, RE L, ENS L | É-19 | RG-40 | 6 | TH-071 ; TR-19-01 à 07 |
-| F-52 | Gérer les comptes (créer, modifier, activer, désactiver, supprimer, réinitialiser le mot de passe) | ADM E | É-01, É-20, É-28 | RG-33, RG-34, RG-36, RG-37, RG-46, RG-48, RG-50 | 9 | TH-072 ; TR-01-01 à 06 ; TR-20-01 à 08 ; TR-28-01 à 08 |
-| F-53 | Gérer les rôles | ADM E, RF V | É-20 | RG-46, RG-50 | 1 | TH-073 ; TR-20-01 à 08 |
-| F-55 | Consulter le journal | ADM L, RE L, RF L | É-20 | RG-46, RG-50 | 2 | TH-074 ; TR-20-01 à 08 |
-| F-56 | Sauvegarder et restaurer | ADM E | É-20 | RG-46, RG-50 | 1 | TH-075 ; TR-20-01 à 08 |
+| F-52 | Gérer les comptes (créer, modifier, activer, désactiver, supprimer, réinitialiser le mot de passe) | ADM E | É-01, É-20, É-28 | RG-33, RG-34, RG-36, RG-37, RG-46, RG-48, RG-50 | 9 | TH-072 ; TR-01-01 à 06 ; TR-20-01 à 10 ; TR-28-01 à 08 |
+| F-53 | Gérer les rôles | ADM E, RF V | É-20 | RG-46, RG-50 | 1 | TH-073 ; TR-20-01 à 10 |
+| F-55 | Consulter le journal | ADM L, RE L, RF L | É-20 | RG-46, RG-50 | 2 | TH-074 ; TR-20-01 à 10 |
+| F-56 | Sauvegarder et restaurer | ADM E | É-20 | RG-46, RG-50 | 1 | TH-075 ; TR-20-01 à 10 |
 | F-77 | Demander la correction de la maquette ou de l'identité de l'établissement | RF E, GS L | É-30 | RG-31, RG-39, RG-53, RG-57 | — | TH-076 ; TR-30-01 à 07 |
 | F-80 | Paramétrer les pièces du dossier de moratoire | GS E, RF L, RE L | É-25 | RG-08, RG-09, RG-29, RG-30, RG-61 | — | TH-077 ; TR-25-01 à 04 |
 

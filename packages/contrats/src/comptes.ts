@@ -14,12 +14,16 @@ export const IdentifiantCompteSchema = z
 const texte = (max: number) => z.string().trim().min(1).max(max);
 
 // Une affectation demandée : un profil de habilitations.yaml ou un profil composé (RG-50), avec dates de
-// validité facultatives ; `motif` = motif de la dérogation, obligatoire pour un cumul sous condition et pour un
-// cumul soumis à l'approbation de RF (separation.approbation_rf). `perimetre` : réservé ; une valeur non vide est
-// refusée (422 REGLE_METIER, champ « perimetre ») tant qu'aucun service ne l'applique.
+// validité facultatives ; `motif` = motif de la dérogation, obligatoire pour un cumul sous condition, facultatif
+// pour un cumul incompatible soumis à la validation du Doyen (separation.approbation_rf, DA-64 : c'est son motif
+// qui est obligatoire). `profils` : profils choisis parmi ceux d'un profil composé (au moins un ; refusé pour un
+// profil simple ou hors du profil composé, 400) ; absent : tous les profils du profil composé. `perimetre` :
+// réservé ; une valeur non vide est refusée (422 REGLE_METIER, champ « perimetre ») tant qu'aucun service ne
+// l'applique.
 export const AffectationDemandeSchema = z
   .object({
     profil: z.string().trim().min(1),
+    profils: z.array(z.string().trim().min(1)).min(1, 'erreurs.compte.choixVide').optional(),
     perimetre: z.record(z.string(), z.array(z.string())).nullable().optional(),
     valideDu: z.coerce.date().nullable().optional(),
     valideAu: z.coerce.date().nullable().optional(),
@@ -70,6 +74,15 @@ export type ComptesRequete = z.infer<typeof ComptesRequeteSchema>;
 // Désactiver, activer, retirer un profil : motif obligatoire (RG-46), version lue facultative.
 export const ChangementStatutCompteSchema = z.object({ motif: MotifSchema, version: z.number().int().optional() });
 
+// POST /affectations-profils/{id}/valider (F-53 V) : motif du Doyen, obligatoire pour un cumul incompatible
+// (derogationDoyen, 400 sinon), facultatif pour la simple validation d'un profil de validation_affectation.
+export const ValidationAffectationSchema = z.object({ motif: MotifSchema.optional() }).default({});
+export type ValidationAffectation = z.infer<typeof ValidationAffectationSchema>;
+
+// POST /affectations-profils/{id}/refuser (F-53 V) : motif obligatoire ; l'affectation est désactivée, jamais effacée.
+export const RefusAffectationSchema = z.object({ motif: MotifSchema });
+export type RefusAffectation = z.infer<typeof RefusAffectationSchema>;
+
 // DELETE /utilisateurs/{id} : motif et identifiant ressaisi (RG-46).
 export const SuppressionCompteSchema = z.object({
   motif: MotifSchema,
@@ -94,7 +107,11 @@ export const AffectationVueSchema = z.object({
   valideAu: z.string().nullable(),
   derogation: z.string().nullable(),
   actif: z.boolean(),
-  enAttenteValidation: z.boolean(), // profil de validation_affectation (RE, SJ) pas encore validé par RF
+  enAttenteValidation: z.boolean(), // profil de validation_affectation (RE, SJ) ou cumul pas encore validé par RF
+  // Affectation issue d'un cumul incompatible, soumise à la validation expresse du Doyen (DA-64) : son motif est
+  // obligatoire, conservé dans motifValidation.
+  derogationDoyen: z.boolean(),
+  motifValidation: z.string().nullable(),
   valideLe: z.string().nullable(),
   enVigueur: z.boolean(), // utilisable aujourd'hui (actif, validé, dans sa période)
 });
@@ -156,6 +173,9 @@ export const HabilitationsVueSchema = z.object({
     z.object({ code: z.string(), libelle: z.string(), libelleEn: z.string(), profils: z.array(z.string()) }),
   ),
   incompatibilites: z.array(z.tuple([z.string(), z.string()])),
+  // Cumuls incompatibles soumis, dans le mode courant, à la validation expresse du Doyen (separation.approbation_rf,
+  // DA-64) : les profils attribués dans un de ces cumuls restent sans effet jusqu'à sa validation. Vide en STRICTE.
+  cumulsAValider: z.array(z.tuple([z.string(), z.string()])),
   sousCondition: z.array(z.object({ profils: z.tuple([z.string(), z.string()]), condition: z.string() })),
 });
 export type HabilitationsVue = z.infer<typeof HabilitationsVueSchema>;

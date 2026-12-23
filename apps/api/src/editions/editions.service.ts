@@ -55,6 +55,7 @@ import { ListeJuryService, type ParametresListeJury } from './liste-jury.service
 import { ListesService, type ParametresPresence } from './listes.service.js';
 import { NavigateurPdf } from './navigateur.js';
 import { PvFormationService, type ParametresPvFormation } from './pv-formation.service.js';
+import { PvSyntheseService, type ParametresPvSynthese, type TypePvSynthese } from './pv-synthese.service.js';
 import { PvService, type ParametresPv, type ParametresPvTd } from './pv.service.js';
 import { estTypeDisponible, fonctionLecture, TYPES, type DefinitionType } from './types.js';
 
@@ -84,6 +85,14 @@ type DocumentAvecEtablissement = DocumentEdite & { etablissement: Etablissement 
 
 // Logo d'Etablissement → adresse data:, lu dans CHEMIN_STOCKAGE/etablissement (nom de fichier seul : un chemin
 // enregistré ne fait jamais sortir du dossier) ; absent si le fichier n'existe pas.
+// PV de synthèse (I3-05) : PV semestriel, PV annuel, PV récapitulatif du cycle.
+const TYPES_PV_SYNTHESE = new Set<string>([
+  'PV_SYNTHESE_SEMESTRIELLE',
+  'PV_SYNTHESE_GENERALE',
+  'PV_RECAPITULATIF_CYCLE',
+]);
+const estTypePvSynthese = (type: string): type is TypePvSynthese => TYPES_PV_SYNTHESE.has(type);
+
 export async function logoEnDataUri(stockage: string, chemin: string | null): Promise<string | undefined> {
   if (!chemin) return undefined;
   const ext = extname(chemin).toLowerCase();
@@ -174,6 +183,7 @@ export class EditionsService implements OnModuleInit {
     private readonly listes: ListesService,
     private readonly pv: PvService,
     private readonly pvFormation: PvFormationService,
+    private readonly pvSynthese: PvSyntheseService,
     private readonly controle: ListesControleService,
     private readonly documents: DocumentsEtudiantService,
     private readonly jury: ListeJuryService,
@@ -264,6 +274,12 @@ export class EditionsService implements OnModuleInit {
       await this.pvFormation.verifierDemande(
         parametres as unknown as ParametresPvFormation,
         definitive,
+        d.langue === 'en' ? 'EN' : 'FR',
+      );
+    else if (estTypePvSynthese(d.type))
+      await this.pvSynthese.verifierDemande(
+        d.type,
+        parametres as unknown as ParametresPvSynthese,
         d.langue === 'en' ? 'EN' : 'FR',
       );
     else if (def.groupe === 'PV')
@@ -496,24 +512,29 @@ export class EditionsService implements OnModuleInit {
             maintenant,
             definitif: doc.definitif,
           })
-        : type === 'PV_RECAPITULATIF'
-          ? await this.pvFormation.construire(parametres as unknown as ParametresPvFormation, langue, {
+        : estTypePvSynthese(type)
+          ? await this.pvSynthese.construire(type, parametres as unknown as ParametresPvSynthese, langue, {
               maintenant,
               definitif: doc.definitif,
             })
-          : type === 'LISTE_JURY'
-            ? await this.jury.construire(parametres as unknown as ParametresListeJury, langue, { maintenant })
-            : type === 'PV_NOTES_TD'
-              ? await this.pv.construireTd(parametres as unknown as ParametresPvTd, langue, { maintenant })
-              : estTypeControle(type)
-                ? await this.controle.construire(type, parametres, langue, maintenant)
-                : estTypeDocumentEtudiant(type)
-                  ? await this.documents.construire(type, parametres, langue, {
-                      maintenant,
-                      reference: doc.reference,
-                      etablissement: doc.etablissement,
-                    })
-                  : await this.listes.construire(type, parametres, langue, { maintenant, publie: def.publie });
+          : type === 'PV_RECAPITULATIF'
+            ? await this.pvFormation.construire(parametres as unknown as ParametresPvFormation, langue, {
+                maintenant,
+                definitif: doc.definitif,
+              })
+            : type === 'LISTE_JURY'
+              ? await this.jury.construire(parametres as unknown as ParametresListeJury, langue, { maintenant })
+              : type === 'PV_NOTES_TD'
+                ? await this.pv.construireTd(parametres as unknown as ParametresPvTd, langue, { maintenant })
+                : estTypeControle(type)
+                  ? await this.controle.construire(type, parametres, langue, maintenant)
+                  : estTypeDocumentEtudiant(type)
+                    ? await this.documents.construire(type, parametres, langue, {
+                        maintenant,
+                        reference: doc.reference,
+                        etablissement: doc.etablissement,
+                      })
+                    : await this.listes.construire(type, parametres, langue, { maintenant, publie: def.publie });
     // Zones de signature : celles de l'établissement pour ce type, à défaut celles proposées par le document.
     const signataires = signatairesDepuisEtablissement(doc.etablissement, type, langue);
     if (signataires.length) contenu.signatures = signataires;

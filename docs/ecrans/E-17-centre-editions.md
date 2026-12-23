@@ -28,8 +28,9 @@
 | Admis au rattrapage | ADMIS_RATTRAPAGE | RE, GS | session, formation | PDF, Excel |
 | PV par UE | PV_UE | RE | session, UE | PDF |
 | PV récapitulatif | PV_RECAPITULATIF | RE | session, formation | PDF, Excel |
-| PV de synthèse semestrielle | PV_SYNTHESE_SEMESTRIELLE | RE | semestre, formation | PDF, Excel |
-| PV de synthèse générale | PV_SYNTHESE_GENERALE | RE | année, formation | PDF, Excel |
+| PV semestriel (synthèse semestrielle, maquette PV-semestriel) | PV_SYNTHESE_SEMESTRIELLE | RE, GS, SJ, RF (F-41 E) | année (facultative, pour le choix), formation, semestre ; après rattrapage et délibération : notes finales des matières regroupées par UE, crédits de chaque UE, moyenne, cote, total et % des crédits, sans décision ; A4 paysage | PDF, Excel |
+| PV annuel (synthèse générale, maquette PV-annuel, RG-16) | PV_SYNTHESE_GENERALE | RE, GS, SJ, RF (F-41 E) | année (facultative), formation ; les deux semestres (moyenne, crédits, %), moyenne, cote, crédits et % de l'année, mention, décision de fin d'année (« À CONFIRMER » tant que la règle de passage n'est pas fixée, Q7) ; A4 paysage | PDF, Excel |
+| PV récapitulatif du cycle (maquette PV-cycle, RG-38) | PV_RECAPITULATIF_CYCLE | RE, GS, SJ, RF (F-41 E) | année (facultative), formation de la dernière année du cycle (L3, M2 ; sinon refus) ; chaque année du cycle (moyenne, crédits, année d'obtention), total et % des crédits, moyenne et cote du cycle, mention, décision (« À CONFIRMER », Q7) ; A4 paysage | PDF, Excel |
 | Liste des admis | LISTE_ADMIS | RE, GS | année, formation | PDF, Excel |
 | Liste des redoublants | LISTE_REDOUBLANTS | RE, GS | année, niveau, matière | PDF, Excel |
 | Liste des dettes | LISTE_DETTES | GS, RE | année, niveau, filière | PDF, Excel |
@@ -62,6 +63,15 @@
 
 ## Réalisation des listes de contrôle (I2-09, 12/12/2026)
 - NOTES_TD (F-19 E, paramètre `matiere`), LISTE_ANONYMATS (F-22 E et F-20 V, `epreuve`, confidentielle), LISTE_NOTES_ANONYMAT (F-24 E ou F-25 V, `epreuve`) : PDF, toujours définitives (`definitiveImposee` au catalogue, référence CTL), réimpressions numérotées (DA-47). Écart : listes définitives alors que la case est réservée aux PV et relevés.
+
+## Réalisation des PV de synthèse (I3-05, 23/12/2026)
+- PV_SYNTHESE_SEMESTRIELLE, PV_SYNTHESE_GENERALE, PV_RECAPITULATIF_CYCLE : groupe PV du catalogue, F-41 E (lecture F-41 L sans périmètre enseignant), PDF (gabarit `pv-synthese.html`, A4 paysage) et Excel, provisoire (filigrane du sigle) ou définitif (référence « PV », empreinte, archive). Mesures en pixels CSS reprises des maquettes `PV-semestriel`, `PV-annuel`, `PV-cycle` ; en-tête commun (logos de l'université et de la faculté l'un au-dessus de l'autre) ; zone de signature « Les membres du jury » proposée par le document, remplacée par les signataires de l'établissement s'ils sont déclarés pour le type (É-21).
+- Résultat d'un semestre : la dernière exécution du rattrapage si l'étudiant y figure, sinon celle de la session normale (comme le relevé de notes). Moyenne de l'année et moyenne du cycle : moyennes du moteur pondérées par les crédits (`@fseg/calcul`, `moyennePonderee`) ; cote et mention par la grille du jeu de règles (RG-27). Rien n'est saisi ni recalculé à la main (invariant 6).
+- Refus (409 `PV_INCOMPLET`, motifs `SESSION_ABSENTE` et `SESSION_NON_DELIBEREE`, une ligne par semestre et par session) tant que la session normale de chaque semestre n'existe pas, ou qu'elle ou le rattrapage du semestre n'est pas délibéré (DELIBEREE, PUBLIEE ou VERROUILLEE) et calculé (W-09, étape 1), en provisoire comme en définitif. PV du cycle demandé pour une formation qui n'est pas de la dernière année de son cycle : 422.
+- Décision de fin d'année et de fin de cycle : « À CONFIRMER » imprimé pour chaque étudiant, la règle de passage (RG-12) et de diplomation n'étant pas fixée (Q7) ; le bilan des décisions compte les décisions à confirmer. Le PV annuel imprime le bilan des mentions (toutes les mentions, pas seulement celles des admis) et le taux moyen de validation des crédits.
+- Zone « Observations » : le motif d'une levée d'anonymat faite malgré une alerte (RG-60) sur une épreuve des sessions du PV s'imprime en bas du PV semestriel et du PV annuel, comme sur le PV des notes et le PV par formation.
+- Résultats retenus (RG-30) : exclus si le jeu de règles ne les met pas au PV du jury (`retenue.pvJuryInclutRetenus`), avec la ligne « n résultats non publiés ».
+- Écarts : la ligne `DETTE` (matières dues d'un niveau inférieur, RG-23) n'a pas encore sa partie propre sur le PV semestriel ; les acquis des années antérieures ne sont pas rappelés ; les crédits requis du cycle viennent des formations de chaque niveau de l'année de la formation (même filière, de préférence même spécialité) ; une année antérieure sans résultat calculé dans l'application (reprise SYGETU) s.imprime avec un tiret (valeur absente) et la moyenne du cycle n'est alors pas calculée.
 
 ## Critères d'acceptation
 1. Changer le logo dans É-21 → la prochaine édition porte le nouveau logo ; un PV définitif archivé avant garde l'ancien.

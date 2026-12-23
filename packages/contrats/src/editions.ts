@@ -21,6 +21,9 @@ export const TypeEditionDisponibleSchema = z.enum([
   'PV_NOTES_TD',
   'PV_RECAPITULATIF',
   'LISTE_JURY',
+  'PV_SYNTHESE_SEMESTRIELLE',
+  'PV_SYNTHESE_GENERALE',
+  'PV_RECAPITULATIF_CYCLE',
 ]);
 export type TypeEditionDisponible = z.infer<typeof TypeEditionDisponibleSchema>;
 
@@ -116,6 +119,16 @@ export const ParametresPvFormationSchema = z
 // Document du jury de synthèse (LISTE_JURY, RG-44) : une liste du jury (initiale, additive, rectificative), demandée
 // depuis la page du jury, jamais depuis le catalogue.
 export const ParametresListeJurySchema = z.object({ liste: z.string().uuid() }).strict();
+// PV de synthèse (I3-05, W-09, RG-16, RG-38) : une formation de l'année (niveau, filière, spécialité). PV semestriel :
+// un semestre, après rattrapage et délibération ; PV annuel (PV_SYNTHESE_GENERALE) : les deux semestres et la décision
+// de fin d'année ; PV récapitulatif du cycle : formation de la dernière année du cycle (L3, M2). L'année ne sert qu'au
+// formulaire.
+export const ParametresPvSemestrielSchema = z
+  .object({ annee: z.string().uuid().optional(), formation: z.string().uuid(), semestre })
+  .strict();
+export const ParametresPvAnnuelSchema = z
+  .object({ annee: z.string().uuid().optional(), formation: z.string().uuid() })
+  .strict();
 
 // Refus d'un PV incomplet (409 PV_INCOMPLET, RG-63 et RG-64) : `params.manques`, une ligne par ce qui manque.
 // Matière (code et intitulé) ; `n` : nombre de notes manquantes quand il est connu. CALCUL_NON_FAIT vaut pour la
@@ -127,6 +140,9 @@ export const MOTIFS_MANQUE_PV = [
   'CALCUL_NON_FAIT',
   'NOTES_TD_MANQUANTES',
   'NOTES_TD_NON_VALIDEES',
+  // PV de synthèse (I3-05) : session du semestre absente ou pas encore délibérée (code « S1 », intitulé de la session).
+  'SESSION_ABSENTE',
+  'SESSION_NON_DELIBEREE',
 ] as const;
 export type MotifManquePv = (typeof MOTIFS_MANQUE_PV)[number];
 export interface ManquePv {

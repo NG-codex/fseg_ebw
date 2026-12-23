@@ -108,6 +108,9 @@ describe('É-17 catalogue et droits par type (critère 3)', () => {
       'LISTE_PAIEMENTS',
       'PV_NOTES_TD', // F-41 E (23/12/2026)
       'PV_RECAPITULATIF', // PV par formation, F-41 E (23/12/2026)
+      'PV_RECAPITULATIF_CYCLE', // PV de synthèse, F-41 E (I3-05)
+      'PV_SYNTHESE_GENERALE',
+      'PV_SYNTHESE_SEMESTRIELLE',
       'RELEVE_NOTES',
       'RESULTATS_MATIERE', // F-41 E (23/12/2026)
     ]);
@@ -130,6 +133,9 @@ describe('É-17 catalogue et droits par type (critère 3)', () => {
       'RESULTATS_MATIERE',
       'PV_NOTES_TD',
       'PV_RECAPITULATIF',
+      'PV_SYNTHESE_SEMESTRIELLE',
+      'PV_SYNTHESE_GENERALE',
+      'PV_RECAPITULATIF_CYCLE',
     ]);
     await http().get('/api/v1/editions/catalogue').set('Cookie', cookies.ADM!).expect(403);
   });

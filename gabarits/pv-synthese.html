@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<!-- Gabarit des PV de synthèse (I3-05 ; maquettes PV-semestriel, PV-annuel, PV-cycle) : A4 paysage, noir sur blanc.
+     Aucun texte fixe : date d'édition, en-tête (_entete.html, version de l'établissement enregistrée avec le document),
+     titre, cartouche sur une ligne, légende des UE, tableau à deux niveaux d'en-têtes, bilan, observations et
+     signatures sont construits par le code ; le pied (_pied.html) porte la référence du calcul. -->
+<html lang="{{langue}}">
+  <head>
+    <meta charset="utf-8">
+    <title>{{titre}}</title>
+    <style>{{{style}}}</style>
+    <style>@page { size: A4 landscape; }</style>
+  </head>
+  <body class="pv pv-synthese">
+    {{{filigrane}}}
+    {{{sections}}}
+    {{{signatures}}}
+  </body>
+</html>

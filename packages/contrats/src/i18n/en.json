@@ -351,7 +351,8 @@
       "epreuveHorsSession": "This exam does not belong to the selected session.",
       "matiereUeOuFormation": "Choose a subject, a course unit or a programme (only one of the three).",
       "semestreFormation": "Choose the semester of the programme.",
-      "pvTdSansTd": "None of the chosen subjects has tutorials: there is no tutorial marks record to print."
+      "pvTdSansTd": "None of the chosen subjects has tutorials: there is no tutorial marks record to print.",
+      "pvCycleDerniereAnnee": "The cycle summary report can only be issued for a programme of the final year of the cycle; level {{niveau}} is not the final year."
     },
     "taches": {
       "echec": "The processing failed. Start it again or inform the administrator, quoting reference {{correlation}}.",
@@ -589,7 +590,10 @@
       "FEUILLE_PRESENCE": "Attendance sheet",
       "PV_NOTES_TD": "Tutorial marks record",
       "PV_RECAPITULATIF": "Programme summary report",
-      "LISTE_JURY": "Summary board list"
+      "LISTE_JURY": "Summary board list",
+      "PV_SYNTHESE_SEMESTRIELLE": "Semester report",
+      "PV_SYNTHESE_GENERALE": "Annual report",
+      "PV_RECAPITULATIF_CYCLE": "Cycle summary report"
     },
     "titres": {
       "LISTE_ETUDIANTS": "LIST OF STUDENTS",
@@ -604,7 +608,10 @@
       "RELEVE_NOTES": "Transcript of records",
       "FEUILLE_PRESENCE": "ATTENDANCE SHEET",
       "PV_NOTES_TD": "RECORD OF TUTORIAL MARKS",
-      "PV_RECAPITULATIF": "SUMMARY REPORT OF RESULTS"
+      "PV_RECAPITULATIF": "SUMMARY REPORT OF RESULTS",
+      "PV_SYNTHESE_SEMESTRIELLE": "SEMESTER SUMMARY REPORT OF RESULTS",
+      "PV_SYNTHESE_GENERALE": "ANNUAL SUMMARY REPORT OF RESULTS",
+      "PV_RECAPITULATIF_CYCLE": "SUMMARY REPORT OF THE {{cycle}} CYCLE"
     },
     "groupes": {
       "LISTES": "Lists",
@@ -1021,6 +1028,52 @@
       "nature": "List",
       "feuille": "Board list",
       "feuilleRetraits": "Withdrawals"
+    },
+    "synthese": {
+      "absent": "AB",
+      "rattrapage": "(R)",
+      "cred": "Cred",
+      "moy20": "Avg /20",
+      "cote": "Grade",
+      "totalCredits": "T.C /{{credits}}",
+      "pourcentCredits": "% credits",
+      "semestre": "Semester",
+      "semestreN": "Semester {{n}}",
+      "annee": "Year",
+      "cycle": "Cycle",
+      "moy": "Avg.",
+      "moyAnnuelle": "Annual avg.",
+      "moyCycle": "Cycle avg.",
+      "creditsSur": "Credits /{{credits}}",
+      "credits": "Credits",
+      "anneeAca": "Acad. year",
+      "effectif": "Number of students:",
+      "effectifPart": "{{n}} ({{pct}} %)",
+      "complets": "100 % of credits:",
+      "de80": "from 80 to 99 %:",
+      "de50": "from 50 to 79 %:",
+      "moins50": "below 50 %:",
+      "tauxMoyen": "Average credit validation rate:",
+      "tauxMoyenAnnee": "Average credit validation rate for the year:",
+      "apresRattrapage": "After resit and deliberation",
+      "deuxSemestres": "Semesters 1 and 2, after resit and deliberation",
+      "ueLegende": "{{code}} - {{intitule}} ({{credits}} cr.):",
+      "matiereLegende": "{{code}} {{intitule}} ({{credits}})",
+      "legendeSemestre": "Avg: semester average, weighted by credits · (R) subject retaken at the resit · * mark after the jury deliberation · AB absent",
+      "decisionAConfirmer": "TO BE CONFIRMED",
+      "decisionsAConfirmer": "Decisions to be confirmed (progression rule not yet set): {{n}}",
+      "decisions": "Decisions",
+      "aConfirmer": "To be confirmed (progression rule):",
+      "total": "Total:",
+      "mentions": "Honours",
+      "promotion": "Graduating class:",
+      "creditsRequis": "Required credits:",
+      "legendeCycle": "Cycle average: average of the annual averages, weighted by credits",
+      "membresJury": "The members of the jury",
+      "sessions": {
+        "NORMALE": "Normal session",
+        "RATTRAPAGE": "Resit session"
+      }
     }
   },
   "notesTd": {
@@ -2128,7 +2181,9 @@
         "CALCUL_NON_FAIT": "The results of the session are not calculated yet.",
         "NOTES_TD_MANQUANTES_one": "{{count}} student without a complete tutorial mark",
         "NOTES_TD_MANQUANTES_other": "{{count}} students without a complete tutorial mark",
-        "NOTES_TD_NON_VALIDEES": "tutorial marks not validated by the examinations officer"
+        "NOTES_TD_NON_VALIDEES": "tutorial marks not validated by the examinations officer",
+        "SESSION_ABSENTE": "session not created",
+        "SESSION_NON_DELIBEREE": "session not yet deliberated"
       }
     }
   },

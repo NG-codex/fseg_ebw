@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.87 – document vivant (dépôt GitHub) |
+| Version | 0.89 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -48,6 +48,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 
 | Version | Date | Auteur | Objet |
 | --- | --- | --- | --- |
+| 0.89 | 23/12/2026 | Équipe de développement | Écrans de fin de session sur É-13 (verrouiller, rouvrir, délibérer, publication en deux étapes, DA-69), séance du jury É-15 (DA-70), requêtes É-16, « à qui le tour » du circuit des examens sur É-02 (DA-72) |
 | 0.88 | 23/12/2026 | Équipe de développement | Publication en deux étapes : demande motivée du responsable des examens (F-40 E), publication ou refus motivé du responsable de la faculté (F-40 V), aperçu des retenues (DA-63) |
 | 0.87 | 23/12/2026 | Équipe de développement | PV par formation (`PV_RECAPITULATIF`) : moyennes des UE et du semestre, crédits et décision du moteur ; refusé s'il est incomplet (RG-63) ; droits F-41 |
 | 0.86 | 23/12/2026 | Équipe de développement | Feuille de présence au nouveau format : par matière et, au choix, par formation ; signature à la remise et observations ; rattrapage : admis autorisés seulement |

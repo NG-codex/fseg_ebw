@@ -169,7 +169,9 @@
 | POST | `/api/v1/sessions/:id/renvoyer-saisie` | F-25 (V) | apps/api/src/sessions/sessions.controller.ts |
 | GET | `/api/v1/sessions/:id/resultats` | F-29 (L) | apps/api/src/resultats/resultats.controller.ts |
 | GET | `/api/v1/sessions/:id/resultats/ue` | F-30 (L) | apps/api/src/resultats/resultats.controller.ts |
+| POST | `/api/v1/sessions/:id/rouvrir` | F-36 (V) | apps/api/src/resultats/verrouillage.controller.ts |
 | GET | `/api/v1/sessions/:id/suivi` | F-28 (L) | apps/api/src/resultats/resultats.controller.ts |
+| POST | `/api/v1/sessions/:id/verrouiller` | F-36 (V) | apps/api/src/resultats/verrouillage.controller.ts |
 | GET | `/api/v1/tableau-de-bord` | connecté (tout profil) | apps/api/src/tableau/tableau.module.ts |
 | GET | `/api/v1/taches/:id` | connecté (tout profil) | apps/api/src/taches/taches.controller.ts |
 | PATCH | `/api/v1/ues/:id` | F-03 (E) | apps/api/src/parametrage/maquette.controller.ts |

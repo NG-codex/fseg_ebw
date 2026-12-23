@@ -205,8 +205,9 @@ export const ACTIONS_SESSION = {
     routee: true,
   },
   TRAITER_REQUETE: { etats: ['PUBLIEE'], droit: { fonction: 'F-38', niveau: 'V' }, vers: 'PUBLIEE', routee: false },
-  VERROUILLER: { etats: ['PUBLIEE'], droit: { fonction: 'F-36', niveau: 'V' }, vers: 'VERROUILLEE', routee: false },
-  ROUVRIR: { etats: ['VERROUILLEE'], droit: { fonction: 'F-36', niveau: 'V' }, vers: 'DELIBEREE', routee: false },
+  // Acquis créés au verrouillage, annulés (jamais supprimés) à la réouverture (RG-26, DA-64).
+  VERROUILLER: { etats: ['PUBLIEE'], droit: { fonction: 'F-36', niveau: 'V' }, vers: 'VERROUILLEE', routee: true },
+  ROUVRIR: { etats: ['VERROUILLEE'], droit: { fonction: 'F-36', niveau: 'V' }, vers: 'DELIBEREE', routee: true },
 } as const satisfies Record<string, RegleAction>;
 
 export type ActionSession = keyof typeof ACTIONS_SESSION;

@@ -8,11 +8,13 @@ import { DeliberationService } from './deliberation.service.js';
 import { PublicationService } from './publication.service.js';
 import { ResultatsController } from './resultats.controller.js';
 import { ResultatsService } from './resultats.service.js';
+import { VerrouillageController } from './verrouillage.controller.js';
+import { VerrouillageService } from './verrouillage.service.js';
 
 @Module({
   imports: [SessionsModule, ParametrageModule],
-  controllers: [ResultatsController, DeliberationController],
-  providers: [CalculService, DeliberationService, PublicationService, ResultatsService],
+  controllers: [ResultatsController, DeliberationController, VerrouillageController],
+  providers: [CalculService, DeliberationService, PublicationService, ResultatsService, VerrouillageService],
   exports: [ResultatsService],
 })
 export class ResultatsModule {}

@@ -9,6 +9,7 @@ import { EpreuvesController } from '../evaluations/epreuves.controller.js';
 import { NotesTdController } from '../notes-td/notes-td.controller.js';
 import { DeliberationController } from '../resultats/deliberation.controller.js';
 import { ResultatsController } from '../resultats/resultats.controller.js';
+import { VerrouillageController } from '../resultats/verrouillage.controller.js';
 import { SessionsController } from './sessions.controller.js';
 import {
   ACTIONS_SESSION,
@@ -33,6 +34,8 @@ const ROUTES: Record<string, [object, string]> = {
   EDITER_PV_PROVISOIRE: [DeliberationController, 'pvProvisoire'],
   SAISIR_DECISIONS: [DeliberationController, 'decider'],
   DELIBERER: [DeliberationController, 'deliberer'],
+  VERROUILLER: [VerrouillageController, 'verrouiller'],
+  ROUVRIR: [VerrouillageController, 'rouvrir'],
   FIXER_INTERVALLE: [EpreuvesController, 'fixerIntervalle'],
   SAISIR_EN_TETE: [EpreuvesController, 'saisirEnTete'],
   SAISIR_PRESENTS: [EpreuvesController, 'saisirPresents'],

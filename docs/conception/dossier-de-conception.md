@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.86 – document vivant (dépôt GitHub) |
+| Version | 0.87 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -48,13 +48,12 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 
 | Version | Date | Auteur | Objet |
 | --- | --- | --- | --- |
+| 0.87 | 23/12/2026 | Équipe de développement | PV par formation (`PV_RECAPITULATIF`) : moyennes des UE et du semestre, crédits et décision du moteur ; refusé s'il est incomplet (RG-63) ; droits F-41 |
 | 0.86 | 23/12/2026 | Équipe de développement | Feuille de présence au nouveau format : par matière et, au choix, par formation ; signature à la remise et observations ; rattrapage : admis autorisés seulement |
 | 0.85 | 23/12/2026 | Équipe de développement | Notifications dans l'application pour le circuit OSE / OSN / RE (validation des en-têtes ou des notes, renvoi en saisie, levée d'anonymat), destinataire par compte ou par droit F-xx, cloche dans l'en-tête (DA-66) |
 | 0.84 | 23/12/2026 | Équipe de développement | Fiche étudiant : onglet « Notes et résultats » servi par `GET /etudiants/{id}/resultats` (dernière exécution du calcul, notes de TD et d'examen après levée d'anonymat, résultats retenus signalés et servis avec F-62) ; historique des blocages (F-69) et des corrections d'identité (F-65) (DA-68) |
 | 0.83 | 23/12/2026 | Équipe de développement | Requêtes des étudiants (É-16) : enregistrement sur session publiée avant la date limite (F-37), suivi (F-39), traitement motivé « Fondée » ou « Non fondée » avec version et journal (F-38) ; numéro `REQ-AAAA-NNNN` ; écriture de la note et recalcul d'une requête fondée non encore branchés |
 | 0.82 | 23/12/2026 | Équipe de développement | Rôles choisis de l'Agent CISI ; en équipe réduite, un cumul incompatible reste sans effet jusqu'à la validation expresse du Doyen, avec motif obligatoire, ou son refus motivé (RG-50, DA-64) ; colonne `affectation_role.motif_validation`, route `…/refuser`. |
-| 0.83 | 23/12/2026 | Équipe de développement | PV par formation (`PV_RECAPITULATIF`) : moyennes des UE et du semestre, crédits et décision du moteur ; refusé s'il est incomplet (RG-63) ; droits F-41 |
-| 0.82 | 23/12/2026 | Équipe de développement | Feuille de présence au nouveau format : par matière et, au choix, par formation ; signature à la remise et observations ; rattrapage : admis autorisés seulement |
 | 0.81 | 23/12/2026 | Équipe de développement | Publication d'une session calculée (F-40 V) avec création des retenues dans la même transaction (RG-30, RG-29, RG-61) ; circuit en une seule étape, au droit qui valide (DA-63) ; verrouillage non livré (RG-26) |
 | 0.80 | 23/12/2026 | Équipe de développement | Mode de calcul de la note finale choisi par session (RG-65) : pondéré (maquette) ou moyenne simple, changement motivé avec recalcul jusqu'à la publication, affichage sur les écrans de traitement des notes (DA-62) |
 | 0.79 | 23/12/2026 | Équipe de développement | PV des notes : refus motivé tant que les notes, la levée de l'anonymat ou le calcul manquent (RG-63, 409 `PV_INCOMPLET`) ; PV des notes de TD par matière, UE ou formation (RG-64) ; PV tirés par RE, GS, SJ et RF (F-41) ; zone « Observations » |

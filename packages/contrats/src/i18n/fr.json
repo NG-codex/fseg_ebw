@@ -5250,5 +5250,28 @@
     "ECART_NOTES_PRESENTS": "Le nombre de notes saisies diffère du nombre d'émargés.",
     "COPIES_SANS_NOTE": "Des copies n'ont pas encore de note.",
     "EN_TETES_NON_RATTACHES": "Des en-têtes portent un matricule inconnu."
+  },
+  "notifications": {
+    "titre": "Notifications",
+    "ouvrir": "Notifications ({{nombre}} non lues)",
+    "aucune": "Aucune notification.",
+    "toutLu": "Tout marquer comme lu",
+    "enTetesValides": "Épreuve {{matiere}} : les en-têtes sont validés, le pointage des associations vous attend.",
+    "notesValidees": "Épreuve {{matiere}} : les notes sont validées, le pointage des notes vous attend.",
+    "saisieRenvoyee": "Épreuve {{matiere}} : votre saisie vous est renvoyée par le responsable des examens. Motif : {{motif}}",
+    "autreRenvoye": "Épreuve {{matiere}} : l'autre saisie est renvoyée en correction (motif : {{motif}}). Votre validation est conservée.",
+    "anonymatLeve": "Épreuve {{matiere}} : l'anonymat est levé, la saisie est close."
+  },
+  "schemaCircuit": {
+    "titre": "Aide : le circuit d'une épreuve",
+    "etapes": {
+      "emarges": "Opérateur des en-têtes : saisit d'abord le nombre d'émargés (la présence fait foi).",
+      "enTetes": "Opérateur des en-têtes : saisit les en-têtes (anonymat et matricule), puis valide sa saisie. → Le responsable des examens est notifié.",
+      "notes": "Opérateur des notes : saisit les notes par numéro d'anonymat, puis valide sa saisie. → Le responsable des examens est notifié.",
+      "controle": "Responsable des examens : pointe les associations et les notes ; les écarts sont des alertes, pas des blocages.",
+      "renvoi": "En cas d'erreur, il renvoie en saisie celui que l'erreur concerne, avec un motif ; l'autre garde sa validation. → Les deux sont notifiés.",
+      "levee": "Sinon, il lève l'anonymat avec un motif. → Les deux opérateurs sont notifiés ; la saisie de l'épreuve est close."
+    },
+    "notifications": "Les notifications s'affichent sous la cloche, en haut de l'écran."
   }
 }

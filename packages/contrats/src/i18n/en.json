@@ -5250,5 +5250,28 @@
     "ECART_NOTES_PRESENTS": "The number of marks entered differs from the number of signatures.",
     "COPIES_SANS_NOTE": "Some scripts have no mark yet.",
     "EN_TETES_NON_RATTACHES": "Some headers carry an unknown student number."
+  },
+  "notifications": {
+    "titre": "Notifications",
+    "ouvrir": "Notifications ({{nombre}} unread)",
+    "aucune": "No notifications.",
+    "toutLu": "Mark all as read",
+    "enTetesValides": "Exam {{matiere}}: the headers are validated, the check of the links is waiting for you.",
+    "notesValidees": "Exam {{matiere}}: the marks are validated, the check of the marks is waiting for you.",
+    "saisieRenvoyee": "Exam {{matiere}}: your entry is sent back to you by the exams officer. Reason: {{motif}}",
+    "autreRenvoye": "Exam {{matiere}}: the other entry is sent back for correction (reason: {{motif}}). Your validation is kept.",
+    "anonymatLeve": "Exam {{matiere}}: anonymity is lifted, the entry is closed."
+  },
+  "schemaCircuit": {
+    "titre": "Help: the circuit of an exam",
+    "etapes": {
+      "emarges": "Header operator: first enters the number of signatures (attendance prevails).",
+      "enTetes": "Header operator: enters the headers (anonymity number and student number), then validates the entry. → The exams officer is notified.",
+      "notes": "Marks operator: enters the marks by anonymity number, then validates the entry. → The exams officer is notified.",
+      "controle": "Exams officer: checks the links and the marks; differences are warnings, not blocks.",
+      "renvoi": "If there is an error, sends the entry back to the operator concerned, with a reason; the other keeps the validation. → Both are notified.",
+      "levee": "Otherwise, lifts anonymity with a reason. → Both operators are notified; the entry of the exam is closed."
+    },
+    "notifications": "Notifications appear under the bell, at the top of the screen."
   }
 }

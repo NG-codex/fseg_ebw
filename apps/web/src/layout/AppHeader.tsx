@@ -6,6 +6,7 @@ import { etapesCycle, rangDansCycle, sessionCourante } from '../components/cycle
 import { Icon } from '../components/Icon';
 import { useAnnee } from '../context/annee';
 import classes from './AppHeader.module.css';
+import { Cloche } from './Cloche';
 import { LanguageSwitch } from './LanguageSwitch';
 import { RechercheRapide } from './RechercheRapide';
 
@@ -38,6 +39,7 @@ export function AppHeader() {
       <div className={classes.droite}>
         {APERCU && <span className={classes.apercu}>{t('apercu.badge')}</span>}
         <RechercheRapide />
+        <Cloche />
         <LanguageSwitch />
       </div>
     </header>

@@ -24,6 +24,7 @@ import { ResultatsModule } from './resultats/resultats.module.js';
 import { SanteModule } from './sante/sante.controller.js';
 import { SessionsModule } from './sessions/sessions.module.js';
 import { TableauModule } from './tableau/tableau.module.js';
+import { NotificationsModule } from './notifications/notifications.controller.js';
 import { TachesModule } from './taches/taches.controller.js';
 
 @Global()
@@ -62,6 +63,7 @@ export class AppModule {
         TachesModule,
         EditionsModule,
         TableauModule,
+        NotificationsModule,
       ],
       controllers: [JournalController],
     };

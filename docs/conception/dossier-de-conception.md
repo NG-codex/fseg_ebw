@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.80 – document vivant (dépôt GitHub) |
+| Version | 0.82 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -48,6 +48,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 
 | Version | Date | Auteur | Objet |
 | --- | --- | --- | --- |
+| 0.82 | 23/12/2026 | Équipe de développement | Notifications dans l'application pour le circuit OSE / OSN / RE (validation des en-têtes ou des notes, renvoi en saisie, levée d'anonymat), destinataire par compte ou par droit F-xx, cloche dans l'en-tête (DA-64) |
 | 0.81 | 23/12/2026 | Équipe de développement | Publication d'une session calculée (F-40 V) avec création des retenues dans la même transaction (RG-30, RG-29, RG-61) ; circuit en une seule étape, au droit qui valide (DA-63) ; verrouillage non livré (RG-26) |
 | 0.80 | 23/12/2026 | Équipe de développement | Mode de calcul de la note finale choisi par session (RG-65) : pondéré (maquette) ou moyenne simple, changement motivé avec recalcul jusqu'à la publication, affichage sur les écrans de traitement des notes (DA-62) |
 | 0.79 | 23/12/2026 | Équipe de développement | PV des notes : refus motivé tant que les notes, la levée de l'anonymat ou le calcul manquent (RG-63, 409 `PV_INCOMPLET`) ; PV des notes de TD par matière, UE ou formation (RG-64) ; PV tirés par RE, GS, SJ et RF (F-41) ; zone « Observations » |
@@ -361,6 +362,8 @@ flowchart LR
 
 Le modèle sépare trois familles : la structure académique d'une année (maquette et règles), le parcours de l'étudiant (inscription, paiements, copies, notes) et les résultats calculés. Les notes et décisions sont conservées en versions successives, jamais écrasées.
 
+**Notifications** (`Notification`, `NotificationLecture`, DA-64) : message du circuit OSE / OSN / RE (clé i18n et paramètres, lien), adressé à un compte ou à un droit F-xx ; la lecture est enregistrée par compte, rien n'est supprimé.
+
 **Demandes de correction** (`DemandeCorrection`, RG-57) : objet (en-tête, note d'examen, note de TD, maquette, établissement), références (session, épreuve, copie, matière, inscription pour une note de TD seulement, ou cible en texte), valeur actuelle relevée par le serveur, valeur proposée, motif, statut (en attente, appliquée, traitée, refusée, annulée), demandeur et personne qui l'a traitée ; numéro `DC-AAAA-NNNN` ; jamais supprimée.
 
 ```mermaid
@@ -558,6 +561,7 @@ L'interface et le serveur communiquent uniquement par une API REST en JSON, docu
 | `/etudiants/{id}/corrections` | Demande et validation de correction d'identité | GS ; le responsable de la faculté valide |
 | `/inscriptions/{id}/moratoires`, `/sessions/{id}/retenues` | Moratoires ; liste et levée des résultats retenus | GS ; le responsable de la faculté valide |
 | `/sessions` et ses actions | Cycle de vie (section 7) | RE, SJ |
+| `/notifications`, `/notifications/non-lues`, `/notifications/{id}/lu`, `/notifications/tout-lu` | Mes notifications (circuit OSE / OSN / RE, DA-64) : liste des 50 plus récentes, nombre non lu, lecture marquée par compte | Tout compte connecté (les siennes seulement) |
 | `/sessions/{id}/publier` | Publication d'une session calculée (ou délibérée) avec création des retenues dans la même transaction (RG-30, DA-63) ; motif obligatoire, version lue | RF (F-40 V) |
 | `/sessions/{id}/epreuves`, `/epreuves/{id}`, `/epreuves/{id}/intervalle`, `/epreuves/{id}/inscrits`, `/epreuves/{id}/presents`, `/epreuves/{id}/terminer-en-tetes`, `/terminer-notes`, `/pointage-associations`, `/pointage-notes` | Épreuves, plages, nombre de présents (RG-56, écart bloquant), encart d'identification, fins de saisie, double contrôle | OSE, OSN, RE |
 | `/epreuves/{id}/copies`, `/copies/{id}/annuler`, `/copies/{id}/rattacher` | Saisie des en-têtes de copies ; annulation et rattachement motivés | OSE (numéros seuls) ; correspondance complète au seul droit F-20 V (RE) |
@@ -857,6 +861,7 @@ Scripts racine : `pnpm dev` (API et interface), `pnpm build`, `pnpm test`, `pnpm
 | DA-58 | Demande de moratoire rattachée à une session : le moteur d'autorisation (`packages/calcul`, RG-08, RG-09) reste inchangé et lit toujours les semestres du moratoire, que le serveur déduit de la session choisie ; la référence `<sigle>-MOR-AAAA-NNNN` est attribuée sous verrou consultatif dans la transaction de création, comme les références des éditions ; les pièces cochées sont recopiées dans la demande (JSON) pour que la désactivation d'une pièce ne change pas un dossier passé ; les moratoires antérieurs gardent leurs semestres et leur référence de décision, et reçoivent une référence et, s'ils couvrent un seul semestre, la session normale de ce semestre | Proposée | 23/12/2026 |
 | DA-62 | Mode de calcul de la note finale porté par la session (`Session.modeCalcul`, RG-65) et passé au moteur dans l'entrée (`EntreeCalcul.session.modeCalcul`, empreinte comprise) : choisi à la création (F-76 E), copié sur le rattrapage, changé avec un motif par l'action `CHANGER_MODE_CALCUL` de la table des états (jusqu'à `DELIBEREE`) ; une session déjà calculée est recalculée dans la même transaction (nouvelle exécution, état inchangé), sinon rien n'est changé ; jamais imprimé sur un PV | Proposée | 23/12/2026 |
 | DA-63 | Publication en une seule étape, au droit qui valide (F-40 V, responsable de la faculté), dans une transaction qui prend le verrou exclusif de la session, crée les `retenue_resultats` de la dernière exécution du calcul (seuil du moratoire validé qui couvre la session, sinon `retenue.seuilPublication`), change l'état et écrit le journal ; la préparation par le responsable des examens (F-40 E) viendra avec un circuit en deux étapes, sans changer les retenues | Proposée | 23/12/2026 |
+| DA-64 | Notifications dans l'application (circuit OSE / OSN / RE) : table `notification` (destinataire = un compte ou un droit F-xx au niveau donné, type, clé i18n et paramètres, lien, auteur) et `notification_lecture` (lu par compte, jamais supprimée). Créées dans la transaction de l'événement (fin de saisie des en-têtes ou des notes : droit F-25 V ; renvoi en saisie : le compte renvoyé et l'autre opérateur, à défaut les droits F-20 E ou F-23 E ; levée d'anonymat : les deux opérateurs). Un droit se résout à la lecture par les profils actifs du compte (invariant 11) ; l'auteur ne reçoit pas sa propre notification. Le message ne porte que le code de la matière et le motif saisi par le responsable des examens, jamais l'identité d'un étudiant (invariant 3). Cloche de l'en-tête interrogée toutes les minutes ; pas de courriel ni de poussée serveur. |
 
 **Fiches détaillées des décisions structurantes**
 

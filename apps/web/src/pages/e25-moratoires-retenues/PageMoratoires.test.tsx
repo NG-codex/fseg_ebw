@@ -25,15 +25,21 @@ const moratoire = (n: number, statut: string, valide: boolean, extra: Record<str
   inscriptionId: id(200 + n),
   ...etudiant(`26EM01${n}7A`, 'ATANGANA', 'Marie'),
   formation: 'L1 SEG',
-  referenceDecision: `DEC-2026-0${80 + n}`,
-  dateDecision: '2026-11-15',
+  reference: `DEC-2026-0${80 + n}`,
+  session: { id: id(600), semestre: 1, type: 'NORMALE' },
+  pieces: [{ id: id(700), libelle: 'Lettre de demande adressée au Doyen', libelleEn: null }],
+  montantAAtteindre: 50000,
+  referenceDecision: null,
+  dateDecision: null,
   echeance: '2027-01-31',
-  semestres: [1, 2],
-  montantDiffere: 25000,
+  semestres: [1],
+  montantDiffere: null,
   motif: 'Difficultés financières de la famille',
   statut,
+  saisiLe: '2026-11-15T09:00:00.000Z',
   validePar: valide ? 'Pr. MVONDO' : null,
   valideLe: valide ? '2026-11-16T10:00:00.000Z' : null,
+  motifValidation: valide ? 'Pièces vérifiées' : null,
   motifStatut: null,
   version: 1,
   ...extra,
@@ -82,19 +88,19 @@ describe('É-25 Moratoires', { timeout: 60_000 }, () => {
       ),
     ).toBeInTheDocument();
     expect(within(actif).getByText('L1 SEG')).toBeInTheDocument();
-    expect(within(actif).getByText('S1, S2')).toBeInTheDocument();
+    expect(within(actif).getByText('Session normale, S1')).toBeInTheDocument();
     expect(within(actif).getByText('En attente de validation')).toBeInTheDocument();
     // A moratorium awaiting validation shows no validator under its status.
     expect(within(actif).queryByText('Pr. MVONDO')).not.toBeInTheDocument();
     expect(within(screen.getByText('25EM0412B').closest('tr')!).getByText('Pr. MVONDO')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Nouveau moratoire/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Nouvelle demande/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Valider' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Exporter en Excel/ })).not.toBeInTheDocument();
   });
 
-  it('records a moratorium for an inscription chosen from É-07 (POST /inscriptions/{id}/moratoires)', async () => {
+  it('records a request for an inscription chosen from É-07: session, documents, amount (POST /inscriptions/{id}/moratoires)', async () => {
     const calls = render(
-      { 'F-61': 'E' },
+      { 'F-61': 'E', 'F-76': 'L' },
       {
         [`GET /inscriptions/${id(201)}`]: {
           inscriptionId: id(201),
@@ -103,67 +109,83 @@ describe('É-25 Moratoires', { timeout: 60_000 }, () => {
           formation: 'L1 SEG',
           droits: { total: 50000, paye: 25000, solde: 25000 },
         },
+        'GET /sessions': [{ id: id(600), semestre: 1, type: 'NORMALE', etat: 'SAISIE' }],
+        'GET /moratoires/pieces': [
+          {
+            id: id(700),
+            libelle: 'Lettre de demande adressée au Doyen',
+            libelleEn: null,
+            ordre: 0,
+            active: true,
+            version: 1,
+          },
+        ],
         [`POST /inscriptions/${id(201)}/moratoires`]: moratoire(3, 'EN_ATTENTE', false),
       },
       `/inscriptions/moratoires?nouveau=${id(201)}`,
     );
-    const dialog = await dialogue(/Nouveau moratoire/);
+    const dialog = await dialogue(/Nouvelle demande de moratoire/);
     await waitFor(() =>
       expect(within(dialog).getByRole('textbox', { name: /Étudiant/ })).toHaveValue(
         '26EM0137A — ATANGANA Marie (L1 SEG)',
       ),
     );
-    expect(within(dialog).getByRole('textbox', { name: /Montant différé/ })).toHaveValue('25000');
-    fireEvent.change(within(dialog).getByRole('textbox', { name: /Référence de la décision/ }), {
-      target: { value: 'DEC-FSEG-2026-091' },
-    });
-    fireEvent.change(within(dialog).getByLabelText(/^Date/), { target: { value: '2026-12-04' } });
-    fireEvent.change(within(dialog).getByLabelText(/Échéance/), { target: { value: '2027-02-28' } });
+    expect(within(dialog).getByRole('textbox', { name: /Montant à atteindre/ })).toHaveValue('50000');
+    // Documents and sessions loaded before the session list is opened.
+    fireEvent.click(await within(dialog).findByRole('checkbox', { name: 'Lettre de demande adressée au Doyen' }));
+    await waitFor(() => expect(calls.mock.calls.some(([u]) => String(u).includes('/sessions'))).toBe(true));
+    fireEvent.click(within(dialog).getByRole('textbox', { name: /Session couverte/ }));
+    fireEvent.click(await screen.findByRole('option', { name: 'Session normale, S1', hidden: true }));
+    fireEvent.change(within(dialog).getByLabelText(/Échéance/), { target: { value: '2099-02-28' } });
     fireEvent.change(within(dialog).getByRole('textbox', { name: /Motif/ }), {
-      target: { value: 'Demande de délai accordée par le Doyen' },
+      target: { value: 'Difficultés familiales, dossier déposé' },
     });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Enregistrer' }));
     await waitFor(() =>
       expect(posts(calls, `/inscriptions/${id(201)}/moratoires`)).toEqual([
         {
-          referenceDecision: 'DEC-FSEG-2026-091',
-          dateDecision: '2026-12-04',
-          echeance: '2027-02-28',
-          semestres: [1, 2],
-          montantDiffere: 25000,
-          motif: 'Demande de délai accordée par le Doyen',
+          sessionId: id(600),
+          pieces: [id(700)],
+          montantAAtteindre: 50000,
+          echeance: '2099-02-28',
+          motif: 'Difficultés familiales, dossier déposé',
         },
       ]),
     );
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
-  it('refuses a deadline before the decision, and a form without student', async () => {
+  it('refuses a past deadline, and a form without student', async () => {
     const calls = render({ 'F-61': 'E' });
-    fireEvent.click(await screen.findByRole('button', { name: /Nouveau moratoire/ }));
-    const dialog = await dialogue(/Nouveau moratoire/);
-    fireEvent.change(within(dialog).getByRole('textbox', { name: /Référence de la décision/ }), {
-      target: { value: 'DEC-FSEG-2026-100' },
+    fireEvent.click(await screen.findByRole('button', { name: /Nouvelle demande/ }));
+    const dialog = await dialogue(/Nouvelle demande de moratoire/);
+    fireEvent.change(within(dialog).getByRole('textbox', { name: /Montant à atteindre/ }), {
+      target: { value: '10000' },
     });
-    fireEvent.change(within(dialog).getByRole('textbox', { name: /Montant différé/ }), { target: { value: '10000' } });
     fireEvent.change(within(dialog).getByRole('textbox', { name: /Motif/ }), {
-      target: { value: 'Demande de délai accordée par le Doyen' },
+      target: { value: 'Difficultés familiales, dossier déposé' },
     });
     fireEvent.change(within(dialog).getByLabelText(/Échéance/), { target: { value: '2020-01-01' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Enregistrer' }));
-    expect(await within(dialog).findByText("L'échéance doit suivre la date de décision.")).toBeInTheDocument();
+    expect(await within(dialog).findByText("L'échéance doit être une date à venir.")).toBeInTheDocument();
     expect(calls.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false);
   });
 
   it('RF validates a moratorium awaiting validation from the list (POST /moratoires/{id}/valider)', async () => {
     const calls = render({ 'F-61': 'V' }, { [`POST /moratoires/${id(401)}/valider`]: moratoire(1, 'ACTIF', true) });
     const actif = (await screen.findByText('26EM0117A')).closest('tr')!;
-    expect(screen.queryByRole('button', { name: /Nouveau moratoire/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Nouvelle demande/ })).not.toBeInTheDocument();
     fireEvent.click(within(actif).getByRole('button', { name: 'Valider' }));
     const confirmation = await dialogue('Valider le moratoire n° DEC-2026-081');
-    fireEvent.click(within(confirmation).getByRole('checkbox'));
+    fireEvent.change(within(confirmation).getByRole('textbox', { name: /Motif/ }), {
+      target: { value: 'Pièces vérifiées et conformes' },
+    });
     fireEvent.click(within(confirmation).getByRole('button', { name: 'Valider' }));
-    await waitFor(() => expect(posts(calls, `/moratoires/${id(401)}/valider`)).toHaveLength(1));
+    await waitFor(() =>
+      expect(posts(calls, `/moratoires/${id(401)}/valider`)).toEqual([
+        { motif: 'Pièces vérifiées et conformes', version: 1 },
+      ]),
+    );
   });
 
   it('cancels with a motif; a settled moratorium can no longer be validated nor cancelled (reason shown)', async () => {

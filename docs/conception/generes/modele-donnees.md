@@ -578,6 +578,7 @@ erDiagram
   Moratoire {
     string id PK
     string inscriptionId FK
+    string sessionId FK
   }
   RetenueResultats {
     string id PK
@@ -593,6 +594,7 @@ erDiagram
   Ue |o--o{ Acquis : "ueId"
   Inscription ||--o{ Paiement : "inscriptionId"
   Inscription ||--o{ Moratoire : "inscriptionId"
+  Session |o--o{ Moratoire : "sessionId"
   Inscription ||--o{ RetenueResultats : "inscriptionId"
 ```
 
@@ -703,16 +705,21 @@ erDiagram
 | --- | --- | --- | --- | --- | --- |
 | id | UUID (texte) | PK | oui | UUID généré | Identifiant technique de la ligne |
 | inscriptionId | TEXT | FK → Inscription.id | oui |  | Référence vers la table Inscription |
-| referenceDecision | TEXT |  | oui |  | référence de la décision du Doyen |
-| dateDecision | TIMESTAMP |  | oui |  |  |
+| reference | TEXT | unique | non |  | SIGLE-MOR-AAAA-NNNN, attribuée à la création, jamais réattribuée (RG-61) |
+| sessionId | TEXT | FK → Session.id | non |  | session couverte (RG-61) ; nulle pour un moratoire ancien |
+| pieces | JSONB |  | non |  | pièces cochées à la demande : [{ id, libelle, libelleEn }] (copie du référentiel) |
+| montantAAtteindre | INTEGER |  | non |  | FCFA : seuil de publication de l'étudiant (RG-61) |
+| referenceDecision | TEXT |  | non |  | moratoire ancien : référence de la décision du Doyen |
+| dateDecision | TIMESTAMP |  | non |  | moratoire ancien : date de la décision |
 | echeance | TIMESTAMP |  | oui |  | date limite de régularisation |
-| montantDiffere | INTEGER |  | non |  | FCFA |
-| semestres | INTEGER |  | oui |  | semestres couverts : [1], [2] ou [1, 2] |
-| motif | TEXT |  | non |  | Motif saisi par l'utilisateur (obligatoire pour une correction ou une annulation) |
+| montantDiffere | INTEGER |  | non |  | FCFA (moratoire ancien) |
+| semestres | INTEGER |  | oui |  | semestres couverts : celui de la session (RG-61), ou [1], [2], [1, 2] (ancien) |
+| motif | TEXT |  | non |  | motif de la demande |
 | statut | énumération StatutMoratoire |  | oui | ACTIF | État de la ligne ; valeurs : ACTIF, REGULARISE, EXPIRE, ANNULE, REFUSE |
 | saisiParId | TEXT |  | oui |  | GS |
 | valideParId | TEXT |  | non |  | RF : obligatoire avant effet |
 | valideLe | TIMESTAMP |  | non |  | Date de la validation |
+| motifValidation | TEXT |  | non |  | motif de la décision de validation (RG-61) |
 | motifStatut | TEXT |  | non |  |  |
 | statutParId | TEXT |  | non |  |  |
 | statutLe | TIMESTAMP |  | non |  |  |
@@ -721,7 +728,7 @@ erDiagram
 
 **Contraintes d'unicité** : unicité (inscriptionId, referenceDecision).
 
-**Relations** : appartient à **Inscription** (plusieurs Moratoire pour un Inscription) par la clé étrangère `inscriptionId`.
+**Relations** : appartient à **Inscription** (plusieurs Moratoire pour un Inscription) par la clé étrangère `inscriptionId` ; appartient à **Session** (plusieurs Moratoire pour un Session) par la clé étrangère `sessionId`.
 
 ### Table RetenueResultats
 
@@ -838,7 +845,7 @@ erDiagram
 
 **Contraintes d'unicité** : unicité (anneeId, semestre, type).
 
-**Relations** : appartient à **AnneeAcademique** (plusieurs Session pour un AnneeAcademique) par la clé étrangère `anneeId` ; est référencée par **HistoriqueEtatSession** (un Session pour plusieurs HistoriqueEtatSession) par `HistoriqueEtatSession.sessionId` ; est référencée par **Epreuve** (un Session pour plusieurs Epreuve) par `Epreuve.sessionId` ; est référencée par **ExecutionCalcul** (un Session pour plusieurs ExecutionCalcul) par `ExecutionCalcul.sessionId` ; est référencée par **Resultat** (un Session pour plusieurs Resultat) par `Resultat.sessionId` ; est référencée par **DecisionJury** (un Session pour plusieurs DecisionJury) par `DecisionJury.sessionId` ; est référencée par **Requete** (un Session pour plusieurs Requete) par `Requete.sessionId` ; est référencée par **DemandeCorrection** (un Session pour plusieurs DemandeCorrection) par `DemandeCorrection.sessionId` (facultative).
+**Relations** : appartient à **AnneeAcademique** (plusieurs Session pour un AnneeAcademique) par la clé étrangère `anneeId` ; est référencée par **HistoriqueEtatSession** (un Session pour plusieurs HistoriqueEtatSession) par `HistoriqueEtatSession.sessionId` ; est référencée par **Epreuve** (un Session pour plusieurs Epreuve) par `Epreuve.sessionId` ; est référencée par **ExecutionCalcul** (un Session pour plusieurs ExecutionCalcul) par `ExecutionCalcul.sessionId` ; est référencée par **Resultat** (un Session pour plusieurs Resultat) par `Resultat.sessionId` ; est référencée par **DecisionJury** (un Session pour plusieurs DecisionJury) par `DecisionJury.sessionId` ; est référencée par **Requete** (un Session pour plusieurs Requete) par `Requete.sessionId` ; est référencée par **DemandeCorrection** (un Session pour plusieurs DemandeCorrection) par `DemandeCorrection.sessionId` (facultative) ; est référencée par **Moratoire** (un Session pour plusieurs Moratoire) par `Moratoire.sessionId` (facultative).
 
 ### Table NoteTd
 
@@ -1255,6 +1262,9 @@ erDiagram
   TacheDifferee {
     string id PK
   }
+  PieceMoratoire {
+    string id PK
+  }
   PosteHorsLigne {
     string id PK
   }
@@ -1379,6 +1389,19 @@ erDiagram
 | termineLe | TIMESTAMP |  | non |  |  |
 
 **Index** : (statut, priorite, creeLe).
+
+### Table PieceMoratoire
+
+| Colonne | Type SQL | Clé | Obligatoire | Valeur par défaut | Description |
+| --- | --- | --- | --- | --- | --- |
+| id | UUID (texte) | PK | oui | UUID généré | Identifiant technique de la ligne |
+| libelle | TEXT |  | oui |  | Libellé en français |
+| libelleEn | TEXT |  | non |  | Libellé en anglais |
+| ordre | INTEGER |  | oui | 0 | Ordre d'affichage ou d'application |
+| active | BOOLEAN |  | oui | true |  |
+| version | INTEGER |  | oui | 1 | Numéro de version de la ligne (contrôle des modifications simultanées : 409 VERSION_PERIMEE) |
+| creeParId | TEXT |  | oui |  |  |
+| creeLe | TIMESTAMP |  | oui | date et heure courantes | Date et heure de création |
 
 ### Table PosteHorsLigne
 

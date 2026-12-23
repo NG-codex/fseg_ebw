@@ -8,6 +8,7 @@ import { useDroits } from '../../droits/useDroits';
 import { formatAmount, formatDate } from '../../i18n/formats';
 import { libelleEtudiant } from '../e07-inscriptions/libelles';
 import classes from './E25.module.css';
+import { referenceMoratoire, useLibellePiece, useLibelleSessionMoratoire } from './libelles';
 import { TON_MORATOIRE } from './statuts';
 
 type Props = {
@@ -25,6 +26,8 @@ type Props = {
 export function DetailMoratoire({ moratoire: m, onClose, onValider, onRefuser, onAnnuler }: Props) {
   const { t } = useTranslation();
   const { can } = useDroits();
+  const libelleSession = useLibelleSessionMoratoire();
+  const libellePiece = useLibellePiece();
   const statut = t(`e25.moratoires.statuts.${m.statut}`);
   // Awaiting validation: validate or refuse; validated and active: cancel (RG-29).
   const raisonValider =
@@ -40,7 +43,7 @@ export function DetailMoratoire({ moratoire: m, onClose, onValider, onRefuser, o
       opened
       onClose={onClose}
       size="md"
-      title={t('e25.moratoires.detail.titre', { reference: m.referenceDecision })}
+      title={t('e25.moratoires.detail.titre', { reference: referenceMoratoire(m) })}
       actions={
         <>
           <Button variant="default" onClick={onClose}>
@@ -65,6 +68,12 @@ export function DetailMoratoire({ moratoire: m, onClose, onValider, onRefuser, o
         </>
       }
     >
+      {m.reference && (
+        <div className={classes.referenceDossier}>
+          <span>{t('e25.moratoires.detail.aRecopier')}</span>
+          <strong className="fseg-code">{m.reference}</strong>
+        </div>
+      )}
       <dl className={classes.details}>
         <div className={classes.wide}>
           <dt>{t('e25.nouveau.etudiant')}</dt>
@@ -73,30 +82,36 @@ export function DetailMoratoire({ moratoire: m, onClose, onValider, onRefuser, o
           </dd>
         </div>
         <div>
-          <dt>{t('e25.nouveau.reference')}</dt>
-          <dd>{m.referenceDecision}</dd>
-        </div>
-        <div>
           <dt>{t('e25.moratoires.colonnes.statut')}</dt>
           <dd>
             <StatusBadge tone={TON_MORATOIRE[m.statut]}>{statut}</StatusBadge>
           </dd>
         </div>
         <div>
-          <dt>{t('e25.nouveau.date')}</dt>
-          <dd>{formatDate(m.dateDecision)}</dd>
+          <dt>{t('e25.nouveau.session')}</dt>
+          <dd>
+            {m.session
+              ? libelleSession(m.session)
+              : m.semestres.map((s) => t('e25.semestreCourt', { semestre: s })).join(', ')}
+          </dd>
+        </div>
+        <div>
+          <dt>{t('e25.moratoires.detail.demandeLe')}</dt>
+          <dd>{formatDate(m.saisiLe)}</dd>
         </div>
         <div>
           <dt>{t('e25.nouveau.echeance')}</dt>
           <dd>{formatDate(m.echeance)}</dd>
         </div>
         <div>
-          <dt>{t('e25.nouveau.semestres')}</dt>
-          <dd>{m.semestres.map((s) => t('e25.semestreCourt', { semestre: s })).join(', ')}</dd>
-        </div>
-        <div>
           <dt>{t('e25.nouveau.montant')}</dt>
-          <dd>{m.montantDiffere === null ? '—' : formatAmount(m.montantDiffere)}</dd>
+          <dd>
+            {m.montantAAtteindre !== null
+              ? formatAmount(m.montantAAtteindre)
+              : m.montantDiffere !== null
+                ? formatAmount(m.montantDiffere)
+                : '—'}
+          </dd>
         </div>
         <div>
           <dt>{t('e25.moratoires.colonnes.validePar')}</dt>
@@ -106,10 +121,45 @@ export function DetailMoratoire({ moratoire: m, onClose, onValider, onRefuser, o
               : t('e25.moratoires.nonValide')}
           </dd>
         </div>
+        {m.referenceDecision && (
+          <div>
+            <dt>{t('e25.moratoires.detail.decisionAncienne')}</dt>
+            <dd>
+              {m.referenceDecision}
+              {m.dateDecision && ` · ${formatDate(m.dateDecision)}`}
+            </dd>
+          </div>
+        )}
+        <div className={classes.wide}>
+          <dt>{t('e25.nouveau.pieces')}</dt>
+          <dd>
+            {m.pieces.length === 0 ? (
+              '—'
+            ) : (
+              <ul className={classes.pieces}>
+                {m.pieces.map((p) => (
+                  <li key={p.id}>{libellePiece(p)}</li>
+                ))}
+              </ul>
+            )}
+          </dd>
+        </div>
         {m.motif && (
           <div className={classes.wide}>
             <dt>{t('e25.nouveau.motif')}</dt>
             <dd>{m.motif}</dd>
+          </div>
+        )}
+        {m.motifValidation && (
+          <div className={classes.wide}>
+            <dt>{t('e25.moratoires.detail.motifValidation')}</dt>
+            <dd>{m.motifValidation}</dd>
+          </div>
+        )}
+        {m.motifStatut && (
+          <div className={classes.wide}>
+            <dt>{t('e25.moratoires.detail.motifStatut')}</dt>
+            <dd>{m.motifStatut}</dd>
           </div>
         )}
       </dl>

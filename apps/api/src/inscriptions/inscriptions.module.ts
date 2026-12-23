@@ -1,6 +1,6 @@
 // Inscriptions : inscription annuelle, reçus et situation financière (É-07), autorisations à composer (É-08) et
 // moratoires (É-25). Contrat de l'interface § 2.5.
-import { Body, Controller, Get, HttpCode, Module, Param, ParseUUIDPipe, Post, Query, Res } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Module, Param, ParseUUIDPipe, Patch, Post, Query, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import {
   AutorisationsRequeteSchema,
@@ -12,9 +12,9 @@ import {
   MoratoireCreationSchema,
   MoratoiresRequeteSchema,
   PaiementCreationSchema,
+  PieceMoratoireModificationSchema,
+  PieceMoratoireSaisieSchema,
   ValidationSchema,
-  ValidationVersionneeSchema,
-  type ValidationVersionnee,
   type Autorisations,
   type AutorisationsRequete,
   type Certification,
@@ -23,6 +23,9 @@ import {
   type MoratoireCreation,
   type Paiement,
   type PaiementCreation,
+  type PieceMoratoire,
+  type PieceMoratoireModification,
+  type PieceMoratoireSaisie,
   type SituationFinanciere,
   type z,
 } from '@fseg/contrats';
@@ -140,14 +143,37 @@ export class InscriptionsController {
     return this.moratoires.creer(id, d);
   }
 
+  // Validation par le responsable de la faculté, motif obligatoire (RG-61).
   @Post('moratoires/:id/valider')
   @Droit('F-61', 'V')
   @HttpCode(200)
   validerMoratoire(
     @Param('id', ParseUUIDPipe) id: string,
-    @Body(corps(ValidationVersionneeSchema)) d: ValidationVersionnee,
+    @Body(corps(DecisionMotiveeVersionneeSchema)) d: DecisionMotiveeVersionnee,
   ): Promise<Moratoire> {
-    return this.moratoires.valider(id, d.version);
+    return this.moratoires.valider(id, d.motif, d.version);
+  }
+
+  // Pièces du dossier de moratoire (RG-61) : lues par qui crée ou décide, paramétrées par la scolarité (F-80).
+  @Get('moratoires/pieces')
+  @Droit('F-61', 'L')
+  listerPieces(): Promise<PieceMoratoire[]> {
+    return this.moratoires.pieces();
+  }
+
+  @Post('moratoires/pieces')
+  @Droit('F-80', 'E')
+  creerPiece(@Body(corps(PieceMoratoireSaisieSchema)) d: PieceMoratoireSaisie): Promise<PieceMoratoire> {
+    return this.moratoires.creerPiece(d);
+  }
+
+  @Patch('moratoires/pieces/:id')
+  @Droit('F-80', 'E')
+  modifierPiece(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(corps(PieceMoratoireModificationSchema)) d: PieceMoratoireModification,
+  ): Promise<PieceMoratoire> {
+    return this.moratoires.modifierPiece(id, d);
   }
 
   @Post('moratoires/:id/refuser')

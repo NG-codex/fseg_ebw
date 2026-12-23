@@ -7,7 +7,9 @@ import type {
   MoratoireCreation,
   Paiement,
   PaiementCreation,
-  ValidationVersionnee,
+  PieceMoratoire,
+  PieceMoratoireModification,
+  PieceMoratoireSaisie,
   SituationFinanciere,
 } from '@fseg/contrats';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -26,6 +28,7 @@ export const inscriptionsKeys = {
   autorisations: (params: Partial<AutorisationsRequete>) => ['inscriptions', 'autorisations', params] as const,
   moratoires: (anneeId: string | undefined, statut: StatutMoratoire | undefined) =>
     ['inscriptions', 'moratoires', anneeId, statut] as const,
+  pieces: ['inscriptions', 'pieces-moratoire'] as const,
 };
 
 /** `GET /inscriptions/{id}` (F-14 L): financial situation of the inscription, every year included (RG-42). */
@@ -108,7 +111,7 @@ export function useMoratoires(anneeId: string | undefined, statut?: StatutMorato
   });
 }
 
-/** `POST /inscriptions/{id}/moratoires` (F-61 E): moratorium granted by the Dean (RG-29), pending validation. */
+/** `POST /inscriptions/{id}/moratoires` (F-61 E): request created by the registry (RG-61), reference given by the server. */
 export function useEnregistrerMoratoire() {
   const client = useQueryClient();
   return useMutation({
@@ -118,11 +121,11 @@ export function useEnregistrerMoratoire() {
   });
 }
 
-/** `POST /moratoires/{id}/valider` (F-61 V), with the version read (409 VERSION_PERIMEE). */
+/** `POST /moratoires/{id}/valider` (F-61 V), with a motif and the version read (409 VERSION_PERIMEE). */
 export function useValiderMoratoire() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, ...corps }: { id: string } & ValidationVersionnee) =>
+    mutationFn: ({ id, ...corps }: { id: string } & DecisionMotiveeVersionnee) =>
       api.post<Moratoire>(`/moratoires/${id}/valider`, corps),
     onSuccess: () => client.invalidateQueries({ queryKey: inscriptionsKeys.all }),
   });
@@ -145,6 +148,27 @@ export function useAnnulerMoratoire() {
     mutationFn: ({ id, ...corps }: { id: string } & DecisionMotiveeVersionnee) =>
       api.post<Moratoire>(`/moratoires/${id}/annuler`, corps),
     onSuccess: () => client.invalidateQueries({ queryKey: inscriptionsKeys.all }),
+  });
+}
+
+/** `GET /moratoires/pieces` (F-61 L): documents of the moratorium file, set by the registry (RG-61). */
+export function usePiecesMoratoire(enabled = true) {
+  return useQuery({
+    queryKey: inscriptionsKeys.pieces,
+    queryFn: () => api.get<PieceMoratoire[]>('/moratoires/pieces'),
+    enabled: actif(enabled),
+  });
+}
+
+/** `POST /moratoires/pieces` or `PATCH /moratoires/pieces/{id}` (F-80 E): add or change a document of the list. */
+export function useEnregistrerPiece() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id?: string; body: PieceMoratoireSaisie | PieceMoratoireModification }) =>
+      id
+        ? api.patch<PieceMoratoire>(`/moratoires/pieces/${id}`, body)
+        : api.post<PieceMoratoire>('/moratoires/pieces', body),
+    onSuccess: () => client.invalidateQueries({ queryKey: inscriptionsKeys.pieces }),
   });
 }
 

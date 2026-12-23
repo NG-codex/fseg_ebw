@@ -17,6 +17,7 @@ import {
   SessionCreationSchema,
   TerminerSaisieSchema,
   VueNotesSchema,
+  ChangementModeCalculSchema,
 } from './evaluations.js';
 import { GenerationProgrammesSchema } from './programme.js';
 
@@ -30,8 +31,20 @@ describe('contrats des sessions et des en-têtes (É-10, É-13)', () => {
       anneeId: id,
       semestre: 2,
       type: 'NORMALE',
+      modeCalcul: 'PONDERE',
     });
     expect(SessionCreationSchema.safeParse({ anneeId: id, semestre: 3 }).success).toBe(false);
+    expect(SessionCreationSchema.parse({ anneeId: id, semestre: 1, modeCalcul: 'SIMPLE' }).modeCalcul).toBe('SIMPLE');
+    expect(SessionCreationSchema.safeParse({ anneeId: id, semestre: 1, modeCalcul: 'AUTRE' }).success).toBe(false);
+  });
+
+  it('RG-65 ChangementModeCalculSchema : mode connu et motif obligatoire', () => {
+    expect(ChangementModeCalculSchema.parse({ modeCalcul: 'SIMPLE', motif: 'Décision du jury de faculté' })).toEqual({
+      modeCalcul: 'SIMPLE',
+      motif: 'Décision du jury de faculté',
+    });
+    expect(ChangementModeCalculSchema.safeParse({ modeCalcul: 'SIMPLE' }).success).toBe(false);
+    expect(ChangementModeCalculSchema.safeParse({ modeCalcul: 'AUTRE', motif: 'Motif valable' }).success).toBe(false);
   });
 
   it('EnTeteSaisieSchema : numéro à quatre chiffres, matricule en majuscules', () => {

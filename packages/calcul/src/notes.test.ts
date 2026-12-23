@@ -92,6 +92,30 @@ describe('RG-02 à RG-04 note finale', () => {
     expect(calculerNoteFinale(m7030, { examen: D(10), td: D(15), tpe: null }, r).toFixed(2)).toBe('11.50');
   });
 
+  it('RG-65 mode SIMPLE : (examen + TD) / 2, sans poids, arrondi une seule fois', () => {
+    // 70/30 : pondéré 0,70 × 12 + 0,30 × 15 = 12,90 ; simple (12 + 15) / 2 = 13,50.
+    expect(calculerNoteFinale(m7030, { examen: D(12), td: D(15), tpe: null }, r, 'PONDERE').toFixed(2)).toBe('12.90');
+    expect(calculerNoteFinale(m7030, { examen: D(12), td: D(15), tpe: null }, r, 'SIMPLE').toFixed(2)).toBe('13.50');
+    expect(calculerNoteFinale(m7030, { examen: D('9.33'), td: D('13.75'), tpe: null }, r, 'SIMPLE').toFixed(2)).toBe(
+      '11.54',
+    );
+    // HALF_UP à la fin : (10 + 10,01) / 2 = 10,005 → 10,01.
+    expect(calculerNoteFinale(m7030, { examen: D(10), td: D('10.01'), tpe: null }, r, 'SIMPLE').toFixed(2)).toBe(
+      '10.01',
+    );
+  });
+
+  it('RG-65 mode SIMPLE : matière sans TD → note d’examen seule ; TD absent compté 0 ; TPE pris s’il a un poids', () => {
+    const sansTd = { poidsEe: D(100), poidsTd: D(0), poidsTpe: D(0) };
+    expect(calculerNoteFinale(sansTd, { examen: D('12.25'), td: D(18), tpe: null }, r, 'SIMPLE').toFixed(2)).toBe(
+      '12.25',
+    );
+    expect(calculerNoteFinale(m7030, { examen: D(12), td: null, tpe: null }, r, 'SIMPLE').toFixed(2)).toBe('6.00');
+    const avecTpe = { poidsEe: D(60), poidsTd: D(30), poidsTpe: D(10) };
+    expect(calculerNoteFinale(avecTpe, { examen: D(10), td: D(15), tpe: D(14) }, r, 'SIMPLE').toFixed(2)).toBe('13.00');
+    expect(calculerNoteFinale(avecTpe, { examen: D(10), td: D(15), tpe: null }, r, 'SIMPLE').toFixed(2)).toBe('8.33');
+  });
+
   it('RG-05 statut de la matière : seuil inclus ; sans note, ABSENT ou INCOMPLET', () => {
     expect(statutMatiere(D(10), 'INCOMPLET', r)).toBe('VALIDE');
     expect(statutMatiere(D('9.99'), 'INCOMPLET', r)).toBe('NON_VALIDE');

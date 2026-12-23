@@ -288,6 +288,59 @@ describe('RG-01 à RG-06 note finale d’une matière', () => {
 
 // ---------- RG-05 : UE, compensation, crédits ----------
 
+// ---------- RG-65 : mode de calcul de la session ----------
+
+describe('RG-65 mode de calcul de la note finale (SIMPLE ou PONDERE)', () => {
+  const m = matiere('m', 'u', 4);
+  const simple = (p: Pick<EntreeCalcul, 'matieres' | 'ues' | 'inscriptions'> & Partial<EntreeCalcul>) =>
+    entree({ session: { id: 's', semestre: 1, type: 'NORMALE', modeCalcul: 'SIMPLE' }, ...p });
+
+  it('RG-65 session SIMPLE : TD 15, examen 12 → 13,50 (pondéré : 12,90) ; l’UE reste pondérée par les crédits', () => {
+    const i = inscription('i', { lignes: ['m', 'n'], notesTd: { m: td(6, 9) }, examens: { m: ex(12), n: ex(9) } });
+    const e = { matieres: [m, sansTd('n', 'u', 2)], ues: [ue('u', 6)], inscriptions: [i] };
+    const s = calculerSession(simple(e), REGLES);
+    expect(f(res(s, 'i', 'MATIERE', 'm').noteCalculee)).toBe('13.50');
+    expect(f(res(s, 'i', 'MATIERE', 'n').noteCalculee)).toBe('9.00'); // sans TD : note d’examen
+    expect(f(res(s, 'i', 'UE', 'u').noteCalculee)).toBe('12.00'); // (4 × 13,50 + 2 × 9) / 6
+    const p = calculerSession(entree(e), REGLES);
+    expect(f(res(p, 'i', 'MATIERE', 'm').noteCalculee)).toBe('12.90');
+    expect(p.empreinteEntrees).not.toBe(s.empreinteEntrees);
+  });
+
+  it('RG-65 absent : ABSENT, sans note, dans les deux modes', () => {
+    const i = inscription('i', { lignes: ['m'], notesTd: { m: td(6, 9) }, examens: { m: ABSENT } });
+    const s = calculerSession(simple({ matieres: [m], ues: [ue('u', 4)], inscriptions: [i] }), REGLES);
+    expect([res(s, 'i', 'MATIERE', 'm').noteCalculee, res(s, 'i', 'MATIERE', 'm').statut]).toEqual([null, 'ABSENT']);
+  });
+
+  it('RG-65 rattrapage : la note SR remplace l’examen, moyenne simple avec le TD conservé', () => {
+    const i = inscription('i', {
+      lignes: ['m'],
+      notesTd: { m: td(4, 4) },
+      examens: { m: ex(6) },
+      examensRattrapage: { m: ex(13) },
+    });
+    const s = calculerSession(
+      entree({
+        session: { ...RATTRAPAGE, modeCalcul: 'SIMPLE' },
+        matieres: [m],
+        ues: [ue('u', 4)],
+        inscriptions: [i],
+      }),
+      REGLES,
+    );
+    expect(f(res(s, 'i', 'MATIERE', 'm').noteCalculee)).toBe('10.50'); // (13 + 8) / 2
+  });
+
+  it('RG-65 décision NOTE_EXAMEN : la note finale délibérée est recalculée dans le mode de la session', () => {
+    const d = decision('d', { portee: 'NOTE_EXAMEN', ...bande(8, 10, 10) });
+    const i = inscription('i', { lignes: ['m'], notesTd: { m: td(3, 3) }, examens: { m: ex('8.50') } });
+    const s = calculerSession(simple({ matieres: [m], ues: [ue('u', 4)], inscriptions: [i], decisions: [d] }), REGLES);
+    const r = res(s, 'i', 'MATIERE', 'm');
+    expect([f(r.noteCalculee), f(r.noteDeliberee)]).toEqual(['7.25', '8.00']); // (8,5 + 6) / 2 ; (10 + 6) / 2
+  });
+});
+
 describe('RG-05 validation par UE et compensation', () => {
   function ueDeux(n1: Decimal.Value, c1: Decimal.Value, n2: Decimal.Value, c2: Decimal.Value, r = REGLES) {
     const matieres = [sansTd('m1', 'u', c1), sansTd('m2', 'u', c2)];

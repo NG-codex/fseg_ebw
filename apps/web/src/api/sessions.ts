@@ -1,4 +1,5 @@
 import type {
+  ChangementModeCalcul,
   ResultatsMatiere,
   ResultatsRequete,
   ResultatsUe,
@@ -76,6 +77,19 @@ export function useCalculerSession(session: Pick<Session, 'id' | 'anneeId' | 've
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => api.post<SuiviSession>(`/sessions/${session.id}/calculer`, { version: session.version }),
+    onSuccess: () => invalidateSession(queryClient, session.id, session.anneeId),
+  });
+}
+
+/**
+ * `POST /sessions/{id}/mode-calcul` (F-76 E, RG-65): changes the calculation mode of a normal session with a motif,
+ * until publication; a session already calculated is recalculated by the server at once.
+ */
+export function useChangerModeCalcul(session: Pick<Session, 'id' | 'anneeId' | 'version'>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Omit<ChangementModeCalcul, 'version'>) =>
+      api.post<Session>(`/sessions/${session.id}/mode-calcul`, { ...body, version: session.version }),
     onSuccess: () => invalidateSession(queryClient, session.id, session.anneeId),
   });
 }

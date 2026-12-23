@@ -1,4 +1,4 @@
-import type { Session } from '@fseg/contrats';
+import type { ModeCalcul, Session } from '@fseg/contrats';
 import { SegmentedControl, Stack, Text } from '@mantine/core';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +16,7 @@ type Props = {
 };
 
 const SEMESTRES = ['1', '2'];
+const MODES: ModeCalcul[] = ['PONDERE', 'SIMPLE'];
 
 /** « Nouvelle session » (É-13, `md` modal): normal session (F-76 E) or resit from the normal session (F-32 V). */
 export function NouvelleSessionModal({ opened, onClose, anneeId, sessions, onCreated }: Props) {
@@ -27,6 +28,7 @@ export function NouvelleSessionModal({ opened, onClose, anneeId, sessions, onCre
   ];
   const [type, setType] = useState<TypeSession>(types[0] ?? 'NORMALE');
   const [semestre, setSemestre] = useState<'1' | '2'>('1');
+  const [modeCalcul, setModeCalcul] = useState<ModeCalcul>('PONDERE');
   const [tente, setTente] = useState(false);
   const creation = useNouvelleSession(anneeId, sessions);
   const erreur = creation.erreur(type, Number(semestre));
@@ -43,7 +45,7 @@ export function NouvelleSessionModal({ opened, onClose, anneeId, sessions, onCre
     setTente(true);
     if (erreur) return;
     creation
-      .creer(type, semestre === '1' ? 1 : 2)
+      .creer(type, semestre === '1' ? 1 : 2, modeCalcul)
       .then((session) => {
         notifySuccess(t('e13.nouvelleSession.creee'));
         onCreated(session);
@@ -89,9 +91,24 @@ export function NouvelleSessionModal({ opened, onClose, anneeId, sessions, onCre
           </Text>
         )}
       </Stack>
-      {type === 'RATTRAPAGE' && (
+      {type === 'NORMALE' ? (
+        <Stack gap={6}>
+          <Text size="sm" fw={600} id="nouvelle-session-mode">
+            {t('e13.nouvelleSession.modeCalcul')}
+          </Text>
+          <SegmentedControl
+            aria-labelledby="nouvelle-session-mode"
+            value={modeCalcul}
+            onChange={(v) => setModeCalcul(v === 'SIMPLE' ? 'SIMPLE' : 'PONDERE')}
+            data={MODES.map((v) => ({ value: v, label: t(`modesCalcul.${v}`) }))}
+          />
+          <Text size="sm" c="dimmed">
+            {t(`modesCalcul.explication.${modeCalcul}`)} {t(`modesCalcul.exemple.${modeCalcul}`)}
+          </Text>
+        </Stack>
+      ) : (
         <Text size="sm" c="dimmed">
-          {t('e13.nouvelleSession.aideRattrapage')}
+          {t('e13.nouvelleSession.aideRattrapage')} {t('e13.nouvelleSession.aideModeRattrapage')}
         </Text>
       )}
     </FenetreFormulaire>

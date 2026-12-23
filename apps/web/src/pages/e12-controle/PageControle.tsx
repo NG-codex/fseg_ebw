@@ -28,6 +28,7 @@ import { useUrlModal } from '../../components/useUrlModal';
 import { useAnnee } from '../../context/annee';
 import { useDroits } from '../../droits/useDroits';
 import { PageHeader } from '../../layout/PageHeader';
+import { ModeCalculSession } from '../../components/ModeCalculSession';
 import { ETATS_PERMIS, etatPermis } from '../e10-en-tetes/useEpreuveCourante';
 import { ConfirmationLeveeMatiere } from './ConfirmationLeveeMatiere';
 import {
@@ -184,6 +185,7 @@ export function PageControle() {
               </ul>
             </Banner>
           )}
+          <ModeCalculSession mode={session?.modeCalcul} rattrapage={session?.type === 'RATTRAPAGE'} />
           <TableauEpreuves
             epreuves={epreuves}
             coherences={coherences}

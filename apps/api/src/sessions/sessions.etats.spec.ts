@@ -25,6 +25,7 @@ const ROUTES: Record<string, [object, string]> = {
   LEVER_ANONYMAT: [SessionsController, 'leverAnonymat'],
   LEVER_ANONYMAT_EPREUVE: [EpreuvesController, 'leverAnonymat'],
   CALCULER: [ResultatsController, 'calculer'],
+  CHANGER_MODE_CALCUL: [ResultatsController, 'changerModeCalcul'],
   CREER_RATTRAPAGE: [ResultatsController, 'creerRattrapage'],
   FIXER_INTERVALLE: [EpreuvesController, 'fixerIntervalle'],
   SAISIR_EN_TETE: [EpreuvesController, 'saisirEnTete'],

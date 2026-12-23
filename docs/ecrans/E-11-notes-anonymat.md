@@ -61,3 +61,7 @@ Correctifs d'ergonomie (15/12/2026) : l'état d'enregistrement et la première e
 - **Exporter Excel** : la liste anonymats – notes n'existe qu'en PDF au catalogue des éditions ; le bouton de la maquette reste désactivé avec sa raison.
 - **Séparation** : qui a consulté la correspondance de l'épreuve reçoit le refus du serveur (`SEPARATION_ANONYMAT`), affiché à la place de la grille.
 - **Liste de contrôle** : « Terminer la saisie » commande la liste au serveur, puis l'écran la télécharge dès qu'elle est produite.
+
+## Mode de calcul de la session (RG-65, 23/12/2026)
+
+Le mode de calcul de la session (RG-65) est rappelé sous le bandeau de l'épreuve (`ModeCalculSession`), sans aucune donnée d'identité.

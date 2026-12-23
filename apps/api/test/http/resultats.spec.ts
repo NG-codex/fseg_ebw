@@ -1065,4 +1065,102 @@ describe('É-13 critère 4 : session de rattrapage, épreuves des seules matièr
     expect(d.body.etat).toBe('DELIBEREE');
     expect((await post(`/sessions/${sr}/deliberer`, 'sj', { motif: MOTIF })).status).toBe(409);
   });
+
+  it('RG-13 portées : SEMESTRE sur une formation ; référence vérifiée (422) ; crédits annuels au semestre 2 ; 409 hors état', async () => {
+    const l1 = jeu.formationL1;
+    const bande = { borneInferieure: '0', borneSuperieure: '20', noteAttribuee: '10', dateJury: '2002-03-02' };
+    const semestre = { ...bande, portee: 'SEMESTRE', referenceId: l1, motif: MOTIF };
+    const horsEtat = await post(`/sessions/${sessionId}/decisions`, 'sj', semestre);
+    expect([horsEtat.status, horsEtat.body.code]).toEqual([409, 'ETAT_SESSION_INVALIDE']);
+    await post(`/sessions/${sr}/decisions`, 're', semestre).expect(403);
+    // Une matière n'est pas une formation, une formation n'est pas une UE : le moteur ne l'appliquerait à personne.
+    for (const corps of [
+      { ...semestre, referenceId: m.RM1 },
+      { ...semestre, portee: 'UE' },
+      { ...semestre, portee: 'NOTE_EXAMEN', referenceId: u.RU1 },
+    ]) {
+      const r = await post(`/sessions/${sr}/decisions`, 'sj', corps);
+      expect([r.status, r.body.code, r.body.champ]).toEqual([422, 'REGLE_METIER', 'referenceId']);
+    }
+    const credits = await post(`/sessions/${sr}/decisions`, 'sj', {
+      portee: 'CREDITS_ANNUELS',
+      referenceId: l1,
+      creditsInferieur: 45,
+      creditsSuperieur: 50,
+      creditsAttribues: 60,
+      dateJury: '2002-03-02',
+      motif: MOTIF,
+    });
+    expect([credits.status, credits.body.champ]).toEqual([422, 'portee']);
+    const avant = await db.decisionJury.count({ where: { sessionId: sr } });
+    const r = await post(`/sessions/${sr}/decisions`, 'sj', semestre).expect(201);
+    expect(await db.decisionJury.count({ where: { sessionId: sr } })).toBe(avant + 1);
+    const decision = r.body.at(-1);
+    expect(decision).toMatchObject({ portee: 'SEMESTRE', referenceId: l1, reference: { code: expect.any(String) } });
+    // Appliquée par le moteur aux moyennes de semestre des inscrits de la formation (RG-13).
+    const e = await db.executionCalcul.findFirst({ where: { sessionId: sr }, orderBy: { numero: 'desc' } });
+    const touches = await db.resultat.findMany({
+      where: { executionId: e!.id, niveau: 'SEMESTRE', decisionId: decision.id },
+      include: { inscription: true },
+    });
+    expect(touches.length).toBeGreaterThan(0);
+    expect(touches.every((x) => x.inscription.formationId === l1)).toBe(true);
+  });
+
+  it('RG-28 : statistiques annuelles des crédits d’une formation (F-30 L) ; aucune fiche au semestre 1', async () => {
+    const l1 = jeu.formationL1;
+    await get(`/sessions/${sr}/resultats/credits?formation=${l1}`, 'ose').expect(403);
+    expect((await get(`/sessions/${sr}/resultats/credits`, 'sj')).status).toBe(400);
+    expect((await get(`/sessions/${sr}/resultats/credits?formation=${sr}`, 'sj')).status).toBe(404);
+    const s1 = await get(`/sessions/${sr}/resultats/credits?formation=${l1}`, 'sj').expect(200);
+    expect(s1.body).toMatchObject({
+      formation: { id: l1 },
+      statistique: null,
+      execution: { numero: expect.any(Number) },
+    });
+    // Semestre 2 : la fiche de la formation, telle que le moteur l'a rangée avec la dernière exécution.
+    const s2 = await db.session.create({
+      data: { anneeId: jeu.anneeId, semestre: 2, type: 'NORMALE', etat: 'CALCULEE' },
+    });
+    const vide = await get(`/sessions/${s2.id}/resultats/credits?formation=${l1}`, 're').expect(200);
+    expect([vide.body.execution, vide.body.statistique]).toEqual([null, null]);
+    const modele = await db.executionCalcul.findFirstOrThrow({ where: { sessionId: sr } });
+    const tranche = (min: string, max: string, effectif: number) => ({
+      min,
+      max,
+      maxInclus: min === max,
+      effectif,
+      pourcentage: effectif ? '50.00' : '0.00',
+      effectifCumule: effectif,
+      pourcentageCumule: effectif ? '50.00' : '0.00',
+    });
+    const fiche = (referenceId: string, valides: number) => ({
+      niveau: 'CREDITS_ANNUELS',
+      referenceId,
+      inscrits: 2,
+      presents: 2,
+      valides,
+      tranches: [tranche('60', '60', valides), tranche('45', '50', 2 - valides)],
+    });
+    await db.executionCalcul.create({
+      data: {
+        sessionId: s2.id,
+        numero: 1,
+        reference: `CALC-${jeu.libelle}-S2N-001`,
+        jeuReglesId: modele.jeuReglesId,
+        empreinteEntrees: 'e',
+        empreinteSorties: 's',
+        anomalies: [],
+        statistiques: [fiche(jeu.formationL3, 2), fiche(l1, 1)],
+        classement: [],
+        admisRattrapage: [],
+        acquisACreer: [],
+        lanceParId: ids.re!,
+      },
+    });
+    const r = await get(`/sessions/${s2.id}/resultats/credits?formation=${l1}`, 'rf').expect(200);
+    expect(r.body.statistique).toMatchObject({ referenceId: l1, inscrits: 2, valides: 1, tauxReussite: '50.00' });
+    expect(r.body.statistique.tranches).toHaveLength(2);
+    expect(r.body.execution.reference).toBe(`CALC-${jeu.libelle}-S2N-001`);
+  });
 });

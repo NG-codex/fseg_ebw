@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   attributionSousBorne,
+  bornesTranche,
   corpsDecision,
   estDeliberable,
   porteesProposees,
@@ -8,7 +9,7 @@ import {
   type ChampsDecision,
 } from './decision';
 
-const SESSION = '00000000-0000-4000-8000-000000000010';
+const FORMATION = '00000000-0000-4000-8000-000000000010';
 const MATIERE = '00000000-0000-4000-8000-000000000201';
 const champs = (c: Partial<ChampsDecision> = {}): ChampsDecision => ({
   portee: 'NOTE_EXAMEN',
@@ -27,13 +28,32 @@ describe('É-15 décisions collectives du jury (RG-13)', () => {
     expect(estDeliberable({ actionsPermises: ['PUBLIER'] })).toBe(false);
   });
 
-  it('portées : jamais SEMESTRE ; crédits annuels en session du semestre 2 seulement', () => {
-    expect(porteesProposees({ semestre: 1 })).toEqual(['NOTE_EXAMEN', 'MATIERE', 'UE']);
-    expect(porteesProposees({ semestre: 2 })).toEqual(['NOTE_EXAMEN', 'MATIERE', 'UE', 'CREDITS_ANNUELS']);
+  it('portées : moyenne du semestre toujours ; crédits annuels en session du semestre 2 seulement', () => {
+    expect(porteesProposees({ semestre: 1 })).toEqual(['NOTE_EXAMEN', 'MATIERE', 'UE', 'SEMESTRE']);
+    expect(porteesProposees({ semestre: 2 })).toEqual(['NOTE_EXAMEN', 'MATIERE', 'UE', 'SEMESTRE', 'CREDITS_ANNUELS']);
+  });
+
+  it('tranche cliquée (RG-28) : bornes de la tranche ; une tranche de crédits fermée [60 - 60] donne [60 ; 61[', () => {
+    expect(bornesTranche({ min: '8', max: '10', maxInclus: false }, false)).toEqual({
+      inferieure: '8',
+      superieure: '10',
+    });
+    expect(bornesTranche({ min: '18', max: '20', maxInclus: true }, false)).toEqual({
+      inferieure: '18',
+      superieure: '20',
+    });
+    expect(bornesTranche({ min: '60', max: '60', maxInclus: true }, true)).toEqual({
+      inferieure: '60',
+      superieure: '61',
+    });
+    expect(bornesTranche({ min: '45', max: '50', maxInclus: false }, true)).toEqual({
+      inferieure: '45',
+      superieure: '50',
+    });
   });
 
   it('champs requis selon la portée : bornes et note, ou crédits', () => {
-    const notes = validerDecision(champs(), SESSION);
+    const notes = validerDecision(champs());
     expect(notes).toEqual({
       ok: false,
       erreurs: {
@@ -42,22 +62,18 @@ describe('É-15 décisions collectives du jury (RG-13)', () => {
         attribution: 'erreurs.deliberation.champRequis',
       },
     });
-    const credits = validerDecision(
-      champs({ portee: 'CREDITS_ANNUELS', referenceId: null, inferieure: '45,5' }),
-      SESSION,
-    );
+    const credits = validerDecision(champs({ portee: 'CREDITS_ANNUELS', referenceId: FORMATION, inferieure: '45,5' }));
     expect(credits).toEqual({ ok: false, erreurs: { inferieure: 'e15.erreurs.valeur' } });
   });
 
   it('bornes : la borne inférieure doit être plus petite que la supérieure (exclue)', () => {
-    const v = validerDecision(champs({ inferieure: '10', superieure: '9,5', attribution: '10' }), SESSION);
+    const v = validerDecision(champs({ inferieure: '10', superieure: '9,5', attribution: '10' }));
     expect(v).toEqual({ ok: false, erreurs: { superieure: 'erreurs.deliberation.bornes' } });
   });
 
   it('référence manquante, note hors barème, motif trop court', () => {
     const v = validerDecision(
       champs({ referenceId: null, inferieure: '8', superieure: '10', attribution: '21', motif: 'court' }),
-      SESSION,
     );
     expect(v.ok).toBe(false);
     expect(!v.ok && v.erreurs).toMatchObject({
@@ -67,8 +83,8 @@ describe('É-15 décisions collectives du jury (RG-13)', () => {
     });
   });
 
-  it('corps : notes au point décimal ; crédits entiers sur toute la session', () => {
-    const v = validerDecision(champs({ inferieure: '9,5', superieure: '10', attribution: '10' }), SESSION);
+  it('corps : notes au point décimal ; crédits entiers et moyenne du semestre sur la formation choisie', () => {
+    const v = validerDecision(champs({ inferieure: '9,5', superieure: '10', attribution: '10' }));
     expect(v).toEqual({
       ok: true,
       decision: {
@@ -83,16 +99,26 @@ describe('É-15 décisions collectives du jury (RG-13)', () => {
     });
     expect(
       corpsDecision(
-        champs({ portee: 'CREDITS_ANNUELS', inferieure: '45', superieure: '50', attribution: '60' }),
-        SESSION,
+        champs({
+          portee: 'CREDITS_ANNUELS',
+          referenceId: FORMATION,
+          inferieure: '45',
+          superieure: '50',
+          attribution: '60',
+        }),
       ),
     ).toMatchObject({
       portee: 'CREDITS_ANNUELS',
-      referenceId: SESSION,
+      referenceId: FORMATION,
       creditsInferieur: 45,
       creditsSuperieur: 50,
       creditsAttribues: 60,
     });
+    expect(
+      validerDecision(
+        champs({ portee: 'SEMESTRE', referenceId: FORMATION, inferieure: '9,5', superieure: '10', attribution: '10' }),
+      ),
+    ).toMatchObject({ ok: true, decision: { portee: 'SEMESTRE', referenceId: FORMATION, noteAttribuee: '10' } });
   });
 
   it('avertissement non bloquant quand la valeur attribuée est sous la borne inférieure', () => {

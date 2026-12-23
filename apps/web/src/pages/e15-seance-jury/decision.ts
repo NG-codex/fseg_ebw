@@ -7,23 +7,36 @@ import { DecisionCollectiveSchema, type DecisionCollective, type PorteeDecision,
 export const estDeliberable = (s: Pick<Session, 'actionsPermises'>) => s.actionsPermises.includes('SAISIR_DECISIONS');
 
 /**
- * Scopes offered to the jury (RG-13). SEMESTRE is left out: the engine expects « S1 » or « S2 » as its reference and
- * the route a UUID, so such a decision would never apply. Annual credits are the record of the year: semester-2
- * sessions only (the engine ignores them elsewhere).
+ * Scopes offered to the jury (RG-13). The semester average and the annual credits aim at a formation (the one of the
+ * filters); annual credits are the record of the year: semester-2 sessions only (the server refuses them elsewhere).
  */
 export function porteesProposees(session: Pick<Session, 'semestre'>): PorteeDecision[] {
   return session.semestre === 2
-    ? ['NOTE_EXAMEN', 'MATIERE', 'UE', 'CREDITS_ANNUELS']
-    : ['NOTE_EXAMEN', 'MATIERE', 'UE'];
+    ? ['NOTE_EXAMEN', 'MATIERE', 'UE', 'SEMESTRE', 'CREDITS_ANNUELS']
+    : ['NOTE_EXAMEN', 'MATIERE', 'UE', 'SEMESTRE'];
 }
 
 export const surCredits = (portee: PorteeDecision) => portee === 'CREDITS_ANNUELS';
 export const surUe = (portee: PorteeDecision) => portee === 'UE';
+/** Semester average and annual credits aim at a formation. */
+export const surFormation = (portee: PorteeDecision) => portee === 'SEMESTRE' || portee === 'CREDITS_ANNUELS';
+
+/**
+ * Bounds filled from a band of a sheet (RG-28). The upper bound of a decision is excluded: a closed band of credits
+ * (« [60 - 60] ») becomes [60 ; 61[; a mark band keeps its bounds (marks stay on 20).
+ */
+export function bornesTranche(
+  tranche: { min: string; max: string; maxInclus: boolean },
+  credits: boolean,
+): { inferieure: string; superieure: string } {
+  const superieure = credits && tranche.maxInclus ? String(Number(tranche.max) + 1) : tranche.max;
+  return { inferieure: tranche.min, superieure };
+}
 
 /** Fields of the form, kept as typed (strings); the shared schema reads them. */
 export type ChampsDecision = {
   portee: PorteeDecision;
-  /** Matière (exam mark, matière) or UE aimed at; null if none is chosen. */
+  /** Matière (exam mark, matière), UE or formation (semester, annual credits) aimed at; null if none is chosen. */
   referenceId: string | null;
   inferieure: string;
   superieure: string;
@@ -44,13 +57,13 @@ const entier = (v: string) => {
 
 /**
  * Body of `POST /sessions/{id}/decisions` from the form: bounds and attribution go to the mark or credit fields of
- * the scope. Annual credits aim at the whole session (the engine ignores the reference): the session is sent.
+ * the scope; the reference is the matière, UE or formation aimed at.
  */
-export function corpsDecision(c: ChampsDecision, sessionId: string): Record<string, unknown> {
+export function corpsDecision(c: ChampsDecision): Record<string, unknown> {
   const credits = surCredits(c.portee);
   return {
     portee: c.portee,
-    referenceId: credits ? sessionId : (c.referenceId ?? undefined),
+    referenceId: c.referenceId ?? undefined,
     ...(credits
       ? {
           creditsInferieur: entier(c.inferieure),
@@ -99,8 +112,8 @@ export type Validation =
  * Checks the form with the shared schema (`DecisionCollectiveSchema`, also applied by the server): one translation
  * key per field in error, the first one found.
  */
-export function validerDecision(c: ChampsDecision, sessionId: string): Validation {
-  const r = DecisionCollectiveSchema.safeParse(corpsDecision(c, sessionId));
+export function validerDecision(c: ChampsDecision): Validation {
+  const r = DecisionCollectiveSchema.safeParse(corpsDecision(c));
   if (r.success) return { ok: true, decision: r.data };
   const erreurs: Partial<Record<ChampErreur, string>> = {};
   for (const issue of r.error.issues) {

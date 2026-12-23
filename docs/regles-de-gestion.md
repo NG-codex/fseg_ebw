@@ -196,7 +196,7 @@ Un jeu de règles devient `fige = true` dès la première note saisie dans l'ann
 | RG-10 | **La délibération n'a lieu qu'après la session de rattrapage d'un semestre** (`deliberation.sessions = [RATTRAPAGE]`). Les sessions normales des deux semestres ne sont pas délibérées : transition `CALCULEE → PUBLIEE` directe. Après le rattrapage, le jury délibère **par matière**, à partir des statistiques par intervalles de notes (RG-28) ; une matière peut ne pas être délibérée. Les critères arrêtés par le jury sont saisis par la cellule informatique (profil SJ), appliqués, puis les résultats sont réimprimés ; les éléments de délibération signés sont archivés (référence et fichier sur la session). | CONFIRMÉE (retour FSEG du 02/12/2026, Q8) |
 | RG-11 | Rattrapage : éligibles = inscriptions avec au moins une matière `NON_VALIDE` ou `ABSENT` en SN **dans une UE non validée** (une matière compensée dans une UE validée n'est pas reprise, RG-05) ; pour la matière, la note SR remplace la note d'examen ; la note de TD est conservée ; la note finale est recalculée par RG-02. | **CONFIRMÉE** (retour FSEG du 02/12/2026), Q6 ; note de rattrapage inférieure PROVISOIRE (Q6-bis) |
 | RG-12 | Capitalisation des UE, compensation, passage au niveau supérieur. | **BLOQUÉE (Q7)** — renvoyer `null` et l'anomalie `REGLE_NON_DEFINIE` |
-| RG-13 | Délibération : décisions appliquées par `ordre` croissant, collectives puis individuelles. Collective : pour chaque résultat de la portée dont `borneInferieure ≤ valeur < borneSuperieure` (borne supérieure exclue, comme sur les fiches « [8 - 10[ »), la valeur délibérée prend la valeur attribuée. Portées : **`NOTE_EXAMEN`** (la note d'examen d'une matière est relevée, puis la note finale est recalculée par RG-02 : « 08 ≤ x < 10 → 10/20 ») ; `MATIERE`, `UE`, `SEMESTRE` (sur la note correspondante) ; **`CREDITS_ANNUELS`** (le total de crédits de l'année est porté à `creditsAttribues` : « [45 - 50[ ramener à 60 » ; les UE manquantes sont alors acquises par décision du jury). Individuelle : même effet pour l'inscription visée. La valeur calculée est toujours conservée ; le statut est recalculé. Décisions `ANNULEE` ignorées. | **CONFIRMÉE** (fiches annotées du 01/12/2026 ; retour du 02/12/2026 : **bornes collectives, au niveau de la matière** — pas de décisions au cas par cas, `deliberation.individuelles = false`) ; bandes de crédits annuels à confirmer (Q8-bis) |
+| RG-13 | Délibération : décisions appliquées par `ordre` croissant, collectives puis individuelles. Collective : pour chaque résultat de la portée dont `borneInferieure ≤ valeur < borneSuperieure` (borne supérieure exclue, comme sur les fiches « [8 - 10[ »), la valeur délibérée prend la valeur attribuée. Portées : **`NOTE_EXAMEN`** (la note d'examen d'une matière est relevée, puis la note finale est recalculée par RG-02 : « 08 ≤ x < 10 → 10/20 ») ; `MATIERE`, `UE`, `SEMESTRE` (sur la note correspondante ; la moyenne du semestre des inscrits d'une **formation**) ; **`CREDITS_ANNUELS`** (session du semestre 2 : le total de crédits de l'année des inscrits d'une **formation** est porté à `creditsAttribues` : « [45 - 50[ ramener à 60 » ; les UE manquantes sont alors acquises par décision du jury). La référence d'une décision est la matière, l'UE ou la formation visée (DA-76). Individuelle : même effet pour l'inscription visée. La valeur calculée est toujours conservée ; le statut est recalculé. Décisions `ANNULEE` ignorées. | **CONFIRMÉE** (fiches annotées du 01/12/2026 ; retour du 02/12/2026 : **bornes collectives, au niveau de la matière** — pas de décisions au cas par cas, `deliberation.individuelles = false`) ; bandes de crédits annuels à confirmer (Q8-bis) |
 | RG-14 | Après `PUBLIEE` ou `VERROUILLEE`, aucune écriture de note sans réouverture (`VERROUILLEE → DELIBEREE`) motivée par RE. | CONFIRMÉE (conception) |
 | RG-15 | Requête fondée : crée une nouvelle version de la note concernée (motif = référence de la requête), relance le calcul de la session. Réalisé pour la note d'examen : la nouvelle version (motif « Requête REQ-… : motif de la décision », l'ancienne conservée) et le recalcul complet de la session par le moteur sont écrits dans la même transaction que la décision, session « Publiée » seulement ; les documents déjà édités qui portent la note sont signalés à rééditer, jamais réédités automatiquement. | CONFIRMÉE (conception) |
 | RG-16 | PV de synthèse générale = résultats semestre 1 + semestre 2 (après rattrapage et délibération). | CONFIRMÉE |
@@ -299,6 +299,7 @@ interface EntreeCalcul {
   inscriptions: {
     id: string;
     nom: string;                                       // ordre alphabétique des ex aequo (RG-17)
+    formationId?: string;                              // cible de SEMESTRE et CREDITS_ANNUELS, fiche des crédits (RG-13, RG-28)
     statut: 'NOUVEAU' | 'REDOUBLANT' | 'PASSAGE_CONDITIONNEL';
     programmeValide: boolean;                          // exigé hors NOUVEAU (RG-19, E17)
     // Programme (RG-19) : seules ces matières sont calculées, et seulement celles du semestre de la session.
@@ -314,7 +315,7 @@ interface EntreeCalcul {
   decisions: {
     id: string; type: 'COLLECTIVE' | 'INDIVIDUELLE'; statut: 'ACTIVE' | 'ANNULEE'; ordre: number;
     portee: 'NOTE_EXAMEN' | 'MATIERE' | 'UE' | 'SEMESTRE' | 'CREDITS_ANNUELS';
-    referenceId: string;                               // matière, UE, « S1 » / « S2 » ; ignoré pour CREDITS_ANNUELS
+    referenceId: string;                               // matière, UE, formation (SEMESTRE, CREDITS_ANNUELS) ; toute la session : « S1 » / « S2 », id de la session
     inscriptionId: string | null;                      // décision individuelle
     borneInferieure: Decimal | null;                   // incluse (null : sans borne)
     borneSuperieure: Decimal | null;                   // exclue (null : sans borne)
@@ -331,7 +332,7 @@ interface SortieCalcul {
   //   mentionRattrapage (« (R) », RG-23b), exclueDesMoyennes (ligne DETTE).
   // UE : parDecisionJury. SEMESTRE : mgp (RG-27). ANNEE : creditsCalcules, creditsAcquis, decisionId, passage: null (RG-12).
   resultats: ResultatCalcule[];
-  // RG-28 : MATIERE (note d'examen avant délibération), UE (moyenne), CREDITS_ANNUELS (semestre 2) ;
+  // RG-28 : MATIERE (note d'examen avant délibération), UE (moyenne), CREDITS_ANNUELS (semestre 2, une par formation) ;
   // tranches du haut vers le bas : min, max, maxInclus, effectif, pourcentage, effectifCumule, pourcentageCumule.
   statistiques: { niveau: 'MATIERE' | 'UE' | 'CREDITS_ANNUELS'; referenceId: string; inscrits: number; presents: number; valides: number; tranches: TrancheStatistique[] }[];
   classement: { inscriptionId: string; nom: string; moyenne: Decimal; rang: number }[]; // RG-17, moyenne du semestre

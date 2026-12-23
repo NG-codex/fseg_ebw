@@ -5,6 +5,8 @@ import {
   CalculSessionSchema,
   ResultatsRequeteSchema,
   ResultatsUeRequeteSchema,
+  StatistiquesCreditsRequeteSchema,
+  StatistiquesCreditsSchema,
   SuiviSessionSchema,
 } from './resultats.js';
 
@@ -21,6 +23,24 @@ describe('contrats du calcul et des résultats (É-13, É-14)', () => {
     expect(ResultatsRequeteSchema.safeParse({ ue: 'x' }).success).toBe(false);
     expect(ResultatsUeRequeteSchema.safeParse({}).success).toBe(false);
     expect(ResultatsUeRequeteSchema.parse({ formation: id })).toEqual({ formation: id });
+  });
+
+  it('StatistiquesCredits (RG-28) : formation obligatoire ; fiche absente tant que la session n’en a pas', () => {
+    expect(StatistiquesCreditsRequeteSchema.safeParse({}).success).toBe(false);
+    expect(StatistiquesCreditsRequeteSchema.parse({ formation: id })).toEqual({ formation: id });
+    const vide = { execution: null, formation: { id, intitule: 'L1 ECO' }, statistique: null };
+    expect(StatistiquesCreditsSchema.parse(vide)).toEqual(vide);
+    const tranche = {
+      min: '45',
+      max: '50',
+      maxInclus: false,
+      effectif: 1,
+      pourcentage: '100.00',
+      effectifCumule: 1,
+      pourcentageCumule: '100.00',
+    };
+    const fiche = { referenceId: id, inscrits: 1, presents: 1, valides: 0, tauxReussite: '0.00', tranches: [tranche] };
+    expect(StatistiquesCreditsSchema.parse({ ...vide, statistique: fiche }).statistique?.tranches).toHaveLength(1);
   });
 
   it('AnomalieCalculSchema et SuiviSessionSchema : formes servies au suivi', () => {

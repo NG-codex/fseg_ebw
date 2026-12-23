@@ -10,6 +10,7 @@ import type {
   ResultatsUeRequete,
   Session,
   SessionCreation,
+  StatistiquesCredits,
   SuiviSession,
 } from '@fseg/contrats';
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
@@ -30,6 +31,8 @@ export const sessionsKeys = {
     ['sessions', id ?? null, 'resultats', 'matiere', filtres] as const,
   resultatsUe: (id: string | undefined, filtres: Partial<ResultatsUeRequete>) =>
     ['sessions', id ?? null, 'resultats', 'ue', filtres] as const,
+  statistiquesCredits: (id: string | undefined, formation: string | undefined) =>
+    ['sessions', id ?? null, 'resultats', 'credits', formation ?? null] as const,
 };
 
 /** Refreshes a session after a write: its own data, and the session list of its year (shared referential). */
@@ -197,6 +200,18 @@ export function useResultatsMatiere(id: string | undefined, filtres: ResultatsRe
 }
 
 /** `GET /sessions/{id}/resultats/ue?formation=&ue=` (F-30 L): « Par UE » and « Semestre » views of a formation. */
+/**
+ * `GET /sessions/{id}/resultats/credits` (F-30 L, RG-28): annual credit statistics of a formation, by bands, as the
+ * engine filed them with the last calculation (semester-2 session); preparation sheet of the jury (É-15).
+ */
+export function useStatistiquesCredits(id: string | undefined, formation: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: sessionsKeys.statistiquesCredits(id, formation),
+    queryFn: () => api.get<StatistiquesCredits>(`/sessions/${id}/resultats/credits`, { params: { formation } }),
+    enabled: actif(!!id && !!formation && enabled),
+  });
+}
+
 export function useResultatsUe(id: string | undefined, filtres: Partial<ResultatsUeRequete>, enabled = true) {
   return useQuery({
     queryKey: sessionsKeys.resultatsUe(id, filtres),

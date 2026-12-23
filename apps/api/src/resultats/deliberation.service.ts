@@ -12,16 +12,27 @@ import type {
   Session as SessionVue,
   TransitionDeliberation,
 } from '@fseg/contrats';
-import type { Session } from '../generated/prisma/client.js';
+import type { Prisma, Session } from '../generated/prisma/client.js';
 import { AuditService } from '../audit/audit.service.js';
 import { contexteCourant } from '../commun/contexte.js';
 import { erreurs } from '../commun/erreurs.js';
 import { AnneesService } from '../parametrage/annees.service.js';
+import { libelleFormation } from '../parcours/programme.regles.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { SessionsService } from '../sessions/sessions.service.js';
 import { CalculService } from './calcul.service.js';
 
 const OPTIONS_TX = { maxWait: 10_000, timeout: 120_000 };
+type Tx = Prisma.TransactionClient;
+
+// Message d'une référence qui ne désigne pas ce que la portée vise (RG-13).
+const REFERENCE_INCONNUE: Record<DecisionCollective['portee'], string> = {
+  NOTE_EXAMEN: 'erreurs.deliberation.referenceMatiere',
+  MATIERE: 'erreurs.deliberation.referenceMatiere',
+  UE: 'erreurs.deliberation.referenceUe',
+  SEMESTRE: 'erreurs.deliberation.referenceFormation',
+  CREDITS_ANNUELS: 'erreurs.deliberation.referenceFormation',
+};
 
 @Injectable()
 export class DeliberationService {
@@ -58,12 +69,16 @@ export class DeliberationService {
       where: { sessionId: id },
       orderBy: [{ ordre: 'asc' }, { creeLe: 'asc' }],
     });
-    // Libellé de la matière ou de l'UE visée et nom de l'auteur, pour la liste d'É-15.
+    // Libellé de la matière, de l'UE ou de la formation visée et nom de l'auteur, pour la liste d'É-15.
     const references = [...new Set(decisions.map((x) => x.referenceId))];
     const selection = { id: true, code: true, intitule: true, intituleEn: true } as const;
-    const [matieres, ues, auteurs] = await Promise.all([
+    const [matieres, ues, formations, auteurs] = await Promise.all([
       this.prisma.client.matiere.findMany({ where: { id: { in: references } }, select: selection }),
       this.prisma.client.ue.findMany({ where: { id: { in: references } }, select: selection }),
+      this.prisma.client.formation.findMany({
+        where: { id: { in: references } },
+        include: { niveau: true, filiere: true, specialite: true },
+      }),
       this.prisma.client.utilisateur.findMany({
         where: { id: { in: [...new Set(decisions.map((x) => x.saisieParId))] } },
       }),
@@ -75,6 +90,11 @@ export class DeliberationService {
         { code: r.code, intitule: anglais && r.intituleEn ? r.intituleEn : r.intitule },
       ]),
     );
+    // Formation (SEMESTRE, CREDITS_ANNUELS) : « L1 ECO » et l'intitulé de la spécialité, sinon de la filière.
+    for (const f of formations) {
+      const p = f.specialite ?? f.filiere;
+      libelles.set(f.id, { code: libelleFormation(f), intitule: anglais && p.libelleEn ? p.libelleEn : p.libelle });
+    }
     const noms = new Map(auteurs.map((u) => [u.id, `${u.prenoms} ${u.nom}`.trim()]));
     return decisions.map((x) => ({
       id: x.id,
@@ -89,7 +109,7 @@ export class DeliberationService {
       dateJury: x.dateJury.toISOString(),
       ordre: x.ordre,
       statut: x.statut,
-      reference: x.portee === 'CREDITS_ANNUELS' ? null : (libelles.get(x.referenceId) ?? null),
+      reference: libelles.get(x.referenceId) ?? null, // null : toute la session (décisions antérieures au 23/12/2026)
       auteur: noms.get(x.saisieParId) ?? null,
     }));
   }
@@ -99,6 +119,7 @@ export class DeliberationService {
   async decider(id: string, d: DecisionCollective): Promise<DecisionJuryVue[]> {
     await this.prisma.client.$transaction(async (tx) => {
       const s = await this.sessions.ouvrir(tx, id, 'SAISIR_DECISIONS', { exclusif: true, version: d.version });
+      await this.verifierReference(tx, s, d);
       const n = await tx.session.updateMany({
         where: { id, version: s.version },
         data: { version: { increment: 1 } },
@@ -132,6 +153,22 @@ export class DeliberationService {
       });
     }, OPTIONS_TX);
     return this.lister(id);
+  }
+
+  // La référence doit désigner, dans l'année de la session, ce que la portée vise (RG-13) : la matière (NOTE_EXAMEN,
+  // MATIERE), l'UE (UE) ou la formation (SEMESTRE, CREDITS_ANNUELS) ; sinon le moteur n'appliquerait la décision à
+  // personne. Les crédits annuels sont le bilan de l'année : session du semestre 2 seulement. Sinon 422.
+  private async verifierReference(tx: Tx, s: Session, d: DecisionCollective): Promise<void> {
+    if (d.portee === 'CREDITS_ANNUELS' && s.semestre !== 2)
+      throw erreurs.regleMetier('erreurs.deliberation.creditsSemestre2', undefined, 'portee');
+    const annee = { anneeId: s.anneeId };
+    const trouvee =
+      d.portee === 'NOTE_EXAMEN' || d.portee === 'MATIERE'
+        ? await tx.matiere.count({ where: { id: d.referenceId, ue: { formation: annee } } })
+        : d.portee === 'UE'
+          ? await tx.ue.count({ where: { id: d.referenceId, formation: annee } })
+          : await tx.formation.count({ where: { id: d.referenceId, ...annee } });
+    if (trouvee === 0) throw erreurs.regleMetier(REFERENCE_INCONNUE[d.portee], undefined, 'referenceId');
   }
 
   private async verifierDeliberee(s: Session): Promise<void> {

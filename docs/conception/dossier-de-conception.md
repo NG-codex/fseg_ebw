@@ -546,7 +546,7 @@ L'interface et le serveur communiquent uniquement par une API REST en JSON, docu
 **Conventions**
 
 - Ressources au pluriel, en minuscules : `/api/v1/inscriptions/{id}/paiements`.
-- Lecture par GET, création par POST, modification par PATCH ; aucune suppression physique des notes, paiements et décisions (une annulation est un POST motivé).
+- Lecture par GET, création par POST, modification par PATCH ; aucune suppression physique des notes, paiements, décisions, requêtes et notifications (une annulation est un POST motivé).
 - Les actions de cycle de vie sont des sous-ressources explicites : `POST /sessions/{id}/lever-anonymat`, `/calculer`, `/publier`, `/verrouiller`, `/rouvrir`.
 - Toute écriture sensible exige un champ `motif` lorsqu'elle corrige une valeur existante.
 - Concurrence : chaque ressource modifiable porte un numéro de version ; une modification sur une version périmée est refusée (409), ce qui évite d'écraser la saisie d'un collègue.

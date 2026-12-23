@@ -57,6 +57,9 @@ describe('C10 : aucune suppression physique par le rôle applicatif', () => {
     'dossier_preinscription',
     'historique_etat_session',
     'demande_correction',
+    'requete',
+    'notification',
+    'notification_lecture',
   ])('un DELETE sur %s échoue', async (table) => {
     expect(await codeErreur(`DELETE FROM ${table}`)).toBe(DROIT_REFUSE);
   });

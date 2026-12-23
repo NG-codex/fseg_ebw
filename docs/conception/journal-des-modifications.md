@@ -13,6 +13,11 @@ Format d'une entrée :
 - Décision : DA-xx (si une décision d'architecture est prise ou modifiée).
 ```
 
+## 2026-12-23 - Requêtes et notifications protégées contre la suppression physique (C10, invariant 1)
+- Quoi : migration `20261223700000_requetes_sans_suppression` qui retire DELETE et TRUNCATE au rôle applicatif `fseg_app` sur `requete`, `notification` et `notification_lecture`, comme pour les notes, paiements et décisions ; trois cas ajoutés au test `test/base/droits-base.spec.ts` (C10).
+- Pourquoi : demande de l'utilisateur du 23/12/2026 : une requête se clôt par un traitement motivé et une notification est marquée lue, aucune n'est jamais effacée. Aucun code ne les supprimait ; la base l'interdit désormais.
+- Sections du dossier mises à jour : § 8 (conventions de l'API : aucune suppression physique) ; partie 60 (C10) ; état d'avancement (I3-04).
+
 ## 2026-12-23 - Intégration continue renforcée : textes bilingues et migrations conformes au schéma (§ 12.3)
 - Quoi : (1) script racine `i18n:verifier` (`scripts/ci/verifier-i18n.mjs`), joué par l'étape Qualité qui l'attendait déjà (`--if-present`) : mêmes clés dans `fr.json` et `en.json`, aucun texte vide, et toute clé écrite en toutes lettres dans le code de l'API, de l'interface et des contrats (`t('…')`, `i18nKey`, `cle:`) présente dans les catalogues (feuille, racine de pluriel ou sous-arbre) ; un préfixe complété à l'exécution se marque `i18n:ignorer` avec sa raison (un cas : `imports.parametrage`). (2) Script racine `db:verifier` (`prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code`) et étape du travail « Tests de l'API » juste après les migrations : la base jetable migrée doit correspondre exactement à `schema.prisma`, ce qui refuse une migration écrite à la main qui oublie ou dépasse le schéma.
 - Pourquoi : demande de l'utilisateur du 23/12/2026 de renforcer l'intégration continue avant de fusionner en une fois les lots de la matinée ; la nuit, des clés de traduction manquaient à l'écran sans qu'aucun contrôle ne le voie (correction #35), et plusieurs lots écrivent leurs migrations à la main.

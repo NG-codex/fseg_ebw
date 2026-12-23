@@ -18,6 +18,7 @@ Format d'une entrée :
 - Pourquoi : demande de l'utilisateur du 23/12/2026 de renforcer l'intégration continue avant de fusionner en une fois les lots de la matinée ; la nuit, des clés de traduction manquaient à l'écran sans qu'aucun contrôle ne le voie (correction #35), et plusieurs lots écrivent leurs migrations à la main.
 - Écarts : le travail « Bout en bout » reste inactif (aucun script `test:e2e`) et `depcruise` n'est pas déclaré (dependency-cruiser n'est pas installé, installation hors ligne seulement).
 - Sections du dossier mises à jour : partie 92 (contrôles Qualité et Tests de l'API) ; `GUIDE-DEVELOPPEMENT.md` (commandes).
+
 ## 2026-12-23 - Publication depuis la liste des sessions pour le responsable de la faculté (É-13 ; F-40, F-76)
 - Quoi : chaque ligne de la liste des sessions d'É-13 dont la session est prête à publier (`actionsPermises` contient `PUBLIER`) porte, pour le droit F-40 V, le bouton « Publier » avec la même confirmation sensible que l'en-tête du suivi (motif obligatoire, mot « PUBLIER »), puis `POST /sessions/{id}/publier` avec la version lue. Le bouton et sa confirmation sont extraits d'`ActionsEtat` dans le composant `BoutonPublier`, partagé par les deux endroits.
 - Pourquoi : le responsable de la faculté (Doyen) voit la liste des sessions (F-76 L) mais pas le suivi (F-28), où se trouvait le seul bouton « Publier » : il ne pouvait pas publier depuis l'interface. L'utilisateur a refusé de lui donner F-28 (23/12/2026).

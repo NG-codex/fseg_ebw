@@ -39,6 +39,7 @@ function session(etat: Session['etat'], overrides: Partial<Session> = {}): Sessi
       { etat: 'ANONYMAT_LEVE', date: '2027-01-20T08:00:00.000Z', par: 'M. Ndongo' },
     ],
     historique: [],
+    modeCalcul: 'PONDERE',
     actionsPermises: ACTIONS[etat] ?? [],
     ...overrides,
   };

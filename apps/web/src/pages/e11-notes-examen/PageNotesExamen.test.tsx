@@ -18,6 +18,7 @@ const session: Session = {
   version: 3,
   frise: [],
   historique: [],
+  modeCalcul: 'PONDERE',
   actionsPermises: [],
 };
 

@@ -182,6 +182,7 @@ function render(droits: Moi['droits'], url = `/sessions/${S}/resultats`) {
         version: 3,
         frise: [],
         historique: [],
+        modeCalcul: 'PONDERE',
         actionsPermises: [],
       },
     ],

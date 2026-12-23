@@ -866,6 +866,14 @@ model Paiement {
 
 // ─────────────────────────── Sessions et évaluations ───────────────────────────
 
+// RG-65 : PONDERE (pourcentages de la maquette, RG-02) ou SIMPLE ((examen + TD) / 2, sans poids).
+enum ModeCalcul {
+  PONDERE
+  SIMPLE
+
+  @@map("mode_calcul")
+}
+
 model Session {
   id                            String          @id @default(uuid())
   anneeId                       String          @map("annee_id")
@@ -873,6 +881,9 @@ model Session {
   semestre                      Int // 1 ou 2
   type                          TypeSession
   etat                          EtatSession     @default(OUVERTE)
+  // RG-65 : calcul de la note finale de matière choisi par le responsable des examens pour toute la session ;
+  // le rattrapage reprend celui de la session normale du semestre (copié à sa création).
+  modeCalcul                    ModeCalcul      @default(PONDERE) @map("mode_calcul")
   version                       Int             @default(1)
   dateLimiteRequetes            DateTime?       @map("date_limite_requetes")
   // Éléments de délibération signés par le jury (rattrapage, RG-10) : référence et copie numérisée archivée

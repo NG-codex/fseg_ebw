@@ -12,6 +12,7 @@ const session = (partiel: Partial<Session>): Session => ({
   version: 1,
   frise: [],
   historique: [],
+  modeCalcul: 'PONDERE',
   actionsPermises: [],
   ...partiel,
 });

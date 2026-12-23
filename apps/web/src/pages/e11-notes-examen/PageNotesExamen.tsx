@@ -21,6 +21,7 @@ import { useDroits } from '../../droits/useDroits';
 import { PageHeader } from '../../layout/PageHeader';
 import { BoutonDemandeCorrection } from '../e30-demandes-correction/BoutonDemandeCorrection';
 import { errorMessage } from '../../api/client';
+import { ModeCalculSession } from '../../components/ModeCalculSession';
 import { BandeauEpreuve } from '../e10-en-tetes/BandeauEpreuve';
 import { ETATS_PERMIS, etatPermis, useEpreuveCourante } from '../e10-en-tetes/useEpreuveCourante';
 import { FenetreCorrections } from './FenetreCorrections';
@@ -209,6 +210,7 @@ export function PageNotesExamen() {
         />
       )}
       {epreuve && <BandeauEpreuve epreuve={epreuve} session={session} anonyme />}
+      <ModeCalculSession mode={session?.modeCalcul} rattrapage={session?.type === 'RATTRAPAGE'} />
 
       {courante.attenteSelection ? (
         <div className={classes.attente}>

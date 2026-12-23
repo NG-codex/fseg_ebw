@@ -273,7 +273,9 @@
     },
     "session": {
       "rattrapage": "The resit session is created from the published normal session.",
-      "anneeCloturee": "The academic year is closed."
+      "anneeCloturee": "The academic year is closed.",
+      "modeCalculRattrapage": "The resit session uses the calculation mode of the normal session: change it on the normal session.",
+      "modeCalculInchange": "The session already uses this calculation mode."
     },
     "programme": {
       "perimetreRequis": "Choose a programme or a year.",
@@ -913,7 +915,19 @@
       "existeDeja": "This session already exists for the academic year.",
       "normaleManquante": "First create the normal session of semester {{n}}.",
       "normaleNonPubliee": "The normal session of semester {{n}} must be published first (current status: “{{etat}}”).",
-      "creee": "Session created."
+      "creee": "Session created.",
+      "modeCalcul": "Final mark calculation",
+      "aideModeRattrapage": "The resit uses the calculation mode of the normal session."
+    },
+    "modeCalcul": {
+      "changer": "Change the calculation mode",
+      "titre": "Change the calculation mode of the session",
+      "nouveau": "New mode",
+      "motif": "Reason for the change",
+      "aideRecalcul": "The session has already been calculated: it will be recalculated right away with this mode (the previous calculation is kept).",
+      "enregistrer": "Change the mode",
+      "change": "Calculation mode changed.",
+      "rattrapage": "The mode is changed on the normal session of the semester."
     },
     "frise": {
       "aria": "Session life cycle",
@@ -1457,6 +1471,19 @@
     "NORMALE": "Regular session",
     "RATTRAPAGE": "Resit session"
   },
+  "modesCalcul": {
+    "PONDERE": "Weighted",
+    "SIMPLE": "Simple average",
+    "titre": "Final mark calculation: {{mode}}",
+    "explication": {
+      "PONDERE": "Each mark counts according to the percentages of the course syllabus (for example 70% exam and 30% tutorial).",
+      "SIMPLE": "The exam mark and the tutorial mark count equally: (exam + tutorial) / 2. A course without tutorials keeps the exam mark."
+    },
+    "exemple": {
+      "PONDERE": "Example: exam 12, tutorial 15 → 0.70 × 12 + 0.30 × 15 = 12.90.",
+      "SIMPLE": "Example: exam 12, tutorial 15 → (12 + 15) / 2 = 13.50."
+    }
+  },
   "gabarit": {
     "nomApplication": "Academic management – FSEG",
     "faculte": "FSEG",
@@ -1979,6 +2006,7 @@
         "SESSION_CREEE": "Session created",
         "SESSION_RATTRAPAGE_CREEE": "Resit session created",
         "CALCUL_EXECUTE": "Results calculated",
+        "SESSION_MODE_CALCUL_CHANGE": "Session calculation mode changed",
         "EDITION_DEFINITIVE": "Final edition",
         "PAIEMENT_ENREGISTRE": "Payment recorded",
         "INSCRIPTION_CREEE": "Registration created"

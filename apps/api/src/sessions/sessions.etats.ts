@@ -181,20 +181,21 @@ export const ACTIONS_SESSION = {
     vers: null,
     routee: false,
   },
-  // Suite du cycle (incrément 3) : déclarée, non routée.
+  // Délibération (RG-10, RG-13) : seulement les sessions de `deliberation.sessions` (le rattrapage) ; décisions
+  // collectives du jury enregistrées puis recalculées par le moteur (deliberation.service.ts).
   EDITER_PV_PROVISOIRE: {
     etats: ['CALCULEE'],
     droit: { fonction: 'F-33', niveau: 'E' },
     vers: 'PV_PROVISOIRE',
-    routee: false,
+    routee: true,
   },
   SAISIR_DECISIONS: {
     etats: ['PV_PROVISOIRE', 'DELIBEREE'],
     droit: { fonction: 'F-34', niveau: 'E' },
     vers: null,
-    routee: false,
+    routee: true,
   },
-  DELIBERER: { etats: ['PV_PROVISOIRE'], droit: { fonction: 'F-34', niveau: 'E' }, vers: 'DELIBEREE', routee: false },
+  DELIBERER: { etats: ['PV_PROVISOIRE'], droit: { fonction: 'F-34', niveau: 'E' }, vers: 'DELIBEREE', routee: true },
   // CALCULEE pour une session sans délibération (normale, RG-10), DELIBEREE pour le rattrapage. Une seule étape, au
   // droit qui valide (F-40 V, responsable de la faculté) ; retenues de RG-30 créées dans la même transaction.
   PUBLIER: {

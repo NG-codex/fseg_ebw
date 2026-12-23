@@ -7,6 +7,7 @@ import { ErreurApi } from '../commun/erreurs.js';
 import { CopiesController } from '../evaluations/copies.controller.js';
 import { EpreuvesController } from '../evaluations/epreuves.controller.js';
 import { NotesTdController } from '../notes-td/notes-td.controller.js';
+import { DeliberationController } from '../resultats/deliberation.controller.js';
 import { ResultatsController } from '../resultats/resultats.controller.js';
 import { SessionsController } from './sessions.controller.js';
 import {
@@ -29,6 +30,9 @@ const ROUTES: Record<string, [object, string]> = {
   CHANGER_MODE_CALCUL: [ResultatsController, 'changerModeCalcul'],
   CREER_RATTRAPAGE: [ResultatsController, 'creerRattrapage'],
   PUBLIER: [ResultatsController, 'publier'],
+  EDITER_PV_PROVISOIRE: [DeliberationController, 'pvProvisoire'],
+  SAISIR_DECISIONS: [DeliberationController, 'decider'],
+  DELIBERER: [DeliberationController, 'deliberer'],
   FIXER_INTERVALLE: [EpreuvesController, 'fixerIntervalle'],
   SAISIR_EN_TETE: [EpreuvesController, 'saisirEnTete'],
   SAISIR_PRESENTS: [EpreuvesController, 'saisirPresents'],

@@ -4,35 +4,26 @@ import { ActionDesactivee } from '../../components/ActionDesactivee';
 import { Icon } from '../../components/Icon';
 import { useDroits } from '../../droits/useDroits';
 import { BoutonPublier } from './BoutonPublier';
+import { BoutonPvProvisoire } from './BoutonPvProvisoire';
 import { RAISON_A_VENIR } from './sessionRules';
 import classes from './suivi.module.css';
 import { useRaison } from './useRaison';
 
 /**
  * State actions of the header of É-13 (mockup V31): provisional report, publication, locking. Publication is served
- * (F-40 V, one step, sensitive confirmation with a motif and the typed word, `BoutonPublier`); the provisional report
- * and locking are declared in the state table of the server but not yet served: each is shown with its right, disabled
- * with that reason. The provisional report exists only for a resit (RG-10).
+ * (F-40 V, one step, sensitive confirmation with a motif and the typed word, `BoutonPublier`), as is the provisional
+ * report (`BoutonPvProvisoire`, F-33 E, resit only, RG-10); locking is declared in the state table of the server but
+ * not yet served: shown with its right, disabled with that reason.
  */
 export function ActionsEtat({ session }: { session: Session | undefined }) {
   const { t } = useTranslation();
   const { can } = useDroits();
   const traduire = useRaison();
   const raison = traduire(RAISON_A_VENIR);
-  // A normal session is published right after the calculation: no provisional report (RG-10).
-  const raisonPv = session?.type === 'NORMALE' ? traduire({ cle: 'e13.raisons.normaleSansDeliberation' }) : raison;
 
   return (
     <>
-      {can('F-33', 'E') && (
-        <ActionDesactivee
-          reason={raisonPv}
-          className={classes.bouton}
-          leftSection={<Icon name="description" size={18} />}
-        >
-          {t('e13.actions.pvProvisoire')}
-        </ActionDesactivee>
-      )}
+      <BoutonPvProvisoire session={session} />
       {can('F-40', 'V') && <BoutonPublier session={session} className={classes.bouton} />}
       {can('F-36', 'V') && (
         <ActionDesactivee

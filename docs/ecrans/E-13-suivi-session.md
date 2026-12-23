@@ -40,7 +40,7 @@ Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, ti
 Écrans `/sessions` (liste, création) et `/sessions/{id}` (suivi) branchés sur les routes servies : `GET /sessions`, `POST /sessions`, `GET /sessions/{id}`, `GET /sessions/{id}/suivi`, `POST /sessions/{id}/calculer`, `POST /sessions/{id}/rattrapage`. Les actions proposées suivent `Session.actionsPermises` ; les états hors sujet d'une session normale (PV provisoire, délibérée) sont grisés dans la frise.
 
 Écarts avec la fiche, la maquette et le serveur :
-- « Éditer le PV provisoire », « Verrouiller » et « Rouvrir » n'ont pas encore de route : boutons visibles mais désactivés, avec la raison « disponible dans une prochaine version ». « Publier » est servi depuis le 23/12/2026 (voir plus bas) ; « Valider la publication » n'existe plus.
+- « Verrouiller » et « Rouvrir » n'ont pas encore de route : boutons visibles mais désactivés, avec la raison « disponible dans une prochaine version ». « Éditer le PV provisoire » est servi depuis le 23/12/2026 (`POST /sessions/{id}/pv-provisoire`, F-33 E, confirmation sensible avec motif) : actif pour une session de rattrapage calculée, désactivé avec sa raison sinon (session normale : pas de délibération, RG-10). « Publier » est servi depuis le 23/12/2026 (voir plus bas) ; « Valider la publication » n'existe plus.
 - Pas de champ `dateLimiteRequetes` sur la session : la colonne « Date limite des requêtes » de la liste est retirée.
 - Complétude : pas de formation par épreuve ni d'anonymat par épreuve dans `SuiviSession` ; la colonne « Anonymat » est déduite de l'état de la session (levé à partir de ANONYMAT_LEVE).
 

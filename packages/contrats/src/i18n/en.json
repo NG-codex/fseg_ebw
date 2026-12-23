@@ -290,7 +290,8 @@
       "rattrapage": "The resit session is created from the published normal session.",
       "anneeCloturee": "The academic year is closed.",
       "modeCalculRattrapage": "The resit session uses the calculation mode of the normal session: change it on the normal session.",
-      "modeCalculInchange": "The session already uses this calculation mode."
+      "modeCalculInchange": "The session already uses this calculation mode.",
+      "deliberationNonPrevue": "This session is not deliberated (rule set): publish it directly after the calculation."
     },
     "programme": {
       "perimetreRequis": "Choose a programme or a year.",
@@ -411,6 +412,10 @@
       "nonAutomatique": "This request is corrected through the curriculum or institution screens: make the correction, then mark it as done.",
       "demandeurSeul": "Only the author of the request can cancel it.",
       "pvDefinitif": "The final report of the session has been issued: corrections now go through student requests."
+    },
+    "deliberation": {
+      "champRequis": "Fill in this field of the jury decision.",
+      "bornes": "The lower bound must be smaller than the upper bound."
     }
   },
   "imports": {

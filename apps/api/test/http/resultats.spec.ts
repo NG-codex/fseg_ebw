@@ -798,7 +798,7 @@ describe('É-25 résultats retenus (RG-30, F-62) : liste, levée manuelle motiv�
     });
     const journal = await db.journalAudit.findMany({ where: { objetId: d.id, action: 'RETENUE_LEVEE' } });
     expect(journal).toHaveLength(1);
-    await post('/retenues/00000000-0000-4000-8000-000000000000/lever', 'rf', { motif: 'Essai' }).expect(404);
+    await post('/retenues/00000000-0000-4000-8000-000000000000/lever', 'rf', { motif: 'Essai de levée' }).expect(404);
   });
 
   it('DA-65 : un moratoire validé à l’échéance passée est affiché EXPIRE ; sa retenue reste active', async () => {

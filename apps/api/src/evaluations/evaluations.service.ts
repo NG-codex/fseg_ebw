@@ -25,6 +25,8 @@ import {
   type Epreuve as EpreuveVue,
   type InscritEpreuve,
   type Intervalle,
+  type AlerteEpreuve,
+  type CibleRenvoi,
   type PresentsSaisie,
   type SaisieNote,
   type VueNotes,
@@ -43,6 +45,7 @@ import { SessionsService } from '../sessions/sessions.service.js';
 import {
   aSaisiDesNotes,
   aVuLaCorrespondance,
+  alertesEpreuve,
   CORRESPONDANCE_CONSULTEE,
   ecartPresents,
   horsPlage,
@@ -78,15 +81,10 @@ interface NoteLue {
 const separation = () => new ErreurApi(403, 'SEPARATION_ANONYMAT');
 const epreuveControlee = () => new ErreurApi(409, 'ETAT_INVALIDE', { cle: 'erreurs.epreuve.controlee' });
 const copieAnnulee = () => new ErreurApi(409, 'ETAT_INVALIDE', { cle: 'erreurs.copie.annulee' });
-// Fin de saisie des en-têtes (RG-56, écart bloquant) : nombre de présents saisi et égal aux copies non annulées.
-function verifierPresents(presents: number | null, copies: number): void {
+// Fin de saisie des en-têtes (RG-56, RG-59) : le nombre d'émargés doit être saisi ; un écart avec les copies n'est
+// plus qu'une alerte (décision de l'utilisateur du 23/12/2026).
+function verifierPresents(presents: number | null): void {
   if (presents === null) throw erreurs.regleMetier('erreurs.epreuve.presentsNonSaisis', undefined, 'nombrePresents');
-  if (presents !== copies)
-    throw erreurs.regleMetier(
-      'erreurs.epreuve.ecartPresentsCopies',
-      { presents, copies, ecart: copies - presents },
-      'nombrePresents',
-    );
 }
 const estDoublon = (e: unknown) => e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002';
 
@@ -147,7 +145,7 @@ export class EvaluationsService {
     await this.ecrireEpreuve(id, 'TERMINER_EN_TETES', version, async (tx, e) => {
       if (e.notesValidees) throw epreuveControlee();
       const copies = await tx.copie.count({ where: { epreuveId: e.id, annulee: false } });
-      verifierPresents(e.nombrePresents, copies);
+      verifierPresents(e.nombrePresents);
       const le = new Date();
       const liste = await this.editions.commanderListeControle(tx, 'LISTE_ANONYMATS', e.id, le);
       return {
@@ -164,6 +162,9 @@ export class EvaluationsService {
     await this.prisma.client.$transaction(async (tx) => {
       const { epreuve: e } = await this.ouvrirEpreuve(tx, id, 'SAISIR_PRESENTS', d.version);
       if (e.notesValidees) throw epreuveControlee();
+      // RG-59 : la présence fait foi ; corrigée tant que l'opérateur n'a pas validé sa saisie, ensuite seulement après
+      // un renvoi en saisie par le responsable des examens.
+      if (e.enTetesTerminesLe) throw new ErreurApi(409, 'ETAT_INVALIDE', { cle: 'erreurs.epreuve.presentsValides' });
       const avant = e.nombrePresents === null ? null : { nombre: e.nombrePresents, reference: e.referencePresents };
       const apres = { nombre: d.nombre, reference: d.reference ?? null };
       if (avant?.nombre === apres.nombre && avant.reference === apres.reference) return; // rien ne change
@@ -250,6 +251,48 @@ export class EvaluationsService {
     return this.lireEpreuve(id);
   }
 
+  // Renvoi en saisie d'un opérateur (RG-60) : le responsable des examens rouvre la saisie des en-têtes ou celle des
+  // notes d'une épreuve (fin de saisie, pointage et contrôle effacés), avec un motif ; l'autre opérateur garde sa
+  // validation. Une session CONTROLEE revient en SAISIE. Journalisé dans la transaction (invariant 2).
+  async renvoyerOperateur(id: string, cible: CibleRenvoi, motif: string, version?: number): Promise<EpreuveVue> {
+    await this.prisma.client.$transaction(async (tx) => {
+      const { session, epreuve: e } = await this.ouvrirEpreuve(tx, id, 'RENVOYER_OPERATEUR', version);
+      if (e.anonymatLeve) throw new ErreurApi(409, 'ETAT_INVALIDE', { cle: 'erreurs.epreuve.anonymatDejaLeve' });
+      const termine = cible === 'EN_TETES' ? e.enTetesTerminesLe : e.notesTermineesLe;
+      if (!termine) throw erreurs.regleMetier('erreurs.epreuve.renvoiSansValidation');
+      const data: Prisma.EpreuveUpdateManyMutationInput =
+        cible === 'EN_TETES'
+          ? {
+              enTetesTerminesLe: null,
+              enTetesTerminesParId: null,
+              associationsPointeesLe: null,
+              associationsPointeesParId: null,
+              referencePointageAssociations: null,
+            }
+          : { notesTermineesLe: null, notesTermineesParId: null, notesPointeesLe: null, notesPointeesParId: null };
+      const n = await tx.epreuve.updateMany({
+        where: { id, version: e.version },
+        data: {
+          ...data,
+          notesValidees: false,
+          notesValideesParId: null,
+          notesValideesLe: null,
+          version: { increment: 1 },
+        },
+      });
+      if (n.count === 0) throw erreurs.versionPerimee();
+      if (session.etat === 'CONTROLEE') await this.sessions.changerEtat(tx, session, 'RENVOYER_OPERATEUR', motif, true);
+      await this.audit.ecrire(tx, {
+        action: cible === 'EN_TETES' ? 'EPREUVE_EN_TETES_RENVOYES' : 'EPREUVE_NOTES_RENVOYEES',
+        objet: 'Epreuve',
+        objetId: id,
+        ancienneValeur: { termineLe: termine, controlee: e.notesValidees },
+        motif,
+      });
+    });
+    return this.lireEpreuve(id);
+  }
+
   // ── Vues des copies
 
   // GET /epreuves/{id}/copies (F-20 L) : vue complète pour le droit de contrôle (F-20 V), sinon numéros seuls.
@@ -311,6 +354,7 @@ export class EvaluationsService {
         notees: lignes.filter((l) => l.note !== null).length,
         absentes: lignes.filter((l) => l.absent).length,
         sansNote: lignes.filter((l) => l.version === 0).length,
+        emarges: e.nombrePresents,
       },
       copies: lignes,
     });
@@ -360,6 +404,9 @@ export class EvaluationsService {
       return await this.prisma.client.$transaction(async (tx) => {
         const { session, epreuve } = await this.ouvrirEpreuve(tx, epreuveId, 'SAISIR_EN_TETE');
         if (epreuve.notesValidees) throw epreuveControlee();
+        // RG-59 : aucun en-tête avant le nombre d'émargés de la feuille de présence.
+        if (epreuve.nombrePresents === null)
+          throw erreurs.regleMetier('erreurs.epreuve.presentsAvantEnTete', undefined, 'nombrePresents');
         if (await aSaisiDesNotes(tx, epreuve.id, this.auteur())) throw separation();
         const pris = await tx.copie.findFirst({
           where: { epreuveId, numeroAnonymat: d.numeroAnonymat, annulee: false },
@@ -950,6 +997,14 @@ export class EvaluationsService {
         ? { ...pointage(e.notesPointeesLe, e.notesPointeesParId), referenceFicheReport: e.referenceFicheReport }
         : null,
       anonymatLeve: e.anonymatLeve,
+      alertes: alertesEpreuve(e.nombrePresents, actives),
+      levee: e.anonymatLeve
+        ? {
+            le: e.anonymatLeveLe?.toISOString() ?? null,
+            motif: e.motifLevee,
+            alertes: (Array.isArray(e.alertesLevee) ? e.alertesLevee : []) as AlerteEpreuve[],
+          }
+        : null,
       listesControle: { enTetes: listeEnTetes, notes: listeNotes },
       version: e.version,
     };

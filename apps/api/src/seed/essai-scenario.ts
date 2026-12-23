@@ -407,6 +407,12 @@ async function enTetes(
   const ordre = [...numeros].sort(([a], [b]) => (a === intrus ? -1 : b === intrus ? 1 : 0));
   const aSaisir = ordre.slice(0, etape === 'partiel' ? Math.ceil(composent.length * 0.6) : undefined);
   let crees = 0;
+  // RG-59 : le nombre d'émargés de la feuille de présence est saisi avant tout en-tête.
+  if (aSaisir.some(([, numero]) => !existants.has(numero)))
+    await api.put(ose, `/epreuves/${e.id}/presents`, {
+      nombre: aSaisir.length + existants.size,
+      reference: `EMARGEMENT S${e.semestre}-${e.codeMatiere}`,
+    });
   for (const [matricule, numero] of aSaisir) {
     if (existants.has(numero)) continue;
     await api.post(ose, `/epreuves/${e.id}/copies`, { numeroAnonymat: numero, matricule });

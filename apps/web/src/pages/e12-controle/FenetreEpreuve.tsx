@@ -3,7 +3,8 @@ import { Button, TextInput } from '@mantine/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { estDetaillee, useCopies, usePointageNotes } from '../../api/evaluations';
+import { estDetaillee, useCopies, usePointageNotes, useRenvoyerOperateur } from '../../api/evaluations';
+import { ConfirmationSensible } from '../../components/ConfirmationSensible';
 import { ActionDesactivee } from '../../components/ActionDesactivee';
 import { Banner } from '../../components/Banner';
 import { FenetreDetail } from '../../components/FenetreDetail';
@@ -61,6 +62,8 @@ export function FenetreEpreuve({
   const [reference, setReference] = useState('');
   const [tente, setTente] = useState(false);
   const [confirmerLevee, setConfirmerLevee] = useState(false);
+  const [renvoiCible, setRenvoiCible] = useState<'EN_TETES' | 'NOTES' | null>(null);
+  const renvoyerOperateur = useRenvoyerOperateur(epreuve);
   const [levee, setLevee] = useState<{
     epreuveId: string;
     resultat: LeveeAnonymatResultat['epreuves'][number] | undefined;
@@ -128,6 +131,25 @@ export function FenetreEpreuve({
                 ]}
               />
             )}
+            {/* RG-60: the operator concerned is sent back to entry, the other keeps their validation. */}
+            {ouvert && can('F-25', 'V') && epreuve.enTetesTermines && (
+              <Button
+                variant="default"
+                leftSection={<Icon name="undo" size={18} />}
+                onClick={() => setRenvoiCible('EN_TETES')}
+              >
+                {t('e12.renvoiOperateur.enTetes')}
+              </Button>
+            )}
+            {ouvert && can('F-25', 'V') && epreuve.notesTerminees && (
+              <Button
+                variant="default"
+                leftSection={<Icon name="undo" size={18} />}
+                onClick={() => setRenvoiCible('NOTES')}
+              >
+                {t('e12.renvoiOperateur.notes')}
+              </Button>
+            )}
             {epreuve.controlee && !epreuve.anonymatLeve && (
               <Button variant="default" leftSection={<Icon name="undo" size={18} />} onClick={onRenvoyer}>
                 {t('e12.actions.renvoyer')}
@@ -154,6 +176,9 @@ export function FenetreEpreuve({
           </>
         }
       >
+        {!!epreuve.alertes?.length && !epreuve.anonymatLeve && (
+          <Banner tone="warning">{epreuve.alertes.map((a) => t(`alertesEpreuve.${a}`)).join(' ')}</Banner>
+        )}
         {resultatLevee && (
           <Banner tone="success" icon="lock_open" title={t('e12.leveeMatiere.resultatTitre')}>
             {[
@@ -314,6 +339,30 @@ export function FenetreEpreuve({
           </table>
         )}
       </FenetreDetail>
+      {renvoiCible && (
+        <ConfirmationSensible
+          opened
+          onClose={() => setRenvoiCible(null)}
+          title={`${t('e12.renvoiOperateur.titre')} – ${epreuve.codeMatiere}`}
+          consequences={t('e12.renvoiOperateur.aide')}
+          confirmLabel={t(renvoiCible === 'EN_TETES' ? 'e12.renvoiOperateur.enTetes' : 'e12.renvoiOperateur.notes')}
+          confirmIcon="undo"
+          requireMotif
+          submitting={renvoyerOperateur.isPending}
+          error={renvoyerOperateur.error}
+          onConfirm={(motif) =>
+            renvoyerOperateur.mutate(
+              { cible: renvoiCible, motif },
+              {
+                onSuccess: () => {
+                  setRenvoiCible(null);
+                  notifySuccess(t('e12.renvoiOperateur.fait'));
+                },
+              },
+            )
+          }
+        />
+      )}
       <ConfirmationLeveeMatiere
         epreuve={epreuve}
         opened={confirmerLevee && blocageLevee === null}

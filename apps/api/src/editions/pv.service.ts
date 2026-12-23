@@ -281,7 +281,12 @@ export class PvService {
       // moyennes de la matière des étudiants du niveau notés, répartition par tranches (RG-28).
       derniere.bilan = this.bilan(stat, principales, langue);
       derniere.imprimes = nonPublies;
-      derniere.observations = observationsPv([{ codeMatiere: m.code }]);
+      derniere.observations = observationsPv(
+        await this.prisma.client.epreuve.findMany({
+          where: { sessionId: s.id, codeMatiere: m.code },
+          select: { codeMatiere: true, motifLevee: true, alertesLevee: true },
+        }),
+      );
       sections.push({
         titre: t('editions.pv.repartition'),
         feuille: t('editions.pv.feuilleTranches', { code: m.code }),

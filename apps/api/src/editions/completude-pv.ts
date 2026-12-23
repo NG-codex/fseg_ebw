@@ -81,9 +81,15 @@ export async function manquesPvTd(db: Db, matieres: MatierePvBase[], langue: Lan
   return manques;
 }
 
-// Zone « Observations » en bas d'un PV : motifs des levées d'anonymat faites malgré une alerte (circuit de validation
-// du lot 2, décision de l'utilisateur du 23/12/2026). Ce motif n'est pas encore enregistré sur l'épreuve : les appelants
-// ne le passent pas et la liste reste vide ; quand l'épreuve le portera, il suffit de le lire et de le passer ici.
-export function observationsPv(epreuves: { codeMatiere: string; motifLeveeAlerte?: string | null }[]): string[] {
-  return epreuves.flatMap((e) => (e.motifLeveeAlerte ? [`${e.codeMatiere} : ${e.motifLeveeAlerte}`] : []));
+// Zone « Observations » en bas d'un PV : motif d'une levée d'anonymat faite malgré une alerte (RG-60, décision de
+// l'utilisateur du 23/12/2026), enregistré sur l'épreuve (`motifLevee`, `alertesLevee`). Une levée sans alerte
+// n'imprime rien.
+export function observationsPv(
+  epreuves: { codeMatiere: string; motifLevee: string | null; alertesLevee: unknown }[],
+): string[] {
+  return epreuves.flatMap((e) =>
+    e.motifLevee && Array.isArray(e.alertesLevee) && e.alertesLevee.length > 0
+      ? [`${e.codeMatiere} : ${e.motifLevee}`]
+      : [],
+  );
 }

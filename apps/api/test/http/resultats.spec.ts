@@ -467,12 +467,13 @@ describe('RESULTATS_MATIERE : PV des notes par matière (cartouche complet, tran
       await post('/editions', compte, {
         type: 'RESULTATS_MATIERE',
         parametres: { session: sessionId, matiere: m.RM1 },
+        format: 'xlsx',
       }).expect(202);
   });
 
   it('RG-64 : PV des notes de TD refusé tant que les notes ne sont pas toutes saisies et validées', async () => {
     const demande = (compte: string, parametres: object) =>
-      post('/editions', compte, { type: 'PV_NOTES_TD', parametres });
+      post('/editions', compte, { type: 'PV_NOTES_TD', parametres, format: 'xlsx' });
     const refus = await demande('re', { matiere: m.RM2 }).expect(409);
     expect(refus.body.code).toBe('PV_INCOMPLET');
     expect(refus.body.params.manques).toEqual([
@@ -496,7 +497,7 @@ describe('RESULTATS_MATIERE : PV des notes par matière (cartouche complet, tran
     });
     await demande('ose', { matiere: m.RM1 }).expect(403);
     const r = await demande('gs', { matiere: m.RM1 }).expect(202);
-    expect((await attendre(r.body.tacheId)).etat).toBe('TERMINEE');
+    expect(await attendre(r.body.tacheId)).toMatchObject({ etat: 'TERMINEE' });
   });
 
   it('UE en Excel : un PV par matière, cartouche complet, tableau, répartition par tranches à la fin', async () => {

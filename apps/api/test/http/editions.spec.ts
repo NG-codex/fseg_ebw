@@ -99,14 +99,16 @@ const valeurs = (f: ExcelJS.Worksheet) => {
 };
 
 describe('É-17 catalogue et droits par type (critère 3)', () => {
-  it('le gestionnaire de scolarité voit les trois listes, la feuille de présence et le relevé de notes, avec leurs paramètres déclarés', async () => {
+  it('le gestionnaire de scolarité voit les trois listes, la feuille de présence, le relevé de notes et les PV des notes, avec leurs paramètres déclarés', async () => {
     const r = await http().get('/api/v1/editions/catalogue').set('Cookie', cookies.GS!).expect(200);
     expect(r.body.map((e: { type: string }) => e.type).sort()).toEqual([
       'FEUILLE_PRESENCE',
       'LISTE_AUTORISES',
       'LISTE_ETUDIANTS',
       'LISTE_PAIEMENTS',
+      'PV_NOTES_TD', // F-41 E (23/12/2026)
       'RELEVE_NOTES',
+      'RESULTATS_MATIERE', // F-41 E (23/12/2026)
     ]);
     const autorises = r.body.find((e: { type: string }) => e.type === 'LISTE_AUTORISES');
     expect(autorises).toMatchObject({ fonction: 'F-43', formats: ['pdf', 'xlsx'], libelle: 'Autorisés à composer' });

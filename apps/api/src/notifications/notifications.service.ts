@@ -83,9 +83,12 @@ export class NotificationsService {
       .map(([fonction, niveaux]) => ({ fonction, niveau: { in: niveaux } }));
     return {
       moi,
+      // « Pas les siennes » : une notification sans auteur reste visible (NOT seul exclurait les NULL en SQL).
       filtre: {
-        OR: [{ destinataireId: moi }, ...parDroit],
-        NOT: { creeParId: moi },
+        AND: [
+          { OR: [{ destinataireId: moi }, ...parDroit] },
+          { OR: [{ creeParId: null }, { NOT: { creeParId: moi } }] },
+        ],
       },
     };
   }

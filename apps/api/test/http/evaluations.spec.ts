@@ -187,6 +187,12 @@ describe('I2-02 sessions et épreuves (É-13)', () => {
 });
 
 describe('I2-04 en-têtes de copies (É-10, RG-39)', () => {
+  // RG-59 : le nombre d'émargés de la feuille de présence est saisi avant tout en-tête.
+  beforeAll(async () => {
+    for (const code of ['MA1', 'MB3', 'MCOM'])
+      await put(`/epreuves/${ep[code]}/presents`, 'ose', { nombre: 0 }).expect(200);
+  });
+
   it('critère 5 : plage 0401–0542 → effectif 142 ; plage d’une formation étrangère refusée', async () => {
     await put(`/epreuves/${ep.MA1}/intervalle`, 'ose', { debut: '0542', fin: '0401' }).expect(400);
     const r = await put(`/epreuves/${ep.MA1}/intervalle`, 'ose', { debut: '0401', fin: '0542' }).expect(200);
@@ -432,7 +438,8 @@ describe('I2-05 notes par anonymat (É-11) et séparation', () => {
     expect(Object.keys(r.body).sort()).toEqual(['compteurs', 'contexte', 'copies']);
     for (const x of r.body.copies)
       expect(Object.keys(x).sort()).toEqual(['absent', 'id', 'note', 'numeroAnonymat', 'version']);
-    expect(r.body.compteurs).toEqual({ copies: 4, notees: 0, absentes: 0, sansNote: 4 });
+    // RG-59 : l'opérateur des notes voit le nombre d'émargés (un nombre, aucun nom).
+    expect(r.body.compteurs).toEqual({ copies: 4, notees: 0, absentes: 0, sansNote: 4, emarges: 0 });
     sansIdentite(r.body);
     sansIdentite((await get(`/sessions/${sessionId}/epreuves`, 'osn').expect(200)).body);
     sansIdentite((await get(`/epreuves/${ep.MA1}`, 'osn').expect(200)).body);
@@ -552,65 +559,46 @@ describe('I2-06 contrôle, double pointage et levée d’anonymat (É-12, RG-31,
     await post(`/sessions/${sessionId}/controler`, 'osn').expect(403);
   });
 
-  it('RG-56 : nombre de présents saisi par l’opérateur des en-têtes, écart bloquant à la fin de saisie', async () => {
+  it('RG-56, RG-59, RG-60 : émargés avant les en-têtes, écart signalé sans bloquer, renvoi en saisie motivé', async () => {
     const chemin = `/epreuves/${ep.MB3}`;
     const copies = (await get(chemin, 're').expect(200)).body.compteurs.copies as number;
-    // Vue : rien de saisi, écart inconnu.
-    const avant = await get(chemin, 'ose').expect(200);
-    expect(avant.body.presents).toBeNull();
-    expect(avant.body.compteurs).toMatchObject({ presents: null, ecart: null });
-    // Sans nombre de présents : fin de saisie refusée.
+    // RG-59 : sans nombre d'émargés, aucun en-tête n'est accepté.
+    await db.epreuve.update({ where: { id: ep.MB3 }, data: { nombrePresents: null } });
+    const sansEmarges = await post(`${chemin}/copies`, 'ose', { numeroAnonymat: '0999', matricule: jeu.inconnu });
+    expect(sansEmarges.body).toMatchObject({ code: 'REGLE_METIER', champ: 'nombrePresents' });
     const sans = await post(`${chemin}/terminer-en-tetes`, 'ose').expect(422);
     expect(sans.body).toMatchObject({ code: 'REGLE_METIER', champ: 'nombrePresents' });
-    expect(sans.body.message).toContain('Saisissez le nombre de présents');
     // Droit F-20 E : l'opérateur des notes reçoit 403 ; nombre négatif ou décimal refusé.
     await put(`${chemin}/presents`, 'osn', { nombre: copies }).expect(403);
     await put(`${chemin}/presents`, 'ose', { nombre: -1 }).expect(400);
     await put(`${chemin}/presents`, 'ose', { nombre: 1.5 }).expect(400);
-    // Un présent de plus que de copies : écart -1, fin de saisie refusée avec les nombres.
+    // Un émargé de plus que de copies : écart -1 signalé (alerte), la fin de saisie est acceptée (RG-56 non bloquant).
     const p = await put(`${chemin}/presents`, 'ose', { nombre: copies + 1, reference: 'EM-MB3' }).expect(200);
     expect(p.body.presents).toMatchObject({ nombre: copies + 1, reference: 'EM-MB3' });
-    expect(p.body.presents.saisiPar).toBeTruthy();
-    expect(p.body.presents.saisiLe).toBeTruthy();
     expect(p.body.compteurs).toMatchObject({ copies, presents: copies + 1, ecart: -1 });
-    const ecart = await post(`${chemin}/terminer-en-tetes`, 'ose').expect(422);
-    expect(ecart.body).toMatchObject({
-      code: 'REGLE_METIER',
-      champ: 'nombrePresents',
-      params: { presents: copies + 1, copies, ecart: -1 },
-    });
-    expect(ecart.body.message).toContain('écart de -1');
-    // Version périmée refusée ; nombre égal : fin de saisie acceptée.
+    expect(p.body.alertes).toContain('ECART_PRESENTS_COPIES');
     await put(`${chemin}/presents`, 'ose', { nombre: copies, version: 1 }).expect(409);
-    const egal = await put(`${chemin}/presents`, 'ose', { nombre: copies, reference: 'EM-MB3' }).expect(200);
-    expect(egal.body.compteurs).toMatchObject({ presents: copies, ecart: 0 });
     const t = await post(`${chemin}/terminer-en-tetes`, 'ose').expect(200);
     expect(t.body.enTetesTermines).not.toBeNull();
-    // Le même nombre ne change rien ; un nombre corrigé rouvre la saisie des en-têtes, comme un en-tête.
-    expect(
-      (await put(`${chemin}/presents`, 'ose', { nombre: copies, reference: 'EM-MB3' })).body.enTetesTermines,
-    ).not.toBeNull();
-    const rouvert = await put(`${chemin}/presents`, 'ose', { nombre: copies + 2 }).expect(200);
-    expect(rouvert.body.enTetesTermines).toBeNull();
-    expect(rouvert.body.presents.reference).toBeNull();
-    const journal = await db.journalAudit.findMany({
-      where: {
-        objet: 'Epreuve',
-        objetId: ep.MB3,
-        action: { in: ['EPREUVE_PRESENTS_SAISIS', 'EPREUVE_EN_TETES_ROUVERTS'] },
-      },
-      orderBy: { id: 'asc' },
+    // Saisie validée : la présence fait foi, elle ne se corrige plus sans renvoi en saisie (RG-59).
+    const fige = await put(`${chemin}/presents`, 'ose', { nombre: copies }).expect(409);
+    expect(fige.body.code).toBe('ETAT_INVALIDE');
+    // RG-60 : renvoi en saisie de l'opérateur concerné, au droit F-25 V, avec motif.
+    await post(`${chemin}/renvoyer-saisie`, 'osn', { cible: 'EN_TETES', motif: 'Écart avec la feuille' }).expect(403);
+    await post(`${chemin}/renvoyer-saisie`, 're', { cible: 'EN_TETES' }).expect(400);
+    const sansNotes = await post(`${chemin}/renvoyer-saisie`, 're', { cible: 'NOTES', motif: 'Écart avec la feuille' });
+    expect(sansNotes.status).toBe(422);
+    const r = await post(`${chemin}/renvoyer-saisie`, 're', {
+      cible: 'EN_TETES',
+      motif: 'Écart avec la feuille',
+    }).expect(200);
+    expect(r.body.enTetesTermines).toBeNull();
+    const egal = await put(`${chemin}/presents`, 'ose', { nombre: copies, reference: 'EM-MB3' }).expect(200);
+    expect(egal.body.compteurs).toMatchObject({ presents: copies, ecart: 0 });
+    const journal = await db.journalAudit.findFirst({
+      where: { objet: 'Epreuve', objetId: ep.MB3, action: 'EPREUVE_EN_TETES_RENVOYES' },
     });
-    expect(journal.map((j) => j.action)).toEqual([
-      'EPREUVE_PRESENTS_SAISIS',
-      'EPREUVE_PRESENTS_SAISIS',
-      'EPREUVE_EN_TETES_ROUVERTS',
-      'EPREUVE_PRESENTS_SAISIS',
-    ]);
-    expect(journal.at(-1)).toMatchObject({
-      ancienneValeur: { nombre: copies, reference: 'EM-MB3' },
-      nouvelleValeur: { nombre: copies + 2, reference: null },
-    });
+    expect(journal?.motif).toBe('Écart avec la feuille');
   });
 
   it('notes manquantes saisies, fins de saisie enregistrées (RG-53), pointages (RG-31)', async () => {
@@ -656,14 +644,9 @@ describe('I2-06 contrôle, double pointage et levée d’anonymat (É-12, RG-31,
     expect(n.body.notesPointees).toMatchObject({ referenceFicheReport: 'FR-1' });
   });
 
-  it('RG-56 : contrôle refusé pour une épreuve dont le nombre de présents diffère des copies', async () => {
-    // Données antérieures à la règle : écart enregistré malgré la fin de saisie (l'API ne le permet plus).
+  it('RG-56 : un écart émargés / copies ne bloque plus le contrôle ; un nombre non saisi, si', async () => {
     await db.epreuve.update({ where: { id: ep.MA1 }, data: { nombrePresents: 5 } });
-    const r = await post(`/sessions/${sessionId}/controler`, 're', { epreuveId: ep.MA1 }).expect(409);
-    expect(r.body.code).toBe('SAISIE_INCOMPLETE');
-    expect(r.body.params.epreuves).toEqual([
-      expect.objectContaining({ code: 'MA1', presents: 5, copies: 4, ecart: -1, motifs: ['ECART_PRESENTS_COPIES'] }),
-    ]);
+    expect((await get(`/epreuves/${ep.MA1}`, 're').expect(200)).body.alertes).toContain('ECART_PRESENTS_COPIES');
     await db.epreuve.update({ where: { id: ep.MA1 }, data: { nombrePresents: null } });
     const sans = await post(`/sessions/${sessionId}/controler`, 're', { epreuveId: ep.MA1 }).expect(409);
     expect(sans.body.params.epreuves[0].motifs).toEqual(['PRESENTS_NON_SAISIS']);
@@ -760,7 +743,11 @@ describe('I2-06 contrôle, double pointage et levée d’anonymat (É-12, RG-31,
     const seule = await post(`/epreuves/${ep.MCOM}/lever-anonymat`, 're', levee).expect(200);
     expect(seule.body.session.etat).toBe('SAISIE');
     expect(seule.body.epreuves).toEqual([expect.objectContaining({ epreuveId: ep.MCOM, code: 'MCOM' })]);
-    expect((await get(`/epreuves/${ep.MCOM}`, 're').expect(200)).body.anonymatLeve).toBe(true);
+    const leveeVue = (await get(`/epreuves/${ep.MCOM}`, 're').expect(200)).body;
+    expect(leveeVue.anonymatLeve).toBe(true);
+    // RG-60 : motif et alertes du moment conservés sur l'épreuve (zone « Observations » des PV).
+    expect(leveeVue.levee).toMatchObject({ motif: 'Levée de la matière' });
+    expect(Array.isArray(leveeVue.levee.alertes)).toBe(true);
     await post(`/epreuves/${ep.MCOM}/lever-anonymat`, 're', levee).expect(409);
     const renvoi = await post(`/sessions/${sessionId}/renvoyer-saisie`, 're', {
       motif: 'Trop tard pour renvoyer',
@@ -856,6 +843,7 @@ describe('I2-02 table des états : chaque action routée, dans chaque état (per
       RENVOYER_SAISIE: () => post(`/sessions/${id}/renvoyer-saisie`, 're', { motif }),
       LEVER_ANONYMAT: () => post(`/sessions/${id}/lever-anonymat`, 're', { motif, confirmation: 'LEVER' }),
       LEVER_ANONYMAT_EPREUVE: () => post(`/epreuves/${epreuve}/lever-anonymat`, 're', { motif, confirmation: 'LEVER' }),
+      RENVOYER_OPERATEUR: () => post(`/epreuves/${epreuve}/renvoyer-saisie`, 're', { cible: 'EN_TETES', motif }),
       SAISIR_NOTE_TD: () => put(`${td}/${jeu.e.E1.inscriptionId}`, 'cisi', { controleContinu: '10', version: 0 }),
       TERMINER_NOTES_TD: () => post(`${td}/terminer`, 'cisi'),
       IMPORTER_NOTES_TD: null,

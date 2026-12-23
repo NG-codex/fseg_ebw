@@ -145,6 +145,8 @@ describe('É-02 tableau de bord', () => {
     expect(ose.sessions).toEqual([{ id: s.body.id, semestre: 1, type: 'NORMALE', etat: 'OUVERTE', progression: 0 }]);
     expect(carte(await tableau('osn'), 'COPIES_SANS_NOTE')).toBeUndefined();
 
+    // RG-59 : nombre d'émargés avant tout en-tête.
+    await http().put(`/api/v1/epreuves/${mcom}/presents`).set('Cookie', c.ose!).send({ nombre: 6 }).expect(200);
     await http()
       .post(`/api/v1/epreuves/${mcom}/copies`)
       .set('Cookie', c.ose!)

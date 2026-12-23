@@ -179,6 +179,8 @@ describe('I2-04 et I2-06 : listes imprimées en fin de saisie (RG-53, RG-31, DA-
   cas(
     'en-têtes saisis puis « Terminer la saisie » : clôture et commande de la liste E-05 dans la même transaction',
     async () => {
+      // RG-59 : nombre d'émargés saisi avant tout en-tête.
+      await put(`/epreuves/${epreuve}/presents`, 'ose', { nombre: 4, reference: 'EM-0401' }).expect(200);
       await post(`/epreuves/${epreuve}/copies`, 'ose', {
         numeroAnonymat: '0401',
         matricule: jeu.e.E1.matricule,
@@ -192,8 +194,6 @@ describe('I2-04 et I2-06 : listes imprimées en fin de saisie (RG-53, RG-31, DA-
         numeroAnonymat: '0404',
         matricule: jeu.e.E7.matricule,
       }).expect(201);
-      // RG-56 : nombre de présents saisi et égal au nombre de copies avant la fin de saisie.
-      await put(`/epreuves/${epreuve}/presents`, 'ose', { nombre: 4, reference: 'EM-0401' }).expect(200);
       const t = await post(`/epreuves/${epreuve}/terminer-en-tetes`, 'ose').expect(200);
       expect(t.body.enTetesTermines).not.toBeNull();
       expect(t.body.listesControle.notes).toBeNull();

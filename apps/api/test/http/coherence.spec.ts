@@ -168,15 +168,14 @@ describe('RG-58 cohérence des effectifs : droits et forme des réponses', () =>
 
 describe('RG-58 une copie à identifier : l’inscrit manquant est proposé', () => {
   it('dernier en-tête à saisir : le seul inscrit sans en-tête est proposé dès que le nombre de présents est connu', async () => {
-    await enTete('MB3', '0301', jeu.e.E4.matricule);
-    // Sans nombre de présents, rien ne dit qu'il reste un en-tête : E6 est peut-être absent.
-    expect((await coherence('MB3')).identification).toEqual({
-      copiesNonRattachees: 0,
-      enTetesRestants: null,
-      candidats: 1,
-      resolution: 'AUCUNE',
+    // RG-59 : le nombre d'émargés est saisi avant tout en-tête ; sans lui, l'en-tête est refusé.
+    const refus = await post(`/epreuves/${ep.MB3}/copies`, 'ose', {
+      numeroAnonymat: '0301',
+      matricule: jeu.e.E4.matricule,
     });
+    expect([refus.status, refus.body.champ]).toEqual([422, 'nombrePresents']);
     await presents('MB3', 2);
+    await enTete('MB3', '0301', jeu.e.E4.matricule);
     const x = await coherence('MB3');
     expect(x.effectifs).toEqual({ inscrits: 2, solvables: 2, presents: 2, copies: 1, enTetes: 1 });
     expect(etats(x)).toEqual(CONFORMES);
@@ -253,16 +252,17 @@ describe('RG-58 une copie à identifier : l’inscrit manquant est proposé', ()
 
 describe('RG-58 deux copies à identifier ou plus : le responsable des examens tranche', () => {
   it('2 copies sans étudiant : ARBITRAGE ; les candidats sont listés par nom, avec leur autorisation', async () => {
+    await presents('MCOM', 6); // RG-59 : émargés avant tout en-tête
     await enTete('MCOM', '0401', jeu.e.E1.matricule);
     await enTete('MCOM', '0402', jeu.inconnu);
     await enTete('MCOM', '0403', `${jeu.inconnu}B`);
     const x = await coherence('MCOM');
-    expect(x.effectifs).toEqual({ inscrits: 6, solvables: 5, presents: null, copies: 3, enTetes: 1 });
+    expect(x.effectifs).toEqual({ inscrits: 6, solvables: 5, presents: 6, copies: 3, enTetes: 1 });
     expect(etats(x)).toMatchObject({ SOLVABLES_INSCRITS: 'CONFORME', EN_TETES_COPIES: 'ALERTE' });
     expect(ecarts(x).EN_TETES_COPIES).toBe(2);
     expect(x.identification).toEqual({
       copiesNonRattachees: 2,
-      enTetesRestants: null,
+      enTetesRestants: 3,
       candidats: 5,
       resolution: 'ARBITRAGE',
     });
@@ -306,6 +306,7 @@ describe('RG-58 deux copies à identifier ou plus : le responsable des examens t
 
 describe('RG-58 séparation des saisies (RG-39, RG-50) et cas limites', () => {
   it('qui a saisi des notes de l’épreuve ne lit pas ses inscrits sans en-tête avant la levée d’anonymat', async () => {
+    await presents('MA1', 1); // RG-59
     await enTete('MA1', '0501', jeu.e.E1.matricule);
     const copie = await db.copie.findFirstOrThrow({ where: { epreuveId: ep.MA1!, numeroAnonymat: '0501' } });
     await put(`/copies/${copie.id}/note`, 'agent', { note: '12', version: 0 }).expect(200);

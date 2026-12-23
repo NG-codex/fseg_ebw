@@ -118,6 +118,14 @@ export const ACTIONS_SESSION = {
     vers: 'SAISIE',
     routee: true,
   },
+  // Renvoi en saisie d'un opérateur (RG-60) : en-têtes ou notes d'une épreuve, avec motif ; la session CONTROLEE
+  // revient en SAISIE (décision de l'utilisateur du 23/12/2026).
+  RENVOYER_OPERATEUR: {
+    etats: ['SAISIE', 'CONTROLEE'],
+    droit: { fonction: 'F-25', niveau: 'V' },
+    vers: 'SAISIE',
+    routee: true,
+  },
   // Levée d'anonymat d'une seule épreuve (matière), dès qu'elle est contrôlée et doublement pointée (décision du chef
   // de produit du 18/12/2026) ; la session passe en ANONYMAT_LEVE avec la dernière épreuve levée.
   LEVER_ANONYMAT_EPREUVE: {

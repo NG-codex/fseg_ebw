@@ -10,9 +10,10 @@ export function presentsEpreuve(e: Epreuve) {
   return { presents, copies: e.compteurs.copies, ecart };
 }
 
-/** Why the header entry cannot be finished on account of the attendance (blocking gap, no motif), or null. */
-export function blocagePresents(e: Epreuve): 'nonSaisis' | 'ecart' | null {
-  const { presents, ecart } = presentsEpreuve(e);
-  if (presents === null) return 'nonSaisis';
-  return ecart !== 0 ? 'ecart' : null;
+/**
+ * Why the header entry cannot be finished on account of the attendance, or null. Since 23/12/2026 (RG-56, RG-59)
+ * only a missing number blocks: a gap with the copies is a warning.
+ */
+export function blocagePresents(e: Epreuve): 'nonSaisis' | null {
+  return presentsEpreuve(e).presents === null ? 'nonSaisis' : null;
 }

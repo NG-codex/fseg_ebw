@@ -62,6 +62,11 @@ Correctifs d'ergonomie (15/12/2026) : l'état d'enregistrement et la première e
 - **Séparation** : qui a consulté la correspondance de l'épreuve reçoit le refus du serveur (`SEPARATION_ANONYMAT`), affiché à la place de la grille.
 - **Liste de contrôle** : « Terminer la saisie » commande la liste au serveur, puis l'écran la télécharge dès qu'elle est produite.
 
+## Émargés (RG-59, 23/12/2026)
+
+- L'opérateur des notes voit le nombre d'émargés de la feuille de présence (`compteurs.emarges` de la vue des notes : un nombre, aucun nom), ou « pas encore saisis ».
+- Si le nombre de notes saisies diffère du nombre d'émargés : alerte, sans blocage.
+
 ## Mode de calcul de la session (RG-65, 23/12/2026)
 
 Le mode de calcul de la session (RG-65) est rappelé sous le bandeau de l'épreuve (`ModeCalculSession`), sans aucune donnée d'identité.

@@ -11,6 +11,7 @@ import {
   PointageAssociationsSchema,
   PointageNotesSchema,
   PresentsSaisieSchema,
+  RenvoiOperateurSchema,
   TerminerSaisieSchema,
   type CoherenceEpreuve,
   type CopieDetaillee,
@@ -165,6 +166,17 @@ export class EpreuvesController {
     @Body(corps(PointageNotesSchema)) d: z.infer<typeof PointageNotesSchema>,
   ): Promise<Epreuve> {
     return this.evaluations.pointerNotes(id, d.referenceFicheReport, d.version);
+  }
+
+  // Renvoi en saisie de l'opérateur concerné (RG-60) : en-têtes ou notes, avec motif.
+  @Post('epreuves/:id/renvoyer-saisie')
+  @Droit('F-25', 'V')
+  @HttpCode(200)
+  renvoyerOperateur(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(corps(RenvoiOperateurSchema)) d: z.infer<typeof RenvoiOperateurSchema>,
+  ): Promise<Epreuve> {
+    return this.evaluations.renvoyerOperateur(id, d.cible, d.motif, d.version);
   }
 
   // Levée d'anonymat d'une seule épreuve (matière) : version de l'épreuve, confirmation « LEVER », motif.

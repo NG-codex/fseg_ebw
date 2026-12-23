@@ -77,9 +77,17 @@
       "reference": "La référence de la décision doit contenir de 3 à 40 caractères.",
       "semestres": "Choisissez au moins un semestre.",
       "montant": "Le montant doit être supérieur à 0.",
-      "echeance": "L'échéance doit suivre la date de décision.",
+      "echeance": "L'échéance doit être une date à venir.",
       "dateFuture": "La date de décision ne peut pas être dans le futur.",
-      "referenceExistante": "Cette référence est déjà enregistrée pour cet étudiant."
+      "referenceExistante": "Cette référence est déjà enregistrée pour cet étudiant.",
+      "session": "Choisissez la session couverte par le moratoire.",
+      "pieces": "Cochez au moins une pièce présente dans le dossier.",
+      "libellePiece": "Le libellé de la pièce doit contenir de 2 à 120 caractères.",
+      "sessionAutreAnnee": "Cette session n'appartient pas à l'année de l'inscription.",
+      "sessionPubliee": "Les résultats de cette session sont déjà publiés : un moratoire n'y a plus d'effet.",
+      "pieceInconnue": "Une des pièces cochées n'existe pas ou n'est plus utilisée : rechargez la liste des pièces.",
+      "demandeExistante": "Cet étudiant a déjà une demande en cours ou un moratoire actif pour cette session.",
+      "echeancePassee": "L'échéance de ce moratoire est passée : il ne peut plus être validé. Refusez-le, puis enregistrez une nouvelle demande."
     },
     "autorisations": {
       "sansJeuRegles": "Aucun jeu de règles validé pour cette année : les seuils ne sont pas définis.",
@@ -2953,18 +2961,18 @@
       "liste": "Décisions de moratoire",
       "compte_one": "{{count}} dossier · Année {{annee}}",
       "compte_other": "{{count}} dossiers · Année {{annee}}",
-      "nouveau": "Nouveau moratoire",
+      "nouveau": "Nouvelle demande",
       "annuler": "Annuler le moratoire",
       "nonValide": "Non validé (la validation revient au responsable de la faculté)",
       "colonnes": {
         "matricule": "Matricule",
         "nom": "Nom",
         "formation": "Formation",
-        "reference": "Réf. décision",
+        "reference": "Référence",
         "date": "Date",
         "echeance": "Échéance",
-        "semestres": "Semestres",
-        "montant": "Montant",
+        "semestres": "Session",
+        "montant": "Montant à atteindre",
         "statut": "Statut",
         "validePar": "Validé par",
         "validation": "Validation"
@@ -2987,11 +2995,16 @@
       },
       "detail": {
         "titre": "Moratoire n° {{reference}}",
-        "valideLe": "{{nom}}, le {{date}}"
+        "valideLe": "{{nom}}, le {{date}}",
+        "demandeLe": "Demande du",
+        "aRecopier": "Référence à recopier sur le dossier papier",
+        "decisionAncienne": "Décision du Doyen (ancienne saisie)",
+        "motifValidation": "Motif de la validation",
+        "motifStatut": "Motif du refus ou de l'annulation"
       },
       "confirmationValider": {
         "titre": "Valider le moratoire n° {{reference}}",
-        "consequences": "{{etudiant}} sera autorisé à composer ({{semestres}}) jusqu'au {{echeance}}, même sans avoir atteint le seuil de paiement. Ses résultats resteront retenus tant que le paiement ne sera pas régularisé.",
+        "consequences": "Vérifiez dans le dossier papier les pièces cochées par la scolarité. Après validation, {{etudiant}} sera autorisé à composer ({{semestres}}) jusqu'au {{echeance}}, même sans avoir atteint le seuil de paiement. Ses résultats resteront retenus tant que le montant à atteindre ne sera pas payé. Le motif de votre décision est conservé.",
         "succes": "Moratoire n° {{reference}} validé."
       },
       "confirmationAnnuler": {
@@ -3019,8 +3032,8 @@
       }
     },
     "nouveau": {
-      "titre": "Nouveau moratoire",
-      "sousTitre": "Décision de délai exceptionnel accordée par le Doyen.",
+      "titre": "Nouvelle demande de moratoire",
+      "sousTitre": "Demande déposée par l'étudiant à la scolarité, avec son dossier papier.",
       "etudiant": "Étudiant",
       "reference": "Référence de la décision du Doyen",
       "date": "Date",
@@ -3031,12 +3044,30 @@
         "s1": "S1",
         "s2": "S2"
       },
-      "montant": "Montant différé (FCFA)",
+      "montant": "Montant à atteindre (FCFA)",
       "motif": "Motif",
-      "succes": "Moratoire n° {{reference}} enregistré. Il reste sans effet tant que le responsable de la faculté ne l'a pas validé."
+      "succes": "Demande n° {{reference}} enregistrée. Recopiez cette référence sur le dossier papier avant de le transmettre au responsable de la faculté.",
+      "session": "Session couverte",
+      "aucuneSession": "Aucune session ouverte pour l'année",
+      "pieces": "Pièces présentes dans le dossier",
+      "piecesAide": "Cochez les pièces que l'étudiant a fournies.",
+      "montantAide": "Droits payés à partir desquels ses résultats seront publiés."
     },
     "erreurs": {
       "echeanceAvantDecision": "L'échéance ne peut pas précéder la date de la décision."
+    },
+    "sessions": {
+      "NORMALE": "Session normale, S{{semestre}}",
+      "RATTRAPAGE": "Rattrapage, S{{semestre}}"
+    },
+    "pieces": {
+      "bouton": "Pièces du dossier",
+      "titre": "Pièces du dossier de moratoire",
+      "aide": "La scolarité coche ces pièces à chaque demande ; le responsable de la faculté vérifie qu'elles sont dans le dossier papier. Une pièce n'est jamais supprimée : désactivez-la.",
+      "aucune": "Aucune pièce paramétrée : la scolarité doit d'abord en ajouter.",
+      "libelle": "Libellé",
+      "libelleEn": "Libellé en anglais",
+      "ajouter": "Ajouter"
     }
   },
   "e09": {

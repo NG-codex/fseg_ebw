@@ -1,9 +1,18 @@
-// Moratoires (RG-29, É-25, F-61) : saisis par la scolarité (E), sans effet avant la validation du responsable de
-// la faculté (V), qui peut aussi les refuser ou les annuler avec un motif. Jamais supprimés ; chaque changement
-// de statut est journalisé dans sa transaction (invariant 2) et vérifie la version lue (invariant 10).
+// Moratoires (RG-29, RG-61, É-25, F-61) : l'étudiant dépose un dossier physique à la scolarité, qui crée la demande
+// (E) : référence attribuée automatiquement (SIGLE-MOR-AAAA-NNNN), pièces cochées dans la liste paramétrée (F-80),
+// montant à atteindre, session couverte, échéance. La demande est sans effet avant la décision du responsable de la
+// faculté (le Doyen, V), qui la valide ou la refuse, toujours avec un motif ; il peut aussi annuler un moratoire
+// validé. Jamais supprimés ; chaque changement de statut est journalisé dans sa transaction (invariant 2) et
+// vérifie la version lue (invariant 10).
 import { Injectable } from '@nestjs/common';
-import type { Moratoire, MoratoireCreation } from '@fseg/contrats';
-import type { Prisma } from '../generated/prisma/client.js';
+import type {
+  Moratoire,
+  MoratoireCreation,
+  PieceMoratoire,
+  PieceMoratoireModification,
+  PieceMoratoireSaisie,
+} from '@fseg/contrats';
+import { Prisma } from '../generated/prisma/client.js';
 import { AuditService } from '../audit/audit.service.js';
 import { contexteCourant } from '../commun/contexte.js';
 import { erreurs } from '../commun/erreurs.js';
@@ -15,10 +24,17 @@ const AVEC_DETAILS = {
   inscription: {
     include: { etudiant: true, formation: { include: { niveau: true, filiere: true, specialite: true } } },
   },
+  session: true,
 } satisfies Prisma.MoratoireInclude;
 type MoratoireDetaille = Prisma.MoratoireGetPayload<{ include: typeof AVEC_DETAILS }>;
 
 type StatutAffiche = Moratoire['statut'];
+type PieceCochee = Moratoire['pieces'][number];
+
+// Verrou consultatif de la numérotation des références de moratoire (deux demandes simultanées, deux numéros).
+const VERROU_REFERENCES_MORATOIRE = 72_026_061;
+// Une demande ne couvre pas une session dont les résultats sont déjà publiés (RG-61).
+const ETATS_FERMES = new Set(['PUBLIEE', 'VERROUILLEE']);
 
 @Injectable()
 export class MoratoiresService {
@@ -52,38 +68,104 @@ export class MoratoiresService {
     return this.avecNoms(lignes);
   }
 
+  // Demande créée par la scolarité (RG-61) : session de l'année de l'inscription, non publiée ; pièces actives du
+  // référentiel ; une seule demande en cours ou active par inscription et par session.
   async creer(inscriptionId: string, d: MoratoireCreation): Promise<Moratoire> {
-    const inscription = await this.prisma.client.inscription.findUnique({ where: { id: inscriptionId } });
-    if (!inscription) throw erreurs.introuvable({ objet: 'Inscription' });
-    const auteur = contexteCourant()!.utilisateurId!;
-    const cree = await this.prisma.client.$transaction(async (tx) => {
-      const existant = await tx.moratoire.findUnique({
-        where: { inscriptionId_referenceDecision: { inscriptionId, referenceDecision: d.referenceDecision } },
-      });
-      if (existant) throw erreurs.regleMetier('erreurs.moratoire.referenceExistante', undefined, 'referenceDecision');
-      const m = await tx.moratoire.create({
-        data: { inscriptionId, ...d, semestres: [...new Set(d.semestres)].sort(), saisiParId: auteur },
-        include: AVEC_DETAILS,
-      });
-      await this.audit.ecrire(tx, {
-        action: 'MORATOIRE_SAISI',
-        objet: 'Moratoire',
-        objetId: m.id,
-        nouvelleValeur: { inscriptionId, ...d },
-      });
-      return m;
+    const inscription = await this.prisma.client.inscription.findUnique({
+      where: { id: inscriptionId },
+      include: { formation: true },
     });
+    if (!inscription) throw erreurs.introuvable({ objet: 'Inscription' });
+    const session = await this.prisma.client.session.findUnique({ where: { id: d.sessionId } });
+    if (!session || session.anneeId !== inscription.formation.anneeId)
+      throw erreurs.regleMetier('erreurs.moratoire.sessionAutreAnnee', undefined, 'sessionId');
+    if (ETATS_FERMES.has(session.etat))
+      throw erreurs.regleMetier('erreurs.moratoire.sessionPubliee', undefined, 'sessionId');
+    const ids = [...new Set(d.pieces)];
+    const pieces = await this.prisma.client.pieceMoratoire.findMany({
+      where: { id: { in: ids }, active: true },
+      orderBy: [{ ordre: 'asc' }, { libelle: 'asc' }],
+    });
+    if (pieces.length !== ids.length) throw erreurs.regleMetier('erreurs.moratoire.pieceInconnue', undefined, 'pieces');
+    const cochees: PieceCochee[] = pieces.map((p) => ({ id: p.id, libelle: p.libelle, libelleEn: p.libelleEn }));
+    const auteur = contexteCourant()!.utilisateurId!;
+    let cree: MoratoireDetaille;
+    try {
+      cree = await this.prisma.client.$transaction(async (tx) => {
+        const enCours = await tx.moratoire.findFirst({
+          where: { inscriptionId, sessionId: session.id, statut: 'ACTIF' },
+        });
+        if (enCours) throw erreurs.regleMetier('erreurs.moratoire.demandeExistante', undefined, 'sessionId');
+        const reference = await this.prochaineReference(tx);
+        const m = await tx.moratoire.create({
+          data: {
+            inscriptionId,
+            reference,
+            sessionId: session.id,
+            semestres: [session.semestre],
+            pieces: cochees,
+            montantAAtteindre: d.montantAAtteindre,
+            echeance: d.echeance,
+            motif: d.motif,
+            saisiParId: auteur,
+          },
+          include: AVEC_DETAILS,
+        });
+        await this.audit.ecrire(tx, {
+          action: 'MORATOIRE_DEMANDE',
+          objet: 'Moratoire',
+          objetId: m.id,
+          nouvelleValeur: {
+            inscriptionId,
+            reference,
+            sessionId: session.id,
+            pieces: cochees.map((p) => p.id),
+            montantAAtteindre: d.montantAAtteindre,
+            echeance: d.echeance,
+          },
+          motif: d.motif,
+        });
+        return m;
+      });
+    } catch (e) {
+      // Index partiel : une autre demande active pour la même session, enregistrée en même temps.
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002')
+        throw erreurs.regleMetier('erreurs.moratoire.demandeExistante', undefined, 'sessionId');
+      throw e;
+    }
     return (await this.avecNoms([cree]))[0]!;
   }
 
-  // Validation par le responsable de la faculté : le moratoire prend effet (RG-29).
-  valider(id: string, version: number): Promise<Moratoire> {
+  // SIGLE-MOR-AAAA-NNNN : sigle de la faculté de la version en vigueur, année de la demande, compteur de l'année.
+  private async prochaineReference(tx: Prisma.TransactionClient): Promise<string> {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(${VERROU_REFERENCES_MORATOIRE})`;
+    const etablissement = await tx.etablissement.findFirst({ where: { enVigueur: true } });
+    const sigle = etablissement?.sigleFaculte.trim() || 'FSEG';
+    const prefixe = `${sigle}-MOR-${new Date().getFullYear()}-`;
+    // Highest numeric rank of the year; a reference of another form (data taken over) is ignored.
+    const existantes = await tx.moratoire.findMany({
+      where: { reference: { startsWith: prefixe } },
+      select: { reference: true },
+    });
+    const rangs = existantes.map((m) => m.reference!.slice(prefixe.length)).filter((r) => /^\d+$/.test(r));
+    const numero = Math.max(0, ...rangs.map(Number)) + 1;
+    return `${prefixe}${String(numero).padStart(4, '0')}`;
+  }
+
+  // Validation par le responsable de la faculté, motif obligatoire : le moratoire prend effet (RG-29, RG-61).
+  valider(id: string, motif: string, version: number): Promise<Moratoire> {
     return this.changer(
       id,
       version,
       'MORATOIRE_VALIDE',
       (m) => this.enAttente(m),
-      () => ({ valideParId: contexteCourant()!.utilisateurId!, valideLe: new Date() }),
+      () => ({ valideParId: contexteCourant()!.utilisateurId!, valideLe: new Date(), motifValidation: motif }),
+      motif,
+      (m) => {
+        if (m.echeance < new Date()) throw erreurs.regleMetier('erreurs.moratoire.echeancePassee');
+        if (m.session && ETATS_FERMES.has(m.session.etat))
+          throw erreurs.regleMetier('erreurs.moratoire.sessionPubliee');
+      },
     );
   }
 
@@ -109,6 +191,71 @@ export class MoratoiresService {
     );
   }
 
+  // ── Pièces du dossier (F-80) : liste fixe paramétrée par la scolarité, jamais supprimée.
+
+  async pieces(): Promise<PieceMoratoire[]> {
+    const lignes = await this.prisma.client.pieceMoratoire.findMany({
+      orderBy: [{ ordre: 'asc' }, { libelle: 'asc' }],
+    });
+    return lignes.map((p) => this.vuePiece(p));
+  }
+
+  async creerPiece(d: PieceMoratoireSaisie): Promise<PieceMoratoire> {
+    const p = await this.prisma.client.$transaction(async (tx) => {
+      const cree = await tx.pieceMoratoire.create({
+        data: { ...d, libelleEn: d.libelleEn ?? null, creeParId: contexteCourant()!.utilisateurId! },
+      });
+      await this.audit.ecrire(tx, {
+        action: 'PIECE_MORATOIRE_CREEE',
+        objet: 'PieceMoratoire',
+        objetId: cree.id,
+        nouvelleValeur: d,
+      });
+      return cree;
+    });
+    return this.vuePiece(p);
+  }
+
+  async modifierPiece(id: string, d: PieceMoratoireModification): Promise<PieceMoratoire> {
+    const { version, ...valeurs } = d;
+    const p = await this.prisma.client.$transaction(async (tx) => {
+      const avant = await tx.pieceMoratoire.findUnique({ where: { id } });
+      if (!avant) throw erreurs.introuvable({ objet: 'PieceMoratoire' });
+      const n = await tx.pieceMoratoire.updateMany({
+        where: { id, version },
+        data: { ...valeurs, libelleEn: valeurs.libelleEn ?? null, version: { increment: 1 } },
+      });
+      if (n.count === 0) throw erreurs.versionPerimee();
+      await this.audit.ecrire(tx, {
+        action: 'PIECE_MORATOIRE_MODIFIEE',
+        objet: 'PieceMoratoire',
+        objetId: id,
+        ancienneValeur: {
+          libelle: avant.libelle,
+          libelleEn: avant.libelleEn,
+          ordre: avant.ordre,
+          active: avant.active,
+        },
+        nouvelleValeur: valeurs,
+      });
+      return tx.pieceMoratoire.findUniqueOrThrow({ where: { id } });
+    });
+    return this.vuePiece(p);
+  }
+
+  private vuePiece(p: Prisma.PieceMoratoireGetPayload<object>): PieceMoratoire {
+    return {
+      id: p.id,
+      libelle: p.libelle,
+      libelleEn: p.libelleEn,
+      ordre: p.ordre,
+      active: p.active,
+      version: p.version,
+    };
+  }
+
+  // ── Outils
+
   private enAttente(m: { statut: string; valideParId: string | null }): boolean {
     return m.statut === 'ACTIF' && m.valideParId === null;
   }
@@ -124,14 +271,16 @@ export class MoratoiresService {
     permis: (m: MoratoireDetaille) => boolean,
     donnees: () => Prisma.MoratoireUpdateInput,
     motif?: string,
+    controle?: (m: MoratoireDetaille) => void,
   ): Promise<Moratoire> {
     const m = await this.prisma.client.$transaction(async (tx) => {
       const avant = await tx.moratoire.findUnique({ where: { id }, include: AVEC_DETAILS });
       if (!avant) throw erreurs.introuvable({ objet: 'Moratoire' });
       if (version !== avant.version) throw erreurs.versionPerimee();
       if (!permis(avant)) throw erreurs.etatInvalide({ statut: avant.statut });
-      // Quatre yeux (F-61) : validation, refus et annulation sont refusés à celui qui a saisi le moratoire.
+      // Quatre yeux (F-61) : validation, refus et annulation sont refusés à celui qui a saisi la demande.
       this.habilitations.exigerAutreAuteur('F-61', [avant.saisiParId]);
+      controle?.(avant);
       // La version lue est la condition de la mise à jour : une écriture concurrente échoue (aucune ligne modifiée).
       const n = await tx.moratoire.updateMany({
         where: { id, version: avant.version },
@@ -171,15 +320,21 @@ export class MoratoiresService {
         noms: m.inscription.etudiant.noms,
         prenoms: m.inscription.etudiant.prenoms,
         formation: `${f.niveau.code} ${f.specialite?.code ?? f.filiere.code}`,
+        reference: m.reference,
+        session: m.session ? { id: m.session.id, semestre: m.session.semestre, type: m.session.type } : null,
+        pieces: Array.isArray(m.pieces) ? (m.pieces as PieceCochee[]) : [],
+        montantAAtteindre: m.montantAAtteindre,
         referenceDecision: m.referenceDecision,
-        dateDecision: m.dateDecision.toISOString(),
+        dateDecision: m.dateDecision?.toISOString() ?? null,
         echeance: m.echeance.toISOString(),
         semestres: m.semestres,
         montantDiffere: m.montantDiffere,
         motif: m.motif,
         statut: this.enAttente(m) ? 'EN_ATTENTE' : m.statut,
+        saisiLe: m.creeLe.toISOString(),
         validePar: m.valideParId ? (valideurs.get(m.valideParId) ?? null) : null,
         valideLe: m.valideLe?.toISOString() ?? null,
+        motifValidation: m.motifValidation,
         motifStatut: m.motifStatut,
         version: m.version,
       };

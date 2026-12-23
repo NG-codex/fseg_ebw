@@ -896,6 +896,7 @@ model Session {
   executions ExecutionCalcul[]
   requetes   Requete[]
   demandesCorrection DemandeCorrection[]
+  moratoires Moratoire[]
   historique HistoriqueEtatSession[]
 
   @@unique([anneeId, semestre, type])
@@ -1461,21 +1462,30 @@ model TacheDifferee {
 
 // ─────────────────────────── Moratoires et rétention des résultats ───────────────────────────
 
-// Moratoire accordé par le Doyen (RG-29) : autorise à composer malgré un paiement insuffisant.
+// Moratoire (RG-29, RG-61) : demandé par l'étudiant à la scolarité avec un dossier physique ; la scolarité crée la
+// demande (référence attribuée automatiquement, pièces cochées dans la liste paramétrée, montant à atteindre, session
+// couverte, échéance) ; le responsable de la faculté (le Doyen) vérifie les pièces et valide ou refuse, avec un motif.
+// Les moratoires saisis avant le 23/12/2026 gardent leur décision (referenceDecision, dateDecision, semestres).
 model Moratoire {
   id                String          @id @default(uuid())
   inscriptionId     String          @map("inscription_id")
   inscription       Inscription     @relation(fields: [inscriptionId], references: [id])
-  referenceDecision String          @map("reference_decision") // référence de la décision du Doyen
-  dateDecision      DateTime        @map("date_decision")
+  reference         String?         @unique // SIGLE-MOR-AAAA-NNNN, attribuée à la création, jamais réattribuée (RG-61)
+  sessionId         String?         @map("session_id") // session couverte (RG-61) ; nulle pour un moratoire ancien
+  session           Session?        @relation(fields: [sessionId], references: [id])
+  pieces            Json? // pièces cochées à la demande : [{ id, libelle, libelleEn }] (copie du référentiel)
+  montantAAtteindre Int?            @map("montant_a_atteindre") // FCFA : seuil de publication de l'étudiant (RG-61)
+  referenceDecision String?         @map("reference_decision") // moratoire ancien : référence de la décision du Doyen
+  dateDecision      DateTime?       @map("date_decision") // moratoire ancien : date de la décision
   echeance          DateTime // date limite de régularisation
-  montantDiffere    Int?            @map("montant_differe") // FCFA
-  semestres         Int[] // semestres couverts : [1], [2] ou [1, 2]
-  motif             String?
+  montantDiffere    Int?            @map("montant_differe") // FCFA (moratoire ancien)
+  semestres         Int[] // semestres couverts : celui de la session (RG-61), ou [1], [2], [1, 2] (ancien)
+  motif             String? // motif de la demande
   statut            StatutMoratoire @default(ACTIF)
   saisiParId        String          @map("saisi_par_id") // GS
   valideParId       String?         @map("valide_par_id") // RF : obligatoire avant effet
   valideLe          DateTime?       @map("valide_le")
+  motifValidation   String?         @map("motif_validation") // motif de la décision de validation (RG-61)
   // Refus, annulation, expiration : motif, auteur et date du dernier changement de statut (É-25).
   motifStatut       String?         @map("motif_statut")
   statutParId       String?         @map("statut_par_id")
@@ -1483,9 +1493,24 @@ model Moratoire {
   version           Int             @default(1) // invariant 10 : 409 VERSION_PERIMEE sur une version périmée
   creeLe            DateTime        @default(now()) @map("cree_le")
 
-  // Une décision du Doyen peut viser plusieurs étudiants, mais une seule fois chacun.
+  // Une décision du Doyen (moratoire ancien) peut viser plusieurs étudiants, mais une seule fois chacun.
   @@unique([inscriptionId, referenceDecision])
   @@map("moratoire")
+}
+
+// Pièces du dossier de moratoire (RG-61, F-80) : liste fixe paramétrée par la scolarité, cochée à chaque demande.
+// Jamais supprimée : une pièce qui ne sert plus est désactivée.
+model PieceMoratoire {
+  id        String   @id @default(uuid())
+  libelle   String
+  libelleEn String?  @map("libelle_en")
+  ordre     Int      @default(0)
+  active    Boolean  @default(true)
+  version   Int      @default(1)
+  creeParId String   @map("cree_par_id")
+  creeLe    DateTime @default(now()) @map("cree_le")
+
+  @@map("piece_moratoire")
 }
 
 // Résultats retenus à la publication (RG-30) : « liste des étudiants à ne pas afficher ».

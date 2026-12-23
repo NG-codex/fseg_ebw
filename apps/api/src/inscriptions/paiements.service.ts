@@ -133,33 +133,36 @@ export class PaiementsService {
       throw new ErreurApi(409, 'DOUBLON', { champ: 'codeQr', cle: 'erreurs.paiement.codeQrExistant' });
   }
 
-  // RG-30 et RG-29 : dès que les droits VALIDES atteignent le seuil de publication (`retenue.seuilPublication` =
-  // DROITS_ANNUELS, c'est-à-dire le seuil du semestre 2, propre aux redoublants si RG-24 le prévoit), les résultats
-  // retenus de l'inscription sont levés et ses moratoires validés régularisés, dans la transaction du reçu.
+  // RG-30, RG-29 et RG-61 : dès que les droits VALIDES atteignent le seuil de publication de l'étudiant, ses
+  // résultats retenus sont levés et ses moratoires validés régularisés, dans la transaction du reçu. Seuil : le montant
+  // à atteindre fixé dans la demande de moratoire de la session (RG-61), à défaut `retenue.seuilPublication`
+  // (DROITS_ANNUELS, c'est-à-dire le seuil du semestre 2, propre aux redoublants si RG-24 le prévoit).
   private async regulariser(tx: Tx, inscriptionId: string, parametres: JeuRegles, paiementId: string): Promise<void> {
     const i = await tx.inscription.findUniqueOrThrow({
       where: { id: inscriptionId },
       include: { etudiant: true, paiements: true, moratoires: true, retenues: { where: { leveeLe: null } } },
     });
     const s2 = evaluerAutorisation(i, i.etudiant.matricule, i.anneeLibelle, 2, parametres);
-    if (s2.totalDroits < s2.seuil) return;
+    const total = s2.totalDroits;
+    const valides = i.moratoires.filter(
+      (x) => x.valideParId !== null && (x.statut === 'ACTIF' || x.statut === 'EXPIRE'),
+    );
+    const seuilSession = (sessionId: string) =>
+      valides.find((m) => m.sessionId === sessionId)?.montantAAtteindre ?? s2.seuil;
     const maintenant = new Date();
-    for (const r of i.retenues) {
+    for (const r of i.retenues.filter(
+      (x) => total >= (x.motif === 'MORATOIRE' ? seuilSession(x.sessionId) : s2.seuil),
+    )) {
       await tx.retenueResultats.update({ where: { id: r.id }, data: { leveeLe: maintenant } });
       await this.audit.ecrire(tx, {
         action: 'RETENUE_LEVEE',
         objet: 'RetenueResultats',
         objetId: r.id,
         ancienneValeur: { leveeLe: null },
-        nouvelleValeur: {
-          leveeLe: maintenant.toISOString(),
-          automatique: true,
-          paiementId,
-          totalDroits: s2.totalDroits,
-        },
+        nouvelleValeur: { leveeLe: maintenant.toISOString(), automatique: true, paiementId, totalDroits: total },
       });
     }
-    for (const m of i.moratoires.filter((x) => x.statut === 'ACTIF' && x.valideParId !== null)) {
+    for (const m of valides.filter((x) => x.statut === 'ACTIF' && total >= (x.montantAAtteindre ?? s2.seuil))) {
       await tx.moratoire.update({
         where: { id: m.id },
         data: { statut: 'REGULARISE', statutLe: maintenant, statutParId: this.auteur(), version: { increment: 1 } },
@@ -169,7 +172,7 @@ export class PaiementsService {
         objet: 'Moratoire',
         objetId: m.id,
         ancienneValeur: { statut: m.statut },
-        nouvelleValeur: { statut: 'REGULARISE', paiementId, totalDroits: s2.totalDroits },
+        nouvelleValeur: { statut: 'REGULARISE', paiementId, totalDroits: total },
       });
     }
   }

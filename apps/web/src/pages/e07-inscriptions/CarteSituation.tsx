@@ -55,10 +55,12 @@ export function CarteSituation({ situation }: { situation: SituationFinanciere }
               ? t('e07.situation.aucun')
               : moratoire.statut === 'ACTIF'
                 ? t('e07.situation.moratoireValeur', {
-                    reference: moratoire.referenceDecision,
+                    reference: moratoire.reference ?? moratoire.referenceDecision ?? '',
                     date: formatDate(moratoire.echeance),
                   })
-                : t('e07.situation.moratoireNonValide', { reference: moratoire.referenceDecision })}
+                : t('e07.situation.moratoireNonValide', {
+                    reference: moratoire.reference ?? moratoire.referenceDecision ?? '',
+                  })}
           </span>
         </div>
         <div className={classes.box}>

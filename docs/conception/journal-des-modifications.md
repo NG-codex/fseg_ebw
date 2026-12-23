@@ -20,6 +20,7 @@ Format d'une entrée :
 - Écarts : les blocages et les corrections d'identité sont lus dans leurs tables (`blocage_etudiant`, `correction_identite`) ; aucune route ne les écrit encore (F-69, F-65 : écrans à venir), l'historique sera donc vide tant qu'ils ne sont pas servis. Aucune migration.
 - Sections du dossier mises à jour : § 0 (version 0.82), § 8 (route), § 11 (É-06), § 14 (DA-64) ; fiche É-06 ; état d'avancement ; fichiers générés.
 - Décision : DA-64.
+
 ## 2026-12-23 - Publication depuis la liste des sessions pour le responsable de la faculté (É-13 ; F-40, F-76)
 - Quoi : chaque ligne de la liste des sessions d'É-13 dont la session est prête à publier (`actionsPermises` contient `PUBLIER`) porte, pour le droit F-40 V, le bouton « Publier » avec la même confirmation sensible que l'en-tête du suivi (motif obligatoire, mot « PUBLIER »), puis `POST /sessions/{id}/publier` avec la version lue. Le bouton et sa confirmation sont extraits d'`ActionsEtat` dans le composant `BoutonPublier`, partagé par les deux endroits.
 - Pourquoi : le responsable de la faculté (Doyen) voit la liste des sessions (F-76 L) mais pas le suivi (F-28), où se trouvait le seul bouton « Publier » : il ne pouvait pas publier depuis l'interface. L'utilisateur a refusé de lui donner F-28 (23/12/2026).

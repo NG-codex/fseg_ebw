@@ -1,7 +1,7 @@
 import type { AffectationVue, Compte, HabilitationsVue } from '@fseg/contrats';
 import type { TFunction } from 'i18next';
 import type { Tone } from '../../components/StatusBadge';
-import { formatDate, formatDateTime, formatTime, localized } from '../../i18n/formats';
+import { formatDate, formatDateTime, formatTime, profilEnToutesLettres } from '../../i18n/formats';
 
 export type EtatAffiche = 'ACTIF' | 'DESACTIVE' | 'BLOQUE' | 'SUPPRIME';
 
@@ -30,7 +30,8 @@ export const nomComplet = (u: Pick<Compte, 'nom' | 'prenoms'>) => `${u.nom} ${u.
 
 /**
  * Label of a profile or a composite profile, in the language of the interface: the labels of habilitations.yaml
- * served by `GET /habilitations` or carried by the affectation, otherwise the code (invariant 11).
+ * served by `GET /habilitations` or carried by the affectation, followed by the code, « Responsable des examens (RE) »;
+ * otherwise the code (invariant 11).
  */
 export function libelleProfil(
   code: string,
@@ -38,7 +39,7 @@ export function libelleProfil(
   porte?: Pick<AffectationVue, 'libelle' | 'libelleEn'>,
 ): string {
   const def = h?.profils.find((p) => p.code === code) ?? h?.profilsComposes.find((c) => c.code === code) ?? porte;
-  return def ? localized(def.libelle, def.libelleEn) || code : code;
+  return def ? profilEnToutesLettres(code, def.libelle, def.libelleEn) : code;
 }
 
 /** Scope of a profile in one line ("L1 · L2 · SEG · MAE1406"); none = the whole faculty. */

@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.90 – document vivant (dépôt GitHub) |
+| Version | 0.91 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -48,6 +48,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 
 | Version | Date | Auteur | Objet |
 | --- | --- | --- | --- |
+| 0.91 | 23/12/2026 | Équipe de développement | Requête fondée qui corrige la note et relance le calcul, date limite des requêtes avant verrouillage ; PV semestriel, PV annuel et PV récapitulatif du cycle, zone Observations ; jury de synthèse et listes signées (initiale, additive, rectificative), éléments de délibération signés (DA-75) ; portées semestre et crédits annuels par formation, statistiques des crédits (DA-76) ; feuilles Excel du paramétrage restantes ; acquis historiques, liste des parcours (DA-78), pièce jointe du moratoire, contrôle des textes en dur |
 | 0.90 | 23/12/2026 | Équipe de développement | En-tête des documents : logos empilés au centre, université en haut et faculté en dessous (§ 10, partie 50, É-21) |
 | 0.89 | 23/12/2026 | Équipe de développement | Écrans de fin de session sur É-13 (verrouiller, rouvrir, délibérer, publication en deux étapes, DA-69), séance du jury É-15 (DA-70), requêtes É-16, « à qui le tour » du circuit des examens sur É-02 (DA-72) |
 | 0.88 | 23/12/2026 | Équipe de développement | Publication en deux étapes : demande motivée du responsable des examens (F-40 E), publication ou refus motivé du responsable de la faculté (F-40 V), aperçu des retenues (DA-63) |

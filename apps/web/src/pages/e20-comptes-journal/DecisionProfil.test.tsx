@@ -1,5 +1,5 @@
 import type { AffectationVue } from '@fseg/contrats';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { mockApi, renderWithProviders, testMoi } from '../../test/render';
@@ -49,9 +49,9 @@ describe('É-20 decision of the Dean on a profile waiting for them (DA-64)', { t
     const dialogue = await screen.findByRole('dialog');
     expect(dialogue).toHaveTextContent(titre);
     if (route === 'valider') expect(dialogue).toHaveTextContent('incompatible avec : OSE');
-    const confirmer = screen.getAllByRole('button', { name: bouton }).at(-1)!;
+    const confirmer = within(dialogue).getByRole('button', { name: bouton });
     expect(confirmer).toBeDisabled();
-    fireEvent.change(screen.getByRole('textbox'), { target: { value: MOTIF } });
+    fireEvent.change(within(dialogue).getByRole('textbox'), { target: { value: MOTIF } });
     expect(confirmer).not.toBeDisabled();
     await userEvent.click(confirmer);
     await waitFor(() => expect(envois).toEqual([{ motif: MOTIF }]));

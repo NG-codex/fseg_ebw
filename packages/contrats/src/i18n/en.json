@@ -1756,7 +1756,33 @@
       "restants_one": "{{count}} enrolled student has not paid semester 1.",
       "restants_other": "{{count}} enrolled students have not paid semester 1."
     },
-    "imprimer": "Print the dashboard"
+    "imprimer": "Print the dashboard",
+    "tour": {
+      "titre": "Whose turn",
+      "pourVous_one": "{{count}} exam paper for you",
+      "pourVous_other": "{{count}} exam papers for you",
+      "enCours_one": "{{count}} exam paper in progress",
+      "enCours_other": "{{count}} exam papers in progress",
+      "aucune": "No exam paper in progress in the open sessions.",
+      "rienPourVous": "No exam paper is waiting for you at the moment.",
+      "listeMiennes": "Exam papers waiting for you",
+      "listeAutres": "Other exam papers in progress",
+      "voirAutres_one": "Show the other exam paper in progress ({{count}})",
+      "voirAutres_other": "Show the other exam papers in progress ({{count}})",
+      "masquerAutres_one": "Hide the other exam paper in progress",
+      "masquerAutres_other": "Hide the other exam papers in progress",
+      "attente": "{{etape}} - {{role}}",
+      "droit": "right {{fonction}} ({{niveau}})",
+      "renvoi": "Sent back for entry",
+      "ouvrirEpreuve": "Open: {{epreuve}}, {{attente}}",
+      "etapes": {
+        "EMARGES": "Awaiting the attendance count",
+        "EN_TETES": "Awaiting the script headers",
+        "NOTES": "Awaiting the marks",
+        "CONTROLE": "Awaiting the review",
+        "LEVEE": "Awaiting the lifting of anonymity"
+      }
+    }
   },
   "apercu": {
     "badge": "Screen preview",

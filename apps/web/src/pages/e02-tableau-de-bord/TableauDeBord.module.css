@@ -290,3 +290,28 @@ a.ligne:hover .quoi {
     display: none;
   }
 }
+
+/* Whose turn (exam circuit, DA-72): step icon, paper and session, then the step and the role it waits for. */
+.tourLigne {
+  grid-template-columns: 40px 1fr auto;
+}
+.tourIcone {
+  justify-self: center;
+  color: var(--fseg-primary);
+}
+.tourEtape {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fseg-forest-dark);
+}
+.tourRien {
+  margin: 0;
+  padding: 16px 18px;
+  color: var(--fseg-ink-secondary);
+}
+.tourAutres {
+  padding: 6px 12px 10px;
+  border-top: 1px solid var(--fseg-border-subtle);
+}

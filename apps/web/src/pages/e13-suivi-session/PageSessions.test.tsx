@@ -1,5 +1,5 @@
 import type { Annee, Moi, Session } from '@fseg/contrats';
-import { configure, fireEvent, screen, waitFor } from '@testing-library/react';
+import { configure, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { mockApi, renderWithProviders, testMoi } from '../../test/render';
 import { PageSessions } from './PageSessions';
@@ -70,6 +70,36 @@ describe('É-13 Sessions d’examen', { timeout: 60_000 }, () => {
     expect(await screen.findByText('Session normale – S1')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Ouvrir|Consulter/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Nouvelle session' })).not.toBeInTheDocument();
+  });
+
+  it('the dean publishes from the list (F-40 V without F-28): only the session ready for it, then POST with the version', async () => {
+    const prete = { ...session(10, 1, 'NORMALE', 'CALCULEE'), actionsPermises: ['CALCULER', 'PUBLIER'] };
+    const calls = render({ 'F-76': ['L'], 'F-40': ['V'] }, [prete, session(12, 2, 'NORMALE', 'SAISIE')], {
+      [`POST /sessions/${id(10)}/publier`]: { ...prete, etat: 'PUBLIEE' },
+    });
+    expect(await screen.findByText('Session normale – S2')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Ouvrir|Consulter/ })).not.toBeInTheDocument();
+    const publier = screen.getAllByRole('button', { name: 'Publier' });
+    expect(publier).toHaveLength(1);
+    fireEvent.click(publier[0]!);
+    const dialog = (await screen.findByRole('heading', { name: 'Publier les résultats ?' })).closest<HTMLElement>(
+      '[role="dialog"]',
+    )!;
+    const confirmer = within(dialog).getByRole('button', { name: 'Publier les résultats' });
+    fireEvent.change(within(dialog).getByLabelText(/Motif/), { target: { value: 'Résultats du semestre 1' } });
+    fireEvent.change(within(dialog).getByLabelText(/PUBLIER/), { target: { value: 'publier' } });
+    fireEvent.click(confirmer);
+    await waitFor(() =>
+      expect(sent(calls, `/sessions/${id(10)}/publier`)).toEqual([{ motif: 'Résultats du semestre 1', version: 3 }]),
+    );
+  });
+
+  it('without F-40 V no publication is offered on the list', async () => {
+    render({ 'F-76': ['L'], 'F-28': ['L'], 'F-40': ['E'] }, [
+      { ...session(10, 1, 'NORMALE', 'CALCULEE'), actionsPermises: ['CALCULER', 'PUBLIER'] },
+    ]);
+    expect(await screen.findByText('Session normale – S1')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Publier' })).not.toBeInTheDocument();
   });
 
   it('creates a normal session (POST /sessions, F-76 E)', async () => {

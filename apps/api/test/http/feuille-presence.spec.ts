@@ -254,7 +254,7 @@ describe('FEUILLE_PRESENCE : contenu', () => {
     }).expect(202);
     const h1 = await produire(l1.body.editionId);
     for (const e of [jeu.e.E1, jeu.e.E2, jeu.e.E7]) expect(h1).toContain(e.matricule);
-    expect(h1).toContain('Nombre d&#39;inscrits : 3');
+    for (const e of [jeu.e.E3, jeu.e.E4, jeu.e.E6]) expect(h1).not.toContain(e.matricule);
     const l3 = await post('/editions', 're', {
       type: 'FEUILLE_PRESENCE',
       parametres: { session, epreuve, formation: jeu.formationL3 },

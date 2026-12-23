@@ -1,5 +1,5 @@
 // Comptes, profils et habilitations (É-20, contrat de l'interface § 2.9). Comptes : F-52 (ADM E). Profils : F-53
-// (ADM E ; RF V pour les profils à valider). Le journal (F-55) est servi par audit/journal.controller.ts.
+// (ADM E ; RF V pour valider ou refuser les profils en attente). Le journal (F-55) : audit/journal.controller.ts.
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import {
   AffectationDemandeSchema,
@@ -7,7 +7,9 @@ import {
   CompteCreationSchema,
   CompteModificationSchema,
   ComptesRequeteSchema,
+  RefusAffectationSchema,
   SuppressionCompteSchema,
+  ValidationAffectationSchema,
   type AffectationDemande,
   type AffectationSignalee,
   type Compte,
@@ -16,7 +18,9 @@ import {
   type CompteModification,
   type ComptesRequete,
   type HabilitationsVue,
+  type RefusAffectation,
   type SuppressionCompte,
+  type ValidationAffectation,
   type z,
 } from '@fseg/contrats';
 import { corps } from '../commun/validation.js';
@@ -116,11 +120,25 @@ export class ComptesController {
     return this.comptes.listerSignalees();
   }
 
+  // Motif du Doyen obligatoire pour un cumul incompatible (DA-64), facultatif pour un profil RE ou SJ.
   @Post('affectations-profils/:id/valider')
   @Droit('F-53', 'V')
   @HttpCode(200)
-  validerAffectation(@Param('id', Id()) id: string): Promise<Compte> {
-    return this.comptes.validerAffectation(id);
+  validerAffectation(
+    @Param('id', Id()) id: string,
+    @Body(corps(ValidationAffectationSchema)) d: ValidationAffectation,
+  ): Promise<Compte> {
+    return this.comptes.validerAffectation(id, d.motif);
+  }
+
+  @Post('affectations-profils/:id/refuser')
+  @Droit('F-53', 'V')
+  @HttpCode(200)
+  refuserAffectation(
+    @Param('id', Id()) id: string,
+    @Body(corps(RefusAffectationSchema)) d: RefusAffectation,
+  ): Promise<Compte> {
+    return this.comptes.refuserAffectation(id, d.motif);
   }
 
   @Delete('affectations-profils/:id')

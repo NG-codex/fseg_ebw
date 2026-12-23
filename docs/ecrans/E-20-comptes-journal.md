@@ -13,6 +13,9 @@
   - Cumul **incompatible** (`habilitations.yaml` → `incompatibilites`) : case désactivée, infobulle « Incompatible avec le profil Opérateur de saisie : la même personne saisirait et validerait les notes. ».
   - Cumul **sous condition** : autorisé avec motif de dérogation obligatoire ; alerte visible par ADM et RF.
   - Profils RE et SJ : statut « en attente de validation » jusqu'à validation par RF (`POST /affectations-profils/{id}/valider`) ; jusque-là, le profil n'a aucun effet (connexion, droits). RF retrouve les affectations à valider ou signalées (dérogation, cumul incompatible) par `GET /affectations-profils` ; il ne valide pas un profil qui lui est attribué. Les cumuls internes au profil composé « Agent CISI » n'exigent pas de motif de dérogation.
+  - Agent CISI (DA-64) : une fois coché, la ligne liste ses rôles (GS, OSE, OSN, RE, SJ, lus dans `habilitations.yaml`) à cocher un par un, aucun au départ, au moins un (« Cochez au moins un rôle de ce profil composé. ») ; seuls les rôles cochés sont attribués (`profils` de la demande).
+  - Cumul incompatible en `EQUIPE_REDUITE` : avant l'enregistrement, une alerte nomme chaque paire (« « Opérateur des en-têtes » et « Opérateur des notes » : raison ») et annonce que ces rôles ne prendront effet qu'après la validation du Doyen ; l'enregistrement reste permis ; motif de l'administrateur facultatif, transmis au Doyen. Les profils de la paire attribués restent « En attente de validation du Doyen », sans effet.
+  - Le Doyen (RF, F-53 V) voit, dans « Profils à valider ou signalés », le compte, le profil, le profil incompatible et la raison, le motif de l'administrateur, et les boutons Valider et Refuser, chacun avec motif obligatoire (`ConfirmationSensible`) ; le motif du Doyen s'affiche ensuite sur le profil (« Validé par le Doyen sur dérogation : … ») ; un refus désactive le profil sans le supprimer.
   - Enseignant associé (profil ENS) : avec la gestion des enseignants (I1-06b).
 - **Cycle de vie du compte (RG-46)** : boutons de la fenêtre de détail du compte (maquette V52) selon le statut :
 
@@ -41,6 +44,8 @@ Dernière sauvegarde (date, taille, statut), espace disque, bouton « Sauvegarde
 6. Désactiver un compte ferme ses sessions ouvertes dans la minute ; la personne ne peut plus se connecter ; activer le compte lui rend ses profils encore valides.
 7. Supprimer un compte jamais utilisé l'efface de la base ; supprimer un compte déjà utilisé le marque `SUPPRIME`, efface son courriel et son téléphone, garde son nom dans le journal, et son identifiant ne peut plus être réutilisé (409 `IDENTIFIANT_DEJA_UTILISE`).
 8. Un administrateur ne peut ni désactiver ni supprimer son propre compte, ni le dernier compte administrateur actif.
+9. Agent CISI : seuls les rôles cochés sont attribués ; un choix vide ou hors du profil composé est refusé (400).
+10. Équipe réduite : un cumul incompatible est signalé avant l'enregistrement ; ses profils restent sans effet (403 sur leurs routes) jusqu'à la validation du Doyen, refusée sans motif (400) ; le Doyen peut refuser avec motif ; ni le titulaire ni l'auteur de l'attribution ne décident.
 
 ## Réalisation de l'interface (12/12/2026)
 

@@ -1,7 +1,7 @@
 import type { Compte, HabilitationsVue } from '@fseg/contrats';
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '../../api/client';
-import { demandes, ligneMotifExige, modification, valeursInitiales } from './valeursCompte';
+import { demandes, erreursCompte, ligneMotifExige, modification, valeursInitiales } from './valeursCompte';
 
 const profil = (code: string, libelle: string, libelleEn = libelle) => ({
   code,
@@ -15,6 +15,7 @@ const h: HabilitationsVue = {
   profils: [profil('GS', 'Gestionnaire'), profil('ADM', 'Administrateur', 'Administrator')],
   profilsComposes: [{ code: 'AGENT', libelle: 'Agent', libelleEn: 'Agent', profils: ['GS', 'ADM'] }],
   incompatibilites: [['ADM', 'GS']],
+  cumulsAValider: [['ADM', 'GS']],
   sousCondition: [],
 };
 const affectation = (profil: string) => ({
@@ -28,6 +29,8 @@ const affectation = (profil: string) => ({
   derogation: null,
   actif: true,
   enAttenteValidation: false,
+  derogationDoyen: false,
+  motifValidation: null,
   valideLe: null,
   enVigueur: true,
 });
@@ -86,5 +89,21 @@ describe('É-20 account form values', () => {
     const second = modification(h, apres, v, valeursInitiales(h, apres), droits);
     expect(second.identite).toBeUndefined();
     expect(second.ajouts.map((a) => a.profil)).toEqual(['ADM']);
+  });
+
+  it('sends the ticked roles of a composite profile, requires one, and an optional motif for the Dean', () => {
+    const v = valeursInitiales(h);
+    const i = v.profils.findIndex((p) => p.code === 'AGENT');
+    v.identifiant = 'a.cisi';
+    v.nom = 'ESSOMBA';
+    v.profils[i] = { ...v.profils[i]!, coche: true };
+    expect(erreursCompte(h, v)[`profils.${i}.choisis`]).toBe('e20.erreurs.choixCompose');
+    v.profils[i] = { ...v.profils[i]!, choisis: ['GS', 'ADM'] };
+    expect(erreursCompte(h, v)).toEqual({});
+    expect(demandes(h, v)).toEqual([{ profil: 'AGENT', profils: ['GS', 'ADM'], valideDu: null, valideAu: null }]);
+    v.profils[i] = { ...v.profils[i]!, derogation: 'court' };
+    expect(erreursCompte(h, v)[`profils.${i}.derogation`]).toBe('erreurs.motif.tropCourt');
+    v.profils[i] = { ...v.profils[i]!, derogation: ' Motif du cumul pour le Doyen ' };
+    expect(demandes(h, v)[0]).toMatchObject({ motif: 'Motif du cumul pour le Doyen' });
   });
 });

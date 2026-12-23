@@ -121,6 +121,33 @@ validation_affectation: [RF]
     expect(complet.cumul('ENS', 'GS')).toEqual({ nature: 'INCOMPATIBLE' });
     expect(complet.cumul('GS', 'RF')).toEqual({ nature: 'SOUS_CONDITION', condition: 'Contrôle du journal' });
     expect(complet.aValider('RF')).toBe(true);
+    // Sans approbation_rf : aucun cumul n'attend RF ; seul le profil de validation_affectation la demande.
+    expect(complet.approbationRequise('GS', 'ENS')).toBe(false);
+    expect(complet.validationRfDemandee(['GS', 'ENS'])).toBe(false);
+    expect(complet.validationRfDemandee(['GS', 'RF'])).toBe(true);
+  });
+
+  it('dérogation du Doyen (DA-64) : approbation_rf TOUS ou liste de profils, jamais en mode STRICTE', () => {
+    const regles = (separation: string) =>
+      service(
+        fichier(`${YAML_TEST}
+separation: ${separation}
+incompatibilites: [[GS, ENS], [RF, ENS]]
+sous_condition: [{ profils: [RF, GS], condition: "Contrôle du journal" }]
+`),
+      );
+    const tous = regles('{ mode: EQUIPE_REDUITE, approbation_rf: TOUS }');
+    expect(tous.approbationRequise('ENS', 'GS')).toBe(true);
+    expect(tous.approbationRequise('RF', 'ENS')).toBe(true);
+    expect(tous.approbationRequise('RF', 'GS')).toBe(false); // sous condition : motif de dérogation, pas le Doyen
+    expect(tous.validationRfDemandee(['GS', 'RF', 'ENS'])).toBe(true);
+    expect(tous.validationRfDemandee(['GS', 'RF'])).toBe(false);
+    const liste = regles('{ mode: EQUIPE_REDUITE, approbation_rf: [RF] }');
+    expect(liste.approbationRequise('GS', 'ENS')).toBe(false);
+    expect(liste.approbationRequise('ENS', 'RF')).toBe(true);
+    expect(regles('{ mode: STRICTE, approbation_rf: TOUS }').approbationRequise('GS', 'ENS')).toBe(false);
+    expect(() => regles('{ mode: EQUIPE_REDUITE, approbation_rf: [XX] }')).toThrow(/XX/);
+    expect(() => regles('{ mode: EQUIPE_REDUITE, approbation_rf: CERTAINS }')).toThrow(/invalide/);
   });
 
   it('règles de cumul citant un profil inconnu, ou profil composé portant le nom d’un profil : démarrage refusé', () => {

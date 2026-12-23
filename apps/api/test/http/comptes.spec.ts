@@ -1,6 +1,7 @@
 // É-20 comptes et profils (I1-04 ; F-52, F-53 ; RG-46, RG-50) : critères d'acceptation 1 à 8, validation des
-// profils RE et SJ par RF, mot de passe provisoire, déblocage, concurrence. Les profils viennent du fichier des
-// habilitations ; le mode STRICTE et le profil fictif TEST sont essayés sur une copie modifiée du fichier.
+// profils RE et SJ par RF, rôles choisis de l'Agent CISI et dérogation du Doyen (DA-64), mot de passe provisoire,
+// déblocage, concurrence. Les profils viennent du fichier des habilitations ; le mode STRICTE et le profil fictif
+// TEST sont essayés sur une copie modifiée du fichier.
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -18,6 +19,7 @@ let db: PrismaClient;
 let adm = '';
 let admStricte = '';
 let rf = '';
+let admRf = '';
 let admId = '';
 let rfId = '';
 const http = () => request(app.getHttpServer());
@@ -25,6 +27,9 @@ const http = () => request(app.getHttpServer());
 const suffixe = Date.now().toString(36);
 const ident = (nom: string) => `${nom}.${suffixe}`;
 const MOTIF = 'Décision du chef de la cellule informatique';
+const MOTIF_DOYEN = 'Dérogation accordée par le Doyen pour la session de janvier';
+// Identifiant fictif : un profil autorisé passe le garde (404 ou 400 ensuite), un profil sans effet reçoit 403.
+const INCONNU = '00000000-0000-4000-8000-000000000000';
 
 // Copie du fichier des habilitations en mode STRICTE, avec un profil fictif TEST qui lit F-53 (É-20 critère 5).
 function habilitationsDeTest(): string {
@@ -48,8 +53,11 @@ beforeAll(async () => {
   admId = await preparerCompte(db, 'test.adm.comptes', { profils: ['ADM'] });
   rfId = await preparerCompte(db, 'test.rf.comptes', { profils: ['RF'] });
   await preparerCompte(db, 'test.profil.fictif', { profils: ['TEST'] });
+  // Cumul ADM + RF (dérogation déjà validée) : attribue (F-53 E) et valide (F-53 V), pour la règle des quatre yeux.
+  await preparerCompte(db, 'test.admrf.comptes', { profils: ['ADM', 'RF'] });
   adm = await connecter(app, 'test.adm.comptes');
   rf = await connecter(app, 'test.rf.comptes');
+  admRf = await connecter(app, 'test.admrf.comptes');
   admStricte = await connecter(stricte, 'test.adm.comptes');
 }, 60_000);
 afterAll(async () => {
@@ -200,25 +208,35 @@ describe('É-20 compatibilité des profils (F-53, partie 86, RG-50)', () => {
     await creer(ident('cisi.strict'), [{ profil: 'AGENT_CISI' }], stricte, admStricte).expect(409);
   });
 
-  it('équipe réduite (mode du fichier) : cumul incompatible permis, journalisé et signalé au responsable de la faculté', async () => {
+  it('équipe réduite (mode du fichier) : cumul incompatible permis, journalisé, signalé et soumis au Doyen', async () => {
     const r = await creer(ident('ose.osn'), [{ profil: 'OSE' }, { profil: 'OSN' }]).expect(201);
     expect(r.body.compte.cumuls).toEqual([{ profils: ['OSE', 'OSN'], nature: 'INCOMPATIBLE', condition: null }]);
+    // Le profil déjà détenu garde son effet ; le profil ajouté attend la validation expresse du Doyen.
+    const etat = (p: string) => r.body.compte.affectations.find((a: { profil: string }) => a.profil === p);
+    expect(etat('OSE')).toMatchObject({ enAttenteValidation: false, derogationDoyen: false, enVigueur: true });
+    expect(etat('OSN')).toMatchObject({ enAttenteValidation: true, derogationDoyen: true, enVigueur: false });
     const lignes = await db.journalAudit.findMany({ where: { objetId: r.body.compte.id, action: 'CUMUL_SIGNALE' } });
     expect(lignes).toHaveLength(1);
+    expect(lignes[0]!.nouvelleValeur).toMatchObject({ mode: 'EQUIPE_REDUITE', validationDoyen: true });
     const signalees = await http().get('/api/v1/affectations-profils').set('Cookie', rf).expect(200);
     expect(
       signalees.body.filter((a: { utilisateur: { id: string } }) => a.utilisateur.id === r.body.compte.id),
     ).toHaveLength(2);
   });
 
-  it('équipe réduite : un profil métier cumulé avec ADM exige un motif et reste sans effet jusqu’à la validation de RF', async () => {
+  it('équipe réduite : un profil métier cumulé avec ADM reste sans effet jusqu’à la validation motivée de RF', async () => {
     const { compte } = (await creer(ident('adm.gs'), [{ profil: 'ADM' }])).body;
+    // Motif de l'administrateur facultatif (DA-64) : c'est celui du Doyen qui est obligatoire.
     const sans = await http()
       .post(`/api/v1/utilisateurs/${compte.id}/affectations`)
       .set('Cookie', adm)
       .send({ profil: 'GS' })
-      .expect(422);
-    expect(sans.body).toMatchObject({ code: 'REGLE_METIER', champ: 'motif' });
+      .expect(201);
+    expect(sans.body.affectations.find((a: { profil: string }) => a.profil === 'GS')).toMatchObject({
+      derogation: null,
+      enAttenteValidation: true,
+      derogationDoyen: true,
+    });
     const avec = await http()
       .post(`/api/v1/utilisateurs/${compte.id}/affectations`)
       .set('Cookie', adm)
@@ -228,10 +246,17 @@ describe('É-20 compatibilité des profils (F-53, partie 86, RG-50)', () => {
     expect(gs).toMatchObject({ derogation: MOTIF, enAttenteValidation: true, enVigueur: false });
     const signalees = await http().get('/api/v1/affectations-profils').set('Cookie', rf).expect(200);
     expect(signalees.body.map((a: { id: string }) => a.id)).toContain(gs.id);
-    const valide = await http().post(`/api/v1/affectations-profils/${gs.id}/valider`).set('Cookie', rf).expect(200);
+    const refus = await http().post(`/api/v1/affectations-profils/${gs.id}/valider`).set('Cookie', rf).expect(400);
+    expect(refus.body).toMatchObject({ code: 'VALIDATION', champ: 'motif' });
+    const valide = await http()
+      .post(`/api/v1/affectations-profils/${gs.id}/valider`)
+      .set('Cookie', rf)
+      .send({ motif: MOTIF_DOYEN })
+      .expect(200);
     expect(valide.body.affectations.find((a: { profil: string }) => a.profil === 'GS')).toMatchObject({
       enAttenteValidation: false,
       enVigueur: true,
+      motifValidation: MOTIF_DOYEN,
     });
   });
 
@@ -296,18 +321,22 @@ describe('É-20 compatibilité des profils (F-53, partie 86, RG-50)', () => {
       .expect(400);
   });
 
-  it('profil composé « Agent CISI » attribué en une fois ; RE et SJ attendent la validation de RF', async () => {
+  it('profil composé « Agent CISI » sans choix (paramétrage par fichier) : tous ses profils, cumuls soumis au Doyen', async () => {
     const r = await creer(ident('cisi'), [{ profil: 'AGENT_CISI' }]).expect(201);
-    const profils = r.body.compte.affectations.map((a: { profil: string; enAttenteValidation: boolean }) => [
-      a.profil,
-      a.enAttenteValidation,
-    ]);
+    const profils = r.body.compte.affectations.map(
+      (a: { profil: string; enAttenteValidation: boolean; derogationDoyen: boolean }) => [
+        a.profil,
+        a.enAttenteValidation,
+        a.derogationDoyen,
+      ],
+    );
+    // OSE, OSN, RE et SJ sont pris dans un cumul incompatible (OSE + OSN, OSE + RE, OSN + RE, OSN + SJ).
     expect(profils).toEqual([
-      ['GS', false],
-      ['OSE', false],
-      ['OSN', false],
-      ['RE', true],
-      ['SJ', true],
+      ['GS', false, false],
+      ['OSE', true, true],
+      ['OSN', true, true],
+      ['RE', true, true],
+      ['SJ', true, true],
     ]);
   });
 
@@ -364,6 +393,209 @@ describe('É-20 compatibilité des profils (F-53, partie 86, RG-50)', () => {
     });
     expect(h.body.profilsComposes[0]).toMatchObject({ code: 'AGENT_CISI', profils: ['GS', 'OSE', 'OSN', 'RE', 'SJ'] });
     expect(h.body.incompatibilites).toContainEqual(['OSE', 'OSN']);
+    // approbation_rf : TOUS → tout cumul incompatible attend le Doyen en équipe réduite ; aucun en STRICTE.
+    expect(h.body.cumulsAValider).toEqual(h.body.incompatibilites);
+    expect(r.body.cumulsAValider).toEqual([]);
+  });
+});
+
+describe('É-20 rôles choisis de l’Agent CISI et dérogation du Doyen (F-53, RG-50, DA-64)', () => {
+  const affecterCisi = (id: string, profils: unknown, cookie = adm) =>
+    http()
+      .post(`/api/v1/utilisateurs/${id}/affectations`)
+      .set('Cookie', cookie)
+      .send({ profil: 'AGENT_CISI', profils });
+  const profilDe = (compte: { affectations: { profil: string }[] }, p: string) =>
+    compte.affectations.find((a) => a.profil === p) as Record<string, unknown> & { id: string };
+
+  // Compte créé par l'API, mot de passe provisoire déjà changé, connecté : ses profils passent par le garde.
+  async function compteConnecte(nom: string, profils: string[]) {
+    const r = await creer(ident(nom), [{ profil: 'AGENT_CISI', profils }]).expect(201);
+    await db.utilisateur.update({ where: { id: r.body.compte.id }, data: { doitChangerMotDePasse: false } });
+    const cookie = await connecter(app, ident(nom), r.body.motDePasseProvisoire);
+    return { compte: r.body.compte, cookie };
+  }
+
+  it('seuls les profils cochés sont attribués ; le profil composé et le choix sont journalisés', async () => {
+    const r = await creer(ident('cisi.choix'), [{ profil: 'AGENT_CISI', profils: ['SJ', 'GS'] }]).expect(201);
+    const { compte } = r.body;
+    // GS + SJ : cumul sous condition interne au profil composé, sans motif ; SJ attend RF (validation_affectation).
+    expect(compte.affectations.map((a: { profil: string }) => a.profil)).toEqual(['GS', 'SJ']);
+    expect(profilDe(compte, 'GS')).toMatchObject({ enAttenteValidation: false, derogationDoyen: false });
+    expect(profilDe(compte, 'SJ')).toMatchObject({ enAttenteValidation: true, derogationDoyen: false });
+    const journal = await db.journalAudit.findMany({
+      where: { objetId: { in: compte.affectations.map((a: { id: string }) => a.id) }, action: 'PROFIL_ATTRIBUE' },
+    });
+    expect(journal).toHaveLength(2);
+    for (const l of journal)
+      expect(l.nouvelleValeur).toMatchObject({ compose: 'AGENT_CISI', profilsChoisis: ['GS', 'SJ'] });
+    // Simple validation d'un profil RE ou SJ : motif du Doyen facultatif.
+    const sj = profilDe(compte, 'SJ');
+    const v = await http().post(`/api/v1/affectations-profils/${sj.id}/valider`).set('Cookie', rf).expect(200);
+    expect(profilDe(v.body, 'SJ')).toMatchObject({ enVigueur: true, motifValidation: null });
+  });
+
+  it('choix invalide refusé (400) : vide, hors du profil composé, ou pour un profil simple ; rien n’est créé', async () => {
+    for (const profils of [[], ['GS', 'ADM'], ['INCONNU']]) {
+      const r = await creer(ident('cisi.invalide'), [{ profil: 'AGENT_CISI', profils }]).expect(400);
+      expect(r.body).toMatchObject({ code: 'VALIDATION' });
+      expect(r.body.champ).toMatch(/profils/);
+    }
+    const hors = await creer(ident('cisi.invalide'), [{ profil: 'AGENT_CISI', profils: ['GS', 'ADM'] }]).expect(400);
+    expect(hors.body.message).toContain('Administrateur système');
+    expect(hors.body.message).toContain('Agent de la cellule informatique');
+    const simple = await creer(ident('cisi.invalide'), [{ profil: 'GS', profils: ['GS'] }]).expect(400);
+    expect(simple.body).toMatchObject({ code: 'VALIDATION', champ: 'profils' });
+    expect(await db.utilisateur.findUnique({ where: { identifiant: ident('cisi.invalide') } })).toBeNull();
+    const { compte } = (await creer(ident('cisi.route'))).body;
+    await affecterCisi(compte.id, ['OSE', 'RF']).expect(400);
+  });
+
+  it('paire incompatible : profils sans effet (403 au garde) jusqu’à la validation motivée du Doyen ; refus motivé', async () => {
+    // GS, compatible avec les autres (GS + RE : condition interne au profil composé), prend effet tout de suite.
+    const { compte, cookie } = await compteConnecte('cisi.paire', ['GS', 'OSE', 'OSN', 'RE']);
+    expect(profilDe(compte, 'GS')).toMatchObject({
+      enAttenteValidation: false,
+      derogationDoyen: false,
+      enVigueur: true,
+    });
+    for (const p of ['OSE', 'OSN', 'RE'])
+      expect(profilDe(compte, p)).toMatchObject({ enAttenteValidation: true, derogationDoyen: true, enVigueur: false });
+    const moi = await http().get('/api/v1/moi').set('Cookie', cookie).expect(200);
+    expect(moi.body.profils.map((p: { code: string }) => p.code)).toEqual(['GS']);
+    // Une route de chacun des trois profils, qu'aucun droit de GS n'ouvre : refusée par le garde tant que le Doyen
+    // n'a pas validé.
+    const routes = {
+      OSE: `/api/v1/epreuves/${INCONNU}/copies`, // F-20 L (OSE, RE)
+      OSN: `/api/v1/epreuves/${INCONNU}/notes`, // F-23 L (OSN seul)
+      RE: `/api/v1/sessions/${INCONNU}/resultats/ue`, // F-30 L (RE, SJ, RF)
+    };
+    for (const route of Object.values(routes)) {
+      const r = await http().get(route).set('Cookie', cookie).expect(403);
+      expect(r.body.code).toBe('DROIT_INSUFFISANT');
+    }
+    // Validation sans motif : 400 ; refus sans motif : 400.
+    const ose = profilDe(compte, 'OSE');
+    const sansMotif = await http().post(`/api/v1/affectations-profils/${ose.id}/valider`).set('Cookie', rf).send({});
+    expect(sansMotif.status).toBe(400);
+    expect(sansMotif.body).toMatchObject({ code: 'VALIDATION', champ: 'motif' });
+    expect(sansMotif.body.message).toContain('motif du Doyen');
+    const osn = profilDe(compte, 'OSN');
+    await http().post(`/api/v1/affectations-profils/${osn.id}/refuser`).set('Cookie', rf).send({}).expect(400);
+    // Validation avec motif : OSE prend effet, OSN et RE restent refusés.
+    const v = await http()
+      .post(`/api/v1/affectations-profils/${ose.id}/valider`)
+      .set('Cookie', rf)
+      .send({ motif: MOTIF_DOYEN })
+      .expect(200);
+    expect(profilDe(v.body, 'OSE')).toMatchObject({ enVigueur: true, motifValidation: MOTIF_DOYEN });
+    expect((await http().get(routes.OSE).set('Cookie', cookie)).status).not.toBe(403);
+    await http().get(routes.OSN).set('Cookie', cookie).expect(403);
+    await http().get(routes.RE).set('Cookie', cookie).expect(403);
+    const ligne = await db.journalAudit.findFirstOrThrow({ where: { objetId: ose.id, action: 'PROFIL_VALIDE' } });
+    expect(ligne).toMatchObject({ motif: MOTIF_DOYEN, nouvelleValeur: { profil: 'OSE', derogationDoyen: true } });
+    // Refus motivé : OSN désactivé (jamais effacé), journalisé ; plus de décision possible ensuite.
+    const refus = await http()
+      .post(`/api/v1/affectations-profils/${osn.id}/refuser`)
+      .set('Cookie', rf)
+      .send({ motif: MOTIF_DOYEN })
+      .expect(200);
+    expect(profilDe(refus.body, 'OSN')).toMatchObject({ actif: false, enAttenteValidation: false, enVigueur: false });
+    expect(await db.affectationRole.count({ where: { id: osn.id } })).toBe(1);
+    expect(await db.journalAudit.findFirst({ where: { objetId: osn.id, action: 'PROFIL_REFUSE' } })).toMatchObject({
+      motif: MOTIF_DOYEN,
+    });
+    await http()
+      .post(`/api/v1/affectations-profils/${osn.id}/refuser`)
+      .set('Cookie', rf)
+      .send({ motif: MOTIF_DOYEN })
+      .expect(409);
+    await http()
+      .post(`/api/v1/affectations-profils/${osn.id}/valider`)
+      .set('Cookie', rf)
+      .send({ motif: MOTIF_DOYEN })
+      .expect(409);
+    // RE validé à son tour : sa route répond.
+    await http()
+      .post(`/api/v1/affectations-profils/${profilDe(compte, 'RE').id}/valider`)
+      .set('Cookie', rf)
+      .send({ motif: MOTIF_DOYEN })
+      .expect(200);
+    expect((await http().get(routes.RE).set('Cookie', cookie)).status).not.toBe(403);
+    const signalees = await http().get('/api/v1/affectations-profils').set('Cookie', rf).expect(200);
+    const restants = signalees.body.filter((a: { utilisateur: { id: string } }) => a.utilisateur.id === compte.id);
+    expect(restants.every((a: { enAttenteValidation: boolean }) => !a.enAttenteValidation)).toBe(true);
+  });
+
+  it('quatre yeux : ni celui qui a attribué le profil, ni son titulaire ne le valident ou ne le refusent', async () => {
+    // L'administrateur qui détient aussi RF attribue : il ne peut ni valider ni refuser ce qu'il a attribué.
+    const r = await creer(ident('cisi.quatre'), [{ profil: 'AGENT_CISI', profils: ['OSE', 'OSN'] }], app, admRf).expect(
+      201,
+    );
+    const ose = profilDe(r.body.compte, 'OSE');
+    for (const action of ['valider', 'refuser']) {
+      const refus = await http()
+        .post(`/api/v1/affectations-profils/${ose.id}/${action}`)
+        .set('Cookie', admRf)
+        .send({ motif: MOTIF_DOYEN })
+        .expect(422);
+      expect(refus.body.code).toBe('REGLE_METIER');
+    }
+    await http()
+      .post(`/api/v1/affectations-profils/${ose.id}/valider`)
+      .set('Cookie', rf)
+      .send({ motif: MOTIF_DOYEN })
+      .expect(200);
+    // Son propre profil : ni validé ni refusé par RF (422).
+    const propre = await db.affectationRole.create({ data: { utilisateurId: rfId, profil: 'SJ' } });
+    try {
+      const r2 = await http()
+        .post(`/api/v1/affectations-profils/${propre.id}/refuser`)
+        .set('Cookie', rf)
+        .send({ motif: MOTIF_DOYEN })
+        .expect(422);
+      expect(r2.body.message).toBe('Vous ne pouvez pas refuser un profil qui vous est attribué.');
+    } finally {
+      await db.affectationRole.delete({ where: { id: propre.id } });
+    }
+  });
+
+  it('habilitations : l’administrateur (F-53 E sans V) ne valide ni ne refuse (403) ; le Doyen (F-53 V) le peut', async () => {
+    const { compte } = (await creer(ident('cisi.droits'), [{ profil: 'AGENT_CISI', profils: ['OSE', 'OSN'] }])).body;
+    const ose = profilDe(compte, 'OSE');
+    for (const action of ['valider', 'refuser']) {
+      const r = await http()
+        .post(`/api/v1/affectations-profils/${ose.id}/${action}`)
+        .set('Cookie', adm)
+        .send({ motif: MOTIF_DOYEN })
+        .expect(403);
+      expect(r.body.code).toBe('DROIT_INSUFFISANT');
+    }
+    await http()
+      .post(`/api/v1/affectations-profils/${ose.id}/refuser`)
+      .set('Cookie', rf)
+      .send({ motif: MOTIF_DOYEN })
+      .expect(200);
+    // Le Doyen ne crée ni n'attribue de profil (F-53 E).
+    await affecterCisi(compte.id, ['GS'], rf).expect(403);
+  });
+
+  it('mode STRICTE inchangé : choix sans cumul incompatible accepté, cumul incompatible refusé (409)', async () => {
+    const ok = await creer(
+      ident('cisi.strict.ok'),
+      [{ profil: 'AGENT_CISI', profils: ['GS', 'SJ'] }],
+      stricte,
+      admStricte,
+    );
+    expect(ok.status).toBe(201);
+    expect(profilDe(ok.body.compte, 'GS')).toMatchObject({ enVigueur: true, derogationDoyen: false });
+    const refus = await creer(
+      ident('cisi.strict.ko'),
+      [{ profil: 'AGENT_CISI', profils: ['OSE', 'OSN'] }],
+      stricte,
+      admStricte,
+    ).expect(409);
+    expect(refus.body.code).toBe('PROFILS_INCOMPATIBLES');
   });
 });
 

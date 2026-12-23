@@ -10,6 +10,7 @@
 | POST | `/api/v1/affectations` | F-67 (E) | apps/api/src/enseignants/enseignants.controller.ts |
 | GET | `/api/v1/affectations-profils` | F-53 (L) | apps/api/src/comptes/comptes.controller.ts |
 | DELETE | `/api/v1/affectations-profils/:id` | F-53 (E) | apps/api/src/comptes/comptes.controller.ts |
+| POST | `/api/v1/affectations-profils/:id/refuser` | F-53 (V) | apps/api/src/comptes/comptes.controller.ts |
 | POST | `/api/v1/affectations-profils/:id/valider` | F-53 (V) | apps/api/src/comptes/comptes.controller.ts |
 | POST | `/api/v1/affectations/:id/annuler` | F-67 (E) | apps/api/src/enseignants/enseignants.controller.ts |
 | POST | `/api/v1/affectations/:id/cloturer` | F-67 (E) | apps/api/src/enseignants/enseignants.controller.ts |

@@ -11,6 +11,7 @@ const habilitations: HabilitationsVue = {
   profils: [profil('GS', 'Gestionnaire de scolarité'), profil('ADM', 'Administrateur'), profil('RE', 'Examens')],
   profilsComposes: [],
   incompatibilites: [['ADM', 'GS']],
+  cumulsAValider: [['ADM', 'GS']],
   sousCondition: [],
 };
 
@@ -25,6 +26,8 @@ const affectation = (profil: string, libelle: string, perimetre: Record<string, 
   derogation: null,
   actif: true,
   enAttenteValidation: false,
+  derogationDoyen: false,
+  motifValidation: null,
   valideLe: null,
   enVigueur: true,
 });
@@ -88,7 +91,9 @@ describe('É-20 Comptes: account form', { timeout: 60_000 }, () => {
       />,
     );
     expect(
-      await screen.findByText('Vous ne pouvez pas modifier vos propres profils : un autre administrateur doit le faire.'),
+      await screen.findByText(
+        'Vous ne pouvez pas modifier vos propres profils : un autre administrateur doit le faire.',
+      ),
     ).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: /Examens/ })).toBeDisabled();
     expect(screen.getByRole('checkbox', { name: /Gestionnaire de scolarité/ })).toBeDisabled();
@@ -99,7 +104,7 @@ describe('É-20 Comptes: account form', { timeout: 60_000 }, () => {
   it('shows the motif field asked by the server on its line, then sends it again with the motif', async () => {
     const corps: { profils: { profil: string; motif?: string }[] }[] = [];
     const message =
-      "Le cumul des profils « Administrateur » et « Gestionnaire de scolarité » est une dérogation soumise à la validation du responsable de la faculté : le motif est obligatoire.";
+      'Le cumul des profils « Administrateur » et « Gestionnaire de scolarité » est une dérogation soumise à la validation du responsable de la faculté : le motif est obligatoire.';
     mockApi({
       'GET /moi': testMoi(ADMIN),
       'POST /utilisateurs': (body: unknown) => {
@@ -132,6 +137,55 @@ describe('É-20 Comptes: account form', { timeout: 60_000 }, () => {
     expect(corps[1]!.profils).toEqual([
       { profil: 'GS', valideDu: null, valideAu: null },
       { profil: 'ADM', valideDu: null, valideAu: null, motif: MOTIF },
+    ]);
+  });
+
+  it('Agent CISI: the roles of its duties are ticked one by one (at least one), an incompatible pair is named and waits for the Dean', async () => {
+    const cisi: HabilitationsVue = {
+      modeSeparation: 'EQUIPE_REDUITE',
+      profils: [
+        profil('GS', 'Gestionnaire de scolarité'),
+        profil('OSE', 'Opérateur des en-têtes'),
+        profil('OSN', 'Opérateur des notes'),
+      ],
+      profilsComposes: [
+        { code: 'AGENT_CISI', libelle: 'Agent CISI', libelleEn: 'CISI agent', profils: ['GS', 'OSE', 'OSN'] },
+      ],
+      incompatibilites: [['OSE', 'OSN']],
+      cumulsAValider: [['OSE', 'OSN']],
+      sousCondition: [],
+    };
+    const corps: { profils: unknown[] }[] = [];
+    mockApi({
+      'GET /moi': testMoi(ADMIN),
+      'POST /utilisateurs': (body: unknown) => {
+        corps.push(body as (typeof corps)[number]);
+        return { motDePasseProvisoire: 'provisoire-123', compte: compte({ identifiant: 'a.cisi' }) };
+      },
+    });
+    renderWithProviders(<FormulaireCompte opened onClose={() => {}} habilitations={cisi} />);
+    fireEvent.change(await screen.findByLabelText(/Identifiant/), { target: { value: 'a.cisi' } });
+    fireEvent.change(screen.getByLabelText(/^Nom/), { target: { value: 'ESSOMBA' } });
+    await userEvent.click(screen.getByRole('checkbox', { name: /Agent CISI/ }));
+    // No role ticked at first: refused before sending.
+    expect(screen.getByText('Rôles qui entrent dans ses attributions')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Créer le compte' }));
+    expect(await screen.findByText('Cochez au moins un rôle de ce profil composé.')).toBeInTheDocument();
+    expect(corps).toHaveLength(0);
+    // Member boxes follow the simple profile lines: the last box of each label.
+    const membre = (nom: RegExp) => screen.getAllByRole('checkbox', { name: nom }).at(-1)!;
+    await userEvent.click(membre(/Opérateur des en-têtes/));
+    expect(screen.queryByText('Rôles incompatibles')).not.toBeInTheDocument();
+    await userEvent.click(membre(/Opérateur des notes/));
+    const alerte = await screen.findByRole('alert');
+    expect(alerte).toHaveTextContent('Rôles incompatibles');
+    expect(alerte).toHaveTextContent('« Opérateur des en-têtes » et « Opérateur des notes »');
+    expect(alerte).toHaveTextContent("ne prendront effet qu'après la validation du Doyen");
+    // Saving stays allowed; only the ticked roles are sent.
+    await userEvent.click(screen.getByRole('button', { name: 'Créer le compte' }));
+    await waitFor(() => expect(corps).toHaveLength(1));
+    expect(corps[0]!.profils).toEqual([
+      { profil: 'AGENT_CISI', profils: ['OSE', 'OSN'], valideDu: null, valideAu: null },
     ]);
   });
 });

@@ -11,8 +11,10 @@ import {
   HabilitationsVueSchema,
   IdentifiantCompteSchema,
   MotDePasseProvisoireSchema,
+  RefusAffectationSchema,
   SuppressionCompteSchema,
   SuppressionEffectueeSchema,
+  ValidationAffectationSchema,
 } from './comptes.js';
 
 const messages = (r: { success: boolean; error?: { issues: { message: string }[] } }) =>
@@ -31,6 +33,8 @@ const affectation = {
   derogation: MOTIF,
   actif: true,
   enAttenteValidation: true,
+  derogationDoyen: true,
+  motifValidation: null,
   valideLe: null,
   enVigueur: false,
 };
@@ -77,6 +81,32 @@ describe('contrats des comptes (É-20)', () => {
     ).toEqual(['erreurs.compte.validite']);
   });
 
+  it('AffectationDemandeSchema : profils choisis d’un profil composé, au moins un, motif facultatif', () => {
+    expect(AffectationDemandeSchema.parse({ profil: 'AGENT_CISI', profils: [' GS ', 'OSE'] })).toEqual({
+      profil: 'AGENT_CISI',
+      profils: ['GS', 'OSE'],
+    });
+    expect(AffectationDemandeSchema.parse({ profil: 'AGENT_CISI' })).not.toHaveProperty('profils');
+    expect(messages(AffectationDemandeSchema.safeParse({ profil: 'AGENT_CISI', profils: [] }))).toEqual([
+      'erreurs.compte.choixVide',
+    ]);
+    expect(AffectationDemandeSchema.safeParse({ profil: 'AGENT_CISI', profils: [''] }).success).toBe(false);
+    expect(AffectationDemandeSchema.safeParse({ profil: 'AGENT_CISI', profils: 'GS' }).success).toBe(false);
+  });
+
+  it('ValidationAffectationSchema : corps facultatif, motif du Doyen d’au moins 10 caractères s’il est donné', () => {
+    expect(ValidationAffectationSchema.parse(undefined)).toEqual({});
+    expect(ValidationAffectationSchema.parse({})).toEqual({});
+    expect(ValidationAffectationSchema.parse({ motif: ` ${MOTIF} ` })).toEqual({ motif: MOTIF });
+    expect(messages(ValidationAffectationSchema.safeParse({ motif: 'court' }))).toEqual(['erreurs.motif.tropCourt']);
+  });
+
+  it('RefusAffectationSchema : motif obligatoire', () => {
+    expect(RefusAffectationSchema.parse({ motif: MOTIF })).toEqual({ motif: MOTIF });
+    expect(RefusAffectationSchema.safeParse({}).success).toBe(false);
+    expect(messages(RefusAffectationSchema.safeParse({ motif: 'court' }))).toEqual(['erreurs.motif.tropCourt']);
+  });
+
   it('CompteCreationSchema : sans mot de passe ; téléphone normalisé, langue et profils par défaut', () => {
     expect(CompteCreationSchema.parse({ identifiant: 'a.ngono', nom: 'NGONO', telephone: '6 91 22 48 15' })).toEqual({
       identifiant: 'a.ngono',
@@ -113,6 +143,12 @@ describe('contrats des comptes (É-20)', () => {
 
   it('CompteSchema, CompteCreeSchema, MotDePasseProvisoireSchema, SuppressionEffectueeSchema', () => {
     expect(CompteSchema.safeParse(compte).success).toBe(true);
+    expect(
+      CompteSchema.safeParse({ ...compte, affectations: [{ ...affectation, motifValidation: MOTIF }] }).success,
+    ).toBe(true);
+    expect(
+      CompteSchema.safeParse({ ...compte, affectations: [{ ...affectation, derogationDoyen: undefined }] }).success,
+    ).toBe(false);
     expect(CompteSchema.safeParse({ ...compte, statut: 'BLOQUE' }).success).toBe(false);
     expect(CompteCreeSchema.safeParse({ compte, motDePasseProvisoire: 'Kp7m-x3Rt-9wQa' }).success).toBe(true);
     expect(MotDePasseProvisoireSchema.safeParse({ motDePasseProvisoire: 'court' }).success).toBe(false);
@@ -144,9 +180,11 @@ describe('contrats des comptes (É-20)', () => {
       ],
       profilsComposes: [{ code: 'AGENT_CISI', libelle: 'Agent', libelleEn: 'Agent', profils: ['GS', 'OSE'] }],
       incompatibilites: [['OSE', 'OSN']],
+      cumulsAValider: [['OSE', 'OSN']],
       sousCondition: [{ profils: ['GS', 'RE'], condition: 'Contrôle du journal' }],
     };
     expect(HabilitationsVueSchema.safeParse(vue).success).toBe(true);
+    expect(HabilitationsVueSchema.safeParse({ ...vue, cumulsAValider: undefined }).success).toBe(false);
     expect(HabilitationsVueSchema.safeParse({ ...vue, modeSeparation: 'AUTRE' }).success).toBe(false);
   });
 });

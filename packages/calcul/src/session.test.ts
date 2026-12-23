@@ -698,29 +698,46 @@ describe('RG-13 décisions du jury', () => {
     ]);
   });
 
-  it('RG-13 E27 : L1, 47 crédits ; CREDITS_ANNUELS [45 ; 50[ → 60 : 60 crédits, UE manquante acquise par le jury', () => {
+  it('RG-13 SEMESTRE par formation : bande sur la moyenne du semestre des seuls inscrits de la formation visée', () => {
+    const inscriptions = [
+      inscription('i', { lignes: ['m'], examens: { m: ex('9.50') }, formationId: 'L1-ECO' }),
+      inscription('j', { lignes: ['m'], examens: { m: ex('9.50') }, formationId: 'L1-GES' }),
+    ];
+    const decisions = [decision('sf', { portee: 'SEMESTRE', referenceId: 'L1-ECO', ...bande(9, 10, 10) })];
+    const s = calculerSession(
+      entree({ matieres: [sansTd('m', 'u', 4)], ues: [ue('u', 4)], inscriptions, decisions }),
+      REGLES,
+    );
+    const [i, j] = [res(s, 'i', 'SEMESTRE'), res(s, 'j', 'SEMESTRE')];
+    expect([f(i.noteDeliberee), i.decisionId, j.noteDeliberee, j.decisionId]).toEqual(['10.00', 'sf', null, null]);
+  });
+
+  // Semestre 2 : 30 crédits acquis au semestre 1, 17 sur 30 au semestre 2 (u3 non validée) → 47 crédits calculés.
+  function bilanAnnuel(formations: Record<string, string | undefined>, referenceId: string) {
     const matieres = [sansTd('a', 'u1', 12), sansTd('b', 'u2', 5), sansTd('c', 'u3', 13)];
     const ues = [ue('u1', 12, 2), ue('u2', 5, 2), ue('u3', 13, 2)];
-    const i = inscription('i', { examens: { a: ex(12), b: ex(11), c: ex(8) }, creditsAutresSemestres: D(30) });
+    const inscriptions = Object.entries(formations).map(([id, formationId]) => ({
+      ...inscription(id, { examens: { a: ex(12), b: ex(11), c: ex(8) }, creditsAutresSemestres: D(30) }),
+      ...(formationId === undefined ? {} : { formationId }),
+      examensRattrapage: { c: ex(8) },
+    }));
     const decisions = [
       decision('dc', {
         portee: 'CREDITS_ANNUELS',
-        referenceId: 'ANNEE',
+        referenceId,
         borneInferieure: D(45),
         borneSuperieure: D(50),
         creditsAttribues: D(60),
       }),
     ];
-    const s = calculerSession(
-      entree({
-        session: { id: 's2', semestre: 2, type: 'RATTRAPAGE' },
-        matieres,
-        ues,
-        inscriptions: [{ ...i, examensRattrapage: { c: ex(8) } }],
-        decisions,
-      }),
+    return calculerSession(
+      entree({ session: { id: 's2', semestre: 2, type: 'RATTRAPAGE' }, matieres, ues, inscriptions, decisions }),
       REGLES,
     );
+  }
+
+  it('RG-13 E27 : L1, 47 crédits ; CREDITS_ANNUELS [45 ; 50[ → 60 : 60 crédits, UE manquante acquise par le jury', () => {
+    const s = bilanAnnuel({ i: 'L1' }, 'L1');
     const annee = res(s, 'i', 'ANNEE');
     expect([annee.creditsCalcules.toFixed(), annee.creditsAcquis.toFixed(), annee.decisionId, annee.passage]).toEqual([
       '47',
@@ -747,8 +764,38 @@ describe('RG-13 décisions du jury', () => {
       },
     ]);
     const stat = s.statistiques.find((x) => x.niveau === 'CREDITS_ANNUELS');
+    expect(stat?.referenceId).toBe('L1');
     expect(stat?.tranches.filter((t) => t.effectif > 0).map((t) => `${t.min}-${t.max}`)).toEqual(['45-50']);
     expect(stat?.valides).toBe(0);
+  });
+
+  it('RG-13 CREDITS_ANNUELS par formation : seule la formation visée passe à 60 ; RG-28 une fiche par formation', () => {
+    const s = bilanAnnuel({ i: 'L1-ECO', j: 'L1-GES' }, 'L1-ECO');
+    const [i, j] = [res(s, 'i', 'ANNEE'), res(s, 'j', 'ANNEE')];
+    expect([i.creditsAcquis.toFixed(), i.decisionId, j.creditsAcquis.toFixed(), j.decisionId]).toEqual([
+      '60',
+      'dc',
+      '47',
+      null,
+    ]);
+    expect(res(s, 'j', 'UE', 'u3').parDecisionJury).toBe(false);
+    const fiches = s.statistiques.filter((x) => x.niveau === 'CREDITS_ANNUELS');
+    expect(fiches.map((x) => [x.referenceId, x.inscrits, x.valides])).toEqual([
+      ['L1-ECO', 1, 0],
+      ['L1-GES', 1, 0],
+    ]);
+  });
+
+  it('RG-13 CREDITS_ANNUELS sur l’identifiant de la session (avant le 23/12/2026) : toutes les formations ; RG-28 fiche « ANNEE » sans formation', () => {
+    const s = bilanAnnuel({ i: 'L1-ECO', j: undefined }, 's2');
+    expect([res(s, 'i', 'ANNEE').creditsAcquis.toFixed(), res(s, 'j', 'ANNEE').creditsAcquis.toFixed()]).toEqual([
+      '60',
+      '60',
+    ]);
+    const fiches = s.statistiques.filter((x) => x.niveau === 'CREDITS_ANNUELS');
+    expect(fiches.map((x) => x.referenceId)).toEqual(['ANNEE', 'L1-ECO']);
+    // Une autre référence (matière, formation absente) ne vise personne.
+    expect(res(bilanAnnuel({ i: 'L1-ECO' }, 'u3'), 'i', 'ANNEE').creditsAcquis.toFixed()).toBe('47');
   });
 
   it('RG-13 CREDITS_ANNUELS en session du semestre 1 : sans effet (bilan de l’année au semestre 2)', () => {

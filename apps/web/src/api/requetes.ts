@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { actif } from '../apercu/apercu';
 import { api } from './client';
 import { etudiantsKeys } from './etudiants';
+import { sessionsKeys } from './sessions';
 
 /**
  * Client of the students' requests (É-16, F-37 to F-39, RG-15, `packages/contrats/src/requetes.ts`). Recording
@@ -54,14 +55,17 @@ export function useEnregistrerRequete() {
 
 /**
  * `POST /requetes/{id}/traiter` (F-38 V): « Fondée » (proposed mark optional) or « Non fondée », motif required, with
- * the version read (409 `VERSION_PERIMEE` otherwise). The proposed mark is recorded with the decision only: the
- * server does not yet write the new version of the mark nor recompute the results.
+ * the version read (409 `VERSION_PERIMEE` otherwise). An upheld request with a mark makes the server write a new
+ * version of the exam mark and recompute the session (RG-15) in the same transaction: the session data (follow-up,
+ * results) is reloaded too.
  */
 export function useTraiterRequete() {
   const invalidate = useInvalidateRequetes();
+  const client = useQueryClient();
   return useMutation({
     mutationFn: ({ id, body }: { id: string; body: RequeteTraitement }) =>
       api.post<Requete>(`/requetes/${id}/traiter`, body),
+    onSuccess: (r) => void client.invalidateQueries({ queryKey: sessionsKeys.session(r.sessionId) }),
     onSettled: () => invalidate(),
   });
 }

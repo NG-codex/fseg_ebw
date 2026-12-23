@@ -3,7 +3,7 @@
 // lecture d'un classeur rechargé avec contrôle de sa structure. Les libellés des colonnes viennent du catalogue
 // (FR ou EN) ; la structure est reconnue dans les deux langues.
 import ExcelJS from 'exceljs';
-import type { FeuilleParametrage } from '@fseg/contrats';
+import { TypeDocumentSchema, type FeuilleParametrage } from '@fseg/contrats';
 import { erreurs } from '../../commun/erreurs.js';
 import { traduire, type Langue } from '../../commun/i18n.js';
 import { type Cellule, valeurCellule } from '../lecture-fichier.js';
@@ -14,7 +14,47 @@ export const FEUILLE_LISTES = 'Listes';
 const LIGNES_LIBRES = 300; // lignes préparées (formules, listes) sous les données pour en ajouter
 
 type Liste =
-  'niveaux' | 'filieres' | 'specialites' | 'formations' | 'semestres' | 'modesTd' | 'ouiNon' | 'roles' | 'profils';
+  | 'niveaux'
+  | 'filieres'
+  | 'specialites'
+  | 'formations'
+  | 'semestres'
+  | 'modesTd'
+  | 'ouiNon'
+  | 'roles'
+  | 'profils'
+  | 'cycles'
+  | 'typesDocument'
+  | 'parametresEtablissement';
+
+// Listes où une valeur absente est permise par Excel : l'élément peut être créé dans le même classeur (une formation,
+// un cycle, un niveau, une filière, une spécialité) ; l'analyse contrôle la référence.
+const LISTES_OUVERTES = new Set<Liste>(['formations', 'cycles', 'niveaux', 'filieres', 'specialites']);
+
+// Paramètres de la feuille Établissement (É-21) : un par ligne. Les lignes d'en-tête et de pied sont numérotées ;
+// les mentions de pied se donnent par type de document. Les logos, la disposition et les éléments automatiques du
+// pied ne passent pas par le fichier (écran É-21) : la nouvelle version reprend ceux de la version de référence.
+export const NOMS_ETABLISSEMENT = [
+  'nomUniversiteFr',
+  'nomUniversiteEn',
+  'nomFaculteFr',
+  'nomFaculteEn',
+  'sigleUniversite',
+  'sigleFaculte',
+  'coordonneesEntete',
+] as const;
+export const MAX_LIGNES_ENTETE = 8;
+export const MAX_LIGNES_PIED = 3;
+const numerotes = (prefixe: string, n: number) => Array.from({ length: n }, (_, i) => `${prefixe}.${i + 1}`);
+export const PARAMETRES_ETABLISSEMENT: string[] = [
+  ...NOMS_ETABLISSEMENT,
+  ...numerotes('enteteFr', MAX_LIGNES_ENTETE),
+  ...numerotes('enteteEn', MAX_LIGNES_ENTETE),
+  ...numerotes('piedFr', MAX_LIGNES_PIED),
+  ...numerotes('piedEn', MAX_LIGNES_PIED),
+  ...TypeDocumentSchema.options.flatMap((t) => [`mention.${t}.fr`, `mention.${t}.en`]),
+  'dateEffet',
+];
 
 export interface Colonne {
   cle: string;
@@ -38,6 +78,45 @@ const texteFormule = (cle: string, langue: Langue) =>
   traduire(`parametrage.controles.${cle}`, langue).replace(/"/g, "'");
 
 export const FEUILLES: DefinitionFeuille[] = [
+  {
+    feuille: 'ETABLISSEMENT',
+    nom: 'Établissement',
+    fonction: 'F-57',
+    colonnes: [li('parametre', 'parametresEtablissement', true), fa('valeur')],
+  },
+  {
+    feuille: 'SIGNATAIRES',
+    nom: 'Signataires',
+    fonction: 'F-57',
+    colonnes: [
+      li('typeDocument', 'typesDocument', true),
+      ob('rang'),
+      ob('qualite'),
+      ob('qualiteEn'),
+      fa('nom'),
+      li('actif', 'ouiNon'),
+    ],
+  },
+  { feuille: 'ANNEE', nom: 'Année', fonction: 'F-01', colonnes: [ob('libelle'), ob('dateDebut'), ob('dateFin')] },
+  {
+    feuille: 'CYCLES',
+    nom: 'Cycles',
+    fonction: 'F-02',
+    colonnes: [ob('code'), ob('libelle'), fa('libelleEn'), li('actif', 'ouiNon')],
+  },
+  {
+    feuille: 'NIVEAUX',
+    nom: 'Niveaux',
+    fonction: 'F-02',
+    colonnes: [ob('code'), ob('libelle'), fa('libelleEn'), li('cycle', 'cycles', true), ob('ordre')],
+  },
+  { feuille: 'FILIERES', nom: 'Filières', fonction: 'F-02', colonnes: [ob('code'), ob('libelle'), fa('libelleEn')] },
+  {
+    feuille: 'SPECIALITES',
+    nom: 'Spécialités',
+    fonction: 'F-02',
+    colonnes: [ob('code'), ob('libelle'), fa('libelleEn'), li('filiere', 'filieres', true), li('actif', 'ouiNon')],
+  },
   {
     feuille: 'FORMATIONS',
     nom: 'Formations',
@@ -111,6 +190,7 @@ export const FEUILLES: DefinitionFeuille[] = [
       li('actif', 'ouiNon'),
     ],
   },
+  { feuille: 'SALLES', nom: 'Salles', fonction: 'F-50', colonnes: [ob('nom'), ob('capacite')] },
   {
     feuille: 'AFFECTATIONS',
     nom: 'Affectations',
@@ -193,14 +273,14 @@ export async function genererClasseur(c: ContenuClasseur): Promise<Buffer> {
         const cellule = ws.getCell(n, i + 1);
         cellule.fill = remplir(col.nature === 'liste' ? COULEURS.liste : couleur);
         cellule.protection = { locked: col.nature === 'calculee' };
-        if (col.cle === 'dateDebut') cellule.numFmt = 'dd/mm/yyyy';
+        if (col.cle === 'dateDebut' || col.cle === 'dateFin') cellule.numFmt = 'dd/mm/yyyy';
         if (col.formule) cellule.value = { formula: col.formule(n, c.langue) };
         if (col.liste)
           cellule.dataValidation = {
             type: 'list',
             allowBlank: !col.obligatoire,
             formulae: [plage.get(col.liste)!],
-            showErrorMessage: col.liste !== 'formations', // une formation créée dans le fichier n'est pas encore listée
+            showErrorMessage: !LISTES_OUVERTES.has(col.liste), // élément créé dans le fichier : pas encore listé
           };
       }
     });

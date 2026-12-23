@@ -6,7 +6,9 @@
     "requete": {
       "dejaTraitee": "This request has already been processed.",
       "horsDelai": "The deadline for requests on this session expired on {{date}}.",
-      "autreAnnee": "The selected enrolment does not belong to the year of the session."
+      "autreAnnee": "The selected enrolment does not belong to the year of the session.",
+      "sansCopie": "No script of the student is recorded for this course in this session: their mark cannot be corrected through this request.",
+      "noteInchangee": "The proposed mark is the same as the student's current exam mark."
     },
     "jeuRegles": {
       "decimalInvalide": "Enter a positive number with at most two decimal places.",
@@ -92,7 +94,9 @@
       "sessionPubliee": "The results of this session are already published: a moratorium no longer has any effect on it.",
       "pieceInconnue": "One of the ticked documents does not exist or is no longer used: reload the list of documents.",
       "demandeExistante": "This student already has a pending request or an active moratorium for this session.",
-      "echeancePassee": "The due date of this moratorium has passed: it can no longer be validated. Refuse it or record a new request."
+      "echeancePassee": "The due date of this moratorium has passed: it can no longer be validated. Refuse it or record a new request.",
+      "pieceJointeFormat": "The file must be a PDF or an image (PNG or JPEG).",
+      "pieceJointeFermee": "This request is closed (refused, cancelled, expired or settled): no more documents can be attached."
     },
     "autorisations": {
       "sansJeuRegles": "No validated rule set for this year: the thresholds are not defined.",
@@ -136,7 +140,11 @@
         "matiereAcquise": "Student {{matricule}} has already passed this course.",
         "sansNote": "No mark on this line: nothing is imported for this student.",
         "notesInchangees": "Marks identical to those already recorded.",
-        "noteIncomplete": "Incomplete line: the tutorial mark will be computed once both marks are entered."
+        "noteIncomplete": "Incomplete line: the tutorial mark will be computed once both marks are entered.",
+        "matriculeInconnu": "No student has registration number {{matricule}}.",
+        "niveauAcquis": "The level “{{valeur}}” is not recognised: enter UE or MATIERE.",
+        "acquisDouble": "Credit {{code}} of student {{matricule}} already appears on line {{premiere}}.",
+        "valeurInvalide": "The value in column “{{champ}}” is not valid."
       },
       "toutOuRien": "The file contains {{rejetees}} rejected line(s): correct them and import again. Nothing was written."
     },
@@ -296,7 +304,9 @@
       "anneeCloturee": "The academic year is closed.",
       "modeCalculRattrapage": "The resit session uses the calculation mode of the normal session: change it on the normal session.",
       "modeCalculInchange": "The session already uses this calculation mode.",
-      "deliberationNonPrevue": "This session is not deliberated (rule set): publish it directly after the calculation."
+      "deliberationNonPrevue": "This session is not deliberated (rule set): publish it directly after the calculation.",
+      "requetesATraiter": "The session cannot be locked: student requests still to process on this session: {{n}}. Process them on the Requests screen, then lock.",
+      "delaiRequetes": "The session cannot be locked before the end of the request period: students may still file requests until {{date}}."
     },
     "programme": {
       "perimetreRequis": "Choose a programme or a year.",
@@ -341,7 +351,8 @@
       "epreuveHorsSession": "This exam does not belong to the selected session.",
       "matiereUeOuFormation": "Choose a subject, a course unit or a programme (only one of the three).",
       "semestreFormation": "Choose the semester of the programme.",
-      "pvTdSansTd": "None of the chosen subjects has tutorials: there is no tutorial marks record to print."
+      "pvTdSansTd": "None of the chosen subjects has tutorials: there is no tutorial marks record to print.",
+      "pvCycleDerniereAnnee": "The cycle summary report can only be issued for a programme of the final year of the cycle; level {{niveau}} is not the final year."
     },
     "taches": {
       "echec": "The processing failed. Start it again or inform the administrator, quoting reference {{correlation}}.",
@@ -373,7 +384,7 @@
     },
     "parametrage": {
       "structure": "This file does not have the structure of the set-up workbook. Download a new template from this screen.",
-      "feuilleInconnue": "Unknown sheet: choose among FORMATIONS, UE, MATIERES, REGLES, ENSEIGNANTS, AFFECTATIONS, COMPTES.",
+      "feuilleInconnue": "Unknown sheet: choose among ETABLISSEMENT, SIGNATAIRES, ANNEE, CYCLES, NIVEAUX, FILIERES, SPECIALITES, FORMATIONS, UE, MATIERES, REGLES, ENSEIGNANTS, SALLES, AFFECTATIONS, COMPTES.",
       "anneeInconnue": "The file's academic year does not exist in the application.",
       "obligatoire": "Column \"{{colonne}}\" is mandatory.",
       "doublon": "Key {{cle}} already appears on row {{premiere}}.",
@@ -387,7 +398,16 @@
       "responsableEnDouble": "Course {{matiere}} already has a head in this file (row {{premiere}}).",
       "derogation": "Combining profiles \"{{profil}}\" and \"{{autre}}\" is subject to a condition: assign it from the accounts screen, with the reason for the exemption.",
       "erreursPresentes": "The file contains errors: correct them and upload it again. Nothing has been written.",
-      "rienAAppliquer": "This batch is not a set-up workbook."
+      "rienAAppliquer": "This batch is not a set-up workbook.",
+      "parametreEtablissementInconnu": "The parameter {{parametre}} does not exist: choose it from the list.",
+      "parametreManquant": "First version of the identity: the parameter {{parametre}} is required.",
+      "rang": "The rank must be a whole number from 1 to {{max}}.",
+      "anneeNonModifiable": "The dates of year {{annee}} cannot be changed by file.",
+      "codeInvalide": "The code {{code}} is not valid: at most 10 characters, capital letters, digits or hyphens.",
+      "texteLong": "The text exceeds {{max}} characters.",
+      "rattachementFige": "{{code}} already has programmes: its link can no longer change.",
+      "capacite": "The capacity must be a whole number greater than 0.",
+      "referenceInconnue": "The code {{code}} exists neither in the application nor in the {{feuille}} sheet."
     },
     "acquis": {
       "existant": "A credit {{code}} already exists ({{annee}}).",
@@ -424,7 +444,33 @@
     },
     "deliberation": {
       "champRequis": "Fill in this field of the jury decision.",
-      "bornes": "The lower bound must be smaller than the upper bound."
+      "bornes": "The lower bound must be smaller than the upper bound.",
+      "creditsSemestre2": "A decision on annual credits is taken in a semester 2 session: it is the record of the year.",
+      "referenceMatiere": "Choose a subject of the year of the session.",
+      "referenceUe": "Choose a course unit of the year of the session.",
+      "referenceFormation": "Choose a programme of the year of the session.",
+      "elementsDejaDeposes": "The signed deliberation documents of this session are already uploaded."
+    },
+    "jurys": {
+      "motifRequis": "Give the reason for this list (at least 10 characters).",
+      "listeRectifieeRequise": "Choose the signed list to correct.",
+      "resultatsNonDefinitifs": "The results of the year are not final: both semesters need a deliberated, published or locked session.",
+      "formationsAnnee": "The board's programmes must belong to the year of the examination session.",
+      "formationsNiveau": "The programmes of one board must be at the same level.",
+      "dernierNiveau": "A graduation board covers the last level of the cycle ({{niveau}} is not).",
+      "brouillonEnCours": "A list of this board is not signed yet: upload its signed copy before drawing up another one.",
+      "initialeExistante": "This board's initial list already exists.",
+      "initialeNonSignee": "The initial list must first be signed and uploaded.",
+      "listeRectifieeSignee": "Only a signed list of this board can be corrected.",
+      "aucuneRectification": "Nothing to correct: the signed list still matches the results.",
+      "aucunNouvelAdmis": "No newly admitted student since this board's previous lists.",
+      "natureIndisponible": "This kind of list is not available yet.",
+      "validationRectificative": "Only a corrective list is validated.",
+      "dejaValidee": "This corrective list is already validated.",
+      "rectificativeNonValidee": "The corrective list must be validated by the head of faculty before the signed copy is uploaded.",
+      "pdfAbsent": "Attach the signed PDF.",
+      "pdfInvalide": "The file must be a PDF of 20 MB at most.",
+      "listeFigee": "This list is signed: it can no longer be changed. Draw up a corrective list."
     }
   },
   "imports": {
@@ -489,6 +535,20 @@
         "annee": "YEAR",
         "controle": "CHECK"
       }
+    },
+    "acquis": {
+      "feuille": "Historical credits",
+      "colonnes": {
+        "matricule": "REGISTRATION NUMBER",
+        "nomsPrenoms": "SURNAMES AND FIRST NAMES",
+        "anneeLibelle": "YEAR EARNED",
+        "niveau": "LEVEL (UE or MATIERE)",
+        "code": "CODE",
+        "noteFinale": "MARK KEPT",
+        "noteTd": "TUTORIAL MARK",
+        "creditsAcquis": "CREDITS",
+        "referencePv": "REPORT REFERENCE"
+      }
     }
   },
   "autorisations": {
@@ -538,7 +598,11 @@
       "RELEVE_NOTES": "Transcript of records",
       "FEUILLE_PRESENCE": "Attendance sheet",
       "PV_NOTES_TD": "Tutorial marks record",
-      "PV_RECAPITULATIF": "Programme summary report"
+      "PV_RECAPITULATIF": "Programme summary report",
+      "LISTE_JURY": "Summary board list",
+      "PV_SYNTHESE_SEMESTRIELLE": "Semester report",
+      "PV_SYNTHESE_GENERALE": "Annual report",
+      "PV_RECAPITULATIF_CYCLE": "Cycle summary report"
     },
     "titres": {
       "LISTE_ETUDIANTS": "LIST OF STUDENTS",
@@ -553,7 +617,10 @@
       "RELEVE_NOTES": "Transcript of records",
       "FEUILLE_PRESENCE": "ATTENDANCE SHEET",
       "PV_NOTES_TD": "RECORD OF TUTORIAL MARKS",
-      "PV_RECAPITULATIF": "SUMMARY REPORT OF RESULTS"
+      "PV_RECAPITULATIF": "SUMMARY REPORT OF RESULTS",
+      "PV_SYNTHESE_SEMESTRIELLE": "SEMESTER SUMMARY REPORT OF RESULTS",
+      "PV_SYNTHESE_GENERALE": "ANNUAL SUMMARY REPORT OF RESULTS",
+      "PV_RECAPITULATIF_CYCLE": "SUMMARY REPORT OF THE {{cycle}} CYCLE"
     },
     "groupes": {
       "LISTES": "Lists",
@@ -573,7 +640,8 @@
       "ue": "Teaching unit",
       "matiere": "Course",
       "epreuve": "Examination",
-      "salle": "Room"
+      "salle": "Room",
+      "liste": "Board list"
     },
     "colonnes": {
       "numero": "No.",
@@ -905,6 +973,116 @@
       "nonAutorises": "of whom not authorised to sit: {{n}}",
       "presents": "Number present: ________",
       "surveillant": "Invigilator {{n}} (name and signature)"
+    },
+    "parcoursNiveau": {
+      "type": "Programmes by level",
+      "titre": "Repeating students and debts: {{niveau}}",
+      "sections": {
+        "redoublants": "Repeating students of the level",
+        "dettes": "Debts in this level (students enrolled in the next level)",
+        "passages": "Conditional progressions to the next level"
+      },
+      "colonnes": {
+        "redoublements": "Repeats",
+        "reprises": "Courses retaken",
+        "dispensees": "Courses exempted",
+        "etat": "Programme",
+        "codesDus": "Courses owed at this level",
+        "nombreDettes": "Debts",
+        "creditsDettes": "Credits of the debts"
+      },
+      "depassement": "{{n}} (above the maximum: {{max}})",
+      "limites": "Debt limit (RG-22): {{ue}} units, {{credits}} credits."
+    },
+    "jury": {
+      "titre": "SUMMARY BOARD OF {{intitule}}",
+      "enDateDu": "DATED {{date}}",
+      "sessionDu": "EXAMINATION SESSION OF {{date}}",
+      "reference": "Ref.: Board {{annee}} / {{formations}} / list no. {{numero}}",
+      "referenceNature": "Ref.: Board {{annee}} / {{formations}} / list no. {{numero}} ({{nature}})",
+      "natures": {
+        "INITIALE": "Initial list",
+        "ADDITIVE_APRES_REQUETES": "Additional list after appeals",
+        "ADDITIVE_APRES_REGULARISATION": "Additional list after settlement",
+        "RECTIFICATIVE": "Corrective list"
+      },
+      "naturesCourtes": {
+        "INITIALE": "initial",
+        "ADDITIVE_APRES_REQUETES": "additional",
+        "ADDITIVE_APRES_REGULARISATION": "additional",
+        "RECTIFICATIVE": "corrective"
+      },
+      "cartouche": {
+        "filiere": "Field",
+        "specialite": "Specialisation",
+        "grade": "Degree",
+        "niveau": "Level",
+        "semestre": "Semester",
+        "annee": "Academic year"
+      },
+      "formules": {
+        "CYCLE": "The students whose names follow, ranked by order of merit, are declared to have definitively passed at the end of their {{cycle}} programme, examination session of {{date}}. They are:",
+        "NIVEAU": "The students whose names follow, ranked by order of merit, are declared admitted to the next level, examination session of {{date}}. They are:",
+        "RECTIFICATIVE": "List no. {{numero}} of {{date}} is corrected as follows. Reason: {{motif}}"
+      },
+      "colonnes": {
+        "pourcentage": "% CAP",
+        "moyenne": "Avg. /20"
+      },
+      "corrections": "Corrected values",
+      "retraits": "Students withdrawn from the list",
+      "membres": "The board members",
+      "president": "The Chair of the board",
+      "cachet": "Stamp",
+      "nature": "List",
+      "feuille": "Board list",
+      "feuilleRetraits": "Withdrawals"
+    },
+    "synthese": {
+      "absent": "AB",
+      "rattrapage": "(R)",
+      "cred": "Cred",
+      "moy20": "Avg /20",
+      "cote": "Grade",
+      "totalCredits": "T.C /{{credits}}",
+      "pourcentCredits": "% credits",
+      "semestre": "Semester",
+      "semestreN": "Semester {{n}}",
+      "annee": "Year",
+      "cycle": "Cycle",
+      "moy": "Avg.",
+      "moyAnnuelle": "Annual avg.",
+      "moyCycle": "Cycle avg.",
+      "creditsSur": "Credits /{{credits}}",
+      "credits": "Credits",
+      "anneeAca": "Acad. year",
+      "effectif": "Number of students:",
+      "effectifPart": "{{n}} ({{pct}} %)",
+      "complets": "100 % of credits:",
+      "de80": "from 80 to 99 %:",
+      "de50": "from 50 to 79 %:",
+      "moins50": "below 50 %:",
+      "tauxMoyen": "Average credit validation rate:",
+      "tauxMoyenAnnee": "Average credit validation rate for the year:",
+      "apresRattrapage": "After resit and deliberation",
+      "deuxSemestres": "Semesters 1 and 2, after resit and deliberation",
+      "ueLegende": "{{code}} - {{intitule}} ({{credits}} cr.):",
+      "matiereLegende": "{{code}} {{intitule}} ({{credits}})",
+      "legendeSemestre": "Avg: semester average, weighted by credits · (R) subject retaken at the resit · * mark after the jury deliberation · AB absent",
+      "decisionAConfirmer": "TO BE CONFIRMED",
+      "decisionsAConfirmer": "Decisions to be confirmed (progression rule not yet set): {{n}}",
+      "decisions": "Decisions",
+      "aConfirmer": "To be confirmed (progression rule):",
+      "total": "Total:",
+      "mentions": "Honours",
+      "promotion": "Graduating class:",
+      "creditsRequis": "Required credits:",
+      "legendeCycle": "Cycle average: average of the annual averages, weighted by credits",
+      "membresJury": "The members of the jury",
+      "sessions": {
+        "NORMALE": "Normal session",
+        "RATTRAPAGE": "Resit session"
+      }
     }
   },
   "notesTd": {
@@ -1008,7 +1186,7 @@
       },
       "verrouiller": {
         "titre": "Lock the session?",
-        "consequences": "No mark or decision can be changed any more. The students' acquired credits (validated courses and teaching units) are created. Reopening will require a reason. This action is recorded in the audit log.",
+        "consequences": "No mark or decision can be changed any more. The students' acquired credits (validated courses and teaching units) are created. Locking is only possible after the request deadline, once every request has been processed. Reopening will require a reason. This action is recorded in the audit log.",
         "bouton": "Lock the session",
         "succes": "Session locked."
       },
@@ -1340,11 +1518,26 @@
         "FONDEE": "{{date}}: complaint upheld",
         "NON_FONDEE": "{{date}}: complaint rejected"
       },
-      "noteNonAppliquee": "The proposed mark is recorded with the decision. The new version of the student's mark and the recalculation of the results are not yet done by the application."
+      "sansCorrection": "Complaint upheld without a proposed mark: the student's mark and results have not changed.",
+      "correction": {
+        "titre": "Mark correction",
+        "ancienne": "Previous exam mark",
+        "nouvelle": "New exam mark",
+        "absent": "Absent",
+        "version": "{{note}} / 20 (version {{version}})",
+        "calcul": "Recalculation of the session",
+        "documents": "Documents to reprint",
+        "documentsAide": "These documents were printed before the correction; they stay archived as they are. Reprint them from the Documents screen so that they carry the new mark.",
+        "aucunDocument": "No document already printed is affected by the correction.",
+        "document": "{{type}} of {{date}}",
+        "definitif": "Final {{reference}}",
+        "provisoire": "Provisional"
+      },
+      "noteCorrigee": "{{date}}: exam mark corrected and session results recalculated"
     },
     "traitement": {
       "titre": "Decision",
-      "aide": "An upheld complaint may carry the proposed mark; the reason for the decision is asked at confirmation. The decision is final.",
+      "aide": "An upheld complaint with a proposed mark corrects the student's exam mark and recalculates the session; the reason for the decision is asked at confirmation. The decision is final.",
       "note": "Proposed mark (/20)",
       "noteAide": "Optional, only if the complaint is upheld.",
       "fondee": "Uphold",
@@ -1359,8 +1552,8 @@
         "FONDEE": "Uphold complaint {{numero}}?",
         "NON_FONDEE": "Reject complaint {{numero}}?"
       },
-      "fondeeAvecNote": "The decision is final: the complaint cannot be processed again. The proposed mark ({{note}} / 20) is recorded with the decision; the student's mark and results are not yet changed by the application.",
-      "fondeeSansNote": "The decision is final: the complaint cannot be processed again. The student's mark and results are not yet changed by the application.",
+      "fondeeAvecNote": "The decision is final: the complaint cannot be processed again. A new version of the student's exam mark ({{note}} / 20) is created, the previous one is kept, and the results of the session are recalculated. Documents already printed stay archived and are flagged for reprinting.",
+      "fondeeSansNote": "The decision is final: the complaint cannot be processed again. Without a proposed mark, the student's mark and results do not change.",
       "nonFondee": "The decision is final: the complaint cannot be processed again. The student keeps their mark.",
       "bouton": {
         "FONDEE": "Uphold",
@@ -1435,6 +1628,16 @@
       "dateDebut": "Start date",
       "identifiant": "Login",
       "profils": "Profiles (comma-separated codes)",
+      "typeDocument": "Document type",
+      "rang": "Rank (printing order)",
+      "qualite": "Title",
+      "qualiteEn": "English title",
+      "libelle": "Label",
+      "libelleEn": "English label",
+      "cycle": "Cycle",
+      "ordre": "Order",
+      "capacite": "Capacity",
+      "dateFin": "End date",
       "resultat": "Analysis result"
     },
     "lisezMoi": {
@@ -1647,7 +1850,8 @@
     "moratoires": "Payment extensions",
     "imports": "Imports",
     "demandesCorrection": "Correction requests",
-    "seanceJury": "Jury session"
+    "seanceJury": "Jury session",
+    "jurys": "Summary board"
   },
   "etatsSession": {
     "OUVERTE": "Open",
@@ -1996,7 +2200,9 @@
         "CALCUL_NON_FAIT": "The results of the session are not calculated yet.",
         "NOTES_TD_MANQUANTES_one": "{{count}} student without a complete tutorial mark",
         "NOTES_TD_MANQUANTES_other": "{{count}} students without a complete tutorial mark",
-        "NOTES_TD_NON_VALIDEES": "tutorial marks not validated by the examinations officer"
+        "NOTES_TD_NON_VALIDEES": "tutorial marks not validated by the examinations officer",
+        "SESSION_ABSENTE": "session not created",
+        "SESSION_NON_DELIBEREE": "session not yet deliberated"
       }
     }
   },
@@ -2314,7 +2520,8 @@
     "types": {
       "ETUDIANTS": "Students from the former application",
       "NOTES_TD": "Tutorial marks",
-      "PARAMETRAGE": "Settings"
+      "PARAMETRAGE": "Settings",
+      "ACQUIS_HISTORIQUES": "Historical credits"
     },
     "etapes": {
       "aria": "Steps of the import wizard",
@@ -2404,7 +2611,8 @@
     "apres": {
       "ETUDIANTS": "See the students",
       "NOTES_TD": "See the tutorial marks",
-      "PARAMETRAGE": "See the settings"
+      "PARAMETRAGE": "See the settings",
+      "ACQUIS_HISTORIQUES": "See the study paths"
     },
     "historique": {
       "titre": "Import history",
@@ -3066,6 +3274,50 @@
   },
   "e22": {
     "titre": "Study record and programme",
+    "liste": {
+      "titre": "Programmes by level",
+      "sousTitre": "{{niveau}}, {{annee}}: {{redoublants}} repeating student(s), {{dettes}} student(s) with debts, {{aValider}} programme(s) to validate.",
+      "niveaux": "Levels of the year",
+      "aucunNiveau": "No programme is open in the selected year.",
+      "imprimer": "Print the level list",
+      "effectif_one": "{{count}} student",
+      "effectif_other": "{{count}} students",
+      "effectifLimites_one": "{{count}} student · debt limit: {{ue}} units, {{credits}} credits",
+      "effectifLimites_other": "{{count}} students · debt limit: {{ue}} units, {{credits}} credits",
+      "depassement": "{{n}} (above {{max}})",
+      "filtres": {
+        "filiere": "Field",
+        "etat": "Programme state",
+        "toutes": "All",
+        "tous": "All"
+      },
+      "sections": {
+        "redoublants": {
+          "titre": "Repeating students of the level",
+          "vide": "No repeating student is enrolled at this level."
+        },
+        "dettes": {
+          "titre": "Debts in this level",
+          "vide": "No student of the next level owes a course of this level."
+        },
+        "passages": {
+          "titre": "Conditional progressions to the next level",
+          "vide": "No student of this level moved up with debts."
+        }
+      },
+      "colonnes": {
+        "matricule": "Registration number",
+        "nom": "Name",
+        "formation": "Programme",
+        "redoublements": "Repeats",
+        "reprises": "Courses retaken",
+        "dispensees": "Courses exempted",
+        "codesDus": "Courses owed at this level",
+        "nombreDettes": "Debts",
+        "creditsDettes": "Credits of the debts",
+        "etat": "Programme state"
+      }
+    },
     "etats": {
       "A_GENERER": "To generate",
       "A_VALIDER": "To validate",
@@ -3384,6 +3636,13 @@
       "libelle": "Label",
       "libelleEn": "English label",
       "ajouter": "Add"
+    },
+    "piecesJointes": {
+      "titre": "Attached documents (PDF or images of the file)",
+      "aucune": "No attached document.",
+      "ajouter": "Attach a file",
+      "deposee": "added by {{nom}} on {{date}}",
+      "tropVolumineux": "The file {{nom}} is larger than 10 MB."
     }
   },
   "e09": {
@@ -4767,7 +5026,15 @@
       "REGLES": "Rules",
       "ENSEIGNANTS": "Teachers",
       "AFFECTATIONS": "Assignments",
-      "COMPTES": "Accounts"
+      "COMPTES": "Accounts",
+      "ETABLISSEMENT": "Institution",
+      "SIGNATAIRES": "Signatories",
+      "ANNEE": "Year",
+      "CYCLES": "Cycles",
+      "NIVEAUX": "Levels",
+      "FILIERES": "Fields",
+      "SPECIALITES": "Specialties",
+      "SALLES": "Rooms"
     },
     "generer": {
       "titre": "Download the Excel template",
@@ -4869,6 +5136,14 @@
     "validations": {
       "titre": "Validations that will be requested",
       "aucune": "No validation will be requested.",
+      "ETABLISSEMENT": {
+        "objet": "Institution identity (new version)",
+        "par": "Faculty officer"
+      },
+      "ANNEE": {
+        "objet": "Opening of the new years",
+        "par": "Faculty officer"
+      },
       "JEU_REGLES": {
         "objet": "Rule set",
         "par": "Examinations officer"
@@ -4910,7 +5185,15 @@
       "REGLES": "Calculation rules of the year (thresholds, scales), one per row.",
       "ENSEIGNANTS": "List of lecturers and their contact details.",
       "AFFECTATIONS": "Who teaches which subject (lead, co-lecturer, tutor).",
-      "COMPTES": "User accounts of the application and their profiles."
+      "COMPTES": "User accounts of the application and their profiles.",
+      "ETABLISSEMENT": "The identity printed on documents: names, acronyms, header and footer lines, notes per document. A new version is submitted to the faculty officer.",
+      "SIGNATAIRES": "Who signs each document (title in French and English, name), in printing order.",
+      "ANNEE": "Academic years: label and dates. A new year waits for its opening by the faculty officer.",
+      "CYCLES": "Study cycles (bachelor, master…).",
+      "NIVEAUX": "Levels (L1, L2…), their cycle and order.",
+      "FILIERES": "The faculty's fields of study.",
+      "SPECIALITES": "Specialties and their field.",
+      "SALLES": "Examination rooms and their capacity."
     },
     "apercu": {
       "titre": "Preview of the file",
@@ -5633,13 +5916,14 @@
       "pourcentageCumule": "% cum.",
       "bandeOuverte": "[{{min}} ; {{max}}[",
       "bandeFermee": "[{{min}} ; {{max}}]",
-      "choisir": "Fill the bounds with the band {{tranche}}"
+      "choisir": "Fill the bounds with the band {{tranche}}",
+      "titreCredits": "Annual credit statistics - {{reference}}",
+      "videCredits": "No credit statistics for this programme yet: they are produced by the calculation of the semester 2 session."
     },
     "formulaire": {
       "titre": "New collective decision",
       "portee": "Scope",
       "reference": "Reference",
-      "touteLaSession": "All the students of the session (record of the year)",
       "choisirMatiere": "Choose the subject in the filters of the report.",
       "choisirUe": "Choose the course unit in the filters of the report.",
       "borneInferieure": "Lower bound (included)",
@@ -5652,7 +5936,8 @@
       "avertissementSousBorne": "The value granted is lower than the lower bound: the students concerned would be lowered. Check before saving.",
       "dateJury": "Date of the jury",
       "enregistrer": "Save the decision",
-      "succes": "Decision of the jury saved. The session is recalculated."
+      "succes": "Decision of the jury saved. The session is recalculated.",
+      "choisirFormation": "Choose the programme in the filters of the report."
     },
     "confirmation": {
       "titre": "Save the decision of the jury",
@@ -5672,9 +5957,92 @@
     },
     "erreurs": {
       "portee": "Choose the scope of the decision.",
-      "reference": "Choose the subject or course unit in the filters of the report.",
+      "reference": "Choose the subject, course unit or programme in the filters of the report.",
       "valeur": "Enter a whole number of credits.",
       "date": "Enter the date of the jury."
+    },
+    "elements": {
+      "titre": "Signed deliberation documents",
+      "reference": "Reference",
+      "fichier": "PDF signed by the board",
+      "deposer": "Upload",
+      "telecharger": "Download the signed PDF",
+      "depose": "Uploaded on {{date}} by {{nom}} (ref. {{reference}})",
+      "attente": "After the deliberation, upload the document signed by the board: it will be frozen.",
+      "succes": "Signed deliberation documents uploaded."
+    }
+  },
+  "jurys": {
+    "titre": "Summary board",
+    "sousTitre": "Lists of admitted and graduating students, signed by the board",
+    "aucun": "No summary board for this year.",
+    "choisir": "Choose a board to see its lists.",
+    "actions": {
+      "creer": "Create a board",
+      "initiale": "Draw up the initial list",
+      "additive": "Additional list after appeals",
+      "rectificative": "Corrective list",
+      "actualiser": "Refresh",
+      "pdf": "Print PDF",
+      "excel": "Excel",
+      "deposer": "Upload signed copy",
+      "signe": "Signed PDF",
+      "valider": "Validate",
+      "apercu": "Preview"
+    },
+    "portees": {
+      "NIVEAU": "Progression (level)",
+      "CYCLE": "Graduation (cycle)"
+    },
+    "statuts": {
+      "BROUILLON": "Draft",
+      "SIGNEE": "Signed, frozen",
+      "aValider": "To validate"
+    },
+    "colonnes": {
+      "intitule": "Board",
+      "portee": "Scope",
+      "dateJury": "Board date",
+      "formations": "Programmes",
+      "listes": "Lists",
+      "numero": "No.",
+      "nature": "Kind",
+      "statut": "Status",
+      "date": "Date",
+      "admis": "Students",
+      "actions": "Actions"
+    },
+    "formulaire": {
+      "titre": "New summary board",
+      "portee": "Scope",
+      "formations": "Programmes (same level)",
+      "session": "Reference examination session",
+      "dateJury": "Board date",
+      "dateSessionExamen": "Examination session date",
+      "intitule": "Title (e.g. Academic Bachelor L3)",
+      "president": "Chair of the board",
+      "enregistrer": "Create the board"
+    },
+    "liste": {
+      "motif": "Reason",
+      "rectifiee": "Signed list to correct",
+      "etablir": "Draw up the list",
+      "retenus": "{{n}} student(s) left out: results withheld",
+      "retraits": "Withdrawn",
+      "fichier": "PDF signed by the board",
+      "figee": "Signed on {{date}} by {{nom}}; fingerprint {{empreinte}}"
+    },
+    "notifications": {
+      "cree": "Summary board created.",
+      "liste": "List drawn up.",
+      "actualisee": "List refreshed.",
+      "validee": "Corrective list validated.",
+      "signee": "Signed list uploaded: it is frozen.",
+      "pdf": "Board document ready."
+    },
+    "validation": {
+      "titre": "Validate the corrective list",
+      "consequences": "The corrective list can then be signed and uploaded. The list it corrects stays unchanged."
     }
   }
 }

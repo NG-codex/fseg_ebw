@@ -575,6 +575,66 @@ describe('RESULTATS_MATIERE : PV des notes par matière (cartouche complet, tran
     expect(JSON.stringify(tranches)).toContain('[18 – 20]');
   });
 
+  it('É-19 critère 6 : responsable remplacé après l’épreuve, le PV porte celui en cours le jour de l’épreuve', async () => {
+    const pv = async () => {
+      const r = await post('/editions', 're', {
+        type: 'RESULTATS_MATIERE',
+        parametres: { session: sessionId, matiere: m.RM1 },
+        format: 'xlsx',
+      }).expect(202);
+      expect((await attendre(r.body.tacheId)).etat).toBe('TERMINEE');
+      const f = await http()
+        .get(api(`/editions/${r.body.editionId}/fichier`))
+        .set('Cookie', c.re!)
+        .buffer(true)
+        .parse(binaire)
+        .expect(200);
+      const classeur = new ExcelJS.Workbook();
+      await classeur.xlsx.load(f.body as unknown as ArrayBuffer);
+      const lignes: unknown[][] = [];
+      classeur.getWorksheet('RM1')!.eachRow((x) => lignes.push((x.values as unknown[]).slice(1)));
+      return JSON.stringify(lignes);
+    };
+    const ancienne = await db.affectationEnseignement.findFirstOrThrow({
+      where: { matiereId: m.RM1!, role: 'RESPONSABLE', statut: 'VALIDEE' },
+    });
+    const epreuve = await db.epreuve.findUniqueOrThrow({ where: { id: ep.RM1! } });
+    const suivant = await db.enseignant.create({
+      data: { code: `ENS-${Date.now().toString().slice(-7)}7`, nom: 'MBALLA', prenoms: 'Jean' },
+    });
+    // Épreuve composée le 10/12/2001 ; remplacement du responsable au 15/01/2002.
+    await db.epreuve.update({ where: { id: epreuve.id }, data: { date: new Date('2001-12-10') } });
+    await db.affectationEnseignement.update({
+      where: { id: ancienne.id },
+      data: { statut: 'CLOTUREE', dateFin: new Date('2002-01-15') },
+    });
+    const nouvelle = await db.affectationEnseignement.create({
+      data: {
+        matiereId: m.RM1!,
+        enseignantId: suivant.id,
+        role: 'RESPONSABLE',
+        dateDebut: new Date('2002-01-15'),
+        statut: 'VALIDEE',
+        creeParId: ids.re!,
+      },
+    });
+    try {
+      const avecDate = await pv();
+      expect(avecDate).toContain('NDONG Paul');
+      expect(avecDate).not.toContain('MBALLA');
+      // Sans date d'épreuve : le responsable en cours à la date du calcul (aujourd'hui), le nouveau.
+      await db.epreuve.update({ where: { id: epreuve.id }, data: { date: null } });
+      expect(await pv()).toContain('MBALLA Jean');
+    } finally {
+      await db.affectationEnseignement.update({ where: { id: nouvelle.id }, data: { statut: 'ANNULEE' } });
+      await db.affectationEnseignement.update({
+        where: { id: ancienne.id },
+        data: { statut: 'VALIDEE', dateFin: null },
+      });
+      await db.epreuve.update({ where: { id: epreuve.id }, data: { date: epreuve.date } });
+    }
+  });
+
   const decrirePdf = chromiumDisponible() ? it : it.skip;
   if (!chromiumDisponible()) console.warn('Chromium absent : test du PV en PDF réel ignoré.');
   decrirePdf(
@@ -690,6 +750,138 @@ describe('PV_RECAPITULATIF : PV par formation (décision du 23/12/2026)', () => 
     },
     60_000,
   );
+});
+
+describe('PV de synthèse (I3-05, W-09) : PV semestriel, PV annuel, PV récapitulatif du cycle', () => {
+  const demande = (compte: string, type: string, parametres: object, autres: object = {}) =>
+    post('/editions', compte, { type, parametres, ...autres });
+  const etat = async () => (await db.session.findUniqueOrThrow({ where: { id: sessionId } })).etat;
+
+  it('catalogue (F-41), paramètres déclarés, droits (OSE 403) et contrôles de la demande (400, 404)', async () => {
+    const cat = await get('/editions/catalogue', 're').expect(200);
+    const types = cat.body.map((x: { type: string }) => x.type);
+    expect(types).toEqual(
+      expect.arrayContaining(['PV_SYNTHESE_SEMESTRIELLE', 'PV_SYNTHESE_GENERALE', 'PV_RECAPITULATIF_CYCLE']),
+    );
+    const parametres = (type: string) =>
+      cat.body
+        .find((x: { type: string }) => x.type === type)
+        .parametres.map((p: { nom: string; obligatoire: boolean }) => [p.nom, p.obligatoire]);
+    expect(cat.body.find((x: { type: string }) => x.type === 'PV_SYNTHESE_SEMESTRIELLE')).toMatchObject({
+      groupe: 'PV',
+      fonction: 'F-41',
+      formats: ['pdf', 'xlsx'],
+      definitivePermise: true,
+      libelle: 'PV semestriel',
+    });
+    expect(parametres('PV_SYNTHESE_SEMESTRIELLE')).toEqual([
+      ['annee', false],
+      ['formation', true],
+      ['semestre', true],
+    ]);
+    expect(parametres('PV_SYNTHESE_GENERALE')).toEqual([
+      ['annee', false],
+      ['formation', true],
+    ]);
+    expect(parametres('PV_RECAPITULATIF_CYCLE')).toEqual([
+      ['annee', false],
+      ['formation', true],
+    ]);
+    await demande('ose', 'PV_SYNTHESE_GENERALE', { formation: jeu.formationL1 }).expect(403);
+    await demande('ose', 'PV_RECAPITULATIF_CYCLE', { formation: jeu.formationL3 }).expect(403);
+    expect((await demande('re', 'PV_SYNTHESE_SEMESTRIELLE', { formation: jeu.formationL1 })).status).toBe(400);
+    const inconnue = '00000000-0000-4000-8000-000000000000';
+    expect((await demande('re', 'PV_SYNTHESE_GENERALE', { formation: inconnue })).status).toBe(404);
+  });
+
+  it('W-09 : refusés (409 PV_INCOMPLET) tant que les sessions ne sont pas délibérées ; cycle : dernière année (422)', async () => {
+    const avant = await etat();
+    await db.session.update({ where: { id: sessionId }, data: { etat: 'CALCULEE' } });
+    try {
+      const s1 = await demande('re', 'PV_SYNTHESE_SEMESTRIELLE', { formation: jeu.formationL1, semestre: 1 }).expect(
+        409,
+      );
+      expect(s1.body.code).toBe('PV_INCOMPLET');
+      expect(s1.body.params.manques).toEqual(
+        expect.arrayContaining([expect.objectContaining({ code: 'S1', motif: 'SESSION_NON_DELIBEREE' })]),
+      );
+      const annuel = await demande('rf', 'PV_SYNTHESE_GENERALE', { formation: jeu.formationL1 }).expect(409);
+      expect(annuel.body.params.manques).toEqual(
+        expect.arrayContaining([expect.objectContaining({ code: 'S2', motif: 'SESSION_ABSENTE' })]),
+      );
+      const cycle = await demande('re', 'PV_RECAPITULATIF_CYCLE', { formation: jeu.formationL1 });
+      expect(cycle.status).toBe(422);
+      await demande('re', 'PV_RECAPITULATIF_CYCLE', { formation: jeu.formationL3 }).expect(409);
+    } finally {
+      await db.session.update({ where: { id: sessionId }, data: { etat: avant } });
+    }
+  });
+
+  it('PV semestriel délibéré : notes des matières par UE, crédits, moyenne, cote et % des crédits (Excel)', async () => {
+    const avant = await etat();
+    await db.session.update({ where: { id: sessionId }, data: { etat: 'DELIBEREE' } });
+    try {
+      const r = await demande(
+        'gs',
+        'PV_SYNTHESE_SEMESTRIELLE',
+        { formation: jeu.formationL1, semestre: 1 },
+        { format: 'xlsx' },
+      ).expect(202);
+      expect((await attendre(r.body.tacheId)).etat).toBe('TERMINEE');
+      const f = await http()
+        .get(api(`/editions/${r.body.editionId}/fichier`))
+        .set('Cookie', c.gs!)
+        .buffer(true)
+        .parse(binaire)
+        .expect(200);
+      const classeur = new ExcelJS.Workbook();
+      await classeur.xlsx.load(f.body as unknown as ArrayBuffer);
+      const lignes: unknown[][] = [];
+      classeur.worksheets[0]!.eachRow((x) => lignes.push((x.values as unknown[]).slice(1)));
+      const texte = JSON.stringify(lignes);
+      for (const attendu of [
+        'PROCÈS VERBAL SEMESTRIEL DE SYNTHÈSE DES RÉSULTATS',
+        'RU1 - RM1',
+        'RU1 - Cred',
+        'Semestre - Moy /20',
+        'Semestre - Cote',
+        'Semestre - % crédits',
+        'Effectif :',
+      ])
+        expect(texte).toContain(attendu);
+      const execution = await db.executionCalcul.findFirstOrThrow({
+        where: { sessionId },
+        orderBy: { numero: 'desc' },
+      });
+      // Une ligne par résultat de semestre de la formation produit par le moteur, avec sa moyenne.
+      const semestres = await db.resultat.findMany({
+        where: { executionId: execution.id, niveau: 'SEMESTRE', inscription: { formationId: jeu.formationL1 } },
+        include: { inscription: { include: { etudiant: true } } },
+      });
+      expect(semestres.length).toBeGreaterThan(0);
+      for (const x of semestres) expect(texte).toContain(x.inscription.etudiant.matricule);
+      const a = semestres.find((x) => x.inscriptionId === ins.A)!;
+      const ligneA = lignes.find((l) => l.includes(a.inscription.etudiant.matricule))!;
+      const moyenne = a.noteDeliberee ?? a.noteCalculee;
+      if (moyenne !== null) expect(ligneA).toContain(Number(moyenne.toString()));
+      if (chromiumDisponible()) {
+        const p = await demande(
+          're',
+          'PV_SYNTHESE_SEMESTRIELLE',
+          { formation: jeu.formationL1, semestre: 1 },
+          {
+            definitive: true,
+          },
+        ).expect(202);
+        expect((await attendre(p.body.tacheId)).etat).toBe('TERMINEE');
+        const doc = await db.documentEdite.findUniqueOrThrow({ where: { id: p.body.editionId } });
+        expect(doc.reference).toMatch(/-PV-\d{4}-\d{4}$/);
+        expect(doc.empreinte).toMatch(/^[0-9a-f]{64}$/);
+      }
+    } finally {
+      await db.session.update({ where: { id: sessionId }, data: { etat: avant } });
+    }
+  }, 120_000);
 });
 
 describe('Éditions : périmètre de l’enseignant, liste des paiements, phase livrée', () => {
@@ -1064,5 +1256,103 @@ describe('É-13 critère 4 : session de rattrapage, épreuves des seules matièr
     const d = await post(`/sessions/${sr}/deliberer`, 'sj', { motif: MOTIF }).expect(200);
     expect(d.body.etat).toBe('DELIBEREE');
     expect((await post(`/sessions/${sr}/deliberer`, 'sj', { motif: MOTIF })).status).toBe(409);
+  });
+
+  it('RG-13 portées : SEMESTRE sur une formation ; référence vérifiée (422) ; crédits annuels au semestre 2 ; 409 hors état', async () => {
+    const l1 = jeu.formationL1;
+    const bande = { borneInferieure: '0', borneSuperieure: '20', noteAttribuee: '10', dateJury: '2002-03-02' };
+    const semestre = { ...bande, portee: 'SEMESTRE', referenceId: l1, motif: MOTIF };
+    const horsEtat = await post(`/sessions/${sessionId}/decisions`, 'sj', semestre);
+    expect([horsEtat.status, horsEtat.body.code]).toEqual([409, 'ETAT_SESSION_INVALIDE']);
+    await post(`/sessions/${sr}/decisions`, 're', semestre).expect(403);
+    // Une matière n'est pas une formation, une formation n'est pas une UE : le moteur ne l'appliquerait à personne.
+    for (const corps of [
+      { ...semestre, referenceId: m.RM1 },
+      { ...semestre, portee: 'UE' },
+      { ...semestre, portee: 'NOTE_EXAMEN', referenceId: u.RU1 },
+    ]) {
+      const r = await post(`/sessions/${sr}/decisions`, 'sj', corps);
+      expect([r.status, r.body.code, r.body.champ]).toEqual([422, 'REGLE_METIER', 'referenceId']);
+    }
+    const credits = await post(`/sessions/${sr}/decisions`, 'sj', {
+      portee: 'CREDITS_ANNUELS',
+      referenceId: l1,
+      creditsInferieur: 45,
+      creditsSuperieur: 50,
+      creditsAttribues: 60,
+      dateJury: '2002-03-02',
+      motif: MOTIF,
+    });
+    expect([credits.status, credits.body.champ]).toEqual([422, 'portee']);
+    const avant = await db.decisionJury.count({ where: { sessionId: sr } });
+    const r = await post(`/sessions/${sr}/decisions`, 'sj', semestre).expect(201);
+    expect(await db.decisionJury.count({ where: { sessionId: sr } })).toBe(avant + 1);
+    const decision = r.body.at(-1);
+    expect(decision).toMatchObject({ portee: 'SEMESTRE', referenceId: l1, reference: { code: expect.any(String) } });
+    // Appliquée par le moteur aux moyennes de semestre des inscrits de la formation (RG-13).
+    const e = await db.executionCalcul.findFirst({ where: { sessionId: sr }, orderBy: { numero: 'desc' } });
+    const touches = await db.resultat.findMany({
+      where: { executionId: e!.id, niveau: 'SEMESTRE', decisionId: decision.id },
+      include: { inscription: true },
+    });
+    expect(touches.length).toBeGreaterThan(0);
+    expect(touches.every((x) => x.inscription.formationId === l1)).toBe(true);
+  });
+
+  it('RG-28 : statistiques annuelles des crédits d’une formation (F-30 L) ; aucune fiche au semestre 1', async () => {
+    const l1 = jeu.formationL1;
+    await get(`/sessions/${sr}/resultats/credits?formation=${l1}`, 'ose').expect(403);
+    expect((await get(`/sessions/${sr}/resultats/credits`, 'sj')).status).toBe(400);
+    expect((await get(`/sessions/${sr}/resultats/credits?formation=${sr}`, 'sj')).status).toBe(404);
+    const s1 = await get(`/sessions/${sr}/resultats/credits?formation=${l1}`, 'sj').expect(200);
+    expect(s1.body).toMatchObject({
+      formation: { id: l1 },
+      statistique: null,
+      execution: { numero: expect.any(Number) },
+    });
+    // Semestre 2 : la fiche de la formation, telle que le moteur l'a rangée avec la dernière exécution.
+    const s2 = await db.session.create({
+      data: { anneeId: jeu.anneeId, semestre: 2, type: 'NORMALE', etat: 'CALCULEE' },
+    });
+    const vide = await get(`/sessions/${s2.id}/resultats/credits?formation=${l1}`, 're').expect(200);
+    expect([vide.body.execution, vide.body.statistique]).toEqual([null, null]);
+    const modele = await db.executionCalcul.findFirstOrThrow({ where: { sessionId: sr } });
+    const tranche = (min: string, max: string, effectif: number) => ({
+      min,
+      max,
+      maxInclus: min === max,
+      effectif,
+      pourcentage: effectif ? '50.00' : '0.00',
+      effectifCumule: effectif,
+      pourcentageCumule: effectif ? '50.00' : '0.00',
+    });
+    const fiche = (referenceId: string, valides: number) => ({
+      niveau: 'CREDITS_ANNUELS',
+      referenceId,
+      inscrits: 2,
+      presents: 2,
+      valides,
+      tranches: [tranche('60', '60', valides), tranche('45', '50', 2 - valides)],
+    });
+    await db.executionCalcul.create({
+      data: {
+        sessionId: s2.id,
+        numero: 1,
+        reference: `CALC-${jeu.libelle}-S2N-001`,
+        jeuReglesId: modele.jeuReglesId,
+        empreinteEntrees: 'e',
+        empreinteSorties: 's',
+        anomalies: [],
+        statistiques: [fiche(jeu.formationL3, 2), fiche(l1, 1)],
+        classement: [],
+        admisRattrapage: [],
+        acquisACreer: [],
+        lanceParId: ids.re!,
+      },
+    });
+    const r = await get(`/sessions/${s2.id}/resultats/credits?formation=${l1}`, 'rf').expect(200);
+    expect(r.body.statistique).toMatchObject({ referenceId: l1, inscrits: 2, valides: 1, tauxReussite: '50.00' });
+    expect(r.body.statistique.tranches).toHaveLength(2);
+    expect(r.body.execution.reference).toBe(`CALC-${jeu.libelle}-S2N-001`);
   });
 });

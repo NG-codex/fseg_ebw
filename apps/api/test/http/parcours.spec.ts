@@ -3,7 +3,9 @@
 // Jeu d'essai isolé : une année propre (examens-fixture.ts), close en fin de suite.
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
-import type { Acquis, Programme } from '@fseg/contrats';
+import type { Acquis, ListeParcours, Programme } from '@fseg/contrats';
+import { echapper } from '../../src/editions/gabarits.js';
+import { chromiumDisponible, NavigateurPdf, type OptionsImpression } from '../../src/editions/navigateur.js';
 import type { Prisma, PrismaClient } from '../../src/generated/prisma/client.js';
 import { demarrerApplicationTest } from './application-test.js';
 import { clientAdmin, connecter, preparerCompte } from './comptes-test.js';
@@ -19,10 +21,18 @@ const get = (chemin: string, compte: string) => http().get(api(chemin)).set('Coo
 const post = (chemin: string, compte: string, corps: object = {}) =>
   http().post(api(chemin)).set('Cookie', c[compte]!).send(corps);
 let conditionnel = ''; // inscription en L3 avec dettes de L1
+let html = ''; // dernier document imprimé (liste des parcours)
+const AVEC_CHROMIUM = chromiumDisponible();
 
 beforeAll(async () => {
   db = clientAdmin();
   app = await demarrerApplicationTest({ CONNEXIONS_PAR_MINUTE_ET_IP: '10000' });
+  const navigateur = app.get(NavigateurPdf);
+  const imprimer = navigateur.imprimer.bind(navigateur);
+  navigateur.imprimer = async (h: string, o: OptionsImpression) => {
+    html = h;
+    return AVEC_CHROMIUM ? imprimer(h, o) : Buffer.from('%PDF-1.4 essai');
+  };
   let auteur = '';
   for (const [nom, profils] of Object.entries({ gs: ['GS'], re: ['RE'], rf: ['RF'], osn: ['OSN'] })) {
     const id = await preparerCompte(db, `pc.${nom}`, { profils });
@@ -248,5 +258,65 @@ describe('RG-22 dettes, retrait, validation et réouverture', () => {
     expect(p.validePar).toBeNull();
     await post(`/inscriptions/${conditionnel}/programme/rouvrir`, 're', { motif: 'Dette oubliée au jury' }).expect(409);
     await post(`/inscriptions/${conditionnel}/programme/lignes`, 'gs', dette).expect(201);
+  });
+});
+
+describe('liste par niveau (É-22, /parcours?niveau=) et son impression', () => {
+  const liste = async (niveau: string, compte = 'gs') =>
+    (await get(`/parcours?niveau=${niveau}&annee=${jeu.anneeId}`, compte).expect(200)).body as ListeParcours;
+
+  it('F-58 L : GS, RE, RF lisent ; OSN refusé (403) ; niveau inconnu 404', async () => {
+    await get(`/parcours?niveau=L1&annee=${jeu.anneeId}`, 'osn').expect(403);
+    await get(`/parcours/impression?niveau=L1&annee=${jeu.anneeId}`, 'osn').expect(403);
+    await liste('L1', 're');
+    await liste('L1', 'rf');
+    await get(`/parcours?niveau=ZZ9&annee=${jeu.anneeId}`, 'gs').expect(404);
+    await get(`/parcours?annee=pas-un-uuid`, 'gs').expect(400);
+  });
+
+  it('critère 7 : L1 ne montre que ses redoublants, les dettes sur ses matières et les passages venus de L1', async () => {
+    const l1 = await liste('L1');
+    expect(l1.niveaux.map((n) => n.code)).toEqual(['L1', 'L3']);
+    expect(l1.niveau?.code).toBe('L1');
+    const e3 = l1.redoublants.find((r) => r.inscriptionId === jeu.e.E3.inscriptionId)!;
+    expect(e3).toMatchObject({ etatProgramme: 'A_VALIDER', dispensees: ['MA1'] });
+    expect(e3.reprises).toContain('MS2');
+    expect(e3.redoublements).toEqual({ nombre: 0, maximum: null, depassement: false });
+    const dette = l1.dettes.find((d) => d.inscriptionId === conditionnel)!;
+    expect(dette).toMatchObject({ niveauInscription: 'L3' });
+    expect(dette.codes).toEqual(['MA1', 'MS2']);
+    expect(dette.codes).not.toContain('MB3'); // matière de L3 retirée : jamais dans l'onglet L1
+    const passage = l1.passages.find((p) => p.inscriptionId === conditionnel)!;
+    expect(passage).toMatchObject({ niveauInscription: 'L3', nombreDettes: 2 });
+    expect(l1.compteurs).toMatchObject({
+      redoublants: l1.redoublants.length,
+      dettes: l1.dettes.length,
+      passages: l1.passages.length,
+    });
+    expect(JSON.stringify(l1)).not.toContain('noteFinale');
+    // L3 : ni le redoublant de L1, ni les dettes de L1 ; le conditionnel n'y est pas « venu de L3 ».
+    const l3 = await liste('L3');
+    expect(l3.redoublants.some((r) => r.inscriptionId === jeu.e.E3.inscriptionId)).toBe(false);
+    expect(l3.dettes.some((d) => d.inscriptionId === conditionnel)).toBe(false);
+    expect(l3.passages.some((p) => p.inscriptionId === conditionnel)).toBe(false);
+  });
+
+  it('impression : PDF des trois sections, en-tête de l’établissement en vigueur (invariant 9)', async () => {
+    const r = await http()
+      .get(api(`/parcours/impression?niveau=L1&annee=${jeu.anneeId}&langue=fr`))
+      .set('Cookie', c.rf!)
+      .buffer(true)
+      .expect(200);
+    expect(r.headers['content-type']).toContain('application/pdf');
+    expect(r.headers['content-disposition']).toContain('parcours-l1-');
+    const etablissement = await db.etablissement.findFirstOrThrow({
+      where: { enVigueur: true, dateEffet: { lte: new Date() } },
+      orderBy: { version: 'desc' },
+    });
+    const premiere = (etablissement.lignesEnteteFr as string[])[0];
+    if (premiere) expect(html).toContain(echapper(premiere));
+    expect(html).toContain('Redoublants du niveau');
+    expect(html).toContain('Passages conditionnels vers le niveau supérieur');
+    expect(html).toContain('CONDITIONNEL');
   });
 });

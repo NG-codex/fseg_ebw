@@ -74,7 +74,7 @@ Légende des droits : **E** = exécute (crée, saisit, importe, modifie ou lance
 | F-40 | Publier les résultats |  |  |  |  | E |  |  | V |
 | F-41 | Éditer les PV |  | E |  |  | E | E | L | E |
 | F-42 | Éditer les documents étudiant |  | E |  |  | L |  |  | L |
-| F-43 | Éditer les listes |  | E | L |  | E |  | L | L |
+| F-43 | Éditer les listes |  | E | L |  | E |  | L | V |
 | F-44 | Produire en PDF et Excel |  | E | E | E | E | E | L | E |
 | F-45 | Statistiques des effectifs |  | E |  |  | L |  |  | L |
 | F-46 | Statistiques des résultats |  | E |  |  | E | L |  | L |
@@ -108,4 +108,4 @@ Légende des droits : **E** = exécute (crée, saisit, importe, modifie ou lance
 - RE + ENS : Pas de validation ni de requête sur ses propres matières
 - GS + RF : Ne valide pas ce qu'il a lui-même saisi (quatre yeux)
 
-**Quatre yeux** (validation refusée à l'auteur de ce qui est validé, quel que soit le mode) : F-01, F-05, F-08bis, F-13, F-18, F-20, F-25, F-53, F-57, F-58, F-59, F-61, F-67
+**Quatre yeux** (validation refusée à l'auteur de ce qui est validé, quel que soit le mode) : F-01, F-05, F-08bis, F-13, F-18, F-20, F-25, F-53, F-57, F-58, F-59, F-61, F-43, F-67

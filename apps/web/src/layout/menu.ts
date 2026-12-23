@@ -56,6 +56,14 @@ export const MENU: readonly MenuEntry[] = [
     fonctions: ['F-15'],
   },
   {
+    key: 'parcours',
+    path: '/parcours',
+    phase: 1,
+    icon: 'route',
+    section: 'scolarite',
+    fonctions: ['F-58'],
+  },
+  {
     key: 'moratoires',
     path: '/inscriptions/moratoires',
     phase: 1,
@@ -127,6 +135,7 @@ export const MENU: readonly MenuEntry[] = [
     activeOn: ['/jury'],
   },
   { key: 'requetes', path: '/requetes', phase: 1, icon: 'forum', section: 'examens', fonctions: ['F-39'] },
+  { key: 'jurys', path: '/jurys', phase: 1, icon: 'workspace_premium', section: 'examens', fonctions: ['F-43'] },
   // ── Documents
   { key: 'editions', path: '/editions', phase: 1, icon: 'print', section: 'documents', fonctions: ['F-43', 'F-44'] },
   {

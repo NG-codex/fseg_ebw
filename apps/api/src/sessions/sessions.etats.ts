@@ -196,6 +196,14 @@ export const ACTIONS_SESSION = {
     routee: true,
   },
   DELIBERER: { etats: ['PV_PROVISOIRE'], droit: { fonction: 'F-34', niveau: 'E' }, vers: 'DELIBEREE', routee: true },
+  // W-07 étape 4 : dépôt des éléments de délibération signés (référence + PDF), une seule fois, sur une session
+  // délibérée (puis publiée ou verrouillée si le dépôt a tardé) ; le document déposé est figé.
+  DEPOSER_ELEMENTS_SIGNES: {
+    etats: ['DELIBEREE', 'PUBLIEE', 'VERROUILLEE'],
+    droit: { fonction: 'F-34', niveau: 'E' },
+    vers: null,
+    routee: true,
+  },
   // CALCULEE pour une session sans délibération (normale, RG-10), DELIBEREE pour le rattrapage. Une seule étape, au
   // droit qui valide (F-40 V, responsable de la faculté) ; retenues de RG-30 créées dans la même transaction.
   PUBLIER: {
@@ -204,8 +212,11 @@ export const ACTIONS_SESSION = {
     vers: 'PUBLIEE',
     routee: true,
   },
-  TRAITER_REQUETE: { etats: ['PUBLIEE'], droit: { fonction: 'F-38', niveau: 'V' }, vers: 'PUBLIEE', routee: false },
-  // Acquis créés au verrouillage, annulés (jamais supprimés) à la réouverture (RG-26, DA-67).
+  // Requête fondée (RG-15) : nouvelle version de la note et recalcul, la session reste PUBLIEE ; une session
+  // verrouillée se rouvre d'abord (motif).
+  TRAITER_REQUETE: { etats: ['PUBLIEE'], droit: { fonction: 'F-38', niveau: 'V' }, vers: 'PUBLIEE', routee: true },
+  // Acquis créés au verrouillage, annulés (jamais supprimés) à la réouverture (RG-26, DA-67) ; verrouillage refusé
+  // avant la date limite des requêtes ou tant qu'une requête reste à traiter (verrouillage.service.ts).
   VERROUILLER: { etats: ['PUBLIEE'], droit: { fonction: 'F-36', niveau: 'V' }, vers: 'VERROUILLEE', routee: true },
   ROUVRIR: { etats: ['VERROUILLEE'], droit: { fonction: 'F-36', niveau: 'V' }, vers: 'DELIBEREE', routee: true },
 } as const satisfies Record<string, RegleAction>;

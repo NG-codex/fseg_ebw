@@ -889,6 +889,9 @@ model Session {
   // Éléments de délibération signés par le jury (rattrapage, RG-10) : référence et copie numérisée archivée
   referenceElementsDeliberation String?         @map("reference_elements_deliberation")
   elementsDeliberationChemin    String?         @map("elements_deliberation_chemin")
+  elementsDeliberationEmpreinte String?         @map("elements_deliberation_empreinte") // SHA-256 du PDF déposé (W-07 étape 4, DA-75)
+  elementsDeliberationDeposeLe  DateTime?       @map("elements_deliberation_depose_le")
+  elementsDeliberationDeposeParId String?       @map("elements_deliberation_depose_par_id")
 
   epreuves   Epreuve[]
   resultats  Resultat[]
@@ -898,6 +901,7 @@ model Session {
   demandesCorrection DemandeCorrection[]
   moratoires Moratoire[]
   historique HistoriqueEtatSession[]
+  jurys      Jury[]
 
   @@unique([anneeId, semestre, type])
   @@map("session")
@@ -1170,6 +1174,8 @@ model Jury {
   intitule          String // ex. « Jury de synthèse de Licence académique L3 »
   dateJury          DateTime        @map("date_jury") // « en date du 17 septembre 2026 »
   dateSessionExamen DateTime        @map("date_session_examen") // « session d'examen du 31 juillet 2026 »
+  sessionId         String?         @map("session_id") // session d'examen de référence (DA-75)
+  session           Session?        @relation(fields: [sessionId], references: [id])
   presidentNom      String?         @map("president_nom")
   listes            ListeJury[]
   creeParId         String          @map("cree_par_id")
@@ -1190,6 +1196,13 @@ model ListeJury {
   statut            StatutListeJury @default(BROUILLON)
   documentId        String?         @map("document_id") // PDF signé archivé (DocumentEdite)
   motif             String? // obligatoire pour une liste additive ou rectificative (requêtes, régularisations)
+  // Liste rectificative : validée par le responsable de la faculté (F-43 V, quatre yeux) avant le dépôt du signé.
+  valideParId       String?         @map("valide_par_id")
+  valideLe          DateTime?       @map("valide_le")
+  motifValidation   String?         @map("motif_validation")
+  // Dépôt du PDF signé (F-43 E) : la liste est figée (déclencheur liste_jury_figee, invariant 1).
+  signeeParId       String?         @map("signee_par_id")
+  signeeLe          DateTime?       @map("signee_le")
   creeParId         String          @map("cree_par_id")
   creeLe            DateTime        @default(now()) @map("cree_le")
 
@@ -1211,6 +1224,10 @@ model Requete {
   statut            StatutRequete @default(RECUE)
   decisionMotif     String?       @map("decision_motif")
   nouvelleNote      Decimal?      @map("nouvelle_note") @db.Decimal(4, 2)
+  // Requête fondée avec une note (RG-15) : version de la note d'examen créée par la décision (l'ancienne est la
+  // version précédente de la même copie) et exécution du recalcul de la session, écrites dans la même transaction.
+  noteExamenId      String?       @map("note_examen_id")
+  executionId       String?       @map("execution_id")
   recueParId        String        @map("recue_par_id")
   traiteeParId      String?       @map("traitee_par_id")
   recueLe           DateTime      @default(now()) @map("recue_le")
@@ -1497,10 +1514,31 @@ model Moratoire {
   statutLe          DateTime?       @map("statut_le")
   version           Int             @default(1) // invariant 10 : 409 VERSION_PERIMEE sur une version périmée
   creeLe            DateTime        @default(now()) @map("cree_le")
+  piecesJointes     PieceJointeMoratoire[] // dossier joint à la demande (É-25), jamais supprimé
 
   // Une décision du Doyen (moratoire ancien) peut viser plusieurs étudiants, mais une seule fois chacun.
   @@unique([inscriptionId, referenceDecision])
   @@map("moratoire")
+}
+
+// Pièce jointe d'une demande de moratoire (É-25, F-61) : PDF ou image du dossier papier, déposée par la scolarité,
+// consultée par le responsable de la faculté avant sa décision. Rangée sous CHEMIN_STOCKAGE/moratoires/ sous un nom
+// aléatoire (jamais le nom d'origine), avec son empreinte SHA-256. Jamais supprimée (C10) : une pièce erronée se
+// complète par une nouvelle pièce.
+model PieceJointeMoratoire {
+  id            String    @id @default(uuid())
+  moratoireId   String    @map("moratoire_id")
+  moratoire     Moratoire @relation(fields: [moratoireId], references: [id])
+  nomFichier    String    @map("nom_fichier") // nom d'origine, affiché seulement
+  typeMime      String    @map("type_mime") // application/pdf, image/png ou image/jpeg, reconnu au contenu du fichier
+  taille        Int // octets
+  fichierChemin String    @map("fichier_chemin")
+  empreinte     String // SHA-256 du fichier
+  deposeParId   String    @map("depose_par_id")
+  deposeLe      DateTime  @default(now()) @map("depose_le")
+
+  @@index([moratoireId])
+  @@map("piece_jointe_moratoire")
 }
 
 // Pièces du dossier de moratoire (RG-61, F-80) : liste fixe paramétrée par la scolarité, cochée à chaque demande.

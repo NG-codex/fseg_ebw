@@ -15,7 +15,9 @@ export const PorteeDecisionSchema = z.enum(['NOTE_EXAMEN', 'MATIERE', 'UE', 'SEM
 export type PorteeDecision = z.infer<typeof PorteeDecisionSchema>;
 
 // POST /sessions/{id}/decisions : décision collective (bornes, RG-13), borne supérieure exclue. Une bande de crédits
-// (CREDITS_ANNUELS) porte des bornes et des crédits entiers ; les autres portées, des notes sur 20.
+// (CREDITS_ANNUELS) porte des bornes et des crédits entiers ; les autres portées, des notes sur 20. La référence est
+// la matière (NOTE_EXAMEN, MATIERE), l'UE (UE) ou la formation (SEMESTRE, CREDITS_ANNUELS) visée, dans l'année de la
+// session ; le serveur le vérifie (422), comme la session du semestre 2 pour les crédits annuels.
 export const DecisionCollectiveSchema = z
   .object({
     portee: PorteeDecisionSchema,
@@ -64,7 +66,8 @@ export const DecisionJuryVueSchema = z.object({
   dateJury: z.string(),
   ordre: z.number(),
   statut: z.enum(['ACTIVE', 'ANNULEE']),
-  // Matière ou UE visée, dans la langue de l'utilisateur ; null pour une décision sur les crédits annuels.
+  // Matière, UE ou formation visée, dans la langue de l'utilisateur ; null pour une décision sur toute la session
+  // (crédits annuels saisis avant le 23/12/2026).
   reference: z.object({ code: z.string(), intitule: z.string() }).nullable(),
   auteur: z.string().nullable(), // compte qui a saisi la décision (secrétaire du jury)
 });

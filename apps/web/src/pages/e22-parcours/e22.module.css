@@ -307,3 +307,19 @@
   font-size: 12px;
   color: var(--fseg-ink-secondary);
 }
+
+/* List by level (`/parcours`): the student's name opens his study record. */
+.lienListe {
+  color: var(--fseg-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+.lienListe:hover,
+.lienListe:focus-visible {
+  text-decoration: underline;
+}
+.filtres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}

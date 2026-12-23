@@ -87,6 +87,9 @@ export interface AcquisCalcul {
 export interface InscriptionCalcul {
   id: string;
   nom: string; // noms et prénoms : ordre alphabétique des ex aequo (RG-17)
+  // Formation de l'inscription (niveau, filière, spécialité) : cible des décisions SEMESTRE et CREDITS_ANNUELS
+  // (RG-13) et regroupement des statistiques annuelles des crédits (RG-28). Absente : « ANNEE » (toute la session).
+  formationId?: string;
   statut: StatutInscriptionCalcul;
   programmeValide: boolean; // programme validé par RE (obligatoire hors NOUVEAU, RG-19, E17)
   programme: LigneProgrammeCalcul[]; // seules ces matières sont calculées (RG-19)
@@ -102,7 +105,9 @@ export interface DecisionJury {
   id: string;
   type: 'COLLECTIVE' | 'INDIVIDUELLE';
   portee: PorteeDecision;
-  referenceId: string; // matière (NOTE_EXAMEN, MATIERE), UE, « S1 » / « S2 » (SEMESTRE) ; ignoré pour CREDITS_ANNUELS
+  // Matière (NOTE_EXAMEN, MATIERE), UE, formation (SEMESTRE, CREDITS_ANNUELS). Visent aussi toute la session :
+  // « S1 » / « S2 » (SEMESTRE) et l'identifiant de la session (CREDITS_ANNUELS, décisions saisies avant le 23/12/2026).
+  referenceId: string;
   inscriptionId: string | null; // décision individuelle
   borneInferieure: Decimal | null; // incluse ; null : sans borne
   borneSuperieure: Decimal | null; // exclue (RG-13) ; null : sans borne

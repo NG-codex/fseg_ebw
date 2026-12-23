@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { AcquisCreationSchema, AjoutDetteSchema, GenerationProgrammesSchema, RetraitLigneSchema } from './programme.js';
+import {
+  AcquisCreationSchema,
+  AjoutDetteSchema,
+  GenerationProgrammesSchema,
+  ListeParcoursRequeteSchema,
+  ListeParcoursSchema,
+  RetraitLigneSchema,
+} from './programme.js';
 
 describe('programme et acquis (É-22)', () => {
   it('génération : une formation ou une année', () => {
@@ -23,5 +30,23 @@ describe('programme et acquis (É-22)', () => {
     expect(AcquisCreationSchema.parse(a)).toMatchObject({ code: 'ECO101', noteFinale: '12.5' });
     expect(AcquisCreationSchema.safeParse({ ...a, noteFinale: '21' }).success).toBe(false);
     expect(AcquisCreationSchema.safeParse({ ...a, anneeLibelle: '2024' }).success).toBe(false);
+  });
+
+  it('liste par niveau : niveau par code ou identifiant, année facultative ; aucune note dans la réponse', () => {
+    expect(ListeParcoursRequeteSchema.parse({ niveau: ' L1 ' })).toEqual({ niveau: 'L1' });
+    expect(ListeParcoursRequeteSchema.safeParse({ annee: 'x' }).success).toBe(false);
+    expect(ListeParcoursRequeteSchema.safeParse({ langue: 'de' }).success).toBe(false);
+    const vide = {
+      annee: { id: 'a', libelle: '2026-2027' },
+      niveaux: [],
+      niveau: null,
+      compteurs: { redoublants: 0, dettes: 0, passages: 0, aValider: 0 },
+      limitesDettes: { maxUe: null, maxCredits: null },
+      redoublants: [],
+      dettes: [],
+      passages: [],
+    };
+    expect(ListeParcoursSchema.safeParse(vide).success).toBe(true);
+    expect(Object.keys(ListeParcoursSchema.shape.redoublants.element.shape)).not.toContain('noteFinale');
   });
 });

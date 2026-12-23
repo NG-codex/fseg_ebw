@@ -60,6 +60,9 @@ describe('C10 : aucune suppression physique par le rôle applicatif', () => {
     'requete',
     'notification',
     'notification_lecture',
+    'piece_jointe_moratoire',
+    'jury',
+    'liste_jury',
   ])('un DELETE sur %s échoue', async (table) => {
     expect(await codeErreur(`DELETE FROM ${table}`)).toBe(DROIT_REFUSE);
   });

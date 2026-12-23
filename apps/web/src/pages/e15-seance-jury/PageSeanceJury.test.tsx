@@ -1,4 +1,4 @@
-import type { DecisionJuryVue, Moi, ResultatsMatiere, Session } from '@fseg/contrats';
+import type { DecisionJuryVue, Moi, ResultatsMatiere, ResultatsUe, Session, StatistiquesCredits } from '@fseg/contrats';
 import { configure, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { mockApi, renderWithProviders, testMoi } from '../../test/render';
@@ -33,6 +33,7 @@ const session = (sid: string, type: Session['type'], etat: Session['etat'], acti
   historique: [],
   actionsPermises,
 });
+const SR2 = id(12); // semester-2 resit session, provisional report issued
 const SESSIONS = [
   session(SR, 'RATTRAPAGE', 'PV_PROVISOIRE', ['SAISIR_DECISIONS', 'DELIBERER']),
   session(SN, 'NORMALE', 'CALCULEE', ['CALCULER', 'PUBLIER']),
@@ -124,6 +125,42 @@ const decision = (n: number, d: Partial<DecisionJuryVue> = {}): DecisionJuryVue 
   auteur: 'Awono Marie',
   ...d,
 });
+
+// Semester summary of the formation (vue « semestre ») and its annual credit statistics (RG-28).
+const semestre: ResultatsUe = {
+  execution: null,
+  formation: { id: F, intitule: 'Licence 2 · SEG' },
+  regleNonDefinie: true,
+  ues: [],
+  lignes: [],
+  statistiques: [],
+};
+const tranche = (min: string, max: string, effectif: number) => ({
+  min,
+  max,
+  maxInclus: min === max,
+  effectif,
+  pourcentage: '50.00',
+  effectifCumule: effectif,
+  pourcentageCumule: '50.00',
+});
+const credits: StatistiquesCredits = {
+  execution: null,
+  formation: { id: F, intitule: 'L2 SEG' },
+  statistique: {
+    referenceId: F,
+    inscrits: 2,
+    presents: 2,
+    valides: 1,
+    tauxReussite: '50.00',
+    tranches: [tranche('60', '60', 1), tranche('45', '50', 1)],
+  },
+};
+
+async function choisirPortee(nom: string) {
+  fireEvent.click(await screen.findByRole('textbox', { name: 'Portée' }));
+  fireEvent.click(await screen.findByRole('option', { name: nom, hidden: true }));
+}
 
 const SJ: Moi['droits'] = {
   'F-29': ['L'],
@@ -264,5 +301,77 @@ describe('É-15 Séance du jury', () => {
     expect(await screen.findByText('[8,00 ; 10,00[ → 10,00')).toBeInTheDocument();
     // Formulaire vidé pour la décision suivante (portée et date gardées).
     expect(screen.getByLabelText(/Motif/)).toHaveValue('');
+  }, 60_000);
+
+  it('moyenne du semestre : la décision vise la formation des filtres, PV du semestre, sans fiche', async () => {
+    const calls = render(SJ, `/sessions/${SR}/jury?matiere=${M1}`, {
+      [`GET /sessions/${SR}/resultats/ue`]: semestre,
+    });
+    await screen.findByText('ATANGANA');
+    await choisirPortee('Moyenne du semestre');
+    const formulaire = screen.getByRole('region', { name: 'Nouvelle décision collective' });
+    expect(await within(formulaire).findByText('Licence 2 · SEG')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: /Fiche de délibération/ })).toBeNull();
+    fireEvent.change(screen.getByLabelText(/Borne inférieure/), { target: { value: '9,5' } });
+    fireEvent.change(screen.getByLabelText(/Borne supérieure/), { target: { value: '10' } });
+    fireEvent.change(screen.getByLabelText(/Note attribuée/), { target: { value: '10' } });
+    fireEvent.change(screen.getByLabelText(/Motif/), { target: { value: 'Moyennes du semestre arrondies' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer la décision' }));
+    fireEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Enregistrer et recalculer' }),
+    );
+    await waitFor(() => expect(appels(calls, 'POST', '/decisions')).toHaveLength(1));
+    expect(appels(calls, 'POST', '/decisions')[0]).toMatchObject({
+      portee: 'SEMESTRE',
+      referenceId: F,
+      borneInferieure: '9.5',
+      noteAttribuee: '10',
+    });
+    expect(appels(calls, 'GET', '/resultats/credits')).toHaveLength(0);
+  }, 60_000);
+
+  it('crédits annuels (semestre 2) : statistiques des crédits de la formation, une tranche remplit les bornes', async () => {
+    const calls = render(SJ, `/sessions/${SR2}/jury?matiere=${M1}`, {
+      'GET /sessions': [
+        ...SESSIONS,
+        { ...session(SR2, 'RATTRAPAGE', 'PV_PROVISOIRE', ['SAISIR_DECISIONS', 'DELIBERER']), semestre: 2 },
+      ],
+      [`GET /sessions/${SR2}/resultats`]: resultats(null),
+      [`GET /sessions/${SR2}/resultats/ue`]: semestre,
+      [`GET /sessions/${SR2}/resultats/credits`]: credits,
+      [`GET /sessions/${SR2}/decisions`]: [],
+    });
+    await screen.findByText('ATANGANA');
+    await choisirPortee('Crédits annuels');
+    expect(await screen.findByText('Statistiques annuelles des crédits - Licence 2 · SEG')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        calls.mock.calls.some(([url]) => {
+          const u = new URL(String(url), 'http://localhost');
+          return u.pathname.endsWith('/resultats/credits') && u.searchParams.get('formation') === F;
+        }),
+      ).toBe(true),
+    );
+    expect(screen.getByText(/Taux de réussite actuel : 50/)).toBeInTheDocument();
+    // [60 - 60] : borne supérieure exclue, donc [60 ; 61[.
+    fireEvent.click(await screen.findByRole('button', { name: 'Remplir les bornes avec la tranche [60 ; 60]' }));
+    expect(screen.getByLabelText(/Crédits maximum/)).toHaveValue('61');
+    fireEvent.click(screen.getByRole('button', { name: 'Remplir les bornes avec la tranche [45 ; 50[' }));
+    expect(screen.getByLabelText(/Crédits minimum/)).toHaveValue('45');
+    expect(screen.getByLabelText(/Crédits maximum/)).toHaveValue('50');
+    fireEvent.change(screen.getByLabelText(/Crédits attribués/), { target: { value: '60' } });
+    fireEvent.change(screen.getByLabelText(/Motif/), { target: { value: '[45 - 50[ ramener à 60' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer la décision' }));
+    fireEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Enregistrer et recalculer' }),
+    );
+    await waitFor(() => expect(appels(calls, 'POST', '/decisions')).toHaveLength(1));
+    expect(appels(calls, 'POST', '/decisions')[0]).toMatchObject({
+      portee: 'CREDITS_ANNUELS',
+      referenceId: F,
+      creditsInferieur: 45,
+      creditsSuperieur: 50,
+      creditsAttribues: 60,
+    });
   }, 60_000);
 });

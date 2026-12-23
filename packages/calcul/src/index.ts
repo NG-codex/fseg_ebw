@@ -11,3 +11,5 @@ export * from './statistiques.js';
 export * from './programme.js';
 export * from './empreinte.js';
 export * from './session.js';
+export * from './jury.js';
+export * from './synthese.js';

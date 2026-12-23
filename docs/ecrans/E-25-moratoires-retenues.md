@@ -18,6 +18,7 @@ Liste interne : matricule, nom, formation, motif (`Non payé`, `Moratoire`), mon
 | Action | Profil | Effet |
 | --- | --- | --- |
 | Créer une demande | GS | référence attribuée, statut `EN_ATTENTE`, sans effet avant validation ; journal `MORATOIRE_DEMANDE` |
+| Joindre une pièce à la demande | GS (F-61 E), demande en attente ou active | PDF, PNG ou JPEG (10 Mo au plus) ; jamais supprimée ; consultable par RF, RE et GS (F-61 L) ; journal `MORATOIRE_PIECE_JOINTE_DEPOSEE` |
 | Paramétrer les pièces | GS (F-80 E) | ajout, modification, désactivation ; journal `PIECE_MORATOIRE_CREEE`, `PIECE_MORATOIRE_MODIFIEE` |
 | Valider / refuser | RF (jamais l'auteur de la demande) | validation (motif obligatoire) : effet sur l'autorisation à composer (RG-08/09) pour le semestre de la session, journal `MORATOIRE_VALIDE` ; refus (motif obligatoire) : statut `REFUSE`, jamais d'effet, journal `MORATOIRE_REFUSE` |
 | Annuler | RF | motif obligatoire |
@@ -48,6 +49,8 @@ Interface branchée sur :
 - **Liste** : elle n'est ni paginée ni exportée (pas d'impression ni d'export Excel côté serveur).
 - **Détail** : la date de saisie n'est pas affichée, car le contrat `Moratoire` ne la renvoie pas.
 - **Recherche de l'étudiant** : elle passe par `GET /etudiants?q=` (F-09 L) et ne garde que les étudiants inscrits pour l'année.
+
+- **Pièces jointes de la demande (23/12/2026)** : dans le détail d'un moratoire, bloc « Pièces jointes » : liste des fichiers (nom, déposé par, date), chacun ouvert dans un nouvel onglet (`GET /moratoires/{id}/pieces-jointes/{pieceId}`, F-61 L) pour que le Doyen consulte le dossier avant de valider ou de refuser ; bouton « Joindre un fichier » (F-61 E, demande en attente ou active) : PDF, PNG ou JPEG de 10 Mo au plus, reconnu au contenu par le serveur (`POST /moratoires/{id}/pieces-jointes`, journal `MORATOIRE_PIECE_JOINTE_DEPOSEE`). Une pièce jointe n'est jamais supprimée : un fichier erroné se complète par un nouveau.
 
 Pièces manquantes côté serveur :
 

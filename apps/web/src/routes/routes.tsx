@@ -28,6 +28,7 @@ const e12 = () => import('../pages/e12-controle');
 const e13 = () => import('../pages/e13-suivi-session');
 const e14 = () => import('../pages/e14-resultats');
 const e15 = () => import('../pages/e15-seance-jury');
+const e17jury = () => import('../pages/e17-jury-synthese');
 const e16 = () => import('../pages/e16-requetes');
 const e17 = () => import('../pages/e17-editions');
 const e19 = () => import('../pages/e19-enseignants-salles');
@@ -95,6 +96,13 @@ export const SCREEN_ROUTES: readonly ScreenRoute[] = [
     phase: 1,
     fonctions: ['F-08', 'F-08bis', 'F-09'],
     Page: page(e06, 'PageEtudiants'),
+  },
+  {
+    path: '/parcours',
+    ecran: 'É-22',
+    phase: 1,
+    fonctions: ['F-58'],
+    Page: page(e22, 'PageListeParcours'),
   },
   {
     path: '/etudiants/:id/parcours',
@@ -208,6 +216,8 @@ export const SCREEN_ROUTES: readonly ScreenRoute[] = [
   // are actions of the screen, checked by the server.
   { path: '/requetes', ecran: 'É-16', phase: 1, fonctions: ['F-39'], Page: page(e16, 'PageRequetes') },
   { path: '/editions', ecran: 'É-17', phase: 1, fonctions: ['F-43', 'F-44'], Page: page(e17, 'PageEditions') },
+  // Summary board (RG-44, W-09): boards, lists signed by the board (F-43 L); creation F-41 E, lists F-43 E/V.
+  { path: '/jurys', ecran: 'É-17', phase: 1, fonctions: ['F-43'], Page: page(e17jury, 'PageJurySynthese') },
   {
     path: '/referentiels/enseignants',
     ecran: 'É-19',

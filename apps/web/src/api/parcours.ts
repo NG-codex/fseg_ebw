@@ -4,18 +4,20 @@ import type {
   AjoutDette,
   BilanGeneration,
   GenerationProgrammes,
+  ListeParcours,
   Programme,
   RetraitLigne,
 } from '@fseg/contrats';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { actif } from '../apercu/apercu';
-import { api } from './client';
+import { api, saveFile } from './client';
 
 /** TanStack Query keys of the « parcours » module (É-22). */
 export const parcoursKeys = {
   all: ['parcours'] as const,
   acquis: (etudiantId: string | undefined) => ['parcours', 'acquis', etudiantId] as const,
   programme: (inscriptionId: string | undefined) => ['parcours', 'programme', inscriptionId] as const,
+  liste: (anneeId: string | undefined, niveau: string | undefined) => ['parcours', 'liste', anneeId, niveau] as const,
 };
 
 /** `GET /etudiants/{id}/acquis` (F-60 L): credits acquired, computed or historical (RG-20, RG-26). */
@@ -113,4 +115,22 @@ export function useGenererProgrammes() {
     mutationFn: (body: GenerationProgrammes) => api.post<BilanGeneration>('/programmes/generer', body),
     onSuccess: () => client.invalidateQueries({ queryKey: parcoursKeys.all }),
   });
+}
+
+/**
+ * `GET /parcours?niveau=` (F-58 L): repeating students, debts and conditional progressions of one level of the year
+ * (É-22). Without a level, the server answers for the first level of the year and lists the levels (one tab each).
+ */
+export function useListeParcours(anneeId: string | undefined, niveau: string | undefined) {
+  return useQuery({
+    queryKey: parcoursKeys.liste(anneeId, niveau),
+    queryFn: () => api.get<ListeParcours>('/parcours', { params: { annee: anneeId, niveau } }),
+    enabled: actif(!!anneeId),
+  });
+}
+
+/** `GET /parcours/impression?niveau=` (F-58 L): PDF of the level list, header of the institution (invariant 9). */
+export async function imprimerListeParcours(params: { annee: string; niveau: string; langue: 'fr' | 'en' }) {
+  const { blob, name } = await api.download('/parcours/impression', { params });
+  saveFile(blob, name ?? `parcours-${params.niveau.toLowerCase()}.pdf`);
 }

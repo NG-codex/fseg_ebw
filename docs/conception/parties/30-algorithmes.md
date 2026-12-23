@@ -119,8 +119,11 @@ fonction appliquerDecisions(decisions):
                         la note finale est recalculée par RG-02, puis l'UE et le semestre
           MATIERE     : mêmes cibles ; note de matière retenue dans [borneInf ; borneSup[ → note forcée
           UE          : moyenne retenue de l'UE d.referenceId dans la bande → moyenne forcée
-          SEMESTRE    : d.referenceId = « S » + semestre de la session ; moyenne retenue dans la bande
-          CREDITS_ANNUELS : session du semestre 2 seulement ; crédits de l'année dans la bande →
+          SEMESTRE    : d.referenceId = formation de c (ou « S » + semestre de la session : toutes les
+                        formations) ; moyenne retenue dans la bande
+          CREDITS_ANNUELS : session du semestre 2 seulement ; d.referenceId = formation de c (ou
+                        identifiant de la session, décisions antérieures au 23/12/2026 : toutes les
+                        formations) ; crédits de l'année dans la bande →
                         crédits de l'année ← d.creditsAttribues ; UE non validées du semestre
                         marquées VALIDE « par décision du jury » (leurs matières : DECISION_JURY)
         enregistrer d.id sur le résultat visé (decisionId)
@@ -139,7 +142,9 @@ statistiques de la session:
     MATIERE : note d'examen avant délibération des inscrits non dispensés, hors DETTE
               (en rattrapage : seules les copies de rattrapage) ; inscrits, présents, VALIDE (calculés)
     UE      : moyenne calculée de l'UE
-    CREDITS_ANNUELS (semestre 2) : crédits calculés de l'année ; « valides » = dernière borne atteinte
+    CREDITS_ANNUELS (semestre 2) : une fiche par formation (referenceId = formation ; « ANNEE » pour une
+              inscription transmise sans formation) ; crédits calculés de l'année ; « valides » = dernière
+              borne atteinte
 ```
 
 ### A7. Autorisation à composer et publication (RG-08, RG-09, RG-29, RG-30)

@@ -10,6 +10,7 @@ import {
   RattrapageCreationSchema,
   ResultatsRequeteSchema,
   ResultatsUeRequeteSchema,
+  StatistiquesCreditsRequeteSchema,
   type ApercuPublication,
   type ChangementModeCalcul,
   type DemandePublicationCreation,
@@ -20,6 +21,8 @@ import {
   type ResultatsUe,
   type ResultatsUeRequete,
   type Session,
+  type StatistiquesCredits,
+  type StatistiquesCreditsRequete,
   type SuiviSession,
   type z,
 } from '@fseg/contrats';
@@ -121,6 +124,16 @@ export class ResultatsController {
     @Query(corps(ResultatsRequeteSchema)) r: ResultatsRequete,
   ): Promise<ResultatsMatiere> {
     return this.resultats.parMatiere(id, r);
+  }
+
+  // Statistiques annuelles des crédits d'une formation (RG-28) : fiche de préparation du jury (É-15).
+  @Get(':id/resultats/credits')
+  @Droit('F-30', 'L')
+  creditsAnnuels(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query(corps(StatistiquesCreditsRequeteSchema)) r: StatistiquesCreditsRequete,
+  ): Promise<StatistiquesCredits> {
+    return this.resultats.creditsAnnuels(id, r);
   }
 
   @Get(':id/resultats/ue')

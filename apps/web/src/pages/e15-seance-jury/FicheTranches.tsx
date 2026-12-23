@@ -11,15 +11,17 @@ type Props = {
   /** Statistics of the matière (exam marks before deliberation) or of the UE (averages) shown, RG-28. */
   statistique: Statistique | undefined;
   titre: string;
+  /** Text shown without statistics; by default, the session is not calculated for this choice. */
+  vide?: string;
   /** A click on a band fills the bounds of the decision (only for an account that records decisions). */
   onChoisir?: (tranche: Tranche) => void;
 };
 
 /**
- * Deliberation sheet (RG-28): bands of 2 points with head count, percentage and cumulated values, as computed by the
- * engine, and the current pass rate. The jury annotates it today by hand (« 08 ≤ x < 10 → 10/20 »).
+ * Deliberation sheet (RG-28): bands of 2 points (or of credits for the annual credit statistics) with head count,
+ * percentage and cumulated values, as computed by the engine, and the current pass rate. The jury annotates it today by hand (« 08 ≤ x < 10 → 10/20 »).
  */
-export function FicheTranches({ statistique, titre, onChoisir }: Props) {
+export function FicheTranches({ statistique, titre, vide, onChoisir }: Props) {
   const { t } = useTranslation();
   const tranches = [...(statistique?.tranches ?? [])].reverse();
   const taux = statistique?.tauxReussite;
@@ -33,7 +35,7 @@ export function FicheTranches({ statistique, titre, onChoisir }: Props) {
         {onChoisir && tranches.length > 0 && ` ${t('e15.fiche.aide')}`}
       </p>
       {tranches.length === 0 ? (
-        <p className={classes.aide}>{t('e15.fiche.vide')}</p>
+        <p className={classes.aide}>{vide ?? t('e15.fiche.vide')}</p>
       ) : (
         <table className={classes.tranches}>
           <thead>

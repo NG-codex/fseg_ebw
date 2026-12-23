@@ -3,8 +3,12 @@
 // montant à atteindre, session couverte, échéance. La demande est sans effet avant la décision du responsable de la
 // faculté (le Doyen, V), qui la valide ou la refuse, toujours avec un motif ; il peut aussi annuler un moratoire
 // validé. Jamais supprimés ; chaque changement de statut est journalisé dans sa transaction (invariant 2) et
-// vérifie la version lue (invariant 10).
-import { Injectable } from '@nestjs/common';
+// vérifie la version lue (invariant 10). Pièces jointes (É-25) : PDF ou images du dossier papier, déposés par la
+// scolarité, consultés par le Doyen à la décision ; jamais supprimés.
+import { createHash, randomUUID } from 'node:crypto';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { Inject, Injectable } from '@nestjs/common';
 import type {
   Moratoire,
   MoratoireCreation,
@@ -15,8 +19,9 @@ import type {
 import { Prisma } from '../generated/prisma/client.js';
 import { AuditService } from '../audit/audit.service.js';
 import { contexteCourant } from '../commun/contexte.js';
-import { erreurs } from '../commun/erreurs.js';
+import { ErreurApi, erreurs } from '../commun/erreurs.js';
 import { HabilitationsService } from '../comptes/habilitations.service.js';
+import { CONFIG, type Config } from '../config/config.js';
 import { AnneesService } from '../parametrage/annees.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
@@ -25,6 +30,7 @@ const AVEC_DETAILS = {
     include: { etudiant: true, formation: { include: { niveau: true, filiere: true, specialite: true } } },
   },
   session: true,
+  piecesJointes: { orderBy: { deposeLe: 'asc' } },
 } satisfies Prisma.MoratoireInclude;
 type MoratoireDetaille = Prisma.MoratoireGetPayload<{ include: typeof AVEC_DETAILS }>;
 
@@ -36,6 +42,16 @@ const VERROU_REFERENCES_MORATOIRE = 72_026_061;
 // Une demande ne couvre pas une session dont les résultats sont déjà publiés (RG-61).
 const ETATS_FERMES = new Set(['PUBLIEE', 'VERROUILLEE']);
 
+// Pièces jointes acceptées, reconnues au contenu du fichier (et non à son nom ni au type annoncé par le navigateur).
+const FORMATS_PIECE_JOINTE: { type: string; extension: string; signature: number[] }[] = [
+  { type: 'application/pdf', extension: 'pdf', signature: [0x25, 0x50, 0x44, 0x46, 0x2d] }, // %PDF-
+  { type: 'image/png', extension: 'png', signature: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] },
+  { type: 'image/jpeg', extension: 'jpg', signature: [0xff, 0xd8, 0xff] },
+];
+export function formatPieceJointe(contenu: Buffer): (typeof FORMATS_PIECE_JOINTE)[number] | null {
+  return FORMATS_PIECE_JOINTE.find((f) => f.signature.every((o, i) => contenu[i] === o)) ?? null;
+}
+
 @Injectable()
 export class MoratoiresService {
   constructor(
@@ -43,7 +59,63 @@ export class MoratoiresService {
     private readonly audit: AuditService,
     private readonly annees: AnneesService,
     private readonly habilitations: HabilitationsService,
+    @Inject(CONFIG) private readonly config: Config,
   ) {}
+
+  // POST /moratoires/{id}/pieces-jointes (F-61 E) : demande en attente ou moratoire actif ; PDF, PNG ou JPEG.
+  async deposerPieceJointe(
+    id: string,
+    fichier: { originalname: string; buffer: Buffer } | undefined,
+  ): Promise<Moratoire> {
+    if (!fichier) throw erreurs.validation({ champ: 'fichier' });
+    const m = await this.prisma.client.moratoire.findUnique({ where: { id } });
+    if (!m) throw erreurs.introuvable({ objet: 'Moratoire' });
+    if (m.statut !== 'ACTIF' || this.echu(m, new Date()))
+      throw new ErreurApi(409, 'ETAT_INVALIDE', { cle: 'erreurs.moratoire.pieceJointeFermee' });
+    const format = formatPieceJointe(fichier.buffer);
+    if (!format) throw erreurs.regleMetier('erreurs.moratoire.pieceJointeFormat', undefined, 'fichier');
+    const dossier = join(this.config.CHEMIN_STOCKAGE, 'moratoires');
+    await mkdir(dossier, { recursive: true });
+    const chemin = join(dossier, `${randomUUID()}.${format.extension}`); // jamais le nom d'origine
+    await writeFile(chemin, fichier.buffer, { mode: 0o600 });
+    const empreinte = createHash('sha256').update(fichier.buffer).digest('hex');
+    // Nom d'origine, affiché seulement : sans séparateur de chemin ni caractère de contrôle.
+    const nomFichier = [...fichier.originalname]
+      .map((c) => (c < ' ' || c === '/' || c === '\\' ? '_' : c))
+      .join('')
+      .slice(0, 200);
+    await this.prisma.client.$transaction(async (tx) => {
+      const p = await tx.pieceJointeMoratoire.create({
+        data: {
+          moratoireId: id,
+          nomFichier,
+          typeMime: format.type,
+          taille: fichier.buffer.length,
+          fichierChemin: chemin,
+          empreinte,
+          deposeParId: contexteCourant()!.utilisateurId!,
+        },
+      });
+      await this.audit.ecrire(tx, {
+        action: 'MORATOIRE_PIECE_JOINTE_DEPOSEE',
+        objet: 'Moratoire',
+        objetId: id,
+        nouvelleValeur: { pieceJointeId: p.id, nomFichier, typeMime: format.type, taille: p.taille, empreinte },
+      });
+    });
+    const apres = await this.prisma.client.moratoire.findUniqueOrThrow({ where: { id }, include: AVEC_DETAILS });
+    return (await this.avecNoms([apres]))[0]!;
+  }
+
+  // GET /moratoires/{id}/pieces-jointes/{pieceId} (F-61 L) : contenu du fichier, pour la consultation avant décision.
+  async lirePieceJointe(
+    id: string,
+    pieceId: string,
+  ): Promise<{ contenu: Buffer; typeMime: string; nomFichier: string }> {
+    const p = await this.prisma.client.pieceJointeMoratoire.findFirst({ where: { id: pieceId, moratoireId: id } });
+    if (!p) throw erreurs.introuvable({ objet: 'PieceJointeMoratoire' });
+    return { contenu: await readFile(p.fichierChemin), typeMime: p.typeMime, nomFichier: p.nomFichier };
+  }
 
   // Moratoires d'une année, ou d'un étudiant toutes années (fiche étudiant, DA-55).
   async lister(
@@ -317,7 +389,13 @@ export class MoratoiresService {
 
   // Forme de l'API, avec le nom de la personne qui a validé.
   private async avecNoms(lignes: MoratoireDetaille[]): Promise<Moratoire[]> {
-    const ids = [...new Set(lignes.map((l) => l.valideParId).filter((x): x is string => x !== null))];
+    const ids = [
+      ...new Set(
+        lignes
+          .flatMap((l) => [l.valideParId, ...l.piecesJointes.map((p) => p.deposeParId)])
+          .filter((x): x is string => x !== null),
+      ),
+    ];
     const valideurs = new Map(
       (await this.prisma.client.utilisateur.findMany({ where: { id: { in: ids } } })).map((u) => [
         u.id,
@@ -351,6 +429,14 @@ export class MoratoiresService {
         valideLe: m.valideLe?.toISOString() ?? null,
         motifValidation: m.motifValidation,
         motifStatut: m.motifStatut,
+        piecesJointes: m.piecesJointes.map((p) => ({
+          id: p.id,
+          nomFichier: p.nomFichier,
+          typeMime: p.typeMime,
+          taille: p.taille,
+          deposePar: valideurs.get(p.deposeParId) ?? null,
+          deposeLe: p.deposeLe.toISOString(),
+        })),
         version: m.version,
       };
     });

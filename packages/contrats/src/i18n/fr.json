@@ -6,7 +6,9 @@
     "requete": {
       "dejaTraitee": "Cette requête a déjà été traitée.",
       "horsDelai": "Le délai des requêtes de cette session a expiré le {{date}}.",
-      "autreAnnee": "L'inscription choisie n'appartient pas à l'année de la session."
+      "autreAnnee": "L'inscription choisie n'appartient pas à l'année de la session.",
+      "sansCopie": "Aucune copie de l'étudiant n'est enregistrée pour cette matière dans cette session : sa note ne peut pas être corrigée par cette requête.",
+      "noteInchangee": "La note proposée est identique à la note d'examen actuelle de l'étudiant."
     },
     "jeuRegles": {
       "decimalInvalide": "Saisissez un nombre positif avec au plus deux décimales.",
@@ -92,7 +94,9 @@
       "sessionPubliee": "Les résultats de cette session sont déjà publiés : un moratoire n'y a plus d'effet.",
       "pieceInconnue": "Une des pièces cochées n'existe pas ou n'est plus utilisée : rechargez la liste des pièces.",
       "demandeExistante": "Cet étudiant a déjà une demande en cours ou un moratoire actif pour cette session.",
-      "echeancePassee": "L'échéance de ce moratoire est passée : il ne peut plus être validé. Refusez-le, puis enregistrez une nouvelle demande."
+      "echeancePassee": "L'échéance de ce moratoire est passée : il ne peut plus être validé. Refusez-le, puis enregistrez une nouvelle demande.",
+      "pieceJointeFormat": "Le fichier doit être un PDF ou une image (PNG ou JPEG).",
+      "pieceJointeFermee": "Cette demande est close (refusée, annulée, expirée ou régularisée) : on n'y joint plus de pièce."
     },
     "autorisations": {
       "sansJeuRegles": "Aucun jeu de règles validé pour cette année : les seuils ne sont pas définis.",
@@ -136,7 +140,11 @@
         "matiereAcquise": "L'étudiant {{matricule}} a déjà acquis cette matière.",
         "sansNote": "Aucune note sur cette ligne : rien n'est importé pour cet étudiant.",
         "notesInchangees": "Notes identiques à celles déjà enregistrées.",
-        "noteIncomplete": "Ligne incomplète : la note de TD sera calculée quand les deux notes seront saisies."
+        "noteIncomplete": "Ligne incomplète : la note de TD sera calculée quand les deux notes seront saisies.",
+        "matriculeInconnu": "Aucun étudiant ne porte le matricule {{matricule}}.",
+        "niveauAcquis": "Le niveau « {{valeur}} » n'est pas reconnu : saisissez UE ou MATIERE.",
+        "acquisDouble": "L'acquis {{code}} de l'étudiant {{matricule}} apparaît déjà à la ligne {{premiere}}.",
+        "valeurInvalide": "La valeur de la colonne « {{champ}} » n'est pas valide."
       },
       "toutOuRien": "Le fichier contient {{rejetees}} ligne(s) rejetée(s) : corrigez-les puis importez de nouveau. Rien n'a été écrit."
     },
@@ -296,7 +304,9 @@
       "anneeCloturee": "L'année académique est clôturée.",
       "modeCalculRattrapage": "La session de rattrapage reprend le mode de calcul de la session normale : changez-le sur la session normale.",
       "modeCalculInchange": "La session utilise déjà ce mode de calcul.",
-      "deliberationNonPrevue": "Cette session ne passe pas par la délibération (jeu de règles) : publiez-la directement après le calcul."
+      "deliberationNonPrevue": "Cette session ne passe pas par la délibération (jeu de règles) : publiez-la directement après le calcul.",
+      "requetesATraiter": "La session ne peut pas être verrouillée : requêtes d'étudiants encore à traiter sur cette session : {{n}}. Traitez-les dans l'écran Requêtes, puis verrouillez.",
+      "delaiRequetes": "La session ne peut pas être verrouillée avant la fin du délai des requêtes : les étudiants peuvent encore en déposer jusqu'au {{date}}."
     },
     "programme": {
       "perimetreRequis": "Choisissez une formation ou une année.",
@@ -341,7 +351,8 @@
       "epreuveHorsSession": "Cette épreuve n'appartient pas à la session choisie.",
       "matiereUeOuFormation": "Choisissez une matière, une UE ou une formation (une seule des trois).",
       "semestreFormation": "Choisissez le semestre de la formation.",
-      "pvTdSansTd": "Aucune matière choisie n'a de TD : il n'y a pas de PV des notes de TD à imprimer."
+      "pvTdSansTd": "Aucune matière choisie n'a de TD : il n'y a pas de PV des notes de TD à imprimer.",
+      "pvCycleDerniereAnnee": "Le PV récapitulatif du cycle ne s'édite que pour une formation de la dernière année du cycle ; le niveau {{niveau}} n'est pas la dernière année."
     },
     "taches": {
       "echec": "Le traitement a échoué. Relancez-le ou prévenez l'administrateur en citant la référence {{correlation}}.",
@@ -373,7 +384,7 @@
     },
     "parametrage": {
       "structure": "Ce fichier n'a pas la structure du modèle de paramétrage. Téléchargez un modèle neuf depuis cet écran.",
-      "feuilleInconnue": "Feuille inconnue : choisissez parmi FORMATIONS, UE, MATIERES, REGLES, ENSEIGNANTS, AFFECTATIONS, COMPTES.",
+      "feuilleInconnue": "Feuille inconnue : choisissez parmi ETABLISSEMENT, SIGNATAIRES, ANNEE, CYCLES, NIVEAUX, FILIERES, SPECIALITES, FORMATIONS, UE, MATIERES, REGLES, ENSEIGNANTS, SALLES, AFFECTATIONS, COMPTES.",
       "anneeInconnue": "L'année du fichier n'existe pas dans l'application.",
       "obligatoire": "La colonne « {{colonne}} » est obligatoire.",
       "doublon": "La clé {{cle}} figure déjà à la ligne {{premiere}}.",
@@ -387,7 +398,16 @@
       "responsableEnDouble": "La matière {{matiere}} a déjà un responsable dans ce fichier (ligne {{premiere}}).",
       "derogation": "Le cumul des profils « {{profil}} » et « {{autre}} » est soumis à condition : attribuez-le depuis l'écran des comptes, avec le motif de la dérogation.",
       "erreursPresentes": "Le fichier contient des erreurs : corrigez-les puis rechargez-le. Rien n'a été écrit.",
-      "rienAAppliquer": "Ce lot n'est pas un classeur de paramétrage."
+      "rienAAppliquer": "Ce lot n'est pas un classeur de paramétrage.",
+      "parametreEtablissementInconnu": "Le paramètre {{parametre}} n'existe pas : choisissez-le dans la liste.",
+      "parametreManquant": "Première version de l'identité : le paramètre {{parametre}} est obligatoire.",
+      "rang": "Le rang doit être un nombre entier de 1 à {{max}}.",
+      "anneeNonModifiable": "Les dates de l'année {{annee}} ne se modifient pas par fichier.",
+      "codeInvalide": "Le code {{code}} n'est pas valable : 10 caractères au plus, lettres majuscules, chiffres ou tirets.",
+      "texteLong": "Le texte dépasse {{max}} caractères.",
+      "rattachementFige": "{{code}} a déjà des formations : son rattachement ne change plus.",
+      "capacite": "La capacité doit être un nombre entier supérieur à 0.",
+      "referenceInconnue": "Le code {{code}} n'existe ni dans l'application ni dans la feuille {{feuille}}."
     },
     "acquis": {
       "existant": "Un acquis {{code}} existe déjà ({{annee}}).",
@@ -424,7 +444,33 @@
     },
     "deliberation": {
       "champRequis": "Renseignez ce champ de la décision du jury.",
-      "bornes": "La borne inférieure doit être plus petite que la borne supérieure."
+      "bornes": "La borne inférieure doit être plus petite que la borne supérieure.",
+      "creditsSemestre2": "Une décision sur les crédits annuels se prend en session du semestre 2 : c'est le bilan de l'année.",
+      "referenceMatiere": "Choisissez une matière de l'année de la session.",
+      "referenceUe": "Choisissez une UE de l'année de la session.",
+      "referenceFormation": "Choisissez une formation de l'année de la session.",
+      "elementsDejaDeposes": "Les éléments de délibération signés de cette session sont déjà déposés."
+    },
+    "jurys": {
+      "motifRequis": "Indiquez le motif de cette liste (au moins 10 caractères).",
+      "listeRectifieeRequise": "Choisissez la liste signée à rectifier.",
+      "resultatsNonDefinitifs": "Les résultats de l'année ne sont pas définitifs : les deux semestres doivent avoir une session délibérée, publiée ou verrouillée.",
+      "formationsAnnee": "Les formations du jury doivent appartenir à l'année de la session d'examen.",
+      "formationsNiveau": "Les formations d'un même jury doivent être du même niveau.",
+      "dernierNiveau": "Un jury de diplomation porte sur le dernier niveau du cycle ({{niveau}} ne l'est pas).",
+      "brouillonEnCours": "Une liste de ce jury n'est pas encore signée : déposez sa version signée avant d'en établir une autre.",
+      "initialeExistante": "La liste initiale de ce jury existe déjà.",
+      "initialeNonSignee": "La liste initiale doit d'abord être signée et déposée.",
+      "listeRectifieeSignee": "Seule une liste signée de ce jury peut être rectifiée.",
+      "aucuneRectification": "Rien à rectifier : la liste signée correspond toujours aux résultats.",
+      "aucunNouvelAdmis": "Aucun nouvel admis depuis les listes précédentes de ce jury.",
+      "natureIndisponible": "Cette nature de liste n'est pas encore disponible.",
+      "validationRectificative": "Seule une liste rectificative se valide.",
+      "dejaValidee": "Cette liste rectificative est déjà validée.",
+      "rectificativeNonValidee": "La liste rectificative doit être validée par le responsable de la faculté avant le dépôt du signé.",
+      "pdfAbsent": "Joignez le PDF signé.",
+      "pdfInvalide": "Le fichier doit être un PDF de 20 Mo au plus.",
+      "listeFigee": "Cette liste est signée : elle ne peut plus être modifiée. Établissez une liste rectificative."
     }
   },
   "imports": {
@@ -489,6 +535,20 @@
         "annee": "ANNÉE",
         "controle": "CONTRÔLE"
       }
+    },
+    "acquis": {
+      "feuille": "Acquis historiques",
+      "colonnes": {
+        "matricule": "MATRICULE",
+        "nomsPrenoms": "NOMS ET PRÉNOMS",
+        "anneeLibelle": "ANNÉE D'ACQUISITION",
+        "niveau": "NIVEAU (UE ou MATIERE)",
+        "code": "CODE",
+        "noteFinale": "NOTE RETENUE",
+        "noteTd": "NOTE TD",
+        "creditsAcquis": "CRÉDITS",
+        "referencePv": "RÉFÉRENCE DU PV"
+      }
     }
   },
   "autorisations": {
@@ -538,7 +598,11 @@
       "RELEVE_NOTES": "Relevé de notes",
       "FEUILLE_PRESENCE": "Feuille de présence",
       "PV_NOTES_TD": "PV des notes de TD",
-      "PV_RECAPITULATIF": "PV par formation"
+      "PV_RECAPITULATIF": "PV par formation",
+      "LISTE_JURY": "Liste du jury de synthèse",
+      "PV_SYNTHESE_SEMESTRIELLE": "PV semestriel",
+      "PV_SYNTHESE_GENERALE": "PV annuel",
+      "PV_RECAPITULATIF_CYCLE": "PV récapitulatif du cycle"
     },
     "titres": {
       "LISTE_ETUDIANTS": "LISTE DES ÉTUDIANTS",
@@ -553,7 +617,10 @@
       "RELEVE_NOTES": "Relevé de notes",
       "FEUILLE_PRESENCE": "FEUILLE DE PRÉSENCE",
       "PV_NOTES_TD": "PROCÈS-VERBAL DES NOTES DE TD",
-      "PV_RECAPITULATIF": "PROCÈS VERBAL RÉCAPITULATIF DES RÉSULTATS"
+      "PV_RECAPITULATIF": "PROCÈS VERBAL RÉCAPITULATIF DES RÉSULTATS",
+      "PV_SYNTHESE_SEMESTRIELLE": "PROCÈS VERBAL SEMESTRIEL DE SYNTHÈSE DES RÉSULTATS",
+      "PV_SYNTHESE_GENERALE": "PROCÈS VERBAL ANNUEL DE SYNTHÈSE DES RÉSULTATS",
+      "PV_RECAPITULATIF_CYCLE": "PROCÈS VERBAL RÉCAPITULATIF DU CYCLE DE {{cycle}}"
     },
     "groupes": {
       "LISTES": "Listes",
@@ -573,7 +640,8 @@
       "ue": "UE",
       "matiere": "Matière",
       "epreuve": "Épreuve",
-      "salle": "Salle"
+      "salle": "Salle",
+      "liste": "Liste du jury"
     },
     "colonnes": {
       "numero": "N°",
@@ -905,6 +973,116 @@
       "nonAutorises": "dont non autorisés à composer : {{n}}",
       "presents": "Nombre de présents : ________",
       "surveillant": "Surveillant {{n}} (nom et signature)"
+    },
+    "parcoursNiveau": {
+      "type": "Liste des parcours par niveau",
+      "titre": "Redoublants et dettes : {{niveau}}",
+      "sections": {
+        "redoublants": "Redoublants du niveau",
+        "dettes": "Dettes dans ce niveau (inscrits au niveau supérieur)",
+        "passages": "Passages conditionnels vers le niveau supérieur"
+      },
+      "colonnes": {
+        "redoublements": "Redoublements",
+        "reprises": "Matières reprises",
+        "dispensees": "Matières dispensées",
+        "etat": "Programme",
+        "codesDus": "Matières dues de ce niveau",
+        "nombreDettes": "Dettes",
+        "creditsDettes": "Crédits des dettes"
+      },
+      "depassement": "{{n}} (au-delà du maximum : {{max}})",
+      "limites": "Limite des dettes (RG-22) : {{ue}} UE, {{credits}} crédits."
+    },
+    "jury": {
+      "titre": "JURY DE SYNTHÈSE DE {{intitule}}",
+      "enDateDu": "EN DATE DU {{date}}",
+      "sessionDu": "SESSION D'EXAMEN DU {{date}}",
+      "reference": "Réf. : Jury {{annee}} / {{formations}} / liste n° {{numero}}",
+      "referenceNature": "Réf. : Jury {{annee}} / {{formations}} / liste n° {{numero}} ({{nature}})",
+      "natures": {
+        "INITIALE": "Liste initiale",
+        "ADDITIVE_APRES_REQUETES": "Liste additive après requêtes",
+        "ADDITIVE_APRES_REGULARISATION": "Liste additive après régularisation",
+        "RECTIFICATIVE": "Liste rectificative"
+      },
+      "naturesCourtes": {
+        "INITIALE": "initiale",
+        "ADDITIVE_APRES_REQUETES": "additive",
+        "ADDITIVE_APRES_REGULARISATION": "additive",
+        "RECTIFICATIVE": "rectificative"
+      },
+      "cartouche": {
+        "filiere": "Filière",
+        "specialite": "Spécialité",
+        "grade": "Grade",
+        "niveau": "Niveau",
+        "semestre": "Semestre",
+        "annee": "Année académique"
+      },
+      "formules": {
+        "CYCLE": "Les étudiants dont les noms suivent, classés par ordre de mérite, sont déclarés définitivement admis au terme de leur formation de {{cycle}}, session d'examen du {{date}}. Il s'agit de :",
+        "NIVEAU": "Les étudiants dont les noms suivent, classés par ordre de mérite, sont déclarés admis au niveau supérieur, session d'examen du {{date}}. Il s'agit de :",
+        "RECTIFICATIVE": "La liste n° {{numero}} du {{date}} est rectifiée comme suit. Motif : {{motif}}"
+      },
+      "colonnes": {
+        "pourcentage": "% CAP",
+        "moyenne": "Moy. /20"
+      },
+      "corrections": "Valeurs rectifiées",
+      "retraits": "Étudiants retirés de la liste",
+      "membres": "Les membres du jury",
+      "president": "Le Président du jury",
+      "cachet": "Cachet",
+      "nature": "Liste",
+      "feuille": "Liste du jury",
+      "feuilleRetraits": "Retraits"
+    },
+    "synthese": {
+      "absent": "AB",
+      "rattrapage": "(R)",
+      "cred": "Cred",
+      "moy20": "Moy /20",
+      "cote": "Cote",
+      "totalCredits": "T.C /{{credits}}",
+      "pourcentCredits": "% crédits",
+      "semestre": "Semestre",
+      "semestreN": "Semestre {{n}}",
+      "annee": "Année",
+      "cycle": "Cycle",
+      "moy": "Moy.",
+      "moyAnnuelle": "Moy. annuelle",
+      "moyCycle": "Moy. du cycle",
+      "creditsSur": "Crédits /{{credits}}",
+      "credits": "Crédits",
+      "anneeAca": "Année aca.",
+      "effectif": "Effectif :",
+      "effectifPart": "{{n}} ({{pct}} %)",
+      "complets": "100 % des crédits :",
+      "de80": "de 80 à 99 % :",
+      "de50": "de 50 à 79 % :",
+      "moins50": "moins de 50 % :",
+      "tauxMoyen": "Taux moyen de validation des crédits :",
+      "tauxMoyenAnnee": "Taux moyen de validation des crédits de l'année :",
+      "apresRattrapage": "Après rattrapage et délibération",
+      "deuxSemestres": "Semestres 1 et 2, après rattrapage et délibération",
+      "ueLegende": "{{code}} - {{intitule}} ({{credits}} cr.) :",
+      "matiereLegende": "{{code}} {{intitule}} ({{credits}})",
+      "legendeSemestre": "Moy : moyenne du semestre, pondérée par les crédits · (R) matière recomposée au rattrapage · * note après délibération du jury · AB absent",
+      "decisionAConfirmer": "À CONFIRMER",
+      "decisionsAConfirmer": "Décisions à confirmer (règle de passage non encore fixée) : {{n}}",
+      "decisions": "Décisions",
+      "aConfirmer": "À confirmer (règle de passage) :",
+      "total": "Total :",
+      "mentions": "Mentions",
+      "promotion": "Promotion sortante :",
+      "creditsRequis": "Crédits requis :",
+      "legendeCycle": "Moyenne du cycle : moyenne des moyennes annuelles, pondérée par les crédits",
+      "membresJury": "Les membres du jury",
+      "sessions": {
+        "NORMALE": "Session normale",
+        "RATTRAPAGE": "Session de rattrapage"
+      }
     }
   },
   "notesTd": {
@@ -1008,7 +1186,7 @@
       },
       "verrouiller": {
         "titre": "Verrouiller la session ?",
-        "consequences": "Plus aucune note ni décision ne pourra être modifiée. Les acquis des étudiants (matières et UE validées) sont créés. Une réouverture exigera un motif. Cette action est enregistrée au journal.",
+        "consequences": "Plus aucune note ni décision ne pourra être modifiée. Les acquis des étudiants (matières et UE validées) sont créés. Le verrouillage n'est possible qu'après la date limite des requêtes, une fois toutes les requêtes traitées. Une réouverture exigera un motif. Cette action est enregistrée au journal.",
         "bouton": "Verrouiller la session",
         "succes": "Session verrouillée."
       },
@@ -1340,11 +1518,26 @@
         "FONDEE": "{{date}} : requête déclarée fondée",
         "NON_FONDEE": "{{date}} : requête déclarée non fondée"
       },
-      "noteNonAppliquee": "La note proposée est enregistrée avec la décision. La nouvelle version de la note de l'étudiant et le recalcul de ses résultats ne sont pas encore faits par l'application."
+      "sansCorrection": "Requête fondée sans note proposée : la note de l'étudiant et ses résultats n'ont pas changé.",
+      "correction": {
+        "titre": "Correction de la note",
+        "ancienne": "Ancienne note d'examen",
+        "nouvelle": "Nouvelle note d'examen",
+        "absent": "Absent",
+        "version": "{{note}} / 20 (version {{version}})",
+        "calcul": "Recalcul de la session",
+        "documents": "Documents à rééditer",
+        "documentsAide": "Ces documents ont été édités avant la correction ; ils restent archivés tels quels. Rééditez-les depuis l'écran Éditions pour qu'ils portent la nouvelle note.",
+        "aucunDocument": "Aucun document déjà édité n'est touché par la correction.",
+        "document": "{{type}} du {{date}}",
+        "definitif": "Définitif {{reference}}",
+        "provisoire": "Provisoire"
+      },
+      "noteCorrigee": "{{date}} : note d'examen corrigée et résultats de la session recalculés"
     },
     "traitement": {
       "titre": "Décision de traitement",
-      "aide": "Une requête fondée peut porter la note proposée ; le motif de la décision est demandé à la confirmation. La décision est définitive.",
+      "aide": "Une requête fondée avec une note proposée corrige la note d'examen de l'étudiant et relance le calcul de la session ; le motif de la décision est demandé à la confirmation. La décision est définitive.",
       "note": "Note proposée (/20)",
       "noteAide": "Facultative, seulement si la requête est fondée.",
       "fondee": "Déclarer fondée",
@@ -1359,8 +1552,8 @@
         "FONDEE": "Déclarer la requête {{numero}} fondée ?",
         "NON_FONDEE": "Déclarer la requête {{numero}} non fondée ?"
       },
-      "fondeeAvecNote": "La décision est définitive : la requête ne pourra plus être traitée. La note proposée ({{note}} / 20) est enregistrée avec la décision ; la note de l'étudiant et ses résultats ne sont pas encore modifiés par l'application.",
-      "fondeeSansNote": "La décision est définitive : la requête ne pourra plus être traitée. La note de l'étudiant et ses résultats ne sont pas encore modifiés par l'application.",
+      "fondeeAvecNote": "La décision est définitive : la requête ne pourra plus être traitée. Une nouvelle version de la note d'examen de l'étudiant ({{note}} / 20) est créée, l'ancienne est conservée, et les résultats de la session sont recalculés. Les documents déjà édités restent archivés et sont signalés à rééditer.",
+      "fondeeSansNote": "La décision est définitive : la requête ne pourra plus être traitée. Sans note proposée, la note de l'étudiant et ses résultats ne changent pas.",
       "nonFondee": "La décision est définitive : la requête ne pourra plus être traitée. L'étudiant garde sa note.",
       "bouton": {
         "FONDEE": "Déclarer fondée",
@@ -1435,6 +1628,16 @@
       "dateDebut": "Date de début",
       "identifiant": "Identifiant",
       "profils": "Profils (codes séparés par des virgules)",
+      "typeDocument": "Type de document",
+      "rang": "Rang (ordre d'impression)",
+      "qualite": "Qualité",
+      "qualiteEn": "Qualité en anglais",
+      "libelle": "Libellé",
+      "libelleEn": "Libellé anglais",
+      "cycle": "Cycle",
+      "ordre": "Ordre",
+      "capacite": "Capacité",
+      "dateFin": "Date de fin",
       "resultat": "Résultat de l'analyse"
     },
     "lisezMoi": {
@@ -1647,7 +1850,8 @@
     "moratoires": "Moratoires",
     "imports": "Imports",
     "demandesCorrection": "Demandes de correction",
-    "seanceJury": "Séance du jury"
+    "seanceJury": "Séance du jury",
+    "jurys": "Jury de synthèse"
   },
   "etatsSession": {
     "OUVERTE": "Ouverte",
@@ -1996,7 +2200,9 @@
         "CALCUL_NON_FAIT": "Les résultats de la session ne sont pas encore calculés.",
         "NOTES_TD_MANQUANTES_one": "{{count}} étudiant sans note de TD complète",
         "NOTES_TD_MANQUANTES_other": "{{count}} étudiants sans note de TD complète",
-        "NOTES_TD_NON_VALIDEES": "notes de TD non validées par le responsable des examens"
+        "NOTES_TD_NON_VALIDEES": "notes de TD non validées par le responsable des examens",
+        "SESSION_ABSENTE": "session non créée",
+        "SESSION_NON_DELIBEREE": "session pas encore délibérée"
       }
     }
   },
@@ -2314,7 +2520,8 @@
     "types": {
       "ETUDIANTS": "Étudiants de l'ancienne application",
       "NOTES_TD": "Notes de TD",
-      "PARAMETRAGE": "Paramétrage"
+      "PARAMETRAGE": "Paramétrage",
+      "ACQUIS_HISTORIQUES": "Acquis historiques"
     },
     "etapes": {
       "aria": "Étapes de l'assistant d'import",
@@ -2404,7 +2611,8 @@
     "apres": {
       "ETUDIANTS": "Voir les étudiants",
       "NOTES_TD": "Voir les notes de TD",
-      "PARAMETRAGE": "Voir le paramétrage"
+      "PARAMETRAGE": "Voir le paramétrage",
+      "ACQUIS_HISTORIQUES": "Voir les parcours"
     },
     "historique": {
       "titre": "Historique des imports",
@@ -3066,6 +3274,50 @@
   },
   "e22": {
     "titre": "Parcours et programme",
+    "liste": {
+      "titre": "Parcours par niveau",
+      "sousTitre": "{{niveau}}, {{annee}} : {{redoublants}} redoublant(s), {{dettes}} étudiant(s) en dette, {{aValider}} programme(s) à valider.",
+      "niveaux": "Niveaux de l'année",
+      "aucunNiveau": "Aucune formation n'est ouverte dans l'année choisie.",
+      "imprimer": "Imprimer la liste du niveau",
+      "effectif_one": "{{count}} étudiant",
+      "effectif_other": "{{count}} étudiants",
+      "effectifLimites_one": "{{count}} étudiant · limite des dettes : {{ue}} UE, {{credits}} crédits",
+      "effectifLimites_other": "{{count}} étudiants · limite des dettes : {{ue}} UE, {{credits}} crédits",
+      "depassement": "{{n}} (au-delà de {{max}})",
+      "filtres": {
+        "filiere": "Filière",
+        "etat": "État du programme",
+        "toutes": "Toutes",
+        "tous": "Tous"
+      },
+      "sections": {
+        "redoublants": {
+          "titre": "Redoublants du niveau",
+          "vide": "Aucun redoublant inscrit à ce niveau."
+        },
+        "dettes": {
+          "titre": "Dettes dans ce niveau",
+          "vide": "Aucun étudiant du niveau supérieur ne doit de matière de ce niveau."
+        },
+        "passages": {
+          "titre": "Passages conditionnels vers le niveau supérieur",
+          "vide": "Aucun étudiant de ce niveau n'est passé au niveau supérieur avec des dettes."
+        }
+      },
+      "colonnes": {
+        "matricule": "Matricule",
+        "nom": "Nom et prénoms",
+        "formation": "Formation",
+        "redoublements": "Redoublements",
+        "reprises": "Matières reprises",
+        "dispensees": "Matières dispensées",
+        "codesDus": "Matières dues de ce niveau",
+        "nombreDettes": "Dettes",
+        "creditsDettes": "Crédits des dettes",
+        "etat": "Programme"
+      }
+    },
     "etats": {
       "A_GENERER": "À générer",
       "A_VALIDER": "À valider",
@@ -3384,6 +3636,13 @@
       "libelle": "Libellé",
       "libelleEn": "Libellé en anglais",
       "ajouter": "Ajouter"
+    },
+    "piecesJointes": {
+      "titre": "Pièces jointes (PDF ou images du dossier)",
+      "aucune": "Aucune pièce jointe.",
+      "ajouter": "Joindre un fichier",
+      "deposee": "déposée par {{nom}} le {{date}}",
+      "tropVolumineux": "Le fichier {{nom}} dépasse 10 Mo."
     }
   },
   "e09": {
@@ -4767,7 +5026,15 @@
       "REGLES": "Règles",
       "ENSEIGNANTS": "Enseignants",
       "AFFECTATIONS": "Affectations",
-      "COMPTES": "Comptes"
+      "COMPTES": "Comptes",
+      "ETABLISSEMENT": "Établissement",
+      "SIGNATAIRES": "Signataires",
+      "ANNEE": "Année",
+      "CYCLES": "Cycles",
+      "NIVEAUX": "Niveaux",
+      "FILIERES": "Filières",
+      "SPECIALITES": "Spécialités",
+      "SALLES": "Salles"
     },
     "generer": {
       "titre": "Télécharger le modèle Excel",
@@ -4869,6 +5136,14 @@
     "validations": {
       "titre": "Validations qui seront demandées",
       "aucune": "Aucune validation ne sera demandée.",
+      "ETABLISSEMENT": {
+        "objet": "Identité de l'établissement (nouvelle version)",
+        "par": "Responsable de la faculté"
+      },
+      "ANNEE": {
+        "objet": "Ouverture des années créées",
+        "par": "Responsable de la faculté"
+      },
       "JEU_REGLES": {
         "objet": "Jeu de règles",
         "par": "Responsable des examens"
@@ -4910,7 +5185,15 @@
       "REGLES": "Les règles de calcul de l'année (seuils, barèmes), une par ligne.",
       "ENSEIGNANTS": "La liste des enseignants et leurs coordonnées.",
       "AFFECTATIONS": "Qui enseigne quelle matière (responsable, intervenant, chargé de TD).",
-      "COMPTES": "Les comptes des utilisateurs de l'application et leurs profils."
+      "COMPTES": "Les comptes des utilisateurs de l'application et leurs profils.",
+      "ETABLISSEMENT": "L'identité imprimée sur les documents : noms, sigles, lignes d'en-tête et de pied, mentions par document. Une nouvelle version est proposée au responsable de la faculté.",
+      "SIGNATAIRES": "Qui signe chaque document (qualité en français et en anglais, nom), dans l'ordre d'impression.",
+      "ANNEE": "Les années académiques : libellé et dates. Une année créée attend son ouverture par le responsable de la faculté.",
+      "CYCLES": "Les cycles d'études (licence, master…).",
+      "NIVEAUX": "Les niveaux (L1, L2…), leur cycle et leur ordre.",
+      "FILIERES": "Les filières de la faculté.",
+      "SPECIALITES": "Les spécialités et leur filière.",
+      "SALLES": "Les salles d'examen et leur capacité."
     },
     "apercu": {
       "titre": "Aperçu du fichier",
@@ -5633,13 +5916,14 @@
       "pourcentageCumule": "% cum.",
       "bandeOuverte": "[{{min}} ; {{max}}[",
       "bandeFermee": "[{{min}} ; {{max}}]",
-      "choisir": "Remplir les bornes avec la tranche {{tranche}}"
+      "choisir": "Remplir les bornes avec la tranche {{tranche}}",
+      "titreCredits": "Statistiques annuelles des crédits - {{reference}}",
+      "videCredits": "Pas encore de statistiques des crédits pour cette formation : elles sont produites par le calcul de la session du semestre 2."
     },
     "formulaire": {
       "titre": "Nouvelle décision collective",
       "portee": "Portée",
       "reference": "Référence",
-      "touteLaSession": "Tous les étudiants de la session (bilan de l'année)",
       "choisirMatiere": "Choisissez la matière dans les filtres du PV.",
       "choisirUe": "Choisissez l'UE dans les filtres du PV.",
       "borneInferieure": "Borne inférieure (incluse)",
@@ -5652,7 +5936,8 @@
       "avertissementSousBorne": "La valeur attribuée est inférieure à la borne inférieure : les étudiants concernés seraient abaissés. Vérifiez avant d'enregistrer.",
       "dateJury": "Date du jury",
       "enregistrer": "Enregistrer la décision",
-      "succes": "Décision du jury enregistrée. La session est recalculée."
+      "succes": "Décision du jury enregistrée. La session est recalculée.",
+      "choisirFormation": "Choisissez la formation dans les filtres du PV."
     },
     "confirmation": {
       "titre": "Enregistrer la décision du jury",
@@ -5672,9 +5957,92 @@
     },
     "erreurs": {
       "portee": "Choisissez la portée de la décision.",
-      "reference": "Choisissez la matière ou l'UE visée dans les filtres du PV.",
+      "reference": "Choisissez la matière, l'UE ou la formation visée dans les filtres du PV.",
       "valeur": "Saisissez un nombre entier de crédits.",
       "date": "Saisissez la date du jury."
+    },
+    "elements": {
+      "titre": "Éléments de délibération signés",
+      "reference": "Référence",
+      "fichier": "PDF signé par le jury",
+      "deposer": "Déposer",
+      "telecharger": "Télécharger le PDF signé",
+      "depose": "Déposés le {{date}} par {{nom}} (réf. {{reference}})",
+      "attente": "Après la délibération, déposez le document signé par le jury : il sera figé.",
+      "succes": "Éléments de délibération signés déposés."
+    }
+  },
+  "jurys": {
+    "titre": "Jury de synthèse",
+    "sousTitre": "Listes des admis et des diplômés, signées par le jury",
+    "aucun": "Aucun jury de synthèse pour cette année.",
+    "choisir": "Choisissez un jury pour voir ses listes.",
+    "actions": {
+      "creer": "Créer un jury",
+      "initiale": "Établir la liste initiale",
+      "additive": "Liste additive après requêtes",
+      "rectificative": "Liste rectificative",
+      "actualiser": "Actualiser",
+      "pdf": "Éditer le PDF",
+      "excel": "Excel",
+      "deposer": "Déposer le signé",
+      "signe": "PDF signé",
+      "valider": "Valider",
+      "apercu": "Aperçu"
+    },
+    "portees": {
+      "NIVEAU": "Passage (niveau)",
+      "CYCLE": "Diplomation (cycle)"
+    },
+    "statuts": {
+      "BROUILLON": "Brouillon",
+      "SIGNEE": "Signée, figée",
+      "aValider": "À valider"
+    },
+    "colonnes": {
+      "intitule": "Jury",
+      "portee": "Portée",
+      "dateJury": "Date du jury",
+      "formations": "Formations",
+      "listes": "Listes",
+      "numero": "N°",
+      "nature": "Nature",
+      "statut": "Statut",
+      "date": "Date",
+      "admis": "Étudiants",
+      "actions": "Actions"
+    },
+    "formulaire": {
+      "titre": "Nouveau jury de synthèse",
+      "portee": "Portée",
+      "formations": "Formations (même niveau)",
+      "session": "Session d'examen de référence",
+      "dateJury": "Date du jury",
+      "dateSessionExamen": "Date de la session d'examen",
+      "intitule": "Intitulé (ex. Licence académique L3)",
+      "president": "Président du jury",
+      "enregistrer": "Créer le jury"
+    },
+    "liste": {
+      "motif": "Motif",
+      "rectifiee": "Liste signée à rectifier",
+      "etablir": "Établir la liste",
+      "retenus": "{{n}} étudiant(s) écarté(s) : résultats retenus",
+      "retraits": "Retirés",
+      "fichier": "PDF signé par le jury",
+      "figee": "Signée le {{date}} par {{nom}} ; empreinte {{empreinte}}"
+    },
+    "notifications": {
+      "cree": "Jury de synthèse créé.",
+      "liste": "Liste établie.",
+      "actualisee": "Liste actualisée.",
+      "validee": "Liste rectificative validée.",
+      "signee": "Liste signée déposée : elle est figée.",
+      "pdf": "Document du jury prêt."
+    },
+    "validation": {
+      "titre": "Valider la liste rectificative",
+      "consequences": "La liste rectificative pourra être signée et déposée. La liste qu'elle corrige reste inchangée."
     }
   }
 }

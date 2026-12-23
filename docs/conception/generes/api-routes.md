@@ -115,6 +115,14 @@
 | GET | `/api/v1/jeux-regles/schema` | F-05 (L) | apps/api/src/parametrage/jeux-regles.controller.ts |
 | POST | `/api/v1/jeux-regles/tester` | F-05 (L) | apps/api/src/parametrage/jeux-regles.controller.ts |
 | GET | `/api/v1/journal` | F-55 (L) | apps/api/src/audit/journal.controller.ts |
+| GET | `/api/v1/jurys` | F-43 (L) | apps/api/src/deliberations/jurys.controller.ts |
+| POST | `/api/v1/jurys` | F-41 (E) | apps/api/src/deliberations/jurys.controller.ts |
+| GET | `/api/v1/jurys/:id` | F-43 (L) | apps/api/src/deliberations/jurys.controller.ts |
+| POST | `/api/v1/jurys/:id/listes` | F-43 (E) | apps/api/src/deliberations/jurys.controller.ts |
+| POST | `/api/v1/jurys/listes/:id/actualiser` | F-43 (E) | apps/api/src/deliberations/jurys.controller.ts |
+| GET | `/api/v1/jurys/listes/:id/signee` | F-43 (L) | apps/api/src/deliberations/jurys.controller.ts |
+| POST | `/api/v1/jurys/listes/:id/signee` | F-43 (E) | apps/api/src/deliberations/jurys.controller.ts |
+| POST | `/api/v1/jurys/listes/:id/valider` | F-43 (V) | apps/api/src/deliberations/jurys.controller.ts |
 | POST | `/api/v1/lignes-programme/:id/retirer` | F-58 (E) | apps/api/src/parcours/programme.controller.ts |
 | PATCH | `/api/v1/matieres/:id` | F-03 (E) | apps/api/src/parametrage/maquette.controller.ts |
 | GET | `/api/v1/matieres/:id/notes-td` | F-16 (L) | apps/api/src/notes-td/notes-td.controller.ts |
@@ -127,6 +135,8 @@
 | PATCH | `/api/v1/moi/langue` | connecté (tout profil) | apps/api/src/auth/auth.controller.ts |
 | GET | `/api/v1/moratoires` | F-61 (L) | apps/api/src/inscriptions/inscriptions.module.ts |
 | POST | `/api/v1/moratoires/:id/annuler` | F-61 (V) | apps/api/src/inscriptions/inscriptions.module.ts |
+| POST | `/api/v1/moratoires/:id/pieces-jointes` | F-61 (E) | apps/api/src/inscriptions/inscriptions.module.ts |
+| GET | `/api/v1/moratoires/:id/pieces-jointes/:pieceId` | F-61 (L) | apps/api/src/inscriptions/inscriptions.module.ts |
 | POST | `/api/v1/moratoires/:id/refuser` | F-61 (V) | apps/api/src/inscriptions/inscriptions.module.ts |
 | POST | `/api/v1/moratoires/:id/valider` | F-61 (V) | apps/api/src/inscriptions/inscriptions.module.ts |
 | GET | `/api/v1/moratoires/pieces` | F-61 (L) | apps/api/src/inscriptions/inscriptions.module.ts |
@@ -143,6 +153,8 @@
 | POST | `/api/v1/paiements/:id/valider-annulation` | F-13 (V) | apps/api/src/inscriptions/inscriptions.module.ts |
 | GET | `/api/v1/parametrage/modele` | F-71 (L) | apps/api/src/imports/imports.module.ts |
 | GET | `/api/v1/parametrage/modele/apercu` | F-71 (L) | apps/api/src/imports/imports.module.ts |
+| GET | `/api/v1/parcours` | F-58 (L) | apps/api/src/parcours/liste-parcours.controller.ts |
+| GET | `/api/v1/parcours/impression` | F-58 (L) | apps/api/src/parcours/liste-parcours.controller.ts |
 | POST | `/api/v1/programmes/generer` | F-58 (E) | apps/api/src/parcours/programme.controller.ts |
 | GET | `/api/v1/referentiel/cycles` | connecté (tout profil) | apps/api/src/parametrage/referentiel.controller.ts |
 | GET | `/api/v1/referentiel/filieres` | connecté (tout profil) | apps/api/src/parametrage/referentiel.controller.ts |
@@ -164,6 +176,9 @@
 | GET | `/api/v1/sessions/:id/decisions` | F-34 (L) | apps/api/src/resultats/deliberation.controller.ts |
 | POST | `/api/v1/sessions/:id/decisions` | F-34 (E) | apps/api/src/resultats/deliberation.controller.ts |
 | POST | `/api/v1/sessions/:id/deliberer` | F-34 (E) | apps/api/src/resultats/deliberation.controller.ts |
+| GET | `/api/v1/sessions/:id/elements-deliberation` | F-34 (L) | apps/api/src/deliberations/elements-deliberation.controller.ts |
+| POST | `/api/v1/sessions/:id/elements-deliberation` | F-34 (E) | apps/api/src/deliberations/elements-deliberation.controller.ts |
+| GET | `/api/v1/sessions/:id/elements-deliberation/fichier` | F-34 (L) | apps/api/src/deliberations/elements-deliberation.controller.ts |
 | GET | `/api/v1/sessions/:id/epreuves` | F-28 (L) | apps/api/src/evaluations/epreuves.controller.ts |
 | POST | `/api/v1/sessions/:id/epreuves/generer` | F-76 (E) | apps/api/src/sessions/sessions.controller.ts |
 | POST | `/api/v1/sessions/:id/lever-anonymat` | F-26 (E) | apps/api/src/sessions/sessions.controller.ts |
@@ -176,6 +191,7 @@
 | POST | `/api/v1/sessions/:id/rattrapage` | F-32 (V) | apps/api/src/resultats/resultats.controller.ts |
 | POST | `/api/v1/sessions/:id/renvoyer-saisie` | F-25 (V) | apps/api/src/sessions/sessions.controller.ts |
 | GET | `/api/v1/sessions/:id/resultats` | F-29 (L) | apps/api/src/resultats/resultats.controller.ts |
+| GET | `/api/v1/sessions/:id/resultats/credits` | F-30 (L) | apps/api/src/resultats/resultats.controller.ts |
 | GET | `/api/v1/sessions/:id/resultats/ue` | F-30 (L) | apps/api/src/resultats/resultats.controller.ts |
 | POST | `/api/v1/sessions/:id/rouvrir` | F-36 (V) | apps/api/src/resultats/verrouillage.controller.ts |
 | GET | `/api/v1/sessions/:id/suivi` | F-28 (L) | apps/api/src/resultats/resultats.controller.ts |

@@ -9,6 +9,8 @@ import type {
   ResultatsRequete,
   ResultatsUe,
   ResultatsUeRequete,
+  StatistiquesCredits,
+  StatistiquesCreditsRequete,
 } from '@fseg/contrats';
 import type { ExecutionCalcul, Prisma, Resultat, Session } from '../generated/prisma/client.js';
 import { contexteCourant } from '../commun/contexte.js';
@@ -190,6 +192,25 @@ export class ResultatsService {
         retenue: retenues.has(l.inscriptionId),
       })),
       statistiques: this.statistiques(e, 'MATIERE', new Set(ids)).map((x) => this.statistique(x)),
+    };
+  }
+
+  // ── GET /sessions/{id}/resultats/credits (F-30 L) : statistiques annuelles des crédits d'une formation (RG-28),
+  // telles que la dernière exécution du moteur les a rangées (session du semestre 2).
+
+  async creditsAnnuels(sessionId: string, r: StatistiquesCreditsRequete): Promise<StatistiquesCredits> {
+    const s = await this.session(sessionId);
+    const formation = await this.prisma.client.formation.findUnique({
+      where: { id: r.formation },
+      include: { niveau: true, filiere: true, specialite: true },
+    });
+    if (!formation || formation.anneeId !== s.anneeId) throw erreurs.introuvable({ objet: 'Formation' });
+    const e = await this.derniereExecution(s.id);
+    const [statistique] = e ? this.statistiques(e, 'CREDITS_ANNUELS', new Set([formation.id])) : [];
+    return {
+      execution: e ? this.resume(e) : null,
+      formation: { id: formation.id, intitule: libelleFormation(formation) },
+      statistique: statistique ? this.statistique(statistique) : null,
     };
   }
 

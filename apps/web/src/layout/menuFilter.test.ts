@@ -11,7 +11,8 @@ describe('Side menu filtered by rights and delivered phase (V00)', () => {
 
   it('lists the sessions with F-76 only: a teacher (F-31, F-29) does not see them', () => {
     const enseignant = visibleMenu({ 'F-29': ['L'], 'F-31': ['L'], 'F-43': ['L'] }, 1).map((e) => e.key);
-    expect(enseignant).toEqual(['tableauDeBord', 'resultats', 'editions']);
+    // F-43 L also opens the summary board lists (RG-44, DA-75).
+    expect(enseignant).toEqual(['tableauDeBord', 'resultats', 'jurys', 'editions']);
     expect(visibleMenu({ 'F-76': ['L'] }, 1).map((e) => e.key)).toEqual(['tableauDeBord', 'sessions']);
   });
 
@@ -19,6 +20,7 @@ describe('Side menu filtered by rights and delivered phase (V00)', () => {
     // An account with F-15 only (header operator) no longer reaches « Inscriptions et paiements » (F-11 to F-14).
     expect(visibleMenu({ 'F-15': ['L'] }, 1).map((e) => e.key)).toEqual(['tableauDeBord', 'autorisations']);
     expect(visibleMenu({ 'F-61': ['L'] }, 1).map((e) => e.key)).toEqual(['tableauDeBord', 'moratoires']);
+    expect(visibleMenu({ 'F-58': ['L'] }, 1).map((e) => e.key)).toEqual(['tableauDeBord', 'parcours']);
   });
 
   it('lists the imports under the settings (F-06, F-07, F-17, F-71)', () => {
@@ -109,7 +111,16 @@ describe('Side menu headings (v3)', () => {
       { titre: 'menu.sections.scolarite', entrees: ['etudiants', 'inscriptions', 'autorisations', 'moratoires'] },
       {
         titre: 'menu.sections.examens',
-        entrees: ['sessions', 'notesTd', 'entetes', 'saisieNotes', 'controle', 'demandesCorrection', 'resultats'],
+        entrees: [
+          'sessions',
+          'notesTd',
+          'entetes',
+          'saisieNotes',
+          'controle',
+          'demandesCorrection',
+          'resultats',
+          'jurys',
+        ],
       },
       { titre: 'menu.sections.documents', entrees: ['editions'] },
       { titre: 'menu.parametrage', entrees: ['etablissement', 'regles', 'imports'] },

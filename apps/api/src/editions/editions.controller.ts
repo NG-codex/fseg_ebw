@@ -25,9 +25,11 @@ import { ApercuService } from './apercu.service.js';
 import { DocumentsEtudiantService } from './documents-etudiant.service.js';
 import { EditionsService } from './editions.service.js';
 import { ListesControleService } from './listes-controle.service.js';
+import { ListeJuryService } from './liste-jury.service.js';
 import { ListesService } from './listes.service.js';
 import { NavigateurPdf } from './navigateur.js';
 import { PvFormationService } from './pv-formation.service.js';
+import { PvSyntheseService } from './pv-synthese.service.js';
 import { PvService } from './pv.service.js';
 
 @Controller('editions')
@@ -84,12 +86,15 @@ export class EditionsController {
     ListesService,
     PvService,
     PvFormationService,
+    PvSyntheseService,
     ListesControleService,
     DocumentsEtudiantService,
+    ListeJuryService,
     ApercuService,
     NavigateurPdf,
   ],
-  // Fin de saisie d'une épreuve (évaluations) et aperçu rendu de l'établissement.
-  exports: [EditionsService, ApercuService],
+  // Fin de saisie d'une épreuve (évaluations), aperçu rendu de l'établissement, navigateur partagé (un seul Chromium,
+  // liste des parcours d'É-22) et synthèse de l'année d'une formation (PvSyntheseService.syntheseAnnuelle).
+  exports: [EditionsService, ApercuService, NavigateurPdf, PvSyntheseService],
 })
 export class EditionsModule {}

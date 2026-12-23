@@ -14,6 +14,7 @@ import {
   attributionSousBorne,
   porteesProposees,
   surCredits,
+  surFormation,
   validerDecision,
   type ChampErreur,
   type ChampsDecision,
@@ -25,7 +26,7 @@ export type Saisie = Omit<ChampsDecision, 'referenceId'>;
 
 type Props = {
   session: Session;
-  /** Matière or UE aimed at, from the filters of the PV; null if none is chosen (annual credits: unused). */
+  /** Matière, UE or formation aimed at, from the filters of the PV; null if none is chosen. */
   reference: { id: string; libelle: string } | null;
   saisie: Saisie;
   onChange: (saisie: Saisie) => void;
@@ -34,7 +35,7 @@ type Props = {
 };
 
 /**
- * « Nouvelle décision collective » of É-15 (F-34 E, RG-13): scope, reference (the matière or UE of the PV shown),
+ * « Nouvelle décision collective » of É-15 (F-34 E, RG-13): scope, reference (the matière, UE or formation shown),
  * bounds with the upper one excluded, mark or credits granted, date of the jury and motif, checked by the shared
  * schema, then confirmed. The engine recalculates the session in the same transaction; the PV is read again.
  */
@@ -52,7 +53,7 @@ export function FormulaireDecision({ session, reference, saisie, onChange, raiso
   const erreur = (champ: ChampErreur) => (erreurs[champ] ? t(erreurs[champ]) : undefined);
 
   const verifier = () => {
-    const v = validerDecision({ ...saisie, referenceId: credits ? null : (reference?.id ?? null) }, session.id);
+    const v = validerDecision({ ...saisie, referenceId: reference?.id ?? null });
     if (!v.ok) {
       setErreurs(v.erreurs);
       return;
@@ -73,9 +74,15 @@ export function FormulaireDecision({ session, reference, saisie, onChange, raiso
     });
   };
 
-  const libelleReference = credits
-    ? t('e15.formulaire.touteLaSession')
-    : (reference?.libelle ?? t(saisie.portee === 'UE' ? 'e15.formulaire.choisirUe' : 'e15.formulaire.choisirMatiere'));
+  const libelleReference =
+    reference?.libelle ??
+    t(
+      surFormation(saisie.portee)
+        ? 'e15.formulaire.choisirFormation'
+        : saisie.portee === 'UE'
+          ? 'e15.formulaire.choisirUe'
+          : 'e15.formulaire.choisirMatiere',
+    );
 
   return (
     <section className={`fseg-carte ${classes.carte}`} aria-labelledby="e15-nouvelle">

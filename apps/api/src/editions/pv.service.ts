@@ -50,7 +50,11 @@ const MATIERE_PV = {
       formation: { include: { annee: true, niveau: { include: { cycle: true } }, filiere: true, specialite: true } },
     },
   },
-  affectations: { where: { role: 'RESPONSABLE', statut: 'VALIDEE' }, include: { enseignant: true } },
+  // Affectations clôturées comprises : un responsable remplacé reste celui des épreuves passées (É-19 critère 6).
+  affectations: {
+    where: { role: 'RESPONSABLE', statut: { in: ['VALIDEE', 'CLOTUREE'] } },
+    include: { enseignant: true },
+  },
 } satisfies Prisma.MatiereInclude;
 type MatierePv = Prisma.MatiereGetPayload<{ include: typeof MATIERE_PV }>;
 
@@ -107,11 +111,21 @@ export class PvService {
     const statistiques = this.resultats.statistiques(e, 'MATIERE', new Set(matieres.map((m) => m.id)));
     const etiquette = (cle: string) => t('editions.cartouche.etiquette', { libelle: t(`editions.cartouche.${cle}`) });
     const sections: DocumentListe['sections'] = [];
+    // Date de l'épreuve de chaque matière dans la session (É-19 critère 6) : le responsable imprimé est celui dont
+    // l'affectation était en cours ce jour-là ; sans date d'épreuve, celui de la date du calcul.
+    const datesEpreuves = new Map(
+      (
+        await this.prisma.client.epreuve.findMany({
+          where: { sessionId: s.id, matiereId: { in: matieres.map((m) => m.id) }, date: { not: null } },
+          select: { matiereId: true, date: true },
+        })
+      ).map((x) => [x.matiereId, x.date!]),
+    );
 
     for (const [k, m] of matieres.entries()) {
       const f = m.ue.formation;
       const sigleFormation = `${f.niveau.code}-${f.specialite?.code ?? f.filiere.code}`;
-      const responsable = this.responsable(m, e.creeLe);
+      const responsable = this.responsable(m, datesEpreuves.get(m.id) ?? e.creeLe);
       const ponderation =
         m.poidsTpe > 0
           ? t('editions.pv.ponderationTpe', { ee: m.poidsEe, td: m.poidsTd, tpe: m.poidsTpe })
@@ -480,7 +494,7 @@ export class PvService {
     return matieres;
   }
 
-  // Enseignant responsable validé en cours à la date du calcul (RG-40).
+  // Enseignant responsable validé en cours à la date donnée (RG-40) : date de l'épreuve, du calcul ou de l'édition.
   private responsable(m: MatierePv, date: Date): string | null {
     const a = m.affectations
       .filter((x) => x.dateDebut <= date && (x.dateFin === null || x.dateFin > date))

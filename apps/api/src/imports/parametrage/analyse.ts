@@ -6,12 +6,19 @@
 // incompatibilités de profils (RG-50). Une cellule facultative vide ne change rien ; une ligne absente ne
 // supprime rien ; « Actif = N » désactive.
 import {
+  AnneeCreationSchema,
   CompteCreationSchema,
   EnseignantCreationSchema,
+  EtablissementSaisieSchema,
   JeuReglesSchema,
   MatiereCreationSchema,
   RoleEnseignantSchema,
+  SignataireSchema,
+  TypeDocumentSchema,
   UeCreationSchema,
+  type EtablissementSaisie,
+  type Signataire,
+  type TypeDocument,
   type FeuilleParametrage,
   type StatutLigneParametrage,
   type z,
@@ -21,7 +28,15 @@ import { existeCle } from '../../commun/i18n.js';
 import type { HabilitationsService } from '../../comptes/habilitations.service.js';
 import { controleFormation } from '../../parametrage/maquette.service.js';
 import type { Cellule } from '../lecture-fichier.js';
-import { definition, FEUILLES, type LigneLue } from './modele.js';
+import {
+  definition,
+  FEUILLES,
+  MAX_LIGNES_ENTETE,
+  MAX_LIGNES_PIED,
+  NOMS_ETABLISSEMENT,
+  PARAMETRES_ETABLISSEMENT,
+  type LigneLue,
+} from './modele.js';
 
 export interface Probleme {
   colonne: string | null;
@@ -57,16 +72,36 @@ export interface AnalyseParametrage {
   versionModele: string;
   annee: { id: string; libelle: string };
   parametres: unknown; // jeu de règles fusionné (feuille Règles)
+  etablissement: unknown; // nouvelle version de l'identité (feuilles Établissement et Signataires), null sans changement
   feuilles: FeuilleAnalysee[];
 }
 
 // ─── Contexte lu en base (année du fichier) ───
 
+type Libelles = { libelle: string; libelleEn: string | null };
+
 export interface ContexteParametrage {
   annee: { id: string; libelle: string; dateDebut: Date; dateFin: Date };
-  niveaux: Map<string, { id: string; code: string; ordre: number; cycle: { code: string; actif: boolean } }>;
-  filieres: Map<string, { id: string; code: string }>;
-  specialites: Map<string, { id: string; code: string; filiereId: string }>;
+  // Version de référence de l'identité (en vigueur, à défaut la plus récente), au format de la saisie d'É-21.
+  etablissement: { numero: number; saisie: EtablissementSaisie } | null;
+  annees: Map<string, { id: string; dateDebut: string; dateFin: string }>; // libellé → année
+  cycles: Map<string, { id: string; code: string; actif: boolean } & Libelles>;
+  niveaux: Map<
+    string,
+    {
+      id: string;
+      code: string;
+      ordre: number;
+      cycle: { code: string; actif: boolean };
+      avecFormations?: boolean;
+    } & Partial<Libelles>
+  >;
+  filieres: Map<string, { id: string; code: string } & Partial<Libelles>>;
+  specialites: Map<
+    string,
+    { id: string; code: string; filiereId: string; actif?: boolean; avecFormations?: boolean } & Partial<Libelles>
+  >;
+  salles: Map<string, { id: string; capacite: number }>; // nom → salle
   formations: Map<string, string>; // « L3 CCA » → id
   ues: Map<
     string,
@@ -649,6 +684,353 @@ function comptes(lignes: LigneLue[], ctx: ContexteParametrage, h: HabilitationsS
   });
 }
 
+// ─── Identité de l'établissement (É-21, F-57) : feuilles Établissement et Signataires ───
+
+// Jour local (AAAA-MM-JJ) : une date d'effet ne peut pas être passée (É-21).
+function jourLocal(): string {
+  const n = new Date();
+  return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+}
+
+// Valeurs « à plat » d'une version de l'identité : paramètre de la feuille Établissement → texte.
+export function etablissementAPlat(e: EtablissementSaisie | null): Map<string, string> {
+  const r = new Map<string, string>();
+  if (!e) return r;
+  for (const n of NOMS_ETABLISSEMENT) if (e[n]) r.set(n, e[n]);
+  const lignes = (prefixe: string, valeurs: string[]) => valeurs.forEach((v, i) => r.set(`${prefixe}.${i + 1}`, v));
+  lignes('enteteFr', e.lignesEnteteFr);
+  lignes('enteteEn', e.lignesEnteteEn);
+  lignes('piedFr', e.lignesPiedFr);
+  lignes('piedEn', e.lignesPiedEn);
+  for (const [type, m] of Object.entries(e.mentionsPiedParType)) {
+    if (m?.fr) r.set(`mention.${type}.fr`, m.fr);
+    if (m?.en) r.set(`mention.${type}.en`, m.en);
+  }
+  return r;
+}
+
+// Paramètres exigés pour une toute première version (aucune version en base).
+const OBLIGATOIRES_ETABLISSEMENT = [
+  'nomUniversiteFr',
+  'nomUniversiteEn',
+  'nomFaculteFr',
+  'nomFaculteEn',
+  'sigleUniversite',
+  'sigleFaculte',
+  'enteteFr.1',
+  'enteteEn.1',
+];
+
+function etablissement(lignes: LigneLue[], ctx: ContexteParametrage) {
+  const base = etablissementAPlat(ctx.etablissement?.saisie ?? null);
+  const deja = new Map<string, number>();
+  const etat = { dateEffet: null as string | null };
+  const resultat = lignes.map((lue) => {
+    const parametre = texte(lue.valeurs.parametre) ?? '';
+    const l = new Ligne(lue, parametre);
+    prealable(l, deja, 'ETABLISSEMENT');
+    const valeur = texte(lue.valeurs.valeur);
+    if (parametre && !PARAMETRES_ETABLISSEMENT.includes(parametre))
+      l.erreur('parametre', 'erreurs.parametrage.parametreEtablissementInconnu', { parametre });
+    else if (parametre === 'dateEffet') {
+      // Date d'effet de la nouvelle version : sans elle, le jour même ; jamais une modification en soi.
+      const d = dateIso(lue.valeurs.valeur);
+      if (d === undefined) l.erreur('valeur', 'erreurs.parametrage.valeurIllisible', { valeur });
+      else if (d !== null && d < jourLocal()) l.erreur('valeur', 'erreurs.etablissement.dateEffetPassee');
+      else etat.dateEffet = d;
+      return l.fin(false, { parametre, valeur: d ?? null }, null);
+    } else if (parametre) l.comparer(parametre, base.get(parametre) ?? null, valeur);
+    return l.fin(!ctx.etablissement && valeur !== null, { parametre, valeur }, null);
+  });
+  return { lignes: resultat, dateEffet: etat.dateEffet };
+}
+
+function signataires(lignes: LigneLue[], ctx: ContexteParametrage): LigneAnalysee[] {
+  const base = ctx.etablissement?.saisie.signataires ?? {};
+  const deja = new Map<string, number>();
+  return lignes.map((lue) => {
+    const type = majuscules(lue.valeurs.typeDocument);
+    const rang = entier(texte(lue.valeurs.rang));
+    const l = new Ligne(lue, `${type ?? ''}|${rang ?? texte(lue.valeurs.rang) ?? ''}`);
+    prealable(l, deja, 'SIGNATAIRES');
+    const typeValide = type !== null && TypeDocumentSchema.safeParse(type).success;
+    if (type && !typeValide) l.erreur('typeDocument', 'erreurs.parametrage.valeurIllisible', { valeur: type });
+    if (texte(lue.valeurs.rang) !== null && (!rang || rang < 1 || rang > 6))
+      l.erreur('rang', 'erreurs.parametrage.rang', { max: 6 });
+    const actif = ouiNon(texte(lue.valeurs.actif));
+    if (actif === undefined)
+      l.erreur('actif', 'erreurs.parametrage.valeurIllisible', { valeur: texte(lue.valeurs.actif) });
+    const existant: Signataire | null = typeValide && rang ? (base[type as TypeDocument]?.[rang - 1] ?? null) : null;
+    if (actif === false) return l.fin(false, { type, rang, actif: false }, null, !!existant);
+    const brut = {
+      qualite: texte(lue.valeurs.qualite) ?? existant?.qualite ?? null,
+      qualiteEn: texte(lue.valeurs.qualiteEn) ?? existant?.qualiteEn ?? null,
+      nom: texte(lue.valeurs.nom) ?? existant?.nom ?? null,
+    };
+    if (!l.problemes.length) {
+      const r = SignataireSchema.safeParse(brut);
+      if (!r.success) l.problemes.push(...problemesZod(r.error));
+    }
+    if (existant) for (const c of ['qualite', 'qualiteEn', 'nom'] as const) l.comparer(c, existant[c], brut[c]);
+    return l.fin(!existant, { type, rang, actif: true, ...brut }, null);
+  });
+}
+
+// Nouvelle version de l'identité : la version de référence, les paramètres et les signataires changés par le fichier.
+// Contrôlée par le schéma de l'écran É-21 ; une erreur est rattachée à la ligne du paramètre en cause.
+function fusionnerEtablissement(
+  ctx: ContexteParametrage,
+  le: LigneAnalysee[],
+  ls: LigneAnalysee[],
+  dateEffet: string | null,
+): EtablissementSaisie | null {
+  const toutes = [...le, ...ls];
+  const touchees = toutes.filter(touchee).concat(toutes.filter((l) => l.statut === 'DESACTIVATION'));
+  if (!touchees.length || toutes.some((l) => l.statut === 'ERREUR')) return null;
+  const base = ctx.etablissement?.saisie ?? null;
+  const plat = etablissementAPlat(base);
+  for (const l of le.filter(touchee)) plat.set(l.donnees.parametre as string, l.donnees.valeur as string);
+  if (!base) {
+    const manquants = OBLIGATOIRES_ETABLISSEMENT.filter((p) => !plat.has(p));
+    for (const parametre of manquants)
+      marquer(touchees[0]!, { colonne: null, cle: 'erreurs.parametrage.parametreManquant', params: { parametre } });
+    if (manquants.length) return null;
+  }
+  const lignesDe = (prefixe: string, max: number) =>
+    Array.from({ length: max }, (_, i) => plat.get(`${prefixe}.${i + 1}`)).filter((x): x is string => !!x);
+  const mentions: Record<string, { fr: string; en: string }> = {};
+  for (const t of TypeDocumentSchema.options) {
+    const fr = plat.get(`mention.${t}.fr`);
+    const en = plat.get(`mention.${t}.en`);
+    if (fr || en) mentions[t] = { fr: fr ?? '', en: en ?? '' };
+  }
+  const liste: Record<string, (Signataire | undefined)[]> = structuredClone(base?.signataires ?? {});
+  for (const l of ls.filter((x) => x.statut !== 'INCHANGEE')) {
+    const d = l.donnees as { type: string; rang: number; actif: boolean } & Signataire;
+    const s = [...(liste[d.type] ?? [])];
+    s[d.rang - 1] = d.actif ? { qualite: d.qualite, qualiteEn: d.qualiteEn, nom: d.nom } : undefined;
+    liste[d.type] = s;
+  }
+  const signes: Record<string, Signataire[]> = {};
+  for (const [t, s] of Object.entries(liste)) {
+    const presents = s.filter((x): x is Signataire => !!x);
+    if (presents.length) signes[t] = presents;
+  }
+  const saisie = {
+    ...(base ?? {}),
+    langueSaisie: base?.langueSaisie ?? 'fr',
+    ...Object.fromEntries(NOMS_ETABLISSEMENT.map((n) => [n, plat.get(n) ?? null])),
+    lignesEnteteFr: lignesDe('enteteFr', MAX_LIGNES_ENTETE),
+    lignesEnteteEn: lignesDe('enteteEn', MAX_LIGNES_ENTETE),
+    lignesPiedFr: lignesDe('piedFr', MAX_LIGNES_PIED),
+    lignesPiedEn: lignesDe('piedEn', MAX_LIGNES_PIED),
+    mentionsPiedParType: mentions,
+    signataires: signes,
+    dateEffet: dateEffet ?? jourLocal(),
+  };
+  // Les logos ne passent pas par le fichier : repris tels quels de la version de référence, hors contrôle.
+  const logos = {
+    logoCentre: base?.logoCentre ?? null,
+    logoCentreSecond: base?.logoCentreSecond ?? null,
+    logoGauche: base?.logoGauche ?? null,
+    logoDroit: base?.logoDroit ?? null,
+  };
+  const r = EtablissementSaisieSchema.safeParse({
+    ...saisie,
+    logoCentre: null,
+    logoCentreSecond: null,
+    logoGauche: null,
+    logoDroit: null,
+  });
+  if (r.success) return { ...r.data, ...logos };
+  for (const p of problemesZod(r.error)) {
+    const champ = p.colonne ?? '';
+    const prefixe = champ.startsWith('lignesEntete')
+      ? `entete${champ.slice(-2)}`
+      : champ.startsWith('lignesPied')
+        ? `pied${champ.slice(-2)}`
+        : champ.startsWith('mentions')
+          ? 'mention.'
+          : champ;
+    const cible =
+      (champ === 'signataires' ? ls.find((l) => l.statut !== 'INCHANGEE') : undefined) ??
+      le.find((l) => l.statut !== 'INCHANGEE' && String(l.donnees.parametre).startsWith(prefixe)) ??
+      touchees[0]!;
+    marquer(cible, { colonne: champ === 'signataires' ? null : 'valeur', cle: p.cle, params: p.params });
+  }
+  return null;
+}
+
+// ─── Année (É-03, F-01) : créée « en préparation », ouverte ensuite par le responsable de la faculté ───
+
+function anneesFeuille(lignes: LigneLue[], ctx: ContexteParametrage): LigneAnalysee[] {
+  const deja = new Map<string, number>();
+  return lignes.map((lue) => {
+    const libelle = texte(lue.valeurs.libelle);
+    const l = new Ligne(lue, libelle ?? '');
+    prealable(l, deja, 'ANNEE');
+    const debut = dateIso(lue.valeurs.dateDebut);
+    const fin = dateIso(lue.valeurs.dateFin);
+    if (debut === undefined)
+      l.erreur('dateDebut', 'erreurs.parametrage.valeurIllisible', { valeur: texte(lue.valeurs.dateDebut) });
+    if (fin === undefined)
+      l.erreur('dateFin', 'erreurs.parametrage.valeurIllisible', { valeur: texte(lue.valeurs.dateFin) });
+    const existant = libelle ? ctx.annees.get(libelle) : undefined;
+    if (existant) {
+      // Aucun écran ne modifie les dates d'une année : le fichier non plus.
+      if ((debut && debut !== existant.dateDebut) || (fin && fin !== existant.dateFin))
+        l.erreur('dateDebut', 'erreurs.parametrage.anneeNonModifiable', { annee: libelle });
+      return l.fin(false, { libelle }, existant.id);
+    }
+    if (!l.problemes.length) {
+      const r = AnneeCreationSchema.safeParse({ libelle, dateDebut: debut, dateFin: fin });
+      if (!r.success) l.problemes.push(...problemesZod(r.error));
+    }
+    return l.fin(true, { libelle, dateDebut: debut, dateFin: fin }, null);
+  });
+}
+
+// ─── Référentiel (É-03, F-02) et salles (É-19, F-50) ───
+
+const CODE_REFERENTIEL = /^[A-Z0-9-]{1,10}$/;
+
+// Feuille du référentiel : clé « code » (« nom » pour les salles) ; `lire` rend les valeurs de la ligne (cellule vide :
+// valeur actuelle) et signale ses erreurs ; `actif` : colonne Actif (O/N) qui désactive sans supprimer.
+function referentiel<E extends { id: string }>(
+  lignes: LigneLue[],
+  feuille: FeuilleParametrage,
+  existants: Map<string, E>,
+  champs: string[],
+  lire: (lue: LigneLue, l: Ligne, existant: E | undefined) => Record<string, unknown>,
+  avecActif = false,
+): LigneAnalysee[] {
+  const deja = new Map<string, number>();
+  return lignes.map((lue) => {
+    const code = feuille === 'SALLES' ? texte(lue.valeurs.nom) : majuscules(lue.valeurs.code);
+    const l = new Ligne(lue, code ?? '');
+    prealable(l, deja, feuille);
+    const existant = code ? existants.get(code) : undefined;
+    if (!existant && code && feuille !== 'SALLES' && !CODE_REFERENTIEL.test(code))
+      l.erreur('code', 'erreurs.parametrage.codeInvalide', { code });
+    const donnees = lire(lue, l, existant);
+    let desactivation = false;
+    if (avecActif) {
+      const actif = ouiNon(texte(lue.valeurs.actif));
+      if (actif === undefined)
+        l.erreur('actif', 'erreurs.parametrage.valeurIllisible', { valeur: texte(lue.valeurs.actif) });
+      const actuel = (existant as { actif?: boolean } | undefined)?.actif;
+      donnees.actif = actif ?? actuel ?? true;
+      desactivation = actuel === true && donnees.actif === false;
+    }
+    for (const [c, v] of Object.entries(donnees))
+      if (typeof v === 'string' && v.length > 150) l.erreur(c, 'erreurs.parametrage.texteLong', { max: 150 });
+    if (existant)
+      for (const c of [...champs, ...(avecActif ? ['actif'] : [])])
+        l.comparer(c, (existant as Record<string, unknown>)[c], donnees[c]);
+    return l.fin(!existant, { code, ...donnees }, existant?.id ?? null, desactivation);
+  });
+}
+
+// Intitulés communs : intitulé (obligatoire) et intitulé anglais (vide : inchangé).
+const intitules = (lue: LigneLue, existant: Partial<Libelles> | undefined) => ({
+  libelle: texte(lue.valeurs.libelle) ?? existant?.libelle ?? null,
+  libelleEn: texte(lue.valeurs.libelleEn) ?? existant?.libelleEn ?? null,
+});
+
+// Codes valables après application : en base ou créés sans erreur par la feuille.
+const codesValables = (base: Map<string, unknown>, fichier: LigneAnalysee[]) =>
+  new Set([...base.keys(), ...fichier.filter((l) => l.statut === 'CREATION').map((l) => l.cle)]);
+
+function niveaux(lignes: LigneLue[], ctx: ContexteParametrage, cycles: Set<string>): LigneAnalysee[] {
+  const existants = new Map([...ctx.niveaux].map(([k, n]) => [k, { ...n, cycle: n.cycle.code }]));
+  return referentiel(lignes, 'NIVEAUX', existants, ['libelle', 'libelleEn', 'cycle', 'ordre'], (lue, l, e) => {
+    const cycle = majuscules(lue.valeurs.cycle) ?? e?.cycle ?? null;
+    if (cycle && !cycles.has(cycle))
+      l.erreur('cycle', 'erreurs.parametrage.referenceInconnue', { code: cycle, feuille: 'Cycles' });
+    const ordreTexte = texte(lue.valeurs.ordre);
+    const ordre = entier(ordreTexte);
+    if (ordreTexte !== null && (!ordre || ordre < 1))
+      l.erreur('ordre', 'erreurs.parametrage.valeurIllisible', { valeur: ordreTexte });
+    if (e?.avecFormations && cycle !== e.cycle)
+      l.erreur('cycle', 'erreurs.parametrage.rattachementFige', { code: e.code });
+    return { ...intitules(lue, e), cycle, ordre: ordre ?? e?.ordre ?? null };
+  });
+}
+
+function specialites(lignes: LigneLue[], ctx: ContexteParametrage, filieres: Set<string>): LigneAnalysee[] {
+  const codeFiliere = new Map([...ctx.filieres.values()].map((f) => [f.id, f.code]));
+  const existants = new Map(
+    [...ctx.specialites].map(([k, s]) => [k, { ...s, filiere: codeFiliere.get(s.filiereId) ?? null }]),
+  );
+  return referentiel(
+    lignes,
+    'SPECIALITES',
+    existants,
+    ['libelle', 'libelleEn', 'filiere'],
+    (lue, l, e) => {
+      const filiere = majuscules(lue.valeurs.filiere) ?? e?.filiere ?? null;
+      if (filiere && !filieres.has(filiere))
+        l.erreur('filiere', 'erreurs.parametrage.referenceInconnue', { code: filiere, feuille: 'Filières' });
+      if (e?.avecFormations && filiere !== e.filiere)
+        l.erreur('filiere', 'erreurs.parametrage.rattachementFige', { code: e.code });
+      return { ...intitules(lue, e), filiere };
+    },
+    true,
+  );
+}
+
+function salles(lignes: LigneLue[], ctx: ContexteParametrage): LigneAnalysee[] {
+  return referentiel(lignes, 'SALLES', ctx.salles, ['capacite'], (lue, l, e) => {
+    const brut = texte(lue.valeurs.capacite);
+    const capacite = entier(brut);
+    if (brut !== null && (!capacite || capacite < 1)) l.erreur('capacite', 'erreurs.parametrage.capacite');
+    return { capacite: capacite ?? e?.capacite ?? null };
+  });
+}
+
+// Contexte vu par la feuille Formations : le référentiel de la base, complété et corrigé par le fichier (un niveau
+// ou une spécialité créés dans le même classeur ; un cycle désactivé ferme ses niveaux).
+function avecReferentielDuFichier(
+  ctx: ContexteParametrage,
+  lc: LigneAnalysee[],
+  ln: LigneAnalysee[],
+  lf: LigneAnalysee[],
+  ls: LigneAnalysee[],
+): ContexteParametrage {
+  const retenues = (x: LigneAnalysee[]) => x.filter((l) => l.statut !== 'ERREUR' && l.statut !== 'INCHANGEE');
+  const cycles = new Map(ctx.cycles);
+  for (const l of retenues(lc))
+    cycles.set(l.cle, {
+      id: cycles.get(l.cle)?.id ?? `@${l.cle}`,
+      code: l.cle,
+      actif: l.donnees.actif as boolean,
+      libelle: l.donnees.libelle as string,
+      libelleEn: l.donnees.libelleEn as string | null,
+    });
+  const niveauxF = new Map(ctx.niveaux);
+  for (const l of retenues(ln))
+    niveauxF.set(l.cle, {
+      id: niveauxF.get(l.cle)?.id ?? `@${l.cle}`,
+      code: l.cle,
+      ordre: l.donnees.ordre as number,
+      cycle: { code: l.donnees.cycle as string, actif: true },
+    });
+  for (const [k, n] of niveauxF) {
+    const c = cycles.get(n.cycle.code);
+    if (c) niveauxF.set(k, { ...n, cycle: { code: c.code, actif: c.actif } });
+  }
+  const filieresF = new Map(ctx.filieres);
+  for (const l of retenues(lf)) filieresF.set(l.cle, { id: filieresF.get(l.cle)?.id ?? `@${l.cle}`, code: l.cle });
+  const specialitesF = new Map(ctx.specialites);
+  for (const l of retenues(ls))
+    specialitesF.set(l.cle, {
+      id: specialitesF.get(l.cle)?.id ?? `@${l.cle}`,
+      code: l.cle,
+      filiereId: filieresF.get(l.donnees.filiere as string)?.id ?? '',
+    });
+  return { ...ctx, cycles, niveaux: niveauxF, filieres: filieresF, specialites: specialitesF };
+}
+
 // ─── Classeur entier ───
 
 export function analyser(
@@ -662,7 +1044,24 @@ export function analyser(
     !feuillesLues.has(f) ? 'ABSENTE' : h.autorise(profils, definition(f).fonction, 'E') ? 'TRAITEE' : 'IGNOREE';
   const lire = (f: FeuilleParametrage) => (statut(f) === 'TRAITEE' ? feuillesLues.get(f)! : []);
 
-  const lf = formations(lire('FORMATIONS'), ctx);
+  const lid = etablissement(lire('ETABLISSEMENT'), ctx);
+  const lsi = signataires(lire('SIGNATAIRES'), ctx);
+  const identite = fusionnerEtablissement(ctx, lid.lignes, lsi, lid.dateEffet);
+  const lan = anneesFeuille(lire('ANNEE'), ctx);
+  const lcy = referentiel(
+    lire('CYCLES'),
+    'CYCLES',
+    ctx.cycles,
+    ['libelle', 'libelleEn'],
+    (lue, _l, e) => intitules(lue, e),
+    true,
+  );
+  const lni = niveaux(lire('NIVEAUX'), ctx, codesValables(ctx.cycles, lcy));
+  const lfi = referentiel(lire('FILIERES'), 'FILIERES', ctx.filieres, ['libelle', 'libelleEn'], (lue, _l, e) =>
+    intitules(lue, e),
+  );
+  const lsp = specialites(lire('SPECIALITES'), ctx, codesValables(ctx.filieres, lfi));
+  const lf = formations(lire('FORMATIONS'), avecReferentielDuFichier(ctx, lcy, lni, lfi, lsp));
   const lu = ues(lire('UE'), ctx, new Set(lf.filter((l) => l.statut === 'CREATION').map((l) => l.cle)));
   const lm = matieres(lire('MATIERES'), ctx, new Map(lu.map((l) => [l.cle, l])));
   controlerCredits(ctx, lu, lm);
@@ -676,13 +1075,22 @@ export function analyser(
   const la = affectations(lire('AFFECTATIONS'), ctx, matieresCreees, new Map(le.map((l) => [l.cle, l])));
   controlerDesactivations(ctx, le, la);
   const lc = comptes(lire('COMPTES'), ctx, h);
+  const lsa = salles(lire('SALLES'), ctx);
 
   const parFeuille: Record<FeuilleParametrage, LigneAnalysee[]> = {
+    ETABLISSEMENT: lid.lignes,
+    SIGNATAIRES: lsi,
+    ANNEE: lan,
+    CYCLES: lcy,
+    NIVEAUX: lni,
+    FILIERES: lfi,
+    SPECIALITES: lsp,
     FORMATIONS: lf,
     UE: lu,
     MATIERES: lm,
     REGLES: lr.lignes,
     ENSEIGNANTS: le,
+    SALLES: lsa,
     AFFECTATIONS: la,
     COMPTES: lc,
   };
@@ -690,6 +1098,7 @@ export function analyser(
     versionModele,
     annee: { id: ctx.annee.id, libelle: ctx.annee.libelle },
     parametres: lr.parametres,
+    etablissement: identite,
     feuilles: FEUILLES.map((d) => ({
       feuille: d.feuille,
       nom: d.nom,

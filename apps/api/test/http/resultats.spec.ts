@@ -575,6 +575,66 @@ describe('RESULTATS_MATIERE : PV des notes par matière (cartouche complet, tran
     expect(JSON.stringify(tranches)).toContain('[18 – 20]');
   });
 
+  it('É-19 critère 6 : responsable remplacé après l’épreuve, le PV porte celui en cours le jour de l’épreuve', async () => {
+    const pv = async () => {
+      const r = await post('/editions', 're', {
+        type: 'RESULTATS_MATIERE',
+        parametres: { session: sessionId, matiere: m.RM1 },
+        format: 'xlsx',
+      }).expect(202);
+      expect((await attendre(r.body.tacheId)).etat).toBe('TERMINEE');
+      const f = await http()
+        .get(api(`/editions/${r.body.editionId}/fichier`))
+        .set('Cookie', c.re!)
+        .buffer(true)
+        .parse(binaire)
+        .expect(200);
+      const classeur = new ExcelJS.Workbook();
+      await classeur.xlsx.load(f.body as unknown as ArrayBuffer);
+      const lignes: unknown[][] = [];
+      classeur.getWorksheet('RM1')!.eachRow((x) => lignes.push((x.values as unknown[]).slice(1)));
+      return JSON.stringify(lignes);
+    };
+    const ancienne = await db.affectationEnseignement.findFirstOrThrow({
+      where: { matiereId: m.RM1!, role: 'RESPONSABLE', statut: 'VALIDEE' },
+    });
+    const epreuve = await db.epreuve.findUniqueOrThrow({ where: { id: ep.RM1! } });
+    const suivant = await db.enseignant.create({
+      data: { code: `ENS-${Date.now().toString().slice(-7)}7`, nom: 'MBALLA', prenoms: 'Jean' },
+    });
+    // Épreuve composée le 10/12/2001 ; remplacement du responsable au 15/01/2002.
+    await db.epreuve.update({ where: { id: epreuve.id }, data: { date: new Date('2001-12-10') } });
+    await db.affectationEnseignement.update({
+      where: { id: ancienne.id },
+      data: { statut: 'CLOTUREE', dateFin: new Date('2002-01-15') },
+    });
+    const nouvelle = await db.affectationEnseignement.create({
+      data: {
+        matiereId: m.RM1!,
+        enseignantId: suivant.id,
+        role: 'RESPONSABLE',
+        dateDebut: new Date('2002-01-15'),
+        statut: 'VALIDEE',
+        creeParId: ids.re!,
+      },
+    });
+    try {
+      const avecDate = await pv();
+      expect(avecDate).toContain('NDONG Paul');
+      expect(avecDate).not.toContain('MBALLA');
+      // Sans date d'épreuve : le responsable en cours à la date du calcul (aujourd'hui), le nouveau.
+      await db.epreuve.update({ where: { id: epreuve.id }, data: { date: null } });
+      expect(await pv()).toContain('MBALLA Jean');
+    } finally {
+      await db.affectationEnseignement.update({ where: { id: nouvelle.id }, data: { statut: 'ANNULEE' } });
+      await db.affectationEnseignement.update({
+        where: { id: ancienne.id },
+        data: { statut: 'VALIDEE', dateFin: null },
+      });
+      await db.epreuve.update({ where: { id: epreuve.id }, data: { date: epreuve.date } });
+    }
+  });
+
   const decrirePdf = chromiumDisponible() ? it : it.skip;
   if (!chromiumDisponible()) console.warn('Chromium absent : test du PV en PDF réel ignoré.');
   decrirePdf(

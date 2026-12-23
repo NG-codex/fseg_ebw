@@ -96,14 +96,24 @@ describe('É-27 génération du modèle', () => {
       expect(wb.worksheets.map((w) => w.name)).toEqual([
         'Lisez-moi',
         'Listes',
+        'Établissement',
+        'Signataires',
+        'Année',
+        'Cycles',
+        'Niveaux',
+        'Filières',
+        'Spécialités',
         'Formations',
         'UE',
         'Matières',
         'Règles',
         'Enseignants',
+        'Salles',
         'Affectations',
         'Comptes',
       ]);
+      expect(ligne(wb.getWorksheet('Année')!, jeu.libelle).getCell(2).value).toBeInstanceOf(Date);
+      expect(ligne(wb.getWorksheet('Niveaux')!, 'L1').getCell(4).value).toBeTruthy(); // cycle du niveau
       expect(wb.getWorksheet('Listes')!.state).toBe('hidden');
       expect(wb.getWorksheet('Lisez-moi')!.getCell('B3').value).toBe(jeu.libelle);
       const ue = wb.getWorksheet('UE')!;
@@ -353,6 +363,109 @@ describe('É-27 analyse et application', () => {
         modifications: 1,
         erreurs: 0,
       });
+    },
+    T,
+  );
+
+  it(
+    'identité, signataires, année, référentiel, salles : nouvelle version SOUMISE (jamais validée), année EN_PREPARATION',
+    async () => {
+      const wb = await charger(await modele());
+      const n = (ws: ExcelJS.Worksheet, valeurs: (string | number | Date | null)[]) => {
+        const row = ws.getRow(premiereLibre(ws));
+        valeurs.forEach((v, i) => (row.getCell(i + 1).value = v));
+      };
+      const etab = wb.getWorksheet('Établissement')!;
+      const coordonnees = `BP ${suffixe} Essai`;
+      let cellule: ExcelJS.Cell | undefined;
+      etab.eachRow((r) => {
+        if (r.getCell(1).value === 'coordonneesEntete') cellule = r.getCell(2);
+      });
+      if (cellule) cellule.value = coordonnees;
+      else n(etab, ['coordonneesEntete', coordonnees]);
+      n(wb.getWorksheet('Signataires')!, ['STATISTIQUES', 6, 'Le Doyen essai', 'The Dean', null, 'O']);
+      const an = 2200 + (Number(suffixe) % 700);
+      n(wb.getWorksheet('Année')!, [
+        `${an}-${an + 1}`,
+        new Date(Date.UTC(an, 9, 1)),
+        new Date(Date.UTC(an + 1, 8, 30)),
+      ]);
+      n(wb.getWorksheet('Filières')!, [`F${suffixe}`, 'Filière essai', 'Test field']);
+      n(wb.getWorksheet('Spécialités')!, [`S${suffixe}`, 'Spécialité essai', null, `F${suffixe}`, 'O']);
+      n(wb.getWorksheet('Salles')!, [`Salle ${suffixe}`, 45]);
+      const avant = await db.etablissement.aggregate({ _max: { numero: true } });
+      const enVigueur = await db.etablissement.findFirst({ where: { enVigueur: true } });
+      const r = await deposer(await ecrire(wb)).expect(201);
+      const p = rapport(r);
+      expect(p.totaux.erreurs).toBe(0);
+      expect(p.validationsDemandees).toEqual(expect.arrayContaining(['ETABLISSEMENT', 'ANNEE']));
+      expect(feuille(p, 'SALLES').lignes.find((l) => l.statut === 'CREATION')!.cle).toBe(`Salle ${suffixe}`);
+      await http().post(`/api/v1/imports/${r.body.id}/executer`).set('Cookie', c.gs!).expect(200);
+
+      const v = await db.etablissement.findFirstOrThrow({ where: { numero: (avant._max.numero ?? 0) + 1 } });
+      expect(v).toMatchObject({
+        statut: 'SOUMISE',
+        enVigueur: false,
+        valideParId: null,
+        coordonneesEntete: coordonnees,
+      });
+      expect((v.signataires as Record<string, unknown[]>).STATISTIQUES).toContainEqual({
+        qualite: 'Le Doyen essai',
+        qualiteEn: 'The Dean',
+        nom: null,
+      });
+      // La version en vigueur ne change pas avant la validation de RF (É-21).
+      expect((await db.etablissement.findFirst({ where: { enVigueur: true } }))?.id).toBe(enVigueur?.id);
+      // GS, auteur de la version, ne la valide pas (F-57 V, quatre yeux).
+      await http().post(`/api/v1/etablissement/versions/${v.id}/valider`).set('Cookie', c.gs!).expect(403);
+      expect(
+        await db.journalAudit.count({
+          where: { objetId: v.id, action: { in: ['PARAMETRAGE_IMPORTE', 'ETABLISSEMENT_SOUMIS'] } },
+        }),
+      ).toBe(2);
+
+      const annee = await db.anneeAcademique.findUniqueOrThrow({ where: { libelle: `${an}-${an + 1}` } });
+      expect(annee.statut).toBe('EN_PREPARATION');
+      expect(await db.journalAudit.count({ where: { objetId: annee.id, action: 'ANNEE_CREEE' } })).toBe(1);
+      const sp = await db.specialite.findUniqueOrThrow({ where: { code: `S${suffixe}` }, include: { filiere: true } });
+      expect(sp.filiere.code).toBe(`F${suffixe}`);
+      expect((await db.salle.findUniqueOrThrow({ where: { nom: `Salle ${suffixe}` } })).capacite).toBe(45);
+      await db.anneeAcademique.update({ where: { id: annee.id }, data: { statut: 'CLOTUREE' } });
+    },
+    T,
+  );
+
+  it(
+    'I1-06b : enseignant modifié et affectation clôturée par le fichier (Actif = N), de bout en bout',
+    async () => {
+      const code = `ENS-8${suffixe}`;
+      const ens = await db.enseignant.create({ data: { code, nom: 'Fichier', prenoms: 'Essai' } });
+      const ma1 = await db.matiere.findFirstOrThrow({
+        where: { code: 'MCOM', ue: { formation: { anneeId: jeu.anneeId, niveau: { code: 'L1' } } } },
+      });
+      const af = await db.affectationEnseignement.create({
+        data: {
+          matiereId: ma1.id,
+          enseignantId: ens.id,
+          role: 'CHARGE_TD',
+          dateDebut: new Date(Date.UTC(2001, 10, 2)),
+          statut: 'VALIDEE',
+          creeParId: (await db.utilisateur.findUniqueOrThrow({ where: { identifiant: 'pf.re' } })).id,
+        },
+      });
+      const wb = await charger(await modele());
+      ligne(wb.getWorksheet('Enseignants')!, code).getCell(4).value = 'Maître-assistant';
+      wb.getWorksheet('Affectations')!.eachRow((x) => {
+        if (x.getCell(2).value === 'MCOM' && x.getCell(3).value === code) x.getCell(7).value = 'N';
+      });
+      const r = await deposer(await ecrire(wb)).expect(201);
+      const p = rapport(r);
+      expect(p.totaux).toMatchObject({ modifications: 1, desactivations: 1, erreurs: 0 });
+      await http().post(`/api/v1/imports/${r.body.id}/executer`).set('Cookie', c.gs!).expect(200);
+      expect((await db.enseignant.findUniqueOrThrow({ where: { id: ens.id } })).grade).toBe('Maître-assistant');
+      const close = await db.affectationEnseignement.findUniqueOrThrow({ where: { id: af.id } });
+      expect(close.statut).toBe('CLOTUREE');
+      expect(close.dateFin).not.toBeNull();
     },
     T,
   );

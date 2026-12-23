@@ -188,11 +188,12 @@ export const ACTIONS_SESSION = {
   },
   DELIBERER: { etats: ['PV_PROVISOIRE'], droit: { fonction: 'F-34', niveau: 'E' }, vers: 'DELIBEREE', routee: false },
   // CALCULEE pour une session sans délibération (normale, RG-10), DELIBEREE pour le rattrapage.
+  // Publication par le responsable de la faculté (F-40 V) : retenues de RG-30 créées dans la même transaction.
   PUBLIER: {
     etats: ['CALCULEE', 'DELIBEREE'],
-    droit: { fonction: 'F-40', niveau: 'E' },
+    droit: { fonction: 'F-40', niveau: 'V' },
     vers: 'PUBLIEE',
-    routee: false,
+    routee: true,
   },
   TRAITER_REQUETE: { etats: ['PUBLIEE'], droit: { fonction: 'F-38', niveau: 'V' }, vers: 'PUBLIEE', routee: false },
   VERROUILLER: { etats: ['PUBLIEE'], droit: { fonction: 'F-36', niveau: 'V' }, vers: 'VERROUILLEE', routee: false },

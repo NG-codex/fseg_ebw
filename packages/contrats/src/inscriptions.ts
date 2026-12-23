@@ -85,6 +85,7 @@ export const PieceMoratoireSchema = z.object({
 export type PieceMoratoire = z.infer<typeof PieceMoratoireSchema>;
 
 export const DecisionMotiveeSchema = z.object({ motif: MotifSchema, version: z.number().int().optional() });
+export type DecisionMotivee = z.infer<typeof DecisionMotiveeSchema>;
 export const ValidationSchema = z.object({ version: z.number().int().optional() }).default({});
 // Décisions sur un moratoire et validation d'une saisie de secours : version lue obligatoire (invariant 10,
 // 409 VERSION_PERIMEE si l'objet a changé depuis sa lecture).
@@ -251,3 +252,24 @@ export const SituationFinanciereSchema = z.object({
   ), // résultats retenus non levés (RG-30)
 });
 export type SituationFinanciere = z.infer<typeof SituationFinanciereSchema>;
+
+// Résultats retenus d'une session (RG-30, É-25) : liste interne, levées comprises.
+export const RetenueVueSchema = z.object({
+  id: z.string().uuid(),
+  inscriptionId: z.string().uuid(),
+  matricule: z.string(),
+  noms: z.string(),
+  prenoms: z.string(),
+  formation: z.string(),
+  motif: z.enum(['NON_PAYE', 'MORATOIRE']),
+  montantDu: z.number().int().nullable(),
+  creeLe: z.string(),
+  leveeLe: z.string().nullable(),
+  leveePar: z.string().nullable(),
+  motifLevee: z.string().nullable(),
+});
+export type RetenueVue = z.infer<typeof RetenueVueSchema>;
+
+// Publication d'une session (F-40 V) : motif obligatoire et version lue.
+export const PublicationSessionSchema = DecisionMotiveeVersionneeSchema;
+export type PublicationSession = z.infer<typeof PublicationSessionSchema>;

@@ -3,11 +3,16 @@
 import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
 import {
   CalculSessionSchema,
+  DecisionMotiveeSchema,
+  PublicationSessionSchema,
   ChangementModeCalculSchema,
   RattrapageCreationSchema,
   ResultatsRequeteSchema,
   ResultatsUeRequeteSchema,
   type ChangementModeCalcul,
+  type DecisionMotivee,
+  type PublicationSession,
+  type RetenueVue,
   type ResultatsMatiere,
   type ResultatsRequete,
   type ResultatsUe,
@@ -19,6 +24,7 @@ import {
 import { corps } from '../commun/validation.js';
 import { Droit } from '../comptes/droits.js';
 import { CalculService } from './calcul.service.js';
+import { PublicationService } from './publication.service.js';
 import { ResultatsService } from './resultats.service.js';
 
 @Controller('sessions')
@@ -26,7 +32,37 @@ export class ResultatsController {
   constructor(
     private readonly calcul: CalculService,
     private readonly resultats: ResultatsService,
+    private readonly publication: PublicationService,
   ) {}
+
+  // Publication (RG-30) : retenues créées dans la même transaction ; le responsable de la faculté publie (F-40 V).
+  @Post(':id/publier')
+  @Droit('F-40', 'V')
+  @HttpCode(200)
+  publier(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(corps(PublicationSessionSchema)) d: PublicationSession,
+  ): Promise<Session> {
+    return this.publication.publier(id, d.motif, d.version);
+  }
+
+  // Liste interne des résultats retenus de la session (É-25), levées comprises.
+  @Get(':id/retenues')
+  @Droit('F-62', 'L')
+  retenues(@Param('id', ParseUUIDPipe) id: string): Promise<RetenueVue[]> {
+    return this.publication.retenues(id);
+  }
+
+  // Levée manuelle d'une retenue par le responsable de la faculté, motif obligatoire.
+  @Post(':id/retenues/:retenueId/lever')
+  @Droit('F-62', 'V')
+  @HttpCode(200)
+  lever(
+    @Param('retenueId', ParseUUIDPipe) retenueId: string,
+    @Body(corps(DecisionMotiveeSchema)) d: DecisionMotivee,
+  ): Promise<RetenueVue> {
+    return this.publication.lever(retenueId, d.motif);
+  }
 
   @Post(':id/calculer')
   @Droit('F-27', 'E')

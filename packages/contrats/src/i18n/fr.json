@@ -275,7 +275,9 @@
     },
     "session": {
       "rattrapage": "La session de rattrapage se crée depuis la session normale publiée.",
-      "anneeCloturee": "L'année académique est clôturée."
+      "anneeCloturee": "L'année académique est clôturée.",
+      "modeCalculRattrapage": "La session de rattrapage reprend le mode de calcul de la session normale : changez-le sur la session normale.",
+      "modeCalculInchange": "La session utilise déjà ce mode de calcul."
     },
     "programme": {
       "perimetreRequis": "Choisissez une formation ou une année.",
@@ -908,7 +910,19 @@
       "existeDeja": "Cette session existe déjà pour l'année.",
       "normaleManquante": "Créez d'abord la session normale du semestre {{n}}.",
       "normaleNonPubliee": "La session normale du semestre {{n}} doit d'abord être publiée (état actuel : « {{etat}} »).",
-      "creee": "Session créée."
+      "creee": "Session créée.",
+      "modeCalcul": "Calcul de la note finale",
+      "aideModeRattrapage": "Le rattrapage reprend le mode de calcul de la session normale."
+    },
+    "modeCalcul": {
+      "changer": "Changer le mode de calcul",
+      "titre": "Changer le mode de calcul de la session",
+      "nouveau": "Nouveau mode",
+      "motif": "Motif du changement",
+      "aideRecalcul": "La session a déjà été calculée : elle sera recalculée tout de suite avec ce mode (le calcul précédent est conservé).",
+      "enregistrer": "Changer le mode",
+      "change": "Mode de calcul changé.",
+      "rattrapage": "Le mode se change sur la session normale du semestre."
     },
     "frise": {
       "aria": "Cycle de vie de la session",
@@ -1452,6 +1466,19 @@
     "NORMALE": "Session normale",
     "RATTRAPAGE": "Session de rattrapage"
   },
+  "modesCalcul": {
+    "PONDERE": "Pondéré",
+    "SIMPLE": "Moyenne simple",
+    "titre": "Calcul de la note finale : {{mode}}",
+    "explication": {
+      "PONDERE": "Chaque note compte selon les pourcentages de la maquette de la matière (par exemple 70 % examen et 30 % TD).",
+      "SIMPLE": "Note d'examen et note de TD comptent autant : (examen + TD) / 2. Une matière sans TD garde la note d'examen."
+    },
+    "exemple": {
+      "PONDERE": "Exemple : examen 12, TD 15 → 0,70 × 12 + 0,30 × 15 = 12,90.",
+      "SIMPLE": "Exemple : examen 12, TD 15 → (12 + 15) / 2 = 13,50."
+    }
+  },
   "gabarit": {
     "nomApplication": "Gestion académique – FSEG",
     "faculte": "FSEG",
@@ -1960,6 +1987,7 @@
         "SESSION_CREEE": "Session créée",
         "SESSION_RATTRAPAGE_CREEE": "Session de rattrapage créée",
         "CALCUL_EXECUTE": "Calcul des résultats",
+        "SESSION_MODE_CALCUL_CHANGE": "Mode de calcul de la session changé",
         "EDITION_DEFINITIVE": "Édition définitive",
         "PAIEMENT_ENREGISTRE": "Paiement enregistré",
         "INSCRIPTION_CREEE": "Inscription créée"

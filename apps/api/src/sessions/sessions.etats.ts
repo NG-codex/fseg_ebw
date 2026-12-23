@@ -148,6 +148,14 @@ export const ACTIONS_SESSION = {
     vers: 'CALCULEE',
     routee: true,
   },
+  // Mode de calcul de la note finale (RG-65) : changé avec un motif jusqu'à la publication ; une session déjà calculée
+  // est recalculée dans la même transaction (nouvelle exécution), sans changer d'état.
+  CHANGER_MODE_CALCUL: {
+    etats: ['OUVERTE', 'SAISIE', 'CONTROLEE', 'ANONYMAT_LEVE', 'CALCULEE', 'PV_PROVISOIRE', 'DELIBEREE'],
+    droit: { fonction: 'F-76', niveau: 'E' },
+    vers: null,
+    routee: true,
+  },
   // Création de la session de rattrapage depuis la session normale publiée (§ 7.2, É-13) : l'état de la session
   // normale ne change pas. Droit V de F-32 : celui du responsable des examens (E est la saisie des opérateurs).
   CREER_RATTRAPAGE: {

@@ -813,6 +813,11 @@ describe('I2-02 table des états : chaque action routée, dans chaque état (per
     const pourNote = await copie('0001');
     let numero = 100;
     const motif = 'Motif de la table des états';
+    let bascule = false; // RG-65 : alterne le mode demandé (un mode identique est refusé en 422)
+    const autreMode = () => {
+      bascule = !bascule;
+      return bascule ? 'SIMPLE' : 'PONDERE';
+    };
     // Notes de TD (I2-03) : matière du semestre 2 de la formation L1.
     const ms2 = (await db.matiere.findFirstOrThrow({ where: { code: 'MS2', ue: { formationId: jeu.formationL1 } } }))
       .id;
@@ -846,6 +851,7 @@ describe('I2-02 table des états : chaque action routée, dans chaque état (per
         post(`${td}/${jeu.e.E1.inscriptionId}/corriger`, 're', { controleContinu: '11', version: 1, motif }),
       VALIDER_NOTES_TD: () => post(`${td}/valider`, 're'),
       CALCULER: () => post(`/sessions/${id}/calculer`, 'cisi'),
+      CHANGER_MODE_CALCUL: () => post(`/sessions/${id}/mode-calcul`, 'cisi', { modeCalcul: autreMode(), motif }),
       CREER_RATTRAPAGE: () => post(`/sessions/${id}/rattrapage`, 'cisi'),
       DEMANDER_CORRECTION: null, // demandes-correction.spec.ts (droit par objet, vérifié par le service)
       APPLIQUER_CORRECTION: null,

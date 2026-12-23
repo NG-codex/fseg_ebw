@@ -20,6 +20,7 @@ import { useUrlModal } from '../../components/useUrlModal';
 import { useDroits } from '../../droits/useDroits';
 import { formatDate, localized } from '../../i18n/formats';
 import { PageHeader } from '../../layout/PageHeader';
+import { ModeCalculSession } from '../../components/ModeCalculSession';
 import { BoutonDemandeCorrection } from '../e30-demandes-correction/BoutonDemandeCorrection';
 import { FenetreCorrections } from '../e11-notes-examen/FenetreCorrections';
 import { formatMax } from '../e11-notes-examen/saisieNotes';
@@ -214,6 +215,7 @@ export function PageNotesTd() {
             </Banner>
           )}
           {raisonLecture && !grille.etat.validee && <Banner tone="info">{raisonLecture}</Banner>}
+          <ModeCalculSession mode={grille.session?.modeCalcul} />
           {grille.etat.terminee && (
             <Banner tone="info">
               {t('e09.terminee', { nom: grille.etat.terminee.par ?? '—', date: formatDate(grille.etat.terminee.le) })}

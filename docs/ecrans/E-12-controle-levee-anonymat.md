@@ -67,3 +67,7 @@ Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, ti
 - La fenêtre de l'épreuve affiche ses alertes (`alertes` : copies / émargés, notes / émargés, copies sans note, en-têtes non rattachés).
 - « Renvoyer les en-têtes » et « Renvoyer les notes » (F-25 V), visibles quand la saisie correspondante est validée et l'anonymat non levé : motif obligatoire, `POST /epreuves/{id}/renvoyer-saisie` (`cible` = `EN_TETES` ou `NOTES`) ; seul l'opérateur concerné reprend sa saisie, l'autre garde sa validation.
 - La levée d'anonymat de la matière reste possible malgré les alertes : la confirmation les rappelle ; le motif et les alertes sont conservés sur l'épreuve (`levee`) pour les observations des PV.
+
+## Mode de calcul de la session (RG-65, 23/12/2026)
+
+Le mode de calcul de la session (RG-65) est rappelé au-dessus du tableau des épreuves (`ModeCalculSession`).

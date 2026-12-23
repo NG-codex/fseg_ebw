@@ -2,7 +2,7 @@
 // la grille porte matricule, noms et prénoms. Les notes circulent en chaînes (« 6.50 ») : jamais de flottant.
 import { z } from 'zod';
 import { MotifSchema } from './commun.js';
-import { EtatSessionSchema, NoteSurVingtSchema } from './evaluations.js';
+import { EtatSessionSchema, ModeCalculSchema, NoteSurVingtSchema } from './evaluations.js';
 
 export const ModeTdNotesSchema = z.enum(['PRESENCE_ET_CC', 'CC_SEUL']);
 
@@ -95,7 +95,7 @@ export const GrilleNotesTdSchema = z.object({
     bornes: z.object({ presenceMax: z.number().nullable(), controleContinuMax: z.number() }), // presenceMax null en CC_SEUL
   }),
   enseignants: z.object({ responsable: z.string().nullable(), chargesTd: z.array(z.string()) }), // RG-40
-  session: z.object({ id: z.string(), etat: EtatSessionSchema }).nullable(), // session normale du semestre
+  session: z.object({ id: z.string(), etat: EtatSessionSchema, modeCalcul: ModeCalculSchema }).nullable(), // session normale du semestre ; modeCalcul : RG-65
   etat: z.object({
     statut: z.enum(['EN_SAISIE', 'VALIDEE']),
     terminee: trace.nullable(), // « Terminer la saisie » (RG-53), effacée par toute écriture ultérieure

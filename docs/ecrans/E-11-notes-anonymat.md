@@ -66,3 +66,7 @@ Correctifs d'ergonomie (15/12/2026) : l'état d'enregistrement et la première e
 
 - L'opérateur des notes voit le nombre d'émargés de la feuille de présence (`compteurs.emarges` de la vue des notes : un nombre, aucun nom), ou « pas encore saisis ».
 - Si le nombre de notes saisies diffère du nombre d'émargés : alerte, sans blocage.
+
+## Mode de calcul de la session (RG-65, 23/12/2026)
+
+Le mode de calcul de la session (RG-65) est rappelé sous le bandeau de l'épreuve (`ModeCalculSession`), sans aucune donnée d'identité.

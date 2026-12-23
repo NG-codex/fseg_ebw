@@ -7,6 +7,7 @@ import { EmptyState } from '../../components/EmptyState';
 import { Icon } from '../../components/Icon';
 import { useDroits } from '../../droits/useDroits';
 import { PageHeader } from '../../layout/PageHeader';
+import { ModeCalculSession } from '../../components/ModeCalculSession';
 import { useLibelleSession } from '../e13-suivi-session/useLibelleSession';
 import { BandeauStatistiques } from './BandeauStatistiques';
 import { ChoixVue } from './ChoixVue';
@@ -110,6 +111,7 @@ export function PageResultats() {
         </section>
       ) : (
         <>
+          <ModeCalculSession mode={session?.modeCalcul} rattrapage={session?.type === 'RATTRAPAGE'} />
           <BandeauStatistiques statistiques={statistiques} />
           {vue === 'matiere' && (
             <TableauMatiere matiere={matiere} lignes={lignesMatiere} loading={parMatiere.isLoading} {...barre} />

@@ -824,6 +824,10 @@ describe('I2-02 table des états : chaque action routée, dans chaque état (per
     const ms2 = (await db.matiere.findFirstOrThrow({ where: { code: 'MS2', ue: { formationId: jeu.formationL1 } } }))
       .id;
     const td = `/matieres/${ms2}/notes-td`;
+    // Requête d'étudiant sur la session (É-16) : traitée « non fondée » quand la session est publiée.
+    const requete = await db.requete.create({
+      data: { inscriptionId: jeu.e.E1.inscriptionId, sessionId: id, matiereId: ms2, motif, recueParId: auteur },
+    });
     const appels: Record<ActionSession, (() => request.Test) | null> = {
       GENERER_EPREUVES: () => post(`/sessions/${id}/epreuves/generer`, 'cisi'),
       FIXER_INTERVALLE: () => put(`/epreuves/${epreuve}/intervalle`, 'cisi', { debut: '0001', fin: '0999' }),
@@ -871,7 +875,8 @@ describe('I2-02 table des états : chaque action routée, dans chaque état (per
         }),
       DELIBERER: () => post(`/sessions/${id}/deliberer`, 'sj', { motif }),
       PUBLIER: () => post(`/sessions/${id}/publier`, 'rf', { motif }),
-      TRAITER_REQUETE: null,
+      TRAITER_REQUETE: () =>
+        post(`/requetes/${requete.id}/traiter`, 're', { version: 1, decision: 'NON_FONDEE', motif }),
       VERROUILLER: () => post(`/sessions/${id}/verrouiller`, 're', { motif }),
       ROUVRIR: () => post(`/sessions/${id}/rouvrir`, 're', { motif }),
     };

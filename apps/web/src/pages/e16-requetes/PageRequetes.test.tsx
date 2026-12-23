@@ -48,6 +48,7 @@ const requete = (extra: Partial<Requete> = {}): Requete => ({
   traiteeLe: null,
   traiteeParId: null,
   dateLimite: '2099-03-01T00:00:00.000Z',
+  correction: null,
   ...extra,
 });
 
@@ -293,7 +294,68 @@ describe('É-16 Requêtes (F-37 à F-39)', { timeout: 60_000 }, () => {
     expect(within(modal).getByText('13,50 / 20')).toBeInTheDocument();
     expect(within(modal).getByText(/requête reçue par la scolarité/)).toBeInTheDocument();
     expect(within(modal).getByText(/requête déclarée fondée/)).toBeInTheDocument();
-    expect(within(modal).getByText(/ne sont pas encore faits par l'application/)).toBeInTheDocument();
+    expect(within(modal).getByText(/Requête fondée sans note proposée/)).toBeInTheDocument();
     expect(within(modal).queryByRole('button', { name: 'Déclarer fondée' })).not.toBeInTheDocument();
+  });
+
+  it('shows the correction of an upheld request: previous and new mark, recalculation, documents to reprint', async () => {
+    const corrigee = requete({
+      statut: 'FONDEE',
+      version: 2,
+      decisionMotif: 'Erreur de report de la note',
+      nouvelleNote: '13.50',
+      traiteeLe: '2027-02-20T10:00:00.000Z',
+      traiteeParId: id(901),
+      correction: {
+        ancienneNote: '8.00',
+        ancienneAbsent: false,
+        nouvelleNote: '13.50',
+        versionNote: 2,
+        calcul: 'CALC-2026-2027-S1N-002',
+        documentsAReediter: [
+          {
+            id: id(700),
+            type: 'RESULTATS_MATIERE',
+            reference: 'FSEG-PV-2027-0007',
+            definitif: true,
+            editeLe: '2027-02-15T08:00:00.000Z',
+          },
+        ],
+      },
+    });
+    setup(EXAMENS, { 'GET /requetes': [corrigee], [`GET /requetes/${id(100)}`]: corrigee });
+    const modal = await ouvrirDetail();
+    expect(within(modal).getByRole('heading', { name: 'Correction de la note' })).toBeInTheDocument();
+    expect(within(modal).getByText('8,00 / 20')).toBeInTheDocument();
+    expect(within(modal).getByText('13,50 / 20 (version 2)')).toBeInTheDocument();
+    expect(within(modal).getByText('CALC-2026-2027-S1N-002')).toBeInTheDocument();
+    expect(within(modal).getByText(/Résultats par matière du 15\/02\/2027/)).toHaveTextContent(
+      'Définitif FSEG-PV-2027-0007',
+    );
+    expect(within(modal).getByText(/note d'examen corrigée et résultats de la session recalculés/)).toBeInTheDocument();
+    expect(within(modal).queryByText(/Requête fondée sans note proposée/)).not.toBeInTheDocument();
+  });
+
+  it('an absent student corrected by a request, with no document printed yet', async () => {
+    const corrigee = requete({
+      statut: 'FONDEE',
+      version: 2,
+      decisionMotif: 'Copie retrouvée',
+      nouvelleNote: '11.00',
+      traiteeLe: '2027-02-20T10:00:00.000Z',
+      traiteeParId: id(901),
+      correction: {
+        ancienneNote: null,
+        ancienneAbsent: true,
+        nouvelleNote: '11.00',
+        versionNote: 3,
+        calcul: null,
+        documentsAReediter: [],
+      },
+    });
+    setup(EXAMENS, { 'GET /requetes': [corrigee], [`GET /requetes/${id(100)}`]: corrigee });
+    const modal = await ouvrirDetail();
+    expect(within(modal).getByText('Absent')).toBeInTheDocument();
+    expect(within(modal).getByText(/Aucun document déjà édité/)).toBeInTheDocument();
   });
 });

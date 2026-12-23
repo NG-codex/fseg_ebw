@@ -1,4 +1,5 @@
-// Requêtes des étudiants (É-16) : enregistrement (F-37 E), suivi (F-39 L), traitement (F-38 V).
+// Requêtes des étudiants (É-16) : enregistrement (F-37 E), suivi (F-39 L), traitement (F-38 V) ; une requête fondée
+// avec une note corrige la note et recalcule la session (RG-15, services des évaluations et du calcul).
 import { Body, Controller, Get, HttpCode, Module, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
 import {
   RequeteCreationSchema,
@@ -11,7 +12,9 @@ import {
 } from '@fseg/contrats';
 import { corps } from '../commun/validation.js';
 import { Droit } from '../comptes/droits.js';
+import { EvaluationsModule } from '../evaluations/evaluations.module.js';
 import { ParametrageModule } from '../parametrage/parametrage.module.js';
+import { ResultatsModule } from '../resultats/resultats.module.js';
 import { SessionsModule } from '../sessions/sessions.module.js';
 import { RequetesService } from './requetes.service.js';
 
@@ -49,7 +52,7 @@ export class RequetesController {
 }
 
 @Module({
-  imports: [SessionsModule, ParametrageModule],
+  imports: [SessionsModule, ParametrageModule, EvaluationsModule, ResultatsModule],
   controllers: [RequetesController],
   providers: [RequetesService],
 })

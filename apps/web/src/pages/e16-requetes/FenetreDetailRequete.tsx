@@ -12,6 +12,7 @@ import { notifySuccess } from '../../components/notifications';
 import { StatusBadge } from '../../components/StatusBadge';
 import { useDroits } from '../../droits/useDroits';
 import { formatDate, formatDateTime, formatNote } from '../../i18n/formats';
+import { BlocCorrection } from './BlocCorrection';
 import { aTraiter, joursRestants, TONS_STATUT } from './requetes';
 import classes from './Requetes.module.css';
 
@@ -28,8 +29,9 @@ type Props = {
  * Detail of a request (É-16, `lg` modal, rule 9): student, session, subject, motif, deadline, decision, and the
  * history the server serves (reception, handling). The examinations officer (F-38 V) handles a request still waiting:
  * « Fondée » with an optional proposed mark, or « Non fondée », through the sensitive confirmation and its motif
- * (the decision is final). The server records the decision and the proposed mark only: it does not yet write the new
- * version of the mark nor recompute the results (invariant 6), which the screen says.
+ * (the decision is final). An upheld request with a mark makes the server write a new version of the exam mark and
+ * recompute the session (RG-15, invariant 6): the detail then shows the previous and new mark, the recalculation and
+ * the documents to reprint.
  */
 export function FenetreDetailRequete({ requeteId, libelleSession, onClose }: Props) {
   const { t } = useTranslation();
@@ -123,9 +125,9 @@ export function FenetreDetailRequete({ requeteId, libelleSession, onClose }: Pro
       >
         {r && (
           <>
-            {r.statut === 'FONDEE' && (
+            {r.statut === 'FONDEE' && !r.correction && (
               <Banner tone="info" icon="info">
-                {t('e16.detail.noteNonAppliquee')}
+                {t('e16.detail.sansCorrection')}
               </Banner>
             )}
             <dl className={classes.grille}>
@@ -172,8 +174,12 @@ export function FenetreDetailRequete({ requeteId, libelleSession, onClose }: Pro
               <ul className={classes.historique}>
                 <li>{t('e16.detail.recue', { date: formatDateTime(r.recueLe) })}</li>
                 {r.traiteeLe && <li>{t(`e16.detail.traitee.${r.statut}`, { date: formatDateTime(r.traiteeLe) })}</li>}
+                {r.traiteeLe && r.correction && (
+                  <li>{t('e16.detail.noteCorrigee', { date: formatDateTime(r.traiteeLe) })}</li>
+                )}
               </ul>
             </section>
+            {r.correction && <BlocCorrection correction={r.correction} />}
             {peutTraiter && (
               <section className={classes.bloc} aria-labelledby="e16-decision">
                 <h3 id="e16-decision" className={classes.blocTitre}>

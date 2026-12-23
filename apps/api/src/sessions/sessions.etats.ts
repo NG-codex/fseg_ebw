@@ -204,8 +204,11 @@ export const ACTIONS_SESSION = {
     vers: 'PUBLIEE',
     routee: true,
   },
-  TRAITER_REQUETE: { etats: ['PUBLIEE'], droit: { fonction: 'F-38', niveau: 'V' }, vers: 'PUBLIEE', routee: false },
-  // Acquis créés au verrouillage, annulés (jamais supprimés) à la réouverture (RG-26, DA-67).
+  // Requête fondée (RG-15) : nouvelle version de la note et recalcul, la session reste PUBLIEE ; une session
+  // verrouillée se rouvre d'abord (motif).
+  TRAITER_REQUETE: { etats: ['PUBLIEE'], droit: { fonction: 'F-38', niveau: 'V' }, vers: 'PUBLIEE', routee: true },
+  // Acquis créés au verrouillage, annulés (jamais supprimés) à la réouverture (RG-26, DA-67) ; verrouillage refusé
+  // avant la date limite des requêtes ou tant qu'une requête reste à traiter (verrouillage.service.ts).
   VERROUILLER: { etats: ['PUBLIEE'], droit: { fonction: 'F-36', niveau: 'V' }, vers: 'VERROUILLEE', routee: true },
   ROUVRIR: { etats: ['VERROUILLEE'], droit: { fonction: 'F-36', niveau: 'V' }, vers: 'DELIBEREE', routee: true },
 } as const satisfies Record<string, RegleAction>;

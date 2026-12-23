@@ -1097,6 +1097,8 @@ erDiagram
 | statut | énumération StatutRequete |  | oui | RECUE | État de la ligne ; valeurs : RECUE, EN_COURS, FONDEE, NON_FONDEE |
 | decisionMotif | TEXT |  | non |  |  |
 | nouvelleNote | NUMERIC(4,2) |  | non |  |  |
+| noteExamenId | TEXT |  | non |  |  |
+| executionId | TEXT |  | non |  |  |
 | recueParId | TEXT |  | oui |  |  |
 | traiteeParId | TEXT |  | non |  |  |
 | recueLe | TIMESTAMP |  | oui | date et heure courantes |  |

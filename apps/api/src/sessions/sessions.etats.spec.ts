@@ -7,6 +7,7 @@ import { ErreurApi } from '../commun/erreurs.js';
 import { CopiesController } from '../evaluations/copies.controller.js';
 import { EpreuvesController } from '../evaluations/epreuves.controller.js';
 import { NotesTdController } from '../notes-td/notes-td.controller.js';
+import { RequetesController } from '../requetes/requetes.controller.js';
 import { DeliberationController } from '../resultats/deliberation.controller.js';
 import { ResultatsController } from '../resultats/resultats.controller.js';
 import { VerrouillageController } from '../resultats/verrouillage.controller.js';
@@ -34,6 +35,7 @@ const ROUTES: Record<string, [object, string]> = {
   EDITER_PV_PROVISOIRE: [DeliberationController, 'pvProvisoire'],
   SAISIR_DECISIONS: [DeliberationController, 'decider'],
   DELIBERER: [DeliberationController, 'deliberer'],
+  TRAITER_REQUETE: [RequetesController, 'traiter'],
   VERROUILLER: [VerrouillageController, 'verrouiller'],
   ROUVRIR: [VerrouillageController, 'rouvrir'],
   FIXER_INTERVALLE: [EpreuvesController, 'fixerIntervalle'],

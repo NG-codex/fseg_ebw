@@ -6,7 +6,9 @@
     "requete": {
       "dejaTraitee": "Cette requête a déjà été traitée.",
       "horsDelai": "Le délai des requêtes de cette session a expiré le {{date}}.",
-      "autreAnnee": "L'inscription choisie n'appartient pas à l'année de la session."
+      "autreAnnee": "L'inscription choisie n'appartient pas à l'année de la session.",
+      "sansCopie": "Aucune copie de l'étudiant n'est enregistrée pour cette matière dans cette session : sa note ne peut pas être corrigée par cette requête.",
+      "noteInchangee": "La note proposée est identique à la note d'examen actuelle de l'étudiant."
     },
     "jeuRegles": {
       "decimalInvalide": "Saisissez un nombre positif avec au plus deux décimales.",
@@ -296,7 +298,9 @@
       "anneeCloturee": "L'année académique est clôturée.",
       "modeCalculRattrapage": "La session de rattrapage reprend le mode de calcul de la session normale : changez-le sur la session normale.",
       "modeCalculInchange": "La session utilise déjà ce mode de calcul.",
-      "deliberationNonPrevue": "Cette session ne passe pas par la délibération (jeu de règles) : publiez-la directement après le calcul."
+      "deliberationNonPrevue": "Cette session ne passe pas par la délibération (jeu de règles) : publiez-la directement après le calcul.",
+      "requetesATraiter": "La session ne peut pas être verrouillée : requêtes d'étudiants encore à traiter sur cette session : {{n}}. Traitez-les dans l'écran Requêtes, puis verrouillez.",
+      "delaiRequetes": "La session ne peut pas être verrouillée avant la fin du délai des requêtes : les étudiants peuvent encore en déposer jusqu'au {{date}}."
     },
     "programme": {
       "perimetreRequis": "Choisissez une formation ou une année.",
@@ -1008,7 +1012,7 @@
       },
       "verrouiller": {
         "titre": "Verrouiller la session ?",
-        "consequences": "Plus aucune note ni décision ne pourra être modifiée. Les acquis des étudiants (matières et UE validées) sont créés. Une réouverture exigera un motif. Cette action est enregistrée au journal.",
+        "consequences": "Plus aucune note ni décision ne pourra être modifiée. Les acquis des étudiants (matières et UE validées) sont créés. Le verrouillage n'est possible qu'après la date limite des requêtes, une fois toutes les requêtes traitées. Une réouverture exigera un motif. Cette action est enregistrée au journal.",
         "bouton": "Verrouiller la session",
         "succes": "Session verrouillée."
       },
@@ -1340,11 +1344,26 @@
         "FONDEE": "{{date}} : requête déclarée fondée",
         "NON_FONDEE": "{{date}} : requête déclarée non fondée"
       },
-      "noteNonAppliquee": "La note proposée est enregistrée avec la décision. La nouvelle version de la note de l'étudiant et le recalcul de ses résultats ne sont pas encore faits par l'application."
+      "sansCorrection": "Requête fondée sans note proposée : la note de l'étudiant et ses résultats n'ont pas changé.",
+      "correction": {
+        "titre": "Correction de la note",
+        "ancienne": "Ancienne note d'examen",
+        "nouvelle": "Nouvelle note d'examen",
+        "absent": "Absent",
+        "version": "{{note}} / 20 (version {{version}})",
+        "calcul": "Recalcul de la session",
+        "documents": "Documents à rééditer",
+        "documentsAide": "Ces documents ont été édités avant la correction ; ils restent archivés tels quels. Rééditez-les depuis l'écran Éditions pour qu'ils portent la nouvelle note.",
+        "aucunDocument": "Aucun document déjà édité n'est touché par la correction.",
+        "document": "{{type}} du {{date}}",
+        "definitif": "Définitif {{reference}}",
+        "provisoire": "Provisoire"
+      },
+      "noteCorrigee": "{{date}} : note d'examen corrigée et résultats de la session recalculés"
     },
     "traitement": {
       "titre": "Décision de traitement",
-      "aide": "Une requête fondée peut porter la note proposée ; le motif de la décision est demandé à la confirmation. La décision est définitive.",
+      "aide": "Une requête fondée avec une note proposée corrige la note d'examen de l'étudiant et relance le calcul de la session ; le motif de la décision est demandé à la confirmation. La décision est définitive.",
       "note": "Note proposée (/20)",
       "noteAide": "Facultative, seulement si la requête est fondée.",
       "fondee": "Déclarer fondée",
@@ -1359,8 +1378,8 @@
         "FONDEE": "Déclarer la requête {{numero}} fondée ?",
         "NON_FONDEE": "Déclarer la requête {{numero}} non fondée ?"
       },
-      "fondeeAvecNote": "La décision est définitive : la requête ne pourra plus être traitée. La note proposée ({{note}} / 20) est enregistrée avec la décision ; la note de l'étudiant et ses résultats ne sont pas encore modifiés par l'application.",
-      "fondeeSansNote": "La décision est définitive : la requête ne pourra plus être traitée. La note de l'étudiant et ses résultats ne sont pas encore modifiés par l'application.",
+      "fondeeAvecNote": "La décision est définitive : la requête ne pourra plus être traitée. Une nouvelle version de la note d'examen de l'étudiant ({{note}} / 20) est créée, l'ancienne est conservée, et les résultats de la session sont recalculés. Les documents déjà édités restent archivés et sont signalés à rééditer.",
+      "fondeeSansNote": "La décision est définitive : la requête ne pourra plus être traitée. Sans note proposée, la note de l'étudiant et ses résultats ne changent pas.",
       "nonFondee": "La décision est définitive : la requête ne pourra plus être traitée. L'étudiant garde sa note.",
       "bouton": {
         "FONDEE": "Déclarer fondée",

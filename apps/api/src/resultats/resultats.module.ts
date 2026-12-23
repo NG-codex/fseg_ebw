@@ -23,6 +23,6 @@ import { VerrouillageService } from './verrouillage.service.js';
     ResultatsService,
     VerrouillageService,
   ],
-  exports: [ResultatsService],
+  exports: [ResultatsService, CalculService], // calcul : recalcul après une requête fondée (RG-15)
 })
 export class ResultatsModule {}

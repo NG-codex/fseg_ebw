@@ -275,6 +275,7 @@ export const TYPES: Record<TypeEditionDisponible, DefinitionType> = {
     publie: false,
     schema: ParametresListeJurySchema,
     parametres: [{ nom: 'liste', type: 'texte', obligatoire: true, source: null }],
+  },
   // PV de synthèse (I3-05, W-09 ; maquettes PV-semestriel, PV-annuel, PV-cycle) : A4 paysage, F-41 comme les autres
   // PV ; refusés (409 PV_INCOMPLET) tant que les sessions des semestres ne sont pas délibérées. PV semestriel : une
   // formation et un semestre ; PV annuel (RG-16) : une formation, les deux semestres et la décision de fin d'année ;

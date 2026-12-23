@@ -179,7 +179,7 @@ describe('É-20 Comptes: account form', { timeout: 60_000 }, () => {
     await userEvent.click(membre(/Opérateur des notes/));
     const alerte = await screen.findByRole('alert');
     expect(alerte).toHaveTextContent('Rôles incompatibles');
-    expect(alerte).toHaveTextContent('« Opérateur des en-têtes » et « Opérateur des notes »');
+    expect(alerte).toHaveTextContent('« Opérateur des en-têtes (OSE) » et « Opérateur des notes (OSN) »');
     expect(alerte).toHaveTextContent("ne prendront effet qu'après la validation du Doyen");
     // Saving stays allowed; only the ticked roles are sent.
     await userEvent.click(screen.getByRole('button', { name: 'Créer le compte' }));

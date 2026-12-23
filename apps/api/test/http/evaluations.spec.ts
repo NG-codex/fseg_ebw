@@ -28,6 +28,7 @@ const COMPTES: Record<string, string[]> = {
   agent: ['OSE', 'OSN'],
   cisi: ['GS', 'OSE', 'OSN', 'RE'],
   rf: ['RF'], // publication (F-40 V)
+  sj: ['SJ'], // décisions du jury et clôture de la délibération (F-34 E)
 };
 
 let sessionId = '';
@@ -856,9 +857,19 @@ describe('I2-02 table des états : chaque action routée, dans chaque état (per
       CREER_RATTRAPAGE: () => post(`/sessions/${id}/rattrapage`, 'cisi'),
       DEMANDER_CORRECTION: null, // demandes-correction.spec.ts (droit par objet, vérifié par le service)
       APPLIQUER_CORRECTION: null,
-      EDITER_PV_PROVISOIRE: null,
-      SAISIR_DECISIONS: null,
-      DELIBERER: null,
+      // Session normale : le PV provisoire passe l'état puis est refusé en 422 (RG-10, rattrapage seulement).
+      EDITER_PV_PROVISOIRE: () => post(`/sessions/${id}/pv-provisoire`, 're', { motif }),
+      SAISIR_DECISIONS: () =>
+        post(`/sessions/${id}/decisions`, 'sj', {
+          portee: 'MATIERE',
+          referenceId: ms2,
+          borneInferieure: '9.5',
+          borneSuperieure: '10',
+          noteAttribuee: '10',
+          dateJury: '2026-12-23',
+          motif,
+        }),
+      DELIBERER: () => post(`/sessions/${id}/deliberer`, 'sj', { motif }),
       PUBLIER: () => post(`/sessions/${id}/publier`, 'rf', { motif }),
       TRAITER_REQUETE: null,
       VERROUILLER: () => post(`/sessions/${id}/verrouiller`, 're', { motif }),

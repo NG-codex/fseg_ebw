@@ -786,7 +786,7 @@ describe('É-25 résultats retenus (RG-30, F-62) : liste, levée manuelle motiv�
     const r = await post(`/retenues/${d.id}/lever`, 'rf', { motif: 'Décision du Doyen' }).expect(200);
     expect(r.body).toMatchObject({ statut: 'LEVEE', levee: 'MANUELLE', motifLevee: 'Décision du Doyen' });
     expect(r.body.leveePar).toBeTruthy();
-    const encore = await post(`/retenues/${d.id}/lever`, 'rf', { motif: 'Encore' });
+    const encore = await post(`/retenues/${d.id}/lever`, 'rf', { motif: 'Seconde levée demandée' });
     expect([encore.status, encore.body.code]).toEqual([409, 'ETAT_INVALIDE']);
     const levees = await get(`/retenues?session=${sessionId}&statut=LEVEE`, 'sj').expect(200);
     expect(levees.body.map((x: { id: string }) => x.id)).toContain(d.id);

@@ -1040,7 +1040,11 @@
         "REGLE_NON_DEFINIE_one": "règle non définie",
         "REGLE_NON_DEFINIE_other": "règles non définies",
         "EN_TETE_NON_RATTACHE_one": "{{count}} en-tête non rattaché",
-        "EN_TETE_NON_RATTACHE_other": "{{count}} en-têtes non rattachés"
+        "EN_TETE_NON_RATTACHE_other": "{{count}} en-têtes non rattachés",
+        "MOYENNE_NON_CALCULEE_one": "{{count}} moyenne de semestre non calculée",
+        "MOYENNE_NON_CALCULEE_other": "{{count}} moyennes de semestre non calculées",
+        "SANS_COPIE_one": "{{count}} inscrit sans copie",
+        "SANS_COPIE_other": "{{count}} inscrits sans copie"
       },
       "detail": {
         "NOTE_MANQUANTE_one": "{{matiere}} ({{count}} copie sans note d'examen).",
@@ -1052,7 +1056,11 @@
         "REGLE_NON_DEFINIE_one": "Capitalisation et passage : règle en attente de la décision de la faculté.",
         "REGLE_NON_DEFINIE_other": "Capitalisation et passage : règle en attente de la décision de la faculté.",
         "EN_TETE_NON_RATTACHE_one": "{{matiere}} ({{count}} en-tête au matricule inconnu, ignoré par le calcul).",
-        "EN_TETE_NON_RATTACHE_other": "{{matiere}} ({{count}} en-têtes au matricule inconnu, ignorés par le calcul)."
+        "EN_TETE_NON_RATTACHE_other": "{{matiere}} ({{count}} en-têtes au matricule inconnu, ignorés par le calcul).",
+        "MOYENNE_NON_CALCULEE_one": "{{count}} étudiant sans moyenne de semestre : une de ses UE a une matière sans note.",
+        "MOYENNE_NON_CALCULEE_other": "{{count}} étudiants sans moyenne de semestre : une de leurs UE a une matière sans note.",
+        "SANS_COPIE_one": "{{matiere}} ({{count}} inscrit sans copie, compté absent).",
+        "SANS_COPIE_other": "{{matiere}} ({{count}} inscrits sans copie, comptés absents)."
       }
     },
     "synthese": {

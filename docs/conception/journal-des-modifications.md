@@ -13,6 +13,11 @@ Format d'une entrée :
 - Décision : DA-xx (si une décision d'architecture est prise ou modifiée).
 ```
 
+## 2026-12-23 — Textes manquants des anomalies du calcul sur le suivi de session (É-13)
+- Quoi : ajout, en français et en anglais, des textes des anomalies `MOYENNE_NON_CALCULEE` (moteur) et `SANS_COPIE` (service de calcul) sous `e13.calcul.codes` et `e13.calcul.detail` ; l'encadré « Anomalies détectées » affichait les clés brutes.
+- Pourquoi : défaut relevé par la vérification des interfaces du 23/12/2026 (compte du responsable des examens, session normale S1 calculée du jeu d'essai).
+- Sections du dossier mises à jour : aucune : détail d'implémentation (textes d'interface).
+
 ## 2026-12-23 — Émargés avant les en-têtes, écarts en alertes, renvoi par opérateur et levée motivée (I2-04, I2-05, I2-06 ; É-10, É-11, É-12 ; F-20, F-23, F-25, F-26 ; RG-56, RG-59, RG-60)
 - Quoi : (1) **RG-59** : le nombre d'émargés est saisi avant tout en-tête (422 `presentsAvantEnTete`), corrigeable jusqu'à la validation de la saisie (puis 409 `presentsValides`). (2) **RG-56** : l'écart émargés / copies / notes n'est plus bloquant ; il devient une liste d'`alertes` sur l'épreuve ; seul un nombre non saisi bloque la fin de saisie et le contrôle. (3) **RG-60** : `POST /epreuves/{id}/renvoyer-saisie` (F-25 V, motif obligatoire) renvoie un seul opérateur (`EN_TETES` ou `NOTES`), l'autre garde sa validation ; action `RENVOYER_OPERATEUR` (session contrôlée → saisie). (4) Levée d'anonymat (matière ou session) : motif, date, auteur et alertes du moment conservés sur l'épreuve (migration `20261223100000_circuit_validation` : `anonymat_leve_le`, `anonymat_leve_par_id`, `motif_levee`, `alertes_levee`), servis dans `levee` de l'épreuve pour la zone « Observations » des PV. (5) Interface : É-10 désactive la saisie des en-têtes avant les émargés ; É-11 affiche les émargés et l'alerte notes / émargés ; É-12 affiche les alertes, propose « Renvoyer les en-têtes » / « Renvoyer les notes » et rappelle les alertes à la levée. Jeu d'essai et tests adaptés (émargés saisis avant les en-têtes).
 - Pourquoi : décisions de l'utilisateur du 23/12/2026 (questionnaire en deux tours) : « la présence fait foi », écarts signalés sans bloquer, validation par opérateur et choix du responsable des examens entre renvoi motivé et levée motivée.

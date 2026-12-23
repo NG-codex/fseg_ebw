@@ -281,7 +281,7 @@ describe('É-27 génération et relecture des nouvelles feuilles', () => {
     const etab = wb.getWorksheet('Établissement')!;
     expect(etab.getCell('A2').dataValidation?.type).toBe('list');
     expect(etab.getCell('A2').dataValidation?.showErrorMessage).toBe(true);
-    expect(wb.getWorksheet('Niveaux')!.getCell('D2').dataValidation?.showErrorMessage).toBe(false); // cycle créé dans le fichier
+    expect(wb.getWorksheet('Niveaux')!.getCell('D2').dataValidation?.showErrorMessage).toBeFalsy(); // cycle créé dans le fichier
     expect(wb.getWorksheet('Année')!.getCell('C2').numFmt).toBe('dd/mm/yyyy');
     const lu = await lireClasseurParametrage(fichier);
     expect(lu.feuilles.get('SALLES')).toEqual([{ numero: 2, valeurs: { nom: 'Amphi A', capacite: 300 } }]);

@@ -21,6 +21,7 @@ const ACTIONS: Partial<Record<Session['etat'], string[]>> = {
   ANONYMAT_LEVE: ['CALCULER'],
   CALCULEE: ['CALCULER', 'PUBLIER'],
   PUBLIEE: ['CREER_RATTRAPAGE', 'VERROUILLER'],
+  VERROUILLEE: ['ROUVRIR'],
 };
 
 function session(etat: Session['etat'], overrides: Partial<Session> = {}): Session {
@@ -85,6 +86,15 @@ const RE: Moi['droits'] = {
   'F-40': ['E', 'L'],
 };
 
+/** Jury secretary, given the follow-up here to test the header button (the list carries it otherwise). */
+const SJ: Moi['droits'] = {
+  'F-01': ['L'],
+  'F-28': ['L'],
+  'F-33': ['L'],
+  'F-34': ['E', 'L'],
+  'F-36': ['L'],
+};
+
 const RF: Moi['droits'] = {
   'F-01': ['L'],
   'F-28': ['L'],
@@ -111,10 +121,40 @@ async function raison(bouton: HTMLElement) {
   return (await screen.findByRole('tooltip')).textContent;
 }
 
+/** The reason is among the tooltips shown when hovering the button (a previous tooltip may still be closing). */
+async function attendreRaison(bouton: HTMLElement, texte: string) {
+  fireEvent.mouseEnter(bouton.parentElement!);
+  await waitFor(() => expect(screen.getAllByRole('tooltip').map((t) => t.textContent)).toContain(texte));
+}
+
+/** ActionDesactivee renders a new button when it becomes enabled or disabled: always read the current one. */
+const boutonCourant = (name: string) => screen.getByRole('button', { name });
+
 const sent = (calls: ReturnType<typeof mockApi>, method: string, path: string) =>
   calls.mock.calls
     .filter(([url, init]) => String(url).endsWith(path) && (init?.method ?? 'GET') === method)
     .map(([, init]) => (typeof init?.body === 'string' ? JSON.parse(init.body) : init?.body));
+
+const APERCU = `GET /sessions/${SESSION}/publication/apercu`;
+const DEMANDE = {
+  id: id(70),
+  sessionId: SESSION,
+  statut: 'EN_ATTENTE',
+  motif: 'Calcul vérifié, PV contrôlés',
+  demandeParId: id(71),
+  demandeParNom: 'NDONGO Paul',
+  demandeLe: '2027-01-21T09:00:00.000Z',
+  decisionParId: null,
+  decisionLe: null,
+  motifDecision: null,
+};
+const apercu = (demande: typeof DEMANDE | null) => ({ retenues: { nonPaye: 3, moratoire: 2 }, demande });
+
+/** Opens the confirmation of a button and returns the dialog. */
+async function ouvrir(bouton: string, titre: string) {
+  fireEvent.click(await screen.findByRole('button', { name: bouton }));
+  return (await screen.findByRole('heading', { name: titre })).closest<HTMLElement>('[role="dialog"]')!;
+}
 
 const execution = (anomalies: unknown[] = []) => ({
   id: id(50),
@@ -222,31 +262,84 @@ describe('É-13 Suivi de session', { timeout: 60_000 }, () => {
     expect(screen.queryByRole('button', { name: 'Calculer les résultats' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Publier' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Verrouiller' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Rouvrir' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Délibérer' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Demander la publication' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Refuser la publication' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Éditer le PV provisoire' })).not.toBeInTheDocument();
   });
 
-  it('state actions not yet served: shown disabled with their reason (RG-10 for the provisional report)', async () => {
-    render(session('CALCULEE'), suivi('CALCULEE'));
+  it('state actions outside their state: shown disabled with their reason (RG-10 for the provisional report)', async () => {
+    render(session('CALCULEE'), suivi('CALCULEE'), RE, { [APERCU]: apercu(null) });
     const pv = await screen.findByRole('button', { name: 'Éditer le PV provisoire' });
     expect(pv).toBeDisabled();
     expect(await raison(pv)).toBe(
       'Pas de délibération en session normale : les résultats se publient après le calcul.',
     );
     fireEvent.mouseLeave(pv.parentElement!);
-    expect(screen.getByRole('button', { name: 'Verrouiller' })).toBeDisabled();
-    // F-40 E (head of examinations) does not publish: publication is served at the approving right (F-40 V).
+    const verrouiller = screen.getByRole('button', { name: 'Verrouiller' });
+    expect(verrouiller).toBeDisabled();
+    await attendreRaison(verrouiller, "Possible seulement dans l'état « Publiée » (état actuel : « Calculée »).");
+    fireEvent.mouseLeave(verrouiller.parentElement!);
+    const rouvrir = screen.getByRole('button', { name: 'Rouvrir' });
+    expect(rouvrir).toBeDisabled();
+    await attendreRaison(rouvrir, "Possible seulement dans l'état « Verrouillée » (état actuel : « Calculée »).");
+    // F-40 E (head of examinations) asks for the publication; publishing and refusing are at the approving right.
+    expect(screen.getByRole('button', { name: 'Demander la publication' })).toBeEnabled();
     expect(screen.queryByRole('button', { name: 'Publier' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Refuser la publication' })).not.toBeInTheDocument();
+    // F-34 E is not held: no closing of the deliberation.
+    expect(screen.queryByRole('button', { name: 'Délibérer' })).not.toBeInTheDocument();
   });
 
-  it('publication (F-40 V): sensitive confirmation with motif and typed word, then POST with the version', async () => {
+  it('request for publication (F-40 E): withheld results per motif, motif, then POST with the version', async () => {
+    const calls = render(session('CALCULEE'), suivi('CALCULEE'), RE, {
+      [APERCU]: apercu(null),
+      [`POST /sessions/${SESSION}/publication/demande`]: apercu(DEMANDE),
+    });
+    const dialog = await ouvrir('Demander la publication', 'Demander la publication ?');
+    expect(within(dialog).getByText(/La session ne change pas d'état/)).toBeInTheDocument();
+    expect(
+      within(dialog).getByText('5 auront leurs résultats retenus pour défaut de paiement ou moratoire non régularisé.'),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByText('Droits non soldés : 3 ; moratoire non régularisé : 2.')).toBeInTheDocument();
+    const confirmer = within(dialog).getByRole('button', { name: 'Demander la publication' });
+    expect(confirmer).toBeDisabled();
+    fireEvent.change(within(dialog).getByLabelText(/Motif/), { target: { value: 'Calcul vérifié, PV contrôlés' } });
+    fireEvent.click(confirmer);
+    await waitFor(() =>
+      expect(sent(calls, 'POST', `/sessions/${SESSION}/publication/demande`)).toEqual([
+        { motif: 'Calcul vérifié, PV contrôlés', version: 4 },
+      ]),
+    );
+  });
+
+  it('request for publication disabled while a request is pending, with its date', async () => {
+    render(session('CALCULEE'), suivi('CALCULEE'), RE, { [APERCU]: apercu(DEMANDE) });
+    await screen.findByRole('button', { name: 'Demander la publication' });
+    await waitFor(() => expect(boutonCourant('Demander la publication')).toBeDisabled());
+    expect(await raison(boutonCourant('Demander la publication'))).toBe(
+      'Une demande de publication est en attente depuis le 21/01/2027 : le responsable de la faculté doit la publier ou la refuser.',
+    );
+  });
+
+  it('publication (F-40 V): the confirmation shows the request and the withheld results, then POST with the version', async () => {
     const calls = render(session('CALCULEE'), suivi('CALCULEE'), RF, {
+      [APERCU]: apercu(DEMANDE),
       [`POST /sessions/${SESSION}/publier`]: session('PUBLIEE'),
     });
-    fireEvent.click(await screen.findByRole('button', { name: 'Publier' }));
-    const dialog = (await screen.findByRole('heading', { name: 'Publier les résultats ?' })).closest<HTMLElement>(
-      '[role="dialog"]',
-    )!;
-    expect(within(dialog).getByText(/ont leurs résultats retenus/)).toBeInTheDocument();
+    await screen.findByRole('button', { name: 'Publier' });
+    await waitFor(() => expect(boutonCourant('Publier')).toBeEnabled());
+    // The dean does not ask for the publication (F-40 E).
+    expect(screen.queryByRole('button', { name: 'Demander la publication' })).not.toBeInTheDocument();
+    const dialog = await ouvrir('Publier', 'Publier les résultats ?');
+    expect(within(dialog).getByText(/Les étudiants qui n'ont pas payé ce qui est exigé/)).toBeInTheDocument();
+    expect(within(dialog).getByText('Demande du responsable des examens')).toBeInTheDocument();
+    expect(within(dialog).getByText(/^Déposée le 21\/01\/2027 .* par NDONGO Paul\.$/)).toBeInTheDocument();
+    expect(within(dialog).getByText('Motif : Calcul vérifié, PV contrôlés')).toBeInTheDocument();
+    expect(
+      within(dialog).getByText('5 auront leurs résultats retenus pour défaut de paiement ou moratoire non régularisé.'),
+    ).toBeInTheDocument();
     const confirmer = within(dialog).getByRole('button', { name: 'Publier les résultats' });
     expect(confirmer).toBeDisabled();
     fireEvent.change(within(dialog).getByLabelText(/Motif/), { target: { value: 'Résultats du semestre 1' } });
@@ -260,11 +353,110 @@ describe('É-13 Suivi de session', { timeout: 60_000 }, () => {
     );
   });
 
+  it('publication and refusal disabled without a pending request', async () => {
+    const calls = render(session('CALCULEE'), suivi('CALCULEE'), RF, { [APERCU]: apercu(null) });
+    const publier = await screen.findByRole('button', { name: 'Publier' });
+    await waitFor(() => expect(sent(calls, 'GET', '/publication/apercu')).toHaveLength(1));
+    expect(boutonCourant('Publier')).toBeDisabled();
+    expect(await raison(publier)).toBe(
+      "Aucune demande de publication n'est en attente : le responsable des examens doit d'abord demander la publication.",
+    );
+    expect(screen.getByRole('button', { name: 'Refuser la publication' })).toBeDisabled();
+  });
+
+  it('refusal of the request (F-40 V): the request is shown, motif required, POST without changing the session', async () => {
+    const calls = render(session('CALCULEE'), suivi('CALCULEE'), RF, {
+      [APERCU]: apercu(DEMANDE),
+      [`POST /sessions/${SESSION}/publication/refus`]: apercu(null),
+    });
+    await screen.findByRole('button', { name: 'Refuser la publication' });
+    await waitFor(() => expect(boutonCourant('Refuser la publication')).toBeEnabled());
+    const dialog = await ouvrir('Refuser la publication', 'Refuser la demande de publication ?');
+    expect(within(dialog).getByText(/La session ne change pas d'état et rien n'est publié/)).toBeInTheDocument();
+    expect(within(dialog).getByText('Motif : Calcul vérifié, PV contrôlés')).toBeInTheDocument();
+    fireEvent.change(within(dialog).getByLabelText(/Motif/), { target: { value: 'Deux PV restent à corriger' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Refuser la demande' }));
+    await waitFor(() =>
+      expect(sent(calls, 'POST', `/sessions/${SESSION}/publication/refus`)).toEqual([
+        { motif: 'Deux PV restent à corriger' },
+      ]),
+    );
+  });
+
   it('publication disabled with its reason before the calculation', async () => {
-    render(session('ANONYMAT_LEVE'), suivi('ANONYMAT_LEVE'), RF);
+    const calls = render(session('ANONYMAT_LEVE'), suivi('ANONYMAT_LEVE'), RF);
     const publier = await screen.findByRole('button', { name: 'Publier' });
     expect(publier).toBeDisabled();
-    expect(await raison(publier)).toBe("Possible seulement dans l'état « Calculée » (état actuel : « Anonymat levé »).");
+    expect(await raison(publier)).toBe(
+      "Possible seulement dans l'état « Calculée » (état actuel : « Anonymat levé »).",
+    );
+    // No preview is read outside the publication states.
+    expect(sent(calls, 'GET', '/publication/apercu')).toEqual([]);
+  });
+
+  it('locking (F-36 V): consequences, motif, then POST with the version', async () => {
+    const calls = render(session('PUBLIEE'), suivi('PUBLIEE'), RE, {
+      [`POST /sessions/${SESSION}/verrouiller`]: session('VERROUILLEE'),
+    });
+    const dialog = await ouvrir('Verrouiller', 'Verrouiller la session ?');
+    expect(
+      within(dialog).getByText(/Les acquis des étudiants \(matières et UE validées\) sont créés/),
+    ).toBeInTheDocument();
+    fireEvent.change(within(dialog).getByLabelText(/Motif/), { target: { value: 'Délai des requêtes écoulé' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Verrouiller la session' }));
+    await waitFor(() =>
+      expect(sent(calls, 'POST', `/sessions/${SESSION}/verrouiller`)).toEqual([
+        { motif: 'Délai des requêtes écoulé', version: 4 },
+      ]),
+    );
+  });
+
+  it('reopening (F-36 V): the confirmation says the acquired courses are cancelled, then POST with the version', async () => {
+    const calls = render(session('VERROUILLEE'), suivi('VERROUILLEE'), RE, {
+      [`POST /sessions/${SESSION}/rouvrir`]: session('DELIBEREE'),
+    });
+    expect(await screen.findByRole('button', { name: 'Verrouiller' })).toBeDisabled();
+    const dialog = await ouvrir('Rouvrir', 'Rouvrir la session ?');
+    expect(
+      within(dialog).getByText(/Les acquis créés au verrouillage sont annulés avec votre motif/),
+    ).toBeInTheDocument();
+    const confirmer = within(dialog).getByRole('button', { name: 'Rouvrir la session' });
+    expect(confirmer).toBeDisabled();
+    fireEvent.change(within(dialog).getByLabelText(/Motif/), { target: { value: 'Requête fondée sur MAE1406' } });
+    fireEvent.click(confirmer);
+    await waitFor(() =>
+      expect(sent(calls, 'POST', `/sessions/${SESSION}/rouvrir`)).toEqual([
+        { motif: 'Requête fondée sur MAE1406', version: 4 },
+      ]),
+    );
+  });
+
+  it('closing of the deliberation (F-34 E): a resit in provisional report, then POST with the version', async () => {
+    const resit = session('PV_PROVISOIRE', { type: 'RATTRAPAGE', actionsPermises: ['SAISIR_DECISIONS', 'DELIBERER'] });
+    const calls = render(resit, { ...suivi('PV_PROVISOIRE'), type: 'RATTRAPAGE' }, SJ, {
+      [`POST /sessions/${SESSION}/deliberer`]: { ...resit, etat: 'DELIBEREE', actionsPermises: ['PUBLIER'] },
+    });
+    const dialog = await ouvrir('Délibérer', 'Clore la délibération ?');
+    expect(within(dialog).getByText(/La séance du jury est close/)).toBeInTheDocument();
+    fireEvent.change(within(dialog).getByLabelText(/Motif/), { target: { value: 'Séance du jury du 2 mars' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Clore la délibération' }));
+    await waitFor(() =>
+      expect(sent(calls, 'POST', `/sessions/${SESSION}/deliberer`)).toEqual([
+        { motif: 'Séance du jury du 2 mars', version: 4 },
+      ]),
+    );
+    // Without F-36 V nor F-40, the other state actions are hidden.
+    expect(screen.queryByRole('button', { name: 'Verrouiller' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Publier' })).not.toBeInTheDocument();
+  });
+
+  it('closing of the deliberation disabled for a normal session (RG-10)', async () => {
+    render(session('CALCULEE'), suivi('CALCULEE'), SJ);
+    const deliberer = await screen.findByRole('button', { name: 'Délibérer' });
+    expect(deliberer).toBeDisabled();
+    expect(await raison(deliberer)).toBe(
+      'Pas de délibération en session normale : les résultats se publient après le calcul.',
+    );
   });
 
   it('summary after the calculation, with the link to the results (É-14)', async () => {

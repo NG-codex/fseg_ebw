@@ -1,4 +1,4 @@
-import { EtatSessionSchema, type EtatSession, type Session } from '@fseg/contrats';
+import { EtatSessionSchema, type ApercuPublication, type EtatSession, type Session } from '@fseg/contrats';
 
 /**
  * Session life cycle as seen by the screens (regles-de-gestion.md § 5, « États de session »; invariant 5). The server
@@ -65,20 +65,56 @@ export function raisonRattrapage(
   return null;
 }
 
-/**
- * Publication (F-40 V): a normal session once calculated (no deliberation, RG-10), a resit once deliberated.
- */
-export function raisonPublication(session: Pick<Session, 'type' | 'etat' | 'actionsPermises'> | undefined): Raison {
+/** Session state required by an action, and the current state, when the state table does not allow it now. */
+function etatRequis(session: Pick<Session, 'etat'>, requis: EtatSession): Raison {
+  return { cle: 'e13.raisons.etatRequis', params: { requis, actuel: session.etat } };
+}
+
+/** States where a session can be published, asked for publication or refused: CALCULEE (normal), DELIBEREE (resit). */
+function raisonEtatPublication(session: Pick<Session, 'type' | 'etat' | 'actionsPermises'> | undefined): Raison {
   if (permise(session, 'PUBLIER')) return null;
   if (!session) return { cle: 'e13.raisons.aVenir' };
-  return {
-    cle: 'e13.raisons.etatRequis',
-    params: { requis: session.type === 'NORMALE' ? 'CALCULEE' : 'DELIBEREE', actuel: session.etat },
-  };
+  return etatRequis(session, session.type === 'NORMALE' ? 'CALCULEE' : 'DELIBEREE');
 }
 
 /**
- * Provisional report and locking: declared in the state table but not yet served by the server (later increments).
- * Shown as on the mockup, disabled with this reason.
+ * Request for publication (F-40 E, W-07 step 6): in the publication states (a normal session once calculated, RG-10,
+ * a resit once deliberated), when no request is pending yet. The server checks both again.
  */
-export const RAISON_A_VENIR: Raison = { cle: 'e13.raisons.aVenir' };
+export function raisonDemandePublication(
+  session: Pick<Session, 'type' | 'etat' | 'actionsPermises'> | undefined,
+  apercu: Pick<ApercuPublication, 'demande'> | undefined,
+): Raison {
+  const etat = raisonEtatPublication(session);
+  if (etat) return etat;
+  if (apercu?.demande) return { cle: 'e13.raisons.demandeEnAttente', params: { date: apercu.demande.demandeLe } };
+  return null;
+}
+
+/**
+ * Publication and refusal (F-40 V, W-07 step 7): in the publication states, on a pending request only (the server
+ * answers 409 otherwise). Until the preview is read, the request is unknown: the action stays disabled.
+ */
+export function raisonPublication(
+  session: Pick<Session, 'type' | 'etat' | 'actionsPermises'> | undefined,
+  apercu: Pick<ApercuPublication, 'demande'> | undefined,
+): Raison {
+  const etat = raisonEtatPublication(session);
+  if (etat) return etat;
+  if (!apercu?.demande) return { cle: 'e13.raisons.demandeAbsente' };
+  return null;
+}
+
+/** Locking (F-36 V, RG-26): a published session. The deadline for requests is not checked yet (no date on the session). */
+export function raisonVerrouillage(session: Pick<Session, 'etat' | 'actionsPermises'> | undefined): Raison {
+  if (permise(session, 'VERROUILLER')) return null;
+  if (!session) return { cle: 'e13.raisons.aVenir' };
+  return etatRequis(session, 'PUBLIEE');
+}
+
+/** Reopening (F-36 V): a locked session goes back to DELIBEREE, its acquired courses and units are cancelled. */
+export function raisonReouverture(session: Pick<Session, 'etat' | 'actionsPermises'> | undefined): Raison {
+  if (permise(session, 'ROUVRIR')) return null;
+  if (!session) return { cle: 'e13.raisons.aVenir' };
+  return etatRequis(session, 'VERROUILLEE');
+}

@@ -6,7 +6,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { etapesCycle, rangDansCycle } from '../../components/cycleSession';
 import { Icon } from '../../components/Icon';
 import { useDroits } from '../../droits/useDroits';
-import { BoutonPublier } from './BoutonPublier';
+import { ActionsPublication } from './ActionsPublication';
+import { BoutonDeliberer } from './BoutonDeliberer';
 import { CycleSegments } from './CycleSegments';
 import { permise } from './sessionRules';
 import classes from './suivi.module.css';
@@ -23,8 +24,9 @@ type Props = {
 
 /**
  * Sessions of the year (É-13, v3): one line per session, its cycle as segments with the step reached, its results
- * (F-29, F-30), its publication when the session is ready for it (F-40 V: the dean publishes from here, without the
- * follow-up) and its follow-up (F-28).
+ * (F-29, F-30), the closing of its deliberation (F-34 E) and its publication in two steps (F-40 E asks, F-40 V
+ * publishes or refuses) when the session is ready for them, since the jury secretary and the dean have no follow-up,
+ * and its follow-up (F-28).
  */
 export function ListeSessions({ sessions, creee }: Props) {
   const { t } = useTranslation();
@@ -69,7 +71,8 @@ export function ListeSessions({ sessions, creee }: Props) {
                   {t('e13.liste.resultatsCourt')}
                 </Button>
               )}
-              {can('F-40', 'V') && permise(s, 'PUBLIER') && <BoutonPublier session={s} />}
+              {can('F-34', 'E') && permise(s, 'DELIBERER') && <BoutonDeliberer session={s} />}
+              {can('F-40') && permise(s, 'PUBLIER') && <ActionsPublication session={s} />}
               {can('F-28') && (
                 <Button variant="default" onClick={() => navigate(`/sessions/${s.id}`)}>
                   {TERMINEES.has(s.etat) ? t('commun.actions.consulter') : t('e13.liste.ouvrir')}

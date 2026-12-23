@@ -1,41 +1,27 @@
 import type { Session } from '@fseg/contrats';
-import { useTranslation } from 'react-i18next';
-import { ActionDesactivee } from '../../components/ActionDesactivee';
-import { Icon } from '../../components/Icon';
 import { useDroits } from '../../droits/useDroits';
-import { BoutonPublier } from './BoutonPublier';
+import { ActionsPublication } from './ActionsPublication';
+import { BoutonDeliberer } from './BoutonDeliberer';
 import { BoutonPvProvisoire } from './BoutonPvProvisoire';
-import { RAISON_A_VENIR } from './sessionRules';
+import { BoutonRouvrir } from './BoutonRouvrir';
+import { BoutonVerrouiller } from './BoutonVerrouiller';
 import classes from './suivi.module.css';
-import { useRaison } from './useRaison';
 
 /**
- * State actions of the header of É-13 (mockup V31): provisional report, publication, locking. Publication is served
- * (F-40 V, one step, sensitive confirmation with a motif and the typed word, `BoutonPublier`), as is the provisional
- * report (`BoutonPvProvisoire`, F-33 E, resit only, RG-10); locking is declared in the state table of the server but
- * not yet served: shown with its right, disabled with that reason.
+ * State actions of the header of É-13 (mockup V31), each with a sensitive confirmation and a motif: provisional
+ * report (F-33 E) and closing of the deliberation (F-34 E) of a resit, publication in two steps (F-40 E asks, F-40 V
+ * publishes or refuses), locking and reopening (F-36 V). An action without its right is hidden; an action the state
+ * does not allow (`actionsPermises`) is shown disabled with its reason.
  */
 export function ActionsEtat({ session }: { session: Session | undefined }) {
-  const { t } = useTranslation();
   const { can } = useDroits();
-  const traduire = useRaison();
-  const raison = traduire(RAISON_A_VENIR);
-
   return (
     <>
       <BoutonPvProvisoire session={session} />
-      {can('F-40', 'V') && <BoutonPublier session={session} className={classes.bouton} />}
-      {can('F-36', 'V') && (
-        <ActionDesactivee
-          reason={raison}
-          variant="outline"
-          color="brick"
-          className={classes.bouton}
-          leftSection={<Icon name="lock" size={18} />}
-        >
-          {t('e13.actions.verrouiller')}
-        </ActionDesactivee>
-      )}
+      {can('F-34', 'E') && <BoutonDeliberer session={session} className={classes.bouton} />}
+      {can('F-40') && <ActionsPublication session={session} className={classes.bouton} />}
+      {can('F-36', 'V') && <BoutonVerrouiller session={session} className={classes.bouton} />}
+      {can('F-36', 'V') && <BoutonRouvrir session={session} className={classes.bouton} />}
     </>
   );
 }

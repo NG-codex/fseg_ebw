@@ -302,11 +302,11 @@ stop
 | 1 | Session normale : demander la publication directement | RE | É-13 | F-40 | — | Session CALCULEE |
 | 2 | Rattrapage : produire le PV provisoire et les fiches de délibération | RE | É-15, É-17 | F-33 | PV_PROVISOIRE | Session CALCULEE |
 | 3 | Saisir les décisions collectives décidées en séance (bornes par matière, crédits annuels) ; voir leur effet | SJ | É-15 | F-34 | PV_PROVISOIRE | Décisions collectives seulement (pas de décision individuelle, Q8) |
-| 4 | Déposer les éléments de délibération signés (référence + PDF) ; marquer la session délibérée | SJ | É-15 | F-34 | DELIBEREE | Dépôt obligatoire |
+| 4 | Déposer les éléments de délibération signés (référence + PDF) ; marquer la session délibérée | SJ | É-15 ; É-13 (« Délibérer », en-tête du suivi et liste des sessions, en attendant É-15 : sans dépôt) | F-34 | DELIBEREE | Dépôt obligatoire (à venir avec É-15) ; motif obligatoire |
 | 5 | Produire le PV définitif | RE | É-15, É-17 | F-36 | DELIBEREE | — |
-| 6 | Demander la publication avec un motif ; l'application annonce le nombre de résultats qui seront retenus, par motif | RE | É-13 | F-40 (E) | — (demande en attente) | Une seule demande en attente par session |
+| 6 | Demander la publication avec un motif ; l'application annonce le nombre de résultats qui seront retenus, par motif | RE | É-13 (suivi et liste des sessions) | F-40 (E) | — (demande en attente) | Une seule demande en attente par session |
 | 7 | Valider la publication (saisie de « PUBLIER ») ou refuser la demande avec un motif (la demande est close, jamais supprimée ; la session reste inchangée) | RF (V) | É-13 (liste des sessions et suivi) | F-40 (V) | PUBLIEE (validée) ; inchangé (refusée) | Demande en attente ; confirmation sensible ; retenues créées (RG-30) |
-| 8 | Après le délai des requêtes (W-08) : verrouiller ; une réouverture exige un motif | RE | É-13 | F-36 | VERROUILLEE | Délai des requêtes écoulé |
+| 8 | Après le délai des requêtes (W-08) : verrouiller (acquis créés) ; une réouverture exige un motif et annule les acquis de la session | RE | É-13 | F-36 | VERROUILLEE ; DELIBEREE (réouverture) | Délai des requêtes écoulé (non contrôlé à ce jour) |
 
 ### W-08 Requêtes
 

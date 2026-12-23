@@ -982,7 +982,10 @@
       "pvProvisoire": "Issue the provisional report",
       "publier": "Publish",
       "verrouiller": "Lock",
-      "rouvrir": "Reopen"
+      "rouvrir": "Reopen",
+      "deliberer": "Close deliberation",
+      "demanderPublication": "Request publication",
+      "refuserPublication": "Refuse publication"
     },
     "confirmations": {
       "effectif_one": "{{count}} student.",
@@ -1014,7 +1017,34 @@
         "consequences": "The session goes back to the “Deliberated” status. The acquired credits created when locking are cancelled with your reason; they will be created again at the next locking.",
         "bouton": "Reopen the session",
         "succes": "Session reopened."
-      }
+      },
+      "deliberer": {
+        "titre": "Close the deliberation?",
+        "consequences": "The jury meeting is closed: the session moves from the “Provisional report” status to the “Deliberated” status, with the results recalculated according to the jury decisions. The head of examinations can then request publication. This action is recorded in the audit log.",
+        "bouton": "Close the deliberation",
+        "succes": "Deliberation closed: the session is deliberated."
+      },
+      "demanderPublication": {
+        "titre": "Request publication?",
+        "consequences": "Your request and its reason are sent to the dean, who will publish the results or refuse the request with a reason. The session keeps its status and the results are not published yet. Only one request can be pending. This action is recorded in the audit log.",
+        "bouton": "Request publication",
+        "succes": "Publication request sent to the dean."
+      },
+      "refuserPublication": {
+        "titre": "Refuse the publication request?",
+        "consequences": "The request is closed as refused, with your reason, and stays visible in the audit log. The session keeps its status and nothing is published. The head of examinations can submit a new request. This action is recorded in the audit log.",
+        "bouton": "Refuse the request",
+        "succes": "Publication request refused."
+      },
+      "demande": {
+        "titre": "Request from the head of examinations",
+        "par": "Submitted on {{date}} by {{par}}.",
+        "motif": "Reason: {{motif}}",
+        "auteurInconnu": "an unknown account"
+      },
+      "retenuesEnCours": "Counting the withheld results…",
+      "aucuneRetenue": "No student will have their results withheld.",
+      "retenuesDetail": "Unpaid fees: {{nonPaye}}; unsettled payment extension: {{moratoire}}."
     },
     "raisons": {
       "etatRequis": "Only possible in the “{{requis}}” status (current status: “{{actuel}}”).",
@@ -1025,7 +1055,9 @@
       "delaiRequetes": "The period for requests runs until {{date}}.",
       "rattrapageApresPublication": "The resit session is created after the normal session has been published.",
       "aucunAdmis": "No student is admitted to the resit.",
-      "aVenir": "This action is not yet available in the application."
+      "aVenir": "This action is not yet available in the application.",
+      "demandeAbsente": "No publication request is pending: the head of examinations must first request publication.",
+      "demandeEnAttente": "A publication request has been pending since {{date}}: the dean must publish or refuse it."
     },
     "completude": {
       "generer": {

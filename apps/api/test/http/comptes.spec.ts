@@ -406,7 +406,7 @@ describe('É-20 rôles choisis de l’Agent CISI et dérogation du Doyen (F-53, 
       .set('Cookie', cookie)
       .send({ profil: 'AGENT_CISI', profils });
   const profilDe = (compte: { affectations: { profil: string }[] }, p: string) =>
-    compte.affectations.find((a) => a.profil === p) as Record<string, unknown> & { id: string };
+    compte.affectations.find((a) => a.profil === p) as unknown as Record<string, unknown> & { id: string };
 
   // Compte créé par l'API, mot de passe provisoire déjà changé, connecté : ses profils passent par le garde.
   async function compteConnecte(nom: string, profils: string[]) {

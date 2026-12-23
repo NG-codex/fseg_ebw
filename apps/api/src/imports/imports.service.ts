@@ -52,7 +52,7 @@ const DEFINITIONS: Record<TypeImportDisponible, { champs: ChampAttendu[]; altern
   ETUDIANTS: { champs: CHAMPS_ETUDIANTS, alternatives: ALTERNATIVES_NOMS, cle: 'imports.etudiants' },
   NOTES_TD: { champs: CHAMPS_NOTES_TD, alternatives: ALTERNATIVES_NOTES_TD, cle: 'imports.notesTd' },
   // Classeur de paramétrage : analysé feuille par feuille par ParametrageFichierService, sans colonnes attendues.
-  PARAMETRAGE: { champs: [], alternatives: [], cle: 'imports.parametrage' },
+  PARAMETRAGE: { champs: [], alternatives: [], cle: 'imports.parametrage' }, // i18n:ignorer (préfixe de colonnes, aucune colonne)
 };
 
 type Ligne = LigneAnalysee | LigneNotesTd;

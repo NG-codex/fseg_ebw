@@ -6,7 +6,7 @@
 | Style | Prettier (formatage), ESLint (règles recommandées TypeScript, React, sécurité) | `pnpm lint` |
 | Calcul exact | Aucune note, moyenne ou montant en `number` dans `packages/calcul` et les services de notes : `Decimal` seulement | Règle ESLint propre au projet (`fseg/decimal-obligatoire`) |
 | Dépendances entre modules | Celles du § 3.2 seulement ; `packages/calcul` n'importe ni Prisma, ni NestJS, ni le réseau | dependency-cruiser |
-| Textes | Aucun texte visible écrit en dur ; chaque clé présente en français et en anglais | Script `i18n:verifier` |
+| Textes | Aucun texte visible écrit en dur ; chaque clé présente en français et en anglais, sans texte vide ; toute clé écrite en toutes lettres dans le code (`t('…')`, `i18nKey`, `cle:`) présente dans les catalogues | Script `i18n:verifier` (`scripts/ci/verifier-i18n.mjs`) |
 | Droits | Chaque route porte `@Droit('F-xx', …)` et a un test d'habilitation | Script qui compare les routes, `habilitations.yaml` et les tests |
 | Secrets | Aucun mot de passe, clé ou jeton dans le dépôt | gitleaks sur tout l'historique (`scripts/ci/detecter-secrets.sh`, aussi `--index` avant un commit) |
 | Commits | `type(module): résumé` (`feat`, `fix`, `docs`, `test`, `refactor`, `chore`), module en minuscules sans accents | Commits et titre de chaque demande de fusion (`scripts/ci/verifier-commits.sh`) |
@@ -60,7 +60,7 @@ flowchart TB
 | Périmètre | — (indique ce qui existe déjà : `apps/api`, Dockerfiles, script `test:e2e`) | Toujours | < 1 min |
 | Qualité | Une erreur de lint ou de type, une dépendance interdite, une clé de traduction manquante, un secret dans l'historique, une dépendance de production à vulnérabilité haute ou critique, un commit ou un titre hors convention | Toujours | 2 min |
 | Tests du moteur, des contrats et de l'interface | Un test rouge ou une couverture sous le seuil fixé par le paquet (`pnpm test:unitaires`) | Toujours | 1 min |
-| Tests de l'API | Un test rouge, une route sans test d'habilitation, une migration qui ne s'applique pas | Dès que `apps/api` existe | 5 min |
+| Tests de l'API | Un test rouge, une route sans test d'habilitation, une migration qui ne s'applique pas, une base migrée qui diffère de `schema.prisma` (`db:verifier`) | Dès que `apps/api` existe | 5 min |
 | Documentation vivante | Un schéma, une route, une habilitation, un écran ou le déploiement modifiés sans la documentation correspondante ; parties générées non à jour | Toujours | 1 min |
 | Construction | Erreur de construction d'un paquet ou d'une image | Après les trois précédents | 3 min |
 | Analyse des images (Trivy) | Vulnérabilité critique ou haute corrigeable dans une image | `main` et étiquettes, dès qu'un Dockerfile existe | 2 min |

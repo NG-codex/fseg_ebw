@@ -108,6 +108,8 @@ jobs:
         run: bash scripts/ci/preparer-base-test.sh
       - name: Migrations
         run: pnpm run --if-present db:deploy
+      - name: Migrations conformes au schéma Prisma (aucun écart entre la base migrée et schema.prisma)
+        run: pnpm run --if-present db:verifier
       - name: Jeu fictif
         run: pnpm run --if-present db:seed
       - name: Jest (habilitations, services, seuils de couverture)

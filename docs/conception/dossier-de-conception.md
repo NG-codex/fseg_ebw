@@ -659,6 +659,7 @@ Les écrans sont conçus pour du personnel non informaticien qui saisit beaucoup
 - L'état de la session toujours affiché en en-tête ; les actions non permises dans cet état sont désactivées avec leur raison.
 - Toute action irréversible ou sensible (lever l'anonymat, publier, verrouiller) demande une confirmation qui rappelle ses conséquences.
 - Interface bilingue français / anglais : sélecteur FR | EN dans l'en-tête, bascule immédiate sans perte de saisie, langue mémorisée dans le compte ; tous les textes viennent de catalogues de traduction, aucun n'est écrit en dur. Couleurs sobres, contraste suffisant ; la couleur n'est jamais le seul porteur d'une information (un statut est aussi écrit).
+- Un profil s'écrit toujours en toutes lettres suivi de son code, « Responsable des examens (RE) », dans la langue choisie ; le libellé vient de `habilitations.yaml` (décision du 23/12/2026).
 - Fonctionne sur un écran d'ordinateur de bureau de 1366 × 768 pixels au minimum ; pas de version mobile en version 1.
 
 **Liste des écrans**

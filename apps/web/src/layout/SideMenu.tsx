@@ -8,7 +8,7 @@ import logoFaculte from '../assets/logo-fseg.png';
 import { Icon } from '../components/Icon';
 import { Ndop } from '../components/Ndop';
 import { useDroits } from '../droits/useDroits';
-import { localized } from '../i18n/formats';
+import { profilEnToutesLettres } from '../i18n/formats';
 import type { MenuEntry } from './menu';
 import { activeKey, sectionsMenu, visibleMenu } from './menuFilter';
 import { initiales, nomCourt } from './nomUtilisateur';
@@ -204,7 +204,7 @@ function Compte({ replie }: { replie: boolean }) {
                 <span className={classes.compteTexte}>
                   <span className={classes.compteNom}>{nom}</span>
                   <span className={classes.compteProfils}>
-                    {moi.profils.map((p) => localized(p.libelle, p.libelleEn)).join(', ')}
+                    {moi.profils.map((p) => profilEnToutesLettres(p.code, p.libelle, p.libelleEn)).join(', ')}
                   </span>
                 </span>
                 <Icon name="more_horiz" size={20} />

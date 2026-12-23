@@ -52,10 +52,11 @@ Interface branchée sur `GET/PATCH /etudiants`, `POST /etudiants/secours` et `PO
 - **Fiche** :
   - Le contrat n'a pas encore de schéma pour la fiche : le type `FicheEtudiant` de `apps/web/src/api/etudiants.ts` suit le service.
   - Il n'y a pas de photo ni de lien vers le dossier de préinscription, car la fiche ne les renvoie pas.
-  - Les onglets Paiements et Notes et résultats n'apparaissent que si le serveur les renvoie (F-14, F-60). Les résultats restent vides jusqu'à la session d'examen.
+  - Les onglets Paiements et Notes et résultats n'apparaissent que si le serveur les renvoie (F-14, F-60).
+  - L'onglet Notes et résultats (23/12/2026, DA-64) est servi par `GET /etudiants/{id}/resultats` (F-60 L) : par année et par session, les résultats de la dernière exécution du calcul (matières : TD, examen, note finale, note délibérée, crédits, résultat ; puis UE, semestre et année : moyenne, crédits, mention, résultat), les notes d'examen dont l'anonymat est levé, puis les notes de TD de l'année, versions courantes seulement. Une session sous retenue active (RG-30) porte le badge « Résultats retenus » et un bandeau (motif, reste dû) ; la fiche étant une consultation interne, les résultats retenus restent visibles avec le droit de suivre les retenues (F-62 L) et sont masqués sans lui (enseignant). L'enseignant ne voit que ses matières, sans les lignes d'UE, de semestre et d'année.
   - L'onglet Requêtes est servi par `GET /etudiants/{id}/requetes` (23/12/2026).
-  - L'historique montre l'origine, les inscriptions et la validation de secours, sans date de création.
-- **Blocage d'un matricule (F-69, RG-43)** et **historique des corrections (F-65)** : ils sont masqués, faute de routes.
+  - L'historique montre l'origine, les inscriptions et la validation de secours, sans date de création ; depuis le 23/12/2026 (DA-64), aussi les blocages et déblocages du matricule (F-69 L : motif, référence de la décision, auteur) et les corrections d'identité (F-65 L : demandée, validée ou refusée, champ, ancienne et nouvelle valeur, motif, auteur), lus dans leurs tables.
+- **Blocage d'un matricule (F-69, RG-43)** et **demande de correction (F-65)** : les boutons sont masqués, faute de routes d'écriture ; l'historique les montre dès qu'ils existent en base.
 - **Saisie de secours** :
   - Elle suit `SaisieSecoursSchema` : ni mention du diplôme, ni courriel, ni statut d'inscription.
   - Le matricule est contrôlé par `GET /etudiants?matricule=`.

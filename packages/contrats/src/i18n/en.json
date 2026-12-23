@@ -2414,7 +2414,32 @@
         "ABSENT": "Absent",
         "INCOMPLET": "Incomplete"
       },
-      "aVenir": "Marks and results will appear here once the first exam session has been calculated."
+      "aVenir": "Marks and results will appear here once the first exam session has been calculated.",
+      "notesTd": "TD marks {{annee}} · {{formation}}",
+      "types": {
+        "NORMALE": "regular session",
+        "RATTRAPAGE": "resit"
+      },
+      "execution": "Calculation {{reference}} of {{le}}",
+      "nonCalculee": "Session not calculated yet: exam marks only.",
+      "retenus": "Results withheld",
+      "retenue": {
+        "NON_PAYE": "Results withheld: university fees not fully paid ({{montant}} remaining). They appear on no published document.",
+        "MORATOIRE": "Results withheld: moratorium not settled ({{montant}} remaining). They appear on no published document."
+      },
+      "masques": "They are only visible with the right to follow withheld results.",
+      "noteDeliberee": "Deliberated mark",
+      "credits": "Credits earned",
+      "synthese": "UE, semester and year",
+      "moyenne": "Average",
+      "creditsAcquis": "Credits earned",
+      "mention": "Grade",
+      "niveaux": {
+        "UE": "UE",
+        "SEMESTRE": "Semester",
+        "ANNEE": "Year"
+      },
+      "absent": "Absent"
     },
     "historique": {
       "titre": "History of operations",
@@ -2424,7 +2449,23 @@
         "SECOURS": "Record created by an emergency entry (student ID {{matricule}})"
       },
       "inscription": "Administrative registration {{annee}}",
-      "secoursValide": "Emergency entry validated by the head of examinations"
+      "secoursValide": "Emergency entry validated by the head of examinations",
+      "par": "by {{nom}}",
+      "blocage": "Registration number blocked - reason: {{motif}} - decision: {{reference}}",
+      "deblocage": "Registration number unblocked - reason: {{motif}}",
+      "correctionDemandee": "Correction requested: {{champ}} \"{{ancienne}}\" to \"{{nouvelle}}\" - reason: {{motif}}",
+      "correctionValidee": "Correction validated: {{champ}} \"{{ancienne}}\" becomes \"{{nouvelle}}\"",
+      "correctionRejetee": "Correction rejected: {{champ}} \"{{ancienne}}\" to \"{{nouvelle}}\" - reason: {{motif}}",
+      "champs": {
+        "noms": "surname",
+        "prenoms": "first names",
+        "dateNaissance": "date of birth",
+        "lieuNaissance": "place of birth",
+        "sexe": "sex",
+        "nationalite": "nationality",
+        "region": "region of origin",
+        "departement": "division of origin"
+      }
     },
     "secours": {
       "titre": "Emergency entry of a student",

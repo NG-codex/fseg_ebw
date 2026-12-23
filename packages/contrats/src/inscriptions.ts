@@ -125,6 +125,17 @@ export const MoratoireSchema = z.object({
   valideLe: z.string().nullable(),
   motifValidation: z.string().nullable(),
   motifStatut: z.string().nullable(),
+  // Pièces jointes de la demande (É-25) : PDF ou images du dossier, consultées par le Doyen ; jamais supprimées.
+  piecesJointes: z.array(
+    z.object({
+      id: z.string(),
+      nomFichier: z.string(),
+      typeMime: z.string(),
+      taille: z.number().int(),
+      deposePar: z.string().nullable(),
+      deposeLe: z.string(),
+    }),
+  ),
   version: z.number().int(),
 });
 export type Moratoire = z.infer<typeof MoratoireSchema>;

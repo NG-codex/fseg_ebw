@@ -123,3 +123,73 @@ export const AcquisSchema = z.object({
   creeLe: z.string(),
 });
 export type Acquis = z.infer<typeof AcquisSchema>;
+
+// ─── Liste par niveau (É-22, `/parcours?niveau=`, F-58 L) ───
+
+// GET /parcours et GET /parcours/impression : niveau (code « L1 » ou identifiant) et année (l'année ouverte par défaut).
+export const ListeParcoursRequeteSchema = z.object({
+  niveau: z.string().trim().min(1).max(40).optional(),
+  annee: z.string().uuid().optional(),
+  langue: z.enum(['fr', 'en']).optional(), // impression : langue du document (celle de l'utilisateur par défaut)
+});
+export type ListeParcoursRequete = z.infer<typeof ListeParcoursRequeteSchema>;
+
+// État du programme d'une inscription : aucune ligne, lignes en attente de RE, validé (RG-19).
+export const EtatProgrammeSchema = z.enum(['A_GENERER', 'A_VALIDER', 'VALIDE']);
+export type EtatProgramme = z.infer<typeof EtatProgrammeSchema>;
+
+const NiveauParcoursSchema = z.object({
+  id: z.string(),
+  code: z.string(),
+  libelle: z.string(),
+  libelleEn: z.string().nullable(),
+});
+
+const EtudiantParcoursSchema = z.object({
+  inscriptionId: z.string(),
+  etudiantId: z.string(),
+  matricule: z.string(),
+  noms: z.string(),
+  prenoms: z.string(),
+  formation: z.string(), // « L1 SEG »
+  filiere: z.string(), // code de la filière (filtre)
+  specialite: z.string().nullable(),
+  etatProgramme: EtatProgrammeSchema,
+});
+
+export const ListeParcoursSchema = z.object({
+  annee: z.object({ id: z.string(), libelle: z.string() }),
+  niveaux: z.array(NiveauParcoursSchema), // niveaux de l'année (un onglet chacun), dans l'ordre du cycle
+  niveau: NiveauParcoursSchema.nullable(), // null : aucune formation dans l'année
+  compteurs: z.object({
+    redoublants: z.number().int(),
+    dettes: z.number().int(),
+    passages: z.number().int(),
+    aValider: z.number().int(), // programmes à valider parmi les redoublants et les dettes du niveau
+  }),
+  limitesDettes: z.object({ maxUe: z.number().int().nullable(), maxCredits: z.number().int().nullable() }), // RG-22
+  // 1. Redoublants inscrits à ce niveau (RG-19, RG-20, RG-25).
+  redoublants: z.array(
+    EtudiantParcoursSchema.extend({
+      redoublements: z.object({
+        nombre: z.number().int(),
+        maximum: z.number().int().nullable(),
+        depassement: z.boolean(),
+      }),
+      reprises: z.array(z.string()), // codes des matières reprises
+      dispensees: z.array(z.string()), // codes des matières dispensées (acquises)
+    }),
+  ),
+  // 2. Inscrits au niveau supérieur qui doivent des matières de ce niveau (RG-22).
+  dettes: z.array(EtudiantParcoursSchema.extend({ niveauInscription: z.string(), codes: z.array(z.string()) })),
+  // 3. Étudiants de ce niveau passés au niveau supérieur avec des dettes.
+  passages: z.array(
+    EtudiantParcoursSchema.extend({
+      niveauInscription: z.string(),
+      nombreDettes: z.number().int(),
+      ues: z.number().int(),
+      credits: z.string(), // crédits des dettes (décimal)
+    }),
+  ),
+});
+export type ListeParcours = z.infer<typeof ListeParcoursSchema>;

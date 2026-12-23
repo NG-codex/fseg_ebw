@@ -1,6 +1,21 @@
 // Inscriptions : inscription annuelle, reçus et situation financière (É-07), autorisations à composer (É-08) et
 // moratoires (É-25). Contrat de l'interface § 2.5.
-import { Body, Controller, Get, HttpCode, Module, Param, ParseUUIDPipe, Patch, Post, Query, Res } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Module,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Query,
+  Res,
+  UploadedFile,
+  UseInterceptors,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import type { Response } from 'express';
 import {
   AutorisationsRequeteSchema,
@@ -157,6 +172,33 @@ export class InscriptionsController {
     @Body(corps(DecisionMotiveeVersionneeSchema)) d: DecisionMotiveeVersionnee,
   ): Promise<Moratoire> {
     return this.moratoires.valider(id, d.motif, d.version);
+  }
+
+  // Pièce jointe de la demande (É-25) : PDF ou image (10 Mo au plus), déposée par la scolarité, jamais supprimée.
+  @Post('moratoires/:id/pieces-jointes')
+  @Droit('F-61', 'E')
+  @UseInterceptors(FileInterceptor('fichier', { limits: { fileSize: 10 * 1024 * 1024 } }))
+  deposerPieceJointe(
+    @Param('id', ParseUUIDPipe) id: string,
+    @UploadedFile() fichier: Express.Multer.File | undefined,
+  ): Promise<Moratoire> {
+    return this.moratoires.deposerPieceJointe(id, fichier);
+  }
+
+  // Consultation d'une pièce jointe (le Doyen avant sa décision, la scolarité) : affichée dans le navigateur.
+  @Get('moratoires/:id/pieces-jointes/:pieceId')
+  @Droit('F-61', 'L')
+  async lirePieceJointe(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('pieceId', ParseUUIDPipe) pieceId: string,
+    @Res() res: Response,
+  ): Promise<void> {
+    const p = await this.moratoires.lirePieceJointe(id, pieceId);
+    res
+      .type(p.typeMime)
+      .setHeader('Content-Disposition', `inline; filename*=UTF-8''${encodeURIComponent(p.nomFichier)}`)
+      .setHeader('X-Content-Type-Options', 'nosniff')
+      .send(p.contenu);
   }
 
   // Pièces du dossier de moratoire (RG-61) : lues par qui crée ou décide, paramétrées par la scolarité (F-80).

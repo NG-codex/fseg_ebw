@@ -56,7 +56,9 @@ Filtres dans chaque onglet : filière, spécialité, état du programme. Boutons
 ## Réalisation (I1-12)
 - Routes : `GET /inscriptions/{id}/programme` (F-58 L), `POST /inscriptions/{id}/programme/generer` et `POST /programmes/generer` (F-58 E), `POST /inscriptions/{id}/programme/lignes` (dette, F-58 E), `POST /lignes-programme/{id}/retirer` (mode ANNULER ou DISPENSER, F-58 E), `POST /inscriptions/{id}/programme/valider` et `/rouvrir` (F-58 V) ; `GET /etudiants/{id}/acquis` (F-60 L), `POST /etudiants/{id}/acquis` (F-59 E), `POST /acquis/{id}/valider` et `/annuler` (F-59 V).
 - Chaque ligne porte son niveau (regroupement par niveau de la fiche), l'acquis qui justifie une dispense, la note de TD reportée et, pour une dette, la référence du PV ; le programme porte le nombre de redoublements au même niveau et l'alerte RG-25.
-- Non livrés : liste `/parcours?niveau=` et son impression ; import des acquis historiques (É-05) ; validation groupée en un appel (un appel par programme). Voir le journal du 12/12/2026.
+- Non livrés : validation groupée en un appel (un appel par programme). Voir le journal du 12/12/2026.
+- **Liste `/parcours?niveau=` et son impression (23/12/2026)** : `GET /parcours?niveau=<code ou id>&annee=` (F-58 L ; sans niveau, le premier de l'année ; niveau inconnu : 404) renvoie les niveaux de l'année, les compteurs (redoublants, dettes, passages, programmes à valider), les limites des dettes du jeu de règles (RG-22) et les trois sections, sans aucune note : (1) redoublants inscrits à ce niveau : matières reprises (lignes REPRISE ni annulées ni dispensées), matières dispensées, nombre de redoublements (inscriptions antérieures au même niveau) avec l'alerte RG-25 au-delà de `redoublementsMax`, état du programme (`À générer` sans ligne, `À valider`, `Validé`) ; (2) dettes dans ce niveau : inscriptions de l'année qui ont une ligne DETTE non annulée sur une matière de ce niveau, avec les seuls codes de ce niveau ; (3) passages conditionnels vers le niveau supérieur : inscrits PASSAGE_CONDITIONNEL d'un niveau supérieur du même cycle venus de ce niveau (niveau de leur dernière inscription antérieure, à défaut le niveau immédiatement inférieur du cycle : choix provisoire), avec le nombre, les UE et les crédits de leurs dettes. `GET /parcours/impression?niveau=&annee=&langue=` (F-58 L) rend la même liste en PDF A4 paysage (gabarit commun des listes, en-tête et pied de l'établissement en vigueur, DA-78), non archivé.
+- **Import des acquis historiques (23/12/2026)** : par É-05, type `ACQUIS_HISTORIQUES` (F-59 E) ; chaque acquis importé est « en attente de validation » et se valide ou s'annule ici, un par un, par le responsable des examens (F-59 V).
 
 ## Réalisation de l'interface (12/12/2026)
 
@@ -73,7 +75,7 @@ L'écran s'ouvre sur `/etudiants/:id/parcours?inscription=<id>`.
 
 Écarts avec la fiche et les maquettes V25, V26 et V53 :
 
-- **Vue par niveau (V25, V53, `/parcours`)** : elle n'est pas réalisée en phase 1, car le serveur n'a ni liste par niveau ni validation groupée. La génération groupée `POST /programmes/generer` existe mais n'est pas encore proposée.
+- **Vue par niveau (V25, V53, `/parcours`)** : réalisée le 23/12/2026 (menu Scolarité, F-58) : un onglet par niveau qui a au moins une formation dans l'année, trois tableaux titrés avec leur effectif, lien de chaque ligne vers la fiche du parcours, bouton « Imprimer la liste du niveau » (PDF). Écarts : les compteurs sont dans la phrase sous le titre et l'effectif de chaque tableau, pas dans le libellé des onglets ; filtres filière et état du programme seulement (pas de spécialité) ; ni « Générer les programmes du niveau » (`POST /programmes/generer` travaille par formation ou par année) ni « Valider les programmes du niveau » (pas de validation groupée au serveur, critère 8).
 - **Historique du programme** : il est retiré, faute de route.
 - **Validation** : elle est envoyée sans motif, car la route n'en prend pas. La réouverture exige un motif.
 - **Acquis** :
@@ -83,5 +85,5 @@ L'écran s'ouvre sur `/etudiants/:id/parcours?inscription=<id>`.
 
 Pièces manquantes côté serveur :
 
-- liste par niveau, validation groupée et historique du programme ;
+- validation groupée et historique du programme ;
 - UE de la matière acquise et limite des dettes dans le programme.

@@ -1497,10 +1497,31 @@ model Moratoire {
   statutLe          DateTime?       @map("statut_le")
   version           Int             @default(1) // invariant 10 : 409 VERSION_PERIMEE sur une version périmée
   creeLe            DateTime        @default(now()) @map("cree_le")
+  piecesJointes     PieceJointeMoratoire[] // dossier joint à la demande (É-25), jamais supprimé
 
   // Une décision du Doyen (moratoire ancien) peut viser plusieurs étudiants, mais une seule fois chacun.
   @@unique([inscriptionId, referenceDecision])
   @@map("moratoire")
+}
+
+// Pièce jointe d'une demande de moratoire (É-25, F-61) : PDF ou image du dossier papier, déposée par la scolarité,
+// consultée par le responsable de la faculté avant sa décision. Rangée sous CHEMIN_STOCKAGE/moratoires/ sous un nom
+// aléatoire (jamais le nom d'origine), avec son empreinte SHA-256. Jamais supprimée (C10) : une pièce erronée se
+// complète par une nouvelle pièce.
+model PieceJointeMoratoire {
+  id            String    @id @default(uuid())
+  moratoireId   String    @map("moratoire_id")
+  moratoire     Moratoire @relation(fields: [moratoireId], references: [id])
+  nomFichier    String    @map("nom_fichier") // nom d'origine, affiché seulement
+  typeMime      String    @map("type_mime") // application/pdf, image/png ou image/jpeg, reconnu au contenu du fichier
+  taille        Int // octets
+  fichierChemin String    @map("fichier_chemin")
+  empreinte     String // SHA-256 du fichier
+  deposeParId   String    @map("depose_par_id")
+  deposeLe      DateTime  @default(now()) @map("depose_le")
+
+  @@index([moratoireId])
+  @@map("piece_jointe_moratoire")
 }
 
 // Pièces du dossier de moratoire (RG-61, F-80) : liste fixe paramétrée par la scolarité, cochée à chaque demande.

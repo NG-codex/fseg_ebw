@@ -89,7 +89,8 @@ export class EditionsController {
     ApercuService,
     NavigateurPdf,
   ],
-  // Fin de saisie d'une épreuve (évaluations) et aperçu rendu de l'établissement.
-  exports: [EditionsService, ApercuService],
+  // Fin de saisie d'une épreuve (évaluations), aperçu rendu de l'établissement et navigateur partagé (un seul Chromium,
+  // liste des parcours d'É-22).
+  exports: [EditionsService, ApercuService, NavigateurPdf],
 })
 export class EditionsModule {}

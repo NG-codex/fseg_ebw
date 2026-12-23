@@ -97,6 +97,13 @@ export const SCREEN_ROUTES: readonly ScreenRoute[] = [
     Page: page(e06, 'PageEtudiants'),
   },
   {
+    path: '/parcours',
+    ecran: 'É-22',
+    phase: 1,
+    fonctions: ['F-58'],
+    Page: page(e22, 'PageListeParcours'),
+  },
+  {
     path: '/etudiants/:id/parcours',
     ecran: 'É-22',
     phase: 1,

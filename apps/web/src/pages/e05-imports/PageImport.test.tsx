@@ -56,6 +56,58 @@ describe('É-05 Imports', { timeout: 30_000 }, () => {
     expect(screen.getByRole('radio', { name: "Étudiants de l'ancienne application" })).toBeChecked();
   });
 
+  it('offers the historical credits import with F-59 E (?type=acquis); the preview shows year, code, mark and report', async () => {
+    expect(typeDepuisUrl('acquis')).toBe('ACQUIS_HISTORIQUES');
+    const acquis = {
+      niveau: 'MATIERE',
+      code: 'ECO101',
+      anneeLibelle: '2024-2025',
+      noteFinale: '12.5',
+      creditsAcquis: null,
+      referencePv: 'PV-2025-L1-07',
+    };
+    mockApi({
+      'GET /moi': testMoi({ 'F-59': ['E', 'L'] }),
+      [`GET /imports/${LOT}`]: lot(1, {
+        id: LOT,
+        type: 'ACQUIS_HISTORIQUES',
+        nomFichier: 'acquis_2024.xlsx',
+        statut: 'ANALYSE',
+        valideLe: null,
+        lignes: 1,
+        acceptees: 1,
+        rejetees: 0,
+        champsAttendus: [
+          { champ: 'code', obligatoire: true, libelle: 'CODE' },
+          { champ: 'referencePv', obligatoire: true, libelle: 'RÉFÉRENCE DU PV' },
+        ],
+        details: [
+          {
+            ligne: 2,
+            statut: 'ACCEPTEE',
+            apercu: {
+              matricule: '24EM0001A',
+              noms: 'ABENA',
+              prenoms: 'Marie',
+              dateNaissance: null,
+              niveau: null,
+              specialite: null,
+              acquis,
+            },
+            motifs: [],
+            avertissements: [],
+            differences: [],
+          },
+        ],
+      }),
+    });
+    renderWithProviders(<PageImport />, { url: `/imports/nouveau?type=acquis&lot=${LOT}` });
+    expect(await screen.findByText('acquis_2024.xlsx')).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Acquis historiques' })).toBeChecked();
+    expect(await screen.findByText('ECO101')).toBeInTheDocument();
+    expect(screen.getByText('PV-2025-L1-07')).toBeInTheDocument();
+  });
+
   it('history: lists the batches with their status and filters by type from the URL', async () => {
     const spy = mockApi({
       'GET /moi': testMoi({ 'F-07': ['E', 'L'] }),

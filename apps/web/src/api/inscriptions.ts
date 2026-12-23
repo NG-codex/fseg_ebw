@@ -16,7 +16,7 @@ import type {
 } from '@fseg/contrats';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { actif } from '../apercu/apercu';
-import { api, saveFile } from './client';
+import { API_PREFIX, api, saveFile } from './client';
 
 export type StatutMoratoire = Moratoire['statut'];
 
@@ -161,6 +161,23 @@ export function useAnnulerMoratoire() {
     onSuccess: () => client.invalidateQueries({ queryKey: inscriptionsKeys.all }),
   });
 }
+
+/** `POST /moratoires/{id}/pieces-jointes` (F-61 E): PDF or image of the paper file, never deleted (É-25). */
+export function useDeposerPieceJointe() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, fichier }: { id: string; fichier: File }) => {
+      const form = new FormData();
+      form.append('fichier', fichier, fichier.name);
+      return api.post<Moratoire>(`/moratoires/${id}/pieces-jointes`, form);
+    },
+    onSuccess: () => client.invalidateQueries({ queryKey: inscriptionsKeys.all }),
+  });
+}
+
+/** Address of an attached document (`GET /moratoires/{id}/pieces-jointes/{pieceId}`, F-61 L), opened in a new tab. */
+export const urlPieceJointe = (moratoireId: string, pieceId: string) =>
+  `${API_PREFIX}/moratoires/${moratoireId}/pieces-jointes/${pieceId}`;
 
 /** `GET /moratoires/pieces` (F-61 L): documents of the moratorium file, set by the registry (RG-61). */
 export function usePiecesMoratoire(enabled = true) {

@@ -92,7 +92,9 @@
       "sessionPubliee": "Les résultats de cette session sont déjà publiés : un moratoire n'y a plus d'effet.",
       "pieceInconnue": "Une des pièces cochées n'existe pas ou n'est plus utilisée : rechargez la liste des pièces.",
       "demandeExistante": "Cet étudiant a déjà une demande en cours ou un moratoire actif pour cette session.",
-      "echeancePassee": "L'échéance de ce moratoire est passée : il ne peut plus être validé. Refusez-le, puis enregistrez une nouvelle demande."
+      "echeancePassee": "L'échéance de ce moratoire est passée : il ne peut plus être validé. Refusez-le, puis enregistrez une nouvelle demande.",
+      "pieceJointeFormat": "Le fichier doit être un PDF ou une image (PNG ou JPEG).",
+      "pieceJointeFermee": "Cette demande est close (refusée, annulée, expirée ou régularisée) : on n'y joint plus de pièce."
     },
     "autorisations": {
       "sansJeuRegles": "Aucun jeu de règles validé pour cette année : les seuils ne sont pas définis.",
@@ -136,7 +138,11 @@
         "matiereAcquise": "L'étudiant {{matricule}} a déjà acquis cette matière.",
         "sansNote": "Aucune note sur cette ligne : rien n'est importé pour cet étudiant.",
         "notesInchangees": "Notes identiques à celles déjà enregistrées.",
-        "noteIncomplete": "Ligne incomplète : la note de TD sera calculée quand les deux notes seront saisies."
+        "noteIncomplete": "Ligne incomplète : la note de TD sera calculée quand les deux notes seront saisies.",
+        "matriculeInconnu": "Aucun étudiant ne porte le matricule {{matricule}}.",
+        "niveauAcquis": "Le niveau « {{valeur}} » n'est pas reconnu : saisissez UE ou MATIERE.",
+        "acquisDouble": "L'acquis {{code}} de l'étudiant {{matricule}} apparaît déjà à la ligne {{premiere}}.",
+        "valeurInvalide": "La valeur de la colonne « {{champ}} » n'est pas valide."
       },
       "toutOuRien": "Le fichier contient {{rejetees}} ligne(s) rejetée(s) : corrigez-les puis importez de nouveau. Rien n'a été écrit."
     },
@@ -488,6 +494,20 @@
         "codeMatiere": "CODE MATIÈRE",
         "annee": "ANNÉE",
         "controle": "CONTRÔLE"
+      }
+    },
+    "acquis": {
+      "feuille": "Acquis historiques",
+      "colonnes": {
+        "matricule": "MATRICULE",
+        "nomsPrenoms": "NOMS ET PRÉNOMS",
+        "anneeLibelle": "ANNÉE D'ACQUISITION",
+        "niveau": "NIVEAU (UE ou MATIERE)",
+        "code": "CODE",
+        "noteFinale": "NOTE RETENUE",
+        "noteTd": "NOTE TD",
+        "creditsAcquis": "CRÉDITS",
+        "referencePv": "RÉFÉRENCE DU PV"
       }
     }
   },
@@ -905,6 +925,26 @@
       "nonAutorises": "dont non autorisés à composer : {{n}}",
       "presents": "Nombre de présents : ________",
       "surveillant": "Surveillant {{n}} (nom et signature)"
+    },
+    "parcoursNiveau": {
+      "type": "Liste des parcours par niveau",
+      "titre": "Redoublants et dettes : {{niveau}}",
+      "sections": {
+        "redoublants": "Redoublants du niveau",
+        "dettes": "Dettes dans ce niveau (inscrits au niveau supérieur)",
+        "passages": "Passages conditionnels vers le niveau supérieur"
+      },
+      "colonnes": {
+        "redoublements": "Redoublements",
+        "reprises": "Matières reprises",
+        "dispensees": "Matières dispensées",
+        "etat": "Programme",
+        "codesDus": "Matières dues de ce niveau",
+        "nombreDettes": "Dettes",
+        "creditsDettes": "Crédits des dettes"
+      },
+      "depassement": "{{n}} (au-delà du maximum : {{max}})",
+      "limites": "Limite des dettes (RG-22) : {{ue}} UE, {{credits}} crédits."
     }
   },
   "notesTd": {
@@ -2314,7 +2354,8 @@
     "types": {
       "ETUDIANTS": "Étudiants de l'ancienne application",
       "NOTES_TD": "Notes de TD",
-      "PARAMETRAGE": "Paramétrage"
+      "PARAMETRAGE": "Paramétrage",
+      "ACQUIS_HISTORIQUES": "Acquis historiques"
     },
     "etapes": {
       "aria": "Étapes de l'assistant d'import",
@@ -2404,7 +2445,8 @@
     "apres": {
       "ETUDIANTS": "Voir les étudiants",
       "NOTES_TD": "Voir les notes de TD",
-      "PARAMETRAGE": "Voir le paramétrage"
+      "PARAMETRAGE": "Voir le paramétrage",
+      "ACQUIS_HISTORIQUES": "Voir les parcours"
     },
     "historique": {
       "titre": "Historique des imports",
@@ -3066,6 +3108,50 @@
   },
   "e22": {
     "titre": "Parcours et programme",
+    "liste": {
+      "titre": "Parcours par niveau",
+      "sousTitre": "{{niveau}}, {{annee}} : {{redoublants}} redoublant(s), {{dettes}} étudiant(s) en dette, {{aValider}} programme(s) à valider.",
+      "niveaux": "Niveaux de l'année",
+      "aucunNiveau": "Aucune formation n'est ouverte dans l'année choisie.",
+      "imprimer": "Imprimer la liste du niveau",
+      "effectif_one": "{{count}} étudiant",
+      "effectif_other": "{{count}} étudiants",
+      "effectifLimites_one": "{{count}} étudiant · limite des dettes : {{ue}} UE, {{credits}} crédits",
+      "effectifLimites_other": "{{count}} étudiants · limite des dettes : {{ue}} UE, {{credits}} crédits",
+      "depassement": "{{n}} (au-delà de {{max}})",
+      "filtres": {
+        "filiere": "Filière",
+        "etat": "État du programme",
+        "toutes": "Toutes",
+        "tous": "Tous"
+      },
+      "sections": {
+        "redoublants": {
+          "titre": "Redoublants du niveau",
+          "vide": "Aucun redoublant inscrit à ce niveau."
+        },
+        "dettes": {
+          "titre": "Dettes dans ce niveau",
+          "vide": "Aucun étudiant du niveau supérieur ne doit de matière de ce niveau."
+        },
+        "passages": {
+          "titre": "Passages conditionnels vers le niveau supérieur",
+          "vide": "Aucun étudiant de ce niveau n'est passé au niveau supérieur avec des dettes."
+        }
+      },
+      "colonnes": {
+        "matricule": "Matricule",
+        "nom": "Nom et prénoms",
+        "formation": "Formation",
+        "redoublements": "Redoublements",
+        "reprises": "Matières reprises",
+        "dispensees": "Matières dispensées",
+        "codesDus": "Matières dues de ce niveau",
+        "nombreDettes": "Dettes",
+        "creditsDettes": "Crédits des dettes",
+        "etat": "Programme"
+      }
+    },
     "etats": {
       "A_GENERER": "À générer",
       "A_VALIDER": "À valider",
@@ -3384,6 +3470,13 @@
       "libelle": "Libellé",
       "libelleEn": "Libellé en anglais",
       "ajouter": "Ajouter"
+    },
+    "piecesJointes": {
+      "titre": "Pièces jointes (PDF ou images du dossier)",
+      "aucune": "Aucune pièce jointe.",
+      "ajouter": "Joindre un fichier",
+      "deposee": "déposée par {{nom}} le {{date}}",
+      "tropVolumineux": "Le fichier {{nom}} dépasse 10 Mo."
     }
   },
   "e09": {

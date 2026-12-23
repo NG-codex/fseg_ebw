@@ -64,7 +64,8 @@ Interface branchée sur les routes `/api/v1/imports` (contrat `LotImportVue`) ; 
 
 Écarts avec la fiche et la maquette V19 :
 
-- **Types proposés** : seuls « Étudiants – reprise » (F-07) et « Notes de TD » (F-17) sont proposés. Le serveur ne sert pas encore d'import de maquette ni d'acquis historiques. Le paramétrage par fichier (PARAMETRAGE) se dépose depuis É-27 ; l'historique liste aussi ses lots.
+- **Types proposés** : « Étudiants – reprise » (F-07), « Notes de TD » (F-17) et, depuis le 23/12/2026, « Acquis historiques » (F-59, voir ci-dessous). Le serveur ne sert pas encore d'import de maquette. Le paramétrage par fichier (PARAMETRAGE) se dépose depuis É-27 ; l'historique liste aussi ses lots.
+- **Acquis historiques (23/12/2026)** : colonnes reconnues MATRICULE, NOMS ET PRÉNOMS (lecture seule), ANNÉE D'ACQUISITION, NIVEAU (UE ou MATIERE), CODE, NOTE RETENUE, NOTE TD et CRÉDITS (facultatifs), RÉFÉRENCE DU PV ; aperçu par ligne (année, niveau, code, note, référence du PV). Mêmes contrôles que la saisie à l'écran d'É-22 ; matricule inconnu, acquis déjà présent et doublon du fichier rejetés avec leur motif. Import partiel (les lignes rejetées restent dans le rapport des rejets) ; chaque acquis importé attend la validation du responsable des examens dans le parcours de l'étudiant. Adresse : `/imports/nouveau?type=ACQUIS_HISTORIQUES` (alias `acquis`) ; après l'import, « Voir les parcours » ouvre `/parcours`.
 - **Notes de TD** : le serveur attend la **matière** (`matiere`), pas une session. Le modèle téléchargé est pré-rempli pour la matière choisie.
 - **Fichier** : une seule feuille est lue. Il n'y a ni choix de feuille ni lecture de plusieurs feuilles, et le serveur ne renvoie pas la taille du fichier. La limite de 10 Mo est contrôlée avant l'envoi.
 - **Correspondance des colonnes** : elle est envoyée en entier, par numéro de colonne (`{ correspondance: { "0": "matricule", … } }`). Une colonne laissée vide est ignorée.
@@ -72,5 +73,5 @@ Interface branchée sur les routes `/api/v1/imports` (contrat `LotImportVue`) ; 
 
 Pièces manquantes côté serveur :
 
-- import des maquettes et des acquis historiques ;
+- import des maquettes ;
 - pagination de `GET /imports`.

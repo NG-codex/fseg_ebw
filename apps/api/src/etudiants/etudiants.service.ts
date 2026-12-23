@@ -3,7 +3,13 @@
 // voit que les étudiants dont le programme porte une de ses matières (périmètre « matieres », RG-40, RG-19).
 // L'identité n'est jamais modifiée ici (invariant 13, RG-35) ; le matricule jamais.
 import { Injectable } from '@nestjs/common';
-import type { CoordonneesEtudiant, EtudiantsRequete, LigneEtudiant, SaisieSecours } from '@fseg/contrats';
+import type {
+  CoordonneesEtudiant,
+  EtudiantsRequete,
+  LigneEtudiant,
+  RequeteEtudiant,
+  SaisieSecours,
+} from '@fseg/contrats';
 import type { Prisma } from '../generated/prisma/client.js';
 import { AuditService } from '../audit/audit.service.js';
 import { contexteCourant } from '../commun/contexte.js';
@@ -242,6 +248,36 @@ export class EtudiantsService {
       // Notes et résultats : arrivent avec la session d'examen (incrément 2) ; visibles avec F-60.
       resultats: voitNotes ? [] : null,
     };
+  }
+
+  // Requêtes de l'étudiant (F-39 L, onglet Requêtes de la fiche, DA-55), toutes sessions, les plus récentes d'abord.
+  async requetes(id: string): Promise<RequeteEtudiant[]> {
+    if (!(await this.prisma.client.etudiant.count({ where: { id } }))) throw erreurs.introuvable({ objet: 'Etudiant' });
+    const lignes = await this.prisma.client.requete.findMany({
+      where: { inscription: { etudiantId: id } },
+      include: { session: { include: { annee: true } } },
+      orderBy: { recueLe: 'desc' },
+    });
+    const matieres = new Map(
+      (
+        await this.prisma.client.matiere.findMany({
+          where: { id: { in: [...new Set(lignes.map((l) => l.matiereId))] } },
+          select: { id: true, code: true, intitule: true },
+        })
+      ).map((m) => [m.id, { code: m.code, intitule: m.intitule }]),
+    );
+    return lignes.map((l) => ({
+      id: l.id,
+      annee: l.session.annee.libelle,
+      semestre: l.session.semestre,
+      typeSession: l.session.type,
+      matiere: matieres.get(l.matiereId) ?? null,
+      motif: l.motif,
+      statut: l.statut,
+      decisionMotif: l.decisionMotif,
+      recueLe: l.recueLe.toISOString(),
+      traiteeLe: l.traiteeLe?.toISOString() ?? null,
+    }));
   }
 
   // Coordonnées (F-08) : version vérifiée (invariant 10), ancienne et nouvelle valeur au journal.

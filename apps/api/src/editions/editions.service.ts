@@ -363,12 +363,16 @@ export class EditionsService implements OnModuleInit {
   // GET /editions?auteur=moi&limite=10 : les éditions de l'auteur, ou celles que le compte peut consulter (fonction
   // de lecture du type, dans son périmètre) : les plus récentes d'abord, lues par lots bornés et filtrées comme
   // GET /editions/{id}.
-  async lister(r: { auteur?: 'moi'; limite: number }): Promise<Edition[]> {
+  // Avec ?etudiant= : les documents de cet étudiant (reçus de ses paiements, certificats et relevés de ses
+  // inscriptions ; onglet Documents de la fiche, É-06, DA-55), dans les mêmes limites de lecture.
+  async lister(r: { auteur?: 'moi'; etudiant?: string; limite: number }): Promise<Edition[]> {
     const types = (Object.keys(TYPES) as TypeEditionDisponible[]).filter((t) =>
       this.peut(fonctionLecture(TYPES[t]), 'L'),
     );
-    const where: Prisma.DocumentEditeWhereInput =
-      r.auteur === 'moi' ? { editeParId: contexteCourant()!.utilisateurId! } : { type: { in: types } };
+    const where: Prisma.DocumentEditeWhereInput = {
+      ...(r.auteur === 'moi' ? { editeParId: contexteCourant()!.utilisateurId! } : { type: { in: types } }),
+      ...(r.etudiant ? await this.documentsEtudiant(r.etudiant) : {}),
+    };
     const lecture: LecturePerimetre = { verdicts: new Map() };
     const retenus: DocumentAvecEtablissement[] = [];
     for (let saut = 0; retenus.length < r.limite && saut < LECTURE_MAX; saut += LOT) {
@@ -384,6 +388,20 @@ export class EditionsService implements OnModuleInit {
       if (lot.length < LOT) break;
     }
     return Promise.all(retenus.map((d) => this.vue(d)));
+  }
+
+  // Filtre des documents d'un étudiant : paramètre `paiement` (reçu) ou `inscription` (certificat, relevé).
+  private async documentsEtudiant(etudiantId: string): Promise<Prisma.DocumentEditeWhereInput> {
+    const inscriptions = await this.prisma.client.inscription.findMany({
+      where: { etudiantId },
+      select: { id: true, paiements: { select: { id: true } } },
+    });
+    const parInscription = inscriptions.map((i) => ({ parametres: { path: ['inscription'], equals: i.id } }));
+    const parPaiement = inscriptions.flatMap((i) =>
+      i.paiements.map((p) => ({ type: 'RECU_PAIEMENT' as const, parametres: { path: ['paiement'], equals: p.id } })),
+    );
+    const ou = [...parInscription, ...parPaiement];
+    return ou.length ? { OR: ou } : { id: { in: [] } };
   }
 
   // GET /editions/{id}/fichier : le fichier produit ; 409 tant que la tâche ne l'a pas écrit.

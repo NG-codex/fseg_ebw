@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { StatusBadge } from '../../components/StatusBadge';
 import { useDroits } from '../../droits/useDroits';
 import { formatAmount, formatDate } from '../../i18n/formats';
+import { LienFicheEtudiant } from '../e06-etudiants/LienFicheEtudiant';
 import { NomEtudiant } from '../e06-etudiants/NomEtudiant';
 import classes from './E25.module.css';
 import { TON_MORATOIRE } from './statuts';
@@ -31,7 +32,9 @@ export function useColonnesMoratoires(onValider: (m: Moratoire) => void): Column
       cell: ({ row }) => (
         <span className={classes.deuxLignes}>
           <span className={classes.nowrap}>
-            <NomEtudiant noms={row.original.noms} prenoms={row.original.prenoms} abrege />
+            <LienFicheEtudiant matricule={row.original.matricule}>
+              <NomEtudiant noms={row.original.noms} prenoms={row.original.prenoms} abrege />
+            </LienFicheEtudiant>
           </span>
           <span className={classes.secondary}>{row.original.formation}</span>
         </span>

@@ -1,5 +1,6 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import type { TFunction } from 'i18next';
+import { LienFicheEtudiant } from '../e06-etudiants/LienFicheEtudiant';
 import { NomEtudiant } from './NomEtudiant';
 import classes from './resultats.module.css';
 
@@ -19,7 +20,11 @@ export function colonnesEtudiant<T extends Etudiant>(t: TFunction): ColumnDef<T,
       id: 'noms',
       header: t('e14.colonnes.noms'),
       accessorFn: (l) => l.nomsPrenoms,
-      cell: ({ row: { original: l } }) => <NomEtudiant nomsPrenoms={l.nomsPrenoms} retenue={l.retenue} />,
+      cell: ({ row: { original: l } }) => (
+        <LienFicheEtudiant matricule={l.matricule}>
+          <NomEtudiant nomsPrenoms={l.nomsPrenoms} retenue={l.retenue} />
+        </LienFicheEtudiant>
+      ),
     },
   ];
 }

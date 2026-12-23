@@ -11,6 +11,8 @@ import { useUrlModal } from '../../components/useUrlModal';
 import { useDroits } from '../../droits/useDroits';
 import { formatAmount } from '../../i18n/formats';
 import { PageHeader } from '../../layout/PageHeader';
+import { FicheDepuisEcran } from '../e06-etudiants/FicheDepuisEcran';
+import { PARAM_FICHE } from '../e06-etudiants/useFicheParMatricule';
 import { AucuneSelection } from './AucuneSelection';
 import type { OngletRecus } from './CarteRecus';
 import { DetailRecu } from './DetailRecu';
@@ -38,6 +40,7 @@ export function PageInscriptions() {
   const nouveau = useUrlModal('nouveau');
   const detail = useUrlModal('detail');
   const documentOuvert = useUrlModal('document');
+  const fiche = useUrlModal(PARAM_FICHE);
   const [highlighted, setHighlighted] = useState<string | null>(null);
   const { data: situation, isLoading, error } = useInscription(id);
 
@@ -60,6 +63,15 @@ export function PageInscriptions() {
 
   const actions = situation && (
     <>
+      {can('F-09') && (
+        <Button
+          variant="default"
+          leftSection={<Icon name="badge" size={18} />}
+          onClick={() => fiche.open(situation.matricule)}
+        >
+          {t('e07.actions.fiche')}
+        </Button>
+      )}
       {can('F-61') && (
         <Button
           variant="default"
@@ -135,6 +147,7 @@ export function PageInscriptions() {
           onImprimer={canDocuments ? () => documentOuvert.open(`recu-${paiementOuvert.id}`) : undefined}
         />
       )}
+      <FicheDepuisEcran />
       {document && (
         <FenetreDocument
           key={documentOuvert.value}

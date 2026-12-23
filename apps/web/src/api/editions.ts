@@ -57,6 +57,15 @@ export function useMesEditions() {
   });
 }
 
+/** `GET /editions?etudiant=` (F-44 L): documents produced for one student (receipts, certificates, transcripts). */
+export function useDocumentsEtudiant(etudiantId: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: ['editions', 'etudiant', etudiantId] as const,
+    queryFn: () => api.get<Edition[]>('/editions', { params: { etudiant: etudiantId, limite: 50 } }),
+    enabled: actif(!!etudiantId && enabled),
+  });
+}
+
 /** `POST /editions` (right of the type, F-44 E): 202 with the edition and its deferred task. */
 export function useLancerEdition() {
   const client = useQueryClient();

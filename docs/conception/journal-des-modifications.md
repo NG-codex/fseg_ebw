@@ -13,6 +13,11 @@ Format d'une entrée :
 - Décision : DA-xx (si une décision d'architecture est prise ou modifiée).
 ```
 
+## 2026-12-23 - É-25 : l'étudiant choisi dans la recherche du moratoire est gardé (I1-07 ; É-25 ; F-61)
+- Quoi : dans la fenêtre « Nouvelle demande de moratoire », le champ Étudiant signale aussi le libellé de l'option qui vient d'être choisie ; ce signal effaçait l'inscription choisie et l'enregistrement était refusé (« champ obligatoire »). Le libellé déjà retenu est désormais ignoré, comme dans la fenêtre des requêtes d'É-16. Test ajouté : recherche, choix, enregistrement.
+- Pourquoi : anomalie relevée le 23/12/2026 pendant la réalisation d'É-16 ; la demande ne fonctionnait que depuis É-07 (étudiant prérempli).
+- Sections du dossier mises à jour : aucune : détail d'implémentation.
+
 ## 2026-12-23 - Requêtes et notifications protégées contre la suppression physique (C10, invariant 1)
 - Quoi : migration `20261223700000_requetes_sans_suppression` qui retire DELETE et TRUNCATE au rôle applicatif `fseg_app` sur `requete`, `notification` et `notification_lecture`, comme pour les notes, paiements et décisions ; trois cas ajoutés au test `test/base/droits-base.spec.ts` (C10).
 - Pourquoi : demande de l'utilisateur du 23/12/2026 : une requête se clôt par un traitement motivé et une notification est marquée lue, aucune n'est jamais effacée. Aucun code ne les supprimait ; la base l'interdit désormais.

@@ -123,6 +123,8 @@ export function FenetreMoratoire({ inscriptionId, onClose, onSaved }: Props) {
       <ChampEtudiant
         value={form.getValues().etudiant}
         onChange={(libelle) => {
+          // The field also reports the label of the option just chosen (after `onSelect`): the choice is kept.
+          if (libelle === form.getValues().etudiant) return;
           form.setFieldValue('etudiant', libelle);
           form.setFieldValue('inscriptionId', '');
         }}

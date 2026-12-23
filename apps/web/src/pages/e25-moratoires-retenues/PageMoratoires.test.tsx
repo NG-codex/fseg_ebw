@@ -155,6 +155,55 @@ describe('É-25 Moratoires', { timeout: 60_000 }, () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
+  it('keeps the student chosen from the search (the field reports the chosen label after the choice)', async () => {
+    const calls = render(
+      { 'F-61': 'E' },
+      {
+        'GET /etudiants': {
+          elements: [
+            {
+              id: id(301),
+              ...etudiant('26EM0001A', 'ABEGA', 'Prisca'),
+              inscription: { id: id(202), formation: 'L1 SEG', statut: 'NOUVEAU' },
+            },
+          ],
+          total: 1,
+          page: 1,
+          taille: 20,
+        },
+        'GET /sessions': [{ id: id(600), semestre: 1, type: 'NORMALE', etat: 'SAISIE' }],
+        'GET /moratoires/pieces': [
+          {
+            id: id(700),
+            libelle: 'Lettre de demande adressée au Doyen',
+            libelleEn: null,
+            ordre: 0,
+            active: true,
+            version: 1,
+          },
+        ],
+        [`POST /inscriptions/${id(202)}/moratoires`]: moratoire(3, 'EN_ATTENTE', false),
+      },
+    );
+    fireEvent.click(await screen.findByRole('button', { name: /Nouvelle demande/ }));
+    const dialog = await dialogue(/Nouvelle demande de moratoire/);
+    fireEvent.change(within(dialog).getByRole('textbox', { name: /Étudiant/ }), { target: { value: 'ABEGA' } });
+    fireEvent.click(await screen.findByRole('option', { name: /ABEGA Prisca \(L1 SEG\)/, hidden: true }));
+    fireEvent.click(await within(dialog).findByRole('checkbox', { name: 'Lettre de demande adressée au Doyen' }));
+    await waitFor(() => expect(calls.mock.calls.some(([u]) => String(u).includes('/sessions'))).toBe(true));
+    fireEvent.click(within(dialog).getByRole('textbox', { name: /Session couverte/ }));
+    fireEvent.click(await screen.findByRole('option', { name: 'Session normale, S1', hidden: true }));
+    fireEvent.change(within(dialog).getByRole('textbox', { name: /Montant à atteindre/ }), {
+      target: { value: '10000' },
+    });
+    fireEvent.change(within(dialog).getByLabelText(/Échéance/), { target: { value: '2099-02-28' } });
+    fireEvent.change(within(dialog).getByRole('textbox', { name: /Motif/ }), {
+      target: { value: 'Difficultés familiales, dossier déposé' },
+    });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Enregistrer' }));
+    await waitFor(() => expect(posts(calls, `/inscriptions/${id(202)}/moratoires`)).toHaveLength(1));
+  });
+
   it('refuses a past deadline, and a form without student', async () => {
     const calls = render({ 'F-61': 'E' });
     fireEvent.click(await screen.findByRole('button', { name: /Nouvelle demande/ }));

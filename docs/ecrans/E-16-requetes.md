@@ -22,3 +22,7 @@ Conflit d'intérêt : un RE qui est aussi enseignant de la matière ne peut pas 
 1. Requête fondée → nouvelle note visible dans É-14 et sur les éditions suivantes ; PV déjà édités inchangés (archives).
 2. Requête hors délai refusée.
 3. Historique complet visible : réception, traitement, ancienne et nouvelle note, auteurs.
+
+## État de réalisation (23/12/2026)
+- Servi par l'API : `POST /requetes` (F-37 E), `GET /requetes` et `GET /requetes/{id}` (F-39 L, filtres session, matière, inscription, statut), `POST /requetes/{id}/traiter` (F-38 V, décision « Fondée » ou « Non fondée », motif obligatoire, version). Numéro `REQ-AAAA-NNNN`. Date limite : celle de la session, sinon date de publication + `delaiRequetesJours` du jeu de règles ; hors délai, refus avec la date (critère 2).
+- Pas encore livré : l'écran lui-même ; la pièce jointe ; le conflit d'intérêt (RE enseignant de la matière) ; l'affichage des notes et des en-têtes non rattachés au traitement ; l'écriture de la nouvelle version de note et le recalcul d'une requête fondée (critère 1) : la décision et la note proposée sont enregistrées, la note n'est pas encore modifiée.

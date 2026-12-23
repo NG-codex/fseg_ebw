@@ -3,6 +3,11 @@
     "titre": "Gestion académique de la FSEG"
   },
   "erreurs": {
+    "requete": {
+      "dejaTraitee": "Cette requête a déjà été traitée.",
+      "horsDelai": "Le délai des requêtes de cette session a expiré le {{date}}.",
+      "autreAnnee": "L'inscription choisie n'appartient pas à l'année de la session."
+    },
     "jeuRegles": {
       "decimalInvalide": "Saisissez un nombre positif avec au plus deux décimales.",
       "noteHorsBareme": "Une note doit être comprise entre 0 et 20.",

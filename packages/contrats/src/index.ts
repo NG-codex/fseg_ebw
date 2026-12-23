@@ -23,3 +23,4 @@ export * from './etablissement.js';
 export * from './tableau.js';
 export * from './referentiel.js';
 export * from './parametrage-fichier.js';
+export * from './requetes.js';

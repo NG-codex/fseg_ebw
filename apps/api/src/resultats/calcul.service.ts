@@ -168,7 +168,7 @@ export class CalculService {
 
   // Exécute le moteur sur la session et enregistre l'exécution et ses résultats, avec le journal ; ne change pas
   // l'état de la session. Renvoie la référence de l'exécution.
-  private async executer(tx: Tx, s: Session): Promise<string> {
+  async executer(tx: Tx, s: Session): Promise<string> {
     const id = s.id;
     const jeu = await this.annees.jeuReglesEnVigueur(s.anneeId);
     if (!jeu) throw erreurs.regleMetier('erreurs.resultats.sansJeuRegles');

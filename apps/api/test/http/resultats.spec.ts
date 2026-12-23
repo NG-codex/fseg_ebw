@@ -754,6 +754,7 @@ describe('É-13 publication de la session (RG-30, RG-29, RG-61) : retenues dans 
 });
 
 describe('É-13 critère 4 : session de rattrapage, épreuves des seules matières concernées, calcul SR', () => {
+  const MOTIF = 'Délibération du jury de rattrapage';
   let sr = '';
   it('création depuis la session normale publiée (F-32 V)', async () => {
     await post(`/sessions/${sessionId}/rattrapage`, 'ose').expect(403);
@@ -812,5 +813,46 @@ describe('É-13 critère 4 : session de rattrapage, épreuves des seules matièr
       mentionRattrapage: '(R)',
       statut: 'VALIDE',
     });
+  });
+
+  it('RG-10 : PV provisoire (F-33 E) refusé hors rattrapage et hors état, puis CALCULEE → PV_PROVISOIRE', async () => {
+    await post(`/sessions/${sr}/pv-provisoire`, 'sj', { motif: MOTIF }).expect(403);
+    await post(`/sessions/${sr}/pv-provisoire`, 'rf', { motif: MOTIF }).expect(403);
+    expect((await post(`/sessions/${sessionId}/pv-provisoire`, 're', { motif: MOTIF })).body.code).toBe(
+      'ETAT_SESSION_INVALIDE',
+    );
+    expect((await post(`/sessions/${sr}/pv-provisoire`, 're', {})).status).toBe(400);
+    const r = await post(`/sessions/${sr}/pv-provisoire`, 're', { motif: MOTIF }).expect(200);
+    expect(r.body.etat).toBe('PV_PROVISOIRE');
+    expect(r.body.historique.at(-1)).toMatchObject({ etat: 'PV_PROVISOIRE', action: 'EDITER_PV_PROVISOIRE' });
+    // Rattrapage seulement (deliberation.sessions) : plus de calcul direct, la publication attend la délibération.
+    expect((await post(`/sessions/${sr}/publier`, 'rf', { motif: MOTIF })).body.code).toBe('ETAT_SESSION_INVALIDE');
+  });
+
+  it('RG-13 : décision collective du jury (F-34 E, SJ) enregistrée puis recalculée par le moteur ; délibération close', async () => {
+    const decision = {
+      portee: 'MATIERE',
+      referenceId: m.RM1,
+      borneInferieure: '13',
+      borneSuperieure: '14',
+      noteAttribuee: '14',
+      dateJury: '2002-03-01',
+      motif: MOTIF,
+    };
+    await post(`/sessions/${sr}/decisions`, 're', decision).expect(403);
+    await get(`/sessions/${sr}/decisions`, 'ose').expect(403);
+    const invalide = await post(`/sessions/${sr}/decisions`, 'sj', { ...decision, borneSuperieure: '12' });
+    expect(invalide.status).toBe(400);
+    const execAvant = await db.executionCalcul.count({ where: { sessionId: sr } });
+    const r = await post(`/sessions/${sr}/decisions`, 'sj', decision).expect(201);
+    expect(r.body).toMatchObject([{ type: 'COLLECTIVE', portee: 'MATIERE', noteAttribuee: '14.00', ordre: 1 }]);
+    expect(await db.executionCalcul.count({ where: { sessionId: sr } })).toBe(execAvant + 1);
+    const l = await get(`/sessions/${sr}/resultats?matiere=${m.RM1}`, 're').expect(200);
+    expect(ligne(l.body.lignes, 'B', 'RM1')).toMatchObject({ noteCalculee: '13.10', noteDeliberee: '14.00' });
+    expect((await get(`/sessions/${sr}/decisions`, 're').expect(200)).body).toHaveLength(1);
+    await post(`/sessions/${sr}/deliberer`, 're', { motif: MOTIF }).expect(403);
+    const d = await post(`/sessions/${sr}/deliberer`, 'sj', { motif: MOTIF }).expect(200);
+    expect(d.body.etat).toBe('DELIBEREE');
+    expect((await post(`/sessions/${sr}/deliberer`, 'sj', { motif: MOTIF })).status).toBe(409);
   });
 });

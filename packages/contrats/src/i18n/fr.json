@@ -286,7 +286,8 @@
       "rattrapage": "La session de rattrapage se crée depuis la session normale publiée.",
       "anneeCloturee": "L'année académique est clôturée.",
       "modeCalculRattrapage": "La session de rattrapage reprend le mode de calcul de la session normale : changez-le sur la session normale.",
-      "modeCalculInchange": "La session utilise déjà ce mode de calcul."
+      "modeCalculInchange": "La session utilise déjà ce mode de calcul.",
+      "deliberationNonPrevue": "Cette session ne passe pas par la délibération (jeu de règles) : publiez-la directement après le calcul."
     },
     "programme": {
       "perimetreRequis": "Choisissez une formation ou une année.",
@@ -407,6 +408,10 @@
       "nonAutomatique": "Cette demande se corrige par les écrans de la maquette ou de l'établissement : faites la correction, puis marquez-la traitée.",
       "demandeurSeul": "Seul l'auteur de la demande peut l'annuler.",
       "pvDefinitif": "Le PV définitif de la session est édité : les corrections passent désormais par les requêtes des étudiants."
+    },
+    "deliberation": {
+      "champRequis": "Renseignez ce champ de la décision du jury.",
+      "bornes": "La borne inférieure doit être plus petite que la borne supérieure."
     }
   },
   "imports": {

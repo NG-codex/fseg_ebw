@@ -17,12 +17,12 @@ Chaque fonction du cahier d'analyse est suivie jusqu'à ses écrans, aux règles
 | F-63 | Saisir et contrôler les dossiers de préinscription | GS E, RE L, RF L | É-23 | RG-32, RG-34, RG-36, RG-37, RG-48, RG-49 | 10 | TH-009 ; TR-23-01 à 10 |
 | F-64 | Valider un dossier et attribuer le matricule | GS E, RF L | É-23 | RG-32, RG-34, RG-36, RG-37, RG-48, RG-49 | 2 | TH-010 ; TR-23-01 à 10 |
 | F-65 | Corriger l'identité d'un étudiant | GS E, RF V, RE L | É-24 | RG-35 | 4 | TH-011 ; TR-24-01 à 04 |
-| F-69 | Bloquer ou débloquer un matricule | GS E, RF V, RE L | É-06 | RG-08, RG-35, RG-43 | 1 | TH-012 ; TR-06-01 à 08 |
+| F-69 | Bloquer ou débloquer un matricule | GS E, RF V, RE L | É-06 | RG-08, RG-30, RG-35, RG-43 | 1 | TH-012 ; TR-06-01 à 08 |
 | F-66 | Gérer la campagne de préinscription | GS E, RF V | É-23 | RG-32, RG-34, RG-36, RG-37, RG-48, RG-49 | 3 | TH-013 ; TR-23-01 à 10 |
 | F-07 | Importer les étudiants (reprise des données) | GS E | É-05 | RG-01, RG-08, RG-26, RG-29, RG-35 | 1 | TH-014 ; TR-05-01 à 05 |
-| F-08 | Mettre à jour les étudiants | GS E | É-05, É-06 | RG-01, RG-08, RG-26, RG-29, RG-35, RG-43 | 1 | TH-015 ; TR-05-01 à 05 ; TR-06-01 à 08 |
-| F-08bis | Saisir un étudiant manquant (secours) | GS E, RE V, RF L | É-06 | RG-08, RG-35, RG-43 | 1 | TH-016 ; TR-06-01 à 08 |
-| F-09 | Rechercher et consulter un étudiant | GS L, OSE L, RE L, SJ L, ENS L, RF L | É-06 | RG-08, RG-35, RG-43 | 2 | TH-017 ; TR-06-01 à 08 |
+| F-08 | Mettre à jour les étudiants | GS E | É-05, É-06 | RG-01, RG-08, RG-26, RG-29, RG-30, RG-35, RG-43 | 1 | TH-015 ; TR-05-01 à 05 ; TR-06-01 à 08 |
+| F-08bis | Saisir un étudiant manquant (secours) | GS E, RE V, RF L | É-06 | RG-08, RG-30, RG-35, RG-43 | 1 | TH-016 ; TR-06-01 à 08 |
+| F-09 | Rechercher et consulter un étudiant | GS L, OSE L, RE L, SJ L, ENS L, RF L | É-06 | RG-08, RG-30, RG-35, RG-43 | 2 | TH-017 ; TR-06-01 à 08 |
 | F-58 | Gérer le programme d'une inscription (reprises, dettes, dispenses) | GS E, RE V, SJ L, RF L | É-22 | RG-19, RG-20, RG-21, RG-22, RG-25, RG-26 | 7 | TH-018 ; TR-22-01 à 08 |
 | F-59 | Reprendre les acquis antérieurs (historique) | GS E, RE V, RF L | É-05, É-22 | RG-01, RG-08, RG-19, RG-20, RG-21, RG-22, RG-25, RG-26, RG-29, RG-35 | 4 | TH-019 ; TR-05-01 à 05 ; TR-22-01 à 08 |
 | F-60 | Consulter le parcours et les acquis d'un étudiant | GS L, RE L, SJ L, ENS L, RF L | É-22 | RG-19, RG-20, RG-21, RG-22, RG-25, RG-26 | 1 | TH-020 ; TR-22-01 à 08 |

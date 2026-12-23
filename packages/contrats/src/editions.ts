@@ -63,12 +63,14 @@ export const ParametresListeAutorisesSchema = z.object({ ...filtresFormation, se
 // anonymat (E-06) d'une épreuve.
 export const ParametresNotesTdSchema = z.object({ matiere: z.string().uuid() }).strict();
 export const ParametresListeEpreuveSchema = z.object({ epreuve: z.string().uuid() }).strict();
-// Feuille de présence d'une épreuve (décision du chef de produit du 18/12/2026) : la session, une épreuve de cette
-// session et la salle à imprimer (texte libre, imprimé seulement ; à défaut, la salle de l'épreuve).
+// Feuille de présence d'une épreuve (décisions du 18/12/2026 et du 23/12/2026) : la session, une épreuve (une
+// matière) de cette session, la formation à imprimer (facultative : à défaut, toutes les formations de la matière) et
+// la salle à imprimer (texte libre, imprimé seulement ; à défaut, la salle de l'épreuve).
 export const ParametresFeuillePresenceSchema = z
   .object({
     session: z.string().uuid(),
     epreuve: z.string().uuid(),
+    formation: z.string().uuid().optional(),
     salle: z.string().trim().min(1).max(80).optional(),
   })
   .strict();

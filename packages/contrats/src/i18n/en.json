@@ -594,7 +594,9 @@
       "totalTd": "Tutorial total /20",
       "observation": "Remark",
       "noTable": "Seat / script no.",
-      "signature": "Signature"
+      "signature": "Signature",
+      "signatureRemise": "Signature on handing in",
+      "observations": "Remarks"
     },
     "cartouche": {
       "cycle": "Cycle",

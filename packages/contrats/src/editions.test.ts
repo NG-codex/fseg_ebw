@@ -151,6 +151,8 @@ describe('contrats du centre des éditions (É-17)', () => {
     const u = '00000000-0000-4000-8000-000000000001';
     expect(TypeEditionDisponibleSchema.safeParse('FEUILLE_PRESENCE').success).toBe(true);
     expect(ParametresFeuillePresenceSchema.safeParse({ session: u, epreuve: u }).success).toBe(true);
+    expect(ParametresFeuillePresenceSchema.safeParse({ session: u, epreuve: u, formation: u }).success).toBe(true);
+    expect(ParametresFeuillePresenceSchema.safeParse({ session: u, epreuve: u, formation: 'L1' }).success).toBe(false);
     expect(ParametresFeuillePresenceSchema.parse({ session: u, epreuve: u, salle: ' Amphi 1 ' }).salle).toBe('Amphi 1');
     expect(ParametresFeuillePresenceSchema.safeParse({ epreuve: u }).success).toBe(false);
     expect(ParametresFeuillePresenceSchema.safeParse({ session: u, epreuve: u, salle: '' }).success).toBe(false);

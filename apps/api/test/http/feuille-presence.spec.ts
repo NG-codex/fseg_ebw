@@ -1,6 +1,7 @@
-// Feuille de présence d'une épreuve (É-17, décision du chef de produit du 18/12/2026) : éditée par GS et RE (F-43 E,
-// F-44 E), refusée à OSE et OSN ; inscrits à la matière (programme utilisable), mention des non-autorisés, aucun
-// numéro d'anonymat ; lecture par un enseignant limitée à ses matières (RG-40). Le travailleur des tâches reste
+// Feuille de présence d'une épreuve (É-17, décisions du 18/12/2026 et du 23/12/2026) : éditée par GS et RE (F-43 E,
+// F-44 E), refusée à OSE et OSN ; inscrits à la matière (programme utilisable), au choix d'une formation, mention des
+// non-autorisés, signature à la remise et observations, aucun numéro d'anonymat ; lecture par un enseignant limitée
+// à ses matières (RG-40). Le travailleur des tâches reste
 // arrêté : chaque document est produit en appelant le service des éditions ; le HTML imprimé est inspecté.
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -139,6 +140,7 @@ describe('FEUILLE_PRESENCE : catalogue et droits (F-43 E, F-44 E)', () => {
         source: '/sessions/{session}/epreuves',
         libelle: 'Épreuve',
       },
+      { nom: 'formation', type: 'formation', obligatoire: false, source: null, libelle: 'Formation' },
       { nom: 'salle', type: 'texte', obligatoire: false, source: null, libelle: 'Salle' },
     ]);
     expect((await catalogue('gs')).map((e) => e.type)).toContain('FEUILLE_PRESENCE');
@@ -157,6 +159,7 @@ describe('FEUILLE_PRESENCE : catalogue et droits (F-43 E, F-44 E)', () => {
       await demande('re', { session, epreuve, autre: 1 }).expect(400);
       const inconnu = '00000000-0000-4000-8000-000000000000';
       await demande('re', { session, epreuve: inconnu }).expect(404);
+      await demande('re', { session, epreuve, formation: inconnu }).expect(404);
       const r = await demande('gs', { session: inconnu, epreuve }).expect(422);
       expect(r.body).toMatchObject({ code: 'REGLE_METIER', champ: 'parametres.epreuve' });
     },
@@ -182,8 +185,8 @@ describe('FEUILLE_PRESENCE : contenu', () => {
         'Matière :</span> MA1 — Matière MA1 (3 crédits)',
         "Date de l'épreuve :</span> 15/01/2002",
         `Salle :</span> ${salle}`,
-        'N° de table / copie',
-        'Signature',
+        'Signature à la remise',
+        'Observations',
         'Nombre de présents : ________',
         'Surveillant 1 (nom et signature)',
         'Surveillant 2 (nom et signature)',
@@ -200,6 +203,7 @@ describe('FEUILLE_PRESENCE : contenu', () => {
       expect(ligneE2).toContain('Non autorisé à composer');
       expect(h).toContain('dont non autorisés à composer : 1');
       expect(h).not.toContain('N° d&#39;anonymat');
+      expect(h).not.toContain('N° de table / copie');
       expect(h).toContain('class="filigrane"'); // provisoire par défaut
     },
   );
@@ -234,14 +238,31 @@ describe('FEUILLE_PRESENCE : contenu', () => {
       'Matricule',
       'Noms et prénoms',
       'Formation',
-      'Observation',
-      'N° de table / copie',
-      'Signature',
+      'Signature à la remise',
+      'Observations',
     ]);
     const e2 = lignes.find((l) => l[1] === jeu.e.E2.matricule)!;
-    expect(e2[4]).toBe('Non autorisé à composer');
+    expect(e2[5]).toBe('Non autorisé à composer');
     expect(lignes).toContainEqual(['Nombre de présents : ________']);
     expect(JSON.stringify(lignes)).not.toContain(jeu.e.E3.matricule);
+  });
+
+  cas('par formation : seuls les inscrits de la formation choisie ; formation imprimée au cartouche', async () => {
+    const l1 = await post('/editions', 're', {
+      type: 'FEUILLE_PRESENCE',
+      parametres: { session, epreuve, formation: jeu.formationL1 },
+    }).expect(202);
+    const h1 = await produire(l1.body.editionId);
+    for (const e of [jeu.e.E1, jeu.e.E2, jeu.e.E7]) expect(h1).toContain(e.matricule);
+    expect(h1).toContain('Nombre d&#39;inscrits : 3');
+    const l3 = await post('/editions', 're', {
+      type: 'FEUILLE_PRESENCE',
+      parametres: { session, epreuve, formation: jeu.formationL3 },
+    }).expect(202);
+    const h3 = await produire(l3.body.editionId);
+    for (const e of [jeu.e.E1, jeu.e.E2, jeu.e.E4, jeu.e.E6, jeu.e.E7]) expect(h3).not.toContain(e.matricule);
+    expect(h3).toContain('Nombre d&#39;inscrits : 0');
+    expect(h3).not.toContain('Formations :</span> —');
   });
 
   cas('lecture : l’enseignant de la matière la consulte ; un enseignant hors périmètre est refusé (403)', async () => {

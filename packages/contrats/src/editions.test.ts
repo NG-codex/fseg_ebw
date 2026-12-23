@@ -9,6 +9,7 @@ import {
   ParametresListeAutorisesSchema,
   ParametresListeEpreuveSchema,
   ParametresFeuillePresenceSchema,
+  ParametresPvFormationSchema,
   ParametresCertificatScolariteSchema,
   ParametresNotesTdSchema,
   ParametresRecuPaiementSchema,
@@ -151,6 +152,11 @@ describe('contrats du centre des éditions (É-17)', () => {
     const u = '00000000-0000-4000-8000-000000000001';
     expect(TypeEditionDisponibleSchema.safeParse('FEUILLE_PRESENCE').success).toBe(true);
     expect(ParametresFeuillePresenceSchema.safeParse({ session: u, epreuve: u }).success).toBe(true);
+    expect(ParametresPvFormationSchema.safeParse({ session: u, formation: u }).success).toBe(true);
+    expect(ParametresPvFormationSchema.safeParse({ annee: u, session: u, formation: u }).success).toBe(true);
+    expect(ParametresPvFormationSchema.safeParse({ session: u }).success).toBe(false);
+    expect(ParametresPvFormationSchema.safeParse({ session: u, formation: u, semestre: 1 }).success).toBe(false);
+    expect(TypeEditionDisponibleSchema.safeParse('PV_RECAPITULATIF').success).toBe(true);
     expect(ParametresFeuillePresenceSchema.safeParse({ session: u, epreuve: u, formation: u }).success).toBe(true);
     expect(ParametresFeuillePresenceSchema.safeParse({ session: u, epreuve: u, formation: 'L1' }).success).toBe(false);
     expect(ParametresFeuillePresenceSchema.parse({ session: u, epreuve: u, salle: ' Amphi 1 ' }).salle).toBe('Amphi 1');

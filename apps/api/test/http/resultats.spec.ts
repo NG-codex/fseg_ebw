@@ -595,6 +595,103 @@ describe('RESULTATS_MATIERE : PV des notes par matière (cartouche complet, tran
   );
 });
 
+describe('PV_RECAPITULATIF : PV par formation (décision du 23/12/2026)', () => {
+  const demande = (compte: string, parametres: object, autres: object = {}) =>
+    post('/editions', compte, { type: 'PV_RECAPITULATIF', parametres, ...autres });
+
+  it('catalogue (F-41), droits (OSE 403) et contrôles de la demande (400, 404, 422)', async () => {
+    const cat = await get('/editions/catalogue', 're').expect(200);
+    const entree = cat.body.find((x: { type: string }) => x.type === 'PV_RECAPITULATIF');
+    expect(entree).toMatchObject({
+      groupe: 'PV',
+      fonction: 'F-41',
+      formats: ['pdf', 'xlsx'],
+      libelle: 'PV par formation',
+    });
+    expect(entree.parametres.map((p: { nom: string; obligatoire: boolean }) => [p.nom, p.obligatoire])).toEqual([
+      ['annee', false],
+      ['session', true],
+      ['formation', true],
+    ]);
+    await demande('ose', { session: sessionId, formation: jeu.formationL1 }).expect(403);
+    expect((await demande('re', { session: sessionId })).status).toBe(400);
+    const inconnue = '00000000-0000-4000-8000-000000000000';
+    expect((await demande('re', { session: sessionId, formation: inconnue })).status).toBe(404);
+    const definitif = await demande('re', { session: sessionId, formation: jeu.formationL1 }, { definitive: true });
+    expect(definitif.status).toBe(422);
+  });
+
+  it('RG-63 : refusé (409 PV_INCOMPLET) tant que l’anonymat d’une matière de la formation n’est pas levé', async () => {
+    await db.epreuve.update({ where: { id: ep.RM2! }, data: { anonymatLeve: false } });
+    try {
+      const refus = await demande('re', { session: sessionId, formation: jeu.formationL1 }).expect(409);
+      expect(refus.body.code).toBe('PV_INCOMPLET');
+      expect(refus.body.params.manques).toEqual(
+        expect.arrayContaining([expect.objectContaining({ code: 'RM2', motif: 'ANONYMAT_NON_LEVE' })]),
+      );
+    } finally {
+      await db.epreuve.update({ where: { id: ep.RM2! }, data: { anonymatLeve: true } });
+    }
+  });
+
+  it('Excel : une ligne par étudiant, moyennes des UE et du semestre, crédits et décision du moteur', async () => {
+    const r = await demande('gs', { session: sessionId, formation: jeu.formationL1 }, { format: 'xlsx' }).expect(202);
+    expect((await attendre(r.body.tacheId)).etat).toBe('TERMINEE');
+    const execution = await db.executionCalcul.findFirstOrThrow({ where: { sessionId }, orderBy: { numero: 'desc' } });
+    const f = await http()
+      .get(api(`/editions/${r.body.editionId}/fichier`))
+      .set('Cookie', c.gs!)
+      .buffer(true)
+      .parse(binaire)
+      .expect(200);
+    const classeur = new ExcelJS.Workbook();
+    await classeur.xlsx.load(f.body as unknown as ArrayBuffer);
+    const lignes: unknown[][] = [];
+    classeur.worksheets[0]!.eachRow((x) => lignes.push((x.values as unknown[]).slice(1)));
+    const texte = JSON.stringify(lignes);
+    for (const attendu of [
+      'PROCÈS VERBAL RÉCAPITULATIF DES RÉSULTATS',
+      'Semestre 1',
+      'Provisoire',
+      'RU1 /20',
+      'RU2 /20',
+      'Moy. semestre /20',
+      'Crédits acquis',
+      execution.reference,
+      'ALPHA Essai',
+    ])
+      expect(texte).toContain(attendu);
+    // Une ligne par résultat de semestre de la formation produit par le moteur, aucune autre.
+    const semestres = await db.resultat.findMany({
+      where: {
+        executionId: execution.id,
+        niveau: 'SEMESTRE',
+        referenceId: 'S1',
+        inscription: { formationId: jeu.formationL1 },
+      },
+      include: { inscription: { include: { etudiant: true } } },
+    });
+    expect(semestres.length).toBeGreaterThan(0);
+    for (const s of semestres) expect(texte).toContain(s.inscription.etudiant.matricule);
+    const a = semestres.find((s) => s.inscriptionId === ins.A)!;
+    const ligneA = lignes.find((l) => l.includes(a.inscription.etudiant.matricule))!;
+    const moyenne = a.noteDeliberee ?? a.noteCalculee;
+    if (moyenne !== null) expect(ligneA).toContain(Number(moyenne.toString()));
+  });
+
+  const decrirePdf = chromiumDisponible() ? it : it.skip;
+  decrirePdf(
+    'PDF provisoire : le document est produit (paysage, gabarit des PV)',
+    async () => {
+      const r = await demande('re', { session: sessionId, formation: jeu.formationL1 }).expect(202);
+      expect((await attendre(r.body.tacheId)).etat).toBe('TERMINEE');
+      const doc = await db.documentEdite.findUniqueOrThrow({ where: { id: r.body.editionId } });
+      expect(doc.fichierChemin).toBeTruthy();
+    },
+    60_000,
+  );
+});
+
 describe('Éditions : périmètre de l’enseignant, liste des paiements, phase livrée', () => {
   const demander = async (compte: string, type: string, parametres: object): Promise<string> =>
     (await post('/editions', compte, { type, parametres, format: 'xlsx' }).expect(202)).body.editionId;

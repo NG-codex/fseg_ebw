@@ -93,6 +93,16 @@ Le PV semestriel d'un niveau ne contient que les étudiants inscrits à ce nivea
 
 ![Maquette — PV semestriel de synthèse des résultats](../images/editions/PV-semestriel.png)
 
+### G2 bis. PV par formation (« PROCÈS VERBAL RÉCAPITULATIF DES RÉSULTATS », 23/12/2026)
+
+Type `PV_RECAPITULATIF` (valeur déjà présente dans `TypeDocument`, sans migration), service `PvFormationService` (`apps/api/src/editions/pv-formation.service.ts`), gabarit `pv.html`, A4 portrait comme le PV des notes, PDF et Excel, français ou anglais. Paramètres : `session` et `formation` (de l'année de la session, sinon 404) ; `annee` ne sert qu'au formulaire. Droits : F-41 E (RE, GS, SJ, RF) et F-44 E, comme les autres PV ; aucune lecture par l'enseignant. Condition (RG-63) : refusé (409 `PV_INCOMPLET`) tant qu'une matière des UE du semestre de la formation, composée dans la session, n'a pas ses notes saisies et son anonymat levé, ou que les résultats ne sont pas calculés ; définitif après délibération ou publication seulement.
+
+- **Cartouche** sur deux colonnes, comme le PV des notes : cycle, niveau, spécialité (à défaut, filière), semestre, année, session ; à droite, la formation et le semestre, le statut (provisoire ou définitif), la référence « PV année / niveau-parcours / Sn / session ». L'export Excel reprend le cartouche en liste, avec la référence du calcul et la date du jury.
+- **Tableau** : une ligne par étudiant de la formation classé au semestre par la dernière exécution du calcul, triée par noms (redoublants avec le badge « R ») : N°, matricule, noms et prénoms, moyenne de chaque UE du semestre (« code /20 »), moyenne du semestre, crédits acquis du semestre, décision (VA, NV, AB, IN) et mention. Toutes les valeurs viennent des résultats du moteur (note délibérée, à défaut calculée) ; rien n'est recalculé.
+- **Sous le tableau** : légende des UE (code, intitulé, crédits), effectif, nombre de semestres validés ; zone « Observations » des levées d'anonymat faites malgré une alerte (`observationsPv`).
+- **Résultats retenus** (RG-30, invariant 14) : même règle que le PV des notes (`retenue.pvJuryInclutRetenus`) ; les exclus sont comptés (« n résultats non publiés »).
+- Écart avec G2 : pas de colonne par matière ni de crédits par UE, pas de statistiques par pourcentage de crédits validés ; les étudiants en dette d'un niveau inférieur n'y figurent pas (ils sont classés dans leur formation d'inscription).
+
 ### G3. PV annuel de synthèse des résultats
 
 Document observé : Licence, Sciences économiques et gestion, niveau LIC2, 2025/2026. PV des **deux semestres**, établi après le rattrapage et la délibération du second semestre ; **c'est sur ce PV que figure la décision de fin d'année**. Colonnes : N°, Matricule, Noms et prénoms ; pour chaque semestre, moyenne, crédits validés et pourcentage ; puis moyenne annuelle, **cote** (RG-27), crédits annuels (sur 60), pourcentage annuel, mention de la grille, **décision** (admis, admis avec matières dues, redouble ; libellés et règle à confirmer, Q7 et Q17-bis). Statistiques : effectif par décision. Signatures : la seule zone « Les membres du jury », ni Vice-Doyen ni cachet (décision du 07/12/2026).

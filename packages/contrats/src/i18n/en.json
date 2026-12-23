@@ -533,7 +533,8 @@
       "CERTIFICAT_SCOLARITE": "Certificate of enrolment",
       "RELEVE_NOTES": "Transcript of records",
       "FEUILLE_PRESENCE": "Attendance sheet",
-      "PV_NOTES_TD": "Tutorial marks record"
+      "PV_NOTES_TD": "Tutorial marks record",
+      "PV_RECAPITULATIF": "Programme summary report"
     },
     "titres": {
       "LISTE_ETUDIANTS": "LIST OF STUDENTS",
@@ -547,7 +548,8 @@
       "CERTIFICAT_SCOLARITE": "CERTIFICATE OF ENROLMENT",
       "RELEVE_NOTES": "Transcript of records",
       "FEUILLE_PRESENCE": "ATTENDANCE SHEET",
-      "PV_NOTES_TD": "RECORD OF TUTORIAL MARKS"
+      "PV_NOTES_TD": "RECORD OF TUTORIAL MARKS",
+      "PV_RECAPITULATIF": "SUMMARY REPORT OF RESULTS"
     },
     "groupes": {
       "LISTES": "Lists",
@@ -610,7 +612,10 @@
       "noTable": "Seat / script no.",
       "signature": "Signature",
       "signatureRemise": "Signature on handing in",
-      "observations": "Remarks"
+      "observations": "Remarks",
+      "moyenneSemestre": "Semester avg /20",
+      "creditsSemestre": "Credits earned",
+      "ueMoyenne": "{{code}} /20"
     },
     "cartouche": {
       "cycle": "Cycle",
@@ -739,7 +744,12 @@
         "trancheFermee": "[{{min}}-{{max}}]"
       },
       "libellePiedTd": "Tutorial marks record · one page per subject",
-      "observations": "Remarks"
+      "observations": "Remarks",
+      "libellePiedFormation": "Programme summary report · one line per student",
+      "referenceFormation": "PV {{annee}} / {{formation}} / S{{semestre}} / {{session}}",
+      "formationTitre": "{{niveau}} – {{parcours}} · semester {{semestre}}",
+      "uesLegende": "Course units: {{liste}}",
+      "validesSemestre": "Semester passed: {{n}}"
     },
     "observations": {
       "sansAutorisation": "Sat without authorisation",

@@ -29,7 +29,15 @@ export function ConfirmationLeveeMatiere({ epreuve, opened, onClose, onLevee }: 
       opened={opened}
       onClose={fermer}
       title={t('e12.leveeMatiere.titre', { code: epreuve.codeMatiere })}
-      consequences={t('e12.leveeMatiere.consequences')}
+      consequences={
+        epreuve.alertes?.length
+          ? [
+              t('e12.leveeMatiere.consequences'),
+              t('e12.alertesLevee'),
+              ...epreuve.alertes.map((a) => t(`alertesEpreuve.${a}`)),
+            ].join(' ')
+          : t('e12.leveeMatiere.consequences')
+      }
       confirmLabel={t('e12.leveeMatiere.action')}
       confirmIcon="lock_open"
       requireMotif

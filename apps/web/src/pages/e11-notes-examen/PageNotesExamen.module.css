@@ -67,3 +67,9 @@
   font-weight: 600;
   color: var(--fseg-on-surface);
 }
+
+.emarges {
+  margin: 0;
+  color: var(--fseg-texte-secondaire, inherit);
+  font-size: 0.875rem;
+}

@@ -394,6 +394,19 @@ export function useTerminerEnTetes(epreuve: Epreuve | undefined) {
   });
 }
 
+/**
+ * `POST /epreuves/{id}/renvoyer-saisie` (F-25 V, RG-60): the head of examinations sends the header entry or the
+ * marks entry back to its operator, with a reason; the other operator keeps their validation.
+ */
+export function useRenvoyerOperateur(epreuve: Epreuve | undefined) {
+  const invalidate = useInvalidateEpreuve();
+  return useMutation({
+    mutationFn: (d: { cible: 'EN_TETES' | 'NOTES'; motif: string }) =>
+      api.post<Epreuve>(`/epreuves/${epreuve?.id}/renvoyer-saisie`, { ...d, version: epreuve?.version }),
+    onSuccess: () => invalidate(epreuve),
+  });
+}
+
 /** `POST /epreuves/{id}/pointage-associations` (F-25 E): associations checked against the printed list (RG-31). */
 export function usePointageAssociations(epreuve: Epreuve | undefined) {
   const invalidate = useInvalidateEpreuve();

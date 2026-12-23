@@ -36,7 +36,7 @@ import { FenetreRattachement } from './FenetreRattachement';
 import { ListeControle } from './ListeControle';
 import classes from './PageEnTetes.module.css';
 import { PanneauAnomalies, type TypeAnomalie } from './PanneauAnomalies';
-import { blocagePresents, presentsEpreuve } from './presents';
+import { blocagePresents } from './presents';
 import { PucePresents } from './PucePresents';
 import { RetourEnTete } from './RetourEnTete';
 import { SaisieEnTete } from './SaisieEnTete';
@@ -102,15 +102,11 @@ export function PageEnTetes() {
     : epreuve.controlee || epreuve.anonymatLeve || !etatPermis(session?.etat, ETATS_PERMIS.enTetes)
       ? t('e10.raisons.etat')
       : null;
-  // RG-56: the gap between present students and copies blocks the end of the entry (no motif: correct it).
+  // RG-56, RG-59: the number of signatures comes first; a gap with the copies is only a warning.
   const blocage = epreuve ? blocagePresents(epreuve) : null;
-  const raisonTerminer =
-    raison ??
-    (blocage === 'nonSaisis'
-      ? t('e10.presents.raisons.nonSaisis')
-      : blocage === 'ecart' && epreuve
-        ? t('e10.presents.raisons.ecart', presentsEpreuve(epreuve))
-        : null);
+  const raisonTerminer = raison ?? (blocage === 'nonSaisis' ? t('e10.presents.raisons.nonSaisis') : null);
+  // RG-59: no header before the number of signatures on the attendance sheet.
+  const raisonSaisie = raison ?? (blocage === 'nonSaisis' ? t('e10.presents.avantEnTetes') : null);
   // Once the entry is finished, checked or lifted, a header is corrected by a request (RG-57, É-30).
   const demandePossible =
     !!epreuve &&
@@ -214,8 +210,8 @@ export function PageEnTetes() {
             <div className={classes.principal}>
               {peutSaisir && (
                 <>
-                  {raison && <Banner tone="info">{raison}</Banner>}
-                  <SaisieEnTete epreuve={epreuve} saisie={saisie} raison={raison} />
+                  {raisonSaisie && <Banner tone="info">{raisonSaisie}</Banner>}
+                  <SaisieEnTete epreuve={epreuve} saisie={saisie} raison={raisonSaisie} />
                   <RetourEnTete retour={saisie.retour} />
                 </>
               )}

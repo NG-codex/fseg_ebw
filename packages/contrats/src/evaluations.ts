@@ -64,6 +64,24 @@ export type Session = z.infer<typeof SessionSchema>;
 // POST /sessions/{id}/controler et /renvoyer-saisie : une épreuve, ou toutes les épreuves de la session.
 export const ControleSessionSchema = z.object({ epreuveId: z.string().uuid().optional(), version: versionFacultative });
 export const RenvoiSaisieSchema = ControleSessionSchema.extend({ motif: MotifSchema });
+// POST /epreuves/{id}/renvoyer-saisie (RG-60) : le responsable des examens renvoie en saisie l'opérateur concerné
+// (en-têtes ou notes d'une épreuve), avec un motif ; l'autre opérateur garde sa validation.
+export const CibleRenvoiSchema = z.enum(['EN_TETES', 'NOTES']);
+export type CibleRenvoi = z.infer<typeof CibleRenvoiSchema>;
+export const RenvoiOperateurSchema = z.object({
+  cible: CibleRenvoiSchema,
+  motif: MotifSchema,
+  version: versionFacultative,
+});
+// Alertes d'une épreuve (RG-56 non bloquant, RG-60) : signalées, jamais bloquantes ; une levée d'anonymat malgré
+// une alerte garde son motif sur l'épreuve (zone « Observations » des PV).
+export const AlerteEpreuveSchema = z.enum([
+  'ECART_PRESENTS_COPIES', // en-têtes non annulés ≠ émargés
+  'ECART_NOTES_PRESENTS', // notes (présent) ≠ émargés
+  'COPIES_SANS_NOTE', // copies sans note
+  'EN_TETES_NON_RATTACHES', // en-têtes au matricule inconnu
+]);
+export type AlerteEpreuve = z.infer<typeof AlerteEpreuveSchema>;
 export const LeveeAnonymatSchema = z.object({
   motif: MotifSchema,
   confirmation: z.literal('LEVER', { message: 'erreurs.anonymat.confirmation' }),
@@ -152,6 +170,12 @@ export const EpreuveSchema = z.object({
     .object({ le: z.string(), par: z.string().nullable(), referenceFicheReport: z.string().nullable() })
     .nullable(),
   anonymatLeve: z.boolean(),
+  // Alertes en cours (RG-60) ; levée : motif et alertes au moment de la levée (lus par les PV, zone « Observations »).
+  alertes: z.array(AlerteEpreuveSchema).optional(),
+  levee: z
+    .object({ le: z.string().nullable(), motif: z.string().nullable(), alertes: z.array(AlerteEpreuveSchema) })
+    .nullable()
+    .optional(),
   // Listes imprimées en fin de saisie (RG-53) : anonymats – matricules – noms (E-05), anonymats – notes (E-06).
   listesControle: z.object({ enTetes: listeControle, notes: listeControle }),
   version: z.number().int(),
@@ -378,6 +402,8 @@ export const VueNotesSchema = z
         notees: z.number().int(),
         absentes: z.number().int(),
         sansNote: z.number().int(),
+        // Nombre d'émargés (RG-59) : un nombre, aucun nom ; null tant qu'il n'est pas saisi.
+        emarges: z.number().int().nullable().optional(),
       })
       .strict(),
     copies: z.array(CopieAnonymeSchema),

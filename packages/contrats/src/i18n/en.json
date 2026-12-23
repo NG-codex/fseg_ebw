@@ -268,7 +268,10 @@
         "COPIES_SANS_NOTE": "Scripts without a mark",
         "PRESENTS_NON_SAISIS": "Number present not entered",
         "ECART_PRESENTS_COPIES": "Difference between the number present and the number of scripts"
-      }
+      },
+      "presentsAvantEnTete": "First enter the number of signatures on the attendance sheet: no header is accepted before that.",
+      "presentsValides": "The entry is validated: the number of signatures can no longer be changed. Ask the head of examinations to send the entry back to you.",
+      "renvoiSansValidation": "The operator has not validated this entry yet: there is nothing to send back."
     },
     "session": {
       "rattrapage": "The resit session is created from the published normal session.",
@@ -3202,7 +3205,8 @@
       "raisons": {
         "nonSaisis": "First enter the number of students present read on the attendance sheet.",
         "ecart": "The number of copies ({{copies}}) does not match the number of students present ({{presents}}): correct the headers or the number present."
-      }
+      },
+      "avantEnTetes": "First enter the number of signatures on the attendance sheet: header entry opens afterwards."
     },
     "effectifs": {
       "titre": "Consistency of the numbers",
@@ -3376,6 +3380,11 @@
       "imprimer": "Choose an exam to print the list of marks by anonymity number.",
       "controle": "To check the marks and lift anonymity, open “Checks and de-anonymisation”.",
       "ouvrirControle": "Open the checks"
+    },
+    "emarges": {
+      "libelle": "Signatures on the attendance sheet: {{n}}",
+      "nonSaisi": "Signatures: not yet entered by the header operator.",
+      "ecart": "Warning: {{notes}} marks entered for {{emarges}} signatures."
     }
   },
   "e12": {
@@ -3550,7 +3559,15 @@
       "aTrancher": "Script to decide",
       "proposition": "Student suggested",
       "ouvrirEnTetes": "Handle in the script headers"
-    }
+    },
+    "renvoiOperateur": {
+      "titre": "Send back for entry",
+      "enTetes": "Send headers back",
+      "notes": "Send marks back",
+      "aide": "The operator concerned resumes the entry; the other keeps their validation. The reason is required and kept.",
+      "fait": "Entry sent back to the operator."
+    },
+    "alertesLevee": "Warnings are open on this subject: the reason for lifting will appear in the observations of the reports."
   },
   "e03": {
     "titre": "Years and curricula",
@@ -5086,5 +5103,11 @@
       },
       "versRequetes": "The final report of the session is issued: the correction must now go through a request of the student."
     }
+  },
+  "alertesEpreuve": {
+    "ECART_PRESENTS_COPIES": "The number of scripts differs from the number of signatures.",
+    "ECART_NOTES_PRESENTS": "The number of marks entered differs from the number of signatures.",
+    "COPIES_SANS_NOTE": "Some scripts have no mark yet.",
+    "EN_TETES_NON_RATTACHES": "Some headers carry an unknown student number."
   }
 }

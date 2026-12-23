@@ -893,6 +893,10 @@ erDiagram
 | referencePresents | TEXT |  | non |  |  |
 | presentsSaisisParId | TEXT |  | non |  |  |
 | presentsSaisisLe | TIMESTAMP |  | non |  |  |
+| anonymatLeveLe | TIMESTAMP |  | non |  |  |
+| anonymatLeveParId | TEXT |  | non |  |  |
+| motifLevee | TEXT |  | non |  |  |
+| alertesLevee | JSONB |  | oui | "[]" |  |
 | version | INTEGER |  | oui | 1 | Numéro de version de la ligne (contrôle des modifications simultanées : 409 VERSION_PERIMEE) |
 
 **Contraintes d'unicité** : unicité (matiereId, sessionId) ; unicité (sessionId, codeMatiere).

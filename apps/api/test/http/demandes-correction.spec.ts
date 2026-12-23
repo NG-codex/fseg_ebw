@@ -51,15 +51,15 @@ beforeAll(async () => {
   sessionId = (await post('/sessions', 're', { anneeId: jeu.anneeId, semestre: 1 }).expect(201)).body.id;
   const epreuves = await get(`/sessions/${sessionId}/epreuves`, 're').expect(200);
   epreuve = epreuves.body.find((e: { codeMatiere: string }) => e.codeMatiere === 'MA1').id;
-  // L'opérateur des en-têtes saisit 0401 avec le matricule de E1 (au lieu de E7), puis 0402 (E2), et termine.
+  // L'opérateur des en-têtes saisit le nombre d'émargés (RG-59), puis 0401 avec le matricule de E1 (au lieu de E7),
+  // puis 0402 (E2), et termine.
+  await put(`/epreuves/${epreuve}/presents`, 'ose', { nombre: 2 }).expect(200);
   await post(`/epreuves/${epreuve}/copies`, 'ose', { numeroAnonymat: '0401', matricule: jeu.e.E1.matricule }).expect(
     201,
   );
   await post(`/epreuves/${epreuve}/copies`, 'ose', { numeroAnonymat: '0402', matricule: jeu.e.E2.matricule }).expect(
     201,
   );
-  // Écart présents / copies bloquant (RG-56) : deux présents pour deux copies.
-  await put(`/epreuves/${epreuve}/presents`, 'ose', { nombre: 2 }).expect(200);
   await post(`/epreuves/${epreuve}/terminer-en-tetes`, 'ose').expect(200);
 }, 120_000);
 afterAll(async () => {

@@ -34,8 +34,23 @@ export function ecartPresents(presents: number | null, copies: number): number |
   return presents === null ? null : copies - presents;
 }
 
+// Alertes d'une épreuve (RG-60) : signalées à la saisie, au contrôle et à la levée ; elles ne bloquent rien. La levée
+// d'anonymat malgré une alerte garde son motif et la liste des alertes sur l'épreuve.
+export function alertesEpreuve(
+  presents: number | null,
+  copies: { rattachement: string; notes: { presence: string }[] }[],
+): ('ECART_PRESENTS_COPIES' | 'ECART_NOTES_PRESENTS' | 'COPIES_SANS_NOTE' | 'EN_TETES_NON_RATTACHES')[] {
+  const notees = copies.filter((c) => c.notes[0]?.presence === 'PRESENT').length;
+  return [
+    ...(presents !== null && copies.length !== presents ? (['ECART_PRESENTS_COPIES'] as const) : []),
+    ...(presents !== null && notees > 0 && notees !== presents ? (['ECART_NOTES_PRESENTS'] as const) : []),
+    ...(copies.some((c) => c.notes.length === 0) ? (['COPIES_SANS_NOTE'] as const) : []),
+    ...(copies.some((c) => c.rattachement === 'MATRICULE_INCONNU') ? (['EN_TETES_NON_RATTACHES'] as const) : []),
+  ];
+}
+
 // Complétude d'une épreuve avant contrôle (É-12) : fins de saisie enregistrées, une note (ou ABSENT) sur chaque
-// copie non annulée, nombre de présents saisi et égal au nombre de copies non annulées (RG-56, écart bloquant).
+// copie non annulée, nombre d'émargés saisi (RG-56, RG-59) ; un écart émargés / copies n'est plus qu'une alerte.
 // `motifs` dit pourquoi l'épreuve est incomplète.
 export async function completude(tx: Tx, epreuveId: string) {
   const e = await tx.epreuve.findUniqueOrThrow({
@@ -48,7 +63,7 @@ export async function completude(tx: Tx, epreuveId: string) {
     ...(e.enTetesTerminesLe === null ? ['EN_TETES_NON_TERMINES'] : []),
     ...(e.notesTermineesLe === null ? ['NOTES_NON_TERMINEES'] : []),
     ...(sansNote > 0 ? ['COPIES_SANS_NOTE'] : []),
-    ...(e.nombrePresents === null ? ['PRESENTS_NON_SAISIS'] : ecart !== 0 ? ['ECART_PRESENTS_COPIES'] : []),
+    ...(e.nombrePresents === null ? ['PRESENTS_NON_SAISIS'] : []),
   ];
   return {
     epreuveId: e.id,

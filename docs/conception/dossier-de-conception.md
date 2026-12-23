@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.75 – document vivant (dépôt GitHub) |
+| Version | 0.77 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -48,6 +48,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 
 | Version | Date | Auteur | Objet |
 | --- | --- | --- | --- |
+| 0.77 | 23/12/2026 | Équipe de développement | Circuit de validation des saisies d'examen : émargés avant les en-têtes (RG-59), écarts en alertes (RG-56), renvoi par opérateur et levée d'anonymat motivée conservée sur l'épreuve (RG-60, DA-56) |
 | 0.75 | 22/12/2026 | Équipe de développement | Interface des retours du 18/12/2026 : nombre de présents et feuille de présence (É-10), colonne « Anonymat » et levée par matière depuis le tableau (É-12), écran des demandes de correction et dépôt depuis les écrans de saisie (É-30) |
 | 0.74 | 22/12/2026 | PapsonBoyRaphael | Cohérence des effectifs d'une épreuve (RG-58, provisoire) : inscrits, solvables, présents, copies et en-têtes rattachés comparés sur É-10 et É-12 ; alertes sans nouveau blocage ; étudiant proposé pour une copie sans en-tête, arbitrage du responsable des examens à partir de deux ; saisie du nombre de présents à l'écran |
 | 0.73 | 22/12/2026 | PapsonBoyRaphael | Image de l'API : l'outil de migration installé par npm reprend toutes les versions imposées de `pnpm-workspace.yaml` (mysql2 vulnérable relevé par l'analyse Trivy sur main) |
@@ -510,6 +511,8 @@ La session normale du 1er semestre passe directement de « Calculée » à « Pu
 
 **Cohérence des effectifs (RG-58, É-10, É-12)** : pendant la saisie et jusqu'au contrôle, l'application compare pour chaque épreuve les inscrits attendus, les solvables (autorisés à composer), les présents (RG-56), les copies et les en-têtes rattachés, et signale chaque écart (`GET /epreuves/{id}/coherence`, `GET /sessions/{id}/coherence`). Ces alertes ne changent aucun état et n'ajoutent aucun refus : les blocages restent ceux de RG-56. Pour une copie sans étudiant, le seul inscrit attendu sans en-tête est proposé ; à partir de deux copies, ou de plusieurs candidats, le responsable des examens tranche et rattache (F-20 V, motif). Lecture seule : rien n'est écrit ni journalisé.
 
+**Circuit de validation des saisies d'examen (RG-56, RG-59, RG-60, DA-56)** : l'opérateur des en-têtes saisit d'abord le nombre d'émargés de la feuille de présence, puis les en-têtes, et valide ; l'opérateur des notes saisit les notes et valide. Les écarts émargés / copies / notes sont des alertes portées par l'épreuve, sans refus. Le responsable des examens renvoie alors l'opérateur concerné avec un motif (`POST /epreuves/{id}/renvoyer-saisie`, action `RENVOYER_OPERATEUR` : une session contrôlée revient en saisie ; l'autre opérateur garde sa validation), ou lève l'anonymat malgré les alertes avec un motif conservé sur l'épreuve (`levee` : date, motif, alertes) pour la zone « Observations » des PV.
+
 <!-- inclure: parties/35-cycle-de-vie.md -->
 
 ## 8. API REST
@@ -834,6 +837,7 @@ Scripts racine : `pnpm dev` (API et interface), `pnpm build`, `pnpm test`, `pnpm
 | DA-52 | Éditions conformes aux maquettes : les gabarits reprennent les mesures des maquettes des éditions en pixels CSS (une page de maquette fait 794 px de large, soit une page A4) ; la police Public Sans (licence OFL) est livrée dans `gabarits/polices/` et incluse en base64 dans chaque document et dans le pied de page, pour un rendu identique sur tout serveur, sans Internet ; la mise en page propre au PV (cartouche sur deux colonnes, bilan) est portée par la section du document (`cartoucheColonnes`, `bilan`), le cartouche en liste et les feuilles détaillées restant ceux de l'export Excel | Proposée | 14/12/2026 |
 | DA-53 | Interface web, parcours « le fil de l'année » (proposition v3) : polices Atkinson Hyperlegible Next (texte), Source Serif 4 (titres) et Atkinson Hyperlegible Mono (codes), paquets `@fontsource` sous licence OFL servis par l'application ; dégradé vert et motifs ndop (SVG dessiné par l'application) réservés aux surfaces vertes (démarrage, connexion, menu) ; menu regroupé par rubriques, compte en bas du menu ; année affichée avant la connexion tirée de la dernière année ouverte vue par le poste (`localStorage`, libellé et dates seulement), faute de route publique ; même style pour tous les écrans (phrase-résumé sous le titre, cartes à contour léger, codes en chasse fixe) et recherche rapide Ctrl K sur les routes existantes ; pour un compte sans F-01, année ouverte reprise de `GET /tableau-de-bord` ; fiche étudiant en panneau latéral à droite de la liste (seule exception à la règle des fenêtres modales) ; motifs ndop discrets en fond du menu ; aucune donnée ni route nouvelle demandée au serveur | Proposée | 15/12/2026 |
 | DA-54 | Documents de l'étudiant (reçu de paiement, certificat de scolarité, relevé de notes) produits par le centre des éditions (tâche différée, référence, empreinte, archive) sous F-42 : contrôles de RG-54 et RG-55 à la demande et à la production ; reçu et certificat hors catalogue d'É-17, demandés depuis É-07 ; gabarit `document-etudiant.html` à une page par document (relevé en masse : une page par étudiant, numéro `<référence>-<rang>`), référence attribuée avant la construction ; aperçu et impression dans une fenêtre d'É-07 qui réutilise la production d'É-17 | Proposée | 16/12/2026 |
+| DA-56 | Circuit de validation des saisies d'examen : chaque opérateur valide sa saisie ; le responsable des examens renvoie un seul opérateur (`POST /epreuves/{id}/renvoyer-saisie`, action de session `RENVOYER_OPERATEUR`) ou lève l'anonymat malgré les alertes ; les écarts d'effectifs sont des alertes calculées (`alertes`), pas des refus ; la levée conserve sur l'épreuve son motif et ses alertes (`motif_levee`, `alertes_levee`) pour les PV | Proposée | 23/12/2026 |
 
 **Fiches détaillées des décisions structurantes**
 

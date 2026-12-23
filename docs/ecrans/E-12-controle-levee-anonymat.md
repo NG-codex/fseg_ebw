@@ -61,3 +61,9 @@ Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, ti
 - **Bouton de session** : « Lever toutes les épreuves prêtes » (même route `POST /sessions/{id}/lever-anonymat`).
 - **Contrôle refusé** (409 `SAISIE_INCOMPLETE`) : encadré listant chaque épreuve avec ses motifs (`erreurs.epreuve.incompletude.*`) et, pour un écart, les copies, les présents et l'écart.
 - **Détail d'une épreuve** : puce « copies / présents », bouton de la feuille de présence (si le catalogue l'offre) ; épreuve levée : plus de « Renvoyer en saisie », mais « Demander une correction » (note d'examen ou en-tête de copie, É-30) au droit F-25 V.
+
+## Renvoi par opérateur et levée motivée (RG-60, 23/12/2026)
+
+- La fenêtre de l'épreuve affiche ses alertes (`alertes` : copies / émargés, notes / émargés, copies sans note, en-têtes non rattachés).
+- « Renvoyer les en-têtes » et « Renvoyer les notes » (F-25 V), visibles quand la saisie correspondante est validée et l'anonymat non levé : motif obligatoire, `POST /epreuves/{id}/renvoyer-saisie` (`cible` = `EN_TETES` ou `NOTES`) ; seul l'opérateur concerné reprend sa saisie, l'autre garde sa validation.
+- La levée d'anonymat de la matière reste possible malgré les alertes : la confirmation les rappelle ; le motif et les alertes sont conservés sur l'épreuve (`levee`) pour les observations des PV.

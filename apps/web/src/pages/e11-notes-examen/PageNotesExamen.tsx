@@ -226,6 +226,7 @@ export function PageNotesExamen() {
         <>
           {raisonLecture && <Banner tone="info">{raisonLecture}</Banner>}
           {vue?.contexte.notesTerminees && !close && <Banner tone="success">{t('e11.terminee')}</Banner>}
+          {vue && <EmargesNotes emarges={vue.compteurs.emarges ?? null} notes={vue.compteurs.notees} />}
           {saisie.perimee && <StaleVersionBanner onReload={() => void saisie.recharger()} />}
           {!!saisie.erreur && <Banner tone="danger">{errorMessage(saisie.erreur)}</Banner>}
 
@@ -297,4 +298,13 @@ export function PageNotesExamen() {
       )}
     </>
   );
+}
+
+/** RG-59: number of signatures on the attendance sheet (a number, no name) and the gap with the marks: a warning. */
+function EmargesNotes({ emarges, notes }: { emarges: number | null; notes: number }) {
+  const { t } = useTranslation();
+  if (emarges === null) return <Banner tone="info">{t('e11.emarges.nonSaisi')}</Banner>;
+  if (notes > 0 && notes !== emarges)
+    return <Banner tone="warning">{t('e11.emarges.ecart', { notes, emarges })}</Banner>;
+  return <p className={classes.emarges}>{t('e11.emarges.libelle', { n: emarges })}</p>;
 }

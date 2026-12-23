@@ -129,6 +129,34 @@ export const MoratoireSchema = z.object({
 });
 export type Moratoire = z.infer<typeof MoratoireSchema>;
 
+// Résultats retenus (RG-30, É-25 onglet « Résultats retenus », F-62) : une retenue est ACTIVE tant qu'elle n'est pas
+// levée ; la levée est automatique au paiement (DA-37) ou manuelle et motivée (F-62 V). Jamais supprimée.
+export const RetenuesRequeteSchema = z.object({
+  annee: z.string().uuid().optional(), // ignorée si la session est donnée ; à défaut, année ouverte
+  session: z.string().uuid().optional(),
+  statut: z.enum(['ACTIVE', 'LEVEE']).optional(),
+});
+export type RetenuesRequete = z.infer<typeof RetenuesRequeteSchema>;
+
+export const RetenueSchema = z.object({
+  id: z.string(),
+  inscriptionId: z.string(),
+  matricule: z.string(),
+  noms: z.string(),
+  prenoms: z.string(),
+  formation: z.string(),
+  session: z.object({ id: z.string(), semestre: z.number().int(), type: z.enum(['NORMALE', 'RATTRAPAGE']) }).nullable(),
+  motif: z.enum(['NON_PAYE', 'MORATOIRE']),
+  montantDu: z.number().int().nullable(), // FCFA restant à payer à la publication
+  creeLe: z.string(),
+  statut: z.enum(['ACTIVE', 'LEVEE']),
+  leveeLe: z.string().nullable(),
+  levee: z.enum(['AUTOMATIQUE', 'MANUELLE']).nullable(), // AUTOMATIQUE : au paiement (DA-37)
+  leveePar: z.string().nullable(),
+  motifLevee: z.string().nullable(),
+});
+export type Retenue = z.infer<typeof RetenueSchema>;
+
 // ─────────────────────────── Inscription annuelle et reçus de paiement (É-07) ───────────────────────────
 
 const statutInscription = z.enum(['NOUVEAU', 'REDOUBLANT', 'PASSAGE_CONDITIONNEL']);

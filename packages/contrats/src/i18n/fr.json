@@ -2959,6 +2959,49 @@
     }
   },
   "e25": {
+    "onglets": {
+      "moratoires": "Moratoires",
+      "retenues": "Résultats retenus"
+    },
+    "retenues": {
+      "aria": "Liste des résultats retenus",
+      "colonnes": {
+        "matricule": "Matricule",
+        "etudiant": "Étudiant",
+        "formation": "Formation",
+        "session": "Session",
+        "motif": "Motif",
+        "montantDu": "Montant dû",
+        "date": "Retenu le",
+        "statut": "Statut"
+      },
+      "motifs": {
+        "NON_PAYE": "Non payé",
+        "MORATOIRE": "Moratoire"
+      },
+      "statuts": {
+        "ACTIVE": "Retenu",
+        "LEVEE": "Levé"
+      },
+      "leveeAutomatique": "Levé le {{date}} (paiement)",
+      "leveeManuelle": "Levé le {{date}} par {{par}}",
+      "lever": "Lever la retenue",
+      "filtres": {
+        "session": "Session",
+        "toutesSessions": "Toutes les sessions",
+        "statut": "Statut de la retenue",
+        "tous": "Tous les statuts"
+      },
+      "vide": {
+        "titre": "Aucun résultat retenu",
+        "texte": "Les retenues sont créées à la publication d'une session pour les étudiants qui n'ont pas atteint leur seuil de paiement."
+      },
+      "confirmation": {
+        "titre": "Lever la retenue de {{etudiant}}",
+        "consequences": "Les résultats de {{etudiant}} ({{matricule}}) apparaîtront sur les listes publiées et les relevés. La levée est définitive et journalisée avec votre motif.",
+        "succes": "Retenue de {{etudiant}} levée."
+      }
+    },
     "titre": "Moratoires et résultats retenus",
     "semestreCourt": "S{{semestre}}",
     "moratoires": {

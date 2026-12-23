@@ -10,6 +10,8 @@ import {
   PieceMoratoireModificationSchema,
   PieceMoratoireSaisieSchema,
   PaiementSchema,
+  RetenueSchema,
+  RetenuesRequeteSchema,
   SituationFinanciereSchema,
   ValidationSchema,
 } from './inscriptions.js';
@@ -75,6 +77,31 @@ describe('contrats des moratoires (É-25, RG-29, RG-61)', () => {
     expect(DecisionMotiveeSchema.safeParse({ motif: 'court' }).success).toBe(false);
     expect(ValidationSchema.parse(undefined)).toEqual({});
     expect(ValidationSchema.safeParse({ version: 'x' }).success).toBe(false);
+  });
+
+  it('RetenuesRequeteSchema et RetenueSchema : filtres par session et statut, levée automatique ou manuelle', () => {
+    expect(RetenuesRequeteSchema.safeParse({ statut: 'ACTIVE' }).success).toBe(true);
+    expect(RetenuesRequeteSchema.safeParse({ statut: 'EXPIREE' }).success).toBe(false);
+    expect(RetenuesRequeteSchema.safeParse({ session: 'x' }).success).toBe(false);
+    const r = {
+      id: 'r',
+      inscriptionId: 'i',
+      matricule: '26E0001',
+      noms: 'ESSAI',
+      prenoms: 'Un',
+      formation: 'L1 SEG',
+      session: { id: 's', semestre: 1, type: 'NORMALE' },
+      motif: 'MORATOIRE',
+      montantDu: 25000,
+      creeLe: '2026-12-23T00:00:00.000Z',
+      statut: 'LEVEE',
+      leveeLe: '2026-12-24T00:00:00.000Z',
+      levee: 'MANUELLE',
+      leveePar: 'Responsable Essai',
+      motifLevee: 'Décision du Doyen',
+    };
+    expect(RetenueSchema.safeParse(r).success).toBe(true);
+    expect(RetenueSchema.safeParse({ ...r, levee: 'AUTRE' }).success).toBe(false);
   });
 
   it('MoratoiresRequeteSchema : statut parmi ceux de l’écran, dont « en attente »', () => {

@@ -431,8 +431,8 @@ Les fiches qui suivent complètent les huit précédentes pour couvrir tous les 
 **Variantes**
 
 - 3a. Étudiant non en règle sans moratoire : même rétention des résultats.
-- 4a. Échéance dépassée sans paiement : le moratoire passe à EXPIRE ; les résultats restent retenus.
-- 4b. Levée exceptionnelle sur décision de RF, avec motif.
+- 4a. Échéance dépassée sans paiement : le moratoire passe à EXPIRE (dès le lendemain de l'échéance, sans action de l'utilisateur) ; les résultats restent retenus jusqu'au paiement ou à une levée exceptionnelle.
+- 4b. Levée exceptionnelle sur décision de RF, avec motif obligatoire : la retenue est marquée levée (date, auteur, motif), jamais supprimée, et la levée est journalisée ; GS, RE et SJ suivent la liste des retenues actives et levées.
 
 **Postconditions** : situation financière et rétention à jour ; arriérés reportés sur les années suivantes (RG-42).
 

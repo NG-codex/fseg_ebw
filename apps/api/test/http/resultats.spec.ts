@@ -753,6 +753,80 @@ describe('É-13 publication de la session (RG-30, RG-29, RG-61) : retenues dans 
   });
 });
 
+describe('É-25 résultats retenus (RG-30, F-62) : liste, levée manuelle motivée, moratoire expiré (DA-64)', () => {
+  // Retenues posées directement (indépendantes du circuit de publication, couvert plus haut).
+  const retenue = (inscriptionId: string, montantDu: number) =>
+    db.retenueResultats.upsert({
+      where: { inscriptionId_sessionId: { inscriptionId, sessionId } },
+      create: { inscriptionId, sessionId, motif: 'NON_PAYE', montantDu },
+      update: {},
+    });
+
+  it('droits : liste F-62 L (GS, RE, SJ, RF), levée F-62 V (RF) ; l’opérateur et la scolarité sont refusés', async () => {
+    const r = await retenue(ins.E!, 50000);
+    await get(`/retenues?session=${sessionId}`, 'ose').expect(403);
+    for (const compte of ['gs', 're', 'sj', 'rf']) await get(`/retenues?session=${sessionId}`, compte).expect(200);
+    await post(`/retenues/${r.id}/lever`, 'gs', { motif: 'Essai' }).expect(403);
+    await post(`/retenues/${r.id}/lever`, 're', { motif: 'Essai' }).expect(403);
+    expect(await db.retenueResultats.findUniqueOrThrow({ where: { id: r.id } })).toMatchObject({ leveeLe: null });
+  });
+
+  it('levée manuelle : motif obligatoire, journal, une seule fois, retenue conservée, filtres par statut', async () => {
+    const d = await retenue(ins.D!, 25000);
+    const actives = await get(`/retenues?session=${sessionId}&statut=ACTIVE`, 'gs').expect(200);
+    expect(actives.body.find((x: { id: string }) => x.id === d.id)).toMatchObject({
+      statut: 'ACTIVE',
+      motif: 'NON_PAYE',
+      montantDu: 25000,
+      levee: null,
+      session: { id: sessionId },
+    });
+    const sansMotif = await post(`/retenues/${d.id}/lever`, 'rf', {});
+    expect([sansMotif.status, sansMotif.body.champ]).toEqual([400, 'motif']);
+    const r = await post(`/retenues/${d.id}/lever`, 'rf', { motif: 'Décision du Doyen' }).expect(200);
+    expect(r.body).toMatchObject({ statut: 'LEVEE', levee: 'MANUELLE', motifLevee: 'Décision du Doyen' });
+    expect(r.body.leveePar).toBeTruthy();
+    const encore = await post(`/retenues/${d.id}/lever`, 'rf', { motif: 'Encore' });
+    expect([encore.status, encore.body.code]).toEqual([409, 'ETAT_INVALIDE']);
+    const levees = await get(`/retenues?session=${sessionId}&statut=LEVEE`, 'sj').expect(200);
+    expect(levees.body.map((x: { id: string }) => x.id)).toContain(d.id);
+    const restantes = await get(`/retenues?session=${sessionId}&statut=ACTIVE`, 'sj').expect(200);
+    expect(restantes.body.map((x: { id: string }) => x.id)).not.toContain(d.id);
+    expect(await db.retenueResultats.findUniqueOrThrow({ where: { id: d.id } })).toMatchObject({
+      leveeParId: ids.rf,
+      motifLevee: 'Décision du Doyen',
+    });
+    const journal = await db.journalAudit.findMany({ where: { objetId: d.id, action: 'RETENUE_LEVEE' } });
+    expect(journal).toHaveLength(1);
+    await post('/retenues/00000000-0000-4000-8000-000000000000/lever', 'rf', { motif: 'Essai' }).expect(404);
+  });
+
+  it('DA-64 : un moratoire validé à l’échéance passée est affiché EXPIRE ; sa retenue reste active', async () => {
+    const { etudiantId } = await db.inscription.findUniqueOrThrow({ where: { id: ins.E! } });
+    const m = await db.moratoire.create({
+      data: {
+        inscriptionId: ins.E!,
+        sessionId,
+        montantAAtteindre: 40000,
+        echeance: new Date('2001-01-01'),
+        semestres: [1],
+        motif: 'Moratoire échu',
+        saisiParId: ids.gs!,
+        valideParId: ids.rf!,
+        valideLe: new Date(),
+      },
+    });
+    const tous = await get(`/moratoires?etudiant=${etudiantId}`, 'gs').expect(200);
+    expect(tous.body.find((x: { id: string }) => x.id === m.id)).toMatchObject({ statut: 'EXPIRE' });
+    const expires = await get(`/moratoires?etudiant=${etudiantId}&statut=EXPIRE`, 'gs').expect(200);
+    expect(expires.body.map((x: { id: string }) => x.id)).toContain(m.id);
+    const actifs = await get(`/moratoires?etudiant=${etudiantId}&statut=ACTIF`, 'gs').expect(200);
+    expect(actifs.body.map((x: { id: string }) => x.id)).not.toContain(m.id);
+    const retenues = await get(`/retenues?session=${sessionId}&statut=ACTIVE`, 'gs').expect(200);
+    expect(retenues.body.map((x: { inscriptionId: string }) => x.inscriptionId)).toContain(ins.E!);
+  });
+});
+
 describe('É-13 critère 4 : session de rattrapage, épreuves des seules matières concernées, calcul SR', () => {
   let sr = '';
   it('création depuis la session normale publiée (F-32 V)', async () => {

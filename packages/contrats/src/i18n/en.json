@@ -2959,6 +2959,49 @@
     }
   },
   "e25": {
+    "onglets": {
+      "moratoires": "Moratoria",
+      "retenues": "Withheld results"
+    },
+    "retenues": {
+      "aria": "List of withheld results",
+      "colonnes": {
+        "matricule": "Registration number",
+        "etudiant": "Student",
+        "formation": "Programme",
+        "session": "Session",
+        "motif": "Reason",
+        "montantDu": "Amount due",
+        "date": "Withheld on",
+        "statut": "Status"
+      },
+      "motifs": {
+        "NON_PAYE": "Not paid",
+        "MORATOIRE": "Moratorium"
+      },
+      "statuts": {
+        "ACTIVE": "Withheld",
+        "LEVEE": "Released"
+      },
+      "leveeAutomatique": "Released on {{date}} (payment)",
+      "leveeManuelle": "Released on {{date}} by {{par}}",
+      "lever": "Release the results",
+      "filtres": {
+        "session": "Session",
+        "toutesSessions": "All sessions",
+        "statut": "Status of the withholding",
+        "tous": "All statuses"
+      },
+      "vide": {
+        "titre": "No withheld results",
+        "texte": "Results are withheld when a session is published, for students who have not reached their payment threshold."
+      },
+      "confirmation": {
+        "titre": "Release the results of {{etudiant}}",
+        "consequences": "The results of {{etudiant}} ({{matricule}}) will appear on the published lists and transcripts. The release is final and logged with your reason.",
+        "succes": "Results of {{etudiant}} released."
+      }
+    },
     "titre": "Payment extensions and withheld results",
     "semestreCourt": "S{{semestre}}",
     "moratoires": {

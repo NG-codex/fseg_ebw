@@ -2243,7 +2243,9 @@
       "sousTitre": "{{formation}} · Academic year {{annee}}",
       "sansInscription": "No registration recorded",
       "dossier": "Pre-registration file {{numero}}",
-      "onglets": "Sections of the record"
+      "onglets": "Sections of the record",
+      "position": "Student {{n}} of {{total}}",
+      "ouvrir": "Open the student's record"
     },
     "onglets": {
       "identite": "Identity",
@@ -2253,7 +2255,10 @@
       "parcours": "Study record and credits",
       "resultats": "Marks and results",
       "requetes": "Requests",
-      "historique": "History"
+      "historique": "History",
+      "moratoires": "Moratoria",
+      "documents": "Issued documents",
+      "autorisations": "Exam authorisations"
     },
     "champs": {
       "noms": "Surnames",
@@ -2421,7 +2426,55 @@
     "sousTitre_one": "{{n}} student registered in {{annee}}. Click a row to open the record.",
     "sousTitre_other": "{{n}} students registered in {{annee}}. Click a row to open the record.",
     "sousTitreFiltre_one": "{{n}} student found in {{annee}}. Click a row to open the record.",
-    "sousTitreFiltre_other": "{{n}} students found in {{annee}}. Click a row to open the record."
+    "sousTitreFiltre_other": "{{n}} students found in {{annee}}. Click a row to open the record.",
+    "autorisations": {
+      "titre": "Exam authorisations",
+      "aide": "Current year, computed from the recorded payments and the validated moratoria.",
+      "vide": "No authorisation computed: the student is not registered for the current year.",
+      "semestre": "Semester",
+      "semestreN": "Semester {{n}}",
+      "decision": "Decision",
+      "paye": "Fees paid",
+      "seuil": "Threshold",
+      "motif": "Reason",
+      "autorise": "Authorised",
+      "nonAutorise": "Not authorised"
+    },
+    "moratoires": {
+      "titre": "Student's moratoria",
+      "vide": "No moratorium recorded for this student.",
+      "annee": "Year"
+    },
+    "requetes": {
+      "titre": "Student's requests",
+      "vide": "No request recorded for this student.",
+      "recueLe": "Received on",
+      "session": "Session",
+      "sessionLibelle": "{{annee}} · S{{n}} · {{type}}",
+      "matiere": "Subject",
+      "motif": "Reason",
+      "statut": "Decision",
+      "types": {
+        "NORMALE": "Regular session",
+        "RATTRAPAGE": "Resit"
+      },
+      "statuts": {
+        "RECUE": "Received",
+        "EN_COURS": "In progress",
+        "FONDEE": "Upheld",
+        "NON_FONDEE": "Rejected"
+      }
+    },
+    "documents": {
+      "titre": "Issued documents",
+      "aide": "Receipts, school certificates and transcripts produced for the student.",
+      "vide": "No document issued for this student.",
+      "document": "Document",
+      "reference": "Reference",
+      "date": "Issued on",
+      "statut": "Status",
+      "telecharger": "Download {{document}}"
+    }
   },
   "e07": {
     "titre": "Registrations and payments",
@@ -2443,7 +2496,8 @@
     "actions": {
       "moratoire": "Payment extension",
       "enregistrerRecu": "Record a receipt",
-      "inscrire": "Register for {{annee}}"
+      "inscrire": "Register for {{annee}}",
+      "fiche": "Student's record"
     },
     "identite": {
       "matricule": "Student ID: {{matricule}}",

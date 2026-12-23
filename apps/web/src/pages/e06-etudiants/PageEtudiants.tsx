@@ -14,7 +14,7 @@ import { useDroits } from '../../droits/useDroits';
 import { formatNumber } from '../../i18n/formats';
 import { PageHeader } from '../../layout/PageHeader';
 import classes from './e06.module.css';
-import { FicheEtudiant } from './FicheEtudiant';
+import { FenetreFicheEtudiant } from './FenetreFicheEtudiant';
 import { FiltresEtudiants } from './FiltresEtudiants';
 import { nomComplet } from './libelles';
 import { SaisieSecours } from './SaisieSecours';
@@ -22,9 +22,9 @@ import { useColonnesEtudiants } from './useColonnesEtudiants';
 import { useFiltresEtudiants } from './useFiltresEtudiants';
 
 /**
- * É-06 — students (V16): searchable list; the record (V17) opens in a side panel beside the list, which keeps
- * its identifying columns (`?detail=<id>` or `/etudiants/:id`); the emergency entry (V49) at
- * `/etudiants/nouveau-secours`.
+ * É-06 — students (V16): searchable list; the record (V17) opens in a large window over the list (DA-55,
+ * `?detail=<id>` or `/etudiants/:id`), « Previous » and « Next » follow the rows of the page in the order shown;
+ * the emergency entry (V49) at `/etudiants/nouveau-secours`.
  */
 export function PageEtudiants() {
   const { t } = useTranslation();
@@ -43,7 +43,7 @@ export function PageEtudiants() {
 
   const [, setParams] = useSearchParams();
   const ficheId = id ?? detail.value;
-  const columns = useColonnesEtudiants(anneeLibelle, voitPaiements, !!ficheId);
+  const columns = useColonnesEtudiants(anneeLibelle, voitPaiements);
   const secours = location.pathname.endsWith('/nouveau-secours');
   const versListe = () => navigate({ pathname: '/etudiants', search: location.search });
   const fermerFiche = () =>
@@ -54,6 +54,18 @@ export function PageEtudiants() {
       return next;
     });
   const fermer = () => (id ? navigate('/etudiants') : fermerFiche());
+  const ids = data?.elements.map((e) => e.id) ?? [];
+  const position = ficheId ? ids.indexOf(ficheId) : -1;
+  const vers = (cible: string | undefined) => (cible ? () => detail.open(cible) : undefined);
+  const navigation =
+    position >= 0
+      ? {
+          position: position + 1,
+          total: ids.length,
+          precedent: vers(ids[position - 1]),
+          suivant: vers(ids[position + 1]),
+        }
+      : undefined;
   const apresSecours = (etudiant: Fiche) => {
     notifySuccess(t('e06.secours.succes', { nom: nomComplet(etudiant.identite), matricule: etudiant.matricule }));
     setNouveau(etudiant.id);
@@ -101,31 +113,29 @@ export function PageEtudiants() {
         }
       />
       <ModalError error={error} />
-      <div className={`${classes.listeEtFiche} ${ficheId ? classes.avecFiche : ''}`}>
-        <TableauListe
-          ariaLabel={t('e06.liste')}
-          filters={<FiltresEtudiants filtres={filtres} />}
-          columns={columns}
-          data={data?.elements ?? []}
-          getRowId={(e) => e.id}
-          loading={isLoading}
-          refreshing={isPlaceholderData}
-          empty={
-            actifs
-              ? { title: t('commun.liste.videFiltre') }
-              : { title: t('e06.vide.titre'), text: t('e06.vide.texte'), action: importer }
-          }
-          pagination={
-            data
-              ? { total: data.total, page: recherche.page ?? 1, onPageChange: (p) => set('page', String(p)) }
-              : undefined
-          }
-          onRowClick={(e) => detail.open(e.id)}
-          selectedRowId={ficheId}
-          highlightedRowId={nouveau}
-        />
-        <FicheEtudiant id={ficheId} onClose={fermer} anneeLibelle={anneeLibelle} />
-      </div>
+      <TableauListe
+        ariaLabel={t('e06.liste')}
+        filters={<FiltresEtudiants filtres={filtres} />}
+        columns={columns}
+        data={data?.elements ?? []}
+        getRowId={(e) => e.id}
+        loading={isLoading}
+        refreshing={isPlaceholderData}
+        empty={
+          actifs
+            ? { title: t('commun.liste.videFiltre') }
+            : { title: t('e06.vide.titre'), text: t('e06.vide.texte'), action: importer }
+        }
+        pagination={
+          data
+            ? { total: data.total, page: recherche.page ?? 1, onPageChange: (p) => set('page', String(p)) }
+            : undefined
+        }
+        onRowClick={(e) => detail.open(e.id)}
+        selectedRowId={ficheId}
+        highlightedRowId={nouveau}
+      />
+      <FenetreFicheEtudiant id={ficheId} onClose={fermer} anneeLibelle={anneeLibelle} navigation={navigation} />
       <SaisieSecours opened={secours} onClose={versListe} onCreated={apresSecours} />
     </div>
   );

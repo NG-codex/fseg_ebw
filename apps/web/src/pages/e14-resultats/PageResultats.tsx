@@ -17,6 +17,7 @@ import { TableauMatiere } from './TableauMatiere';
 import { TableauSemestre } from './TableauSemestre';
 import { TableauUe } from './TableauUe';
 import { useFiltresResultats } from './useFiltresResultats';
+import { FicheDepuisEcran } from '../e06-etudiants/FicheDepuisEcran';
 
 /**
  * É-14 Résultats (/resultats, /sessions/:sessionId/resultats; v3): consult the results produced by the engine by
@@ -130,6 +131,9 @@ export function PageResultats() {
           <p className={classes.legende}>{legende}</p>
         </>
       )}
+      <FicheDepuisEcran
+        matricules={(vue === 'matiere' ? lignesMatiere : (parUe.data?.lignes ?? [])).map((l) => l.matricule)}
+      />
     </>
   );
 }

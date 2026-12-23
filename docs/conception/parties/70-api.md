@@ -115,6 +115,7 @@ Choix : une transaction expirée ou impossible à ouvrir à temps (P2028) donne 
 | POST | `/preinscription/dossiers/{id}/rattacher` | Rattacher à un étudiant existant | F-64 E |
 | GET | `/etudiants?q=` | Recherche (sans accents ni casse) ; périmètre ENS : étudiants dont le programme porte une de ses matières | F-09 L |
 | GET | `/etudiants/{id}` | Fiche ; hors du périmètre ENS : 404 | F-09 L |
+| GET | `/etudiants/{id}/requetes` | Requêtes de l'étudiant, toutes sessions (onglet Requêtes de la fiche, DA-55) | F-39 L |
 | GET | `/etudiants/{id}/corrections` | Historique des corrections | F-65 L |
 | POST | `/etudiants/{id}/corrections` | Demander une correction | F-65 E |
 | POST | `/corrections/{id}/valider` | Valider | F-65 V |
@@ -137,6 +138,7 @@ Choix : une transaction expirée ou impossible à ouvrir à temps (P2028) donne 
 | POST | `/paiements/{id}/annuler` | Demander l'annulation (motif) | F-13 E |
 | POST | `/paiements/{id}/valider-annulation` | Valider l'annulation | F-13 V |
 | GET | `/autorisations?semestre=&formation=` | Autorisés / non autorisés | F-15 L |
+| GET | `/moratoires?etudiant=` | Moratoires d'un étudiant, toutes années (fiche, DA-55) ; sans `etudiant` : ceux de l'année | F-61 L |
 | POST | `/inscriptions/{id}/moratoires` | Enregistrer un moratoire | F-61 E |
 | POST | `/moratoires/{id}/valider` | Valider | F-61 V |
 | POST | `/moratoires/{id}/annuler` | Annuler (motif) | F-61 V |
@@ -206,6 +208,7 @@ Choix : une transaction expirée ou impossible à ouvrir à temps (P2028) donne 
 | POST | `/requetes/{id}/traiter` | Décision et nouvelle note | F-38 V |
 | GET | `/editions/catalogue` | Documents permis au profil | F-44 L |
 | GET | `/taches/{id}` | Avancement d'une tâche différée (édition, import, calcul, paquet de retour) lancée par l'utilisateur : statut, pourcentage, résultat ou erreur | Droit de la fonction qui a lancé la tâche |
+| GET | `/editions?etudiant=` | Documents édités d'un étudiant (reçus, certificats, relevés ; fiche, DA-55), dans les droits de lecture de la liste | F-44 L |
 | POST | `/editions` | Lancer une édition (type, paramètres, langue, définitive) | selon le type : F-41, F-42 ou F-43 E ; listes de travail : F-19 (notes de TD), F-22 (anonymats-noms), F-24 (notes par anonymat) |
 | GET | `/editions/{id}` | État et téléchargement | F-44 L |
 | GET | `/editions/verification?reference=` | Retrouver un document définitif par sa référence : type, paramètres, date, auteur, empreinte du PDF archivé | F-44 L |

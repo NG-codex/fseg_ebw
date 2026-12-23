@@ -4,8 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { Icon } from './Icon';
 import classes from './ModalFrame.module.css';
 
-export type ModalSize = 'sm' | 'md' | 'lg' | 'full';
-const WIDTHS: Record<ModalSize, number | string> = { sm: 480, md: 560, lg: 800, full: '100%' };
+export type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
+// xl: large window (80 % of the screen, the list stays visible behind): student record (DA-55).
+const WIDTHS: Record<ModalSize, number | string> = { sm: 480, md: 560, lg: 800, xl: '80%', full: '100%' };
 
 type Props = {
   opened: boolean;
@@ -24,7 +25,7 @@ type Props = {
 
 /**
  * Common modal frame (rule 9, v3 look): centred over the dimmed list, focus trapped, Escape closes (unless
- * `closeOnEscape` is false), a click outside does not. Sizes: md 560 px, lg 800 px, full screen.
+ * `closeOnEscape` is false), a click outside does not. Sizes: md 560 px, lg 800 px, xl 80 % of the screen, full screen.
  */
 export function ModalFrame({
   opened,

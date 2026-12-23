@@ -19,7 +19,9 @@ p { margin: 0; }
 .entete-texte .ligne-3::before, .entete-texte .ligne-4::before { content: ''; display: block; width: 32px; height: 0; margin: 4px auto; border-top: 1px solid #000; }
 .entete-logos { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
 .entete-logos .logo { width: 60px; height: auto; }
-.entete-logos .filet-logos { align-self: stretch; border-left: 1px solid #000; }
+/* Disposition texte · logos · texte : logo de l'université en haut, logo de la faculté en dessous (23/12/2026). */
+.texte-logo-texte .entete-logos { flex-direction: column; gap: 4px; }
+.texte-logo-texte .entete-logos .logo { width: 52px; }
 .entete-coordonnees { margin: 6px 0 0; padding-top: 4px; border-top: 1px solid #000; text-align: center; font-family: 'Source Sans 3', Arial, sans-serif; font-size: 8px; line-height: 1.5; }
 
 /* Titre et cartouche */

@@ -117,7 +117,7 @@ describe('gabarits : aucun texte écrit en dur (invariants 9 et 15)', () => {
     expect(html).toContain('BP 1 Ville fictive');
     expect(html.indexOf('RÉPUBLIQUE IMAGINAIRE')).toBeLessThan(html.indexOf('IMAGINARY REPUBLIC'));
     expect(html).toContain('src="data:image/png;base64,iVBORw=="');
-    expect(html).not.toContain('filet-logos'); // second logo absent du stockage : un seul logo
+    expect((html.match(/<img /g) ?? []).length).toBe(1); // second logo absent du stockage : un seul logo
     // Une autre version de l'en-tête change le document.
     const autre = htmlEntete(
       await enteteDepuisEtablissement(
@@ -131,10 +131,12 @@ describe('gabarits : aucun texte écrit en dur (invariants 9 et 15)', () => {
     expect(autre).not.toContain('entete-coordonnees');
   });
 
-  it('en-tête : deux logos centraux séparés d’un filet ; disposition logo · texte · logo', async () => {
+  it('en-tête : deux logos centraux empilés, université en haut ; disposition logo · texte · logo', async () => {
     writeFileSync(join(stockage, 'etablissement', 'faculte.png'), Buffer.from([1]));
     const deux = htmlEntete(await enteteDepuisEtablissement(etablissement(), stockage), 'FR');
-    expect(deux).toContain('filet-logos');
+    expect((deux.match(/<img /g) ?? []).length).toBe(2);
+    expect(deux).not.toContain('filet-logos'); // plus de filet : les logos sont l'un au-dessus de l'autre
+    expect(deux.indexOf('base64,iVBORw==')).toBeLessThan(deux.indexOf('base64,AQ==')); // université d'abord, donc en haut
     const lateraux = htmlEntete(
       await enteteDepuisEtablissement(
         etablissement({

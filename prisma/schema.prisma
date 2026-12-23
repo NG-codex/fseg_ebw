@@ -415,7 +415,7 @@ model Etablissement {
   origineTraductions     Json                @map("origine_traductions") // { [indexLigne]: OrigineTraduction } : montre dans l'aperçu ce qui vient du glossaire, du moteur ou d'une correction
   disposition            DispositionEntete   @default(TEXTE_LOGO_TEXTE)
   logoCentreChemin       String?             @map("logo_centre_chemin") // disposition TEXTE_LOGO_TEXTE
-  logoCentreSecondChemin String?             @map("logo_centre_second_chemin") // second logo, à droite du premier, séparé d'un filet (optionnel) : modèle FSEG du 08/12/2026, université à gauche, faculté à droite
+  logoCentreSecondChemin String?             @map("logo_centre_second_chemin") // second logo, sous le premier (optionnel) : université en haut, faculté en dessous (consigne du 23/12/2026)
   coordonneesEntete      String?             @map("coordonnees_entete") // ligne sous l'en-tête : « BP 118 Ebolowa | Tél. … | Email : … »
   logoGaucheChemin       String?             @map("logo_gauche_chemin") // disposition LOGO_TEXTE_LOGO
   logoDroitChemin        String?             @map("logo_droit_chemin")

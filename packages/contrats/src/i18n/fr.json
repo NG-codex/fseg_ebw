@@ -519,7 +519,8 @@
       "CERTIFICAT_SCOLARITE": "Certificat de scolarité",
       "RELEVE_NOTES": "Relevé de notes",
       "FEUILLE_PRESENCE": "Feuille de présence",
-      "PV_NOTES_TD": "PV des notes de TD"
+      "PV_NOTES_TD": "PV des notes de TD",
+      "PV_RECAPITULATIF": "PV par formation"
     },
     "titres": {
       "LISTE_ETUDIANTS": "LISTE DES ÉTUDIANTS",
@@ -533,7 +534,8 @@
       "CERTIFICAT_SCOLARITE": "CERTIFICAT DE SCOLARITÉ",
       "RELEVE_NOTES": "Relevé de notes",
       "FEUILLE_PRESENCE": "FEUILLE DE PRÉSENCE",
-      "PV_NOTES_TD": "PROCÈS-VERBAL DES NOTES DE TD"
+      "PV_NOTES_TD": "PROCÈS-VERBAL DES NOTES DE TD",
+      "PV_RECAPITULATIF": "PROCÈS VERBAL RÉCAPITULATIF DES RÉSULTATS"
     },
     "groupes": {
       "LISTES": "Listes",
@@ -596,7 +598,10 @@
       "noTable": "N° de table / copie",
       "signature": "Signature",
       "signatureRemise": "Signature à la remise",
-      "observations": "Observations"
+      "observations": "Observations",
+      "moyenneSemestre": "Moy. semestre /20",
+      "creditsSemestre": "Crédits acquis",
+      "ueMoyenne": "{{code}} /20"
     },
     "cartouche": {
       "cycle": "Cycle",
@@ -725,7 +730,12 @@
         "trancheFermee": "[{{min}}-{{max}}]"
       },
       "libellePiedTd": "PV des notes de TD · une page par matière",
-      "observations": "Observations"
+      "observations": "Observations",
+      "libellePiedFormation": "PV par formation · une ligne par étudiant",
+      "referenceFormation": "PV {{annee}} / {{formation}} / S{{semestre}} / {{session}}",
+      "formationTitre": "{{niveau}} – {{parcours}} · semestre {{semestre}}",
+      "uesLegende": "UE : {{liste}}",
+      "validesSemestre": "Semestre validé : {{n}}"
     },
     "observations": {
       "sansAutorisation": "Composé sans autorisation",

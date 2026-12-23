@@ -27,6 +27,7 @@ import { EditionsService } from './editions.service.js';
 import { ListesControleService } from './listes-controle.service.js';
 import { ListesService } from './listes.service.js';
 import { NavigateurPdf } from './navigateur.js';
+import { PvFormationService } from './pv-formation.service.js';
 import { PvService } from './pv.service.js';
 
 @Controller('editions')
@@ -82,6 +83,7 @@ export class EditionsController {
     EditionsService,
     ListesService,
     PvService,
+    PvFormationService,
     ListesControleService,
     DocumentsEtudiantService,
     ApercuService,

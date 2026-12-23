@@ -19,6 +19,7 @@ export const TypeEditionDisponibleSchema = z.enum([
   'RELEVE_NOTES',
   'FEUILLE_PRESENCE',
   'PV_NOTES_TD',
+  'PV_RECAPITULATIF',
 ]);
 export type TypeEditionDisponible = z.infer<typeof TypeEditionDisponibleSchema>;
 
@@ -104,6 +105,12 @@ export const ParametresPvNotesTdSchema = z
     message: 'erreurs.editions.semestreFormation',
     path: ['semestre'],
   });
+
+// PV par formation (PV_RECAPITULATIF, décision de l'utilisateur du 23/12/2026) : récapitulatif d'une formation (niveau,
+// filière, spécialité) pour une session, donc un semestre ; une ligne par étudiant. L'année ne sert qu'au formulaire.
+export const ParametresPvFormationSchema = z
+  .object({ annee: z.string().uuid().optional(), session: z.string().uuid(), formation: z.string().uuid() })
+  .strict();
 
 // Refus d'un PV incomplet (409 PV_INCOMPLET, RG-63 et RG-64) : `params.manques`, une ligne par ce qui manque.
 // Matière (code et intitulé) ; `n` : nombre de notes manquantes quand il est connu. CALCUL_NON_FAIT vaut pour la

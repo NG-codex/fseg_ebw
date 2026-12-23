@@ -9,6 +9,7 @@ import {
   ParametresListeEpreuveSchema,
   ParametresNotesTdSchema,
   ParametresPvNotesTdSchema,
+  ParametresPvFormationSchema,
   ParametresListeEtudiantsSchema,
   ParametresListePaiementsSchema,
   ParametresResultatsMatiereSchema,
@@ -209,6 +210,30 @@ export const TYPES: Record<TypeEditionDisponible, DefinitionType> = {
       { nom: 'semestre', type: 'semestre', obligatoire: false, source: null },
       { nom: 'ue', type: 'ue', obligatoire: false, source: null },
       { nom: 'matiere', type: 'matiere', obligatoire: false, source: null },
+    ],
+  },
+  // PV par formation (décision de l'utilisateur du 23/12/2026) : récapitulatif d'une formation pour une session (un
+  // semestre), une ligne par étudiant (moyennes des UE, du semestre, crédits, décision) ; mêmes droits et même refus
+  // qu'un PV des notes (F-41, RG-63) ; A4 paysage.
+  PV_RECAPITULATIF: {
+    groupe: 'PV',
+    source: 'pv',
+    confidentiel: false,
+    definitiveImposee: false,
+    fonction: 'F-41',
+    formats: ['pdf', 'xlsx'],
+    langues: ['fr', 'en'],
+    definitivePermise: true,
+    phase: 1,
+    codeReference: 'PV',
+    gabarit: 'pv.html',
+    paysage: true,
+    publie: false,
+    schema: ParametresPvFormationSchema,
+    parametres: [
+      annee,
+      { nom: 'session', type: 'session', obligatoire: true, source: '/sessions' },
+      { nom: 'formation', type: 'formation', obligatoire: true, source: null },
     ],
   },
   // Listes de contrôle imprimées en fin de saisie (RG-53, E-04 à E-06) : PDF seulement, toujours définitives

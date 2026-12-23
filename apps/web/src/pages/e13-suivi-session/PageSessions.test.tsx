@@ -27,6 +27,7 @@ const session = (n: number, semestre: 1 | 2, type: Session['type'], etat: Sessio
   version: 3,
   frise: [],
   historique: [],
+  modeCalcul: 'PONDERE',
   actionsPermises: [],
 });
 
@@ -75,7 +76,11 @@ describe('É-13 Sessions d’examen', { timeout: 60_000 }, () => {
     const calls = render({ 'F-76': ['E', 'L'] }, [], { 'POST /sessions': session(10, 1, 'NORMALE', 'OUVERTE') });
     fireEvent.click((await screen.findAllByRole('button', { name: 'Nouvelle session' }))[0]!);
     fireEvent.click(await screen.findByRole('button', { name: 'Créer la session' }));
-    await waitFor(() => expect(sent(calls, '/sessions')).toEqual([{ anneeId: id(1), semestre: 1, type: 'NORMALE' }]));
+    await waitFor(() =>
+      expect(sent(calls, '/sessions')).toEqual([
+        { anneeId: id(1), semestre: 1, type: 'NORMALE', modeCalcul: 'PONDERE' },
+      ]),
+    );
   });
 
   it('refuses a resit before the normal session is published', async () => {

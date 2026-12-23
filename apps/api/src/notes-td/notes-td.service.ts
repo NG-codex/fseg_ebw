@@ -188,7 +188,7 @@ export class NotesTdService {
         responsable: responsable ? nom(responsable.enseignant) : null,
         chargesTd: [...new Set(affectations.filter((a) => a.role === 'CHARGE_TD').map((a) => nom(a.enseignant)))],
       },
-      session: session ? { id: session.id, etat: session.etat } : null,
+      session: session ? { id: session.id, etat: session.etat, modeCalcul: session.modeCalcul } : null,
       etat: {
         statut: validee ? 'VALIDEE' : 'EN_SAISIE',
         terminee: this.trace(s?.termineeLe, s?.termineeParId, noms),

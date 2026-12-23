@@ -24,6 +24,7 @@ import {
 } from '@fseg/calcul';
 import type {
   AnomalieCalcul,
+  ChangementModeCalcul,
   ExecutionCalcul as ExecutionVue,
   Session as SessionVue,
   SuiviSession,
@@ -122,72 +123,116 @@ export class CalculService {
     await this.prisma.client.$transaction(
       async (tx) => {
         const s = await this.sessions.ouvrir(tx, id, 'CALCULER', { exclusif: true, version });
-        const jeu = await this.annees.jeuReglesEnVigueur(s.anneeId);
-        if (!jeu) throw erreurs.regleMetier('erreurs.resultats.sansJeuRegles');
-        const p = await this.preparer(tx, s);
-        const sortie = calculerSession(p.entree, jeu.parametres);
-        const anomalies = [...sortie.anomalies.map((a) => this.lisible(a, p)), ...p.anomalies];
-        const bloquantes = anomalies.filter((a) => a.bloquante);
-        if (bloquantes.length)
-          throw new ErreurApi(409, 'CALCUL_IMPOSSIBLE', {
-            params: {
-              n: bloquantes.length,
-              notesManquantes: bloquantes.filter((a) => a.code === 'NOTE_MANQUANTE').length,
-              anomalies: bloquantes,
-            },
-          });
-        const { empreinteEntrees, ...sorties } = sortie;
-        const empreinteSorties = empreinte(sorties);
-        const annee = await tx.anneeAcademique.findUniqueOrThrow({ where: { id: s.anneeId } });
-        const precedente = await tx.executionCalcul.findFirst({
-          where: { sessionId: id },
-          orderBy: { numero: 'desc' },
-          select: { numero: true },
-        });
-        const numero = (precedente?.numero ?? 0) + 1;
-        const reference = `CALC-${annee.libelle}-S${s.semestre}${s.type === 'NORMALE' ? 'N' : 'R'}-${String(numero).padStart(3, '0')}`;
-        const execution = await tx.executionCalcul.create({
-          data: {
-            sessionId: id,
-            numero,
-            reference,
-            jeuReglesId: jeu.id,
-            empreinteEntrees,
-            empreinteSorties,
-            anomalies: versJson(anomalies),
-            statistiques: versJson(sortie.statistiques),
-            classement: versJson(sortie.classement),
-            admisRattrapage: versJson(sortie.admisRattrapage),
-            acquisACreer: versJson(sortie.acquisACreer),
-            lanceParId: this.auteur(),
-          },
-        });
-        await tx.resultat.createMany({
-          data: sortie.resultats.map((r) => ligneResultat(r, { sessionId: id, executionId: execution.id })),
-        });
-        // Le jeu de règles utilisé est figé (regles-de-gestion § 4) : une modification créera une nouvelle version.
-        await tx.jeuRegles.updateMany({ where: { id: jeu.id, fige: false }, data: { fige: true } });
-        await this.audit.ecrire(tx, {
-          action: 'CALCUL_EXECUTE',
-          objet: 'Session',
-          objetId: id,
-          nouvelleValeur: {
-            executionId: execution.id,
-            numero,
-            reference,
-            jeuRegles: jeu.version,
-            empreinteEntrees,
-            empreinteSorties,
-            inscriptions: p.entree.inscriptions.length,
-            resultats: sortie.resultats.length,
-            anomalies: anomalies.length,
-          },
-        });
+        await this.executer(tx, s);
         await this.sessions.changerEtat(tx, s, 'CALCULER');
       },
       { maxWait: 10_000, timeout: 120_000 },
     );
     return this.suivi(id);
+  }
+
+  // ── POST /sessions/{id}/mode-calcul (F-76 E) : mode de calcul de la note finale (RG-65), changé avec un motif
+  // jusqu'à la publication, sur la session normale seulement (le rattrapage reprend le sien). Une session déjà
+  // calculée est recalculée dans la même transaction (nouvelle exécution, l'ancienne conservée, état inchangé) :
+  // si le recalcul est impossible (anomalie bloquante), rien n'est changé (409 CALCUL_IMPOSSIBLE).
+
+  async changerModeCalcul(id: string, d: ChangementModeCalcul): Promise<SessionVue> {
+    await this.prisma.client.$transaction(
+      async (tx) => {
+        const s = await this.sessions.ouvrir(tx, id, 'CHANGER_MODE_CALCUL', { exclusif: true, version: d.version });
+        if (s.type !== 'NORMALE')
+          throw erreurs.regleMetier('erreurs.session.modeCalculRattrapage', undefined, 'modeCalcul');
+        if (s.modeCalcul === d.modeCalcul)
+          throw erreurs.regleMetier('erreurs.session.modeCalculInchange', undefined, 'modeCalcul');
+        const n = await tx.session.updateMany({
+          where: { id, version: s.version },
+          data: { modeCalcul: d.modeCalcul, version: { increment: 1 } },
+        });
+        if (n.count === 0) throw erreurs.versionPerimee();
+        const recalcul = (await this.derniere(tx, id))
+          ? await this.executer(tx, { ...s, modeCalcul: d.modeCalcul })
+          : null;
+        await this.audit.ecrire(tx, {
+          action: 'SESSION_MODE_CALCUL_CHANGE',
+          objet: 'Session',
+          objetId: id,
+          ancienneValeur: { modeCalcul: s.modeCalcul },
+          nouvelleValeur: { modeCalcul: d.modeCalcul, recalcul },
+          motif: d.motif,
+        });
+      },
+      { maxWait: 10_000, timeout: 120_000 },
+    );
+    return this.sessions.lire(id);
+  }
+
+  // Exécute le moteur sur la session et enregistre l'exécution et ses résultats, avec le journal ; ne change pas
+  // l'état de la session. Renvoie la référence de l'exécution.
+  private async executer(tx: Tx, s: Session): Promise<string> {
+    const id = s.id;
+    const jeu = await this.annees.jeuReglesEnVigueur(s.anneeId);
+    if (!jeu) throw erreurs.regleMetier('erreurs.resultats.sansJeuRegles');
+    const p = await this.preparer(tx, s);
+    const sortie = calculerSession(p.entree, jeu.parametres);
+    const anomalies = [...sortie.anomalies.map((a) => this.lisible(a, p)), ...p.anomalies];
+    const bloquantes = anomalies.filter((a) => a.bloquante);
+    if (bloquantes.length)
+      throw new ErreurApi(409, 'CALCUL_IMPOSSIBLE', {
+        params: {
+          n: bloquantes.length,
+          notesManquantes: bloquantes.filter((a) => a.code === 'NOTE_MANQUANTE').length,
+          anomalies: bloquantes,
+        },
+      });
+    const { empreinteEntrees, ...sorties } = sortie;
+    const empreinteSorties = empreinte(sorties);
+    const annee = await tx.anneeAcademique.findUniqueOrThrow({ where: { id: s.anneeId } });
+    const precedente = await tx.executionCalcul.findFirst({
+      where: { sessionId: id },
+      orderBy: { numero: 'desc' },
+      select: { numero: true },
+    });
+    const numero = (precedente?.numero ?? 0) + 1;
+    const reference = `CALC-${annee.libelle}-S${s.semestre}${s.type === 'NORMALE' ? 'N' : 'R'}-${String(numero).padStart(3, '0')}`;
+    const execution = await tx.executionCalcul.create({
+      data: {
+        sessionId: id,
+        numero,
+        reference,
+        jeuReglesId: jeu.id,
+        empreinteEntrees,
+        empreinteSorties,
+        anomalies: versJson(anomalies),
+        statistiques: versJson(sortie.statistiques),
+        classement: versJson(sortie.classement),
+        admisRattrapage: versJson(sortie.admisRattrapage),
+        acquisACreer: versJson(sortie.acquisACreer),
+        lanceParId: this.auteur(),
+      },
+    });
+    await tx.resultat.createMany({
+      data: sortie.resultats.map((r) => ligneResultat(r, { sessionId: id, executionId: execution.id })),
+    });
+    // Le jeu de règles utilisé est figé (regles-de-gestion § 4) : une modification créera une nouvelle version.
+    await tx.jeuRegles.updateMany({ where: { id: jeu.id, fige: false }, data: { fige: true } });
+    await this.audit.ecrire(tx, {
+      action: 'CALCUL_EXECUTE',
+      objet: 'Session',
+      objetId: id,
+      nouvelleValeur: {
+        executionId: execution.id,
+        numero,
+        reference,
+        jeuRegles: jeu.version,
+        modeCalcul: s.modeCalcul,
+        empreinteEntrees,
+        empreinteSorties,
+        inscriptions: p.entree.inscriptions.length,
+        resultats: sortie.resultats.length,
+        anomalies: anomalies.length,
+      },
+    });
+    return reference;
   }
 
   // ── POST /sessions/{id}/rattrapage (F-32 V) : session de rattrapage et ses épreuves, seulement pour les matières
@@ -209,7 +254,10 @@ export class CalculService {
         });
         const parCode = new Map<string, string>();
         for (const m of matieres) if (!parCode.has(m.code)) parCode.set(m.code, m.id);
-        const sr = await tx.session.create({ data: { anneeId: s.anneeId, semestre: s.semestre, type: 'RATTRAPAGE' } });
+        // RG-65 : le rattrapage reprend le mode de calcul de la session normale (figé à sa publication).
+        const sr = await tx.session.create({
+          data: { anneeId: s.anneeId, semestre: s.semestre, type: 'RATTRAPAGE', modeCalcul: s.modeCalcul },
+        });
         await tx.historiqueEtatSession.create({
           data: { sessionId: sr.id, etatAvant: null, etat: sr.etat, action: 'CREER', parId: this.auteur() },
         });
@@ -453,7 +501,7 @@ export class CalculService {
       orderBy: [{ ordre: 'asc' }, { creeLe: 'asc' }],
     });
     const entree: EntreeCalcul = {
-      session: { id: s.id, semestre: s.semestre as 1 | 2, type: s.type },
+      session: { id: s.id, semestre: s.semestre as 1 | 2, type: s.type, modeCalcul: s.modeCalcul },
       matieres: matieres.map((m): MatiereCalcul => ({
         id: m.id,
         code: m.code,

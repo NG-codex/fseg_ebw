@@ -53,7 +53,7 @@ const grille = (extra: Partial<GrilleNotesTd> = {}): GrilleNotesTd => ({
     bornes: { presenceMax: 8, controleContinuMax: 12 },
   },
   enseignants: { responsable: null, chargesTd: [] },
-  session: { id: '00000000-0000-4000-8000-0000000000s1', etat: 'SAISIE' },
+  session: { id: '00000000-0000-4000-8000-0000000000s1', etat: 'SAISIE', modeCalcul: 'PONDERE' },
   etat: { statut: 'EN_SAISIE', terminee: null, validee: null, version: 3 },
   droits: DROITS_OSE,
   raisonsNonValidable: [],
@@ -236,7 +236,7 @@ describe('É-09 Notes de TD', { timeout: 60_000 }, () => {
   it('after the anonymity is lifted, the grid is read-only and actions are disabled with the reason', async () => {
     setup(
       grille({
-        session: { id: '00000000-0000-4000-8000-0000000000s1', etat: 'ANONYMAT_LEVE' },
+        session: { id: '00000000-0000-4000-8000-0000000000s1', etat: 'ANONYMAT_LEVE', modeCalcul: 'PONDERE' },
         droits: { ...DROITS_OSE, saisir: false, importer: false, terminer: false },
       }),
     );

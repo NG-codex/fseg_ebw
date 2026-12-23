@@ -421,6 +421,35 @@ const binaire = (res: request.Response, fin: (e: Error | null, corps?: Buffer) =
   res.on('end', () => fin(null, Buffer.concat(morceaux)));
 };
 
+describe('RG-65 mode de calcul de la session (moyenne simple ou pondérée)', () => {
+  const motif = 'Décision du responsable des examens';
+  it('droits : F-76 E (RE) ; l’opérateur et le responsable de la faculté sont refusés', async () => {
+    expect((await get(`/sessions/${sessionId}`, 're').expect(200)).body.modeCalcul).toBe('PONDERE');
+    await post(`/sessions/${sessionId}/mode-calcul`, 'ose', { modeCalcul: 'SIMPLE', motif }).expect(403);
+    await post(`/sessions/${sessionId}/mode-calcul`, 'rf', { modeCalcul: 'SIMPLE', motif }).expect(403);
+  });
+
+  it('changement motivé : recalcul immédiat dans le nouveau mode, journal, puis retour au mode pondéré', async () => {
+    await post(`/sessions/${sessionId}/mode-calcul`, 're', { modeCalcul: 'SIMPLE' }).expect(400);
+    const inchange = await post(`/sessions/${sessionId}/mode-calcul`, 're', { modeCalcul: 'PONDERE', motif });
+    expect([inchange.status, inchange.body.champ]).toEqual([422, 'modeCalcul']);
+    const avant = await db.executionCalcul.count({ where: { sessionId } });
+    const r = await post(`/sessions/${sessionId}/mode-calcul`, 're', { modeCalcul: 'SIMPLE', motif }).expect(200);
+    expect([r.body.modeCalcul, r.body.etat]).toEqual(['SIMPLE', 'CALCULEE']);
+    expect(await db.executionCalcul.count({ where: { sessionId } })).toBe(avant + 1);
+    // B, RM2 : examen 9,33, TD 13,75 → (9,33 + 13,75) / 2 = 11,54 (pondéré : 10,66).
+    const l = await get(`/sessions/${sessionId}/resultats?matiere=${m.RM2}`, 're').expect(200);
+    expect(ligne(l.body.lignes, 'B', 'RM2')).toMatchObject({ noteCalculee: '11.54' });
+    const journal = await db.journalAudit.findFirstOrThrow({
+      where: { action: 'SESSION_MODE_CALCUL_CHANGE', objetId: sessionId },
+    });
+    expect(journal).toMatchObject({ motif, ancienneValeur: { modeCalcul: 'PONDERE' } });
+    await post(`/sessions/${sessionId}/mode-calcul`, 're', { modeCalcul: 'PONDERE', motif }).expect(200);
+    const p = await get(`/sessions/${sessionId}/resultats?matiere=${m.RM2}`, 're').expect(200);
+    expect(ligne(p.body.lignes, 'B', 'RM2')).toMatchObject({ noteCalculee: '10.66' });
+  });
+});
+
 describe('RESULTATS_MATIERE : PV des notes par matière (cartouche complet, tranches RG-28)', () => {
   it('catalogue et contrôles de la demande', async () => {
     const cat = await get('/editions/catalogue', 're').expect(200);
@@ -601,7 +630,18 @@ describe('É-13 critère 4 : session de rattrapage, épreuves des seules matièr
     await post(`/sessions/${sessionId}/rattrapage`, 'ose').expect(403);
     const r = await post(`/sessions/${sessionId}/rattrapage`, 're').expect(201);
     sr = r.body.id;
-    expect(r.body).toMatchObject({ type: 'RATTRAPAGE', etat: 'OUVERTE', semestre: 1 });
+    expect(r.body).toMatchObject({ type: 'RATTRAPAGE', etat: 'OUVERTE', semestre: 1, modeCalcul: 'PONDERE' });
+    // RG-65 : plus de changement de mode après la publication ; le rattrapage reprend celui de la session normale.
+    const publiee = await post(`/sessions/${sessionId}/mode-calcul`, 're', {
+      modeCalcul: 'SIMPLE',
+      motif: 'Motif après publication',
+    });
+    expect([publiee.status, publiee.body.code]).toEqual([409, 'ETAT_SESSION_INVALIDE']);
+    const surSr = await post(`/sessions/${sr}/mode-calcul`, 're', {
+      modeCalcul: 'SIMPLE',
+      motif: 'Motif sur le rattrapage',
+    });
+    expect([surSr.status, surSr.body.champ]).toEqual([422, 'modeCalcul']);
     const epreuves = await db.epreuve.findMany({ where: { sessionId: sr }, orderBy: { codeMatiere: 'asc' } });
     expect(epreuves.map((e) => e.codeMatiere)).toEqual(['RM1', 'RM3']);
     expect((await post(`/sessions/${sessionId}/rattrapage`, 're')).body.code).toBe('DOUBLON');

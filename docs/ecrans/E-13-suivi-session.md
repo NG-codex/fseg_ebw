@@ -43,3 +43,7 @@ Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, ti
 - « Éditer le PV provisoire », « Publier », « Verrouiller », « Rouvrir » et « Valider la publication » n'ont pas encore de route : boutons visibles mais désactivés, avec la raison « disponible dans une prochaine version ».
 - Pas de champ `dateLimiteRequetes` sur la session : la colonne « Date limite des requêtes » de la liste est retirée.
 - Complétude : pas de formation par épreuve ni d'anonymat par épreuve dans `SuiviSession` ; la colonne « Anonymat » est déduite de l'état de la session (levé à partir de ANONYMAT_LEVE).
+
+## Mode de calcul de la session (RG-65, 23/12/2026)
+
+« Nouvelle session » : choix du calcul de la note finale (pondéré, par défaut, ou moyenne simple), avec l'explication et l'exemple ; le rattrapage reprend le mode de la session normale. Suivi : bloc « Calcul de la note finale » (`ModeCalculSession`) et, pour le responsable des examens (F-76 E) sur une session normale non publiée, « Changer le mode de calcul » : nouveau mode et motif obligatoire (`POST /sessions/{id}/mode-calcul`) ; une session déjà calculée est recalculée aussitôt.

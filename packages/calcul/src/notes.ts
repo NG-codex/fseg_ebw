@@ -2,7 +2,7 @@
 // Aucune valeur métier n'est écrite ici (invariant 7) : bornes, seuils et arrondi viennent du jeu de règles.
 // Seule l'échelle des notes (sur 20) est fixe : c'est la convention de toute l'application.
 import { Decimal } from 'decimal.js';
-import type { MatiereCalcul, ModeTd, ReglesCalcul, SaisieTd, StatutResultat } from './types.js';
+import type { MatiereCalcul, ModeCalcul, ModeTd, ReglesCalcul, SaisieTd, StatutResultat } from './types.js';
 
 export const NOTE_MAX = new Decimal(20);
 const CENT = new Decimal(100);
@@ -61,11 +61,20 @@ export function noteTdReprise(
 
 // RG-02, RG-03, RG-04 : (poidsEe × examen + poidsTd × TD + poidsTpe × TPE) / 100, arrondie une seule fois.
 // Une note de TD ou de TPE absente vaut 0 : elle n'est demandée que si son poids est non nul (RG-03, Q53).
+// RG-65 : en mode SIMPLE, moyenne arithmétique, sans poids, des notes que la maquette demande (poids non nul) :
+// (examen + TD) / 2 ; une matière sans TD garde la note d'examen seule (RG-03).
 export function calculerNoteFinale(
   m: Pick<MatiereCalcul, 'poidsEe' | 'poidsTd' | 'poidsTpe'>,
   notes: { examen: Decimal; td: Decimal | null; tpe: Decimal | null },
   r: Pick<ReglesCalcul, 'arrondi'>,
+  mode: ModeCalcul = 'PONDERE',
 ): Decimal {
+  if (mode === 'SIMPLE') {
+    const valeurs = [notes.examen];
+    if (!m.poidsTd.isZero()) valeurs.push(notes.td ?? new Decimal(0));
+    if (!m.poidsTpe.isZero()) valeurs.push(notes.tpe ?? new Decimal(0));
+    return arrondir(Decimal.sum(...valeurs).div(valeurs.length), r);
+  }
   const somme = m.poidsEe
     .times(notes.examen)
     .plus(m.poidsTd.times(notes.td ?? 0))

@@ -2251,7 +2251,9 @@
       "sousTitre": "{{formation}} · Année académique {{annee}}",
       "sansInscription": "Aucune inscription enregistrée",
       "dossier": "Dossier de préinscription {{numero}}",
-      "onglets": "Rubriques de la fiche"
+      "onglets": "Rubriques de la fiche",
+      "position": "Étudiant {{n}} sur {{total}}",
+      "ouvrir": "Ouvrir la fiche de l'étudiant"
     },
     "onglets": {
       "identite": "Identité",
@@ -2261,7 +2263,10 @@
       "parcours": "Parcours et acquis",
       "resultats": "Notes et résultats",
       "requetes": "Requêtes",
-      "historique": "Historique"
+      "historique": "Historique",
+      "moratoires": "Moratoires",
+      "documents": "Documents édités",
+      "autorisations": "Autorisations à composer"
     },
     "champs": {
       "noms": "Noms",
@@ -2429,7 +2434,55 @@
     "sousTitre_one": "{{n}} étudiant inscrit en {{annee}}. Cliquez sur une ligne pour ouvrir la fiche.",
     "sousTitre_other": "{{n}} étudiants inscrits en {{annee}}. Cliquez sur une ligne pour ouvrir la fiche.",
     "sousTitreFiltre_one": "{{n}} étudiant trouvé en {{annee}}. Cliquez sur une ligne pour ouvrir la fiche.",
-    "sousTitreFiltre_other": "{{n}} étudiants trouvés en {{annee}}. Cliquez sur une ligne pour ouvrir la fiche."
+    "sousTitreFiltre_other": "{{n}} étudiants trouvés en {{annee}}. Cliquez sur une ligne pour ouvrir la fiche.",
+    "autorisations": {
+      "titre": "Autorisations à composer",
+      "aide": "Année en cours, calculées à partir des paiements enregistrés et des moratoires validés.",
+      "vide": "Aucune autorisation calculée : l'étudiant n'est pas inscrit pour l'année en cours.",
+      "semestre": "Semestre",
+      "semestreN": "Semestre {{n}}",
+      "decision": "Décision",
+      "paye": "Droits payés",
+      "seuil": "Seuil",
+      "motif": "Motif",
+      "autorise": "Autorisé",
+      "nonAutorise": "Non autorisé"
+    },
+    "moratoires": {
+      "titre": "Moratoires de l'étudiant",
+      "vide": "Aucun moratoire enregistré pour cet étudiant.",
+      "annee": "Année"
+    },
+    "requetes": {
+      "titre": "Requêtes de l'étudiant",
+      "vide": "Aucune requête enregistrée pour cet étudiant.",
+      "recueLe": "Reçue le",
+      "session": "Session",
+      "sessionLibelle": "{{annee}} · S{{n}} · {{type}}",
+      "matiere": "Matière",
+      "motif": "Motif",
+      "statut": "Décision",
+      "types": {
+        "NORMALE": "Session normale",
+        "RATTRAPAGE": "Rattrapage"
+      },
+      "statuts": {
+        "RECUE": "Reçue",
+        "EN_COURS": "En cours",
+        "FONDEE": "Fondée",
+        "NON_FONDEE": "Non fondée"
+      }
+    },
+    "documents": {
+      "titre": "Documents édités",
+      "aide": "Reçus, certificats de scolarité et relevés de notes produits pour l'étudiant.",
+      "vide": "Aucun document édité pour cet étudiant.",
+      "document": "Document",
+      "reference": "Référence",
+      "date": "Édité le",
+      "statut": "Statut",
+      "telecharger": "Télécharger {{document}}"
+    }
   },
   "e07": {
     "titre": "Inscriptions et paiements",
@@ -2451,7 +2504,8 @@
     "actions": {
       "moratoire": "Moratoire",
       "enregistrerRecu": "Enregistrer un reçu",
-      "inscrire": "Inscrire pour {{annee}}"
+      "inscrire": "Inscrire pour {{annee}}",
+      "fiche": "Fiche de l'étudiant"
     },
     "identite": {
       "matricule": "Matricule : {{matricule}}",

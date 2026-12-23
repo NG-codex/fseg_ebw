@@ -80,6 +80,8 @@ describe('contrats des moratoires (É-25, RG-29, RG-61)', () => {
   it('MoratoiresRequeteSchema : statut parmi ceux de l’écran, dont « en attente »', () => {
     expect(MoratoiresRequeteSchema.safeParse({ statut: 'EN_ATTENTE' }).success).toBe(true);
     expect(MoratoiresRequeteSchema.safeParse({ statut: 'INCONNU' }).success).toBe(false);
+    expect(MoratoiresRequeteSchema.safeParse({ etudiant: '7d1f3c2a-1b2c-4d5e-8f90-123456789abc' }).success).toBe(true);
+    expect(MoratoiresRequeteSchema.safeParse({ etudiant: 'x' }).success).toBe(false);
   });
 });
 

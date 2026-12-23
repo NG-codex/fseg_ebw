@@ -95,6 +95,8 @@ export type DecisionMotiveeVersionnee = z.infer<typeof DecisionMotiveeVersionnee
 
 export const MoratoiresRequeteSchema = z.object({
   annee: z.string().uuid().optional(),
+  // Moratoires d'un étudiant, toutes années (onglet Moratoires de la fiche, É-06, DA-55) : l'année est alors ignorée.
+  etudiant: z.string().uuid().optional(),
   statut: z.enum(['EN_ATTENTE', 'ACTIF', 'REGULARISE', 'EXPIRE', 'ANNULE', 'REFUSE']).optional(),
 });
 
@@ -102,6 +104,7 @@ export const MoratoiresRequeteSchema = z.object({
 export const MoratoireSchema = z.object({
   id: z.string(),
   inscriptionId: z.string(),
+  annee: z.string(), // année académique de l'inscription (« 2026-2027 »)
   matricule: z.string(),
   noms: z.string(),
   prenoms: z.string(),

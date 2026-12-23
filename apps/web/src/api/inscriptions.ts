@@ -111,6 +111,15 @@ export function useMoratoires(anneeId: string | undefined, statut?: StatutMorato
   });
 }
 
+/** `GET /moratoires?etudiant=` (F-61 L): moratoria of one student, every year (record tab, DA-55). */
+export function useMoratoiresEtudiant(etudiantId: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: [...inscriptionsKeys.all, 'moratoires-etudiant', etudiantId] as const,
+    queryFn: () => api.get<Moratoire[]>('/moratoires', { params: { etudiant: etudiantId } }),
+    enabled: actif(!!etudiantId && enabled),
+  });
+}
+
 /** `POST /inscriptions/{id}/moratoires` (F-61 E): request created by the registry (RG-61), reference given by the server. */
 export function useEnregistrerMoratoire() {
   const client = useQueryClient();

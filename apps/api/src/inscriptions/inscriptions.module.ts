@@ -131,7 +131,7 @@ export class InscriptionsController {
   listerMoratoires(
     @Query(corps(MoratoiresRequeteSchema)) r: z.infer<typeof MoratoiresRequeteSchema>,
   ): Promise<Moratoire[]> {
-    return this.moratoires.lister(r.annee, r.statut);
+    return this.moratoires.lister(r.annee, r.statut, r.etudiant);
   }
 
   @Post('inscriptions/:id/moratoires')

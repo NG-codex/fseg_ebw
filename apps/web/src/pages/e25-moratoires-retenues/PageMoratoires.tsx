@@ -13,6 +13,7 @@ import { useAnnee } from '../../context/annee';
 import { useDroits } from '../../droits/useDroits';
 import { PageHeader } from '../../layout/PageHeader';
 import { ConfirmationMoratoire, type ActionMoratoire } from './ConfirmationMoratoire';
+import { FicheDepuisEcran } from '../e06-etudiants/FicheDepuisEcran';
 import { DetailMoratoire } from './DetailMoratoire';
 import { FenetreMoratoire } from './FenetreMoratoire';
 import { FenetrePieces } from './FenetrePieces';
@@ -154,6 +155,7 @@ export function PageMoratoires() {
       )}
       <ConfirmationMoratoire action={action} onClose={() => setAction(null)} />
       {piecesOuvertes && <FenetrePieces onClose={() => setPiecesOuvertes(false)} />}
+      <FicheDepuisEcran matricules={lignes.map((m) => m.matricule)} />
     </>
   );
 }

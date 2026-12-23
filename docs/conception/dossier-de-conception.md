@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.89 – document vivant (dépôt GitHub) |
+| Version | 0.90 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -48,6 +48,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 
 | Version | Date | Auteur | Objet |
 | --- | --- | --- | --- |
+| 0.90 | 23/12/2026 | Équipe de développement | En-tête des documents : logos empilés au centre, université en haut et faculté en dessous (§ 10, partie 50, É-21) |
 | 0.89 | 23/12/2026 | Équipe de développement | Écrans de fin de session sur É-13 (verrouiller, rouvrir, délibérer, publication en deux étapes, DA-69), séance du jury É-15 (DA-70), requêtes É-16, « à qui le tour » du circuit des examens sur É-02 (DA-72) |
 | 0.88 | 23/12/2026 | Équipe de développement | Publication en deux étapes : demande motivée du responsable des examens (F-40 E), publication ou refus motivé du responsable de la faculté (F-40 V), aperçu des retenues (DA-63) |
 | 0.87 | 23/12/2026 | Équipe de développement | PV par formation (`PV_RECAPITULATIF`) : moyennes des UE et du semestre, crédits et décision du moteur ; refusé s'il est incomplet (RG-63) ; droits F-41 |
@@ -653,7 +654,7 @@ La préinscription étant désormais gérée dans l'application (É-23), l'impor
 - Les gabarits reproduisent les modèles officiels fournis par la FSEG (Q15) ; ils sont stockés dans le code source et modifiables sans toucher au moteur.
 - Les documents officiels (PV définitifs, relevés) portent la référence de l'exécution de calcul et la date d'édition ; une copie du PDF est archivée à chaque édition définitive.
 - Les listes s'exportent aussi en Excel, avec en-têtes et filtres.
-- **En-tête des documents** : colonne française à gauche, logo au centre, colonne anglaise à droite (modèle de la faculté). Les lignes sont saisies dans une seule langue ; l'autre colonne est traduite automatiquement (glossaire, puis moteur local), relue et corrigeable dans É-21 (RG-41).
+- **En-tête des documents** : colonne française à gauche, logos au centre (celui de l'université en haut, celui de la faculté en dessous, consigne du 23/12/2026), colonne anglaise à droite. Les lignes sont saisies dans une seule langue ; l'autre colonne est traduite automatiquement (glossaire, puis moteur local), relue et corrigeable dans É-21 (RG-41).
 - **Langue des documents** : chaque gabarit est bilingue par construction (libellés tirés des catalogues `fr.json` et `en.json`). Proposition soumise à la FSEG (Q59) : relevés de notes et attestations bilingues (libellés français et anglais côte à côte, comme l'en-tête de l'établissement) ; PV, listes et fiches de délibération édités dans la langue choisie au lancement de l'édition, français par défaut. Les intitulés d'UE et de matières viennent de la maquette ; leur intitulé anglais est proposé automatiquement à la saisie et reste corrigeable (RG-41, Q60).
 - Les grands documents (PV d'un niveau entier) sont générés en tâche de fond, avec un indicateur d'avancement, pour ne pas bloquer l'écran.
 - **Réalisation (I1-10)** : toute édition passe par la file des tâches différées (`POST /editions` → 202 `{ editionId, tacheId }`, suivi par `GET /taches/{id}`). Les gabarits de `gabarits/` sont du HTML sans logique (substitutions `{{x}}`, `{{{x}}}` et `{{@cle}}` pour un libellé du catalogue) ; un gabarit commun sert les listes (`liste.html`, DA-39). L'en-tête (`_entete.html`) et le pied (`_pied.html`, pied de page de Chromium, « Page x sur y ») sont remplis depuis la version d'`Etablissement` enregistrée avec le document ; les logos sont lus dans `CHEMIN_STOCKAGE/etablissement`. Un document définitif reçoit une référence `SIGLE-CODE-AAAA-NNNN` avant l'impression et son empreinte SHA-256 ; il est rangé sous `CHEMIN_STOCKAGE/editions/AAAA/MM/` et journalisé ; `GET /editions/verification?reference=` le retrouve (vérification journalisée). Un document provisoire porte le filigrane « PROVISOIRE » et est rangé sous `editions/provisoires/`. Le droit d'éditer dépend du type (listes : F-43 E) et s'ajoute à F-44 E (production) ; il est vérifié par le service. Le filtre des résultats retenus (invariant 14) s'applique à la construction des données de tout type déclaré « publié ». **Listes de contrôle de la session (I2-09, DA-47)** : NOTES_TD, LISTE_ANONYMATS et LISTE_NOTES_ANONYMAT sont toujours définitives (référence `SIGLE-CTL-AAAA-NNNN`) ; « Terminer la saisie » d'une épreuve commande sa liste dans la même transaction ; « Réimpression n° k » pour chaque nouvelle édition depuis la dernière fin de saisie ; la liste des anonymats ne se télécharge qu'au droit F-20 V, avec la séparation épreuve par épreuve et le journal de la consultation (DA-42).

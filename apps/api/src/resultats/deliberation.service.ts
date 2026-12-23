@@ -58,6 +58,24 @@ export class DeliberationService {
       where: { sessionId: id },
       orderBy: [{ ordre: 'asc' }, { creeLe: 'asc' }],
     });
+    // Libellé de la matière ou de l'UE visée et nom de l'auteur, pour la liste d'É-15.
+    const references = [...new Set(decisions.map((x) => x.referenceId))];
+    const selection = { id: true, code: true, intitule: true, intituleEn: true } as const;
+    const [matieres, ues, auteurs] = await Promise.all([
+      this.prisma.client.matiere.findMany({ where: { id: { in: references } }, select: selection }),
+      this.prisma.client.ue.findMany({ where: { id: { in: references } }, select: selection }),
+      this.prisma.client.utilisateur.findMany({
+        where: { id: { in: [...new Set(decisions.map((x) => x.saisieParId))] } },
+      }),
+    ]);
+    const anglais = contexteCourant()?.langue === 'EN';
+    const libelles = new Map(
+      [...matieres, ...ues].map((r) => [
+        r.id,
+        { code: r.code, intitule: anglais && r.intituleEn ? r.intituleEn : r.intitule },
+      ]),
+    );
+    const noms = new Map(auteurs.map((u) => [u.id, `${u.prenoms} ${u.nom}`.trim()]));
     return decisions.map((x) => ({
       id: x.id,
       type: x.type,
@@ -71,6 +89,8 @@ export class DeliberationService {
       dateJury: x.dateJury.toISOString(),
       ordre: x.ordre,
       statut: x.statut,
+      reference: x.portee === 'CREDITS_ANNUELS' ? null : (libelles.get(x.referenceId) ?? null),
+      auteur: noms.get(x.saisieParId) ?? null,
     }));
   }
 

@@ -64,5 +64,8 @@ export const DecisionJuryVueSchema = z.object({
   dateJury: z.string(),
   ordre: z.number(),
   statut: z.enum(['ACTIVE', 'ANNULEE']),
+  // Matière ou UE visée, dans la langue de l'utilisateur ; null pour une décision sur les crédits annuels.
+  reference: z.object({ code: z.string(), intitule: z.string() }).nullable(),
+  auteur: z.string().nullable(), // compte qui a saisi la décision (secrétaire du jury)
 });
 export type DecisionJuryVue = z.infer<typeof DecisionJuryVueSchema>;

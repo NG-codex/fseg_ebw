@@ -1053,6 +1053,9 @@ describe('É-13 critère 4 : session de rattrapage, épreuves des seules matièr
     const execAvant = await db.executionCalcul.count({ where: { sessionId: sr } });
     const r = await post(`/sessions/${sr}/decisions`, 'sj', decision).expect(201);
     expect(r.body).toMatchObject([{ type: 'COLLECTIVE', portee: 'MATIERE', noteAttribuee: '14.00', ordre: 1 }]);
+    // É-15 : la liste nomme la matière visée et l'auteur de la décision.
+    expect(r.body[0].reference).toMatchObject({ code: 'RM1' });
+    expect(r.body[0].auteur).toEqual(expect.any(String));
     expect(await db.executionCalcul.count({ where: { sessionId: sr } })).toBe(execAvant + 1);
     const l = await get(`/sessions/${sr}/resultats?matiere=${m.RM1}`, 're').expect(200);
     expect(ligne(l.body.lignes, 'B', 'RM1')).toMatchObject({ noteCalculee: '13.10', noteDeliberee: '14.00' });

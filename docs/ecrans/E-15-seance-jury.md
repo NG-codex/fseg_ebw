@@ -39,9 +39,20 @@
 
 ## État de réalisation (23/12/2026)
 
-Routes servies, écran non livré :
-- `POST /sessions/{id}/pv-provisoire` (F-33 E) : CALCULEE → PV_PROVISOIRE, session de rattrapage seulement (`deliberation.sessions`) ; bouton sur É-13. Le PV provisoire est le PV des notes tiré des éditions (filigrane « PROVISOIRE »).
-- `GET /sessions/{id}/decisions` (F-34 L) et `POST /sessions/{id}/decisions` (F-34 E) : décisions **collectives** (portée, bornes avec borne supérieure exclue, note ou crédits attribués, date du jury, motif), suivies du recalcul par le moteur dans la même transaction ; la note calculée reste visible à côté de la note délibérée (É-14).
-- `POST /sessions/{id}/deliberer` (F-34 E) : PV_PROVISOIRE → DELIBEREE.
+Livré (`apps/web/src/pages/e15-seance-jury/`, DA-70) :
+- **Accès** : entrée de menu « Séance du jury » (rubrique Examens) et routes `/jury` (choix de la session) et `/sessions/:sessionId/jury`, au droit F-34 (L ou E). La liste des sessions ne propose que celles dont l'état permet les décisions (PV_PROVISOIRE, DELIBEREE : une session n'y arrive que par le PV provisoire, réservé aux sessions de `deliberation.sessions`). Une session ouverte par son adresse hors de ces états affiche sa raison (« Pas de délibération en session normale : ses résultats se publient après le calcul. », ou l'état de la session) et l'enregistrement reste désactivé.
+- **Écran large** (≈ 65 % / 35 %, une seule colonne sous 1200 px) : à gauche, le PV de la matière choisie (TD, examen, note finale calculée, note délibérée en gras avec la date du jury, décision) ou de l'UE (« Toutes les matières de l'UE »), repris d'É-14 ; filtres session, formation, UE, matière au-dessus.
+- **Fiche de délibération** (RG-28) de la matière (notes d'examen avant délibération) ou de l'UE (moyennes) : tranches, effectif, %, cumul, % cumulé, taux de réussite actuel, tels que servis par `GET /sessions/{id}/resultats` et `/resultats/ue` ; avec F-34 E, un clic sur une tranche remplit les bornes.
+- **Nouvelle décision collective** (F-34 E) : portée (note d'examen d'une matière, note finale d'une matière, moyenne d'une UE ; crédits annuels en session du semestre 2), référence = la matière ou l'UE du PV affiché (le PV suit la portée), borne inférieure incluse, borne supérieure exclue, note ou crédits attribués, date du jury (aujourd'hui par défaut), motif obligatoire ; vérification par le schéma partagé `DecisionCollectiveSchema` (champs requis selon la portée, bornes, barème, motif), avertissement non bloquant si la valeur attribuée est sous la borne inférieure, puis `ConfirmationSensible` qui rappelle la décision et le recalcul. Après l'enregistrement, la session (version), le PV, la fiche et les décisions sont relus : l'effet du recalcul s'affiche.
+- **Décisions déjà prises** (F-34 L) : ordre, portée et référence (code et intitulé), bande et attribution, date du jury, auteur, motif ; une décision annulée resterait affichée, barrée.
+- **Lecture seule** avec F-34 L sans E : pas de formulaire ni de remplissage par la fiche. Lien « Suivi de la session » vers É-13 (où se clôt la délibération) avec F-28 seulement.
+- Serveur : la liste des décisions sert en plus la référence lisible (`reference` : code et intitulé, dans la langue du compte) et l'auteur (`auteur`).
 
-Restent : l'écran lui-même (PV interactif, panneau des décisions, aperçu avant / après), l'annulation motivée d'une décision, les décisions individuelles (F-35, fermées tant que `deliberation.individuelles` est faux, Q8) et le PV définitif (F-36, avec le verrouillage).
+Non livré (non servi par le serveur, ou fermé) :
+- portée **SEMESTRE** non proposée : le moteur attend « S1 » ou « S2 » comme référence, la route exige un identifiant (UUID) ; une telle décision ne s'appliquerait jamais ;
+- **crédits annuels** : la décision vaut pour toute la session (le moteur ignore la référence ; l'interface envoie l'identifiant de la session) et les statistiques annuelles des crédits (tranches de crédits) ne sont servies par aucune route : pas de fiche pour cette portée ;
+- **aperçu** avant enregistrement (« 12 étudiants concernés · taux 61 % → 68 % ») et nombre d'étudiants concernés par décision : aucune route de simulation ; l'interface ne recalcule rien (invariant 6) ;
+- **annulation motivée** d'une décision (statut `ANNULEE` au modèle, aucune route) ;
+- **décisions individuelles** (F-35) : fermées par le jeu de règles (`deliberation.individuelles = false`, Q8), aucune route ;
+- **clôture** « Délibérer » : bouton d'É-13 (autre lot) ; le secrétaire du jury n'a pas F-28 et n'ouvre pas É-13 ;
+- **PV définitif** (F-36), date du jury en barre supérieure, filtres « Cas limites » et « Non validés », dépôt des éléments de délibération signés (critère 8).

@@ -5,7 +5,7 @@
 | Rubrique | Valeur |
 | --- | --- |
 | Référence | CENADI/DEL/FSEG/CA/2026-01 |
-| Version | 0.28 – projet soumis à validation (document vivant) |
+| Version | 0.29 – projet soumis à validation (document vivant) |
 | Date | 10/12/2026 |
 | Norme | ISO/IEC/IEEE 29148:2018 (spécification des exigences du logiciel) |
 | Rédigé par | M. BOKENGUE Jeannot Constant, ingénieur système Linux et développeur ; YOUMBA, architecte logiciel – CENADI / DEL |
@@ -16,6 +16,7 @@
 
 | Version | Date | Auteur | Modifications |
 | --- | --- | --- | --- |
+| 0.29 | 23/12/2026 | Équipe de développement | PV récapitulatif (PV par formation, E-10) avancé en phase 1 à la demande de l'utilisateur : une ligne par étudiant, moyennes des UE et du semestre, crédits, décision ; refusé s'il est incomplet (RG-63) |
 | 0.28 | 16/12/2026 | J. C. BOKENGUE | Documents de l'étudiant avancés en phase 1 à la demande des utilisateurs : reçu de la faculté pour chaque paiement (E-30), certificat de scolarité (E-31, RG-54), relevé de notes d'un étudiant ou de tout un niveau après paiement complet des droits (E-16, RG-55) ; questions Q88 et Q89 |
 | 0.27 | 10/12/2026 | J. C. BOKENGUE | Gestion des enseignants (F-49) et affectation aux matières (F-67, RG-40) ramenées en phase 1 : enseignant responsable et chargé de TD de chaque matière, validés par le responsable de la faculté, repris sur la liste des notes de TD et le PV des notes par matière ; Q62 à obtenir avant le 18/12 |
 | 0.26 | 10/12/2026 | J. C. BOKENGUE | Impression de la liste en fin de chaque saisie (RG-53) : notes de TD (signée par l'enseignant), en-têtes (liste anonymats – noms, confidentielle), notes (liste anonymats – notes) ; F-19 passe en priorité M ; F-22 et F-24 précisées |

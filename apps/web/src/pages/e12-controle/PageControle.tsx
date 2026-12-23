@@ -22,6 +22,7 @@ import { Icon } from '../../components/Icon';
 import { Loading } from '../../components/Loading';
 import { notifyError, notifySuccess } from '../../components/notifications';
 import { formationLabel } from '../../components/formationLabel';
+import { SchemaCircuit } from '../../components/SchemaCircuit';
 import { SelecteurContexte } from '../../components/SelecteurContexte';
 import { useContextSelection } from '../../components/useContextSelection';
 import { useUrlModal } from '../../components/useUrlModal';
@@ -159,6 +160,8 @@ export function PageControle() {
       />
 
       {!lienDirect && <SelecteurContexte depth="semestre" withSession />}
+
+      <SchemaCircuit />
 
       {!sessionId ? (
         <div className={classes.attente}>

@@ -1,6 +1,13 @@
 import type { HabilitationsVue } from '@fseg/contrats';
 import { describe, expect, it } from 'vitest';
-import { derogationRequise, etatProfil, incompatiblesInternes } from './compatibilite';
+import {
+  aValiderParDoyen,
+  cumulsIncompatibles,
+  derogationRequise,
+  etatProfil,
+  incompatiblesInternes,
+  membres,
+} from './compatibilite';
 
 const profil = (code: string, aValider = false) => ({ code, libelle: code, libelleEn: code, aValider, droits: [] });
 const ref = (modeSeparation: HabilitationsVue['modeSeparation']): HabilitationsVue => ({
@@ -10,6 +17,13 @@ const ref = (modeSeparation: HabilitationsVue['modeSeparation']): HabilitationsV
     ['OSE', 'OSN'],
     ['OSN', 'RE'],
   ],
+  cumulsAValider:
+    modeSeparation === 'EQUIPE_REDUITE'
+      ? [
+          ['OSE', 'OSN'],
+          ['OSN', 'RE'],
+        ]
+      : [],
   sousCondition: [{ profils: ['GS', 'RE'], condition: 'Contrôle périodique du journal par RF' }],
   profilsComposes: [{ code: 'AGENT', libelle: 'Agent', libelleEn: 'Agent', profils: ['GS', 'OSE', 'OSN'] }],
 });
@@ -42,5 +56,29 @@ describe('RG-50 compatibility of profiles (É-20)', () => {
     expect(etatProfil(ref('STRICTE'), 'AGENT', ['AGENT']).bloque).toBe(true);
     expect(etatProfil(ref('EQUIPE_REDUITE'), 'AGENT', ['AGENT']).bloque).toBe(false);
     expect(derogationRequise(ref('EQUIPE_REDUITE'), [ligne('AGENT'), ligne('RE')], 1)).toBe(true);
+  });
+
+  it('composite profile with chosen roles (DA-64): only the ticked members count', () => {
+    const h = ref('EQUIPE_REDUITE');
+    expect(membres(h, 'AGENT', { AGENT: ['OSN', 'GS'] })).toEqual(['GS', 'OSN']);
+    expect(membres(h, 'AGENT', { AGENT: [] })).toEqual([]);
+    expect(membres(h, 'GS', { GS: [] })).toEqual(['GS']);
+    expect(incompatiblesInternes(h, 'AGENT', { AGENT: ['GS', 'OSE'] })).toEqual([]);
+    expect(etatProfil(ref('STRICTE'), 'AGENT', ['AGENT'], { AGENT: ['GS', 'OSE'] }).bloque).toBe(false);
+    expect(etatProfil(ref('STRICTE'), 'RE', ['RE', 'AGENT'], { AGENT: ['GS', 'OSN'] }).bloque).toBe(true);
+  });
+
+  it('incompatible cumuls about to be created, flagged for the Dean when served as such', () => {
+    const h = ref('EQUIPE_REDUITE');
+    const choix = { AGENT: ['OSE', 'OSN'] };
+    expect(cumulsIncompatibles(h, [ligne('AGENT')], choix)).toEqual([{ profil: 'OSE', autre: 'OSN', doyen: true }]);
+    // A pair already held and kept is not created again.
+    expect(cumulsIncompatibles(h, [ligne('OSE', false), ligne('OSN', false)])).toEqual([]);
+    expect(cumulsIncompatibles(h, [ligne('OSN', false), ligne('RE')])).toEqual([
+      { profil: 'OSN', autre: 'RE', doyen: true },
+    ]);
+    expect(cumulsIncompatibles(h, [ligne('AGENT')], { AGENT: ['GS'] })).toEqual([]);
+    expect(aValiderParDoyen(ref('STRICTE'), { profil: 'OSN', autre: 'OSE' })).toBe(false);
+    expect(aValiderParDoyen(h, { profil: 'OSN', autre: 'OSE' })).toBe(true);
   });
 });

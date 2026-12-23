@@ -239,3 +239,49 @@ describe('É-25 Moratoires', { timeout: 60_000 }, () => {
     expect(requetes.every((u) => !u.searchParams.has('statut'))).toBe(true);
   });
 });
+
+const retenue = (n: number, statut: 'ACTIVE' | 'LEVEE', extra: Record<string, unknown> = {}) => ({
+  id: id(800 + n),
+  inscriptionId: id(200 + n),
+  ...etudiant(`26EM02${n}7A`, 'MBARGA', 'Paul'),
+  formation: 'L1 SEG',
+  session: { id: id(600), semestre: 1, type: 'NORMALE' },
+  motif: 'NON_PAYE',
+  montantDu: 25000,
+  creeLe: '2027-02-10T09:00:00.000Z',
+  statut,
+  leveeLe: statut === 'LEVEE' ? '2027-02-12T09:00:00.000Z' : null,
+  levee: statut === 'LEVEE' ? 'AUTOMATIQUE' : null,
+  leveePar: null,
+  motifLevee: null,
+  ...extra,
+});
+
+describe('É-25 Résultats retenus (F-62)', { timeout: 60_000 }, () => {
+  it('tab hidden without F-62 L', async () => {
+    render({ 'F-61': 'L' });
+    await screen.findByText('26EM0117A');
+    expect(screen.queryByRole('tab', { name: 'Résultats retenus' })).not.toBeInTheDocument();
+  });
+
+  it('RF lifts an active withholding with a motif (POST /retenues/{id}/lever); a reader has no button', async () => {
+    const calls = render(
+      { 'F-61': 'L', 'F-62': 'V' },
+      {
+        'GET /retenues': [retenue(1, 'ACTIVE'), retenue(2, 'LEVEE', etudiant('25EM0512B', 'NGO', 'Alice'))],
+        [`POST /retenues/${id(801)}/lever`]: retenue(1, 'LEVEE', { levee: 'MANUELLE', leveePar: 'Pr. MVONDO' }),
+      },
+    );
+    fireEvent.click(await screen.findByRole('tab', { name: 'Résultats retenus' }));
+    const active = (await screen.findByText('26EM0217A')).closest('tr')!;
+    expect(within(active).getByText('Retenu')).toBeInTheDocument();
+    expect(within(screen.getByText('25EM0512B').closest('tr')!).getByText(/\(paiement\)/)).toBeInTheDocument();
+    fireEvent.click(within(active).getByRole('button', { name: 'Lever la retenue' }));
+    const confirmation = await dialogue(/Lever la retenue de/);
+    fireEvent.change(within(confirmation).getByRole('textbox', { name: /Motif/ }), {
+      target: { value: 'Décision du Doyen' },
+    });
+    fireEvent.click(within(confirmation).getByRole('button', { name: 'Lever la retenue' }));
+    await waitFor(() => expect(posts(calls, `/retenues/${id(801)}/lever`)).toEqual([{ motif: 'Décision du Doyen' }]));
+  });
+});

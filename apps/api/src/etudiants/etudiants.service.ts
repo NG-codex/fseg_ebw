@@ -186,6 +186,7 @@ export class EtudiantsService {
       );
       autorisation = { semestre1: s1, semestre2: s2 };
     }
+    const historique = await this.historique(id);
     return {
       id: e.id,
       matricule: e.matricule,
@@ -247,6 +248,65 @@ export class EtudiantsService {
       autorisation,
       // Notes et résultats : arrivent avec la session d'examen (incrément 2) ; visibles avec F-60.
       resultats: voitNotes ? [] : null,
+      ...historique,
+    };
+  }
+
+  // Historique de la fiche (DA-68) : blocages et déblocages du matricule (F-69 L, RG-43) et corrections d'identité
+  // (F-65 L, RG-35), lus dans leurs tables, avec le nom de l'auteur ; null sans le droit de lecture.
+  private async historique(id: string) {
+    const voitBlocages = this.habilitations.autorise(this.profils(), 'F-69', 'L');
+    const voitCorrections = this.habilitations.autorise(this.profils(), 'F-65', 'L');
+    const [blocages, corrections] = await Promise.all([
+      voitBlocages
+        ? this.prisma.client.blocageEtudiant.findMany({ where: { etudiantId: id }, orderBy: { bloqueLe: 'desc' } })
+        : [],
+      voitCorrections
+        ? this.prisma.client.correctionIdentite.findMany({ where: { etudiantId: id }, orderBy: { creeLe: 'desc' } })
+        : [],
+    ]);
+    const auteurs = new Set<string>();
+    for (const b of blocages) [b.bloqueParId, b.valideParId, b.leveParId].forEach((a) => a && auteurs.add(a));
+    for (const c of corrections) [c.demandeParId, c.traiteParId].forEach((a) => a && auteurs.add(a));
+    const noms = new Map(
+      (
+        await this.prisma.client.utilisateur.findMany({
+          where: { id: { in: [...auteurs] } },
+          select: { id: true, nom: true, prenoms: true },
+        })
+      ).map((u) => [u.id, `${u.nom} ${u.prenoms}`.trim()]),
+    );
+    const nom = (a: string | null) => (a ? (noms.get(a) ?? null) : null);
+    return {
+      blocages: voitBlocages
+        ? blocages.map((b) => ({
+            id: b.id,
+            motif: b.motif,
+            referenceDecision: b.referenceDecision,
+            bloqueLe: b.bloqueLe.toISOString(),
+            bloquePar: nom(b.bloqueParId),
+            validePar: nom(b.valideParId),
+            levee: b.levee,
+            motifLevee: b.motifLevee,
+            leveLe: b.leveLe?.toISOString() ?? null,
+            levePar: nom(b.leveParId),
+          }))
+        : null,
+      corrections: voitCorrections
+        ? corrections.map((c) => ({
+            id: c.id,
+            champ: c.champ,
+            ancienneValeur: c.ancienneValeur,
+            nouvelleValeur: c.nouvelleValeur,
+            motif: c.motif,
+            statut: c.statut,
+            demandeLe: c.creeLe.toISOString(),
+            demandePar: nom(c.demandeParId),
+            traiteLe: c.traiteLe?.toISOString() ?? null,
+            traitePar: nom(c.traiteParId),
+            motifRejet: c.motifRejet,
+          }))
+        : null,
     };
   }
 

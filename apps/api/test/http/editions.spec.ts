@@ -107,6 +107,7 @@ describe('É-17 catalogue et droits par type (critère 3)', () => {
       'LISTE_ETUDIANTS',
       'LISTE_PAIEMENTS',
       'PV_NOTES_TD', // F-41 E (23/12/2026)
+      'PV_RECAPITULATIF', // PV par formation, F-41 E (23/12/2026)
       'RELEVE_NOTES',
       'RESULTATS_MATIERE', // F-41 E (23/12/2026)
     ]);
@@ -125,7 +126,11 @@ describe('É-17 catalogue et droits par type (critère 3)', () => {
     expect(ose.body.map((e: { type: string }) => e.type)).toEqual(['NOTES_TD']); // sa liste de contrôle (I2-09)
     const rf = await http().get('/api/v1/editions/catalogue').set('Cookie', cookies.RF!).expect(200);
     // RF tire les PV (F-41 E et F-44 E, décision de l'utilisateur du 23/12/2026), pas les listes.
-    expect(rf.body.map((e: { type: string }) => e.type)).toEqual(['RESULTATS_MATIERE', 'PV_NOTES_TD']);
+    expect(rf.body.map((e: { type: string }) => e.type)).toEqual([
+      'RESULTATS_MATIERE',
+      'PV_NOTES_TD',
+      'PV_RECAPITULATIF',
+    ]);
     await http().get('/api/v1/editions/catalogue').set('Cookie', cookies.ADM!).expect(403);
   });
 

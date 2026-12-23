@@ -204,9 +204,10 @@ Choix : une transaction expirée ou impossible à ouvrir à temps (P2028) donne 
 
 | Méthode | Route | Objet | Droit |
 | --- | --- | --- | --- |
-| POST | `/requetes` | Enregistrer une requête | F-37 E |
-| GET | `/requetes` | Suivi | F-39 L |
-| POST | `/requetes/{id}/traiter` | Décision et nouvelle note | F-38 V |
+| POST | `/requetes` | Enregistrer une requête : session « Publiée » (sinon 409 `ETAT_SESSION_INVALIDE`), inscription de l'année de la session, avant la date limite (date de la session, sinon publication + `delaiRequetesJours` ; sinon 422 avec la date) ; numéro `REQ-AAAA-NNNN` | F-37 E |
+| GET | `/requetes?sessionId=&matiereId=&inscriptionId=&statut=` | Suivi (date limite de la session comprise) | F-39 L |
+| GET | `/requetes/{id}` | Une requête | F-39 L |
+| POST | `/requetes/{id}/traiter` | Décision « Fondée » (note proposée) ou « Non fondée », motif obligatoire, version lue (409 `VERSION_PERIMEE`, déjà traitée : 409 `ETAT_INVALIDE`) ; la nouvelle version de la note et le recalcul ne sont pas encore branchés | F-38 V |
 | GET | `/editions/catalogue` | Documents permis au profil | F-44 L |
 | GET | `/taches/{id}` | Avancement d'une tâche différée (édition, import, calcul, paquet de retour) lancée par l'utilisateur : statut, pourcentage, résultat ou erreur | Droit de la fonction qui a lancé la tâche |
 | GET | `/editions?etudiant=` | Documents édités d'un étudiant (reçus, certificats, relevés ; fiche, DA-55), dans les droits de lecture de la liste | F-44 L |

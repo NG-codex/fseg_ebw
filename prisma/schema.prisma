@@ -1199,6 +1199,8 @@ model ListeJury {
 
 model Requete {
   id                String        @id @default(uuid())
+  numero            String?       @unique // REQ-AAAA-NNNN, attribué à l'enregistrement (É-16)
+  version           Int           @default(1)
   inscriptionId     String        @map("inscription_id")
   inscription       Inscription   @relation(fields: [inscriptionId], references: [id])
   sessionId         String        @map("session_id")
@@ -1346,7 +1348,10 @@ model AffectationRole {
   // Cumul incompatible soumis à la validation de RF (separation.approbation_rf, équipe réduite) : sans effet tant
   // que valideParId est vide, comme un profil de validation_affectation.
   validationRequise Boolean  @default(false) @map("validation_requise")
-  actif         Boolean     @default(true) // false = profil retiré (jamais supprimé)
+  // Motif de la validation expresse par RF d'un cumul incompatible (dérogation du Doyen, obligatoire quand
+  // validationRequise est vrai ; DA-64). Vidé à chaque nouvelle attribution du profil.
+  motifValidation String?   @map("motif_validation")
+  actif         Boolean     @default(true) // false = profil retiré ou refusé par RF (jamais supprimé)
   creeLe        DateTime    @default(now()) @map("cree_le")
 
   @@unique([utilisateurId, profil])
@@ -1770,4 +1775,38 @@ model ChampLu {
   confirmeLe     DateTime?  @map("confirme_le")
 
   @@map("champ_lu")
+}
+
+// Notification dans l'application (circuit OSE / OSN / RE, DA-66) : créée dans la transaction de l'événement
+// (validation d'une saisie, renvoi en saisie, levée d'anonymat). Destinataire : un compte (destinataireId) ou un
+// droit F-xx au niveau donné (fonction, niveau), résolu à la lecture par les profils de chacun (invariant 11).
+// Le message est une clé i18n et ses paramètres : il ne contient jamais l'identité d'un étudiant (invariant 3).
+model Notification {
+  id             String                @id @default(uuid())
+  destinataireId String?               @map("destinataire_id")
+  fonction       String? // droit destinataire (F-xx), avec niveau
+  niveau         String? // E, V ou L
+  type           String // EN_TETES_VALIDES, NOTES_VALIDEES, SAISIE_RENVOYEE, ANONYMAT_LEVE
+  cle            String // clé du message dans fr.json / en.json
+  params         Json                  @default("{}")
+  lien           String? // chemin de l'écran concerné dans l'interface
+  creeLe         DateTime              @default(now()) @map("cree_le")
+  creeParId      String?               @map("cree_par_id") // auteur de l'événement : ne reçoit pas sa propre notification
+  lectures       NotificationLecture[]
+
+  @@index([destinataireId])
+  @@index([fonction, niveau])
+  @@map("notification")
+}
+
+// Lecture d'une notification par un compte (une notification par droit est lue par chacun) ; jamais supprimée.
+model NotificationLecture {
+  id             String       @id @default(uuid())
+  notificationId String       @map("notification_id")
+  notification   Notification @relation(fields: [notificationId], references: [id])
+  utilisateurId  String       @map("utilisateur_id")
+  luLe           DateTime     @default(now()) @map("lu_le")
+
+  @@unique([notificationId, utilisateurId])
+  @@map("notification_lecture")
 }

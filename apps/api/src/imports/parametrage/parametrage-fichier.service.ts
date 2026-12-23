@@ -375,8 +375,10 @@ export class ParametrageFichierService {
     if (feuille('AFFECTATIONS').some((l) => l.statut === 'CREATION')) validations.push('AFFECTATIONS');
     if (
       feuille('COMPTES').some((l) =>
-        (l.donnees.profils as string[] | undefined)?.some((p) =>
-          (this.habilitations.profilsComposes()[p] ?? [p]).some((c) => this.habilitations.aValider(c)),
+        this.habilitations.validationRfDemandee(
+          ((l.donnees.profils as string[] | undefined) ?? []).flatMap(
+            (p) => this.habilitations.profilsComposes()[p] ?? [p],
+          ),
         ),
       )
     )

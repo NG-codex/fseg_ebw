@@ -14,6 +14,7 @@ import {
   PaiementCreationSchema,
   PieceMoratoireModificationSchema,
   PieceMoratoireSaisieSchema,
+  RetenuesRequeteSchema,
   ValidationSchema,
   type Autorisations,
   type AutorisationsRequete,
@@ -26,6 +27,8 @@ import {
   type PieceMoratoire,
   type PieceMoratoireModification,
   type PieceMoratoireSaisie,
+  type Retenue,
+  type RetenuesRequete,
   type SituationFinanciere,
   type z,
 } from '@fseg/contrats';
@@ -37,6 +40,7 @@ import { AutorisationsService } from './autorisations.service.js';
 import { InscriptionsService } from './inscriptions.service.js';
 import { MoratoiresService } from './moratoires.service.js';
 import { PaiementsService } from './paiements.service.js';
+import { RetenuesService } from './retenues.service.js';
 
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
@@ -47,6 +51,7 @@ export class InscriptionsController {
     private readonly moratoires: MoratoiresService,
     private readonly inscriptions: InscriptionsService,
     private readonly paiements: PaiementsService,
+    private readonly retenues: RetenuesService,
   ) {}
 
   @Post('inscriptions')
@@ -195,12 +200,30 @@ export class InscriptionsController {
   ): Promise<Moratoire> {
     return this.moratoires.annuler(id, d.motif, d.version);
   }
+
+  // Résultats retenus (RG-30, É-25, F-62) : suivis par la scolarité, les examens et le service juridique, levés à la
+  // main par le responsable de la faculté, motif obligatoire (la levée au paiement est automatique, DA-37).
+  @Get('retenues')
+  @Droit('F-62', 'L')
+  listerRetenues(@Query(corps(RetenuesRequeteSchema)) r: RetenuesRequete): Promise<Retenue[]> {
+    return this.retenues.lister(r);
+  }
+
+  @Post('retenues/:id/lever')
+  @Droit('F-62', 'V')
+  @HttpCode(200)
+  leverRetenue(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(corps(DecisionMotiveeSchema)) d: z.infer<typeof DecisionMotiveeSchema>,
+  ): Promise<Retenue> {
+    return this.retenues.lever(id, d.motif);
+  }
 }
 
 @Module({
   imports: [ParametrageModule],
   controllers: [InscriptionsController],
-  providers: [AutorisationsService, MoratoiresService, InscriptionsService, PaiementsService],
+  providers: [AutorisationsService, MoratoiresService, InscriptionsService, PaiementsService, RetenuesService],
   exports: [AutorisationsService, InscriptionsService],
 })
 export class InscriptionsModule {}

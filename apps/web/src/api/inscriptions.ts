@@ -10,6 +10,8 @@ import type {
   PieceMoratoire,
   PieceMoratoireModification,
   PieceMoratoireSaisie,
+  Retenue,
+  RetenuesRequete,
   SituationFinanciere,
 } from '@fseg/contrats';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -190,4 +192,22 @@ export async function exportAutorisations(params: AutorisationsRequete) {
 /** Mutation wrapper of an export: pending state on the button, error shown by the page. */
 export function useExport<A extends unknown[]>(run: (...args: A) => Promise<void>) {
   return useMutation({ mutationFn: (args: A) => run(...args) });
+}
+
+/** `GET /retenues?annee=&session=&statut=` (F-62 L): withheld results, active or lifted (RG-30, É-25). */
+export function useRetenues(params: RetenuesRequete, enabled = true) {
+  return useQuery({
+    queryKey: [...inscriptionsKeys.all, 'retenues', params] as const,
+    queryFn: () => api.get<Retenue[]>('/retenues', { params }),
+    enabled: actif(enabled),
+  });
+}
+
+/** `POST /retenues/{id}/lever` (F-62 V): manual lifting with a motif (409 ETAT_INVALIDE if already lifted). */
+export function useLeverRetenue() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, motif }: { id: string; motif: string }) => api.post<Retenue>(`/retenues/${id}/lever`, { motif }),
+    onSuccess: () => client.invalidateQueries({ queryKey: inscriptionsKeys.all }),
+  });
 }

@@ -65,6 +65,14 @@ export const CONTRAINTES_UNIQUES: Record<string, ContrainteUnique> = {
     champ: 'referenceDecision',
   },
   moratoire_reference_key: { table: 'moratoire', colonnes: ['reference'], champ: null },
+  // Une lecture par compte et par notification (DA-66).
+  notification_lecture_notification_id_utilisateur_id_key: {
+    table: 'notification_lecture',
+    colonnes: ['notification_id', 'utilisateur_id'],
+    champ: null,
+  },
+  // Numéro de requête attribué par le serveur (É-16).
+  requete_numero_key: { table: 'requete', colonnes: ['numero'], champ: null },
   // Une seule demande en attente ou active par inscription et par session (RG-61, index partiel).
   moratoire_inscription_session_actif: {
     table: 'moratoire',

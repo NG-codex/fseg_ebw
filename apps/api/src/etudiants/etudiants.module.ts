@@ -15,10 +15,14 @@ import { Droit } from '../comptes/droits.js';
 import { InscriptionsModule } from '../inscriptions/inscriptions.module.js';
 import { ParametrageModule } from '../parametrage/parametrage.module.js';
 import { EtudiantsService } from './etudiants.service.js';
+import { FicheResultatsService } from './fiche-resultats.service.js';
 
 @Controller('etudiants')
 export class EtudiantsController {
-  constructor(private readonly etudiants: EtudiantsService) {}
+  constructor(
+    private readonly etudiants: EtudiantsService,
+    private readonly ficheResultats: FicheResultatsService,
+  ) {}
 
   @Get()
   @Droit('F-09', 'L')
@@ -44,6 +48,13 @@ export class EtudiantsController {
     return this.etudiants.requetes(id);
   }
 
+  // Onglet « Notes et résultats » de la fiche (DA-68) : dernière exécution du calcul, notes de TD et d'examen.
+  @Get(':id/resultats')
+  @Droit('F-60', 'L')
+  resultats(@Param('id', ParseUUIDPipe) id: string) {
+    return this.ficheResultats.resultats(id);
+  }
+
   @Patch(':id')
   @Droit('F-08', 'E')
   modifierCoordonnees(
@@ -67,6 +78,6 @@ export class EtudiantsController {
 @Module({
   imports: [ParametrageModule, InscriptionsModule],
   controllers: [EtudiantsController],
-  providers: [EtudiantsService],
+  providers: [EtudiantsService, FicheResultatsService],
 })
 export class EtudiantsModule {}

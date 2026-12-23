@@ -1087,6 +1087,8 @@ erDiagram
 | Colonne | Type SQL | Clé | Obligatoire | Valeur par défaut | Description |
 | --- | --- | --- | --- | --- | --- |
 | id | UUID (texte) | PK | oui | UUID généré | Identifiant technique de la ligne |
+| numero | TEXT | unique | non |  | REQ-AAAA-NNNN, attribué à l'enregistrement (É-16) |
+| version | INTEGER |  | oui | 1 | Numéro de version de la ligne (contrôle des modifications simultanées : 409 VERSION_PERIMEE) |
 | inscriptionId | TEXT | FK → Inscription.id | oui |  | Référence vers la table Inscription |
 | sessionId | TEXT | FK → Session.id | oui |  | Référence vers la table Session |
 | matiereId | TEXT |  | oui |  |  |
@@ -1168,7 +1170,8 @@ erDiagram
 | valideParId | TEXT |  | non |  | RF pour les profils de validation_affectation (RE, SJ) : sans effet tant qu'il est vide |
 | valideLe | TIMESTAMP |  | non |  | Date de la validation |
 | validationRequise | BOOLEAN |  | oui | false |  |
-| actif | BOOLEAN |  | oui | true | false = profil retiré (jamais supprimé) |
+| motifValidation | TEXT |  | non |  |  |
+| actif | BOOLEAN |  | oui | true | false = profil retiré ou refusé par RF (jamais supprimé) |
 | creeLe | TIMESTAMP |  | oui | date et heure courantes | Date et heure de création |
 
 **Contraintes d'unicité** : unicité (utilisateurId, profil).
@@ -1287,6 +1290,13 @@ erDiagram
     string id PK
     string lotId FK
   }
+  Notification {
+    string id PK
+  }
+  NotificationLecture {
+    string id PK
+    string notificationId FK
+  }
   Session ||--o{ HistoriqueEtatSession : "sessionId"
   Matiere ||--o| SaisieTd : "matiereId"
   Session |o--o{ DemandeCorrection : "sessionId"
@@ -1297,6 +1307,7 @@ erDiagram
   Utilisateur ||--o{ SessionConnexion : "utilisateurId"
   PosteHorsLigne ||--o{ LotSynchronisation : "posteId"
   LotLecture ||--o{ ChampLu : "lotId"
+  Notification ||--o{ NotificationLecture : "notificationId"
 ```
 
 ### Table HistoriqueEtatSession
@@ -1495,6 +1506,38 @@ erDiagram
 | confirmeLe | TIMESTAMP |  | non |  |  |
 
 **Relations** : appartient à **LotLecture** (plusieurs ChampLu pour un LotLecture) par la clé étrangère `lotId`.
+
+### Table Notification
+
+| Colonne | Type SQL | Clé | Obligatoire | Valeur par défaut | Description |
+| --- | --- | --- | --- | --- | --- |
+| id | UUID (texte) | PK | oui | UUID généré | Identifiant technique de la ligne |
+| destinataireId | TEXT |  | non |  |  |
+| fonction | TEXT |  | non |  | droit destinataire (F-xx), avec niveau |
+| niveau | TEXT |  | non |  | E, V ou L |
+| type | TEXT |  | oui |  | EN_TETES_VALIDES, NOTES_VALIDEES, SAISIE_RENVOYEE, ANONYMAT_LEVE |
+| cle | TEXT |  | oui |  | clé du message dans fr.json / en.json |
+| params | JSONB |  | oui | "{}" |  |
+| lien | TEXT |  | non |  | chemin de l'écran concerné dans l'interface |
+| creeLe | TIMESTAMP |  | oui | date et heure courantes | Date et heure de création |
+| creeParId | TEXT |  | non |  | auteur de l'événement : ne reçoit pas sa propre notification |
+
+**Index** : (destinataireId) ; (fonction, niveau).
+
+**Relations** : est référencée par **NotificationLecture** (un Notification pour plusieurs NotificationLecture) par `NotificationLecture.notificationId`.
+
+### Table NotificationLecture
+
+| Colonne | Type SQL | Clé | Obligatoire | Valeur par défaut | Description |
+| --- | --- | --- | --- | --- | --- |
+| id | UUID (texte) | PK | oui | UUID généré | Identifiant technique de la ligne |
+| notificationId | TEXT | FK → Notification.id | oui |  | Référence vers la table Notification |
+| utilisateurId | TEXT |  | oui |  |  |
+| luLe | TIMESTAMP |  | oui | date et heure courantes |  |
+
+**Contraintes d'unicité** : unicité (notificationId, utilisateurId).
+
+**Relations** : appartient à **Notification** (plusieurs NotificationLecture pour un Notification) par la clé étrangère `notificationId`.
 
 ## Énumérations
 

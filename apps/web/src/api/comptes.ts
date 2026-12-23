@@ -173,11 +173,25 @@ export function useDebloquerCompte() {
   });
 }
 
-/** `POST /affectations-profils/{id}/valider` (F-53 V): a profile waiting for the faculty head takes effect. */
+/**
+ * `POST /affectations-profils/{id}/valider` (F-53 V): a profile waiting for the Dean takes effect; the motif of the
+ * Dean is required by the server for a profile held on an incompatible cumul (DA-64).
+ */
 export function useValiderAffectation() {
   const invalider = useInvalider();
   return useMutation({
-    mutationFn: (affectationId: string) => api.post<Compte>(`/affectations-profils/${affectationId}/valider`),
+    mutationFn: ({ id, motif }: { id: string; motif?: string }) =>
+      api.post<Compte>(`/affectations-profils/${id}/valider`, motif ? { motif } : {}),
+    onSuccess: invalider,
+  });
+}
+
+/** `POST /affectations-profils/{id}/refuser` (F-53 V): the Dean refuses a profile waiting for them, with a motif. */
+export function useRefuserAffectation() {
+  const invalider = useInvalider();
+  return useMutation({
+    mutationFn: ({ id, motif }: { id: string; motif: string }) =>
+      api.post<Compte>(`/affectations-profils/${id}/refuser`, { motif }),
     onSuccess: invalider,
   });
 }

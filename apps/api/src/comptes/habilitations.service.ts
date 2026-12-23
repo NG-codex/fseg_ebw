@@ -53,7 +53,9 @@ const FichierSchema = z
       .object({
         mode: z.enum(['STRICTE', 'EQUIPE_REDUITE']),
         profils_composes: z.record(z.string(), z.array(z.string()).min(1)).optional(),
-        approbation_rf: z.array(z.string()).optional(),
+        // Cumuls incompatibles soumis à la validation expresse de RF en équipe réduite (DA-64) : TOUS, ou ceux qui
+        // impliquent l'un des profils de la liste.
+        approbation_rf: z.union([z.literal('TOUS'), z.array(z.string())]).optional(),
       })
       .passthrough()
       .optional(),
@@ -77,7 +79,8 @@ const FichierSchema = z
     for (const paire of h.incompatibilites ?? []) paire.forEach((p) => verifier('incompatibilites', p));
     for (const c of h.sous_condition ?? []) c.profils.forEach((p) => verifier('sous_condition', p));
     for (const p of h.validation_affectation ?? []) verifier('validation_affectation', p);
-    for (const p of h.separation?.approbation_rf ?? []) verifier('separation.approbation_rf', p);
+    const approbation = h.separation?.approbation_rf;
+    if (Array.isArray(approbation)) for (const p of approbation) verifier('separation.approbation_rf', p);
     for (const f of h.quatre_yeux ?? []) {
       const droits = h.fonctions[f]?.droits;
       if (!droits) ctx.addIssue({ code: 'custom', message: `quatre_yeux : fonction inconnue ${f}` });
@@ -183,15 +186,22 @@ export class HabilitationsService {
     return condition ? { nature: 'SOUS_CONDITION', condition: condition.condition } : null;
   }
 
-  // Cumul incompatible permis en équipe réduite, mais soumis à la validation de RF parce qu'il implique un profil de
-  // separation.approbation_rf (dérogation temporaire de l'administrateur, partie 86).
+  // Cumul incompatible permis en équipe réduite, mais sans effet tant que RF ne l'a pas validé expressément
+  // (dérogation du Doyen, DA-64, partie 86) : tout cumul incompatible si separation.approbation_rf vaut TOUS,
+  // sinon ceux qui impliquent l'un des profils de la liste.
   approbationRequise(a: string, b: string): boolean {
     const liste = this.h.separation?.approbation_rf ?? [];
     return (
       this.modeSeparation === 'EQUIPE_REDUITE' &&
       this.cumul(a, b)?.nature === 'INCOMPATIBLE' &&
-      (liste.includes(a) || liste.includes(b))
+      (liste === 'TOUS' || liste.includes(a) || liste.includes(b))
     );
+  }
+
+  // Attribuer ensemble ces profils demande-t-il une validation de RF (profil de validation_affectation, ou cumul
+  // incompatible soumis à son approbation) ? Annonce du paramétrage par fichier (É-27).
+  validationRfDemandee(profils: readonly string[]): boolean {
+    return profils.some((p, i) => this.aValider(p) || profils.slice(i + 1).some((q) => this.approbationRequise(p, q)));
   }
 
   // L'affectation de ce profil doit-elle être validée (validation_affectation : RE et SJ par RF) ?

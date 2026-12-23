@@ -3,6 +3,11 @@
     "titre": "FSEG Academic Management"
   },
   "erreurs": {
+    "requete": {
+      "dejaTraitee": "This request has already been processed.",
+      "horsDelai": "The deadline for requests on this session expired on {{date}}.",
+      "autreAnnee": "The selected enrolment does not belong to the year of the session."
+    },
     "jeuRegles": {
       "decimalInvalide": "Enter a positive number with at most two decimal places.",
       "noteHorsBareme": "A mark must be between 0 and 20.",
@@ -195,14 +200,18 @@
       "validite": "The end of validity must follow the start.",
       "profilInconnu": "The profile “{{profil}}” is not in the list of profiles.",
       "derogationRequise": "Combining the profiles “{{profil}}” and “{{autre}}” is conditional ({{condition}}): the reason for the exemption is required.",
-      "approbationRequise": "Combining the “{{profil}}” and “{{autre}}” profiles is an exception that the head of faculty must approve: a reason is required.",
       "perimetreNonPrisEnCharge": "A scope specific to an assignment is not supported yet: only the profile scopes apply (for example, a teacher’s own subjects).",
       "confirmationIdentifiant": "The username you re-entered does not match the account.",
       "validationPropre": "You cannot validate a profile assigned to yourself.",
       "incompatibles": {
         "generique": "The profile “{{profil}}” is incompatible with the profile “{{autre}}”: the same person would enter and check the same data.",
         "OSE_OSN": "The same agent cannot enter both script headers and marks (anonymity / marks separation)."
-      }
+      },
+      "choixVide": "Tick at least one of the profiles of the composite profile.",
+      "choixSansCompose": "Profiles can only be chosen for a composite profile: “{{profil}}” is not one.",
+      "choixHorsCompose": "The profile “{{choisi}}” is not part of the composite profile “{{profil}}” ({{membres}}).",
+      "motifDoyenRequis": "The profile “{{profil}}” was assigned despite an incompatibility: the Dean's reason is required to approve it (at least 10 characters).",
+      "refusPropre": "You cannot refuse a profile assigned to yourself."
     },
     "etablissement": {
       "ligneVide": "A line cannot be empty: delete it.",
@@ -286,7 +295,8 @@
       "rattrapage": "The resit session is created from the published normal session.",
       "anneeCloturee": "The academic year is closed.",
       "modeCalculRattrapage": "The resit session uses the calculation mode of the normal session: change it on the normal session.",
-      "modeCalculInchange": "The session already uses this calculation mode."
+      "modeCalculInchange": "The session already uses this calculation mode.",
+      "deliberationNonPrevue": "This session is not deliberated (rule set): publish it directly after the calculation."
     },
     "programme": {
       "perimetreRequis": "Choose a programme or a year.",
@@ -411,6 +421,10 @@
     "publication": {
       "demandeAbsente": "No publication request is pending for this session: the examinations officer must first request publication.",
       "demandeEnAttente": "A publication request is already pending for this session: it must be published or refused before a new request."
+    },
+    "deliberation": {
+      "champRequis": "Fill in this field of the jury decision.",
+      "bornes": "The lower bound must be smaller than the upper bound."
     }
   },
   "imports": {
@@ -523,7 +537,8 @@
       "CERTIFICAT_SCOLARITE": "Certificate of enrolment",
       "RELEVE_NOTES": "Transcript of records",
       "FEUILLE_PRESENCE": "Attendance sheet",
-      "PV_NOTES_TD": "Tutorial marks record"
+      "PV_NOTES_TD": "Tutorial marks record",
+      "PV_RECAPITULATIF": "Programme summary report"
     },
     "titres": {
       "LISTE_ETUDIANTS": "LIST OF STUDENTS",
@@ -537,7 +552,8 @@
       "CERTIFICAT_SCOLARITE": "CERTIFICATE OF ENROLMENT",
       "RELEVE_NOTES": "Transcript of records",
       "FEUILLE_PRESENCE": "ATTENDANCE SHEET",
-      "PV_NOTES_TD": "RECORD OF TUTORIAL MARKS"
+      "PV_NOTES_TD": "RECORD OF TUTORIAL MARKS",
+      "PV_RECAPITULATIF": "SUMMARY REPORT OF RESULTS"
     },
     "groupes": {
       "LISTES": "Lists",
@@ -598,7 +614,12 @@
       "totalTd": "Tutorial total /20",
       "observation": "Remark",
       "noTable": "Seat / script no.",
-      "signature": "Signature"
+      "signature": "Signature",
+      "signatureRemise": "Signature on handing in",
+      "observations": "Remarks",
+      "moyenneSemestre": "Semester avg /20",
+      "creditsSemestre": "Credits earned",
+      "ueMoyenne": "{{code}} /20"
     },
     "cartouche": {
       "cycle": "Cycle",
@@ -727,7 +748,12 @@
         "trancheFermee": "[{{min}}-{{max}}]"
       },
       "libellePiedTd": "Tutorial marks record · one page per subject",
-      "observations": "Remarks"
+      "observations": "Remarks",
+      "libellePiedFormation": "Programme summary report · one line per student",
+      "referenceFormation": "PV {{annee}} / {{formation}} / S{{semestre}} / {{session}}",
+      "formationTitre": "{{niveau}} – {{parcours}} · semester {{semestre}}",
+      "uesLegende": "Course units: {{liste}}",
+      "validesSemestre": "Semester passed: {{n}}"
     },
     "observations": {
       "sansAutorisation": "Sat without authorisation",
@@ -1885,7 +1911,13 @@
       "motifRetrait": "Reason for removing the unticked profiles",
       "motifRetraitAide_one": "{{count}} profile will be removed: it stays in the account history.",
       "motifRetraitAide_other": "{{count}} profiles will be removed: they stay in the account history.",
-      "propreCompte": "You cannot change your own profiles: another administrator must do it."
+      "propreCompte": "You cannot change your own profiles: another administrator must do it.",
+      "incompatibles": {
+        "titre": "Incompatible roles",
+        "paire": "“{{profil}}” and “{{autre}}”: {{raison}}",
+        "doyen": "You can save, but these roles will only take effect once the Dean approves them, giving a reason. The Dean can also refuse them.",
+        "signale": "You can save: this combination will be logged and reported to the Dean."
+      }
     },
     "profils": {
       "validationRequise": "To be approved by the Dean",
@@ -1902,11 +1934,16 @@
       "derogation": "Reason for the exception",
       "condition": "Combination with {{profil}} accepted on condition: {{condition}}.",
       "compose": "Groups: {{profils}}.",
-      "perimetreEnregistre": "Recorded scope: {{perimetre}}. It is not applied and will be cleared if this profile is saved again."
+      "perimetreEnregistre": "Recorded scope: {{perimetre}}. It is not applied and will be cleared if this profile is saved again.",
+      "choixCompose": "Roles within the agent's duties",
+      "choixComposeAide": "Tick at least one role: only the ticked roles are assigned.",
+      "cumulValidationDoyen": "{{raisons}} This combination will only take effect once the Dean approves it.",
+      "derogationFacultative": "Reason for the combination (optional, passed on to the Dean)"
     },
     "erreurs": {
       "derogation": "A reason for the exception is required (at least 10 characters) for this combination.",
-      "incompatible": "This profile cannot be combined with a profile already ticked."
+      "incompatible": "This profile cannot be combined with a profile already ticked.",
+      "choixCompose": "Tick at least one role of this composite profile."
     },
     "detail": {
       "titre": "Account {{identifiant}}",
@@ -1922,10 +1959,11 @@
       "motifStatut": "Reason for the last status change",
       "profils": "Profiles, validity and scope",
       "aucunProfil": "No profile assigned.",
-      "enAttenteValidation": "Awaiting approval by the Dean",
+      "enAttenteValidation": "Awaiting the Dean's approval",
       "profilRetire": "Removed",
       "perimetre": "Scope: {{perimetre}}",
-      "derogation": "Exception: {{motif}}"
+      "derogation": "Exception: {{motif}}",
+      "motifDoyen": "Approved by the Dean as an exception: {{motif}}"
     },
     "historique": {
       "date": "Date",
@@ -1958,7 +1996,8 @@
       "active": "Account {{identifiant}} activated.",
       "supprime": "Account {{identifiant}} deleted.",
       "debloque": "Account {{identifiant}} unlocked.",
-      "profilValide": "Profile approved."
+      "profilValide": "Profile approved.",
+      "profilRefuse": "Profile refused."
     },
     "remise": {
       "titre": "Temporary password",
@@ -2030,7 +2069,8 @@
         "SESSION_MODE_CALCUL_CHANGE": "Session calculation mode changed",
         "EDITION_DEFINITIVE": "Final edition",
         "PAIEMENT_ENREGISTRE": "Payment recorded",
-        "INSCRIPTION_CREEE": "Registration created"
+        "INSCRIPTION_CREEE": "Registration created",
+        "PROFIL_REFUSE": "Profile refused"
       },
       "objets": {
         "Utilisateur": "Account",
@@ -2078,12 +2118,22 @@
         "compte": "Account",
         "profil": "Profile",
         "validite": "Validity",
-        "signalement": "Report"
+        "signalement": "Report",
+        "incompatibleAvec": "Incompatible with"
       },
       "cumul": {
         "INCOMPATIBLE": "Incompatible combination: {{profils}}",
         "SOUS_CONDITION": "Conditional combination: {{profils}}"
-      }
+      },
+      "motifAdministrateur": "Administrator's reason: {{motif}}"
+    },
+    "decision": {
+      "validerTitre": "Approve the {{profil}} profile of {{identifiant}}",
+      "valider": "The profile will take effect immediately for this account.",
+      "validerDerogation": "This profile is incompatible with: {{autres}}. By approving it, you grant an exception and the combination takes effect immediately. Your reason is required; it is kept and logged.",
+      "refuserTitre": "Refuse the {{profil}} profile of {{identifiant}}",
+      "refuser": "The profile will not be assigned: it is deactivated and stays in the account history. Your reason is required.",
+      "refuserBouton": "Refuse"
     }
   },
   "e05": {
@@ -2418,7 +2468,32 @@
         "ABSENT": "Absent",
         "INCOMPLET": "Incomplete"
       },
-      "aVenir": "Marks and results will appear here once the first exam session has been calculated."
+      "aVenir": "Marks and results will appear here once the first exam session has been calculated.",
+      "notesTd": "TD marks {{annee}} · {{formation}}",
+      "types": {
+        "NORMALE": "regular session",
+        "RATTRAPAGE": "resit"
+      },
+      "execution": "Calculation {{reference}} of {{le}}",
+      "nonCalculee": "Session not calculated yet: exam marks only.",
+      "retenus": "Results withheld",
+      "retenue": {
+        "NON_PAYE": "Results withheld: university fees not fully paid ({{montant}} remaining). They appear on no published document.",
+        "MORATOIRE": "Results withheld: moratorium not settled ({{montant}} remaining). They appear on no published document."
+      },
+      "masques": "They are only visible with the right to follow withheld results.",
+      "noteDeliberee": "Deliberated mark",
+      "credits": "Credits earned",
+      "synthese": "UE, semester and year",
+      "moyenne": "Average",
+      "creditsAcquis": "Credits earned",
+      "mention": "Grade",
+      "niveaux": {
+        "UE": "UE",
+        "SEMESTRE": "Semester",
+        "ANNEE": "Year"
+      },
+      "absent": "Absent"
     },
     "historique": {
       "titre": "History of operations",
@@ -2428,7 +2503,23 @@
         "SECOURS": "Record created by an emergency entry (student ID {{matricule}})"
       },
       "inscription": "Administrative registration {{annee}}",
-      "secoursValide": "Emergency entry validated by the head of examinations"
+      "secoursValide": "Emergency entry validated by the head of examinations",
+      "par": "by {{nom}}",
+      "blocage": "Registration number blocked - reason: {{motif}} - decision: {{reference}}",
+      "deblocage": "Registration number unblocked - reason: {{motif}}",
+      "correctionDemandee": "Correction requested: {{champ}} \"{{ancienne}}\" to \"{{nouvelle}}\" - reason: {{motif}}",
+      "correctionValidee": "Correction validated: {{champ}} \"{{ancienne}}\" becomes \"{{nouvelle}}\"",
+      "correctionRejetee": "Correction rejected: {{champ}} \"{{ancienne}}\" to \"{{nouvelle}}\" - reason: {{motif}}",
+      "champs": {
+        "noms": "surname",
+        "prenoms": "first names",
+        "dateNaissance": "date of birth",
+        "lieuNaissance": "place of birth",
+        "sexe": "sex",
+        "nationalite": "nationality",
+        "region": "region of origin",
+        "departement": "division of origin"
+      }
     },
     "secours": {
       "titre": "Emergency entry of a student",
@@ -2963,6 +3054,49 @@
     }
   },
   "e25": {
+    "onglets": {
+      "moratoires": "Moratoria",
+      "retenues": "Withheld results"
+    },
+    "retenues": {
+      "aria": "List of withheld results",
+      "colonnes": {
+        "matricule": "Registration number",
+        "etudiant": "Student",
+        "formation": "Programme",
+        "session": "Session",
+        "motif": "Reason",
+        "montantDu": "Amount due",
+        "date": "Withheld on",
+        "statut": "Status"
+      },
+      "motifs": {
+        "NON_PAYE": "Not paid",
+        "MORATOIRE": "Moratorium"
+      },
+      "statuts": {
+        "ACTIVE": "Withheld",
+        "LEVEE": "Released"
+      },
+      "leveeAutomatique": "Released on {{date}} (payment)",
+      "leveeManuelle": "Released on {{date}} by {{par}}",
+      "lever": "Release the results",
+      "filtres": {
+        "session": "Session",
+        "toutesSessions": "All sessions",
+        "statut": "Status of the withholding",
+        "tous": "All statuses"
+      },
+      "vide": {
+        "titre": "No withheld results",
+        "texte": "Results are withheld when a session is published, for students who have not reached their payment threshold."
+      },
+      "confirmation": {
+        "titre": "Release the results of {{etudiant}}",
+        "consequences": "The results of {{etudiant}} ({{matricule}}) will appear on the published lists and transcripts. The release is final and logged with your reason.",
+        "succes": "Results of {{etudiant}} released."
+      }
+    },
     "titre": "Payment extensions and withheld results",
     "semestreCourt": "S{{semestre}}",
     "moratoires": {
@@ -5254,5 +5388,28 @@
     "ECART_NOTES_PRESENTS": "The number of marks entered differs from the number of signatures.",
     "COPIES_SANS_NOTE": "Some scripts have no mark yet.",
     "EN_TETES_NON_RATTACHES": "Some headers carry an unknown student number."
+  },
+  "notifications": {
+    "titre": "Notifications",
+    "ouvrir": "Notifications ({{nombre}} unread)",
+    "aucune": "No notifications.",
+    "toutLu": "Mark all as read",
+    "enTetesValides": "Exam {{matiere}}: the headers are validated, the check of the links is waiting for you.",
+    "notesValidees": "Exam {{matiere}}: the marks are validated, the check of the marks is waiting for you.",
+    "saisieRenvoyee": "Exam {{matiere}}: your entry is sent back to you by the exams officer. Reason: {{motif}}",
+    "autreRenvoye": "Exam {{matiere}}: the other entry is sent back for correction (reason: {{motif}}). Your validation is kept.",
+    "anonymatLeve": "Exam {{matiere}}: anonymity is lifted, the entry is closed."
+  },
+  "schemaCircuit": {
+    "titre": "Help: the circuit of an exam",
+    "etapes": {
+      "emarges": "Header operator: first enters the number of signatures (attendance prevails).",
+      "enTetes": "Header operator: enters the headers (anonymity number and student number), then validates the entry. → The exams officer is notified.",
+      "notes": "Marks operator: enters the marks by anonymity number, then validates the entry. → The exams officer is notified.",
+      "controle": "Exams officer: checks the links and the marks; differences are warnings, not blocks.",
+      "renvoi": "If there is an error, sends the entry back to the operator concerned, with a reason; the other keeps the validation. → Both are notified.",
+      "levee": "Otherwise, lifts anonymity with a reason. → Both operators are notified; the entry of the exam is closed."
+    },
+    "notifications": "Notifications appear under the bell, at the top of the screen."
   }
 }

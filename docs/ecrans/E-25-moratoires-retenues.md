@@ -27,7 +27,7 @@ Liste interne : matricule, nom, formation, motif (`Non payé`, `Moratoire`), mon
 1. Exemple E21 de bout en bout (moratoire → composition → publication → retenue → paiement → levée).
 2. Un étudiant retenu n'apparaît ni sur la liste publiée, ni sur son relevé, ni sur la liste des admis affichée ; il apparaît sur le PV du jury.
 3. La levée automatique se produit dans la transaction d'enregistrement du reçu qui atteint le seuil.
-4. Moratoire échu sans paiement → statut EXPIRE à la date d'échéance (tâche quotidienne), retenue maintenue.
+4. Moratoire échu sans paiement → statut EXPIRE dès l'échéance passée (calculé à la lecture par le serveur, DA-65 ; badge « Expiré »), retenue maintenue.
 
 ## Réalisation de l'interface (12/12/2026)
 
@@ -43,7 +43,7 @@ Interface branchée sur :
 
 Écarts avec la fiche et les maquettes V23 et V24 :
 
-- **Onglet « Résultats retenus » (V24)** : il n'est pas réalisé, car le serveur ne sert pas de route des retenues.
+- **Onglet « Résultats retenus » (V24)** : réalisé le 23/12/2026 sur `GET /retenues?annee=&statut=ACTIVE|LEVEE` (F-62 L ; onglet visible avec ce droit) et `POST /retenues/{id}/lever` (F-62 V, motif obligatoire dans la confirmation ; 409 `ETAT_INVALIDE` si déjà levée). Filtres : session (parmi celles des retenues listées, sans appel à `GET /sessions`) et statut (« Retenu » par défaut). Le montant payé depuis la publication n'est pas renvoyé et le bouton d'impression de la liste des étudiants à ne pas afficher n'est pas dans l'onglet (édition LISTE_RESULTATS_RETENUS par É-17).
 - **Statut d'un moratoire non validé** : il s'appelle « En attente de validation ». Le responsable financier le valide ou le **refuse** (avec motif) ; une fois validé, il peut l'annuler (avec motif).
 - **Liste** : elle n'est ni paginée ni exportée (pas d'impression ni d'export Excel côté serveur).
 - **Détail** : la date de saisie n'est pas affichée, car le contrat `Moratoire` ne la renvoie pas.
@@ -51,5 +51,4 @@ Interface branchée sur :
 
 Pièces manquantes côté serveur :
 
-- route des résultats retenus et levée manuelle ;
 - export et impression des moratoires.

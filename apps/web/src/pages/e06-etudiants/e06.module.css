@@ -530,3 +530,37 @@
 .aideKo {
   color: var(--fseg-on-danger-bg);
 }
+
+/* Record window (DA-55): previous / next student in the footer, download link in the documents tab. */
+.navigation {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-right: auto;
+  color: var(--fseg-ink-secondary);
+  font-size: 14px;
+}
+.lienAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--fseg-primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+.lienFiche {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.lienFiche:hover,
+.lienFiche:focus-visible {
+  text-decoration: underline;
+}

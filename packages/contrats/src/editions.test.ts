@@ -111,6 +111,8 @@ describe('contrats du centre des éditions (É-17)', () => {
     expect(TacheSchema.safeParse({ id: 't', etat: 'ECHOUEE', pourcentage: 0 }).success).toBe(false);
     expect(ListeEditionsRequeteSchema.parse({ auteur: 'moi' })).toEqual({ auteur: 'moi', limite: 10 });
     expect(ListeEditionsRequeteSchema.safeParse({ limite: '500' }).success).toBe(false);
+    expect(ListeEditionsRequeteSchema.parse({ etudiant: '7d1f3c2a-1b2c-4d5e-8f90-123456789abc' }).limite).toBe(10);
+    expect(ListeEditionsRequeteSchema.safeParse({ etudiant: 'x' }).success).toBe(false);
     expect(VerificationRequeteSchema.parse({ reference: ' fseg-lst-2026-0001 ' }).reference).toBe('FSEG-LST-2026-0001');
     expect(
       VerificationEditionSchema.safeParse({

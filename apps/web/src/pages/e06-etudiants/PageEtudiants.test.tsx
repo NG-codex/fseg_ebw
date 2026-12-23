@@ -61,25 +61,20 @@ function rendre(url: string) {
   renderWithProviders(<PageEtudiants />, { url, pattern: '/etudiants' });
 }
 
-describe('É-06 student record in the side panel (v3)', () => {
-  it('opens the record beside the list, which keeps only its identifying columns', async () => {
+describe('É-06 student record in a large window (DA-55)', () => {
+  it('opens the record in a window over the list, with its tabs on top', async () => {
     rendre('/etudiants?detail=e1');
-    const panneau = await screen.findByRole('complementary', { name: "Fiche de l'étudiant" });
-    expect(await within(panneau).findByRole('heading', { name: /ABEGA/ })).toBeInTheDocument();
-    expect(within(panneau).getAllByText('26EM0001A').length).toBeGreaterThan(0);
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    const liste = screen.getByRole('table');
-    expect(within(liste).getByText('Matricule')).toBeInTheDocument();
-    expect(within(liste).queryByText('Sexe')).not.toBeInTheDocument();
-  });
+    const fenetre = await screen.findByRole('dialog', {}, { timeout: 20000 });
+    expect(await within(fenetre).findByRole('heading', { name: /ABEGA/ }, { timeout: 20000 })).toBeInTheDocument();
+    expect(within(fenetre).getAllByText('26EM0001A').length).toBeGreaterThan(0);
+    expect(within(fenetre).getByRole('tab', { name: 'Identité' })).toHaveAttribute('aria-selected', 'true');
+  }, 60000);
 
-  it('opens on a row click and closes with Escape, giving the list all its columns back', async () => {
+  it('opens on a row click and closes with « Fermer »', async () => {
     rendre('/etudiants');
-    fireEvent.click(await screen.findByText('26EM0001A'));
-    const panneau = await screen.findByRole('complementary', { name: "Fiche de l'étudiant" });
-    expect(within(screen.getByRole('table')).queryByText('Sexe')).not.toBeInTheDocument();
-    fireEvent.keyDown(panneau, { key: 'Escape' });
-    await waitFor(() => expect(screen.queryByRole('complementary')).not.toBeInTheDocument());
-    expect(within(screen.getByRole('table')).getByText('Sexe')).toBeInTheDocument();
-  });
+    fireEvent.click(await screen.findByText('26EM0001A', {}, { timeout: 20000 }));
+    const fenetre = await screen.findByRole('dialog', {}, { timeout: 20000 });
+    fireEvent.click(within(fenetre).getAllByRole('button', { name: 'Fermer' })[0]!);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument(), { timeout: 10000 });
+  }, 60000);
 });

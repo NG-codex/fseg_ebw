@@ -9,7 +9,7 @@
 `TableauListe` : matricule, noms et prénoms, sexe, âge (calculé), niveau, filière, statut d'inscription, badge « Secours non confirmé » le cas échéant. Recherche plein texte (matricule, nom, prénom), filtres niveau / filière / sexe / nationalité. ENS : uniquement les étudiants inscrits à ses matières, c'est-à-dire dont le programme de l'année porte une de ses matières sur une ligne non annulée et non dispensée (dette d'un niveau inférieur comprise) ; une inscription dans la formation ne suffit pas.
 
 ## Fiche (lecture seule)
-Ouverte depuis la liste dans un panneau latéral à droite (`PanneauLateral`, adresse `/etudiants?detail=<id>`), exception à la règle 9 du gabarit décidée le 15/12/2026 (DA-53). La liste reste utilisable et ne garde que le matricule, le nom, la formation et le statut ; un clic sur une autre ligne remplace la fiche ; Échap ou « Fermer » la referme. Onglets, en pastilles :
+Ouverte dans une grande fenêtre (80 % de l'écran, la liste reste visible derrière ; DA-55, 23/12/2026, qui remplace le panneau latéral de DA-53), depuis la liste des étudiants (adresse `/etudiants?detail=<id>`), depuis É-07 (bouton « Fiche de l'étudiant »), É-14 et É-25 (clic sur le nom ; adresse `?fiche=<matricule>`). Onglets en haut, en ligne ; « Précédent » et « Suivant » passent à l'étudiant voisin dans la liste de l'écran sans fermer la fenêtre ; Échap ou « Fermer » la referme. Modifications comme avant (coordonnées en fenêtre `md`). Onglets supplémentaires (23/12/2026) : **Moratoires** (F-61 L, toutes années), **Requêtes** (F-39 L), **Documents édités** (F-42 L : reçus, certificats, relevés, à télécharger), **Autorisations à composer** (avec F-14 : par semestre de l'année en cours, décision, droits payés, seuil, motif). Onglets :
 1. **Identité** : tous les champs (issus du dossier de préinscription validé, ou de l'import de reprise) ; lien vers le dossier de préinscription (É-23) ; bouton « Demander une correction » (GS, ouvre É-24) ; historique des corrections validées.
 2. **Inscriptions** : par année, formation, statut (Nouveau, Redoublant, Passage conditionnel) ; lien « Parcours et programme » vers É-22.
 3. **Paiements** : tranches, montants, reçus, statut ; total et autorisation S1/S2 (RG-08/09). Masqué pour OSE, SJ, ENS.
@@ -52,7 +52,7 @@ Interface branchée sur `GET/PATCH /etudiants`, `POST /etudiants/secours` et `PO
   - Le contrat n'a pas encore de schéma pour la fiche : le type `FicheEtudiant` de `apps/web/src/api/etudiants.ts` suit le service.
   - Il n'y a pas de photo ni de lien vers le dossier de préinscription, car la fiche ne les renvoie pas.
   - Les onglets Paiements et Notes et résultats n'apparaissent que si le serveur les renvoie (F-14, F-60). Les résultats restent vides jusqu'à la session d'examen.
-  - L'onglet Requêtes est masqué : aucune route.
+  - L'onglet Requêtes est servi par `GET /etudiants/{id}/requetes` (23/12/2026).
   - L'historique montre l'origine, les inscriptions et la validation de secours, sans date de création.
 - **Blocage d'un matricule (F-69, RG-43)** et **historique des corrections (F-65)** : ils sont masqués, faute de routes.
 - **Saisie de secours** :

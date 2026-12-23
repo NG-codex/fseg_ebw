@@ -3,6 +3,7 @@ import type {
   EtudiantsRequete,
   LigneAutorisation,
   LigneEtudiant,
+  RequeteEtudiant,
   SaisieSecours,
   ValidationVersionnee,
 } from '@fseg/contrats';
@@ -81,6 +82,7 @@ export const etudiantsKeys = {
   all: ['etudiants'] as const,
   liste: (params: RechercheEtudiants) => ['etudiants', 'liste', params] as const,
   detail: (id: string | undefined) => ['etudiants', id] as const,
+  requetes: (id: string | undefined) => ['etudiants', id, 'requetes'] as const,
 };
 
 /** `GET /etudiants?q=&annee=&niveau=&specialite=&statut=&sexe=&page=` (F-09 L), 50 per page. */
@@ -135,5 +137,14 @@ export function useModifierCoordonnees(id: string) {
       if (fiche) client.setQueryData(etudiantsKeys.detail(id), fiche);
       return client.invalidateQueries({ queryKey: etudiantsKeys.all });
     },
+  });
+}
+
+/** `GET /etudiants/{id}/requetes` (F-39 L): requests of the student, every session (record tab, DA-55). */
+export function useRequetesEtudiant(id: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: etudiantsKeys.requetes(id),
+    queryFn: () => api.get<RequeteEtudiant[]>(`/etudiants/${id}/requetes`),
+    enabled: actif(!!id && enabled),
   });
 }

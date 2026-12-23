@@ -29,10 +29,17 @@ export class MoratoiresService {
     private readonly habilitations: HabilitationsService,
   ) {}
 
-  async lister(anneeId: string | undefined, statut: StatutAffiche | undefined): Promise<Moratoire[]> {
-    const annee = await this.annees.anneeOuOuverte(anneeId);
+  // Moratoires d'une année, ou d'un étudiant toutes années (fiche étudiant, DA-55).
+  async lister(
+    anneeId: string | undefined,
+    statut: StatutAffiche | undefined,
+    etudiantId?: string,
+  ): Promise<Moratoire[]> {
+    const inscription: Prisma.InscriptionWhereInput = etudiantId
+      ? { etudiantId }
+      : { formation: { anneeId: (await this.annees.anneeOuOuverte(anneeId)).id } };
     const where: Prisma.MoratoireWhereInput = {
-      inscription: { formation: { anneeId: annee.id } },
+      inscription,
       ...(statut === 'EN_ATTENTE' ? { statut: 'ACTIF', valideParId: null } : {}),
       ...(statut === 'ACTIF' ? { statut: 'ACTIF', valideParId: { not: null } } : {}),
       ...(statut && statut !== 'EN_ATTENTE' && statut !== 'ACTIF' ? { statut } : {}),
@@ -159,6 +166,7 @@ export class MoratoiresService {
       return {
         id: m.id,
         inscriptionId: m.inscriptionId,
+        annee: m.inscription.anneeLibelle,
         matricule: m.inscription.etudiant.matricule,
         noms: m.inscription.etudiant.noms,
         prenoms: m.inscription.etudiant.prenoms,

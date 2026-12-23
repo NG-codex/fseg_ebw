@@ -90,3 +90,19 @@ export const SaisieSecoursSchema = z.object({
   motif: MotifSchema,
 });
 export type SaisieSecours = z.infer<typeof SaisieSecoursSchema>;
+
+// GET /etudiants/{id}/requetes (F-39 L) : requêtes de l'étudiant, toutes sessions (onglet Requêtes de la fiche, É-06,
+// DA-55). La note issue d'une requête fondée n'y figure pas : elle passe par les résultats (RG-30, invariant 14).
+export const RequeteEtudiantSchema = z.object({
+  id: z.string(),
+  annee: z.string(),
+  semestre: z.number().int(),
+  typeSession: z.enum(['NORMALE', 'RATTRAPAGE']),
+  matiere: z.object({ code: z.string(), intitule: z.string() }).nullable(),
+  motif: z.string(),
+  statut: z.enum(['RECUE', 'EN_COURS', 'FONDEE', 'NON_FONDEE']),
+  decisionMotif: z.string().nullable(),
+  recueLe: z.string(),
+  traiteeLe: z.string().nullable(),
+});
+export type RequeteEtudiant = z.infer<typeof RequeteEtudiantSchema>;

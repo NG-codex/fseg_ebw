@@ -7,30 +7,44 @@ import { Banner } from '../../components/Banner';
 import { Icon } from '../../components/Icon';
 import { Loading } from '../../components/Loading';
 import { ModalError } from '../../components/ModalError';
+import { ModalFrame } from '../../components/ModalFrame';
 import { notifySuccess } from '../../components/notifications';
-import { PanneauLateral } from '../../components/PanneauLateral';
 import { useDroits } from '../../droits/useDroits';
 import classes from './e06.module.css';
 import { EnteteFiche } from './EnteteFiche';
 import { inscriptionCourante, secoursAConfirmer } from './libelles';
+import { OngletAutorisations } from './OngletAutorisations';
 import { OngletCoordonnees } from './OngletCoordonnees';
+import { OngletDocuments } from './OngletDocuments';
 import { OngletHistorique } from './OngletHistorique';
 import { OngletIdentite } from './OngletIdentite';
 import { OngletInscriptions } from './OngletInscriptions';
+import { OngletMoratoires } from './OngletMoratoires';
 import { OngletPaiements } from './OngletPaiements';
 import { OngletParcours } from './OngletParcours';
+import { OngletRequetes } from './OngletRequetes';
 import { OngletResultats } from './OngletResultats';
 
-type Props = { id: string | null | undefined; onClose: () => void; anneeLibelle: string | undefined };
+/** Position of the student in the list of the screen that opened the record, for « Previous » and « Next ». */
+export type NavigationFiche = { position: number; total: number; precedent?: () => void; suivant?: () => void };
+
+type Props = {
+  id: string | null | undefined;
+  onClose: () => void;
+  anneeLibelle?: string;
+  navigation?: NavigationFiche;
+};
 
 type Onglet = { cle: string; visible: boolean; contenu: () => ReactNode };
 
 /**
- * Student record (V17) in a side panel beside the list (v3, DA-53; exception to rule 9 decided on 15/12/2026):
- * header, tabs kept in the address (`onglet=`). Payments and results appear when the server sends them (F-14,
- * F-60), the study record with F-60. Editing the contact details still opens a centred modal.
+ * Student record (V17) in a large window (80 % of the screen, DA-55, replaces the side panel of DA-53): header,
+ * tabs on top kept in the address (`onglet=`), « Previous » and « Next » through the list of the screen that opened
+ * it. Each tab appears with its right: payments and authorisations with F-14 (sent by the server), results with
+ * F-60, moratoria with F-61, requests with F-39, documents with F-42. Editing the contact details still opens a
+ * centred modal.
  */
-export function FicheEtudiant({ id, onClose, anneeLibelle }: Props) {
+export function FenetreFicheEtudiant({ id, onClose, anneeLibelle, navigation }: Props) {
   const { t } = useTranslation();
   const { can } = useDroits();
   const [params, setParams] = useSearchParams();
@@ -51,13 +65,21 @@ export function FicheEtudiant({ id, onClose, anneeLibelle }: Props) {
           visible: etudiant.paiements !== null,
           contenu: () => <OngletPaiements etudiant={etudiant} />,
         },
+        { cle: 'resultats', visible: etudiant.resultats !== null, contenu: () => <OngletResultats /> },
         {
           cle: 'parcours',
           visible: can('F-60'),
           contenu: () => <OngletParcours etudiantId={etudiant.id} inscriptions={etudiant.inscriptions} />,
         },
-        { cle: 'resultats', visible: etudiant.resultats !== null, contenu: () => <OngletResultats /> },
+        { cle: 'moratoires', visible: can('F-61'), contenu: () => <OngletMoratoires etudiantId={etudiant.id} /> },
+        { cle: 'requetes', visible: can('F-39'), contenu: () => <OngletRequetes etudiantId={etudiant.id} /> },
         { cle: 'historique', visible: true, contenu: () => <OngletHistorique etudiant={etudiant} /> },
+        { cle: 'documents', visible: can('F-42'), contenu: () => <OngletDocuments etudiantId={etudiant.id} /> },
+        {
+          cle: 'autorisations',
+          visible: etudiant.autorisation !== null,
+          contenu: () => <OngletAutorisations etudiant={etudiant} />,
+        },
       ].filter((o) => o.visible)
     : [];
   const demande = params.get('onglet');
@@ -73,35 +95,56 @@ export function FicheEtudiant({ id, onClose, anneeLibelle }: Props) {
     );
   const aValider = !!etudiant?.secours && !etudiant.secours.valideLe && can('F-08bis', 'V');
 
-  if (!id) return null;
-  return (
-    <PanneauLateral
-      title={t('e06.fiche.titre')}
-      onClose={onClose}
-      error={error}
-      cle={id}
-      actions={
-        aValider && (
+  const pied = (
+    <>
+      {navigation && navigation.total > 1 && (
+        <div className={classes.navigation}>
           <Button
-            color="forest"
-            leftSection={<Icon name="verified" size={18} />}
-            loading={validation.isPending}
-            onClick={() =>
-              validation.mutate(
-                { version: etudiant.version },
-                { onSuccess: () => notifySuccess(t('e06.secours.valide')) },
-              )
-            }
+            variant="default"
+            leftSection={<Icon name="chevron_left" size={18} />}
+            disabled={!navigation.precedent}
+            onClick={navigation.precedent}
           >
-            {t('e06.secours.valider')}
+            {t('commun.actions.precedent')}
           </Button>
-        )
-      }
-    >
-      <ModalError error={validation.error} />
+          <span>{t('e06.fiche.position', { n: navigation.position, total: navigation.total })}</span>
+          <Button
+            variant="default"
+            rightSection={<Icon name="chevron_right" size={18} />}
+            disabled={!navigation.suivant}
+            onClick={navigation.suivant}
+          >
+            {t('commun.actions.suivant')}
+          </Button>
+        </div>
+      )}
+      {aValider && (
+        <Button
+          color="forest"
+          leftSection={<Icon name="verified" size={18} />}
+          loading={validation.isPending}
+          onClick={() =>
+            validation.mutate(
+              { version: etudiant.version },
+              { onSuccess: () => notifySuccess(t('e06.secours.valide')) },
+            )
+          }
+        >
+          {t('e06.secours.valider')}
+        </Button>
+      )}
+      <Button variant="default" onClick={onClose}>
+        {t('commun.actions.fermer')}
+      </Button>
+    </>
+  );
+
+  return (
+    <ModalFrame opened={!!id} onClose={onClose} title={t('e06.fiche.titre')} size="xl" footer={pied}>
+      <ModalError error={error ?? validation.error} />
       {isLoading && <Loading />}
       {etudiant && (
-        <div className={`${classes.fiche} ${classes.ficheLaterale}`}>
+        <div className={classes.fiche}>
           {secoursAConfirmer(etudiant) && <Banner tone="warning">{t('e06.secours.bandeau')}</Banner>}
           <EnteteFiche etudiant={etudiant} inscription={inscriptionCourante(etudiant.inscriptions, anneeLibelle)} />
           <div className={classes.onglets}>
@@ -127,6 +170,6 @@ export function FicheEtudiant({ id, onClose, anneeLibelle }: Props) {
           </div>
         </div>
       )}
-    </PanneauLateral>
+    </ModalFrame>
   );
 }

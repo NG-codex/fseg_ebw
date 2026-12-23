@@ -1536,6 +1536,32 @@ model RetenueResultats {
   @@map("retenue_resultats")
 }
 
+// Demande de publication d'une session (W-07 étapes 6 et 7, DA-63) : déposée avec un motif par le responsable des
+// examens (F-40 E), validée par la publication ou refusée avec un motif par le responsable de la faculté (F-40 V).
+// Une seule demande EN_ATTENTE par session (vérifiée sous le verrou de la session) ; jamais supprimée.
+model DemandePublication {
+  id            String                   @id @default(uuid())
+  sessionId     String                   @map("session_id")
+  statut        StatutDemandePublication @default(EN_ATTENTE)
+  motif         String
+  demandeParId  String                   @map("demande_par_id")
+  demandeLe     DateTime                 @default(now()) @map("demande_le")
+  decisionParId String?                  @map("decision_par_id")
+  decisionLe    DateTime?                @map("decision_le")
+  motifDecision String?                  @map("motif_decision")
+
+  @@index([sessionId])
+  @@map("demande_publication")
+}
+
+enum StatutDemandePublication {
+  EN_ATTENTE
+  VALIDEE
+  REFUSEE
+
+  @@map("statut_demande_publication")
+}
+
 // ─────────────────────────── Préinscription (RG-33 à RG-36) ───────────────────────────
 
 model CampagnePreinscription {

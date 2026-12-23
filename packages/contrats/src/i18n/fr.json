@@ -418,6 +418,10 @@
       "demandeurSeul": "Seul l'auteur de la demande peut l'annuler.",
       "pvDefinitif": "Le PV définitif de la session est édité : les corrections passent désormais par les requêtes des étudiants."
     },
+    "publication": {
+      "demandeAbsente": "Aucune demande de publication n'est en attente pour cette session : le responsable des examens doit d'abord demander la publication.",
+      "demandeEnAttente": "Une demande de publication est déjà en attente pour cette session : elle doit être publiée ou refusée avant une nouvelle demande."
+    },
     "deliberation": {
       "champRequis": "Renseignez ce champ de la décision du jury.",
       "bornes": "La borne inférieure doit être plus petite que la borne supérieure."
@@ -978,7 +982,10 @@
       "pvProvisoire": "Éditer le PV provisoire",
       "publier": "Publier",
       "verrouiller": "Verrouiller",
-      "rouvrir": "Rouvrir"
+      "rouvrir": "Rouvrir",
+      "deliberer": "Délibérer",
+      "demanderPublication": "Demander la publication",
+      "refuserPublication": "Refuser la publication"
     },
     "confirmations": {
       "effectif_one": "{{count}} étudiant.",
@@ -1010,7 +1017,34 @@
         "consequences": "La session revient à l'état « Délibérée ». Les acquis créés au verrouillage sont annulés avec votre motif ; ils seront recréés au prochain verrouillage.",
         "bouton": "Rouvrir la session",
         "succes": "Session rouverte."
-      }
+      },
+      "deliberer": {
+        "titre": "Clore la délibération ?",
+        "consequences": "La séance du jury est close : la session passe de l'état « PV provisoire » à l'état « Délibérée », avec les résultats recalculés selon les décisions du jury. Le responsable des examens peut ensuite demander la publication. Cette action est enregistrée au journal.",
+        "bouton": "Clore la délibération",
+        "succes": "Délibération close : la session est délibérée."
+      },
+      "demanderPublication": {
+        "titre": "Demander la publication ?",
+        "consequences": "Votre demande et son motif sont transmis au responsable de la faculté, qui publiera les résultats ou refusera la demande avec un motif. La session ne change pas d'état et les résultats ne sont pas encore publiés. Une seule demande peut être en attente. Cette action est enregistrée au journal.",
+        "bouton": "Demander la publication",
+        "succes": "Demande de publication transmise au responsable de la faculté."
+      },
+      "refuserPublication": {
+        "titre": "Refuser la demande de publication ?",
+        "consequences": "La demande est close comme refusée, avec votre motif, et reste visible au journal. La session ne change pas d'état et rien n'est publié. Le responsable des examens pourra déposer une nouvelle demande. Cette action est enregistrée au journal.",
+        "bouton": "Refuser la demande",
+        "succes": "Demande de publication refusée."
+      },
+      "demande": {
+        "titre": "Demande du responsable des examens",
+        "par": "Déposée le {{date}} par {{par}}.",
+        "motif": "Motif : {{motif}}",
+        "auteurInconnu": "un compte inconnu"
+      },
+      "retenuesEnCours": "Calcul du nombre de résultats retenus en cours…",
+      "aucuneRetenue": "Aucun étudiant n'aura ses résultats retenus.",
+      "retenuesDetail": "Droits non soldés : {{nonPaye}} ; moratoire non régularisé : {{moratoire}}."
     },
     "raisons": {
       "etatRequis": "Possible seulement dans l'état « {{requis}} » (état actuel : « {{actuel}} »).",
@@ -1021,7 +1055,9 @@
       "delaiRequetes": "Le délai des requêtes court jusqu'au {{date}}.",
       "rattrapageApresPublication": "La session de rattrapage se crée après la publication de la session normale.",
       "aucunAdmis": "Aucun étudiant n'est admis au rattrapage.",
-      "aVenir": "Cette action n'est pas encore disponible dans l'application."
+      "aVenir": "Cette action n'est pas encore disponible dans l'application.",
+      "demandeAbsente": "Aucune demande de publication n'est en attente : le responsable des examens doit d'abord demander la publication.",
+      "demandeEnAttente": "Une demande de publication est en attente depuis le {{date}} : le responsable de la faculté doit la publier ou la refuser."
     },
     "completude": {
       "generer": {

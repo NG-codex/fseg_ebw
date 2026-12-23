@@ -11,6 +11,8 @@ import {
   IntervalleSchema,
   LeveeAnonymatSchema,
   PublicationSessionSchema,
+  DemandePublicationCreationSchema,
+  RefusPublicationSchema,
   NoteSurVingtSchema,
   PointageNotesSchema,
   PresentsSaisieSchema,
@@ -100,6 +102,13 @@ describe('contrats des sessions et des en-têtes (É-10, É-13)', () => {
   it('PublicationSessionSchema : motif obligatoire, version facultative', () => {
     expect(PublicationSessionSchema.safeParse({ motif: 'Publication du semestre 1', version: 3 }).success).toBe(true);
     expect(PublicationSessionSchema.safeParse({ version: 3 }).success).toBe(false);
+  });
+
+  it('DemandePublicationCreationSchema et RefusPublicationSchema : motif obligatoire', () => {
+    expect(DemandePublicationCreationSchema.safeParse({ motif: 'Résultats contrôlés', version: 2 }).success).toBe(true);
+    expect(DemandePublicationCreationSchema.safeParse({ version: 2 }).success).toBe(false);
+    expect(RefusPublicationSchema.safeParse({ motif: 'Retenues à revoir' }).success).toBe(true);
+    expect(RefusPublicationSchema.safeParse({ motif: 'court' }).success).toBe(false);
   });
 
   it('GenerationProgrammesSchema : une formation ou une année', () => {

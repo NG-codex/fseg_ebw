@@ -1,18 +1,21 @@
 // Publication d'une session (RG-30, RG-29, RG-61, É-13) : dans la même transaction que le passage à l'état PUBLIEE
 // et que le journal, une retenue est créée pour chaque inscription calculée dont les paiements VALIDES n'atteignent
-// pas son seuil de publication. Circuit en une seule étape, au droit qui valide (F-40 V) : la préparation par le
-// responsable des examens (F-40 E) n'est pas encore servie (journal du 23/12/2026).
+// pas son seuil de publication. Circuit en deux étapes (W-07, DA-63) : le responsable des examens demande la
+// publication (F-40 E, DemandesPublicationService), le responsable de la faculté la valide en publiant (F-40 V).
 import { Injectable } from '@nestjs/common';
 import type { Session as SessionVue } from '@fseg/contrats';
 import type { Prisma } from '../generated/prisma/client.js';
 import { AuditService } from '../audit/audit.service.js';
+import { contexteCourant } from '../commun/contexte.js';
+import { ErreurApi } from '../commun/erreurs.js';
+import { HabilitationsService } from '../comptes/habilitations.service.js';
 import { evaluerAutorisation } from '../inscriptions/autorisations.service.js';
 import { AnneesService } from '../parametrage/annees.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { SessionsService } from '../sessions/sessions.service.js';
 
 type Tx = Prisma.TransactionClient;
-type RetenueACreer = { inscriptionId: string; motif: 'NON_PAYE' | 'MORATOIRE'; montantDu: number };
+export type RetenueACreer = { inscriptionId: string; motif: 'NON_PAYE' | 'MORATOIRE'; montantDu: number };
 
 @Injectable()
 export class PublicationService {
@@ -21,12 +24,35 @@ export class PublicationService {
     private readonly audit: AuditService,
     private readonly sessions: SessionsService,
     private readonly annees: AnneesService,
+    private readonly habilitations: HabilitationsService,
   ) {}
 
-  // CALCULEE (session normale) ou DELIBEREE (rattrapage) → PUBLIEE ; hors état : 409 ETAT_SESSION_INVALIDE.
+  // CALCULEE (session normale) ou DELIBEREE (rattrapage) → PUBLIEE ; hors état : 409 ETAT_SESSION_INVALIDE. Exige
+  // une demande de publication en attente (409 ETAT_INVALIDE sinon), close VALIDEE dans la même transaction ; quatre
+  // yeux si F-40 figure dans la liste quatre_yeux : le demandeur ne publie pas lui-même.
   async publier(id: string, motif: string, version?: number): Promise<SessionVue> {
     await this.prisma.client.$transaction(async (tx) => {
       const s = await this.sessions.ouvrir(tx, id, 'PUBLIER', { exclusif: true, version });
+      const demande = await tx.demandePublication.findFirst({ where: { sessionId: s.id, statut: 'EN_ATTENTE' } });
+      if (!demande) throw new ErreurApi(409, 'ETAT_INVALIDE', { cle: 'erreurs.publication.demandeAbsente' });
+      this.habilitations.exigerAutreAuteur('F-40', [demande.demandeParId]);
+      await tx.demandePublication.update({
+        where: { id: demande.id },
+        data: {
+          statut: 'VALIDEE',
+          decisionParId: contexteCourant()!.utilisateurId!,
+          decisionLe: new Date(),
+          motifDecision: motif,
+        },
+      });
+      await this.audit.ecrire(tx, {
+        action: 'PUBLICATION_VALIDEE',
+        objet: 'DemandePublication',
+        objetId: demande.id,
+        ancienneValeur: { statut: 'EN_ATTENTE' },
+        nouvelleValeur: { statut: 'VALIDEE', sessionId: s.id },
+        motif,
+      });
       const retenues = await this.creerRetenues(tx, s.id, s.anneeId, s.semestre);
       await this.sessions.changerEtat(tx, s, 'PUBLIER', motif);
       await this.audit.ecrire(tx, {
@@ -48,6 +74,17 @@ export class PublicationService {
   // qu'il porte), sinon `retenue.seuilPublication` (DROITS_ANNUELS, seuil du semestre 2 : motif NON_PAYE). Même
   // seuil que la levée automatique au paiement (PaiementsService.regulariser).
   private async creerRetenues(tx: Tx, sessionId: string, anneeId: string, semestre: number): Promise<RetenueACreer[]> {
+    const retenues = await this.retenuesACreer(tx, sessionId, anneeId, semestre);
+    if (retenues.length)
+      await tx.retenueResultats.createMany({
+        data: retenues.map((r) => ({ ...r, sessionId })),
+        skipDuplicates: true, // une retenue déjà posée (publication après réouverture) est conservée telle quelle
+      });
+    return retenues;
+  }
+
+  // Calcul des retenues sans rien écrire : servi tel quel par l'aperçu (GET /sessions/{id}/publication/apercu).
+  async retenuesACreer(tx: Tx, sessionId: string, anneeId: string, semestre: number): Promise<RetenueACreer[]> {
     const execution = await tx.executionCalcul.findFirst({ where: { sessionId }, orderBy: { numero: 'desc' } });
     if (!execution) return [];
     const ids = (
@@ -80,11 +117,6 @@ export class PublicationService {
         montantDu: seuil - s2.totalDroits,
       });
     }
-    if (retenues.length)
-      await tx.retenueResultats.createMany({
-        data: retenues.map((r) => ({ ...r, sessionId })),
-        skipDuplicates: true, // une retenue déjà posée (publication après réouverture) est conservée telle quelle
-      });
     return retenues;
   }
 }

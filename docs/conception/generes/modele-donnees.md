@@ -1273,6 +1273,9 @@ erDiagram
   PieceMoratoire {
     string id PK
   }
+  DemandePublication {
+    string id PK
+  }
   PosteHorsLigne {
     string id PK
   }
@@ -1418,6 +1421,22 @@ erDiagram
 | version | INTEGER |  | oui | 1 | Numéro de version de la ligne (contrôle des modifications simultanées : 409 VERSION_PERIMEE) |
 | creeParId | TEXT |  | oui |  |  |
 | creeLe | TIMESTAMP |  | oui | date et heure courantes | Date et heure de création |
+
+### Table DemandePublication
+
+| Colonne | Type SQL | Clé | Obligatoire | Valeur par défaut | Description |
+| --- | --- | --- | --- | --- | --- |
+| id | UUID (texte) | PK | oui | UUID généré | Identifiant technique de la ligne |
+| sessionId | TEXT |  | oui |  |  |
+| statut | énumération StatutDemandePublication |  | oui | EN_ATTENTE | État de la ligne ; valeurs : EN_ATTENTE, VALIDEE, REFUSEE |
+| motif | TEXT |  | oui |  | Motif saisi par l'utilisateur (obligatoire pour une correction ou une annulation) |
+| demandeParId | TEXT |  | oui |  |  |
+| demandeLe | TIMESTAMP |  | oui | date et heure courantes |  |
+| decisionParId | TEXT |  | non |  |  |
+| decisionLe | TIMESTAMP |  | non |  |  |
+| motifDecision | TEXT |  | non |  |  |
+
+**Index** : (sessionId).
 
 ### Table PosteHorsLigne
 
@@ -1570,6 +1589,7 @@ erDiagram
 | StatutCompte | ACTIF, DESACTIVE, SUPPRIME |
 | FormatEdition | PDF, XLSX |
 | StatutTache | EN_ATTENTE, EN_COURS, TERMINEE, ECHOUEE, ANNULEE |
+| StatutDemandePublication | EN_ATTENTE, VALIDEE, REFUSEE |
 | OrigineSaisie | SAISIE, LECTURE_CONFIRMEE, LECTURE_CORRIGEE |
 | UsageLecture | DOSSIER_CANDIDAT, EN_TETES, FICHE_REPORT |
 | StatutLotLecture | LECTURE_EN_COURS, A_VERIFIER, CONFIRME, ABANDONNE |

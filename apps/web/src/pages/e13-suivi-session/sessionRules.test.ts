@@ -1,6 +1,14 @@
 import type { Session } from '@fseg/contrats';
 import { describe, expect, it } from 'vitest';
-import { etapesFrise, raisonCalcul, raisonPublication, raisonRattrapage } from './sessionRules';
+import {
+  etapesFrise,
+  raisonCalcul,
+  raisonDemandePublication,
+  raisonPublication,
+  raisonRattrapage,
+  raisonReouverture,
+  raisonVerrouillage,
+} from './sessionRules';
 
 const session = (partiel: Partial<Session>): Session => ({
   id: 's1',
@@ -54,13 +62,50 @@ describe('É-13 reasons', () => {
     expect(raisonRattrapage(session({ etat: 'PUBLIEE', actionsPermises: ['CREER_RATTRAPAGE'] }), 12)).toBeNull();
   });
 
-  it('publishes a calculated normal session or a deliberated resit, when the server lists it', () => {
-    expect(raisonPublication(session({ etat: 'CALCULEE', actionsPermises: ['PUBLIER'] }))).toBeNull();
-    expect(raisonPublication(session({ etat: 'ANONYMAT_LEVE' }))).toEqual({
+  it('publishes a calculated normal session or a deliberated resit, on a pending request only', () => {
+    const demande = { demande: { demandeLe: '2027-01-21T09:00:00.000Z' } } as Parameters<typeof raisonPublication>[1];
+    const prete = session({ etat: 'CALCULEE', actionsPermises: ['PUBLIER'] });
+    expect(raisonPublication(prete, demande)).toBeNull();
+    expect(raisonPublication(prete, { demande: null })).toEqual({ cle: 'e13.raisons.demandeAbsente' });
+    // Preview not read yet: the request is unknown, publication stays disabled.
+    expect(raisonPublication(prete, undefined)).toEqual({ cle: 'e13.raisons.demandeAbsente' });
+    expect(raisonPublication(session({ etat: 'ANONYMAT_LEVE' }), demande)).toEqual({
       cle: 'e13.raisons.etatRequis',
       params: { requis: 'CALCULEE', actuel: 'ANONYMAT_LEVE' },
     });
-    expect(raisonPublication(session({ type: 'RATTRAPAGE', etat: 'CALCULEE' }))?.params?.requis).toBe('DELIBEREE');
-    expect(raisonPublication(undefined)?.cle).toBe('e13.raisons.aVenir');
+    expect(raisonPublication(session({ type: 'RATTRAPAGE', etat: 'CALCULEE' }), demande)?.params?.requis).toBe(
+      'DELIBEREE',
+    );
+    expect(raisonPublication(undefined, undefined)?.cle).toBe('e13.raisons.aVenir');
+  });
+
+  it('asks for publication in the same states, once: a pending request disables it with its date', () => {
+    const prete = session({ etat: 'CALCULEE', actionsPermises: ['PUBLIER'] });
+    expect(raisonDemandePublication(prete, { demande: null })).toBeNull();
+    expect(raisonDemandePublication(prete, undefined)).toBeNull();
+    expect(
+      raisonDemandePublication(prete, {
+        demande: { demandeLe: '2027-01-21T09:00:00.000Z' },
+      } as Parameters<typeof raisonDemandePublication>[1]),
+    ).toEqual({ cle: 'e13.raisons.demandeEnAttente', params: { date: '2027-01-21T09:00:00.000Z' } });
+    expect(raisonDemandePublication(session({ etat: 'SAISIE' }), { demande: null })).toEqual({
+      cle: 'e13.raisons.etatRequis',
+      params: { requis: 'CALCULEE', actuel: 'SAISIE' },
+    });
+  });
+
+  it('locks a published session and reopens a locked one, when the server lists the action', () => {
+    expect(raisonVerrouillage(session({ etat: 'PUBLIEE', actionsPermises: ['VERROUILLER'] }))).toBeNull();
+    expect(raisonVerrouillage(session({ etat: 'CALCULEE' }))).toEqual({
+      cle: 'e13.raisons.etatRequis',
+      params: { requis: 'PUBLIEE', actuel: 'CALCULEE' },
+    });
+    expect(raisonVerrouillage(undefined)?.cle).toBe('e13.raisons.aVenir');
+    expect(raisonReouverture(session({ etat: 'VERROUILLEE', actionsPermises: ['ROUVRIR'] }))).toBeNull();
+    expect(raisonReouverture(session({ etat: 'PUBLIEE' }))).toEqual({
+      cle: 'e13.raisons.etatRequis',
+      params: { requis: 'VERROUILLEE', actuel: 'PUBLIEE' },
+    });
+    expect(raisonReouverture(undefined)?.cle).toBe('e13.raisons.aVenir');
   });
 });

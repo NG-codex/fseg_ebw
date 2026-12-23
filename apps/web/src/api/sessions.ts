@@ -1,6 +1,9 @@
 import type {
+  ApercuPublication,
   ChangementModeCalcul,
+  DemandePublicationCreation,
   PublicationSession,
+  RefusPublication,
   ResultatsMatiere,
   ResultatsRequete,
   ResultatsUe,
@@ -22,6 +25,7 @@ export const sessionsKeys = {
   session: (id: string | undefined) => ['sessions', id ?? null] as const,
   lecture: (id: string | undefined) => ['sessions', id ?? null, 'lecture'] as const,
   suivi: (id: string | undefined) => ['sessions', id ?? null, 'suivi'] as const,
+  apercuPublication: (id: string | undefined) => ['sessions', id ?? null, 'publication', 'apercu'] as const,
   resultatsMatiere: (id: string | undefined, filtres: ResultatsRequete) =>
     ['sessions', id ?? null, 'resultats', 'matiere', filtres] as const,
   resultatsUe: (id: string | undefined, filtres: Partial<ResultatsUeRequete>) =>
@@ -96,14 +100,79 @@ export function useChangerModeCalcul(session: Pick<Session, 'id' | 'anneeId' | '
 }
 
 /**
- * `POST /sessions/{id}/publier` (F-40 V, RG-30): publishes a calculated session with a motif; the server creates in
- * the same transaction the withheld results of the students who have not paid what is required.
+ * `POST /sessions/{id}/publier` (F-40 V, RG-30): publishes a calculated session with a motif, on a pending request
+ * (409 otherwise); the server creates in the same transaction the withheld results of the students who have not paid
+ * what is required, and closes the request.
  */
 export function usePublierSession(session: Pick<Session, 'id' | 'anneeId' | 'version'>) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: Omit<PublicationSession, 'version'>) =>
       api.post<Session>(`/sessions/${session.id}/publier`, { ...body, version: session.version }),
+    onSuccess: () => invalidateSession(queryClient, session.id, session.anneeId),
+  });
+}
+
+/**
+ * `GET /sessions/{id}/publication/apercu` (F-40 L): withheld results the publication would create, per motif (nothing
+ * is written), and the pending publication request (W-07, DA-63). Read only where the session can be published.
+ */
+export function useApercuPublication(id: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: sessionsKeys.apercuPublication(id),
+    queryFn: () => api.get<ApercuPublication>(`/sessions/${id}/publication/apercu`),
+    enabled: actif(!!id && enabled),
+  });
+}
+
+/**
+ * `POST /sessions/{id}/publication/demande` (F-40 E): the head of examinations asks for the publication with a motif;
+ * the session does not change, one request at most is pending.
+ */
+export function useDemanderPublication(session: Pick<Session, 'id' | 'anneeId' | 'version'>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Omit<DemandePublicationCreation, 'version'>) =>
+      api.post<ApercuPublication>(`/sessions/${session.id}/publication/demande`, {
+        ...body,
+        version: session.version,
+      }),
+    onSuccess: () => invalidateSession(queryClient, session.id, session.anneeId),
+  });
+}
+
+/** `POST /sessions/{id}/publication/refus` (F-40 V): refusal of the pending request, with a motif; session unchanged. */
+export function useRefuserPublication(session: Pick<Session, 'id' | 'anneeId'>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: RefusPublication) =>
+      api.post<ApercuPublication>(`/sessions/${session.id}/publication/refus`, body),
+    onSuccess: () => invalidateSession(queryClient, session.id, session.anneeId),
+  });
+}
+
+/**
+ * `POST /sessions/{id}/verrouiller` (F-36 V, RG-26): PUBLIEE → VERROUILLEE with a motif; the server creates the
+ * acquired courses and units of the session in the same transaction.
+ */
+export function useVerrouillerSession(session: Pick<Session, 'id' | 'anneeId' | 'version'>) {
+  return useTransitionSession(session, 'verrouiller');
+}
+
+/**
+ * `POST /sessions/{id}/rouvrir` (F-36 V): VERROUILLEE → DELIBEREE with a motif; the acquired courses and units of the
+ * session are cancelled with that motif (never deleted) and created again at the next locking.
+ */
+export function useRouvrirSession(session: Pick<Session, 'id' | 'anneeId' | 'version'>) {
+  return useTransitionSession(session, 'rouvrir');
+}
+
+/** State change of the session with a motif and the version read (`{ motif, version }`), then refresh. */
+export function useTransitionSession(session: Pick<Session, 'id' | 'anneeId' | 'version'>, action: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Omit<PublicationSession, 'version'>) =>
+      api.post<Session>(`/sessions/${session.id}/${action}`, { ...body, version: session.version }),
     onSuccess: () => invalidateSession(queryClient, session.id, session.anneeId),
   });
 }

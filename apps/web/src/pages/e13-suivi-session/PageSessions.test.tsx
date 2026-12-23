@@ -31,6 +31,20 @@ const session = (n: number, semestre: 1 | 2, type: Session['type'], etat: Sessio
   actionsPermises: [],
 });
 
+const DEMANDE = {
+  id: id(70),
+  sessionId: id(10),
+  statut: 'EN_ATTENTE',
+  motif: 'Calcul vérifié',
+  demandeParId: id(71),
+  demandeParNom: 'NDONGO Paul',
+  demandeLe: '2027-01-21T09:00:00.000Z',
+  decisionParId: null,
+  decisionLe: null,
+  motifDecision: null,
+};
+const apercu = (demande: typeof DEMANDE | null) => ({ retenues: { nonPaye: 0, moratoire: 0 }, demande });
+
 function render(droits: Moi['droits'], sessions: Session[], extra: Record<string, unknown> = {}) {
   const calls = mockApi({
     'GET /moi': testMoi({ 'F-01': ['L'], ...droits }),
@@ -42,12 +56,13 @@ function render(droits: Moi['droits'], sessions: Session[], extra: Record<string
   return calls;
 }
 
-const sent = (calls: ReturnType<typeof mockApi>, path: string) =>
+const sent = (calls: ReturnType<typeof mockApi>, path: string, method = 'POST') =>
   calls.mock.calls
     .filter(
-      ([url, init]) => new URL(String(url), 'http://localhost').pathname.endsWith(path) && init?.method === 'POST',
+      ([url, init]) =>
+        new URL(String(url), 'http://localhost').pathname.endsWith(path) && (init?.method ?? 'GET') === method,
     )
-    .map(([, init]) => JSON.parse(String(init?.body)));
+    .map(([, init]) => (typeof init?.body === 'string' ? JSON.parse(init.body) : init?.body));
 
 describe('É-13 Sessions d’examen', { timeout: 60_000 }, () => {
   it('lists the sessions of the year with their state', async () => {
@@ -72,19 +87,25 @@ describe('É-13 Sessions d’examen', { timeout: 60_000 }, () => {
     expect(screen.queryByRole('button', { name: 'Nouvelle session' })).not.toBeInTheDocument();
   });
 
-  it('the dean publishes from the list (F-40 V without F-28): only the session ready for it, then POST with the version', async () => {
+  it('the dean publishes from the list (F-40 V without F-28): only the session ready for it, on the pending request', async () => {
     const prete = { ...session(10, 1, 'NORMALE', 'CALCULEE'), actionsPermises: ['CALCULER', 'PUBLIER'] };
     const calls = render({ 'F-76': ['L'], 'F-40': ['V'] }, [prete, session(12, 2, 'NORMALE', 'SAISIE')], {
+      [`GET /sessions/${id(10)}/publication/apercu`]: apercu(DEMANDE),
       [`POST /sessions/${id(10)}/publier`]: { ...prete, etat: 'PUBLIEE' },
     });
     expect(await screen.findByText('Session normale – S2')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Ouvrir|Consulter/ })).not.toBeInTheDocument();
-    const publier = screen.getAllByRole('button', { name: 'Publier' });
-    expect(publier).toHaveLength(1);
-    fireEvent.click(publier[0]!);
+    expect(screen.queryByRole('button', { name: 'Demander la publication' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Refuser la publication' })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: 'Publier' })).toHaveLength(1);
+    // ActionDesactivee renders a new button once enabled: read the current one.
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Publier' })).toBeEnabled());
+    fireEvent.click(screen.getByRole('button', { name: 'Publier' }));
     const dialog = (await screen.findByRole('heading', { name: 'Publier les résultats ?' })).closest<HTMLElement>(
       '[role="dialog"]',
     )!;
+    expect(within(dialog).getByText('Motif : Calcul vérifié')).toBeInTheDocument();
+    expect(within(dialog).getByText("Aucun étudiant n'aura ses résultats retenus.")).toBeInTheDocument();
     const confirmer = within(dialog).getByRole('button', { name: 'Publier les résultats' });
     fireEvent.change(within(dialog).getByLabelText(/Motif/), { target: { value: 'Résultats du semestre 1' } });
     fireEvent.change(within(dialog).getByLabelText(/PUBLIER/), { target: { value: 'publier' } });
@@ -94,12 +115,78 @@ describe('É-13 Sessions d’examen', { timeout: 60_000 }, () => {
     );
   });
 
-  it('without F-40 V no publication is offered on the list', async () => {
-    render({ 'F-76': ['L'], 'F-28': ['L'], 'F-40': ['E'] }, [
+  it('the dean refuses the request from the list; without a request, publication is disabled', async () => {
+    const prete = { ...session(10, 1, 'NORMALE', 'CALCULEE'), actionsPermises: ['CALCULER', 'PUBLIER'] };
+    const sansDemande = { ...session(12, 2, 'NORMALE', 'CALCULEE'), actionsPermises: ['CALCULER', 'PUBLIER'] };
+    const calls = render({ 'F-76': ['L'], 'F-40': ['V'] }, [prete, sansDemande], {
+      [`GET /sessions/${id(10)}/publication/apercu`]: apercu(DEMANDE),
+      [`GET /sessions/${id(12)}/publication/apercu`]: apercu(null),
+      [`POST /sessions/${id(10)}/publication/refus`]: apercu(null),
+    });
+    const ligne12 = (await screen.findByText('Session normale – S2')).closest('li')!;
+    const ligne10 = screen.getByText('Session normale – S1').closest('li')!;
+    await waitFor(() => expect(within(ligne10).getByRole('button', { name: 'Refuser la publication' })).toBeEnabled());
+    await waitFor(() => expect(sent(calls, `/sessions/${id(12)}/publication/apercu`, 'GET')).toHaveLength(1));
+    expect(within(ligne12).getByRole('button', { name: 'Publier' })).toBeDisabled();
+    expect(within(ligne12).getByRole('button', { name: 'Refuser la publication' })).toBeDisabled();
+    fireEvent.click(within(ligne10).getByRole('button', { name: 'Refuser la publication' }));
+    const dialog = (
+      await screen.findByRole('heading', { name: 'Refuser la demande de publication ?' })
+    ).closest<HTMLElement>('[role="dialog"]')!;
+    fireEvent.change(within(dialog).getByLabelText(/Motif/), { target: { value: 'Deux PV restent à corriger' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Refuser la demande' }));
+    await waitFor(() =>
+      expect(sent(calls, `/sessions/${id(10)}/publication/refus`)).toEqual([{ motif: 'Deux PV restent à corriger' }]),
+    );
+  });
+
+  it('the head of examinations (F-40 E) asks for the publication from the list, and does not publish', async () => {
+    const prete = { ...session(10, 1, 'NORMALE', 'CALCULEE'), actionsPermises: ['CALCULER', 'PUBLIER'] };
+    const calls = render({ 'F-76': ['L'], 'F-28': ['L'], 'F-40': ['E'] }, [prete], {
+      [`GET /sessions/${id(10)}/publication/apercu`]: apercu(null),
+      [`POST /sessions/${id(10)}/publication/demande`]: apercu(DEMANDE),
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Demander la publication' }));
+    expect(screen.queryByRole('button', { name: 'Publier' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Refuser la publication' })).not.toBeInTheDocument();
+    const dialog = (await screen.findByRole('heading', { name: 'Demander la publication ?' })).closest<HTMLElement>(
+      '[role="dialog"]',
+    )!;
+    fireEvent.change(within(dialog).getByLabelText(/Motif/), { target: { value: 'Calcul vérifié' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Demander la publication' }));
+    await waitFor(() =>
+      expect(sent(calls, `/sessions/${id(10)}/publication/demande`)).toEqual([{ motif: 'Calcul vérifié', version: 3 }]),
+    );
+  });
+
+  it('without F-40 no publication action is offered on the list', async () => {
+    render({ 'F-76': ['L'], 'F-28': ['L'] }, [
       { ...session(10, 1, 'NORMALE', 'CALCULEE'), actionsPermises: ['CALCULER', 'PUBLIER'] },
     ]);
     expect(await screen.findByText('Session normale – S1')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Publier' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Demander la publication' })).not.toBeInTheDocument();
+  });
+
+  it('the jury secretary (F-34 E without F-28) closes the deliberation of a resit from the list', async () => {
+    const resit = {
+      ...session(11, 1, 'RATTRAPAGE', 'PV_PROVISOIRE'),
+      actionsPermises: ['SAISIR_DECISIONS', 'DELIBERER'],
+    };
+    const calls = render({ 'F-76': ['L'], 'F-34': ['E', 'L'] }, [resit, session(10, 1, 'NORMALE', 'PUBLIEE')], {
+      [`POST /sessions/${id(11)}/deliberer`]: { ...resit, etat: 'DELIBEREE' },
+    });
+    const deliberer = await screen.findAllByRole('button', { name: 'Délibérer' });
+    expect(deliberer).toHaveLength(1);
+    fireEvent.click(deliberer[0]!);
+    const dialog = (await screen.findByRole('heading', { name: 'Clore la délibération ?' })).closest<HTMLElement>(
+      '[role="dialog"]',
+    )!;
+    fireEvent.change(within(dialog).getByLabelText(/Motif/), { target: { value: 'Séance du jury du 2 mars' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Clore la délibération' }));
+    await waitFor(() =>
+      expect(sent(calls, `/sessions/${id(11)}/deliberer`)).toEqual([{ motif: 'Séance du jury du 2 mars', version: 3 }]),
+    );
   });
 
   it('creates a normal session (POST /sessions, F-76 E)', async () => {

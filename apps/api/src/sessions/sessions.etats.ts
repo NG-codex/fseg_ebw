@@ -196,6 +196,14 @@ export const ACTIONS_SESSION = {
     routee: true,
   },
   DELIBERER: { etats: ['PV_PROVISOIRE'], droit: { fonction: 'F-34', niveau: 'E' }, vers: 'DELIBEREE', routee: true },
+  // W-07 étape 4 : dépôt des éléments de délibération signés (référence + PDF), une seule fois, sur une session
+  // délibérée (puis publiée ou verrouillée si le dépôt a tardé) ; le document déposé est figé.
+  DEPOSER_ELEMENTS_SIGNES: {
+    etats: ['DELIBEREE', 'PUBLIEE', 'VERROUILLEE'],
+    droit: { fonction: 'F-34', niveau: 'E' },
+    vers: null,
+    routee: true,
+  },
   // CALCULEE pour une session sans délibération (normale, RG-10), DELIBEREE pour le rattrapage. Une seule étape, au
   // droit qui valide (F-40 V, responsable de la faculté) ; retenues de RG-30 créées dans la même transaction.
   PUBLIER: {

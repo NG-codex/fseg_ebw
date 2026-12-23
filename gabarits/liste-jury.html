@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<!-- Gabarit du document du jury de synthèse (LISTE_JURY, RG-44 ; maquette docs/maquettes/stitch/liste-jury.html) :
+     A4 paysage, noir sur blanc. Aucun texte fixe : la page (référence, quatre lignes du jury, cartouche, formule,
+     tableau, signatures) est construite par le code à partir de la liste enregistrée et des catalogues ; l'en-tête
+     (_entete.html) et le pied (_pied.html) viennent de la version de l'établissement enregistrée avec le document.
+     Mesures de la maquette en pixels CSS. -->
+<html lang="{{langue}}">
+  <head>
+    <meta charset="utf-8">
+    <title>{{titre}}</title>
+    <style>{{{style}}}</style>
+    <style>
+      @page { size: A4 landscape; }
+      .jury-reference { margin: 12px 0 4px; text-align: right; font-size: 8.5px; font-variant-numeric: tabular-nums; }
+      .jury-titre { margin: 0 0 8px; text-align: center; text-transform: uppercase; font-weight: 700; line-height: 1.25; }
+      .jury-titre p { margin: 2px 0 0; }
+      .jury-titre .l1 { margin-top: 0; font-size: 16px; letter-spacing: 0.025em; }
+      .jury-titre .l2 { font-size: 13.5px; }
+      .jury-titre .l3 { font-size: 11.5px; }
+      .jury-titre .l4 { font-size: 10.5px; }
+      .jury-cartouche { border: 1px solid #000; padding: 6px 12px; margin: 0 0 12px; text-align: center; font-size: 10px; line-height: 1.375; font-weight: 600; font-variant: small-caps; white-space: pre-wrap; }
+      .jury-cartouche p { margin: 0; }
+      .jury-formule { margin: 0 0 12px; text-align: justify; font-size: 10.5px; line-height: 1.45; }
+      .jury-sous-titre { margin: 8px 0 4px; font-size: 10.5px; font-weight: 700; }
+      .jury-tableau { width: 100%; margin: 0 0 20px; border-collapse: collapse; border: 1px solid #000; font-size: 9.5pt; line-height: 1.3; font-variant-numeric: tabular-nums; }
+      .jury-tableau tr { break-inside: avoid; page-break-inside: avoid; }
+      .jury-tableau th, .jury-tableau td { border: 1px solid #000; padding: 4px 12px; text-align: left; }
+      .jury-tableau th { padding-top: 6px; padding-bottom: 6px; font-weight: 700; }
+      .jury-tableau .c1 { width: 48px; padding-left: 10px; padding-right: 10px; text-align: right; }
+      .jury-tableau td.c2 { font-weight: 500; }
+      .jury-tableau .c3 { width: 144px; }
+      .jury-tableau .c4, .jury-tableau .c5 { width: 112px; text-align: right; }
+      .jury-tableau td.c5 { font-weight: 700; }
+      .jury-tableau .c6 { width: 144px; }
+      .jury-tableau .vide { text-align: center; }
+      .jury-signatures { display: grid; grid-template-columns: 7fr 5fr; gap: 24px; align-items: start; padding-bottom: 16px; font-size: 10px; break-inside: avoid; page-break-inside: avoid; }
+      .jury-signatures .membres p { margin: 0 0 128px; font-weight: 700; }
+      .jury-signatures .president { display: flex; justify-content: flex-end; }
+      .jury-signatures .president > div { position: relative; padding-right: 32px; text-align: center; }
+      .jury-signatures .qualite { margin: 0 0 80px; font-weight: 700; }
+      .jury-signatures .nom { margin: 0; font-weight: 600; }
+      .jury-signatures .cachet { position: absolute; right: 0; top: 20px; width: 80px; height: 80px; border: 1px dashed #000; border-radius: 9999px; display: flex; align-items: center; justify-content: center; font-size: 9px; background: rgba(255, 255, 255, 0.8); }
+    </style>
+  </head>
+  <body class="document-jury">
+    {{{filigrane}}}
+    {{{pages}}}
+  </body>
+</html>

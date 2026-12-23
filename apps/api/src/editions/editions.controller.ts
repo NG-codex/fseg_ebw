@@ -25,6 +25,7 @@ import { ApercuService } from './apercu.service.js';
 import { DocumentsEtudiantService } from './documents-etudiant.service.js';
 import { EditionsService } from './editions.service.js';
 import { ListesControleService } from './listes-controle.service.js';
+import { ListeJuryService } from './liste-jury.service.js';
 import { ListesService } from './listes.service.js';
 import { NavigateurPdf } from './navigateur.js';
 import { PvFormationService } from './pv-formation.service.js';
@@ -86,6 +87,7 @@ export class EditionsController {
     PvFormationService,
     ListesControleService,
     DocumentsEtudiantService,
+    ListeJuryService,
     ApercuService,
     NavigateurPdf,
   ],

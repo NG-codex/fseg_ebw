@@ -96,3 +96,12 @@ Le catalogue gagne le groupe « Documents de l'étudiant » avec le relevé de n
 ## PV refusé (23/12/2026, RG-63, RG-64)
 
 Un PV des notes incomplet est refusé par le serveur (409 `PV_INCOMPLET`) : l'aperçu affiche à la place la liste de ce qui manque, une ligne par matière et par motif (saisie non terminée, copies sans note, anonymat non levé, notes de TD manquantes ou non validées) et, le cas échéant, « Les résultats de la session ne sont pas encore calculés ».
+
+## Jury de synthèse et listes signées (23/12/2026, RG-44, W-09, DA-75)
+
+Page « Jury de synthèse » (`/jurys`, menu Examens, droit F-43 L ; `apps/web/src/pages/e17-jury-synthese/`) :
+- **Jurys de l'année** : intitulé, portée (passage d'un niveau, diplomation d'un cycle), formations, date du jury, nombre de listes ; « Créer un jury » avec F-41 E (portée, formations d'un même niveau, session d'examen de référence, date du jury, date de la session d'examen, intitulé, président).
+- **Listes d'un jury** : numéro, nature, statut (brouillon, à valider, signée et figée), date, nombre d'étudiants ; aperçu des lignes (rang, noms et prénoms, matricule, % CAP, moyenne /20, mention ; ni moyenne /4 ni cote) et des retraits ; nombre d'étudiants écartés pour résultats retenus.
+- **Actions** (F-43 E) : établir la liste initiale ; une fois l'initiale signée, liste additive après requêtes ou liste rectificative (motif obligatoire ; la rectificative nomme la liste signée qu'elle corrige) ; actualiser un brouillon ; éditer le document du jury en PDF ou en Excel (type `LISTE_JURY`, provisoire avec filigrane) ; déposer le PDF signé, qui fige la liste ; télécharger le PDF signé (F-43 L). « Valider » une rectificative avec F-43 V (Doyen), confirmation sensible avec motif.
+
+Écarts : la formule de déclaration n'est pas encore paramétrable par portée dans É-21 (texte des catalogues de traduction) ; la liste additive après régularisation (paiements tardifs) est refusée tant que Q74 n'est pas tranchée ; la règle de passage et de diplomation (100 % des crédits capitalisés) est provisoire (Q7) ; pas de test d'écran Vitest dédié.

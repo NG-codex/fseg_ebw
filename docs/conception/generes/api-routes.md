@@ -115,6 +115,14 @@
 | GET | `/api/v1/jeux-regles/schema` | F-05 (L) | apps/api/src/parametrage/jeux-regles.controller.ts |
 | POST | `/api/v1/jeux-regles/tester` | F-05 (L) | apps/api/src/parametrage/jeux-regles.controller.ts |
 | GET | `/api/v1/journal` | F-55 (L) | apps/api/src/audit/journal.controller.ts |
+| GET | `/api/v1/jurys` | F-43 (L) | apps/api/src/deliberations/jurys.controller.ts |
+| POST | `/api/v1/jurys` | F-41 (E) | apps/api/src/deliberations/jurys.controller.ts |
+| GET | `/api/v1/jurys/:id` | F-43 (L) | apps/api/src/deliberations/jurys.controller.ts |
+| POST | `/api/v1/jurys/:id/listes` | F-43 (E) | apps/api/src/deliberations/jurys.controller.ts |
+| POST | `/api/v1/jurys/listes/:id/actualiser` | F-43 (E) | apps/api/src/deliberations/jurys.controller.ts |
+| GET | `/api/v1/jurys/listes/:id/signee` | F-43 (L) | apps/api/src/deliberations/jurys.controller.ts |
+| POST | `/api/v1/jurys/listes/:id/signee` | F-43 (E) | apps/api/src/deliberations/jurys.controller.ts |
+| POST | `/api/v1/jurys/listes/:id/valider` | F-43 (V) | apps/api/src/deliberations/jurys.controller.ts |
 | POST | `/api/v1/lignes-programme/:id/retirer` | F-58 (E) | apps/api/src/parcours/programme.controller.ts |
 | PATCH | `/api/v1/matieres/:id` | F-03 (E) | apps/api/src/parametrage/maquette.controller.ts |
 | GET | `/api/v1/matieres/:id/notes-td` | F-16 (L) | apps/api/src/notes-td/notes-td.controller.ts |
@@ -168,6 +176,9 @@
 | GET | `/api/v1/sessions/:id/decisions` | F-34 (L) | apps/api/src/resultats/deliberation.controller.ts |
 | POST | `/api/v1/sessions/:id/decisions` | F-34 (E) | apps/api/src/resultats/deliberation.controller.ts |
 | POST | `/api/v1/sessions/:id/deliberer` | F-34 (E) | apps/api/src/resultats/deliberation.controller.ts |
+| GET | `/api/v1/sessions/:id/elements-deliberation` | F-34 (L) | apps/api/src/deliberations/elements-deliberation.controller.ts |
+| POST | `/api/v1/sessions/:id/elements-deliberation` | F-34 (E) | apps/api/src/deliberations/elements-deliberation.controller.ts |
+| GET | `/api/v1/sessions/:id/elements-deliberation/fichier` | F-34 (L) | apps/api/src/deliberations/elements-deliberation.controller.ts |
 | GET | `/api/v1/sessions/:id/epreuves` | F-28 (L) | apps/api/src/evaluations/epreuves.controller.ts |
 | POST | `/api/v1/sessions/:id/epreuves/generer` | F-76 (E) | apps/api/src/sessions/sessions.controller.ts |
 | POST | `/api/v1/sessions/:id/lever-anonymat` | F-26 (E) | apps/api/src/sessions/sessions.controller.ts |

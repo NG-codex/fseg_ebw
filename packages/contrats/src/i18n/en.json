@@ -438,7 +438,29 @@
       "creditsSemestre2": "A decision on annual credits is taken in a semester 2 session: it is the record of the year.",
       "referenceMatiere": "Choose a subject of the year of the session.",
       "referenceUe": "Choose a course unit of the year of the session.",
-      "referenceFormation": "Choose a programme of the year of the session."
+      "referenceFormation": "Choose a programme of the year of the session.",
+      "elementsDejaDeposes": "The signed deliberation documents of this session are already uploaded."
+    },
+    "jurys": {
+      "motifRequis": "Give the reason for this list (at least 10 characters).",
+      "listeRectifieeRequise": "Choose the signed list to correct.",
+      "resultatsNonDefinitifs": "The results of the year are not final: both semesters need a deliberated, published or locked session.",
+      "formationsAnnee": "The board's programmes must belong to the year of the examination session.",
+      "formationsNiveau": "The programmes of one board must be at the same level.",
+      "dernierNiveau": "A graduation board covers the last level of the cycle ({{niveau}} is not).",
+      "brouillonEnCours": "A list of this board is not signed yet: upload its signed copy before drawing up another one.",
+      "initialeExistante": "This board's initial list already exists.",
+      "initialeNonSignee": "The initial list must first be signed and uploaded.",
+      "listeRectifieeSignee": "Only a signed list of this board can be corrected.",
+      "aucuneRectification": "Nothing to correct: the signed list still matches the results.",
+      "aucunNouvelAdmis": "No newly admitted student since this board's previous lists.",
+      "natureIndisponible": "This kind of list is not available yet.",
+      "validationRectificative": "Only a corrective list is validated.",
+      "dejaValidee": "This corrective list is already validated.",
+      "rectificativeNonValidee": "The corrective list must be validated by the head of faculty before the signed copy is uploaded.",
+      "pdfAbsent": "Attach the signed PDF.",
+      "pdfInvalide": "The file must be a PDF of 20 MB at most.",
+      "listeFigee": "This list is signed: it can no longer be changed. Draw up a corrective list."
     }
   },
   "imports": {
@@ -566,7 +588,8 @@
       "RELEVE_NOTES": "Transcript of records",
       "FEUILLE_PRESENCE": "Attendance sheet",
       "PV_NOTES_TD": "Tutorial marks record",
-      "PV_RECAPITULATIF": "Programme summary report"
+      "PV_RECAPITULATIF": "Programme summary report",
+      "LISTE_JURY": "Summary board list"
     },
     "titres": {
       "LISTE_ETUDIANTS": "LIST OF STUDENTS",
@@ -601,7 +624,8 @@
       "ue": "Teaching unit",
       "matiere": "Course",
       "epreuve": "Examination",
-      "salle": "Room"
+      "salle": "Room",
+      "liste": "Board list"
     },
     "colonnes": {
       "numero": "No.",
@@ -953,6 +977,50 @@
       },
       "depassement": "{{n}} (above the maximum: {{max}})",
       "limites": "Debt limit (RG-22): {{ue}} units, {{credits}} credits."
+    },
+    "jury": {
+      "titre": "SUMMARY BOARD OF {{intitule}}",
+      "enDateDu": "DATED {{date}}",
+      "sessionDu": "EXAMINATION SESSION OF {{date}}",
+      "reference": "Ref.: Board {{annee}} / {{formations}} / list no. {{numero}}",
+      "referenceNature": "Ref.: Board {{annee}} / {{formations}} / list no. {{numero}} ({{nature}})",
+      "natures": {
+        "INITIALE": "Initial list",
+        "ADDITIVE_APRES_REQUETES": "Additional list after appeals",
+        "ADDITIVE_APRES_REGULARISATION": "Additional list after settlement",
+        "RECTIFICATIVE": "Corrective list"
+      },
+      "naturesCourtes": {
+        "INITIALE": "initial",
+        "ADDITIVE_APRES_REQUETES": "additional",
+        "ADDITIVE_APRES_REGULARISATION": "additional",
+        "RECTIFICATIVE": "corrective"
+      },
+      "cartouche": {
+        "filiere": "Field",
+        "specialite": "Specialisation",
+        "grade": "Degree",
+        "niveau": "Level",
+        "semestre": "Semester",
+        "annee": "Academic year"
+      },
+      "formules": {
+        "CYCLE": "The students whose names follow, ranked by order of merit, are declared to have definitively passed at the end of their {{cycle}} programme, examination session of {{date}}. They are:",
+        "NIVEAU": "The students whose names follow, ranked by order of merit, are declared admitted to the next level, examination session of {{date}}. They are:",
+        "RECTIFICATIVE": "List no. {{numero}} of {{date}} is corrected as follows. Reason: {{motif}}"
+      },
+      "colonnes": {
+        "pourcentage": "% CAP",
+        "moyenne": "Avg. /20"
+      },
+      "corrections": "Corrected values",
+      "retraits": "Students withdrawn from the list",
+      "membres": "The board members",
+      "president": "The Chair of the board",
+      "cachet": "Stamp",
+      "nature": "List",
+      "feuille": "Board list",
+      "feuilleRetraits": "Withdrawals"
     }
   },
   "notesTd": {
@@ -1710,7 +1778,8 @@
     "moratoires": "Payment extensions",
     "imports": "Imports",
     "demandesCorrection": "Correction requests",
-    "seanceJury": "Jury session"
+    "seanceJury": "Jury session",
+    "jurys": "Summary board"
   },
   "etatsSession": {
     "OUVERTE": "Open",
@@ -5793,6 +5862,89 @@
       "reference": "Choose the subject, course unit or programme in the filters of the report.",
       "valeur": "Enter a whole number of credits.",
       "date": "Enter the date of the jury."
+    },
+    "elements": {
+      "titre": "Signed deliberation documents",
+      "reference": "Reference",
+      "fichier": "PDF signed by the board",
+      "deposer": "Upload",
+      "telecharger": "Download the signed PDF",
+      "depose": "Uploaded on {{date}} by {{nom}} (ref. {{reference}})",
+      "attente": "After the deliberation, upload the document signed by the board: it will be frozen.",
+      "succes": "Signed deliberation documents uploaded."
+    }
+  },
+  "jurys": {
+    "titre": "Summary board",
+    "sousTitre": "Lists of admitted and graduating students, signed by the board",
+    "aucun": "No summary board for this year.",
+    "choisir": "Choose a board to see its lists.",
+    "actions": {
+      "creer": "Create a board",
+      "initiale": "Draw up the initial list",
+      "additive": "Additional list after appeals",
+      "rectificative": "Corrective list",
+      "actualiser": "Refresh",
+      "pdf": "Print PDF",
+      "excel": "Excel",
+      "deposer": "Upload signed copy",
+      "signe": "Signed PDF",
+      "valider": "Validate",
+      "apercu": "Preview"
+    },
+    "portees": {
+      "NIVEAU": "Progression (level)",
+      "CYCLE": "Graduation (cycle)"
+    },
+    "statuts": {
+      "BROUILLON": "Draft",
+      "SIGNEE": "Signed, frozen",
+      "aValider": "To validate"
+    },
+    "colonnes": {
+      "intitule": "Board",
+      "portee": "Scope",
+      "dateJury": "Board date",
+      "formations": "Programmes",
+      "listes": "Lists",
+      "numero": "No.",
+      "nature": "Kind",
+      "statut": "Status",
+      "date": "Date",
+      "admis": "Students",
+      "actions": "Actions"
+    },
+    "formulaire": {
+      "titre": "New summary board",
+      "portee": "Scope",
+      "formations": "Programmes (same level)",
+      "session": "Reference examination session",
+      "dateJury": "Board date",
+      "dateSessionExamen": "Examination session date",
+      "intitule": "Title (e.g. Academic Bachelor L3)",
+      "president": "Chair of the board",
+      "enregistrer": "Create the board"
+    },
+    "liste": {
+      "motif": "Reason",
+      "rectifiee": "Signed list to correct",
+      "etablir": "Draw up the list",
+      "retenus": "{{n}} student(s) left out: results withheld",
+      "retraits": "Withdrawn",
+      "fichier": "PDF signed by the board",
+      "figee": "Signed on {{date}} by {{nom}}; fingerprint {{empreinte}}"
+    },
+    "notifications": {
+      "cree": "Summary board created.",
+      "liste": "List drawn up.",
+      "actualisee": "List refreshed.",
+      "validee": "Corrective list validated.",
+      "signee": "Signed list uploaded: it is frozen.",
+      "pdf": "Board document ready."
+    },
+    "validation": {
+      "titre": "Validate the corrective list",
+      "consequences": "The corrective list can then be signed and uploaded. The list it corrects stays unchanged."
     }
   }
 }

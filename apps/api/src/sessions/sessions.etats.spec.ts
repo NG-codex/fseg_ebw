@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import YAML from 'yaml';
 import { type Acces, CLE_ACCES } from '../comptes/droits.js';
 import { ErreurApi } from '../commun/erreurs.js';
+import { ElementsDeliberationController } from '../deliberations/elements-deliberation.controller.js';
 import { CopiesController } from '../evaluations/copies.controller.js';
 import { EpreuvesController } from '../evaluations/epreuves.controller.js';
 import { NotesTdController } from '../notes-td/notes-td.controller.js';
@@ -36,6 +37,7 @@ const ROUTES: Record<string, [object, string]> = {
   SAISIR_DECISIONS: [DeliberationController, 'decider'],
   DELIBERER: [DeliberationController, 'deliberer'],
   TRAITER_REQUETE: [RequetesController, 'traiter'],
+  DEPOSER_ELEMENTS_SIGNES: [ElementsDeliberationController, 'deposer'],
   VERROUILLER: [VerrouillageController, 'verrouiller'],
   ROUVRIR: [VerrouillageController, 'rouvrir'],
   FIXER_INTERVALLE: [EpreuvesController, 'fixerIntervalle'],
@@ -101,7 +103,7 @@ describe('I2-02 table des états de la session', () => {
         etatsPermis: ['SAISIE'],
       });
     }
-    expect(actionsPermises('VERROUILLEE')).toEqual(['ROUVRIR']);
+    expect(actionsPermises('VERROUILLEE')).toEqual(['DEPOSER_ELEMENTS_SIGNES', 'ROUVRIR']);
     expect(estPermise('LEVER_ANONYMAT', 'SAISIE')).toBe(false);
   });
 

@@ -1,0 +1,1 @@
+export { PageJurySynthese } from './PageJurySynthese';

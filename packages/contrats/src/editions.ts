@@ -20,6 +20,7 @@ export const TypeEditionDisponibleSchema = z.enum([
   'FEUILLE_PRESENCE',
   'PV_NOTES_TD',
   'PV_RECAPITULATIF',
+  'LISTE_JURY',
 ]);
 export type TypeEditionDisponible = z.infer<typeof TypeEditionDisponibleSchema>;
 
@@ -111,6 +112,10 @@ export const ParametresPvNotesTdSchema = z
 export const ParametresPvFormationSchema = z
   .object({ annee: z.string().uuid().optional(), session: z.string().uuid(), formation: z.string().uuid() })
   .strict();
+
+// Document du jury de synthèse (LISTE_JURY, RG-44) : une liste du jury (initiale, additive, rectificative), demandée
+// depuis la page du jury, jamais depuis le catalogue.
+export const ParametresListeJurySchema = z.object({ liste: z.string().uuid() }).strict();
 
 // Refus d'un PV incomplet (409 PV_INCOMPLET, RG-63 et RG-64) : `params.manques`, une ligne par ce qui manque.
 // Matière (code et intitulé) ; `n` : nombre de notes manquantes quand il est connu. CALCUL_NON_FAIT vaut pour la

@@ -79,6 +79,32 @@ export type ChangementModeCalcul = z.infer<typeof ChangementModeCalculSchema>;
 // POST /sessions/{id}/publier (RG-30, F-40 V) : motif obligatoire, version lue de la session (invariant 10).
 export const PublicationSessionSchema = z.object({ motif: MotifSchema, version: versionFacultative });
 export type PublicationSession = z.infer<typeof PublicationSessionSchema>;
+// Publication en deux étapes (W-07, DA-63). POST /sessions/{id}/publication/demande (F-40 E) : motif obligatoire,
+// version lue de la session ; POST /sessions/{id}/publication/refus (F-40 V) : motif du refus obligatoire. La
+// publication (F-40 V) exige une demande en attente.
+export const DemandePublicationCreationSchema = z.object({ motif: MotifSchema, version: versionFacultative });
+export type DemandePublicationCreation = z.infer<typeof DemandePublicationCreationSchema>;
+export const RefusPublicationSchema = z.object({ motif: MotifSchema });
+export type RefusPublication = z.infer<typeof RefusPublicationSchema>;
+export type StatutDemandePublication = 'EN_ATTENTE' | 'VALIDEE' | 'REFUSEE';
+export interface DemandePublication {
+  id: string;
+  sessionId: string;
+  statut: StatutDemandePublication;
+  motif: string;
+  demandeParId: string;
+  demandeParNom: string | null;
+  demandeLe: string;
+  decisionParId: string | null;
+  decisionLe: string | null;
+  motifDecision: string | null;
+}
+// GET /sessions/{id}/publication/apercu (F-40 E ou V) : retenues que la publication créerait (même calcul que la
+// publication, rien n'est écrit) et demande en attente.
+export interface ApercuPublication {
+  retenues: { nonPaye: number; moratoire: number };
+  demande: DemandePublication | null;
+}
 
 // POST /sessions/{id}/controler et /renvoyer-saisie : une épreuve, ou toutes les épreuves de la session.
 export const ControleSessionSchema = z.object({ epreuveId: z.string().uuid().optional(), version: versionFacultative });

@@ -4,12 +4,17 @@ import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query } fr
 import {
   CalculSessionSchema,
   ChangementModeCalculSchema,
+  DemandePublicationCreationSchema,
   PublicationSessionSchema,
+  RefusPublicationSchema,
   RattrapageCreationSchema,
   ResultatsRequeteSchema,
   ResultatsUeRequeteSchema,
+  type ApercuPublication,
   type ChangementModeCalcul,
+  type DemandePublicationCreation,
   type PublicationSession,
+  type RefusPublication,
   type ResultatsMatiere,
   type ResultatsRequete,
   type ResultatsUe,
@@ -21,6 +26,7 @@ import {
 import { corps } from '../commun/validation.js';
 import { Droit } from '../comptes/droits.js';
 import { CalculService } from './calcul.service.js';
+import { DemandesPublicationService } from './demandes-publication.service.js';
 import { PublicationService } from './publication.service.js';
 import { ResultatsService } from './resultats.service.js';
 
@@ -30,10 +36,39 @@ export class ResultatsController {
     private readonly calcul: CalculService,
     private readonly resultats: ResultatsService,
     private readonly publication: PublicationService,
+    private readonly demandes: DemandesPublicationService,
   ) {}
 
-  // Publication (RG-30) : retenues créées dans la même transaction. Une seule étape, au droit qui valide (F-40 V,
-  // responsable de la faculté) ; la préparation par le responsable des examens (F-40 E) reste à servir.
+  // Publication en deux étapes (W-07, DA-63) : demande du responsable des examens (F-40 E), puis publication ou refus
+  // motivé du responsable de la faculté (F-40 V). Aperçu des retenues : F-40 L, soit E ou V (V et E incluent L).
+  @Post(':id/publication/demande')
+  @Droit('F-40', 'E')
+  @HttpCode(200)
+  demanderPublication(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(corps(DemandePublicationCreationSchema)) d: DemandePublicationCreation,
+  ): Promise<ApercuPublication> {
+    return this.demandes.demander(id, d.motif, d.version);
+  }
+
+  @Post(':id/publication/refus')
+  @Droit('F-40', 'V')
+  @HttpCode(200)
+  refuserPublication(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(corps(RefusPublicationSchema)) d: RefusPublication,
+  ): Promise<ApercuPublication> {
+    return this.demandes.refuser(id, d.motif);
+  }
+
+  @Get(':id/publication/apercu')
+  @Droit('F-40', 'L')
+  apercuPublication(@Param('id', ParseUUIDPipe) id: string): Promise<ApercuPublication> {
+    return this.demandes.apercu(id);
+  }
+
+  // Publication (RG-30) : retenues créées dans la même transaction, au droit qui valide (F-40 V, responsable de la
+  // faculté), sur une demande en attente.
   @Post(':id/publier')
   @Droit('F-40', 'V')
   @HttpCode(200)

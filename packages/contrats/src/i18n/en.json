@@ -407,6 +407,10 @@
       "nonAutomatique": "This request is corrected through the curriculum or institution screens: make the correction, then mark it as done.",
       "demandeurSeul": "Only the author of the request can cancel it.",
       "pvDefinitif": "The final report of the session has been issued: corrections now go through student requests."
+    },
+    "publication": {
+      "demandeAbsente": "No publication request is pending for this session: the examinations officer must first request publication.",
+      "demandeEnAttente": "A publication request is already pending for this session: it must be published or refused before a new request."
     }
   },
   "imports": {

@@ -407,6 +407,10 @@
       "nonAutomatique": "Cette demande se corrige par les écrans de la maquette ou de l'établissement : faites la correction, puis marquez-la traitée.",
       "demandeurSeul": "Seul l'auteur de la demande peut l'annuler.",
       "pvDefinitif": "Le PV définitif de la session est édité : les corrections passent désormais par les requêtes des étudiants."
+    },
+    "publication": {
+      "demandeAbsente": "Aucune demande de publication n'est en attente pour cette session : le responsable des examens doit d'abord demander la publication.",
+      "demandeEnAttente": "Une demande de publication est déjà en attente pour cette session : elle doit être publiée ou refusée avant une nouvelle demande."
     }
   },
   "imports": {

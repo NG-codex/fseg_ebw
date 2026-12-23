@@ -304,8 +304,8 @@ stop
 | 3 | Saisir les décisions collectives décidées en séance (bornes par matière, crédits annuels) ; voir leur effet | SJ | É-15 | F-34 | PV_PROVISOIRE | Décisions collectives seulement (pas de décision individuelle, Q8) |
 | 4 | Déposer les éléments de délibération signés (référence + PDF) ; marquer la session délibérée | SJ | É-15 | F-34 | DELIBEREE | Dépôt obligatoire |
 | 5 | Produire le PV définitif | RE | É-15, É-17 | F-36 | DELIBEREE | — |
-| 6 | Demander la publication ; l'application annonce les résultats qui seront retenus | RE | É-13 | F-40 | — | — |
-| 7 | Valider la publication (saisie de « PUBLIER ») | RF (V) | É-13 | F-40 | PUBLIEE | Confirmation sensible ; retenues créées (RG-30) |
+| 6 | Demander la publication avec un motif ; l'application annonce le nombre de résultats qui seront retenus, par motif | RE | É-13 | F-40 (E) | — (demande en attente) | Une seule demande en attente par session |
+| 7 | Valider la publication (saisie de « PUBLIER ») ou refuser la demande avec un motif (la demande est close, jamais supprimée ; la session reste inchangée) | RF (V) | É-13 (liste des sessions et suivi) | F-40 (V) | PUBLIEE (validée) ; inchangé (refusée) | Demande en attente ; confirmation sensible ; retenues créées (RG-30) |
 | 8 | Après le délai des requêtes (W-08) : verrouiller ; une réouverture exige un motif | RE | É-13 | F-36 | VERROUILLEE | Délai des requêtes écoulé |
 
 ### W-08 Requêtes

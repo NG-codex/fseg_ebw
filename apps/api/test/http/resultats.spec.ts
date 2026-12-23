@@ -683,11 +683,38 @@ describe('Éditions : périmètre de l’enseignant, liste des paiements, phase 
 
 describe('É-13 publication de la session (RG-30, RG-29, RG-61) : retenues dans la même transaction', () => {
   const MOTIF = 'Publication après calcul';
+  const DEMANDE = 'Résultats contrôlés, à publier';
   it('droits : F-40 V (RF) ; le responsable des examens (F-40 E) et l’opérateur sont refusés', async () => {
     await post(`/sessions/${sessionId}/publier`, 're', { motif: MOTIF }).expect(403);
     await post(`/sessions/${sessionId}/publier`, 'ose', { motif: MOTIF }).expect(403);
     const sansMotif = await post(`/sessions/${sessionId}/publier`, 'rf', {});
     expect([sansMotif.status, sansMotif.body.champ]).toEqual([400, 'motif']);
+  });
+
+  it('deux étapes (W-07, DA-63) : demande F-40 E, refus F-40 V motivé, publication sans demande refusée', async () => {
+    await post(`/sessions/${sessionId}/publication/demande`, 'rf', { motif: DEMANDE }).expect(403);
+    await post(`/sessions/${sessionId}/publication/demande`, 'ose', { motif: DEMANDE }).expect(403);
+    await post(`/sessions/${sessionId}/publication/refus`, 're', { motif: 'Refus non permis' }).expect(403);
+    await get(`/sessions/${sessionId}/publication/apercu`, 'ose').expect(403);
+    const sansDemande = await post(`/sessions/${sessionId}/publier`, 'rf', { motif: MOTIF });
+    expect([sansDemande.status, sansDemande.body.code]).toEqual([409, 'ETAT_INVALIDE']);
+    const refusVide = await post(`/sessions/${sessionId}/publication/refus`, 'rf', { motif: 'Rien à refuser ici' });
+    expect([refusVide.status, refusVide.body.code]).toEqual([409, 'ETAT_INVALIDE']);
+    const sansMotif = await post(`/sessions/${sessionId}/publication/demande`, 're', {});
+    expect([sansMotif.status, sansMotif.body.champ]).toEqual([400, 'motif']);
+    const d = await post(`/sessions/${sessionId}/publication/demande`, 're', { motif: DEMANDE }).expect(200);
+    expect(d.body.demande).toMatchObject({ statut: 'EN_ATTENTE', motif: DEMANDE, demandeParId: ids.re });
+    const double = await post(`/sessions/${sessionId}/publication/demande`, 're', { motif: DEMANDE });
+    expect([double.status, double.body.code]).toEqual([409, 'ETAT_INVALIDE']);
+    const vue = await get(`/sessions/${sessionId}/publication/apercu`, 'rf').expect(200);
+    expect(vue.body.demande.id).toBe(d.body.demande.id);
+    const refus = await post(`/sessions/${sessionId}/publication/refus`, 'rf', { motif: 'Retenues à revoir' });
+    expect([refus.status, refus.body.demande]).toEqual([200, null]);
+    const close = await db.demandePublication.findUniqueOrThrow({ where: { id: d.body.demande.id } });
+    expect(close).toMatchObject({ statut: 'REFUSEE', decisionParId: ids.rf, motifDecision: 'Retenues à revoir' });
+    const journal = await db.journalAudit.findMany({ where: { objetId: close.id } });
+    expect(journal.map((j) => j.action)).toEqual(['PUBLICATION_DEMANDEE', 'PUBLICATION_REFUSEE']);
+    expect((await db.session.findUniqueOrThrow({ where: { id: sessionId } })).etat).toBe('CALCULEE');
   });
 
   it('hors état : 409 ETAT_SESSION_INVALIDE, rien n’est créé', async () => {
@@ -730,6 +757,13 @@ describe('É-13 publication de la session (RG-30, RG-29, RG-61) : retenues dans 
     await moratoire(ins.B!, 25000); // montant à atteindre atteint : publiés
     await moratoire(ins.C!, 50000); // moratoire non régularisé : retenus (MORATOIRE)
     await paiement(ins.D!, 25000, 'D'); // sous le seuil de publication : retenus (NON_PAYE)
+    // Aperçu (F-40 E ou V) : même calcul que la publication, rien n'est écrit.
+    const apercu = await get(`/sessions/${sessionId}/publication/apercu`, 're').expect(200);
+    expect(apercu.body).toEqual({ retenues: { nonPaye: 2, moratoire: 1 }, demande: null });
+    expect(await db.retenueResultats.count({ where: { sessionId } })).toBe(0);
+    await post(`/sessions/${sessionId}/publication/demande`, 're', {
+      motif: 'Demande de publication du semestre',
+    }).expect(200);
     const { version } = await db.session.findUniqueOrThrow({ where: { id: sessionId } });
     await post(`/sessions/${sessionId}/publier`, 'rf', { motif: MOTIF, version: version + 7 }).expect(409);
     const r = await post(`/sessions/${sessionId}/publier`, 'rf', { motif: MOTIF, version }).expect(200);
@@ -748,6 +782,8 @@ describe('É-13 publication de la session (RG-30, RG-29, RG-61) : retenues dans 
       where: { sessionId, etat: 'PUBLIEE' },
     });
     expect(historique).toMatchObject({ etatAvant: 'CALCULEE', action: 'PUBLIER', motif: MOTIF, parId: ids.rf });
+    const validee = await db.demandePublication.findFirstOrThrow({ where: { sessionId, statut: 'VALIDEE' } });
+    expect(validee).toMatchObject({ demandeParId: ids.re, decisionParId: ids.rf, motifDecision: MOTIF });
     const encore = await post(`/sessions/${sessionId}/publier`, 'rf', { motif: MOTIF });
     expect([encore.status, encore.body.code]).toEqual([409, 'ETAT_SESSION_INVALIDE']);
   });

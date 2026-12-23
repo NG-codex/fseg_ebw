@@ -126,6 +126,12 @@ export const CONTRAINTES_UNIQUES: Record<string, ContrainteUnique> = {
   },
   note_examen_copie_id_version_key: { table: 'note_examen', colonnes: ['copie_id', 'version'], champ: null },
   demande_correction_numero_key: { table: 'demande_correction', colonnes: ['numero'], champ: null },
+  // Une seule demande de publication en attente par session (index partiel, publication en deux étapes).
+  demande_publication_session_en_attente: {
+    table: 'demande_publication',
+    colonnes: ['session_id'],
+    champ: null,
+  },
   execution_calcul_reference_key: { table: 'execution_calcul', colonnes: ['reference'], champ: null },
   execution_calcul_session_id_numero_key: {
     table: 'execution_calcul',

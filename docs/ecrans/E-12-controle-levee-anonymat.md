@@ -71,3 +71,11 @@ Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, ti
 ## Mode de calcul de la session (RG-65, 23/12/2026)
 
 Le mode de calcul de la session (RG-65) est rappelé au-dessus du tableau des épreuves (`ModeCalculSession`).
+
+## Notifications du circuit (DA-64, 23/12/2026)
+
+- À la fin de saisie des en-têtes (É-10) ou des notes (É-11), le droit F-25 V reçoit une notification « le pointage vous attend », avec un lien vers cet écran.
+- Au renvoi en saisie, l'opérateur renvoyé reçoit le motif et un lien vers son écran ; l'autre opérateur est prévenu que sa validation est conservée. À défaut du compte qui avait validé, la notification va au droit de la saisie (F-20 E ou F-23 E).
+- À la levée d'anonymat (par matière ou de la session), les deux opérateurs apprennent que la saisie de l'épreuve est close.
+- Les notifications s'affichent sous la cloche de l'en-tête ; elles ne portent jamais l'identité d'un étudiant (le motif du renvoi est repris tel que saisi : ne pas y écrire de nom).
+- Une aide repliable « le circuit d'une épreuve » (six étapes, en français et en anglais) s'affiche en tête de l'écran.

@@ -40,6 +40,7 @@ import { EditionsService } from '../editions/editions.service.js';
 import { AutorisationsService } from '../inscriptions/autorisations.service.js';
 import { libelleFormation, lignesComposant, programmeUtilisable } from '../parcours/programme.regles.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { compteOuDroit, DROIT_CONTROLE, DROIT_EN_TETES, DROIT_NOTES, notifier } from '../notifications/notifier.js';
 import type { ActionSession } from '../sessions/sessions.etats.js';
 import { SessionsService } from '../sessions/sessions.service.js';
 import {
@@ -148,6 +149,12 @@ export class EvaluationsService {
       verifierPresents(e.nombrePresents);
       const le = new Date();
       const liste = await this.editions.commanderListeControle(tx, 'LISTE_ANONYMATS', e.id, le);
+      await notifier(tx, this.auteur(), [DROIT_CONTROLE], {
+        type: 'EN_TETES_VALIDES',
+        cle: 'notifications.enTetesValides',
+        params: { matiere: e.codeMatiere },
+        lien: `/sessions/${e.sessionId}/controle`,
+      });
       return {
         data: { enTetesTerminesLe: le, enTetesTerminesParId: this.auteur() },
         audit: { action: 'EPREUVE_EN_TETES_TERMINES', nouvelleValeur: { copies, editionId: liste.editionId } },
@@ -198,6 +205,12 @@ export class EvaluationsService {
       const copies = await tx.copie.count({ where: { epreuveId: e.id, annulee: false } });
       const le = new Date();
       const liste = await this.editions.commanderListeControle(tx, 'LISTE_NOTES_ANONYMAT', e.id, le);
+      await notifier(tx, this.auteur(), [DROIT_CONTROLE], {
+        type: 'NOTES_VALIDEES',
+        cle: 'notifications.notesValidees',
+        params: { matiere: e.codeMatiere },
+        lien: `/sessions/${e.sessionId}/controle`,
+      });
       return {
         data: { notesTermineesLe: le, notesTermineesParId: this.auteur() },
         audit: { action: 'EPREUVE_NOTES_TERMINEES', nouvelleValeur: { copies, editionId: liste.editionId } },
@@ -282,6 +295,7 @@ export class EvaluationsService {
       });
       if (n.count === 0) throw erreurs.versionPerimee();
       if (session.etat === 'CONTROLEE') await this.sessions.changerEtat(tx, session, 'RENVOYER_OPERATEUR', motif, true);
+      await this.notifierRenvoi(tx, e, cible, motif);
       await this.audit.ecrire(tx, {
         action: cible === 'EN_TETES' ? 'EPREUVE_EN_TETES_RENVOYES' : 'EPREUVE_NOTES_RENVOYEES',
         objet: 'Epreuve',
@@ -291,6 +305,31 @@ export class EvaluationsService {
       });
     });
     return this.lireEpreuve(id);
+  }
+
+  // Renvoi (RG-60, DA-64) : l'opérateur renvoyé (le compte qui avait validé) et l'autre opérateur (qui garde sa
+  // validation) sont notifiés ; à défaut de compte, le droit de la saisie (F-20 E ou F-23 E).
+  private async notifierRenvoi(tx: Tx, e: Epreuve, cible: CibleRenvoi, motif: string): Promise<void> {
+    const enTetes = compteOuDroit(e.enTetesTerminesParId, DROIT_EN_TETES);
+    const notes = compteOuDroit(e.notesTermineesParId, DROIT_NOTES);
+    const [renvoye, autre] = cible === 'EN_TETES' ? [enTetes, notes] : [notes, enTetes];
+    const lienRenvoye =
+      cible === 'EN_TETES'
+        ? `/sessions/${e.sessionId}/epreuves/${e.id}/anonymats`
+        : `/sessions/${e.sessionId}/epreuves/${e.id}/notes`;
+    const params = { matiere: e.codeMatiere, cible, motif };
+    await notifier(tx, this.auteur(), [renvoye], {
+      type: 'SAISIE_RENVOYEE',
+      cle: 'notifications.saisieRenvoyee',
+      params,
+      lien: lienRenvoye,
+    });
+    await notifier(tx, this.auteur(), [autre], {
+      type: 'SAISIE_RENVOYEE',
+      cle: 'notifications.autreRenvoye',
+      params,
+      lien: null,
+    });
   }
 
   // ── Vues des copies

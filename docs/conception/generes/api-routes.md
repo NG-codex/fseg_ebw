@@ -132,6 +132,10 @@
 | POST | `/api/v1/moratoires/pieces` | F-80 (E) | apps/api/src/inscriptions/inscriptions.module.ts |
 | PATCH | `/api/v1/moratoires/pieces/:id` | F-80 (E) | apps/api/src/inscriptions/inscriptions.module.ts |
 | GET | `/api/v1/notes-td` | F-16 (L) | apps/api/src/notes-td/notes-td.controller.ts |
+| GET | `/api/v1/notifications` | connecté (tout profil) | apps/api/src/notifications/notifications.controller.ts |
+| POST | `/api/v1/notifications/:id/lu` | connecté (tout profil) | apps/api/src/notifications/notifications.controller.ts |
+| GET | `/api/v1/notifications/non-lues` | connecté (tout profil) | apps/api/src/notifications/notifications.controller.ts |
+| POST | `/api/v1/notifications/tout-lu` | connecté (tout profil) | apps/api/src/notifications/notifications.controller.ts |
 | POST | `/api/v1/paiements/:id/annuler` | F-13 (E) | apps/api/src/inscriptions/inscriptions.module.ts |
 | POST | `/api/v1/paiements/:id/certifier` | F-12 (E) | apps/api/src/inscriptions/inscriptions.module.ts |
 | POST | `/api/v1/paiements/:id/refuser-annulation` | F-13 (V) | apps/api/src/inscriptions/inscriptions.module.ts |

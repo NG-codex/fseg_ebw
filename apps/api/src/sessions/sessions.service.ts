@@ -19,6 +19,7 @@ const COPIE_ALERTES = {
 } as const;
 import { lignesComposant } from '../parcours/programme.regles.js';
 import { AnneesService } from '../parametrage/annees.service.js';
+import { type Levable, notifierLevee } from '../notifications/notifier.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ACTIONS_SESSION, type ActionSession, actionsPermises, ORDRE_ETATS, verifierEtat } from './sessions.etats.js';
 
@@ -342,11 +343,12 @@ export class SessionsService {
   // une alerte reste possible, son motif est repris dans la zone « Observations » des PV.
   private async marquerLevee(
     tx: Tx,
-    e: { id: string; nombrePresents: number | null; copies: Parameters<typeof alertesEpreuve>[1] },
+    e: { id: string; nombrePresents: number | null; copies: Parameters<typeof alertesEpreuve>[1] } & Levable,
     motif: string,
     journal = true,
   ): Promise<void> {
     const alertes = alertesEpreuve(e.nombrePresents, e.copies);
+    await notifierLevee(tx, this.auteur(), e);
     await tx.epreuve.update({
       where: { id: e.id },
       data: {

@@ -51,6 +51,7 @@ import {
 } from './gabarits.js';
 import { DocumentsEtudiantService, estTypeDocumentEtudiant } from './documents-etudiant.service.js';
 import { estTypeControle, ListesControleService } from './listes-controle.service.js';
+import { ListeJuryService, type ParametresListeJury } from './liste-jury.service.js';
 import { ListesService, type ParametresPresence } from './listes.service.js';
 import { NavigateurPdf } from './navigateur.js';
 import { PvFormationService, type ParametresPvFormation } from './pv-formation.service.js';
@@ -175,6 +176,7 @@ export class EditionsService implements OnModuleInit {
     private readonly pvFormation: PvFormationService,
     private readonly controle: ListesControleService,
     private readonly documents: DocumentsEtudiantService,
+    private readonly jury: ListeJuryService,
     private readonly navigateur: NavigateurPdf,
     @Inject(CONFIG) private readonly config: Config,
   ) {}
@@ -268,6 +270,7 @@ export class EditionsService implements OnModuleInit {
       await this.pv.verifierDemande(parametres as unknown as ParametresPv, definitive, d.langue === 'en' ? 'EN' : 'FR');
     if (estTypeDocumentEtudiant(d.type)) await this.documents.verifierDemande(d.type, parametres, definitive);
     if (d.type === 'FEUILLE_PRESENCE') await this.listes.verifierPresence(parametres as unknown as ParametresPresence);
+    if (d.type === 'LISTE_JURY') await this.jury.verifierDemande(parametres as unknown as ParametresListeJury);
     const etablissement = await this.prisma.client.etablissement.findFirst(EN_VIGUEUR());
     if (!etablissement) throw erreurs.regleMetier('erreurs.editions.sansEtablissement');
     const type = d.type;
@@ -498,17 +501,19 @@ export class EditionsService implements OnModuleInit {
               maintenant,
               definitif: doc.definitif,
             })
-          : type === 'PV_NOTES_TD'
-            ? await this.pv.construireTd(parametres as unknown as ParametresPvTd, langue, { maintenant })
-            : estTypeControle(type)
-              ? await this.controle.construire(type, parametres, langue, maintenant)
-              : estTypeDocumentEtudiant(type)
-                ? await this.documents.construire(type, parametres, langue, {
-                    maintenant,
-                    reference: doc.reference,
-                    etablissement: doc.etablissement,
-                  })
-                : await this.listes.construire(type, parametres, langue, { maintenant, publie: def.publie });
+          : type === 'LISTE_JURY'
+            ? await this.jury.construire(parametres as unknown as ParametresListeJury, langue, { maintenant })
+            : type === 'PV_NOTES_TD'
+              ? await this.pv.construireTd(parametres as unknown as ParametresPvTd, langue, { maintenant })
+              : estTypeControle(type)
+                ? await this.controle.construire(type, parametres, langue, maintenant)
+                : estTypeDocumentEtudiant(type)
+                  ? await this.documents.construire(type, parametres, langue, {
+                      maintenant,
+                      reference: doc.reference,
+                      etablissement: doc.etablissement,
+                    })
+                  : await this.listes.construire(type, parametres, langue, { maintenant, publie: def.publie });
     // Zones de signature : celles de l'établissement pour ce type, à défaut celles proposées par le document.
     const signataires = signatairesDepuisEtablissement(doc.etablissement, type, langue);
     if (signataires.length) contenu.signatures = signataires;

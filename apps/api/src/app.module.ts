@@ -12,6 +12,7 @@ import { ComptesModule } from './comptes/comptes.module.js';
 import { EtablissementModule } from './etablissement/etablissement.module.js';
 import { DemandesCorrectionModule } from './demandes-correction/demandes-correction.controller.js';
 import { RequetesModule } from './requetes/requetes.controller.js';
+import { DeliberationsModule } from './deliberations/jurys.controller.js';
 import { EditionsModule } from './editions/editions.controller.js';
 import { EtudiantsModule } from './etudiants/etudiants.module.js';
 import { EvaluationsModule } from './evaluations/evaluations.module.js';
@@ -61,6 +62,7 @@ export class AppModule {
         NotesTdModule,
         DemandesCorrectionModule,
         RequetesModule,
+        DeliberationsModule,
         ResultatsModule,
         TachesModule,
         EditionsModule,

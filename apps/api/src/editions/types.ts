@@ -12,6 +12,7 @@ import {
   ParametresPvFormationSchema,
   ParametresListeEtudiantsSchema,
   ParametresListePaiementsSchema,
+  ParametresListeJurySchema,
   ParametresResultatsMatiereSchema,
   type EntreeCatalogue,
   type TypeEditionDisponible,
@@ -37,7 +38,7 @@ export interface DefinitionType {
   etDroit?: Droit;
   // Données : listes de l'incrément 1 (ListesService), listes de contrôle de la session (ListesControleService),
   // PV des notes (PvService) ou documents de l'étudiant (DocumentsEtudiantService).
-  source: 'listes' | 'controle' | 'pv' | 'documents';
+  source: 'listes' | 'controle' | 'pv' | 'documents' | 'jury';
   // Demandé depuis la situation de l'étudiant (É-07), jamais depuis le catalogue du centre des éditions : le reçu
   // d'un paiement et le certificat d'une inscription n'ont pas de paramètre à choisir dans un formulaire.
   horsCatalogue?: boolean;
@@ -235,6 +236,26 @@ export const TYPES: Record<TypeEditionDisponible, DefinitionType> = {
       { nom: 'session', type: 'session', obligatoire: true, source: '/sessions' },
       { nom: 'formation', type: 'formation', obligatoire: true, source: null },
     ],
+  },
+  // Document du jury de synthèse (RG-44, DA-75) : une liste du jury, imprimée pour signature (A4 paysage, maquette
+  // liste-jury). Demandé depuis la page du jury (F-43 E), jamais depuis le catalogue ; définitif permis.
+  LISTE_JURY: {
+    groupe: 'LISTES',
+    source: 'jury',
+    horsCatalogue: true,
+    confidentiel: false,
+    definitiveImposee: false,
+    fonction: 'F-43',
+    formats: ['pdf', 'xlsx'],
+    langues: ['fr', 'en'],
+    definitivePermise: true,
+    phase: 1,
+    codeReference: 'JUR',
+    gabarit: 'liste-jury.html',
+    paysage: true,
+    publie: false,
+    schema: ParametresListeJurySchema,
+    parametres: [{ nom: 'liste', type: 'texte', obligatoire: true, source: null }],
   },
   // Listes de contrôle imprimées en fin de saisie (RG-53, E-04 à E-06) : PDF seulement, toujours définitives
   // (référence « CTL » et réimpressions numérotées), jamais publiées.

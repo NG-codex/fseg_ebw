@@ -424,7 +424,29 @@
     },
     "deliberation": {
       "champRequis": "Renseignez ce champ de la décision du jury.",
-      "bornes": "La borne inférieure doit être plus petite que la borne supérieure."
+      "bornes": "La borne inférieure doit être plus petite que la borne supérieure.",
+      "elementsDejaDeposes": "Les éléments de délibération signés de cette session sont déjà déposés."
+    },
+    "jurys": {
+      "motifRequis": "Indiquez le motif de cette liste (au moins 10 caractères).",
+      "listeRectifieeRequise": "Choisissez la liste signée à rectifier.",
+      "resultatsNonDefinitifs": "Les résultats de l'année ne sont pas définitifs : les deux semestres doivent avoir une session délibérée, publiée ou verrouillée.",
+      "formationsAnnee": "Les formations du jury doivent appartenir à l'année de la session d'examen.",
+      "formationsNiveau": "Les formations d'un même jury doivent être du même niveau.",
+      "dernierNiveau": "Un jury de diplomation porte sur le dernier niveau du cycle ({{niveau}} ne l'est pas).",
+      "brouillonEnCours": "Une liste de ce jury n'est pas encore signée : déposez sa version signée avant d'en établir une autre.",
+      "initialeExistante": "La liste initiale de ce jury existe déjà.",
+      "initialeNonSignee": "La liste initiale doit d'abord être signée et déposée.",
+      "listeRectifieeSignee": "Seule une liste signée de ce jury peut être rectifiée.",
+      "aucuneRectification": "Rien à rectifier : la liste signée correspond toujours aux résultats.",
+      "aucunNouvelAdmis": "Aucun nouvel admis depuis les listes précédentes de ce jury.",
+      "natureIndisponible": "Cette nature de liste n'est pas encore disponible.",
+      "validationRectificative": "Seule une liste rectificative se valide.",
+      "dejaValidee": "Cette liste rectificative est déjà validée.",
+      "rectificativeNonValidee": "La liste rectificative doit être validée par le responsable de la faculté avant le dépôt du signé.",
+      "pdfAbsent": "Joignez le PDF signé.",
+      "pdfInvalide": "Le fichier doit être un PDF de 20 Mo au plus.",
+      "listeFigee": "Cette liste est signée : elle ne peut plus être modifiée. Établissez une liste rectificative."
     }
   },
   "imports": {
@@ -538,7 +560,8 @@
       "RELEVE_NOTES": "Relevé de notes",
       "FEUILLE_PRESENCE": "Feuille de présence",
       "PV_NOTES_TD": "PV des notes de TD",
-      "PV_RECAPITULATIF": "PV par formation"
+      "PV_RECAPITULATIF": "PV par formation",
+      "LISTE_JURY": "Liste du jury de synthèse"
     },
     "titres": {
       "LISTE_ETUDIANTS": "LISTE DES ÉTUDIANTS",
@@ -573,7 +596,8 @@
       "ue": "UE",
       "matiere": "Matière",
       "epreuve": "Épreuve",
-      "salle": "Salle"
+      "salle": "Salle",
+      "liste": "Liste du jury"
     },
     "colonnes": {
       "numero": "N°",
@@ -905,6 +929,50 @@
       "nonAutorises": "dont non autorisés à composer : {{n}}",
       "presents": "Nombre de présents : ________",
       "surveillant": "Surveillant {{n}} (nom et signature)"
+    },
+    "jury": {
+      "titre": "JURY DE SYNTHÈSE DE {{intitule}}",
+      "enDateDu": "EN DATE DU {{date}}",
+      "sessionDu": "SESSION D'EXAMEN DU {{date}}",
+      "reference": "Réf. : Jury {{annee}} / {{formations}} / liste n° {{numero}}",
+      "referenceNature": "Réf. : Jury {{annee}} / {{formations}} / liste n° {{numero}} ({{nature}})",
+      "natures": {
+        "INITIALE": "Liste initiale",
+        "ADDITIVE_APRES_REQUETES": "Liste additive après requêtes",
+        "ADDITIVE_APRES_REGULARISATION": "Liste additive après régularisation",
+        "RECTIFICATIVE": "Liste rectificative"
+      },
+      "naturesCourtes": {
+        "INITIALE": "initiale",
+        "ADDITIVE_APRES_REQUETES": "additive",
+        "ADDITIVE_APRES_REGULARISATION": "additive",
+        "RECTIFICATIVE": "rectificative"
+      },
+      "cartouche": {
+        "filiere": "Filière",
+        "specialite": "Spécialité",
+        "grade": "Grade",
+        "niveau": "Niveau",
+        "semestre": "Semestre",
+        "annee": "Année académique"
+      },
+      "formules": {
+        "CYCLE": "Les étudiants dont les noms suivent, classés par ordre de mérite, sont déclarés définitivement admis au terme de leur formation de {{cycle}}, session d'examen du {{date}}. Il s'agit de :",
+        "NIVEAU": "Les étudiants dont les noms suivent, classés par ordre de mérite, sont déclarés admis au niveau supérieur, session d'examen du {{date}}. Il s'agit de :",
+        "RECTIFICATIVE": "La liste n° {{numero}} du {{date}} est rectifiée comme suit. Motif : {{motif}}"
+      },
+      "colonnes": {
+        "pourcentage": "% CAP",
+        "moyenne": "Moy. /20"
+      },
+      "corrections": "Valeurs rectifiées",
+      "retraits": "Étudiants retirés de la liste",
+      "membres": "Les membres du jury",
+      "president": "Le Président du jury",
+      "cachet": "Cachet",
+      "nature": "Liste",
+      "feuille": "Liste du jury",
+      "feuilleRetraits": "Retraits"
     }
   },
   "notesTd": {
@@ -1647,7 +1715,8 @@
     "moratoires": "Moratoires",
     "imports": "Imports",
     "demandesCorrection": "Demandes de correction",
-    "seanceJury": "Séance du jury"
+    "seanceJury": "Séance du jury",
+    "jurys": "Jury de synthèse"
   },
   "etatsSession": {
     "OUVERTE": "Ouverte",
@@ -5675,6 +5744,89 @@
       "reference": "Choisissez la matière ou l'UE visée dans les filtres du PV.",
       "valeur": "Saisissez un nombre entier de crédits.",
       "date": "Saisissez la date du jury."
+    },
+    "elements": {
+      "titre": "Éléments de délibération signés",
+      "reference": "Référence",
+      "fichier": "PDF signé par le jury",
+      "deposer": "Déposer",
+      "telecharger": "Télécharger le PDF signé",
+      "depose": "Déposés le {{date}} par {{nom}} (réf. {{reference}})",
+      "attente": "Après la délibération, déposez le document signé par le jury : il sera figé.",
+      "succes": "Éléments de délibération signés déposés."
+    }
+  },
+  "jurys": {
+    "titre": "Jury de synthèse",
+    "sousTitre": "Listes des admis et des diplômés, signées par le jury",
+    "aucun": "Aucun jury de synthèse pour cette année.",
+    "choisir": "Choisissez un jury pour voir ses listes.",
+    "actions": {
+      "creer": "Créer un jury",
+      "initiale": "Établir la liste initiale",
+      "additive": "Liste additive après requêtes",
+      "rectificative": "Liste rectificative",
+      "actualiser": "Actualiser",
+      "pdf": "Éditer le PDF",
+      "excel": "Excel",
+      "deposer": "Déposer le signé",
+      "signe": "PDF signé",
+      "valider": "Valider",
+      "apercu": "Aperçu"
+    },
+    "portees": {
+      "NIVEAU": "Passage (niveau)",
+      "CYCLE": "Diplomation (cycle)"
+    },
+    "statuts": {
+      "BROUILLON": "Brouillon",
+      "SIGNEE": "Signée, figée",
+      "aValider": "À valider"
+    },
+    "colonnes": {
+      "intitule": "Jury",
+      "portee": "Portée",
+      "dateJury": "Date du jury",
+      "formations": "Formations",
+      "listes": "Listes",
+      "numero": "N°",
+      "nature": "Nature",
+      "statut": "Statut",
+      "date": "Date",
+      "admis": "Étudiants",
+      "actions": "Actions"
+    },
+    "formulaire": {
+      "titre": "Nouveau jury de synthèse",
+      "portee": "Portée",
+      "formations": "Formations (même niveau)",
+      "session": "Session d'examen de référence",
+      "dateJury": "Date du jury",
+      "dateSessionExamen": "Date de la session d'examen",
+      "intitule": "Intitulé (ex. Licence académique L3)",
+      "president": "Président du jury",
+      "enregistrer": "Créer le jury"
+    },
+    "liste": {
+      "motif": "Motif",
+      "rectifiee": "Liste signée à rectifier",
+      "etablir": "Établir la liste",
+      "retenus": "{{n}} étudiant(s) écarté(s) : résultats retenus",
+      "retraits": "Retirés",
+      "fichier": "PDF signé par le jury",
+      "figee": "Signée le {{date}} par {{nom}} ; empreinte {{empreinte}}"
+    },
+    "notifications": {
+      "cree": "Jury de synthèse créé.",
+      "liste": "Liste établie.",
+      "actualisee": "Liste actualisée.",
+      "validee": "Liste rectificative validée.",
+      "signee": "Liste signée déposée : elle est figée.",
+      "pdf": "Document du jury prêt."
+    },
+    "validation": {
+      "titre": "Valider la liste rectificative",
+      "consequences": "La liste rectificative pourra être signée et déposée. La liste qu'elle corrige reste inchangée."
     }
   }
 }

@@ -870,6 +870,12 @@ describe('I2-02 table des états : chaque action routée, dans chaque état (per
           motif,
         }),
       DELIBERER: () => post(`/sessions/${id}/deliberer`, 'sj', { motif }),
+      // Sans fichier : dans un état permis, 422 (PDF absent) ; hors état, 409 ETAT_SESSION_INVALIDE d'abord.
+      DEPOSER_ELEMENTS_SIGNES: () =>
+        http()
+          .post(api(`/sessions/${id}/elements-deliberation`))
+          .set('Cookie', c['sj']!)
+          .field('reference', 'DELIB-TEST'),
       PUBLIER: () => post(`/sessions/${id}/publier`, 'rf', { motif }),
       TRAITER_REQUETE: null,
       VERROUILLER: () => post(`/sessions/${id}/verrouiller`, 're', { motif }),

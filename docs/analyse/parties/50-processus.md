@@ -302,7 +302,7 @@ stop
 | 1 | Session normale : demander la publication directement | RE | É-13 | F-40 | — | Session CALCULEE |
 | 2 | Rattrapage : produire le PV provisoire et les fiches de délibération | RE | É-15, É-17 | F-33 | PV_PROVISOIRE | Session CALCULEE |
 | 3 | Saisir les décisions collectives décidées en séance (bornes par matière, crédits annuels) ; voir leur effet | SJ | É-15 | F-34 | PV_PROVISOIRE | Décisions collectives seulement (pas de décision individuelle, Q8) |
-| 4 | Déposer les éléments de délibération signés (référence + PDF) ; marquer la session délibérée | SJ | É-15 ; É-13 (« Délibérer », en-tête du suivi et liste des sessions, en attendant É-15 : sans dépôt) | F-34 | DELIBEREE | Dépôt obligatoire (à venir avec É-15) ; motif obligatoire |
+| 4 | Marquer la session délibérée, puis déposer les éléments de délibération signés (référence + PDF, une seule fois, figés) | SJ | É-13 (« Délibérer ») ; É-15 (bloc « Éléments de délibération signés ») | F-34 | DELIBEREE | Motif obligatoire ; le dépôt suit la délibération (session délibérée, publiée ou verrouillée) et n'en est pas une condition préalable (DA-75) |
 | 5 | Produire le PV définitif | RE | É-15, É-17 | F-36 | DELIBEREE | — |
 | 6 | Demander la publication avec un motif ; l'application annonce le nombre de résultats qui seront retenus, par motif | RE | É-13 (suivi et liste des sessions) | F-40 (E) | — (demande en attente) | Une seule demande en attente par session |
 | 7 | Valider la publication (saisie de « PUBLIER ») ou refuser la demande avec un motif (la demande est close, jamais supprimée ; la session reste inchangée) | RF (V) | É-13 (liste des sessions et suivi) | F-40 (V) | PUBLIEE (validée) ; inchangé (refusée) | Demande en attente ; confirmation sensible ; retenues créées (RG-30) |
@@ -369,11 +369,11 @@ stop
 | 1 | Éditer les PV semestriels définitifs des deux semestres (% de crédits, sans décision) | RE | É-17 | F-41 | Documents archivés | Sessions des deux semestres DELIBEREE au moins |
 | 2 | Éditer le PV annuel, qui porte la décision de fin d'année | RE | É-17 | F-41 | Archivé | PV semestriels définitifs |
 | 3 | Dernière année du cycle : éditer le PV récapitulatif du cycle | RE | É-17 | F-41 | Archivé | PV annuels de toutes les années du cycle (reprise pour les années antérieures) |
-| 4 | Créer le jury de synthèse (portée niveau ou cycle, date du jury, date de la session) | RE | É-17 | F-41 | Jury créé | — |
-| 5 | Calculer et éditer la liste initiale (admis ou diplômés) | RE | É-17 | F-43 | Liste BROUILLON | PV annuel ou PV du cycle définitif |
+| 4 | Créer le jury de synthèse (portée niveau ou cycle, formations d'un même niveau, session d'examen de référence, date du jury, date de la session) | RE | É-17 (Jury de synthèse, `/jurys`) | F-41 | Jury créé | Diplomation : dernier niveau du cycle |
+| 5 | Calculer et éditer la liste initiale (admis ou diplômés) | RE | É-17 | F-43 | Liste BROUILLON | Résultats des deux semestres délibérés, publiés ou verrouillés ; résultats retenus écartés (RG-30) ; règle provisoire : 100 % des crédits capitalisés (Q7) |
 | 6 | Déposer la liste signée (PDF) | RE ou GS | É-17 | F-43 | Liste SIGNEE, figée | PDF obligatoire |
 | 7 | Après requêtes fondées ou paiements tardifs : calculer et éditer la liste additive | RE | É-17 | F-43 | Nouvelle liste BROUILLON puis SIGNEE | Ne contient que des étudiants absents des listes précédentes (RG-44) |
-| 8 | Erreur sur une liste signée : liste rectificative motivée | RE, RF | É-17 | F-43 | Liste rectificative | Motif ; aucune liste signée n'est modifiée |
+| 8 | Erreur sur une liste signée : liste rectificative motivée (RE), validée par le Doyen (RF, F-43 V, autre compte que l'auteur), puis signée et déposée | RE, RF (V) | É-17 | F-43 | Liste rectificative SIGNEE | Motif ; validation avant dépôt ; aucune liste signée n'est modifiée |
 
 ### W-10 Identité et blocage d'un matricule
 

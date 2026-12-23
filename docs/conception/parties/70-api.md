@@ -194,6 +194,8 @@ Choix : une transaction expirée ou impossible à ouvrir à temps (P2028) donne 
 | POST | `/sessions/{id}/decisions` | Enregistrer une décision du jury | F-34 E |
 | POST | `/decisions/{id}/annuler` | Annuler une décision (motif) | F-34 E |
 | POST | `/sessions/{id}/deliberer` | Clore la délibération | F-34 E |
+| POST | `/sessions/{id}/elements-deliberation` | Déposer une fois la référence et le PDF signé des éléments de délibération (multipart `reference`, `fichier`), session délibérée, publiée ou verrouillée (409 `ETAT_SESSION_INVALIDE` sinon, 409 `ETAT_INVALIDE` si déjà déposés) | F-34 E |
+| GET | `/sessions/{id}/elements-deliberation`, `/sessions/{id}/elements-deliberation/fichier` | Éléments de délibération signés (référence, auteur, date, empreinte) et PDF | F-34 L |
 | POST | `/sessions/{id}/publication/demande` | Demander la publication avec un motif, version lue ; une seule demande en attente (409 `ETAT_INVALIDE` sinon) | F-40 E |
 | POST | `/sessions/{id}/publication/refus` | Refuser la demande en attente avec un motif ; la demande est close, la session inchangée | F-40 V |
 | GET | `/sessions/{id}/publication/apercu` | Nombre de retenues par motif que la publication créerait (rien n'est écrit) et demande en attente (auteur, date, motif) | F-40 L |
@@ -211,6 +213,13 @@ Choix : une transaction expirée ou impossible à ouvrir à temps (P2028) donne 
 | GET | `/requetes?sessionId=&matiereId=&inscriptionId=&statut=` | Suivi (date limite de la session comprise) | F-39 L |
 | GET | `/requetes/{id}` | Une requête | F-39 L |
 | POST | `/requetes/{id}/traiter` | Décision « Fondée » (note proposée) ou « Non fondée », motif obligatoire, version lue (409 `VERSION_PERIMEE`, déjà traitée : 409 `ETAT_INVALIDE`) ; la nouvelle version de la note et le recalcul ne sont pas encore branchés | F-38 V |
+| GET | `/jurys?annee=`, `/jurys/{id}` | Jurys de synthèse de l'année et leurs listes (RG-44, DA-75) | F-43 L |
+| POST | `/jurys` | Créer un jury de synthèse (portée, formations d'un même niveau, session de référence, date du jury, date de la session, intitulé) | F-41 E |
+| POST | `/jurys/{id}/listes` | Établir la liste initiale, additive après requêtes ou rectificative (motif obligatoire hors initiale ; un seul brouillon par jury, 409 `ETAT_INVALIDE` sinon) | F-43 E |
+| POST | `/jurys/listes/{id}/actualiser` | Recalculer un brouillon depuis les résultats du moment | F-43 E |
+| POST | `/jurys/listes/{id}/valider` | Valider une liste rectificative (motif ; autre compte que l'auteur) | F-43 V |
+| POST | `/jurys/listes/{id}/signee` | Déposer le PDF signé (multipart `fichier`) : la liste devient SIGNEE et figée | F-43 E |
+| GET | `/jurys/listes/{id}/signee` | PDF signé d'une liste | F-43 L |
 | GET | `/editions/catalogue` | Documents permis au profil | F-44 L |
 | GET | `/taches/{id}` | Avancement d'une tâche différée (édition, import, calcul, paquet de retour) lancée par l'utilisateur : statut, pourcentage, résultat ou erreur | Droit de la fonction qui a lancé la tâche |
 | GET | `/editions?etudiant=` | Documents édités d'un étudiant (reçus, certificats, relevés ; fiche, DA-55), dans les droits de lecture de la liste | F-44 L |

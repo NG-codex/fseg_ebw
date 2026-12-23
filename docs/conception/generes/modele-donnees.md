@@ -796,6 +796,7 @@ erDiagram
   Jury {
     string id PK
     string anneeId FK
+    string sessionId FK
   }
   ListeJury {
     string id PK
@@ -824,6 +825,7 @@ erDiagram
   Session ||--o{ DecisionJury : "sessionId"
   Inscription |o--o{ DecisionJury : "inscriptionId"
   AnneeAcademique ||--o{ Jury : "anneeId"
+  Session |o--o{ Jury : "sessionId"
   Jury ||--o{ ListeJury : "juryId"
   Inscription ||--o{ Requete : "inscriptionId"
   Session ||--o{ Requete : "sessionId"
@@ -843,10 +845,13 @@ erDiagram
 | dateLimiteRequetes | TIMESTAMP |  | non |  |  |
 | referenceElementsDeliberation | TEXT |  | non |  |  |
 | elementsDeliberationChemin | TEXT |  | non |  |  |
+| elementsDeliberationEmpreinte | TEXT |  | non |  | SHA-256 du PDF déposé (W-07 étape 4, DA-75) |
+| elementsDeliberationDeposeLe | TIMESTAMP |  | non |  |  |
+| elementsDeliberationDeposeParId | TEXT |  | non |  |  |
 
 **Contraintes d'unicité** : unicité (anneeId, semestre, type).
 
-**Relations** : appartient à **AnneeAcademique** (plusieurs Session pour un AnneeAcademique) par la clé étrangère `anneeId` ; est référencée par **HistoriqueEtatSession** (un Session pour plusieurs HistoriqueEtatSession) par `HistoriqueEtatSession.sessionId` ; est référencée par **Epreuve** (un Session pour plusieurs Epreuve) par `Epreuve.sessionId` ; est référencée par **ExecutionCalcul** (un Session pour plusieurs ExecutionCalcul) par `ExecutionCalcul.sessionId` ; est référencée par **Resultat** (un Session pour plusieurs Resultat) par `Resultat.sessionId` ; est référencée par **DecisionJury** (un Session pour plusieurs DecisionJury) par `DecisionJury.sessionId` ; est référencée par **Requete** (un Session pour plusieurs Requete) par `Requete.sessionId` ; est référencée par **DemandeCorrection** (un Session pour plusieurs DemandeCorrection) par `DemandeCorrection.sessionId` (facultative) ; est référencée par **Moratoire** (un Session pour plusieurs Moratoire) par `Moratoire.sessionId` (facultative).
+**Relations** : appartient à **AnneeAcademique** (plusieurs Session pour un AnneeAcademique) par la clé étrangère `anneeId` ; est référencée par **HistoriqueEtatSession** (un Session pour plusieurs HistoriqueEtatSession) par `HistoriqueEtatSession.sessionId` ; est référencée par **Epreuve** (un Session pour plusieurs Epreuve) par `Epreuve.sessionId` ; est référencée par **ExecutionCalcul** (un Session pour plusieurs ExecutionCalcul) par `ExecutionCalcul.sessionId` ; est référencée par **Resultat** (un Session pour plusieurs Resultat) par `Resultat.sessionId` ; est référencée par **DecisionJury** (un Session pour plusieurs DecisionJury) par `DecisionJury.sessionId` ; est référencée par **Jury** (un Session pour plusieurs Jury) par `Jury.sessionId` (facultative) ; est référencée par **Requete** (un Session pour plusieurs Requete) par `Requete.sessionId` ; est référencée par **DemandeCorrection** (un Session pour plusieurs DemandeCorrection) par `DemandeCorrection.sessionId` (facultative) ; est référencée par **Moratoire** (un Session pour plusieurs Moratoire) par `Moratoire.sessionId` (facultative).
 
 ### Table NoteTd
 
@@ -1055,11 +1060,12 @@ erDiagram
 | intitule | TEXT |  | oui |  | ex. « Jury de synthèse de Licence académique L3 » |
 | dateJury | TIMESTAMP |  | oui |  | « en date du 17 septembre 2026 » |
 | dateSessionExamen | TIMESTAMP |  | oui |  | « session d'examen du 31 juillet 2026 » |
+| sessionId | TEXT | FK → Session.id | non |  | session d'examen de référence (DA-75) |
 | presidentNom | TEXT |  | non |  |  |
 | creeParId | TEXT |  | oui |  |  |
 | creeLe | TIMESTAMP |  | oui | date et heure courantes | Date et heure de création |
 
-**Relations** : appartient à **AnneeAcademique** (plusieurs Jury pour un AnneeAcademique) par la clé étrangère `anneeId` ; est référencée par **ListeJury** (un Jury pour plusieurs ListeJury) par `ListeJury.juryId`.
+**Relations** : appartient à **AnneeAcademique** (plusieurs Jury pour un AnneeAcademique) par la clé étrangère `anneeId` ; appartient à **Session** (plusieurs Jury pour un Session) par la clé étrangère `sessionId` ; est référencée par **ListeJury** (un Jury pour plusieurs ListeJury) par `ListeJury.juryId`.
 
 ### Table ListeJury
 
@@ -1075,6 +1081,11 @@ erDiagram
 | statut | énumération StatutListeJury |  | oui | BROUILLON | État de la ligne ; valeurs : BROUILLON, SIGNEE |
 | documentId | TEXT |  | non |  | PDF signé archivé (DocumentEdite) |
 | motif | TEXT |  | non |  | obligatoire pour une liste additive ou rectificative (requêtes, régularisations) |
+| valideParId | TEXT |  | non |  | Utilisateur qui a validé |
+| valideLe | TIMESTAMP |  | non |  | Date de la validation |
+| motifValidation | TEXT |  | non |  |  |
+| signeeParId | TEXT |  | non |  |  |
+| signeeLe | TIMESTAMP |  | non |  |  |
 | creeParId | TEXT |  | oui |  |  |
 | creeLe | TIMESTAMP |  | oui | date et heure courantes | Date et heure de création |
 

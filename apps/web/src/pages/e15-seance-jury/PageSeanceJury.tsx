@@ -19,6 +19,7 @@ import { estDeliberable, surCredits, surUe } from './decision';
 import { FicheTranches } from './FicheTranches';
 import { FiltresJury } from './FiltresJury';
 import { FormulaireDecision, type Saisie } from './FormulaireDecision';
+import { ElementsSignes } from './ElementsSignes';
 import { ListeDecisions } from './ListeDecisions';
 import classes from './seance.module.css';
 
@@ -187,6 +188,7 @@ export function PageSeanceJury() {
               )
             )}
             <ListeDecisions decisions={decisions.data ?? []} loading={decisions.isLoading} />
+            {session && <ElementsSignes session={session} />}
           </div>
         </div>
       )}

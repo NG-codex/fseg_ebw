@@ -49,6 +49,8 @@ Les listes des admis ne sont pas des PV : elles émanent du **jury de synthèse*
 
 Les PV de la liste des admis décrits en G4 sont remplacés par ces documents du jury (portée niveau ou cycle), à confirmer avec la FSEG (Q73).
 
+**Réalisation (23/12/2026, DA-75)** : type d'édition `LISTE_JURY` (paramètre `liste`), service `ListeJuryService`, gabarit `gabarits/liste-jury.html` (A4 paysage, mesures de la maquette `docs/maquettes/stitch/liste-jury.html`) ; le document lit le contenu figé de la liste ; filigrane tant que la liste n'est pas signée ; la liste rectificative imprime ses retraits et ses valeurs corrigées et rappelle la liste rectifiée et le motif. La formule de déclaration vient des catalogues de traduction (`editions.jury.formules.NIVEAU`, `CYCLE`, `RECTIFICATIVE`) : son paramétrage par portée dans É-21 reste à faire. Excel : une feuille de la liste et, pour une rectificative, une feuille des retraits.
+
 ![Maquette — liste du jury de synthèse, liste additive après requêtes](../images/editions/liste-jury.png)
 
 ### G1. PV des notes par matière (« PROCÈS VERBAL DES NOTES »)

@@ -889,6 +889,9 @@ model Session {
   // Éléments de délibération signés par le jury (rattrapage, RG-10) : référence et copie numérisée archivée
   referenceElementsDeliberation String?         @map("reference_elements_deliberation")
   elementsDeliberationChemin    String?         @map("elements_deliberation_chemin")
+  elementsDeliberationEmpreinte String?         @map("elements_deliberation_empreinte") // SHA-256 du PDF déposé (W-07 étape 4, DA-75)
+  elementsDeliberationDeposeLe  DateTime?       @map("elements_deliberation_depose_le")
+  elementsDeliberationDeposeParId String?       @map("elements_deliberation_depose_par_id")
 
   epreuves   Epreuve[]
   resultats  Resultat[]
@@ -898,6 +901,7 @@ model Session {
   demandesCorrection DemandeCorrection[]
   moratoires Moratoire[]
   historique HistoriqueEtatSession[]
+  jurys      Jury[]
 
   @@unique([anneeId, semestre, type])
   @@map("session")
@@ -1170,6 +1174,8 @@ model Jury {
   intitule          String // ex. « Jury de synthèse de Licence académique L3 »
   dateJury          DateTime        @map("date_jury") // « en date du 17 septembre 2026 »
   dateSessionExamen DateTime        @map("date_session_examen") // « session d'examen du 31 juillet 2026 »
+  sessionId         String?         @map("session_id") // session d'examen de référence (DA-75)
+  session           Session?        @relation(fields: [sessionId], references: [id])
   presidentNom      String?         @map("president_nom")
   listes            ListeJury[]
   creeParId         String          @map("cree_par_id")
@@ -1190,6 +1196,13 @@ model ListeJury {
   statut            StatutListeJury @default(BROUILLON)
   documentId        String?         @map("document_id") // PDF signé archivé (DocumentEdite)
   motif             String? // obligatoire pour une liste additive ou rectificative (requêtes, régularisations)
+  // Liste rectificative : validée par le responsable de la faculté (F-43 V, quatre yeux) avant le dépôt du signé.
+  valideParId       String?         @map("valide_par_id")
+  valideLe          DateTime?       @map("valide_le")
+  motifValidation   String?         @map("motif_validation")
+  // Dépôt du PDF signé (F-43 E) : la liste est figée (déclencheur liste_jury_figee, invariant 1).
+  signeeParId       String?         @map("signee_par_id")
+  signeeLe          DateTime?       @map("signee_le")
   creeParId         String          @map("cree_par_id")
   creeLe            DateTime        @default(now()) @map("cree_le")
 

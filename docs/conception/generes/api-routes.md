@@ -148,6 +148,10 @@
 | GET | `/api/v1/referentiel/filieres` | connecté (tout profil) | apps/api/src/parametrage/referentiel.controller.ts |
 | GET | `/api/v1/referentiel/niveaux` | connecté (tout profil) | apps/api/src/parametrage/referentiel.controller.ts |
 | GET | `/api/v1/referentiel/specialites` | connecté (tout profil) | apps/api/src/parametrage/referentiel.controller.ts |
+| GET | `/api/v1/requetes` | F-39 (L) | apps/api/src/requetes/requetes.controller.ts |
+| POST | `/api/v1/requetes` | F-37 (E) | apps/api/src/requetes/requetes.controller.ts |
+| GET | `/api/v1/requetes/:id` | F-39 (L) | apps/api/src/requetes/requetes.controller.ts |
+| POST | `/api/v1/requetes/:id/traiter` | F-38 (V) | apps/api/src/requetes/requetes.controller.ts |
 | GET | `/api/v1/retenues` | F-62 (L) | apps/api/src/inscriptions/inscriptions.module.ts |
 | POST | `/api/v1/retenues/:id/lever` | F-62 (V) | apps/api/src/inscriptions/inscriptions.module.ts |
 | GET | `/api/v1/sante` | public (sans connexion) | apps/api/src/sante/sante.controller.ts |

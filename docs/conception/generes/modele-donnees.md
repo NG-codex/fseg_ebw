@@ -1087,6 +1087,8 @@ erDiagram
 | Colonne | Type SQL | Clé | Obligatoire | Valeur par défaut | Description |
 | --- | --- | --- | --- | --- | --- |
 | id | UUID (texte) | PK | oui | UUID généré | Identifiant technique de la ligne |
+| numero | TEXT | unique | non |  | REQ-AAAA-NNNN, attribué à l'enregistrement (É-16) |
+| version | INTEGER |  | oui | 1 | Numéro de version de la ligne (contrôle des modifications simultanées : 409 VERSION_PERIMEE) |
 | inscriptionId | TEXT | FK → Inscription.id | oui |  | Référence vers la table Inscription |
 | sessionId | TEXT | FK → Session.id | oui |  | Référence vers la table Session |
 | matiereId | TEXT |  | oui |  |  |

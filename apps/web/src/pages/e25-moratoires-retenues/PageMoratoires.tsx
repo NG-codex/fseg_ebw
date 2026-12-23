@@ -1,5 +1,5 @@
 import { MoratoireSchema } from '@fseg/contrats';
-import { Button, Select } from '@mantine/core';
+import { Button, Group, Select } from '@mantine/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
@@ -16,6 +16,7 @@ import { ConfirmationMoratoire, type ActionMoratoire } from './ConfirmationMorat
 import { FicheDepuisEcran } from '../e06-etudiants/FicheDepuisEcran';
 import { DetailMoratoire } from './DetailMoratoire';
 import { FenetreMoratoire } from './FenetreMoratoire';
+import { FenetrePieces } from './FenetrePieces';
 import { useColonnesMoratoires } from './useColonnesMoratoires';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -35,6 +36,7 @@ export function PageMoratoires() {
   const nouveau = useUrlModal('nouveau');
   const detail = useUrlModal('detail');
   const [highlighted, setHighlighted] = useState<string | null>(null);
+  const [piecesOuvertes, setPiecesOuvertes] = useState(false);
   const [action, setAction] = useState<ActionMoratoire | null>(null);
   const [params, setParams] = useSearchParams();
   const statutDemande = params.get('statut');
@@ -61,6 +63,12 @@ export function PageMoratoires() {
       {t('e25.moratoires.nouveau')}
     </Button>
   );
+  // The list of documents of the file (RG-61): set by the registry (F-80 E), read by who records or decides.
+  const boutonPieces = can('F-61', 'L') && (
+    <Button variant="default" leftSection={<Icon name="checklist" size={18} />} onClick={() => setPiecesOuvertes(true)}>
+      {t('e25.pieces.bouton')}
+    </Button>
+  );
 
   return (
     <>
@@ -78,7 +86,12 @@ export function PageMoratoires() {
           { label: t('e07.titre'), to: can('F-14') ? '/inscriptions' : undefined },
           { label: t('e25.moratoires.titre') },
         ]}
-        actions={boutonNouveau}
+        actions={
+          <Group gap="sm">
+            {boutonPieces}
+            {boutonNouveau}
+          </Group>
+        }
       />
       {statutDemande !== null && !statut && <Banner tone="info">{t('e25.moratoires.filtres.inconnu')}</Banner>}
       {error ? (
@@ -141,6 +154,7 @@ export function PageMoratoires() {
         />
       )}
       <ConfirmationMoratoire action={action} onClose={() => setAction(null)} />
+      {piecesOuvertes && <FenetrePieces onClose={() => setPiecesOuvertes(false)} />}
       <FicheDepuisEcran matricules={lignes.map((m) => m.matricule)} />
     </>
   );

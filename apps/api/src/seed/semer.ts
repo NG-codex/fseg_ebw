@@ -343,6 +343,7 @@ async function semerEtudiants(
   valideurMoratoire: string,
 ): Promise<number> {
   let paiements = 0;
+  await semerPiecesMoratoire(tx, agent);
   for (const e of etudiantsFictifs()) {
     const etudiant = await tx.etudiant.upsert({
       where: { matricule: e.matricule },
@@ -426,6 +427,22 @@ export async function semerPaiements(
   return recus.length;
 }
 
+// Pièces du dossier de moratoire (RG-61, F-80) : liste de démonstration, paramétrable ensuite par la scolarité.
+const PIECES_MORATOIRE = [
+  ['Lettre de demande adressée au Doyen', 'Request letter to the Dean'],
+  ["Copie de la carte nationale d'identité", 'Copy of the national identity card'],
+  ['Reçu de la première tranche des droits', 'Receipt of the first instalment of fees'],
+  ['Justificatif de la situation invoquée', 'Proof of the situation stated'],
+] as const;
+
+async function semerPiecesMoratoire(tx: Tx, agent: string): Promise<void> {
+  for (const [ordre, [libelle, libelleEn]] of PIECES_MORATOIRE.entries())
+    await trouverOuCreer(
+      () => tx.pieceMoratoire.findFirst({ where: { libelle } }),
+      () => tx.pieceMoratoire.create({ data: { libelle, libelleEn, ordre, creeParId: agent } }),
+    );
+}
+
 export async function semerMoratoire(
   tx: Tx,
   e: Pick<EtudiantFictif, 'matricule'>,
@@ -434,12 +451,14 @@ export async function semerMoratoire(
   valideur: string | null,
 ): Promise<void> {
   const referenceDecision = `DEV/DOYEN/2026/${e.matricule}`;
+  const reference = `FSEG-MOR-2026-${e.matricule}`; // référence de démonstration, unique par étudiant fictif
   await trouverOuCreer(
     () => tx.moratoire.findFirst({ where: { inscriptionId, referenceDecision } }),
     () =>
       tx.moratoire.create({
         data: {
           inscriptionId,
+          reference,
           referenceDecision,
           dateDecision: new Date('2026-10-15'),
           echeance: new Date('2026-12-31'),

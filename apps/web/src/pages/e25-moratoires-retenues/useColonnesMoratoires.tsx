@@ -8,6 +8,7 @@ import { formatAmount, formatDate } from '../../i18n/formats';
 import { LienFicheEtudiant } from '../e06-etudiants/LienFicheEtudiant';
 import { NomEtudiant } from '../e06-etudiants/NomEtudiant';
 import classes from './E25.module.css';
+import { referenceMoratoire, useLibelleSessionMoratoire } from './libelles';
 import { TON_MORATOIRE } from './statuts';
 
 /**
@@ -18,6 +19,7 @@ export function useColonnesMoratoires(onValider: (m: Moratoire) => void): Column
   const { t } = useTranslation();
   const { can } = useDroits();
   const peutValider = can('F-61', 'V');
+  const libelleSession = useLibelleSessionMoratoire();
   const colonnes: ColumnDef<Moratoire, unknown>[] = [
     {
       id: 'matricule',
@@ -43,12 +45,12 @@ export function useColonnesMoratoires(onValider: (m: Moratoire) => void): Column
     {
       id: 'reference',
       header: t('e25.moratoires.colonnes.reference'),
-      accessorKey: 'referenceDecision',
+      accessorFn: (m) => referenceMoratoire(m),
       cell: ({ row }) => (
         <span className={classes.deuxLignes}>
-          <span className={`fseg-code ${classes.reference}`}>{row.original.referenceDecision}</span>
+          <span className={`fseg-code ${classes.reference}`}>{referenceMoratoire(row.original)}</span>
           <span className={classes.secondary}>
-            {t('e25.moratoires.duDate', { date: formatDate(row.original.dateDecision) })}
+            {t('e25.moratoires.duDate', { date: formatDate(row.original.dateDecision ?? row.original.saisiLe) })}
           </span>
         </span>
       ),
@@ -65,20 +67,21 @@ export function useColonnesMoratoires(onValider: (m: Moratoire) => void): Column
       enableSorting: false,
       cell: ({ row }) => (
         <span className={classes.nowrap}>
-          {row.original.semestres.map((s) => t('e25.semestreCourt', { semestre: s })).join(', ')}
+          {row.original.session
+            ? libelleSession(row.original.session)
+            : row.original.semestres.map((s) => t('e25.semestreCourt', { semestre: s })).join(', ')}
         </span>
       ),
     },
     {
       id: 'montant',
       header: t('e25.moratoires.colonnes.montant'),
-      accessorKey: 'montantDiffere',
+      accessorFn: (m) => m.montantAAtteindre ?? m.montantDiffere,
       meta: { alignRight: true },
-      cell: ({ row }) => (
-        <span className={classes.amount}>
-          {row.original.montantDiffere === null ? '—' : formatAmount(row.original.montantDiffere)}
-        </span>
-      ),
+      cell: ({ row }) => {
+        const montant = row.original.montantAAtteindre ?? row.original.montantDiffere;
+        return <span className={classes.amount}>{montant === null ? '—' : formatAmount(montant)}</span>;
+      },
     },
     {
       id: 'statut',

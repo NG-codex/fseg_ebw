@@ -60,3 +60,21 @@
   flex-direction: column;
   color: var(--fseg-primary);
 }
+/* Reference of the request, to be copied on the paper file (RG-61). */
+.referenceDossier {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border: 1px dashed var(--fseg-ink-secondary);
+  border-radius: 10px;
+}
+.referenceDossier strong {
+  font-size: 22px;
+  letter-spacing: 0.04em;
+}
+.pieces {
+  margin: 0;
+  padding-left: 18px;
+}

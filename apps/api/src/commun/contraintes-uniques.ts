@@ -64,6 +64,13 @@ export const CONTRAINTES_UNIQUES: Record<string, ContrainteUnique> = {
     colonnes: ['inscription_id', 'reference_decision'],
     champ: 'referenceDecision',
   },
+  moratoire_reference_key: { table: 'moratoire', colonnes: ['reference'], champ: null },
+  // Une seule demande en attente ou active par inscription et par session (RG-61, index partiel).
+  moratoire_inscription_session_actif: {
+    table: 'moratoire',
+    colonnes: ['inscription_id', 'session_id'],
+    champ: 'sessionId',
+  },
   retenue_resultats_inscription_id_session_id_key: {
     table: 'retenue_resultats',
     colonnes: ['inscription_id', 'session_id'],

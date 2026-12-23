@@ -69,7 +69,7 @@ fonctions:
   F-13: { libelle: "Corriger ou annuler un paiement", droits: { GS: E, RF: V } }
   F-14: { libelle: "Consulter la situation financière", droits: { GS: L, RE: L, RF: L } }
   F-15: { libelle: "Produire les listes d'autorisation à composer", droits: { GS: E, OSE: L, RE: L, RF: L } }
-  F-61: { libelle: "Enregistrer un moratoire accordé par le Doyen", droits: { GS: E, RF: V, RE: L } }
+  F-61: { libelle: "Créer une demande de moratoire, la valider ou la refuser", droits: { GS: E, RF: V, RE: L } }
   F-62: { libelle: "Suivre et lever les résultats retenus", droits: { GS: L, RE: L, SJ: L, RF: V } }
   # ── Notes de TD
   F-16: { libelle: "Saisir les notes de TD", droits: { OSE: E, RE: L, ENS: E }, perimetre: { ENS: matieres }, condition: { ENS: "jeuRegles.saisieTdParEnseignant = true" } }  # false depuis le retour FSEG du 02/12/2026 (Q13) : la CISI saisit les TD
@@ -134,6 +134,7 @@ fonctions:
   # F-77 : décision du chef de produit du 18/12/2026, à confirmer par la FSEG. Le responsable de la faculté signale
   # une erreur de la maquette ou de l'identité de l'établissement ; la scolarité la corrige par les écrans existants.
   F-77: { libelle: "Demander la correction de la maquette ou de l'identité de l'établissement", droits: { RF: E, GS: L } }
+  F-80: { libelle: "Paramétrer les pièces du dossier de moratoire", droits: { GS: E, RF: L, RE: L } }
 
 # Fonctions automatiques (pas de route) : F-10 (calcul de l'âge), F-54 (journalisation).
 

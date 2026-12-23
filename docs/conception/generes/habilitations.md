@@ -44,7 +44,7 @@ Légende des droits : **E** = exécute (crée, saisit, importe, modifie ou lance
 | F-13 | Corriger ou annuler un paiement |  | E |  |  |  |  |  | V |
 | F-14 | Consulter la situation financière |  | L |  |  | L |  |  | L |
 | F-15 | Produire les listes d'autorisation à composer |  | E | L |  | L |  |  | L |
-| F-61 | Enregistrer un moratoire accordé par le Doyen |  | E |  |  | L |  |  | V |
+| F-61 | Créer une demande de moratoire, la valider ou la refuser |  | E |  |  | L |  |  | V |
 | F-62 | Suivre et lever les résultats retenus |  | L |  |  | L | L |  | V |
 | F-16 | Saisir les notes de TD |  |  | E |  | L |  | E |  |
 | F-17 | Importer les notes de TD depuis Excel |  |  | E |  | L |  |  |  |
@@ -95,6 +95,7 @@ Légende des droits : **E** = exécute (crée, saisit, importe, modifie ou lance
 | F-55 | Consulter le journal | L |  |  |  | L |  |  | L |
 | F-56 | Sauvegarder et restaurer | E |  |  |  |  |  |  |  |
 | F-77 | Demander la correction de la maquette ou de l'identité de l'établissement |  | L |  |  |  |  |  | E |
+| F-80 | Paramétrer les pièces du dossier de moratoire |  | E |  |  | L |  |  | L |
 
 **Incompatibilités** : ADM + GS ; ADM + OSE ; ADM + OSN ; ADM + RE ; ADM + SJ ; ADM + ENS ; ADM + RF ; OSE + OSN ; OSE + RE ; OSN + RE ; OSN + SJ ; OSE + ENS ; OSN + ENS
 

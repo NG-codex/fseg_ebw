@@ -75,6 +75,82 @@ export type FicheEtudiant = {
     | null;
   autorisation: { semestre1: LigneAutorisation | null; semestre2: LigneAutorisation | null } | null;
   resultats: unknown[] | null;
+  /** Blockings of the registration number (F-69 L, RG-43), null without the right; most recent first. */
+  blocages: BlocageFiche[] | null;
+  /** Identity corrections (F-65 L, RG-35), null without the right; most recent first. */
+  corrections: CorrectionFiche[] | null;
+};
+
+export type BlocageFiche = {
+  id: string;
+  motif: string;
+  referenceDecision: string | null;
+  bloqueLe: string;
+  bloquePar: string | null;
+  validePar: string | null;
+  levee: boolean;
+  motifLevee: string | null;
+  leveLe: string | null;
+  levePar: string | null;
+};
+
+export type CorrectionFiche = {
+  id: string;
+  champ: string;
+  ancienneValeur: string;
+  nouvelleValeur: string;
+  motif: string;
+  statut: 'DEMANDEE' | 'VALIDEE' | 'REJETEE';
+  demandeLe: string;
+  demandePar: string | null;
+  traiteLe: string | null;
+  traitePar: string | null;
+  motifRejet: string | null;
+};
+
+/** Line of a calculated result (latest calculation run of the session); marks are decimal strings. */
+export type LigneResultatFiche = {
+  niveau: 'MATIERE' | 'UE' | 'SEMESTRE' | 'ANNEE';
+  referenceId: string;
+  code: string | null;
+  intitule: string | null;
+  intituleEn: string | null;
+  noteTd: string | null;
+  noteExamen: string | null;
+  noteCalculee: string | null;
+  noteDeliberee: string | null;
+  statut: 'VALIDE' | 'NON_VALIDE' | 'ABSENT' | 'INCOMPLET' | null;
+  credits: string | null;
+  creditsAcquis: string | null;
+  mention: string | null;
+};
+
+export type NoteFiche = {
+  matiereId: string;
+  code: string;
+  intitule: string;
+  intituleEn: string | null;
+  note: string | null;
+  presence?: string;
+};
+
+/** `GET /etudiants/{id}/resultats` (F-60 L): marks and results by year and by session (DA-64). */
+export type AnneeResultatsFiche = {
+  annee: string;
+  inscriptionId: string;
+  formation: string;
+  notesTd: NoteFiche[];
+  sessions: {
+    sessionId: string;
+    semestre: number;
+    type: 'NORMALE' | 'RATTRAPAGE';
+    etat: string;
+    execution: { reference: string; le: string } | null;
+    retenue: { motif: 'NON_PAYE' | 'MORATOIRE'; montantDu: number | null } | null;
+    masque: boolean;
+    resultats: LigneResultatFiche[];
+    notesExamen: NoteFiche[];
+  }[];
 };
 
 /** TanStack Query keys of the « etudiants » module (É-06). */
@@ -83,6 +159,7 @@ export const etudiantsKeys = {
   liste: (params: RechercheEtudiants) => ['etudiants', 'liste', params] as const,
   detail: (id: string | undefined) => ['etudiants', id] as const,
   requetes: (id: string | undefined) => ['etudiants', id, 'requetes'] as const,
+  resultats: (id: string | undefined) => ['etudiants', id, 'resultats'] as const,
 };
 
 /** `GET /etudiants?q=&annee=&niveau=&specialite=&statut=&sexe=&page=` (F-09 L), 50 per page. */
@@ -145,6 +222,15 @@ export function useRequetesEtudiant(id: string | undefined, enabled = true) {
   return useQuery({
     queryKey: etudiantsKeys.requetes(id),
     queryFn: () => api.get<RequeteEtudiant[]>(`/etudiants/${id}/requetes`),
+    enabled: actif(!!id && enabled),
+  });
+}
+
+/** `GET /etudiants/{id}/resultats` (F-60 L): marks and results of the record tab, by year and session (DA-64). */
+export function useResultatsEtudiant(id: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: etudiantsKeys.resultats(id),
+    queryFn: () => api.get<AnneeResultatsFiche[]>(`/etudiants/${id}/resultats`),
     enabled: actif(!!id && enabled),
   });
 }

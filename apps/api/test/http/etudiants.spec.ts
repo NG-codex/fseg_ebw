@@ -310,6 +310,66 @@ describe('É-06 fiche : requêtes, moratoires et documents de l’étudiant (DA-
       .expect(404);
   });
 
+  it('GET /etudiants/{id}/resultats : GS et RE 200 (par année), OSE et OSN 403, étudiant inconnu 404', async () => {
+    const id = await idDe('26EM0001A');
+    const r = await http().get(`/api/v1/etudiants/${id}/resultats`).set('Cookie', cookies.GS!).expect(200);
+    expect(Array.isArray(r.body)).toBe(true);
+    expect(r.body.length).toBeGreaterThan(0);
+    expect(r.body[0]).toMatchObject({
+      annee: expect.any(String),
+      notesTd: expect.any(Array),
+      sessions: expect.any(Array),
+    });
+    await http().get(`/api/v1/etudiants/${id}/resultats`).set('Cookie', cookies.RE!).expect(200);
+    await http().get(`/api/v1/etudiants/${id}/resultats`).set('Cookie', cookies.OSE!).expect(403);
+    await http().get(`/api/v1/etudiants/${id}/resultats`).set('Cookie', cookies.OSN!).expect(403);
+    await http()
+      .get('/api/v1/etudiants/00000000-0000-4000-8000-000000000000/resultats')
+      .set('Cookie', cookies.GS!)
+      .expect(404);
+  });
+
+  it('fiche : historique des blocages (F-69) et des corrections d’identité (F-65) pour GS, absent pour OSE', async () => {
+    const id = await idDe('26EM0001A');
+    const auteur = await db.utilisateur.findUniqueOrThrow({ where: { identifiant: 'test.etu.gs' } });
+    const blocage = await db.blocageEtudiant.create({
+      data: {
+        etudiantId: id,
+        motif: 'Test historique',
+        bloqueParId: auteur.id,
+        levee: true,
+        motifLevee: 'Levée de test',
+        leveParId: auteur.id,
+        leveLe: new Date(),
+      },
+    });
+    const correction = await db.correctionIdentite.create({
+      data: {
+        etudiantId: id,
+        champ: 'lieuNaissance',
+        ancienneValeur: 'EBOLOWA',
+        nouvelleValeur: 'EBOLOWA II',
+        motif: 'Test historique',
+        demandeParId: auteur.id,
+        statut: 'REJETEE',
+        traiteParId: auteur.id,
+        traiteLe: new Date(),
+        motifRejet: 'Rejet de test',
+      },
+    });
+    const gs = await http().get(`/api/v1/etudiants/${id}`).set('Cookie', cookies.GS!).expect(200);
+    const b = (gs.body.blocages as { id: string; levee: boolean; bloquePar: string | null }[]).find(
+      (x) => x.id === blocage.id,
+    );
+    expect(b).toMatchObject({ levee: true, motifLevee: 'Levée de test' });
+    expect(b?.bloquePar).toBeTruthy();
+    const c = (gs.body.corrections as { id: string }[]).find((x) => x.id === correction.id);
+    expect(c).toMatchObject({ champ: 'lieuNaissance', ancienneValeur: 'EBOLOWA', statut: 'REJETEE' });
+    const ose = await http().get(`/api/v1/etudiants/${id}`).set('Cookie', cookies.OSE!).expect(200);
+    expect(ose.body.blocages).toBeNull();
+    expect(ose.body.corrections).toBeNull();
+  });
+
   it('GET /moratoires?etudiant= : ceux de l’étudiant seulement (GS 200), OSE 403', async () => {
     const id = await idDe('26EM0001A');
     const r = await http().get(`/api/v1/moratoires?etudiant=${id}`).set('Cookie', cookies.GS!).expect(200);

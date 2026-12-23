@@ -2449,7 +2449,32 @@
         "ABSENT": "Absent",
         "INCOMPLET": "Incomplet"
       },
-      "aVenir": "Les notes et résultats s'afficheront ici après le calcul de la première session d'examen."
+      "aVenir": "Les notes et résultats s'afficheront ici après le calcul de la première session d'examen.",
+      "notesTd": "Notes de TD {{annee}} · {{formation}}",
+      "types": {
+        "NORMALE": "session normale",
+        "RATTRAPAGE": "rattrapage"
+      },
+      "execution": "Calcul {{reference}} du {{le}}",
+      "nonCalculee": "Session pas encore calculée : notes d'examen seulement.",
+      "retenus": "Résultats retenus",
+      "retenue": {
+        "NON_PAYE": "Résultats retenus : droits universitaires non soldés (reste {{montant}}). Ils ne figurent sur aucun document publié.",
+        "MORATOIRE": "Résultats retenus : moratoire non régularisé (reste {{montant}}). Ils ne figurent sur aucun document publié."
+      },
+      "masques": "Ils ne sont visibles qu'avec le droit de suivre les résultats retenus.",
+      "noteDeliberee": "Note délibérée",
+      "credits": "Crédits acquis",
+      "synthese": "UE, semestre et année",
+      "moyenne": "Moyenne",
+      "creditsAcquis": "Crédits acquis",
+      "mention": "Mention",
+      "niveaux": {
+        "UE": "UE",
+        "SEMESTRE": "Semestre",
+        "ANNEE": "Année"
+      },
+      "absent": "Absent"
     },
     "historique": {
       "titre": "Historique des opérations",
@@ -2459,7 +2484,23 @@
         "SECOURS": "Fiche créée par une saisie de secours (matricule {{matricule}})"
       },
       "inscription": "Inscription administrative {{annee}}",
-      "secoursValide": "Saisie de secours validée par le responsable des examens"
+      "secoursValide": "Saisie de secours validée par le responsable des examens",
+      "par": "par {{nom}}",
+      "blocage": "Matricule bloqué - motif : {{motif}} - décision : {{reference}}",
+      "deblocage": "Matricule débloqué - motif : {{motif}}",
+      "correctionDemandee": "Correction demandée : {{champ}} « {{ancienne}} » en « {{nouvelle}} » - motif : {{motif}}",
+      "correctionValidee": "Correction validée : {{champ}} « {{ancienne}} » devient « {{nouvelle}} »",
+      "correctionRejetee": "Correction refusée : {{champ}} « {{ancienne}} » en « {{nouvelle}} » - motif : {{motif}}",
+      "champs": {
+        "noms": "noms",
+        "prenoms": "prénoms",
+        "dateNaissance": "date de naissance",
+        "lieuNaissance": "lieu de naissance",
+        "sexe": "sexe",
+        "nationalite": "nationalité",
+        "region": "région d'origine",
+        "departement": "département d'origine"
+      }
     },
     "secours": {
       "titre": "Saisie de secours d'un étudiant",

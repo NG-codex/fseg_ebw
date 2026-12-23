@@ -79,6 +79,7 @@
 | GET | `/api/v1/etudiants/:id/acquis` | F-60 (L) | apps/api/src/parcours/programme.controller.ts |
 | POST | `/api/v1/etudiants/:id/acquis` | F-59 (E) | apps/api/src/parcours/programme.controller.ts |
 | GET | `/api/v1/etudiants/:id/requetes` | F-39 (L) | apps/api/src/etudiants/etudiants.module.ts |
+| GET | `/api/v1/etudiants/:id/resultats` | F-60 (L) | apps/api/src/etudiants/etudiants.module.ts |
 | POST | `/api/v1/etudiants/:id/valider-secours` | F-08bis (V) | apps/api/src/etudiants/etudiants.module.ts |
 | POST | `/api/v1/etudiants/secours` | F-08bis (E) | apps/api/src/etudiants/etudiants.module.ts |
 | GET | `/api/v1/formations` | F-02 (L) | apps/api/src/parametrage/maquette.controller.ts |

@@ -305,7 +305,7 @@ stop
 | 4 | Déposer les éléments de délibération signés (référence + PDF) ; marquer la session délibérée | SJ | É-15 | F-34 | DELIBEREE | Dépôt obligatoire |
 | 5 | Produire le PV définitif | RE | É-15, É-17 | F-36 | DELIBEREE | — |
 | 6 | Demander la publication ; l'application annonce les résultats qui seront retenus | RE | É-13 | F-40 | — | — |
-| 7 | Valider la publication (saisie de « PUBLIER ») | RF (V) | É-13 | F-40 | PUBLIEE | Confirmation sensible ; retenues créées (RG-30) |
+| 7 | Valider la publication (saisie de « PUBLIER »), depuis la ligne de la session dans la liste des sessions | RF (V) | É-13 | F-40 | PUBLIEE | Confirmation sensible ; retenues créées (RG-30) |
 | 8 | Après le délai des requêtes (W-08) : verrouiller ; une réouverture exige un motif | RE | É-13 | F-36 | VERROUILLEE | Délai des requêtes écoulé |
 
 ### W-08 Requêtes

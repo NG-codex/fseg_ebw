@@ -64,6 +64,8 @@ pnpm dev                 # api + web
 pnpm test                # tous les tests
 pnpm test:calcul         # moteur de calcul seul
 pnpm lint && pnpm typecheck
+pnpm i18n:verifier       # catalogues fr/en complets et clés du code présentes (joué par l'étape Qualité)
+pnpm db:verifier         # la base migrée correspond à schema.prisma (joué après les migrations des tests de l'API)
 pnpm docs:generer        # reconstruit docs/conception/generes/ (modèle, habilitations, routes)
 pnpm docs:verifier       # échoue si la conception n'a pas suivi le code
 pnpm docs:analyse        # exporte le cahier d'analyse en Word (et PDF) depuis docs/analyse/ (même chaîne que le dossier de conception)

@@ -31,7 +31,9 @@
     "docs:analyse": "node scripts/docs/dossier.mjs analyse",
     "docs:dossier": "node scripts/docs/dossier.mjs",
     "ci:commits": "bash scripts/ci/verifier-commits.sh",
-    "ci:secrets": "bash scripts/ci/detecter-secrets.sh"
+    "ci:secrets": "bash scripts/ci/detecter-secrets.sh",
+    "i18n:verifier": "node scripts/ci/verifier-i18n.mjs",
+    "db:verifier": "prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

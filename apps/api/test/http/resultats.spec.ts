@@ -692,6 +692,138 @@ describe('PV_RECAPITULATIF : PV par formation (décision du 23/12/2026)', () => 
   );
 });
 
+describe('PV de synthèse (I3-05, W-09) : PV semestriel, PV annuel, PV récapitulatif du cycle', () => {
+  const demande = (compte: string, type: string, parametres: object, autres: object = {}) =>
+    post('/editions', compte, { type, parametres, ...autres });
+  const etat = async () => (await db.session.findUniqueOrThrow({ where: { id: sessionId } })).etat;
+
+  it('catalogue (F-41), paramètres déclarés, droits (OSE 403) et contrôles de la demande (400, 404)', async () => {
+    const cat = await get('/editions/catalogue', 're').expect(200);
+    const types = cat.body.map((x: { type: string }) => x.type);
+    expect(types).toEqual(
+      expect.arrayContaining(['PV_SYNTHESE_SEMESTRIELLE', 'PV_SYNTHESE_GENERALE', 'PV_RECAPITULATIF_CYCLE']),
+    );
+    const parametres = (type: string) =>
+      cat.body
+        .find((x: { type: string }) => x.type === type)
+        .parametres.map((p: { nom: string; obligatoire: boolean }) => [p.nom, p.obligatoire]);
+    expect(cat.body.find((x: { type: string }) => x.type === 'PV_SYNTHESE_SEMESTRIELLE')).toMatchObject({
+      groupe: 'PV',
+      fonction: 'F-41',
+      formats: ['pdf', 'xlsx'],
+      definitivePermise: true,
+      libelle: 'PV semestriel',
+    });
+    expect(parametres('PV_SYNTHESE_SEMESTRIELLE')).toEqual([
+      ['annee', false],
+      ['formation', true],
+      ['semestre', true],
+    ]);
+    expect(parametres('PV_SYNTHESE_GENERALE')).toEqual([
+      ['annee', false],
+      ['formation', true],
+    ]);
+    expect(parametres('PV_RECAPITULATIF_CYCLE')).toEqual([
+      ['annee', false],
+      ['formation', true],
+    ]);
+    await demande('ose', 'PV_SYNTHESE_GENERALE', { formation: jeu.formationL1 }).expect(403);
+    await demande('ose', 'PV_RECAPITULATIF_CYCLE', { formation: jeu.formationL3 }).expect(403);
+    expect((await demande('re', 'PV_SYNTHESE_SEMESTRIELLE', { formation: jeu.formationL1 })).status).toBe(400);
+    const inconnue = '00000000-0000-4000-8000-000000000000';
+    expect((await demande('re', 'PV_SYNTHESE_GENERALE', { formation: inconnue })).status).toBe(404);
+  });
+
+  it('W-09 : refusés (409 PV_INCOMPLET) tant que les sessions ne sont pas délibérées ; cycle : dernière année (422)', async () => {
+    const avant = await etat();
+    await db.session.update({ where: { id: sessionId }, data: { etat: 'CALCULEE' } });
+    try {
+      const s1 = await demande('re', 'PV_SYNTHESE_SEMESTRIELLE', { formation: jeu.formationL1, semestre: 1 }).expect(
+        409,
+      );
+      expect(s1.body.code).toBe('PV_INCOMPLET');
+      expect(s1.body.params.manques).toEqual(
+        expect.arrayContaining([expect.objectContaining({ code: 'S1', motif: 'SESSION_NON_DELIBEREE' })]),
+      );
+      const annuel = await demande('rf', 'PV_SYNTHESE_GENERALE', { formation: jeu.formationL1 }).expect(409);
+      expect(annuel.body.params.manques).toEqual(
+        expect.arrayContaining([expect.objectContaining({ code: 'S2', motif: 'SESSION_ABSENTE' })]),
+      );
+      const cycle = await demande('re', 'PV_RECAPITULATIF_CYCLE', { formation: jeu.formationL1 });
+      expect(cycle.status).toBe(422);
+      await demande('re', 'PV_RECAPITULATIF_CYCLE', { formation: jeu.formationL3 }).expect(409);
+    } finally {
+      await db.session.update({ where: { id: sessionId }, data: { etat: avant } });
+    }
+  });
+
+  it('PV semestriel délibéré : notes des matières par UE, crédits, moyenne, cote et % des crédits (Excel)', async () => {
+    const avant = await etat();
+    await db.session.update({ where: { id: sessionId }, data: { etat: 'DELIBEREE' } });
+    try {
+      const r = await demande(
+        'gs',
+        'PV_SYNTHESE_SEMESTRIELLE',
+        { formation: jeu.formationL1, semestre: 1 },
+        { format: 'xlsx' },
+      ).expect(202);
+      expect((await attendre(r.body.tacheId)).etat).toBe('TERMINEE');
+      const f = await http()
+        .get(api(`/editions/${r.body.editionId}/fichier`))
+        .set('Cookie', c.gs!)
+        .buffer(true)
+        .parse(binaire)
+        .expect(200);
+      const classeur = new ExcelJS.Workbook();
+      await classeur.xlsx.load(f.body as unknown as ArrayBuffer);
+      const lignes: unknown[][] = [];
+      classeur.worksheets[0]!.eachRow((x) => lignes.push((x.values as unknown[]).slice(1)));
+      const texte = JSON.stringify(lignes);
+      for (const attendu of [
+        'PROCÈS VERBAL SEMESTRIEL DE SYNTHÈSE DES RÉSULTATS',
+        'RU1 - RM1',
+        'RU1 - Cred',
+        'Semestre - Moy /20',
+        'Semestre - Cote',
+        'Semestre - % crédits',
+        'Effectif :',
+      ])
+        expect(texte).toContain(attendu);
+      const execution = await db.executionCalcul.findFirstOrThrow({
+        where: { sessionId },
+        orderBy: { numero: 'desc' },
+      });
+      // Une ligne par résultat de semestre de la formation produit par le moteur, avec sa moyenne.
+      const semestres = await db.resultat.findMany({
+        where: { executionId: execution.id, niveau: 'SEMESTRE', inscription: { formationId: jeu.formationL1 } },
+        include: { inscription: { include: { etudiant: true } } },
+      });
+      expect(semestres.length).toBeGreaterThan(0);
+      for (const x of semestres) expect(texte).toContain(x.inscription.etudiant.matricule);
+      const a = semestres.find((x) => x.inscriptionId === ins.A)!;
+      const ligneA = lignes.find((l) => l.includes(a.inscription.etudiant.matricule))!;
+      const moyenne = a.noteDeliberee ?? a.noteCalculee;
+      if (moyenne !== null) expect(ligneA).toContain(Number(moyenne.toString()));
+      if (chromiumDisponible()) {
+        const p = await demande(
+          're',
+          'PV_SYNTHESE_SEMESTRIELLE',
+          { formation: jeu.formationL1, semestre: 1 },
+          {
+            definitive: true,
+          },
+        ).expect(202);
+        expect((await attendre(p.body.tacheId)).etat).toBe('TERMINEE');
+        const doc = await db.documentEdite.findUniqueOrThrow({ where: { id: p.body.editionId } });
+        expect(doc.reference).toMatch(/-PV-\d{4}-\d{4}$/);
+        expect(doc.empreinte).toMatch(/^[0-9a-f]{64}$/);
+      }
+    } finally {
+      await db.session.update({ where: { id: sessionId }, data: { etat: avant } });
+    }
+  }, 120_000);
+});
+
 describe('Éditions : périmètre de l’enseignant, liste des paiements, phase livrée', () => {
   const demander = async (compte: string, type: string, parametres: object): Promise<string> =>
     (await post('/editions', compte, { type, parametres, format: 'xlsx' }).expect(202)).body.editionId;

@@ -334,4 +334,43 @@ describe('É-17 Centre des éditions', { timeout: 60_000 }, () => {
     expect(screen.getAllByText('NDONGO Martin').length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: 'Ouvrir le PDF archivé' })).toBeInTheDocument();
   });
+
+  it('PV annuel (I3-05): formation chosen, refused while a session is missing, with what is missing', async () => {
+    const annuel = entree('PV_SYNTHESE_GENERALE', 'PV', 'PV annuel', {
+      fonction: 'F-41',
+      formats: ['pdf', 'xlsx'],
+      parametres: [
+        parametre('annee', 'annee', false, 'Année académique'),
+        parametre('formation', 'formation', true, 'Formation'),
+      ],
+    });
+    const calls = render(
+      { ...RE, 'F-41': ['E', 'L'] },
+      {
+        'GET /editions/catalogue': [...CATALOGUE, annuel],
+        'POST /editions': {
+          __status: 409,
+          code: 'PV_INCOMPLET',
+          message: 'Ce PV ne peut pas encore être édité.',
+          params: { manques: [{ code: 'S2', intitule: 'Session normale', motif: 'SESSION_ABSENTE' }] },
+        },
+      },
+      '/editions?type=PV_SYNTHESE_GENERALE',
+    );
+    await screen.findByText('PV annuel', { selector: '[class*="badge"]' });
+    await choisir(/^Formation/, 'Licence 1 · SEG');
+    fireEvent.click(screen.getByRole('button', { name: 'Générer le PDF' }));
+    await waitFor(() =>
+      expect(posted(calls)).toEqual([
+        {
+          type: 'PV_SYNTHESE_GENERALE',
+          parametres: { annee: id(1), formation: id(60) },
+          format: 'pdf',
+          langue: 'fr',
+          definitive: false,
+        },
+      ]),
+    );
+    expect(await screen.findByText('S2 – Session normale : session non créée')).toBeInTheDocument();
+  });
 });

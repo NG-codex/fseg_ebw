@@ -28,6 +28,7 @@ import { ListesControleService } from './listes-controle.service.js';
 import { ListesService } from './listes.service.js';
 import { NavigateurPdf } from './navigateur.js';
 import { PvFormationService } from './pv-formation.service.js';
+import { PvSyntheseService } from './pv-synthese.service.js';
 import { PvService } from './pv.service.js';
 
 @Controller('editions')
@@ -84,12 +85,14 @@ export class EditionsController {
     ListesService,
     PvService,
     PvFormationService,
+    PvSyntheseService,
     ListesControleService,
     DocumentsEtudiantService,
     ApercuService,
     NavigateurPdf,
   ],
-  // Fin de saisie d'une épreuve (évaluations) et aperçu rendu de l'établissement.
-  exports: [EditionsService, ApercuService],
+  // Fin de saisie d'une épreuve (évaluations), aperçu rendu de l'établissement, synthèse de l'année d'une formation
+  // (PvSyntheseService.syntheseAnnuelle : listes du jury de synthèse).
+  exports: [EditionsService, ApercuService, PvSyntheseService],
 })
 export class EditionsModule {}

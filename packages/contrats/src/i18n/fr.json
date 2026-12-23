@@ -341,7 +341,8 @@
       "epreuveHorsSession": "Cette épreuve n'appartient pas à la session choisie.",
       "matiereUeOuFormation": "Choisissez une matière, une UE ou une formation (une seule des trois).",
       "semestreFormation": "Choisissez le semestre de la formation.",
-      "pvTdSansTd": "Aucune matière choisie n'a de TD : il n'y a pas de PV des notes de TD à imprimer."
+      "pvTdSansTd": "Aucune matière choisie n'a de TD : il n'y a pas de PV des notes de TD à imprimer.",
+      "pvCycleDerniereAnnee": "Le PV récapitulatif du cycle ne s'édite que pour une formation de la dernière année du cycle ; le niveau {{niveau}} n'est pas la dernière année."
     },
     "taches": {
       "echec": "Le traitement a échoué. Relancez-le ou prévenez l'administrateur en citant la référence {{correlation}}.",
@@ -538,7 +539,10 @@
       "RELEVE_NOTES": "Relevé de notes",
       "FEUILLE_PRESENCE": "Feuille de présence",
       "PV_NOTES_TD": "PV des notes de TD",
-      "PV_RECAPITULATIF": "PV par formation"
+      "PV_RECAPITULATIF": "PV par formation",
+      "PV_SYNTHESE_SEMESTRIELLE": "PV semestriel",
+      "PV_SYNTHESE_GENERALE": "PV annuel",
+      "PV_RECAPITULATIF_CYCLE": "PV récapitulatif du cycle"
     },
     "titres": {
       "LISTE_ETUDIANTS": "LISTE DES ÉTUDIANTS",
@@ -553,7 +557,10 @@
       "RELEVE_NOTES": "Relevé de notes",
       "FEUILLE_PRESENCE": "FEUILLE DE PRÉSENCE",
       "PV_NOTES_TD": "PROCÈS-VERBAL DES NOTES DE TD",
-      "PV_RECAPITULATIF": "PROCÈS VERBAL RÉCAPITULATIF DES RÉSULTATS"
+      "PV_RECAPITULATIF": "PROCÈS VERBAL RÉCAPITULATIF DES RÉSULTATS",
+      "PV_SYNTHESE_SEMESTRIELLE": "PROCÈS VERBAL SEMESTRIEL DE SYNTHÈSE DES RÉSULTATS",
+      "PV_SYNTHESE_GENERALE": "PROCÈS VERBAL ANNUEL DE SYNTHÈSE DES RÉSULTATS",
+      "PV_RECAPITULATIF_CYCLE": "PROCÈS VERBAL RÉCAPITULATIF DU CYCLE DE {{cycle}}"
     },
     "groupes": {
       "LISTES": "Listes",
@@ -905,6 +912,52 @@
       "nonAutorises": "dont non autorisés à composer : {{n}}",
       "presents": "Nombre de présents : ________",
       "surveillant": "Surveillant {{n}} (nom et signature)"
+    },
+    "synthese": {
+      "absent": "AB",
+      "rattrapage": "(R)",
+      "cred": "Cred",
+      "moy20": "Moy /20",
+      "cote": "Cote",
+      "totalCredits": "T.C /{{credits}}",
+      "pourcentCredits": "% crédits",
+      "semestre": "Semestre",
+      "semestreN": "Semestre {{n}}",
+      "annee": "Année",
+      "cycle": "Cycle",
+      "moy": "Moy.",
+      "moyAnnuelle": "Moy. annuelle",
+      "moyCycle": "Moy. du cycle",
+      "creditsSur": "Crédits /{{credits}}",
+      "credits": "Crédits",
+      "anneeAca": "Année aca.",
+      "effectif": "Effectif :",
+      "effectifPart": "{{n}} ({{pct}} %)",
+      "complets": "100 % des crédits :",
+      "de80": "de 80 à 99 % :",
+      "de50": "de 50 à 79 % :",
+      "moins50": "moins de 50 % :",
+      "tauxMoyen": "Taux moyen de validation des crédits :",
+      "tauxMoyenAnnee": "Taux moyen de validation des crédits de l'année :",
+      "apresRattrapage": "Après rattrapage et délibération",
+      "deuxSemestres": "Semestres 1 et 2, après rattrapage et délibération",
+      "ueLegende": "{{code}} - {{intitule}} ({{credits}} cr.) :",
+      "matiereLegende": "{{code}} {{intitule}} ({{credits}})",
+      "legendeSemestre": "Moy : moyenne du semestre, pondérée par les crédits · (R) matière recomposée au rattrapage · * note après délibération du jury · AB absent",
+      "decisionAConfirmer": "À CONFIRMER",
+      "decisionsAConfirmer": "Décisions à confirmer (règle de passage non encore fixée) : {{n}}",
+      "decisions": "Décisions",
+      "aConfirmer": "À confirmer (règle de passage) :",
+      "total": "Total :",
+      "mentions": "Mentions",
+      "promotion": "Promotion sortante :",
+      "creditsRequis": "Crédits requis :",
+      "legendeCycle": "Moyenne du cycle : moyenne des moyennes annuelles, pondérée par les crédits",
+      "membresJury": "Les membres du jury",
+      "sessions": {
+        "NORMALE": "Session normale",
+        "RATTRAPAGE": "Session de rattrapage"
+      }
     }
   },
   "notesTd": {
@@ -1996,7 +2049,9 @@
         "CALCUL_NON_FAIT": "Les résultats de la session ne sont pas encore calculés.",
         "NOTES_TD_MANQUANTES_one": "{{count}} étudiant sans note de TD complète",
         "NOTES_TD_MANQUANTES_other": "{{count}} étudiants sans note de TD complète",
-        "NOTES_TD_NON_VALIDEES": "notes de TD non validées par le responsable des examens"
+        "NOTES_TD_NON_VALIDEES": "notes de TD non validées par le responsable des examens",
+        "SESSION_ABSENTE": "session non créée",
+        "SESSION_NON_DELIBEREE": "session pas encore délibérée"
       }
     }
   },

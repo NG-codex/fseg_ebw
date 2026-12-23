@@ -13,6 +13,12 @@ Format d'une entrée :
 - Décision : DA-xx (si une décision d'architecture est prise ou modifiée).
 ```
 
+## 2026-12-23 - PV semestriel, PV annuel, PV récapitulatif du cycle et zone « Observations » (I3-05 ; É-17 ; W-09 ; RG-16, RG-23, RG-38, RG-60 ; Q7)
+- Quoi : trois documents au catalogue d'É-17 (F-41 E, PDF A4 paysage et Excel, provisoire ou définitif) : `PV_SYNTHESE_SEMESTRIELLE` (formation, semestre), `PV_SYNTHESE_GENERALE` (PV annuel, formation) et `PV_RECAPITULATIF_CYCLE` (formation de la dernière année du cycle), service `PvSyntheseService` et gabarit `pv-synthese.html` aux mesures des maquettes `PV-semestriel`, `PV-annuel`, `PV-cycle` (en-tête de tableau sur deux niveaux, cartouche sur une ligne, légende des UE, tableaux du bilan). Refus 409 `PV_INCOMPLET` avec deux nouveaux motifs (`SESSION_ABSENTE`, `SESSION_NON_DELIBEREE`) tant que les sessions des semestres ne sont pas délibérées et calculées ; 422 pour un PV du cycle hors dernière année. Fonction pure `moyennePonderee` et `pourcentageCredits` dans `@fseg/calcul` (tests RG-16, RG-38). Zone « Observations » (motif d'une levée d'anonymat malgré une alerte) alimentée sur le PV semestriel et le PV annuel. Fonction réutilisable `PvSyntheseService.syntheseAnnuelle` exportée pour les listes du jury de synthèse. Catalogues fr et en.
+- Pourquoi : demande de l'utilisateur du 23/12/2026 (PV annuels, PV du cycle et listes du jury pour la réunion) ; W-09 étapes 1 à 3.
+- Écarts : décision de fin d'année et de cycle imprimée « À CONFIRMER » (règle de passage RG-12 bloquée, Q7) ; ligne `DETTE` sans partie « Matières dues » (RG-23) ; acquis antérieurs non rappelés ; année antérieure non calculée dans l'application imprimée « — ».
+- Sections du dossier mises à jour : § 10 (PV de synthèse) ; partie 50 (G2 ter) ; fiche É-17 (catalogue, réalisation) ; `docs/regles-de-gestion.md` (RG-16) ; état d'avancement (I3-05).
+
 ## 2026-12-23 - É-25 : l'étudiant choisi dans la recherche du moratoire est gardé (I1-07 ; É-25 ; F-61)
 - Quoi : dans la fenêtre « Nouvelle demande de moratoire », le champ Étudiant signale aussi le libellé de l'option qui vient d'être choisie ; ce signal effaçait l'inscription choisie et l'enregistrement était refusé (« champ obligatoire »). Le libellé déjà retenu est désormais ignoré, comme dans la fenêtre des requêtes d'É-16. Test ajouté : recherche, choix, enregistrement.
 - Pourquoi : anomalie relevée le 23/12/2026 pendant la réalisation d'É-16 ; la demande ne fonctionnait que depuis É-07 (étudiant prérempli).

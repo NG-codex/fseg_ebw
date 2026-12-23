@@ -21,7 +21,8 @@ export async function classeurListe(doc: DocumentListe, etablissement: string[])
     for (const c of [...doc.cartouche, ...(s.cartouche ?? [])]) f.addRow([c.libelle, c.valeur]);
     f.addRow([doc.dateEdition]);
     f.addRow([]);
-    const entete = f.addRow(s.colonnes.map((c) => c.libelle));
+    // Colonne d'un groupe (PV de synthèse : « Semestre 1 », « Année ») : le groupe précède le libellé.
+    const entete = f.addRow(s.colonnes.map((c) => (c.groupe ? `${c.groupe} - ${c.libelle}` : c.libelle)));
     entete.font = { bold: true };
     entete.eachCell((cellule) => {
       cellule.border = {

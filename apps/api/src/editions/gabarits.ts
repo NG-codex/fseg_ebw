@@ -22,6 +22,17 @@ export interface Colonne {
   classe?: string;
   vide?: string;
   deuxChiffres?: boolean;
+  // PV de synthèse (maquettes PV-semestriel, PV-annuel, PV-cycle) : en-tête de tableau sur deux niveaux ; les colonnes
+  // consécutives d'un même groupe (UE, « Semestre 1 », « Année ») sont réunies sous son libellé.
+  groupe?: string;
+}
+
+// PV de synthèse : petit tableau encadré sous le tableau principal (statistiques, décisions, mentions), une ligne de
+// cellules « libellé valeur » ; `poids` : part de la largeur.
+export interface TableauBilan {
+  titre?: string;
+  poids?: number;
+  cellules: { libelle: string; valeur: string }[];
 }
 
 export type Cartouche = { libelle: string; valeur: string }[];
@@ -62,6 +73,14 @@ export interface Section {
   imprimes?: string[]; // lignes imprimées sous le bilan (résultats non publiés…)
   // PV : zone « Observations » en bas du PV (motif d'une levée d'anonymat malgré une alerte), imprimée si non vide.
   observations?: string[];
+  // PV de synthèse (A4 paysage) : cartouche sur une ligne encadrée, légende des UE en encadrés côte à côte, tableaux
+  // du bilan sous le tableau et lignes de légende (en gras ou en italique).
+  cartoucheLigne?: { libelle: string; valeur: string }[];
+  legendeUes?: { titre: string; detail: string; poids: number }[];
+  tableauBilan?: TableauBilan[];
+  legende?: string[];
+  legendeGras?: boolean;
+  legendeItalique?: boolean;
   excelSeulement?: boolean; // partie détaillée propre à l'export Excel (tranches avec pourcentages et cumuls)
 }
 
@@ -359,6 +378,69 @@ function htmlBilan(b: Bilan): string {
   );
 }
 
+function htmlCartoucheLigne(c: { libelle: string; valeur: string }[]): string {
+  const parties = c
+    .map((x) =>
+      x.valeur
+        ? `<span class="libelle">${echapper(x.libelle)}</span> ${echapper(x.valeur)}`
+        : `<span class="libelle">${echapper(x.libelle)}</span>`,
+    )
+    .join(' &nbsp;·&nbsp; ');
+  return `<section class="cartouche-ligne">${parties}</section>`;
+}
+
+function htmlLegendeUes(l: { titre: string; detail: string; poids: number }[]): string {
+  if (!l.length) return '';
+  const ues = l
+    .map(
+      (u) =>
+        `<div class="ue" style="flex: ${u.poids} 1 0"><span class="titre-ue">${echapper(u.titre)}</span> ${echapper(u.detail)}</div>`,
+    )
+    .join('');
+  return `<section class="legende-ues">${ues}</section>`;
+}
+
+function htmlTableauxBilan(tableaux: TableauBilan[], legende: string[], classe: string): string {
+  const blocs = tableaux
+    .map((b) => {
+      const tete = b.titre
+        ? `<thead><tr><th colspan="${Math.max(1, b.cellules.length)}">${echapper(b.titre)}</th></tr></thead>`
+        : '';
+      const cellules = b.cellules
+        .map((c) => `<td><span class="libelle">${echapper(c.libelle)}</span> ${echapper(c.valeur)}</td>`)
+        .join('');
+      return `<div class="bloc-bilan" style="flex: ${b.poids ?? 1} 1 0"><table>${tete}<tbody><tr>${cellules}</tr></tbody></table></div>`;
+    })
+    .join('');
+  const lignesL = legende.map((l) => `<p class="legende${classe}">${echapper(l)}</p>`).join('');
+  return `<section class="bilan-synthese"><div class="blocs">${blocs}</div>${lignesL}</section>`;
+}
+
+// En-tête du tableau : une ligne, ou deux quand des colonnes sont groupées (PV de synthèse).
+function htmlTetes(colonnes: Colonne[], aligner: (c: Colonne) => string): string {
+  const th = (c: Colonne, attributs = '') =>
+    `<th scope="col"${attributs}${aligner(c)}${c.largeur ? ` style="width:${c.largeur}"` : ''}>${echapper(c.libelle)}</th>`;
+  if (!colonnes.some((c) => c.groupe)) return `<tr>${colonnes.map((c) => th(c)).join('')}</tr>`;
+  let haut = '';
+  for (let i = 0; i < colonnes.length;) {
+    const c = colonnes[i]!;
+    if (!c.groupe) {
+      haut += th(c, ' rowspan="2"');
+      i += 1;
+      continue;
+    }
+    let n = 1;
+    while (colonnes[i + n]?.groupe === c.groupe) n += 1;
+    haut += `<th scope="colgroup" colspan="${n}" class="groupe">${echapper(c.groupe)}</th>`;
+    i += n;
+  }
+  const bas = colonnes
+    .filter((c) => c.groupe)
+    .map((c) => th(c))
+    .join('');
+  return `<tr>${haut}</tr><tr>${bas}</tr>`;
+}
+
 function htmlObservations(observations: string[] | undefined, langue: Langue): string {
   if (!observations?.length) return '';
   const lignesO = observations.map((o) => `<p>${echapper(o)}</p>`).join('');
@@ -373,12 +455,7 @@ function htmlSection(s: Section, langue: Langue, tete: string): string {
     ].filter(Boolean);
     return classes.length ? ` class="${classes.join(' ')}"` : '';
   };
-  const tetes = s.colonnes
-    .map(
-      (c) =>
-        `<th scope="col"${aligner(c)}${c.largeur ? ` style="width:${c.largeur}"` : ''}>${echapper(c.libelle)}</th>`,
-    )
-    .join('');
+  const tetes = htmlTetes(s.colonnes, aligner);
   const corps = s.lignes.length
     ? s.lignes
         .map(
@@ -388,17 +465,24 @@ function htmlSection(s: Section, langue: Langue, tete: string): string {
         .join('')
     : `<tr><td class="vide" colspan="${s.colonnes.length}">${echapper(traduire('editions.aucun', langue))}</td></tr>`;
   const titre = s.titre ? `<h2 class="sous-titre">${echapper(s.titre)}</h2>` : '';
-  const resume = (s.bilan ? (s.imprimes ?? []) : s.resume).map((r) => `<p>${echapper(r)}</p>`).join('');
-  const cartouche = s.cartoucheColonnes
-    ? htmlCartoucheColonnes(s.cartoucheColonnes)
-    : s.cartouche
-      ? htmlCartouche(s.cartouche)
-      : '';
+  const resume = (s.bilan || s.tableauBilan ? (s.imprimes ?? []) : s.resume)
+    .map((r) => `<p>${echapper(r)}</p>`)
+    .join('');
+  const cartouche = s.cartoucheLigne
+    ? htmlCartoucheLigne(s.cartoucheLigne)
+    : s.cartoucheColonnes
+      ? htmlCartoucheColonnes(s.cartoucheColonnes)
+      : s.cartouche
+        ? htmlCartouche(s.cartouche)
+        : '';
+  const bilanSynthese = s.tableauBilan
+    ? htmlTableauxBilan(s.tableauBilan, s.legende ?? [], s.legendeGras ? ' gras' : s.legendeItalique ? ' italique' : '')
+    : '';
   return (
     `<section class="partie${s.nouvellePage ? ' nouvelle-page' : ''}">${s.tete ? tete : ''}` +
-    `${cartouche}${titre}` +
-    `<table class="liste"><thead><tr>${tetes}</tr></thead><tbody>${corps}</tbody></table>` +
-    `${s.bilan ? htmlBilan(s.bilan) : ''}<div class="resume">${resume}</div>${htmlObservations(s.observations, langue)}</section>`
+    `${cartouche}${s.legendeUes ? htmlLegendeUes(s.legendeUes) : ''}${titre}` +
+    `<table class="liste"><thead>${tetes}</thead><tbody>${corps}</tbody></table>` +
+    `${s.bilan ? htmlBilan(s.bilan) : ''}${bilanSynthese}<div class="resume">${resume}</div>${htmlObservations(s.observations, langue)}</section>`
   );
 }
 

@@ -10,6 +10,9 @@ import {
   ParametresListeEpreuveSchema,
   ParametresFeuillePresenceSchema,
   ParametresPvFormationSchema,
+  ParametresPvSemestrielSchema,
+  ParametresPvAnnuelSchema,
+  MOTIFS_MANQUE_PV,
   ParametresCertificatScolariteSchema,
   ParametresNotesTdSchema,
   ParametresRecuPaiementSchema,
@@ -166,5 +169,20 @@ describe('contrats du centre des éditions (É-17)', () => {
       false,
     );
     expect(ParametresFeuillePresenceSchema.safeParse({ session: u, epreuve: u, autre: 1 }).success).toBe(false);
+  });
+
+  it('PV de synthèse (I3-05) : semestriel (formation et semestre), annuel et cycle (formation)', () => {
+    const u = '00000000-0000-4000-8000-000000000001';
+    for (const t of ['PV_SYNTHESE_SEMESTRIELLE', 'PV_SYNTHESE_GENERALE', 'PV_RECAPITULATIF_CYCLE'])
+      expect(TypeEditionDisponibleSchema.safeParse(t).success).toBe(true);
+    expect(ParametresPvSemestrielSchema.parse({ formation: u, semestre: '2' }).semestre).toBe(2);
+    expect(ParametresPvSemestrielSchema.safeParse({ annee: u, formation: u, semestre: 1 }).success).toBe(true);
+    expect(ParametresPvSemestrielSchema.safeParse({ formation: u }).success).toBe(false);
+    expect(ParametresPvSemestrielSchema.safeParse({ formation: u, semestre: 3 }).success).toBe(false);
+    expect(ParametresPvAnnuelSchema.safeParse({ formation: u }).success).toBe(true);
+    expect(ParametresPvAnnuelSchema.safeParse({ annee: u, formation: u }).success).toBe(true);
+    expect(ParametresPvAnnuelSchema.safeParse({ annee: u }).success).toBe(false);
+    expect(ParametresPvAnnuelSchema.safeParse({ formation: u, semestre: 1 }).success).toBe(false);
+    expect(MOTIFS_MANQUE_PV).toEqual(expect.arrayContaining(['SESSION_ABSENTE', 'SESSION_NON_DELIBEREE']));
   });
 });

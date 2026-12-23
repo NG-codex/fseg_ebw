@@ -27,11 +27,17 @@ export const NumeroAnonymatSchema = z
   .trim()
   .regex(/^\d{4}$/, 'erreurs.copie.numeroFormat');
 
+// RG-65 : calcul de la note finale de matière pour toute la session : PONDERE (pourcentages de la maquette, RG-02)
+// ou SIMPLE ((examen + TD) / 2, sans poids). Montré à ceux qui traitent les notes, jamais sur un PV.
+export const ModeCalculSchema = z.enum(['PONDERE', 'SIMPLE']);
+export type ModeCalcul = z.infer<typeof ModeCalculSchema>;
+
 // ── Sessions (É-13)
 export const SessionCreationSchema = z.object({
   anneeId: z.string().uuid(),
   semestre,
   type: z.enum(['NORMALE', 'RATTRAPAGE']).default('NORMALE'),
+  modeCalcul: ModeCalculSchema.default('PONDERE'),
 });
 export type SessionCreation = z.infer<typeof SessionCreationSchema>;
 
@@ -44,6 +50,7 @@ export const SessionSchema = z.object({
   semestre,
   type: z.enum(['NORMALE', 'RATTRAPAGE']),
   etat: EtatSessionSchema,
+  modeCalcul: ModeCalculSchema, // RG-65 (rattrapage : celui de la session normale)
   version: z.number().int(),
   // Frise d'É-13 : chaque état du cycle, avec la date et l'auteur de son dernier passage (null si pas atteint).
   frise: z.array(z.object({ etat: EtatSessionSchema, date: z.string().nullable(), par: z.string().nullable() })),
@@ -60,6 +67,15 @@ export const SessionSchema = z.object({
   actionsPermises: z.array(z.string()), // actions de la table des états permises dans l'état courant
 });
 export type Session = z.infer<typeof SessionSchema>;
+
+// POST /sessions/{id}/mode-calcul (F-76 E) : changement motivé du mode jusqu'à la publication ; recalcul immédiat si
+// la session a déjà été calculée (RG-65).
+export const ChangementModeCalculSchema = z.object({
+  modeCalcul: ModeCalculSchema,
+  motif: MotifSchema,
+  version: versionFacultative,
+});
+export type ChangementModeCalcul = z.infer<typeof ChangementModeCalculSchema>;
 
 // POST /sessions/{id}/controler et /renvoyer-saisie : une épreuve, ou toutes les épreuves de la session.
 export const ControleSessionSchema = z.object({ epreuveId: z.string().uuid().optional(), version: versionFacultative });

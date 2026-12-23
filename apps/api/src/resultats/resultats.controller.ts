@@ -3,9 +3,11 @@
 import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
 import {
   CalculSessionSchema,
+  ChangementModeCalculSchema,
   RattrapageCreationSchema,
   ResultatsRequeteSchema,
   ResultatsUeRequeteSchema,
+  type ChangementModeCalcul,
   type ResultatsMatiere,
   type ResultatsRequete,
   type ResultatsUe,
@@ -34,6 +36,16 @@ export class ResultatsController {
     @Body(corps(CalculSessionSchema)) d: z.infer<typeof CalculSessionSchema>,
   ): Promise<SuiviSession> {
     return this.calcul.calculer(id, d.version);
+  }
+
+  @Post(':id/mode-calcul')
+  @Droit('F-76', 'E')
+  @HttpCode(200)
+  changerModeCalcul(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(corps(ChangementModeCalculSchema)) d: ChangementModeCalcul,
+  ): Promise<Session> {
+    return this.calcul.changerModeCalcul(id, d);
   }
 
   @Get(':id/suivi')

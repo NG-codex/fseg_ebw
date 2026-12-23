@@ -106,7 +106,9 @@ export class SessionsService {
     let id: string;
     try {
       id = await this.prisma.client.$transaction(async (tx) => {
-        const s = await tx.session.create({ data: { anneeId: d.anneeId, semestre: d.semestre, type: d.type } });
+        const s = await tx.session.create({
+          data: { anneeId: d.anneeId, semestre: d.semestre, type: d.type, modeCalcul: d.modeCalcul },
+        });
         await tx.historiqueEtatSession.create({
           data: { sessionId: s.id, etatAvant: null, etat: s.etat, action: 'CREER', parId: this.auteur() },
         });
@@ -115,7 +117,13 @@ export class SessionsService {
           action: 'SESSION_CREEE',
           objet: 'Session',
           objetId: s.id,
-          nouvelleValeur: { anneeId: d.anneeId, semestre: d.semestre, type: d.type, epreuves },
+          nouvelleValeur: {
+            anneeId: d.anneeId,
+            semestre: d.semestre,
+            type: d.type,
+            modeCalcul: d.modeCalcul,
+            epreuves,
+          },
         });
         return s.id;
       });
@@ -351,6 +359,7 @@ export class SessionsService {
         semestre: s.semestre as 1 | 2,
         type: s.type,
         etat: s.etat,
+        modeCalcul: s.modeCalcul,
         version: s.version,
         frise: ORDRE_ETATS.map((etat, k) => {
           const dernier = k <= courant ? s.historique.findLast((h) => h.etat === etat) : undefined;

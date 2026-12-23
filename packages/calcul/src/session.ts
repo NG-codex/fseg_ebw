@@ -29,6 +29,7 @@ import type {
   InscriptionCalcul,
   LigneProgrammeCalcul,
   MatiereCalcul,
+  ModeCalcul,
   ReglesCalcul,
   ResultatCalcule,
   ResultatMatiere,
@@ -55,6 +56,7 @@ interface EtatMatiere {
   examenDelibere: Decimal | null; // décision NOTE_EXAMEN
   finaleForcee: Decimal | null; // décision MATIERE
   decisionId: string | null;
+  mode: ModeCalcul; // RG-65 : mode de calcul de la session
 }
 
 interface EtatUe {
@@ -117,6 +119,7 @@ function construireMatiere(
   recompose: boolean,
   r: ReglesCalcul,
   anomalies: Anomalie[],
+  mode: ModeCalcul,
 ): EtatMatiere {
   const etat: EtatMatiere = {
     ligne,
@@ -131,6 +134,7 @@ function construireMatiere(
     examenDelibere: null,
     finaleForcee: null,
     decisionId: null,
+    mode,
   };
   const signaler = (v: Verdict<Decimal>): v is Verdict<Decimal> & { ok: true } => {
     if (!v.ok)
@@ -171,7 +175,8 @@ function construireMatiere(
   }
   const valides = [signaler(examen), signaler(td), signaler(tpe)].every(Boolean);
   if (examen.ok) etat.examen = examen.valeur;
-  if (valides) etat.finale = calculerNoteFinale(m, { examen: etat.examen as Decimal, td: etat.td, tpe: etat.tpe }, r);
+  if (valides)
+    etat.finale = calculerNoteFinale(m, { examen: etat.examen as Decimal, td: etat.td, tpe: etat.tpe }, r, mode);
   return etat;
 }
 
@@ -194,7 +199,7 @@ function construireInscription(
     // RG-11 : la note SR remplace la note d'examen, même inférieure — A CONFIRMER (Q6-bis) ; absent au rattrapage :
     // ABSENT, sans note — A CONFIRMER (Q4-bis).
     const copie = recompose ? i.examensRattrapage?.[m.id] : i.examens[m.id];
-    lignes.push(construireMatiere(i, ligne, m, copie, recompose, r, anomalies));
+    lignes.push(construireMatiere(i, ligne, m, copie, recompose, r, anomalies, e.session.modeCalcul ?? 'PONDERE'));
   }
   const ues: EtatUe[] = [];
   for (const ue of e.ues) {
@@ -217,7 +222,7 @@ function noteMatiere(m: EtatMatiere, retenue: boolean, r: ReglesCalcul): Decimal
   if (!retenue) return m.finale;
   if (m.finaleForcee !== null) return m.finaleForcee;
   if (m.examenDelibere !== null)
-    return calculerNoteFinale(m.matiere, { examen: m.examenDelibere, td: m.td, tpe: m.tpe }, r);
+    return calculerNoteFinale(m.matiere, { examen: m.examenDelibere, td: m.td, tpe: m.tpe }, r, m.mode);
   return m.finale;
 }
 

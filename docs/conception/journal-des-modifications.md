@@ -13,6 +13,11 @@ Format d'une entrée :
 - Décision : DA-xx (si une décision d'architecture est prise ou modifiée).
 ```
 
+## 2026-12-23 — Textes manquants des anomalies du calcul sur le suivi de session (É-13)
+- Quoi : ajout, en français et en anglais, des textes des anomalies `MOYENNE_NON_CALCULEE` (moteur) et `SANS_COPIE` (service de calcul) sous `e13.calcul.codes` et `e13.calcul.detail` ; l'encadré « Anomalies détectées » affichait les clés brutes.
+- Pourquoi : défaut relevé par la vérification des interfaces du 23/12/2026 (compte du responsable des examens, session normale S1 calculée du jeu d'essai).
+- Sections du dossier mises à jour : aucune : détail d'implémentation (textes d'interface).
+
 ## 2026-12-23 — PV des notes : complétude, refus motivé, PV des notes de TD, droits (É-17, É-14 ; F-41, F-44 ; RG-63, RG-64)
 - Quoi : (1) **RG-63** : le PV des notes par matière ou par UE (`RESULTATS_MATIERE`) est refusé (409 `PV_INCOMPLET`) tant qu'une matière composée dans la session n'a pas sa saisie terminée, toutes ses copies notées et son anonymat levé, ou que les résultats ne sont pas calculés ; `params.manques` liste chaque manque (matière, motif, nombre de copies), affiché en liste sur É-17 (`ManquesPv`). (2) **RG-64** : nouveau type `PV_NOTES_TD` (énumération `TypeDocument`, migration `20261223300000_pv_notes_td`) : une matière, une UE ou une formation et un semestre, un PV par matière à TD, au style du PV des notes (en-tête, cartouche sur deux colonnes, tableau), PDF et Excel ; refusé tant que les notes de TD ne sont pas toutes saisies et validées (F-18). (3) **Droits** : `RESULTATS_MATIERE` et `PV_NOTES_TD` passent à la fonction F-41 « Éditer les PV » : E pour RE, GS, SJ, RF, L pour ENS (périmètre « matieres ») ; RF reçoit F-44 E ; le bouton « Imprimer » d'É-14 suit F-41 E. (4) Zone « Observations » en bas du PV, alimentée par `observationsPv`.
 - Pourquoi : décisions de l'utilisateur du 23/12/2026 (lot 4 : PV des notes).

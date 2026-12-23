@@ -1056,7 +1056,11 @@
         "REGLE_NON_DEFINIE_one": "rule not defined",
         "REGLE_NON_DEFINIE_other": "rules not defined",
         "EN_TETE_NON_RATTACHE_one": "{{count}} unmatched header",
-        "EN_TETE_NON_RATTACHE_other": "{{count}} unmatched headers"
+        "EN_TETE_NON_RATTACHE_other": "{{count}} unmatched headers",
+        "MOYENNE_NON_CALCULEE_one": "{{count}} semester average not calculated",
+        "MOYENNE_NON_CALCULEE_other": "{{count}} semester averages not calculated",
+        "SANS_COPIE_one": "{{count}} registered student without a script",
+        "SANS_COPIE_other": "{{count}} registered students without a script"
       },
       "detail": {
         "NOTE_MANQUANTE_one": "{{matiere}} ({{count}} script without an exam mark).",
@@ -1068,7 +1072,11 @@
         "REGLE_NON_DEFINIE_one": "Credit transfer and progression: rule awaiting the faculty's decision.",
         "REGLE_NON_DEFINIE_other": "Credit transfer and progression: rule awaiting the faculty's decision.",
         "EN_TETE_NON_RATTACHE_one": "{{matiere}} ({{count}} header with an unknown student number, ignored by the calculation).",
-        "EN_TETE_NON_RATTACHE_other": "{{matiere}} ({{count}} headers with an unknown student number, ignored by the calculation)."
+        "EN_TETE_NON_RATTACHE_other": "{{matiere}} ({{count}} headers with an unknown student number, ignored by the calculation).",
+        "MOYENNE_NON_CALCULEE_one": "{{count}} student without a semester average: one of their course units has a subject without a mark.",
+        "MOYENNE_NON_CALCULEE_other": "{{count}} students without a semester average: one of their course units has a subject without a mark.",
+        "SANS_COPIE_one": "{{matiere}} ({{count}} registered student without a script, counted absent).",
+        "SANS_COPIE_other": "{{matiere}} ({{count}} registered students without a script, counted absent)."
       }
     },
     "synthese": {

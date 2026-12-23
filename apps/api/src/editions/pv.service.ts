@@ -10,6 +10,7 @@ import { Decimal } from '@fseg/calcul';
 import { JeuReglesSchema } from '@fseg/contrats';
 import type { Prisma } from '../generated/prisma/client.js';
 import { erreurs } from '../commun/erreurs.js';
+import { manquesPvExamen, manquesPvTd, observationsPv, refusPvIncomplet } from './completude-pv.js';
 import { traduire, type Langue } from '../commun/i18n.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { nombre, nomComplet, pourcentage } from '../resultats/resultats.outils.js';
@@ -32,13 +33,21 @@ export interface ParametresPv {
   ue?: string;
 }
 
+// PV des notes de TD (PV_NOTES_TD, RG-64) : une matière, une UE, ou une formation et un semestre.
+export interface ParametresPvTd {
+  matiere?: string;
+  ue?: string;
+  formation?: string;
+  semestre?: number;
+}
+
 const ETATS_DEFINITIFS = new Set(['DELIBEREE', 'PUBLIEE', 'VERROUILLEE']);
 
 const MATIERE_PV = {
   ue: {
     include: {
       matieres: { select: { id: true }, orderBy: { code: 'asc' } },
-      formation: { include: { niveau: { include: { cycle: true } }, filiere: true, specialite: true } },
+      formation: { include: { annee: true, niveau: { include: { cycle: true } }, filiere: true, specialite: true } },
     },
   },
   affectations: { where: { role: 'RESPONSABLE', statut: 'VALIDEE' }, include: { enseignant: true } },
@@ -60,14 +69,21 @@ export class PvService {
     private readonly listes: ListesService,
   ) {}
 
-  // Contrôles à la demande (POST /editions) : session calculée, matières du semestre, définitif après délibération
-  // ou publication (provisoire sinon, avec le sigle de la faculté en filigrane, partie 50).
-  async verifierDemande(p: ParametresPv, definitive: boolean): Promise<void> {
+  // Contrôles à la demande (POST /editions) : matières du semestre, PV complet (RG-63 : notes saisies, anonymat levé,
+  // résultats calculés ; sinon 409 PV_INCOMPLET avec ce qui manque), définitif après délibération ou publication
+  // (provisoire sinon, avec le sigle de la faculté en filigrane, partie 50).
+  async verifierDemande(p: ParametresPv, definitive: boolean, langue: Langue): Promise<void> {
     const s = await this.resultats.session(p.session);
-    if (!(await this.resultats.derniereExecution(s.id))) throw erreurs.regleMetier('erreurs.resultats.nonCalcule');
-    await this.matieres(p, s);
+    const matieres = await this.matieres(p, s);
+    const calculee = (await this.resultats.derniereExecution(s.id)) !== null;
+    refusPvIncomplet(await manquesPvExamen(this.prisma.client, s, calculee, matieres, langue));
     if (definitive && !ETATS_DEFINITIFS.has(s.etat))
       throw erreurs.regleMetier('erreurs.editions.pvDefinitif', undefined, 'definitive');
+  }
+
+  // PV des notes de TD (RG-64) : notes de TD saisies et validées par le responsable des examens pour chaque matière.
+  async verifierDemandeTd(p: ParametresPvTd, langue: Langue): Promise<void> {
+    refusPvIncomplet(await manquesPvTd(this.prisma.client, await this.matieresTd(p), langue));
   }
 
   async construire(
@@ -265,6 +281,12 @@ export class PvService {
       // moyennes de la matière des étudiants du niveau notés, répartition par tranches (RG-28).
       derniere.bilan = this.bilan(stat, principales, langue);
       derniere.imprimes = nonPublies;
+      derniere.observations = observationsPv(
+        await this.prisma.client.epreuve.findMany({
+          where: { sessionId: s.id, codeMatiere: m.code },
+          select: { codeMatiere: true, motifLevee: true, alertesLevee: true },
+        }),
+      );
       sections.push({
         titre: t('editions.pv.repartition'),
         feuille: t('editions.pv.feuilleTranches', { code: m.code }),
@@ -300,7 +322,150 @@ export class PvService {
     };
   }
 
+  // PV des notes de TD (RG-64) : un PV par matière à TD, chacun sur une nouvelle page, au style du PV des notes
+  // (en-tête, cartouche sur deux colonnes, tableau) ; notes de TD en vigueur (dernière version) des inscrits qui
+  // suivent la matière. Ni anonymat ni session : les notes de TD sont nominatives.
+  async construireTd(p: ParametresPvTd, langue: Langue, o: { maintenant: Date }): Promise<DocumentListe> {
+    const t = (cle: string, params?: Record<string, unknown>) => traduire(cle, langue, params);
+    const matieres = await this.matieresTd(p);
+    refusPvIncomplet(await manquesPvTd(this.prisma.client, matieres, langue));
+    const etiquette = (cle: string) => t('editions.cartouche.etiquette', { libelle: t(`editions.cartouche.${cle}`) });
+    const sections: DocumentListe['sections'] = [];
+    for (const [k, m] of matieres.entries()) {
+      const f = m.ue.formation;
+      const parcours = f.specialite ?? f.filiere;
+      const responsable = this.responsable(m, o.maintenant) ?? t('editions.pv.sansResponsable');
+      const credits = (n: string | null) =>
+        t(n === '1' ? 'editions.pv.credits.un' : 'editions.pv.credits.plusieurs', { n });
+      const ponderation = t('editions.pv.ponderation', { ee: m.poidsEe, td: m.poidsTd });
+      const rang = m.ue.matieres.findIndex((x) => x.id === m.id) + 1;
+      const inscriptions = await this.prisma.client.inscription.findMany({
+        where: { programme: { some: { matiereId: m.id, annulee: false, dispensee: false } } },
+        include: { etudiant: true, notesTd: { where: { matiereId: m.id }, orderBy: { version: 'desc' }, take: 1 } },
+        orderBy: [{ etudiant: { noms: 'asc' } }, { etudiant: { prenoms: 'asc' } }, { etudiant: { matricule: 'asc' } }],
+      });
+      const notees = inscriptions.filter((i) => i.notesTd[0]?.total != null).length;
+      const colNote = (cle: string): Colonne => ({
+        ...this.col(cle, langue, 'note', '72px'),
+        vide: '—',
+        deuxChiffres: true,
+      });
+      sections.push({
+        feuille: m.code,
+        nouvellePage: k > 0,
+        tete: true,
+        cartouche: [
+          { libelle: etiquette('anneeAcademique'), valeur: f.annee.libelle },
+          { libelle: etiquette('semestre'), valeur: t('editions.pv.semestre', { semestre: m.ue.semestre }) },
+          { libelle: etiquette('niveau'), valeur: intitule(f.niveau, langue) },
+          { libelle: etiquette('specialite'), valeur: intitule(parcours, langue) },
+          { libelle: etiquette('ue'), valeur: `${m.ue.code} ${intituleM(m.ue, langue)}` },
+          { libelle: etiquette('matiere'), valeur: `${m.code} ${intituleM(m, langue)}` },
+          { libelle: etiquette('enseignant'), valeur: responsable },
+        ],
+        cartoucheColonnes: {
+          gauche: [
+            {
+              parties: [{ libelle: etiquette('cycle'), valeur: majuscules(intitule(f.niveau.cycle, langue), langue) }],
+            },
+            { parties: [{ libelle: etiquette('niveau'), valeur: f.niveau.code.replace(/\D/g, '') || f.niveau.code }] },
+            {
+              parties: [
+                {
+                  libelle: etiquette('specialite'),
+                  valeur: `${majuscules(intitule(parcours, langue), langue)} (${parcours.code})`,
+                },
+              ],
+            },
+            {
+              parties: [
+                { libelle: etiquette('semestre'), valeur: String(m.ue.semestre) },
+                { libelle: etiquette('anneeAcademique'), valeur: f.annee.libelle },
+              ],
+            },
+          ],
+          droite: [
+            {
+              style: 'titre',
+              parties: [
+                {
+                  libelle: etiquette('matiere'),
+                  valeur: t('editions.pv.matiereTitre', {
+                    code: m.code,
+                    intitule: majuscules(intituleM(m, langue), langue),
+                    credits: credits(nombre(m.credits)),
+                    ponderation,
+                  }),
+                },
+              ],
+            },
+            {
+              style: 'secondaire',
+              parties: [
+                {
+                  libelle: etiquette('ue'),
+                  valeur: t('editions.pv.ueLigne', {
+                    code: m.ue.code,
+                    intitule: majuscules(intituleM(m.ue, langue), langue),
+                    credits: credits(nombre(m.ue.credits)),
+                    rang,
+                    total: m.ue.matieres.length,
+                  }),
+                },
+              ],
+            },
+            { style: 'espace', parties: [{ libelle: etiquette('enseignant'), valeur: responsable }] },
+          ],
+        },
+        colonnes: [
+          this.col('numero', langue, 'nombre', '36px'),
+          this.col('matricule', langue, 'texte', '96px'),
+          { ...this.col('nomsPrenoms', langue), classe: 'moyen' },
+          colNote('presenceParticipation'),
+          colNote('controleContinu'),
+          { ...colNote('totalTd'), classe: 'gras' },
+        ],
+        lignes: inscriptions.map((i, n) => {
+          const td = i.notesTd[0];
+          return [
+            n + 1,
+            i.etudiant.matricule,
+            `${i.etudiant.noms} ${i.etudiant.prenoms}`.trim(),
+            num(td?.presenceParticipation ?? null),
+            num(td?.controleContinu ?? null),
+            num(td?.total ?? null),
+          ];
+        }),
+        resume: [t('editions.effectif', { n: inscriptions.length }), t('editions.resume.notees', { n: notees })],
+      });
+    }
+    return {
+      titre: t('editions.titres.PV_NOTES_TD'),
+      libelleType: t('editions.pv.libellePiedTd'),
+      cartouche: [],
+      dateEdition: t('editions.editionDu', { date: formatDate(o.maintenant) }),
+      sections,
+    };
+  }
+
   // ── interne
+
+  // Matières à TD du PV des notes de TD : la matière, celles de l'UE, ou celles du semestre de la formation.
+  private async matieresTd(p: ParametresPvTd): Promise<MatierePv[]> {
+    const matieres = await this.prisma.client.matiere.findMany({
+      where: p.matiere
+        ? { id: p.matiere }
+        : p.ue
+          ? { ueId: p.ue }
+          : { ue: { formationId: p.formation, semestre: p.semestre } },
+      include: MATIERE_PV,
+      orderBy: { code: 'asc' },
+    });
+    if (!matieres.length) throw erreurs.introuvable({ objet: p.matiere ? 'Matiere' : p.ue ? 'Ue' : 'Formation' });
+    const avecTd = matieres.filter((m) => m.poidsTd > 0);
+    if (!avecTd.length) throw erreurs.regleMetier('erreurs.editions.pvTdSansTd', undefined, 'matiere');
+    return avecTd;
+  }
 
   // Matières du PV : la matière demandée, ou celles de l'UE par code ; toujours du semestre et de l'année de la session.
   private async matieres(p: ParametresPv, s: { anneeId: string; semestre: number }): Promise<MatierePv[]> {

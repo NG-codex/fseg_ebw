@@ -49,6 +49,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 | Version | Date | Auteur | Objet |
 | --- | --- | --- | --- |
 | 0.80 | 23/12/2026 | Équipe de développement | Mode de calcul de la note finale choisi par session (RG-65) : pondéré (maquette) ou moyenne simple, changement motivé avec recalcul jusqu'à la publication, affichage sur les écrans de traitement des notes (DA-62) |
+| 0.79 | 23/12/2026 | Équipe de développement | PV des notes : refus motivé tant que les notes, la levée de l'anonymat ou le calcul manquent (RG-63, 409 `PV_INCOMPLET`) ; PV des notes de TD par matière, UE ou formation (RG-64) ; PV tirés par RE, GS, SJ et RF (F-41) ; zone « Observations » |
 | 0.78 | 23/12/2026 | Équipe de développement | Demande de moratoire (RG-61, provisoire) : référence automatique `<sigle>-MOR-AAAA-NNNN`, pièces cochées dans une liste paramétrée par la scolarité (F-80), montant à atteindre, échéance et session couverte ; validation ou refus motivés par le responsable de la faculté, jamais par l'auteur ; seuil de levée des retenues tiré du montant de la demande |
 | 0.77 | 23/12/2026 | Équipe de développement | Circuit de validation des saisies d'examen : émargés avant les en-têtes (RG-59), écarts en alertes (RG-56), renvoi par opérateur et levée d'anonymat motivée conservée sur l'épreuve (RG-60, DA-56) |
 | 0.76 | 23/12/2026 | Équipe de développement | Fiche étudiant en grande fenêtre (DA-55) : onglets Moratoires, Requêtes, Documents édités et Autorisations à composer, « Précédent » et « Suivant », ouverture depuis É-07, É-14 et É-25 ; routes `GET /etudiants/{id}/requetes`, `GET /moratoires?etudiant=`, `GET /editions?etudiant=` |
@@ -640,6 +641,8 @@ La préinscription étant désormais gérée dans l'application (É-23), l'impor
 - date d'édition, référence de l'exécution de calcul, version d'en-tête, pagination « page x sur y », zones de signature.
 
 Le détail par type de PV figure dans le cahier d'analyse (chapitre 9, exigences d'édition).
+
+**Complétude des PV des notes (23/12/2026, RG-63, RG-64)** : le PV des notes par matière ou par UE (`RESULTATS_MATIERE`) est refusé tant qu'une de ses matières n'a pas toutes ses notes d'examen saisies et son anonymat levé, ou que les résultats de la session ne sont pas calculés ; le PV des notes de TD (`PV_NOTES_TD`, par matière, par UE ou par formation et semestre, au style du PV des notes) l'est tant que les notes de TD ne sont pas toutes saisies et validées par le responsable des examens. Le refus (409 `PV_INCOMPLET`) porte la liste de ce qui manque (`params.manques`), affichée sur É-17 (`ManquesPv`). Les PV se tirent au droit F-41 E (RE, GS, SJ, RF) et F-44 E ; l'enseignant les lit pour ses matières (F-41 L, périmètre « matieres »). Une zone « Observations » en bas du PV porte le motif d'une levée d'anonymat faite malgré une alerte : elle est alimentée par la seule fonction `observationsPv` (`apps/api/src/editions/completude-pv.ts`), qui lit `motifLevee` et `alertesLevee` de l'épreuve (RG-60).
 
 ## 11. Interfaces utilisateur
 

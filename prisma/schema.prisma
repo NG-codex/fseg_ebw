@@ -1199,6 +1199,8 @@ model ListeJury {
 
 model Requete {
   id                String        @id @default(uuid())
+  numero            String?       @unique // REQ-AAAA-NNNN, attribué à l'enregistrement (É-16)
+  version           Int           @default(1)
   inscriptionId     String        @map("inscription_id")
   inscription       Inscription   @relation(fields: [inscriptionId], references: [id])
   sessionId         String        @map("session_id")

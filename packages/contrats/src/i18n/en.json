@@ -3,6 +3,11 @@
     "titre": "FSEG Academic Management"
   },
   "erreurs": {
+    "requete": {
+      "dejaTraitee": "This request has already been processed.",
+      "horsDelai": "The deadline for requests on this session expired on {{date}}.",
+      "autreAnnee": "The selected enrolment does not belong to the year of the session."
+    },
     "jeuRegles": {
       "decimalInvalide": "Enter a positive number with at most two decimal places.",
       "noteHorsBareme": "A mark must be between 0 and 20.",

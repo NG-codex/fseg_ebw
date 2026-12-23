@@ -598,7 +598,7 @@ L'interface et le serveur communiquent uniquement par une API REST en JSON, docu
 | `/etablissement`, `/etablissement/versions`, `/etablissement/logos`, `/etablissement/apercu`, `/etablissement/apercu/rendu`, `/etablissement/entete-public` | Version en vigueur, brouillons, soumission, validation, logos, données de l'aperçu et aperçu rendu (PNG ou PDF) ; en-tête de la page de connexion sans connexion | GS ; RF valide ; RE en lecture |
 | `/journal` | Consultation filtrée | ADM, RF ; RE pour les examens |
 | `/referentiel/cycles`, `/niveaux`, `/filieres`, `/specialites` | Listes du référentiel (intitulés français et anglais) pour les listes déroulantes | Tout compte connecté |
-| `/tableau-de-bord` | Cartes « À faire » calculées par le serveur, chacune attachée à un droit (DA-49) ; sessions de l'année ; indicateurs clés | Tout compte connecté ; contenu selon ses droits |
+| `/tableau-de-bord` | Cartes « À faire » calculées par le serveur, chacune attachée à un droit (DA-49) ; sessions de l'année ; indicateurs clés ; « à qui le tour » : étape de chaque épreuve en cours du circuit des examens et droit attendu (DA-72) | Tout compte connecté ; contenu selon ses droits |
 
 ## 9. Sécurité et traçabilité
 
@@ -694,7 +694,7 @@ Les écrans sont conçus pour du personnel non informaticien qui saisit beaucoup
 | N° | Écran | Profils | Fonctions |
 | --- | --- | --- | --- |
 | É-01 | Connexion | Tous | F-52 |
-| É-02 | Tableau de bord | Tous, contenu selon les droits (DA-49) | — |
+| É-02 | Tableau de bord, dont « À qui le tour » dans le circuit des examens (DA-72) | Tous, contenu selon les droits (DA-49) | — |
 | É-03 | Maquette de l'année : formations, UE, matières | GS | F-01 à F-04, F-06 |
 | É-04 | Règles d'évaluation de l'année | GS, RE | F-05 |
 | É-05 | Assistant d'import (dépôt, aperçu, validation) | GS, OSE | F-06, F-07, F-08, F-17 |
@@ -890,6 +890,7 @@ Scripts racine : `pnpm dev` (API et interface), `pnpm build`, `pnpm test`, `pnpm
 | DA-66 | Notifications dans l'application (circuit OSE / OSN / RE) : table `notification` (destinataire = un compte ou un droit F-xx au niveau donné, type, clé i18n et paramètres, lien, auteur) et `notification_lecture` (lu par compte, jamais supprimée). Créées dans la transaction de l'événement (fin de saisie des en-têtes ou des notes : droit F-25 V ; renvoi en saisie : le compte renvoyé et l'autre opérateur, à défaut les droits F-20 E ou F-23 E ; levée d'anonymat : les deux opérateurs). Un droit se résout à la lecture par les profils actifs du compte (invariant 11) ; l'auteur ne reçoit pas sa propre notification. Le message ne porte que le code de la matière et le motif saisi par le responsable des examens, jamais l'identité d'un étudiant (invariant 3). Cloche de l'en-tête interrogée toutes les minutes ; pas de courriel ni de poussée serveur. |
 | DA-67 | Verrouillage et réouverture (RG-26) : acquis `CALCUL` créés par `VerrouillageService` depuis `acquisACreer` de la dernière exécution, dans la transaction du passage à « Verrouillée », reliés à leur résultat (`resultatId`), sans doublon actif (idempotence) ; la réouverture (« Verrouillée » → « Délibérée », F-36 V) annule les acquis `CALCUL` de la session avec son motif (invariant 12 : jamais supprimés), le verrouillage suivant les recrée depuis le dernier calcul. Aucune migration (`annule` et `motifAnnulation` existaient). | Proposée | 23/12/2026 |
 | DA-68 | Onglet « Notes et résultats » de la fiche étudiant servi par une route de lecture dédiée (`GET /etudiants/{id}/resultats`, F-60 L, service `FicheResultatsService`) qui lit les résultats de la dernière exécution de chaque session sans rien recalculer (invariant 6), ne sert une note d'examen qu'après la levée d'anonymat de son épreuve (invariant 3) et traite la fiche comme une consultation interne pour RG-30 : retenue signalée, résultats servis seulement avec le droit de suivre les retenues (F-62 L) ; historique de la fiche (blocages F-69, corrections F-65) lu dans les tables `blocage_etudiant` et `correction_identite` et ajouté à `GET /etudiants/{id}` selon le droit (null sinon) | Proposée | 23/12/2026 |
+| DA-72 | « À qui le tour » au tableau de bord (É-02, décision de l'utilisateur du 23/12/2026) : bloc `aQuiLeTour` de `GET /tableau-de-bord`, pas de route nouvelle ; l'étape de chaque épreuve en cours vient d'une seule fonction pure (`positionCircuit`, `evaluations/circuit.regles.ts`) dans l'ordre émargés, en-têtes, notes, contrôle et pointages, levée ; le rôle attendu est le droit de l'action qui fait avancer l'étape, lu dans la table des états de la session (`sessions.etats.ts`), jamais un code de profil (invariant 11) ; l'interface l'écrit en profils par les libellés servis (`roles`, tirés de `habilitations.yaml`) ; le renvoi se lit dans le journal d'audit (lecture seule), sans colonne nouvelle ni migration ; servi au compte qui a un droit du circuit, sans copie ni identité (invariant 3) | Proposée | 23/12/2026 |
 
 **Fiches détaillées des décisions structurantes**
 

@@ -1720,7 +1720,33 @@
       "restants_one": "{{count}} inscrit n'a pas payé le semestre 1.",
       "restants_other": "{{count}} inscrits n'ont pas payé le semestre 1."
     },
-    "imprimer": "Imprimer le tableau de bord"
+    "imprimer": "Imprimer le tableau de bord",
+    "tour": {
+      "titre": "À qui le tour",
+      "pourVous_one": "{{count}} épreuve pour vous",
+      "pourVous_other": "{{count}} épreuves pour vous",
+      "enCours_one": "{{count}} épreuve en cours",
+      "enCours_other": "{{count}} épreuves en cours",
+      "aucune": "Aucune épreuve en cours dans les sessions ouvertes.",
+      "rienPourVous": "Aucune épreuve ne vous attend pour l'instant.",
+      "listeMiennes": "Épreuves qui vous attendent",
+      "listeAutres": "Autres épreuves en cours",
+      "voirAutres_one": "Voir l'autre épreuve en cours ({{count}})",
+      "voirAutres_other": "Voir les autres épreuves en cours ({{count}})",
+      "masquerAutres_one": "Masquer l'autre épreuve en cours",
+      "masquerAutres_other": "Masquer les autres épreuves en cours",
+      "attente": "{{etape}} - {{role}}",
+      "droit": "droit {{fonction}} ({{niveau}})",
+      "renvoi": "Renvoyée en saisie",
+      "ouvrirEpreuve": "Ouvrir : {{epreuve}}, {{attente}}",
+      "etapes": {
+        "EMARGES": "En attente du nombre d'émargés",
+        "EN_TETES": "En attente des en-têtes",
+        "NOTES": "En attente des notes",
+        "CONTROLE": "En attente du contrôle",
+        "LEVEE": "En attente de la levée d'anonymat"
+      }
+    }
   },
   "apercu": {
     "badge": "Aperçu des écrans",

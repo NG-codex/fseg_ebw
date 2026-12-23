@@ -221,7 +221,7 @@ Les fiches qui suivent complètent les huit précédentes pour couvrir tous les 
 1. L'utilisateur saisit son identifiant et son mot de passe, choisit la langue (français ou anglais).
 2. L'application vérifie le compte, le mot de passe et le statut ; elle remet à zéro le compteur d'échecs et journalise la connexion (date, poste).
 3. Si le compte a plusieurs profils, l'utilisateur choisit celui avec lequel il travaille ; le menu ne montre que les fonctions de ce profil.
-4. L'application affiche le tableau de bord du profil (É-02) ; pour RF, le tableau de bord de pilotage (É-26).
+4. L'application affiche le tableau de bord du profil (É-02) ; pour RF, le tableau de bord de pilotage (É-26). Un compte du circuit des examens y voit d'abord « À qui le tour » : les épreuves qui attendent son rôle (émargés et en-têtes, notes, contrôle ou levée de l'anonymat), avec l'étape et le rôle attendu de chaque épreuve en cours (décision du 23/12/2026).
 
 **Variantes**
 

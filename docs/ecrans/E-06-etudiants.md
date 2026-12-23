@@ -46,6 +46,7 @@ Interface branchée sur `GET/PATCH /etudiants`, `POST /etudiants/secours` et `PO
 
 - **Liste** :
   - Elle filtre par spécialité ; le choix « tronc commun » envoie `specialite=-`. Le serveur n'offre pas de filtre par filière.
+  - Sans droit de lecture des formations (F-02 L : secrétaire du jury, enseignant), aucun appel à `GET /formations` (il serait refusé) : les niveaux viennent du référentiel commun (`GET /referentiel/niveaux`, tout compte connecté) et le filtre par spécialité est masqué. Sans droit de lecture des années (F-01 L), le sélecteur d'année montre l'année ouverte servie par le tableau de bord, en lecture seule. Le sélecteur d'année porte un libellé visible « Année » (23/12/2026).
   - La colonne de paiement s'affiche quand le serveur la renvoie (F-14) : « À jour », ou le reste dû (« Reste 25 000 FCFA ») avec, au survol, « Payé 25 000 FCFA sur 50 000 FCFA ». La liste garde ses lignes, estompées, pendant le chargement de la page suivante ou d'une recherche.
   - L'âge est calculé par le serveur.
 - **Fiche** :

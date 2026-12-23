@@ -46,7 +46,7 @@
       "DERNIER_ADMINISTRATEUR": "Not possible on the last active administrator: the application would be left without an administrator.",
       "PROPRE_COMPTE": "Not possible on your own account.",
       "SEPARATION_ANONYMAT": "You entered the script headers of this exam (or viewed its anonymity number – student correspondence): you cannot enter or view its marks before anonymity is lifted, and vice versa.",
-      "SAISIE_INCOMPLETE": "The check cannot be done: some exams are incomplete (entry not finished, scripts without a mark, number present not entered or different from the number of scripts).",
+      "SAISIE_INCOMPLETE": "The check cannot be done: some exams are incomplete (entry not finished, scripts without a mark, number of signatures not entered or different from the number of scripts).",
       "CONTROLE_MANQUANT": "Anonymity cannot be lifted: some exams do not have both checks (associations and marks).",
       "MATIERE_ACQUISE": "The student has already passed this course: no new script can be recorded.",
       "CALCUL_IMPOSSIBLE": "Calculation impossible: {{n}} blocking issue(s), including {{notesManquantes}} missing mark(s). Correct them and run the calculation again; nothing was saved.",
@@ -269,14 +269,14 @@
       "referenceFiche": "Enter the reference of the teacher's mark sheet.",
       "controlee": "The exam has been checked: entry is closed. Corrections go through the head of examinations.",
       "nonControlee": "No checked exam to send back to entry.",
-      "presentsNonSaisis": "Enter the number of candidates present from the attendance sheet before finishing the entry.",
-      "ecartPresentsCopies": "The number of scripts ({{copies}}) does not match the number present ({{presents}}): difference of {{ecart}}. Check the entered headers or the number present.",
+      "presentsNonSaisis": "Enter the number of signatures from the attendance sheet before finishing the entry.",
+      "ecartPresentsCopies": "The number of scripts ({{copies}}) does not match the number of signatures ({{presents}}): difference of {{ecart}}. Check the entered headers or the number of signatures.",
       "incompletude": {
         "EN_TETES_NON_TERMINES": "Header entry not finished",
         "NOTES_NON_TERMINEES": "Mark entry not finished",
         "COPIES_SANS_NOTE": "Scripts without a mark",
-        "PRESENTS_NON_SAISIS": "Number present not entered",
-        "ECART_PRESENTS_COPIES": "Difference between the number present and the number of scripts"
+        "PRESENTS_NON_SAISIS": "Number of signatures not entered",
+        "ECART_PRESENTS_COPIES": "Difference between the number of signatures and the number of scripts"
       },
       "presentsAvantEnTete": "First enter the number of signatures on the attendance sheet: no header is accepted before that.",
       "presentsValides": "The entry is validated: the number of signatures can no longer be changed. Ask the head of examinations to send the entry back to you.",
@@ -1007,6 +1007,13 @@
       "aVenir": "This action is not yet available in the application."
     },
     "completude": {
+      "generer": {
+        "action": "Generate the exams",
+        "raisonEtat": "Exams can be generated while the session is open or being entered.",
+        "creees_one": "{{count}} exam created from the programmes.",
+        "creees_other": "{{count}} exams created from the programmes.",
+        "aucune": "No exam to create: every exam of the programmes already exists."
+      },
       "titre": "Completeness",
       "aria": "Completeness by exam",
       "compte_one": "{{count}} exam shown · {{taux}} entered",
@@ -3331,15 +3338,16 @@
       "compteurs": "Headers entered: {{saisis}} of {{inscrits}} registered; still to enter: {{restants}}."
     },
     "presents": {
-      "puce": "Copies {{copies}} / present {{presents}}",
-      "puceEcart": "Copies {{copies}} / present {{presents}} (gap {{ecart}})",
-      "puceNonSaisi": "Copies {{copies}} / present: not entered",
+      "puce": "Copies {{copies}} / signatures {{presents}}",
+      "puceEcart": "Copies {{copies}} / signatures {{presents}} (gap {{ecart}})",
+      "puceNonSaisi": "Copies {{copies}} / signatures: not entered",
       "imprimerFeuille": "Print the attendance sheet",
       "feuilleTelechargee": "Attendance sheet downloaded.",
       "feuilleEnPreparation": "The attendance sheet is being prepared: you will find it in the documents centre.",
       "raisons": {
-        "nonSaisis": "First enter the number of students present read on the attendance sheet.",
-        "ecart": "The number of copies ({{copies}}) does not match the number of students present ({{presents}}): correct the headers or the number present."
+        "nonSaisis": "First enter the number of signatures read on the attendance sheet.",
+        "ecart": "The number of copies ({{copies}}) does not match the number of signatures ({{presents}}): correct the headers or the number of signatures.",
+        "valide": "Entry validated: the number of signatures can no longer be changed. The head of examinations can send the entry back to you."
       },
       "avantEnTetes": "First enter the number of signatures on the attendance sheet: header entry opens afterwards."
     },
@@ -3349,7 +3357,7 @@
       "lignes": {
         "inscrits": "Registered",
         "solvables": "Cleared",
-        "presents": "Present",
+        "presents": "Signatures",
         "copies": "Scripts",
         "enTetes": "Linked headers"
       },
@@ -3357,7 +3365,7 @@
         "inscrits": "expected at the exam",
         "solvables": "authorised to sit; at most the registered students",
         "presents": "counted in the room; at most the cleared students",
-        "copies": "headers entered; at most the students present",
+        "copies": "headers entered; at most the number of signatures",
         "enTetes": "scripts whose student is known; as many as scripts"
       },
       "aSaisir": "to be entered",
@@ -3368,22 +3376,22 @@
       },
       "bilan": {
         "CONFORME": "All consistent",
-        "EN_ATTENTE": "Attendance to enter",
+        "EN_ATTENTE": "Signatures to enter",
         "alertes_one": "{{count}} alert",
         "alertes_other": "{{count}} alerts"
       },
       "alertes": {
         "SOLVABLES_INSCRITS": "{{solvables}} cleared students for {{inscrits}} registered: this cannot be. Report this anomaly to the administrator of the application.",
-        "PRESENTS_SOLVABLES_one": "{{presents}} present for {{solvables}} cleared students: one too many. A student who is not authorised to sit was in the room (the script is accepted, the results are withheld), or the number of students present must be checked on the attendance sheet.",
-        "PRESENTS_SOLVABLES_other": "{{presents}} present for {{solvables}} cleared students: {{count}} too many. Students who are not authorised to sit were in the room (their scripts are accepted, their results are withheld), or the number of students present must be checked on the attendance sheet.",
-        "COPIES_PRESENTS_one": "{{copies}} scripts for {{presents}} students present: one script too many. A header was entered twice or by mistake: the examinations officer cancels it, with a reason. Otherwise the number of students present must be corrected.",
-        "COPIES_PRESENTS_other": "{{copies}} scripts for {{presents}} students present: {{count}} scripts too many. Headers were entered twice or by mistake: the examinations officer cancels them, with a reason. Otherwise the number of students present must be corrected.",
+        "PRESENTS_SOLVABLES_one": "{{presents}} signatures for {{solvables}} cleared students: one too many. A student who is not authorised to sit was in the room (the script is accepted, the results are withheld), or the number of signatures must be checked on the attendance sheet.",
+        "PRESENTS_SOLVABLES_other": "{{presents}} signatures for {{solvables}} cleared students: {{count}} too many. Students who are not authorised to sit were in the room (their scripts are accepted, their results are withheld), or the number of signatures must be checked on the attendance sheet.",
+        "COPIES_PRESENTS_one": "{{copies}} scripts for {{presents}} signatures: one script too many. A header was entered twice or by mistake: the examinations officer cancels it, with a reason. Otherwise the number of signatures must be corrected.",
+        "COPIES_PRESENTS_other": "{{copies}} scripts for {{presents}} signatures: {{count}} scripts too many. Headers were entered twice or by mistake: the examinations officer cancels them, with a reason. Otherwise the number of signatures must be corrected.",
         "EN_TETES_COPIES_one": "One script is linked to no student: the student ID written on its header is unknown.",
         "EN_TETES_COPIES_other": "{{count}} scripts are linked to no student: the student ID written on their header is unknown."
       },
-      "attentePresents": "The number of students present has not been entered yet: it cannot be compared with the cleared students or with the scripts.",
-      "restants_one": "According to the number of students present, one header is still to be entered.",
-      "restants_other": "According to the number of students present, {{count}} headers are still to be entered.",
+      "attentePresents": "The number of signatures has not been entered yet: it cannot be compared with the cleared students or with the scripts.",
+      "restants_one": "According to the number of signatures, one header is still to be entered.",
+      "restants_other": "According to the number of signatures, {{count}} headers are still to be entered.",
       "suites": {
         "proposition": "Suggestion",
         "aTrancher": "To be decided by the examinations officer",
@@ -3396,28 +3404,27 @@
         "arbitrage": "Scripts without a student: {{copies}}. Expected students without a header: {{candidats}}. The application cannot tell which student each script belongs to: the examinations officer decides, from the scripts and the attendance sheet.",
         "sansCandidatCopie_one": "One script has no student although every expected student already has a header: it comes from a student who is not expected at this exam, or from a header entered twice.",
         "sansCandidatCopie_other": "{{count}} scripts have no student although every expected student already has a header: they come from students who are not expected at this exam, or from headers entered twice.",
-        "sansCandidatEnTete_one": "According to the number of students present, one header is still to be entered, although every expected student already has one: a student who is not expected at this exam sat it, or the number of students present must be checked.",
-        "sansCandidatEnTete_other": "According to the number of students present, {{count}} headers are still to be entered, although every expected student already has one: students who are not expected at this exam sat it, or the number of students present must be checked."
+        "sansCandidatEnTete_one": "According to the number of signatures, one header is still to be entered, although every expected student already has one: a student who is not expected at this exam sat it, or the number of signatures must be checked.",
+        "sansCandidatEnTete_other": "According to the number of signatures, {{count}} headers are still to be entered, although every expected student already has one: students who are not expected at this exam sat it, or the number of signatures must be checked."
       },
       "actions": {
         "rattacher_one": "Link the script",
         "rattacher_other": "Link the {{count}} scripts",
         "voirSansEnTete_one": "See the student without a header",
         "voirSansEnTete_other": "See the {{count}} students without a header",
-        "saisirPresents": "Enter the number of students present",
-        "modifierPresents": "Change the number of students present"
+        "saisirPresents": "Enter the number of signatures",
+        "modifierPresents": "Change the number of signatures"
       },
       "presents": {
-        "trace": "Attendance entered on {{date}} by {{nom}}.",
-        "traceReference": "Attendance entered on {{date}} by {{nom}} (reference: {{reference}}).",
-        "titre": "Number of students present for {{code}}",
-        "texte": "Copy the number of students present from the attendance sheet or the invigilation report. It is compared with the number of cleared students and with the number of scripts; \"Finish entry\" requires as many scripts as students present.",
-        "rouvre": "Header entry for this exam is finished: changing this number reopens it and clears the check of the links.",
-        "nombre": "Number of students present",
+        "trace": "Signatures entered on {{date}} by {{nom}}.",
+        "traceReference": "Signatures entered on {{date}} by {{nom}} (reference: {{reference}}).",
+        "titre": "Number of signatures for {{code}}",
+        "texte": "Copy the number of signatures from the attendance sheet or the invigilation report. It is compared with the number of cleared students and with the number of scripts; \"Finish entry\" requires as many scripts as signatures.",
+        "nombre": "Number of signatures",
         "reference": "Reference of the attendance sheet or of the report (optional)",
-        "erreurNombre": "Enter the number of students present (a whole number, zero or more).",
+        "erreurNombre": "Enter the number of signatures (a whole number, zero or more).",
         "enregistrer": "Save the number",
-        "enregistre": "Number of students present saved."
+        "enregistre": "Number of signatures saved."
       },
       "aideSansEnTete": "A script whose header is missing or unreadable is entered all the same: its number, then the student ID as written (or \"UNKNOWN\" if there is none). It joins the unlinked headers, and the student is suggested to the examinations officer."
     }
@@ -3554,7 +3561,7 @@
       "note": "Mark /20",
       "versions": "Versions",
       "signalement": "Flag",
-      "presents": "Present",
+      "presents": "Signatures",
       "etatAnonymat": "Anonymity"
     },
     "pointage": {
@@ -3685,7 +3692,7 @@
     },
     "incompletes": {
       "titre": "These exams cannot be checked",
-      "chiffres": "copies {{copies}}, present {{presents}}, gap {{ecart}}"
+      "chiffres": "copies {{copies}}, signatures {{presents}}, gap {{ecart}}"
     },
     "effectifs": {
       "titre": "Consistency of the numbers",

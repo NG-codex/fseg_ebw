@@ -107,6 +107,9 @@ export function PageEnTetes() {
   const raisonTerminer = raison ?? (blocage === 'nonSaisis' ? t('e10.presents.raisons.nonSaisis') : null);
   // RG-59: no header before the number of signatures on the attendance sheet.
   const raisonSaisie = raison ?? (blocage === 'nonSaisis' ? t('e10.presents.avantEnTetes') : null);
+  // RG-59: once the header entry is validated, the server refuses a new number of signatures (409): the action is
+  // disabled with its reason, until the examinations officer sends the entry back.
+  const raisonPresents = raison ?? (epreuve?.enTetesTermines ? t('e10.presents.raisons.valide') : null);
   // Once the entry is finished, checked or lifted, a header is corrected by a request (RG-57, É-30).
   const demandePossible =
     !!epreuve &&
@@ -253,7 +256,7 @@ export function PageEnTetes() {
                   error={coherenceQuery.error}
                   onRetry={() => void coherenceQuery.refetch()}
                   propose={proposition && sansEnTete?.length === 1 ? sansEnTete[0] : undefined}
-                  raison={raison}
+                  raison={raisonPresents}
                   onSaisirPresents={peutSaisir ? () => presents.open() : undefined}
                   onVoirSansEnTete={lireSansEnTete ? () => anomalie.open('sansEnTete') : undefined}
                   onRattacher={controle && !epreuve.anonymatLeve ? () => anomalie.open('nonRattaches') : undefined}

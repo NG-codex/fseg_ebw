@@ -33,6 +33,12 @@
   margin-left: auto;
 }
 
+/* Visible label of the year select, inside the field (the filters bar has no labels above its fields). */
+.prefixeAnnee {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
 /* List cells: short values (dates, ages, formations) never wrap. */
 .nomCell {
   display: inline-flex;

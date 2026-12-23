@@ -4,7 +4,9 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StatusBadge } from '../../components/StatusBadge';
 import { TableauListe } from '../../components/TableauListe';
+import { useDroits } from '../../droits/useDroits';
 import { formatPercent } from '../../i18n/formats';
+import { BoutonGenererEpreuves } from './BoutonGenererEpreuves';
 import { rangEtat } from './sessionRules';
 import classes from './suivi.module.css';
 
@@ -21,10 +23,12 @@ type Props = { session: Session | undefined; suivi: SuiviSession | undefined };
 
 /**
  * Completeness per épreuve (É-13): TD marks still missing, exam copies marked or absent out of the copies,
- * anonymity (lifted for the whole session), share entered.
+ * anonymity (lifted for the whole session), share entered. With F-76 E, « Générer les épreuves » builds the missing ones.
  */
 export function BlocCompletude({ session, suivi }: Props) {
   const { t } = useTranslation();
+  const { can } = useDroits();
+  const generer = session && can('F-76', 'E') ? <BoutonGenererEpreuves session={session} /> : undefined;
   const epreuves = useMemo(() => suivi?.completude.epreuves ?? [], [suivi]);
   const anonymatLeve = !!session && rangEtat(session.etat) >= rangEtat('ANONYMAT_LEVE');
   const total = epreuves.reduce((s, e) => s + e.copies, 0);
@@ -97,6 +101,7 @@ export function BlocCompletude({ session, suivi }: Props) {
             })
           : undefined
       }
+      actions={generer}
       columns={columns}
       data={epreuves}
       getRowId={(e) => e.epreuveId}

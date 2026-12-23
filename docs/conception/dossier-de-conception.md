@@ -666,14 +666,14 @@ Les écrans sont conçus pour du personnel non informaticien qui saisit beaucoup
 | É-03 | Maquette de l'année : formations, UE, matières | GS | F-01 à F-04, F-06 |
 | É-04 | Règles d'évaluation de l'année | GS, RE | F-05 |
 | É-05 | Assistant d'import (dépôt, aperçu, validation) | GS, OSE | F-06, F-07, F-08, F-17 |
-| É-06 | Liste et fiche étudiant | Tous selon périmètre | F-09, F-08 bis |
+| É-06 | Liste et fiche étudiant ; filtres sans appel refusé (niveaux du référentiel sans F-02, année ouverte en lecture seule sans F-01) | Tous selon périmètre | F-09, F-08 bis |
 | É-07 | Inscription et reçus de paiement | GS | F-11 à F-14 |
 | É-08 | Autorisations à composer | GS | F-15 |
 | É-09 | Grille de saisie des notes de TD | OSE | F-16, F-18, F-19 |
-| É-10 | Saisie des en-têtes de copies ; nombre de présents et cohérence des effectifs, étudiant proposé pour une copie sans en-tête (RG-56, RG-58) | OSE, RE | F-20 à F-22 |
+| É-10 | Saisie des en-têtes de copies ; nombre d'émargés (non modifiable après la validation de la saisie, RG-59) et cohérence des effectifs, étudiant proposé pour une copie sans en-tête (RG-56, RG-58) | OSE, RE | F-20 à F-22 |
 | É-11 | Grille de saisie des notes par anonymat | OSN | F-23, F-24 |
 | É-12 | Contrôle et levée d'anonymat ; alertes de cohérence des effectifs par épreuve, sans identité (RG-58) | RE | F-25, F-26 |
-| É-13 | Suivi de session (état, anomalies, calcul) | RE | F-27, F-28, F-31 |
+| É-13 | Suivi de session (état, anomalies, calcul, génération des épreuves manquantes depuis les programmes, RG-19) | RE | F-27, F-28, F-31, F-76 |
 | É-14 | Résultats par matière et par UE | RE, SJ, ENS, RF | F-29, F-30 |
 | É-15 | Séance du jury : PV provisoire, décisions, aperçu | SJ, RE | F-33 à F-36 |
 | É-16 | Requêtes | GS, RE | F-37 à F-39 |

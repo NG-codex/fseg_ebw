@@ -7,7 +7,9 @@
 import { Injectable } from '@nestjs/common';
 import {
   TableauDeBordSchema,
+  type AQuiLeTour,
   type Carte,
+  type EpreuveCircuit,
   type CodeCarte,
   type DetailCarte,
   type SessionTableau,
@@ -18,6 +20,13 @@ import type { UtilisateurConnecte } from '../auth/sessions.service.js';
 import type { Langue } from '../commun/i18n.js';
 import type { NiveauDroit } from '../comptes/droits.js';
 import { HabilitationsService } from '../comptes/habilitations.service.js';
+import {
+  ACTIONS_RENVOI,
+  DROIT_ETAPE,
+  droitsCircuit,
+  positionCircuit,
+  renvoyee,
+} from '../evaluations/circuit.regles.js';
 import { AutorisationsService } from '../inscriptions/autorisations.service.js';
 import { AnneesService } from '../parametrage/annees.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -27,6 +36,9 @@ type Droit = [fonction: `F-${string}`, niveau: NiveauDroit];
 
 // Statuts d'inscription dont le programme est fait à la main puis validé (RG-19).
 const STATUTS_A_PROGRAMME = ['REDOUBLANT', 'PASSAGE_CONDITIONNEL'] as const;
+
+// États de session où le circuit des examens se déroule (saisies, contrôle, levée épreuve par épreuve).
+const ETATS_CIRCUIT = ['OUVERTE', 'SAISIE', 'CONTROLEE'] as const;
 
 // Fonctions d'import (É-05, É-27) : un import en attente se voit avec l'un de ces droits.
 const DROITS_IMPORT: Droit[] = [
@@ -113,6 +125,10 @@ export class TableauService {
           ? await this.sessions(annee.id)
           : [],
       indicateurs: annee && accorde([['F-47', 'L']]) ? await this.indicateurs(annee.id) : null,
+      // « À qui le tour » (DA-72) : au compte qui a un droit du circuit des examens.
+      aQuiLeTour: accorde(droitsCircuit().map((d): Droit => [d.fonction as `F-${string}`, d.niveau]))
+        ? await this.aQuiLeTour(annee?.id ?? null, (d) => accorde([d]))
+        : null,
     });
   }
 
@@ -137,6 +153,83 @@ export class TableauService {
       etat: s.etat,
       progression: Math.round((ORDRE_ETATS.indexOf(s.etat) * 100) / (ORDRE_ETATS.length - 1)),
     }));
+  }
+
+  // « À qui le tour » (É-02, DA-72) : épreuves en cours (anonymat non levé) des sessions de l'année ouvertes au
+  // circuit, leur étape (circuit.regles.ts, renvoi lu dans le journal) et le droit attendu ; celles qui attendent le
+  // compte d'abord. Épreuves et matières seulement : ni copie ni identité (invariant 3).
+  private async aQuiLeTour(anneeId: string | null, accorde: (d: Droit) => boolean): Promise<AQuiLeTour> {
+    const roles = droitsCircuit().map((d) => ({
+      ...d,
+      profils: this.habilitations.profils
+        .filter((p) => this.habilitations.autorise([p], d.fonction, d.niveau))
+        .map((code) => ({
+          code,
+          libelle: this.habilitations.libelle(code, 'FR'),
+          libelleEn: this.habilitations.libelle(code, 'EN'),
+        })),
+    }));
+    if (!anneeId) return { epreuves: [], roles };
+    const db = this.prisma.client;
+    const epreuves = await db.epreuve.findMany({
+      where: { anonymatLeve: false, session: { anneeId, etat: { in: [...ETATS_CIRCUIT] } } },
+      include: {
+        session: { select: { semestre: true, type: true } },
+        matiere: { select: { intitule: true, intituleEn: true } },
+      },
+    });
+    const journal = epreuves.length
+      ? await db.journalAudit.findMany({
+          where: {
+            objet: 'Epreuve',
+            objetId: { in: epreuves.map((e) => e.id) },
+            action: { in: Object.values(ACTIONS_RENVOI).flatMap((a) => [a.renvoi, a.validation]) },
+          },
+          orderBy: { id: 'desc' },
+          select: { objetId: true, action: true },
+        })
+      : [];
+    const actions = new Map<string, string[]>();
+    for (const l of journal) actions.set(l.objetId, [...(actions.get(l.objetId) ?? []), l.action]);
+
+    const lignes: EpreuveCircuit[] = [];
+    for (const e of epreuves) {
+      const trace = actions.get(e.id) ?? [];
+      const position = positionCircuit({
+        nombrePresents: e.nombrePresents,
+        enTetesTermines: e.enTetesTerminesLe !== null,
+        notesTerminees: e.notesTermineesLe !== null,
+        controlee: e.notesValidees,
+        associationsPointees: e.associationsPointeesLe !== null,
+        notesPointees: e.notesPointeesLe !== null,
+        anonymatLeve: e.anonymatLeve,
+        enTetesRenvoyes: renvoyee(trace, 'enTetes'),
+        notesRenvoyees: renvoyee(trace, 'notes'),
+      });
+      if (!position) continue;
+      const attendu = DROIT_ETAPE[position.etape];
+      lignes.push({
+        epreuveId: e.id,
+        sessionId: e.sessionId,
+        semestre: e.session.semestre,
+        type: e.session.type,
+        code: e.codeMatiere,
+        intitule: e.matiere.intitule,
+        intituleEn: e.matiere.intituleEn,
+        etape: position.etape,
+        renvoi: position.renvoi,
+        attendu,
+        pourMoi: accorde([attendu.fonction as `F-${string}`, attendu.niveau]),
+      });
+    }
+    lignes.sort(
+      (a, b) =>
+        Number(b.pourMoi) - Number(a.pourMoi) ||
+        a.semestre - b.semestre ||
+        a.type.localeCompare(b.type) ||
+        a.code.localeCompare(b.code),
+    );
+    return { epreuves: lignes, roles };
   }
 
   // Indicateurs clés (É-02 § 4) : mêmes décisions que les listes d'autorisation (É-08). Sans jeu de règles en

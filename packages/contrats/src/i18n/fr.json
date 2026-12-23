@@ -418,6 +418,10 @@
       "demandeurSeul": "Seul l'auteur de la demande peut l'annuler.",
       "pvDefinitif": "Le PV définitif de la session est édité : les corrections passent désormais par les requêtes des étudiants."
     },
+    "publication": {
+      "demandeAbsente": "Aucune demande de publication n'est en attente pour cette session : le responsable des examens doit d'abord demander la publication.",
+      "demandeEnAttente": "Une demande de publication est déjà en attente pour cette session : elle doit être publiée ou refusée avant une nouvelle demande."
+    },
     "deliberation": {
       "champRequis": "Renseignez ce champ de la décision du jury.",
       "bornes": "La borne inférieure doit être plus petite que la borne supérieure."
@@ -978,7 +982,10 @@
       "pvProvisoire": "Éditer le PV provisoire",
       "publier": "Publier",
       "verrouiller": "Verrouiller",
-      "rouvrir": "Rouvrir"
+      "rouvrir": "Rouvrir",
+      "deliberer": "Délibérer",
+      "demanderPublication": "Demander la publication",
+      "refuserPublication": "Refuser la publication"
     },
     "confirmations": {
       "effectif_one": "{{count}} étudiant.",
@@ -1010,7 +1017,34 @@
         "consequences": "La session revient à l'état « Délibérée ». Les acquis créés au verrouillage sont annulés avec votre motif ; ils seront recréés au prochain verrouillage.",
         "bouton": "Rouvrir la session",
         "succes": "Session rouverte."
-      }
+      },
+      "deliberer": {
+        "titre": "Clore la délibération ?",
+        "consequences": "La séance du jury est close : la session passe de l'état « PV provisoire » à l'état « Délibérée », avec les résultats recalculés selon les décisions du jury. Le responsable des examens peut ensuite demander la publication. Cette action est enregistrée au journal.",
+        "bouton": "Clore la délibération",
+        "succes": "Délibération close : la session est délibérée."
+      },
+      "demanderPublication": {
+        "titre": "Demander la publication ?",
+        "consequences": "Votre demande et son motif sont transmis au responsable de la faculté, qui publiera les résultats ou refusera la demande avec un motif. La session ne change pas d'état et les résultats ne sont pas encore publiés. Une seule demande peut être en attente. Cette action est enregistrée au journal.",
+        "bouton": "Demander la publication",
+        "succes": "Demande de publication transmise au responsable de la faculté."
+      },
+      "refuserPublication": {
+        "titre": "Refuser la demande de publication ?",
+        "consequences": "La demande est close comme refusée, avec votre motif, et reste visible au journal. La session ne change pas d'état et rien n'est publié. Le responsable des examens pourra déposer une nouvelle demande. Cette action est enregistrée au journal.",
+        "bouton": "Refuser la demande",
+        "succes": "Demande de publication refusée."
+      },
+      "demande": {
+        "titre": "Demande du responsable des examens",
+        "par": "Déposée le {{date}} par {{par}}.",
+        "motif": "Motif : {{motif}}",
+        "auteurInconnu": "un compte inconnu"
+      },
+      "retenuesEnCours": "Calcul du nombre de résultats retenus en cours…",
+      "aucuneRetenue": "Aucun étudiant n'aura ses résultats retenus.",
+      "retenuesDetail": "Droits non soldés : {{nonPaye}} ; moratoire non régularisé : {{moratoire}}."
     },
     "raisons": {
       "etatRequis": "Possible seulement dans l'état « {{requis}} » (état actuel : « {{actuel}} »).",
@@ -1021,7 +1055,9 @@
       "delaiRequetes": "Le délai des requêtes court jusqu'au {{date}}.",
       "rattrapageApresPublication": "La session de rattrapage se crée après la publication de la session normale.",
       "aucunAdmis": "Aucun étudiant n'est admis au rattrapage.",
-      "aVenir": "Cette action n'est pas encore disponible dans l'application."
+      "aVenir": "Cette action n'est pas encore disponible dans l'application.",
+      "demandeAbsente": "Aucune demande de publication n'est en attente : le responsable des examens doit d'abord demander la publication.",
+      "demandeEnAttente": "Une demande de publication est en attente depuis le {{date}} : le responsable de la faculté doit la publier ou la refuser."
     },
     "completude": {
       "generer": {
@@ -1218,6 +1254,119 @@
     "sousTitreChoix_one": "{{count}} session pour l'année {{annee}} : choisissez-la pour afficher ses résultats.",
     "sousTitreChoix_other": "{{count}} sessions pour l'année {{annee}} : choisissez-en une pour afficher ses résultats.",
     "sousTitreAucune": "Aucune session d'examen n'est encore ouverte pour l'année {{annee}}."
+  },
+  "e16": {
+    "titre": "Requêtes",
+    "sousTitreAttente": "Réclamations des étudiants sur les sessions publiées de l'année.",
+    "sousTitre_one": "{{count}} requête affichée, dont {{enAttente}} à traiter.",
+    "sousTitre_other": "{{count}} requêtes affichées, dont {{enAttente}} à traiter.",
+    "actions": {
+      "nouvelle": "Nouvelle requête"
+    },
+    "liste": {
+      "titre": "Requêtes",
+      "compte_one": "{{count}} requête · {{enAttente}} à traiter",
+      "compte_other": "{{count}} requêtes · {{enAttente}} à traiter"
+    },
+    "colonnes": {
+      "numero": "N°",
+      "date": "Date",
+      "etudiant": "Étudiant",
+      "session": "Session",
+      "matiere": "Matière",
+      "motif": "Motif",
+      "statut": "Statut",
+      "delai": "Délai restant"
+    },
+    "statuts": {
+      "RECUE": "Reçue",
+      "EN_COURS": "En cours",
+      "FONDEE": "Fondée",
+      "NON_FONDEE": "Non fondée"
+    },
+    "delai": {
+      "jours_one": "{{count}} j",
+      "jours_other": "{{count}} j",
+      "echu": "Échu",
+      "clos": "Clos",
+      "nonFixe": "Non fixé"
+    },
+    "filtres": {
+      "session": "Session",
+      "toutesSessions": "Toutes les sessions",
+      "statut": "Statut",
+      "tousStatuts": "Tous les statuts",
+      "matiere": "Matière",
+      "toutesMatieres": "Toutes les matières",
+      "etudiant": "Étudiant",
+      "etudiantAide": "Matricule, nom ou n° de requête"
+    },
+    "vide": {
+      "titre": "Aucune requête",
+      "texte": "Les requêtes se déposent après la publication des résultats d'une session, avant sa date limite."
+    },
+    "nouvelle": {
+      "titre": "Nouvelle requête",
+      "sousTitre": "Réclamation déposée par l'étudiant à la scolarité, sur une session publiée.",
+      "enregistrer": "Enregistrer la requête",
+      "succes": "Requête {{numero}} enregistrée.",
+      "session": "Session",
+      "aucuneSession": "Aucune session publiée cette année",
+      "etudiant": "Étudiant",
+      "etudiantAide": "Matricule ou nom (2 caractères au moins)",
+      "matiere": "Matière",
+      "matiereAttente": "Choisissez d'abord l'étudiant.",
+      "matiereAucune": "Aucune matière au programme de l'étudiant pour le semestre de cette session.",
+      "motif": "Motif de la requête",
+      "motifAide": "Ce que l'étudiant conteste, avec ses mots (10 caractères au moins)."
+    },
+    "detail": {
+      "titre": "{{numero}} · {{nom}}",
+      "chargement": "Requête",
+      "etudiant": "Étudiant",
+      "session": "Session",
+      "matiere": "Matière",
+      "motif": "Motif de la requête",
+      "dateLimite": "Date limite des requêtes",
+      "dateLimiteAvecDelai": "{{date}} ({{delai}})",
+      "dateLimiteNonFixee": "Pas encore fixée",
+      "decision": "Décision",
+      "motifDecision": "Motif de la décision",
+      "noteProposee": "Note proposée",
+      "noteSur20": "{{note}} / 20",
+      "historique": "Historique",
+      "recue": "{{date}} : requête reçue par la scolarité",
+      "traitee": {
+        "FONDEE": "{{date}} : requête déclarée fondée",
+        "NON_FONDEE": "{{date}} : requête déclarée non fondée"
+      },
+      "noteNonAppliquee": "La note proposée est enregistrée avec la décision. La nouvelle version de la note de l'étudiant et le recalcul de ses résultats ne sont pas encore faits par l'application."
+    },
+    "traitement": {
+      "titre": "Décision de traitement",
+      "aide": "Une requête fondée peut porter la note proposée ; le motif de la décision est demandé à la confirmation. La décision est définitive.",
+      "note": "Note proposée (/20)",
+      "noteAide": "Facultative, seulement si la requête est fondée.",
+      "fondee": "Déclarer fondée",
+      "nonFondee": "Marquer non fondée",
+      "succes": {
+        "FONDEE": "Requête {{numero}} déclarée fondée.",
+        "NON_FONDEE": "Requête {{numero}} déclarée non fondée."
+      }
+    },
+    "confirmation": {
+      "titre": {
+        "FONDEE": "Déclarer la requête {{numero}} fondée ?",
+        "NON_FONDEE": "Déclarer la requête {{numero}} non fondée ?"
+      },
+      "fondeeAvecNote": "La décision est définitive : la requête ne pourra plus être traitée. La note proposée ({{note}} / 20) est enregistrée avec la décision ; la note de l'étudiant et ses résultats ne sont pas encore modifiés par l'application.",
+      "fondeeSansNote": "La décision est définitive : la requête ne pourra plus être traitée. La note de l'étudiant et ses résultats ne sont pas encore modifiés par l'application.",
+      "nonFondee": "La décision est définitive : la requête ne pourra plus être traitée. L'étudiant garde sa note.",
+      "bouton": {
+        "FONDEE": "Déclarer fondée",
+        "NON_FONDEE": "Marquer non fondée"
+      }
+    }
   },
   "tableau": {
     "vide": "Rien en attente pour vous.",
@@ -1497,7 +1646,8 @@
     "autorisations": "Autorisations à composer",
     "moratoires": "Moratoires",
     "imports": "Imports",
-    "demandesCorrection": "Demandes de correction"
+    "demandesCorrection": "Demandes de correction",
+    "seanceJury": "Séance du jury"
   },
   "etatsSession": {
     "OUVERTE": "Ouverte",
@@ -1720,7 +1870,33 @@
       "restants_one": "{{count}} inscrit n'a pas payé le semestre 1.",
       "restants_other": "{{count}} inscrits n'ont pas payé le semestre 1."
     },
-    "imprimer": "Imprimer le tableau de bord"
+    "imprimer": "Imprimer le tableau de bord",
+    "tour": {
+      "titre": "À qui le tour",
+      "pourVous_one": "{{count}} épreuve pour vous",
+      "pourVous_other": "{{count}} épreuves pour vous",
+      "enCours_one": "{{count}} épreuve en cours",
+      "enCours_other": "{{count}} épreuves en cours",
+      "aucune": "Aucune épreuve en cours dans les sessions ouvertes.",
+      "rienPourVous": "Aucune épreuve ne vous attend pour l'instant.",
+      "listeMiennes": "Épreuves qui vous attendent",
+      "listeAutres": "Autres épreuves en cours",
+      "voirAutres_one": "Voir l'autre épreuve en cours ({{count}})",
+      "voirAutres_other": "Voir les autres épreuves en cours ({{count}})",
+      "masquerAutres_one": "Masquer l'autre épreuve en cours",
+      "masquerAutres_other": "Masquer les autres épreuves en cours",
+      "attente": "{{etape}} - {{role}}",
+      "droit": "droit {{fonction}} ({{niveau}})",
+      "renvoi": "Renvoyée en saisie",
+      "ouvrirEpreuve": "Ouvrir : {{epreuve}}, {{attente}}",
+      "etapes": {
+        "EMARGES": "En attente du nombre d'émargés",
+        "EN_TETES": "En attente des en-têtes",
+        "NOTES": "En attente des notes",
+        "CONTROLE": "En attente du contrôle",
+        "LEVEE": "En attente de la levée d'anonymat"
+      }
+    }
   },
   "apercu": {
     "badge": "Aperçu des écrans",
@@ -5407,5 +5583,98 @@
       "levee": "Sinon, il lève l'anonymat avec un motif. → Les deux opérateurs sont notifiés ; la saisie de l'épreuve est close."
     },
     "notifications": "Les notifications s'affichent sous la cloche, en haut de l'écran."
+  },
+  "e15": {
+    "titre": "Séance du jury",
+    "sousTitre": "{{session}} : chaque décision est appliquée par le moteur de calcul, qui recalcule toute la session.",
+    "sousTitreChoix_one": "{{count}} session en délibération en {{annee}}.",
+    "sousTitreChoix_other": "{{count}} sessions en délibération en {{annee}}.",
+    "sousTitreAucune": "Aucune session en délibération en {{annee}}.",
+    "suivi": "Suivi de la session",
+    "lectureSeule": "Consultation seulement : vous voyez les décisions du jury, mais vous ne pouvez pas en saisir.",
+    "filtres": {
+      "aria": "Session et PV affichés",
+      "session": "Session",
+      "choisirSession": "Choisir une session",
+      "formation": "Formation",
+      "ue": "UE",
+      "matiere": "Matière",
+      "toutesMatieres": "Toutes les matières de l'UE"
+    },
+    "sansSession": {
+      "titre": "Choisissez une session en délibération",
+      "texte": "La liste ne propose que les sessions dont le PV provisoire est édité : le jury y prend ses décisions."
+    },
+    "aucuneSession": {
+      "titre": "Aucune session en délibération",
+      "texte": "Une session de rattrapage entre en délibération quand son PV provisoire est édité depuis le suivi de la session."
+    },
+    "raisons": {
+      "normale": "Pas de délibération en session normale : ses résultats se publient après le calcul.",
+      "etat": "Décisions en lecture seule : la session est à l'état « {{etat}} ». Le jury décide quand la session est à l'état « PV provisoire » ou « Délibérée »."
+    },
+    "portees": {
+      "NOTE_EXAMEN": "Note d'examen d'une matière",
+      "MATIERE": "Note finale d'une matière",
+      "UE": "Moyenne d'une UE",
+      "SEMESTRE": "Moyenne du semestre",
+      "CREDITS_ANNUELS": "Crédits annuels"
+    },
+    "fiche": {
+      "titreMatiere": "Fiche de délibération note d'examen - {{reference}}",
+      "titreUe": "Fiche de délibération moyenne d'UE - {{reference}}",
+      "taux": "Taux de réussite actuel : {{taux}}.",
+      "aide": "Cliquez une tranche pour remplir les bornes de la décision.",
+      "vide": "Pas encore de répartition : la session n'est pas calculée pour ce choix.",
+      "tranche": "Tranche",
+      "effectif": "Effectif",
+      "pourcentage": "% eff.",
+      "cumul": "Cumul",
+      "pourcentageCumule": "% cum.",
+      "bandeOuverte": "[{{min}} ; {{max}}[",
+      "bandeFermee": "[{{min}} ; {{max}}]",
+      "choisir": "Remplir les bornes avec la tranche {{tranche}}"
+    },
+    "formulaire": {
+      "titre": "Nouvelle décision collective",
+      "portee": "Portée",
+      "reference": "Référence",
+      "touteLaSession": "Tous les étudiants de la session (bilan de l'année)",
+      "choisirMatiere": "Choisissez la matière dans les filtres du PV.",
+      "choisirUe": "Choisissez l'UE dans les filtres du PV.",
+      "borneInferieure": "Borne inférieure (incluse)",
+      "borneSuperieure": "Borne supérieure (exclue)",
+      "noteAttribuee": "Note attribuée",
+      "creditsInferieur": "Crédits minimum (inclus)",
+      "creditsSuperieur": "Crédits maximum (exclus)",
+      "creditsAttribues": "Crédits attribués",
+      "borneExclue": "La décision s'applique aux valeurs comprises entre les deux bornes, borne supérieure exclue.",
+      "avertissementSousBorne": "La valeur attribuée est inférieure à la borne inférieure : les étudiants concernés seraient abaissés. Vérifiez avant d'enregistrer.",
+      "dateJury": "Date du jury",
+      "enregistrer": "Enregistrer la décision",
+      "succes": "Décision du jury enregistrée. La session est recalculée."
+    },
+    "confirmation": {
+      "titre": "Enregistrer la décision du jury",
+      "consequences": "Le moteur de calcul recalcule toute la session. Les notes délibérées s'affichent à côté des notes calculées, qui restent conservées. La décision ne se supprime pas.",
+      "bouton": "Enregistrer et recalculer"
+    },
+    "decisions": {
+      "titre": "Décisions déjà prises",
+      "vide": "Aucune décision pour cette session",
+      "videTexte": "Les décisions collectives du jury s'affichent ici dans leur ordre d'application.",
+      "ordre": "N° {{ordre}}",
+      "bandeNote": "[{{inf}} ; {{sup}}[ → {{valeur}}",
+      "bandeCredits": "[{{inf}} ; {{sup}}[ crédits → {{valeur}} crédits",
+      "detail": "Jury du {{date}} · saisie par {{auteur}}",
+      "motif": "Motif : {{motif}}",
+      "annulee": "annulée"
+    },
+    "erreurs": {
+      "portee": "Choisissez la portée de la décision.",
+      "reference": "Choisissez la matière ou l'UE visée dans les filtres du PV.",
+      "valeur": "Saisissez un nombre entier de crédits.",
+      "date": "Saisissez la date du jury."
+    }
   }
 }

@@ -5,6 +5,7 @@ import { SessionsModule } from '../sessions/sessions.module.js';
 import { CalculService } from './calcul.service.js';
 import { DeliberationController } from './deliberation.controller.js';
 import { DeliberationService } from './deliberation.service.js';
+import { DemandesPublicationService } from './demandes-publication.service.js';
 import { PublicationService } from './publication.service.js';
 import { ResultatsController } from './resultats.controller.js';
 import { ResultatsService } from './resultats.service.js';
@@ -14,7 +15,14 @@ import { VerrouillageService } from './verrouillage.service.js';
 @Module({
   imports: [SessionsModule, ParametrageModule],
   controllers: [ResultatsController, DeliberationController, VerrouillageController],
-  providers: [CalculService, DeliberationService, PublicationService, ResultatsService, VerrouillageService],
+  providers: [
+    CalculService,
+    DeliberationService,
+    DemandesPublicationService,
+    PublicationService,
+    ResultatsService,
+    VerrouillageService,
+  ],
   exports: [ResultatsService],
 })
 export class ResultatsModule {}

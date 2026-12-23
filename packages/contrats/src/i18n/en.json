@@ -418,6 +418,10 @@
       "demandeurSeul": "Only the author of the request can cancel it.",
       "pvDefinitif": "The final report of the session has been issued: corrections now go through student requests."
     },
+    "publication": {
+      "demandeAbsente": "No publication request is pending for this session: the examinations officer must first request publication.",
+      "demandeEnAttente": "A publication request is already pending for this session: it must be published or refused before a new request."
+    },
     "deliberation": {
       "champRequis": "Fill in this field of the jury decision.",
       "bornes": "The lower bound must be smaller than the upper bound."
@@ -978,7 +982,10 @@
       "pvProvisoire": "Issue the provisional report",
       "publier": "Publish",
       "verrouiller": "Lock",
-      "rouvrir": "Reopen"
+      "rouvrir": "Reopen",
+      "deliberer": "Close deliberation",
+      "demanderPublication": "Request publication",
+      "refuserPublication": "Refuse publication"
     },
     "confirmations": {
       "effectif_one": "{{count}} student.",
@@ -1010,7 +1017,34 @@
         "consequences": "The session goes back to the “Deliberated” status. The acquired credits created when locking are cancelled with your reason; they will be created again at the next locking.",
         "bouton": "Reopen the session",
         "succes": "Session reopened."
-      }
+      },
+      "deliberer": {
+        "titre": "Close the deliberation?",
+        "consequences": "The jury meeting is closed: the session moves from the “Provisional report” status to the “Deliberated” status, with the results recalculated according to the jury decisions. The head of examinations can then request publication. This action is recorded in the audit log.",
+        "bouton": "Close the deliberation",
+        "succes": "Deliberation closed: the session is deliberated."
+      },
+      "demanderPublication": {
+        "titre": "Request publication?",
+        "consequences": "Your request and its reason are sent to the dean, who will publish the results or refuse the request with a reason. The session keeps its status and the results are not published yet. Only one request can be pending. This action is recorded in the audit log.",
+        "bouton": "Request publication",
+        "succes": "Publication request sent to the dean."
+      },
+      "refuserPublication": {
+        "titre": "Refuse the publication request?",
+        "consequences": "The request is closed as refused, with your reason, and stays visible in the audit log. The session keeps its status and nothing is published. The head of examinations can submit a new request. This action is recorded in the audit log.",
+        "bouton": "Refuse the request",
+        "succes": "Publication request refused."
+      },
+      "demande": {
+        "titre": "Request from the head of examinations",
+        "par": "Submitted on {{date}} by {{par}}.",
+        "motif": "Reason: {{motif}}",
+        "auteurInconnu": "an unknown account"
+      },
+      "retenuesEnCours": "Counting the withheld results…",
+      "aucuneRetenue": "No student will have their results withheld.",
+      "retenuesDetail": "Unpaid fees: {{nonPaye}}; unsettled payment extension: {{moratoire}}."
     },
     "raisons": {
       "etatRequis": "Only possible in the “{{requis}}” status (current status: “{{actuel}}”).",
@@ -1021,7 +1055,9 @@
       "delaiRequetes": "The period for requests runs until {{date}}.",
       "rattrapageApresPublication": "The resit session is created after the normal session has been published.",
       "aucunAdmis": "No student is admitted to the resit.",
-      "aVenir": "This action is not yet available in the application."
+      "aVenir": "This action is not yet available in the application.",
+      "demandeAbsente": "No publication request is pending: the head of examinations must first request publication.",
+      "demandeEnAttente": "A publication request has been pending since {{date}}: the dean must publish or refuse it."
     },
     "completude": {
       "generer": {
@@ -1218,6 +1254,119 @@
     "sousTitreChoix_one": "{{count}} session for the {{annee}} academic year: choose it to show its results.",
     "sousTitreChoix_other": "{{count}} sessions for the {{annee}} academic year: choose one to show its results.",
     "sousTitreAucune": "No exam session has been opened yet for the {{annee}} academic year."
+  },
+  "e16": {
+    "titre": "Complaints",
+    "sousTitreAttente": "Students' complaints about the published sessions of the year.",
+    "sousTitre_one": "{{count}} complaint shown, {{enAttente}} to process.",
+    "sousTitre_other": "{{count}} complaints shown, {{enAttente}} to process.",
+    "actions": {
+      "nouvelle": "New complaint"
+    },
+    "liste": {
+      "titre": "Complaints",
+      "compte_one": "{{count}} complaint · {{enAttente}} to process",
+      "compte_other": "{{count}} complaints · {{enAttente}} to process"
+    },
+    "colonnes": {
+      "numero": "No.",
+      "date": "Date",
+      "etudiant": "Student",
+      "session": "Session",
+      "matiere": "Subject",
+      "motif": "Reason",
+      "statut": "Status",
+      "delai": "Time left"
+    },
+    "statuts": {
+      "RECUE": "Received",
+      "EN_COURS": "In progress",
+      "FONDEE": "Upheld",
+      "NON_FONDEE": "Rejected"
+    },
+    "delai": {
+      "jours_one": "{{count}} day",
+      "jours_other": "{{count}} days",
+      "echu": "Expired",
+      "clos": "Closed",
+      "nonFixe": "Not set"
+    },
+    "filtres": {
+      "session": "Session",
+      "toutesSessions": "All sessions",
+      "statut": "Status",
+      "tousStatuts": "All statuses",
+      "matiere": "Subject",
+      "toutesMatieres": "All subjects",
+      "etudiant": "Student",
+      "etudiantAide": "Matricule, name or complaint no."
+    },
+    "vide": {
+      "titre": "No complaint",
+      "texte": "Complaints are filed once the results of a session are published, before its deadline."
+    },
+    "nouvelle": {
+      "titre": "New complaint",
+      "sousTitre": "Complaint brought by the student to the registry, on a published session.",
+      "enregistrer": "Record the complaint",
+      "succes": "Complaint {{numero}} recorded.",
+      "session": "Session",
+      "aucuneSession": "No published session this year",
+      "etudiant": "Student",
+      "etudiantAide": "Matricule or name (at least 2 characters)",
+      "matiere": "Subject",
+      "matiereAttente": "Choose the student first.",
+      "matiereAucune": "No subject in the student's programme for the semester of this session.",
+      "motif": "Reason for the complaint",
+      "motifAide": "What the student disputes, in their own words (at least 10 characters)."
+    },
+    "detail": {
+      "titre": "{{numero}} · {{nom}}",
+      "chargement": "Complaint",
+      "etudiant": "Student",
+      "session": "Session",
+      "matiere": "Subject",
+      "motif": "Reason for the complaint",
+      "dateLimite": "Deadline for complaints",
+      "dateLimiteAvecDelai": "{{date}} ({{delai}})",
+      "dateLimiteNonFixee": "Not set yet",
+      "decision": "Decision",
+      "motifDecision": "Reason for the decision",
+      "noteProposee": "Proposed mark",
+      "noteSur20": "{{note}} / 20",
+      "historique": "History",
+      "recue": "{{date}}: complaint received by the registry",
+      "traitee": {
+        "FONDEE": "{{date}}: complaint upheld",
+        "NON_FONDEE": "{{date}}: complaint rejected"
+      },
+      "noteNonAppliquee": "The proposed mark is recorded with the decision. The new version of the student's mark and the recalculation of the results are not yet done by the application."
+    },
+    "traitement": {
+      "titre": "Decision",
+      "aide": "An upheld complaint may carry the proposed mark; the reason for the decision is asked at confirmation. The decision is final.",
+      "note": "Proposed mark (/20)",
+      "noteAide": "Optional, only if the complaint is upheld.",
+      "fondee": "Uphold",
+      "nonFondee": "Reject",
+      "succes": {
+        "FONDEE": "Complaint {{numero}} upheld.",
+        "NON_FONDEE": "Complaint {{numero}} rejected."
+      }
+    },
+    "confirmation": {
+      "titre": {
+        "FONDEE": "Uphold complaint {{numero}}?",
+        "NON_FONDEE": "Reject complaint {{numero}}?"
+      },
+      "fondeeAvecNote": "The decision is final: the complaint cannot be processed again. The proposed mark ({{note}} / 20) is recorded with the decision; the student's mark and results are not yet changed by the application.",
+      "fondeeSansNote": "The decision is final: the complaint cannot be processed again. The student's mark and results are not yet changed by the application.",
+      "nonFondee": "The decision is final: the complaint cannot be processed again. The student keeps their mark.",
+      "bouton": {
+        "FONDEE": "Uphold",
+        "NON_FONDEE": "Reject"
+      }
+    }
   },
   "tableau": {
     "vide": "Nothing pending for you.",
@@ -1497,7 +1646,8 @@
     "autorisations": "Permission to sit exams",
     "moratoires": "Payment extensions",
     "imports": "Imports",
-    "demandesCorrection": "Correction requests"
+    "demandesCorrection": "Correction requests",
+    "seanceJury": "Jury session"
   },
   "etatsSession": {
     "OUVERTE": "Open",
@@ -1720,7 +1870,33 @@
       "restants_one": "{{count}} enrolled student has not paid semester 1.",
       "restants_other": "{{count}} enrolled students have not paid semester 1."
     },
-    "imprimer": "Print the dashboard"
+    "imprimer": "Print the dashboard",
+    "tour": {
+      "titre": "Whose turn",
+      "pourVous_one": "{{count}} exam paper for you",
+      "pourVous_other": "{{count}} exam papers for you",
+      "enCours_one": "{{count}} exam paper in progress",
+      "enCours_other": "{{count}} exam papers in progress",
+      "aucune": "No exam paper in progress in the open sessions.",
+      "rienPourVous": "No exam paper is waiting for you at the moment.",
+      "listeMiennes": "Exam papers waiting for you",
+      "listeAutres": "Other exam papers in progress",
+      "voirAutres_one": "Show the other exam paper in progress ({{count}})",
+      "voirAutres_other": "Show the other exam papers in progress ({{count}})",
+      "masquerAutres_one": "Hide the other exam paper in progress",
+      "masquerAutres_other": "Hide the other exam papers in progress",
+      "attente": "{{etape}} - {{role}}",
+      "droit": "right {{fonction}} ({{niveau}})",
+      "renvoi": "Sent back for entry",
+      "ouvrirEpreuve": "Open: {{epreuve}}, {{attente}}",
+      "etapes": {
+        "EMARGES": "Awaiting the attendance count",
+        "EN_TETES": "Awaiting the script headers",
+        "NOTES": "Awaiting the marks",
+        "CONTROLE": "Awaiting the review",
+        "LEVEE": "Awaiting the lifting of anonymity"
+      }
+    }
   },
   "apercu": {
     "badge": "Screen preview",
@@ -5407,5 +5583,98 @@
       "levee": "Otherwise, lifts anonymity with a reason. → Both operators are notified; the entry of the exam is closed."
     },
     "notifications": "Notifications appear under the bell, at the top of the screen."
+  },
+  "e15": {
+    "titre": "Jury session",
+    "sousTitre": "{{session}}: each decision is applied by the calculation engine, which recalculates the whole session.",
+    "sousTitreChoix_one": "{{count}} session under deliberation in {{annee}}.",
+    "sousTitreChoix_other": "{{count}} sessions under deliberation in {{annee}}.",
+    "sousTitreAucune": "No session under deliberation in {{annee}}.",
+    "suivi": "Session follow-up",
+    "lectureSeule": "Read only: you can see the decisions of the jury, but you cannot record any.",
+    "filtres": {
+      "aria": "Session and report shown",
+      "session": "Session",
+      "choisirSession": "Choose a session",
+      "formation": "Programme",
+      "ue": "Course unit",
+      "matiere": "Subject",
+      "toutesMatieres": "All the subjects of the course unit"
+    },
+    "sansSession": {
+      "titre": "Choose a session under deliberation",
+      "texte": "The list only offers the sessions whose provisional report has been issued: the jury takes its decisions there."
+    },
+    "aucuneSession": {
+      "titre": "No session under deliberation",
+      "texte": "A resit session goes under deliberation when its provisional report is issued from the session follow-up."
+    },
+    "raisons": {
+      "normale": "No deliberation for a normal session: its results are published after the calculation.",
+      "etat": "Decisions are read only: the session is in the state \"{{etat}}\". The jury decides when the session is \"Provisional report\" or \"Deliberated\"."
+    },
+    "portees": {
+      "NOTE_EXAMEN": "Exam mark of a subject",
+      "MATIERE": "Final mark of a subject",
+      "UE": "Course unit average",
+      "SEMESTRE": "Semester average",
+      "CREDITS_ANNUELS": "Annual credits"
+    },
+    "fiche": {
+      "titreMatiere": "Deliberation sheet, exam mark - {{reference}}",
+      "titreUe": "Deliberation sheet, course unit average - {{reference}}",
+      "taux": "Current pass rate: {{taux}}.",
+      "aide": "Click a band to fill the bounds of the decision.",
+      "vide": "No distribution yet: the session is not calculated for this choice.",
+      "tranche": "Band",
+      "effectif": "Count",
+      "pourcentage": "% count",
+      "cumul": "Cumulative",
+      "pourcentageCumule": "% cum.",
+      "bandeOuverte": "[{{min}} ; {{max}}[",
+      "bandeFermee": "[{{min}} ; {{max}}]",
+      "choisir": "Fill the bounds with the band {{tranche}}"
+    },
+    "formulaire": {
+      "titre": "New collective decision",
+      "portee": "Scope",
+      "reference": "Reference",
+      "touteLaSession": "All the students of the session (record of the year)",
+      "choisirMatiere": "Choose the subject in the filters of the report.",
+      "choisirUe": "Choose the course unit in the filters of the report.",
+      "borneInferieure": "Lower bound (included)",
+      "borneSuperieure": "Upper bound (excluded)",
+      "noteAttribuee": "Mark granted",
+      "creditsInferieur": "Minimum credits (included)",
+      "creditsSuperieur": "Maximum credits (excluded)",
+      "creditsAttribues": "Credits granted",
+      "borneExclue": "The decision applies to the values between the two bounds, upper bound excluded.",
+      "avertissementSousBorne": "The value granted is lower than the lower bound: the students concerned would be lowered. Check before saving.",
+      "dateJury": "Date of the jury",
+      "enregistrer": "Save the decision",
+      "succes": "Decision of the jury saved. The session is recalculated."
+    },
+    "confirmation": {
+      "titre": "Save the decision of the jury",
+      "consequences": "The calculation engine recalculates the whole session. The deliberated marks are shown next to the calculated marks, which are kept. The decision cannot be deleted.",
+      "bouton": "Save and recalculate"
+    },
+    "decisions": {
+      "titre": "Decisions already taken",
+      "vide": "No decision for this session",
+      "videTexte": "The collective decisions of the jury are listed here in their order of application.",
+      "ordre": "No. {{ordre}}",
+      "bandeNote": "[{{inf}} ; {{sup}}[ → {{valeur}}",
+      "bandeCredits": "[{{inf}} ; {{sup}}[ credits → {{valeur}} credits",
+      "detail": "Jury of {{date}} · recorded by {{auteur}}",
+      "motif": "Reason: {{motif}}",
+      "annulee": "cancelled"
+    },
+    "erreurs": {
+      "portee": "Choose the scope of the decision.",
+      "reference": "Choose the subject or course unit in the filters of the report.",
+      "valeur": "Enter a whole number of credits.",
+      "date": "Enter the date of the jury."
+    }
   }
 }

@@ -168,6 +168,9 @@
 | POST | `/api/v1/sessions/:id/epreuves/generer` | F-76 (E) | apps/api/src/sessions/sessions.controller.ts |
 | POST | `/api/v1/sessions/:id/lever-anonymat` | F-26 (E) | apps/api/src/sessions/sessions.controller.ts |
 | POST | `/api/v1/sessions/:id/mode-calcul` | F-76 (E) | apps/api/src/resultats/resultats.controller.ts |
+| GET | `/api/v1/sessions/:id/publication/apercu` | F-40 (L) | apps/api/src/resultats/resultats.controller.ts |
+| POST | `/api/v1/sessions/:id/publication/demande` | F-40 (E) | apps/api/src/resultats/resultats.controller.ts |
+| POST | `/api/v1/sessions/:id/publication/refus` | F-40 (V) | apps/api/src/resultats/resultats.controller.ts |
 | POST | `/api/v1/sessions/:id/publier` | F-40 (V) | apps/api/src/resultats/resultats.controller.ts |
 | POST | `/api/v1/sessions/:id/pv-provisoire` | F-33 (E) | apps/api/src/resultats/deliberation.controller.ts |
 | POST | `/api/v1/sessions/:id/rattrapage` | F-32 (V) | apps/api/src/resultats/resultats.controller.ts |

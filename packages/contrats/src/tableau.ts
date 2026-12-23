@@ -74,6 +74,54 @@ export const SessionTableauSchema = z
   .strict();
 export type SessionTableau = z.infer<typeof SessionTableauSchema>;
 
+// « À qui le tour » (É-02, DA-72) : pour chaque épreuve en cours (anonymat non levé) des sessions ouvertes au circuit
+// des examens (OUVERTE, SAISIE, CONTROLEE), l'étape où elle en est et le droit attendu pour la faire avancer
+// (décision de l'utilisateur du 23/12/2026 : émargés et en-têtes par l'opérateur des en-têtes, notes par l'opérateur
+// des notes, contrôle puis levée par le responsable des examens). Le rôle attendu est un droit, jamais un code de
+// profil (invariant 11) ; l'interface l'écrit en profils grâce à `roles`. Aucune identité d'étudiant (invariant 3).
+export const EtapeCircuitSchema = z.enum(['EMARGES', 'EN_TETES', 'NOTES', 'CONTROLE', 'LEVEE']);
+export type EtapeCircuit = z.infer<typeof EtapeCircuitSchema>;
+
+export const DroitAttenduSchema = z
+  .object({ fonction: z.string().regex(/^F-\d+[a-z]*$/), niveau: z.enum(['E', 'V', 'L']) })
+  .strict();
+export type DroitAttendu = z.infer<typeof DroitAttenduSchema>;
+
+export const EpreuveCircuitSchema = z
+  .object({
+    epreuveId: z.string(),
+    sessionId: z.string(),
+    semestre: z.number().int(),
+    type: z.enum(['NORMALE', 'RATTRAPAGE']),
+    code: z.string(), // code de la matière de l'épreuve
+    intitule: z.string(),
+    intituleEn: z.string().nullable(),
+    etape: EtapeCircuitSchema,
+    renvoi: z.boolean(), // étape rouverte par un renvoi en saisie du responsable des examens (RG-60), pas encore revalidée
+    attendu: DroitAttenduSchema, // droit qui fait avancer l'étape
+    pourMoi: z.boolean(), // le compte a ce droit : l'épreuve l'attend
+  })
+  .strict();
+export type EpreuveCircuit = z.infer<typeof EpreuveCircuitSchema>;
+
+// Profils qui portent un droit attendu (habilitations.yaml), avec leurs libellés dans les deux langues.
+export const RoleAttenduSchema = z
+  .object({
+    fonction: DroitAttenduSchema.shape.fonction,
+    niveau: DroitAttenduSchema.shape.niveau,
+    profils: z.array(z.object({ code: z.string(), libelle: z.string(), libelleEn: z.string().nullable() }).strict()),
+  })
+  .strict();
+export type RoleAttendu = z.infer<typeof RoleAttenduSchema>;
+
+export const AQuiLeTourSchema = z
+  .object({
+    epreuves: z.array(EpreuveCircuitSchema), // celles qui attendent le compte d'abord
+    roles: z.array(RoleAttenduSchema),
+  })
+  .strict();
+export type AQuiLeTour = z.infer<typeof AQuiLeTourSchema>;
+
 export const TableauDeBordSchema = z
   .object({
     utilisateur: z.object({ nom: z.string(), prenoms: z.string() }).strict(),
@@ -86,6 +134,8 @@ export const TableauDeBordSchema = z
       .object({ inscrits: z.number().int(), payantsS1: z.number().int(), payantsS2: z.number().int() })
       .strict()
       .nullable(),
+    // « À qui le tour » : servi au compte qui a un droit du circuit des examens (F-20 E, F-23 E, F-25 V, F-26 E).
+    aQuiLeTour: AQuiLeTourSchema.nullable(),
   })
   .strict();
 export type TableauDeBord = z.infer<typeof TableauDeBordSchema>;

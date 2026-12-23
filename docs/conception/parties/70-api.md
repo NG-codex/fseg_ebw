@@ -194,7 +194,10 @@ Choix : une transaction expirée ou impossible à ouvrir à temps (P2028) donne 
 | POST | `/sessions/{id}/decisions` | Enregistrer une décision du jury | F-34 E |
 | POST | `/decisions/{id}/annuler` | Annuler une décision (motif) | F-34 E |
 | POST | `/sessions/{id}/deliberer` | Clore la délibération | F-34 E |
-| POST | `/sessions/{id}/publier` | Publier avec un motif (crée les retenues dans la même transaction, RG-30, DA-63) | F-40 V |
+| POST | `/sessions/{id}/publication/demande` | Demander la publication avec un motif, version lue ; une seule demande en attente (409 `ETAT_INVALIDE` sinon) | F-40 E |
+| POST | `/sessions/{id}/publication/refus` | Refuser la demande en attente avec un motif ; la demande est close, la session inchangée | F-40 V |
+| GET | `/sessions/{id}/publication/apercu` | Nombre de retenues par motif que la publication créerait (rien n'est écrit) et demande en attente (auteur, date, motif) | F-40 L |
+| POST | `/sessions/{id}/publier` | Publier avec un motif, sur une demande en attente (409 `ETAT_INVALIDE` sinon) ; crée les retenues et clôt la demande dans la même transaction (RG-30, DA-63) | F-40 V |
 | POST | `/sessions/{id}/verrouiller` | Verrouiller | F-36 V |
 | POST | `/sessions/{id}/rouvrir` | Rouvrir (motif) | F-36 V |
 | GET | `/sessions/{id}/retenues` | Résultats retenus | F-62 L |
@@ -254,7 +257,7 @@ Choix : une transaction expirée ou impossible à ouvrir à temps (P2028) donne 
 | POST | `/sauvegardes` | Sauvegarde à la demande | F-56 E |
 | GET | `/sante` | Point de santé sans authentification : statut, base, stockage, traduction, version (aucune donnée métier) | — |
 | GET | `/moi` | Compte connecté : nom, profils, droits, langue | connecté |
-| GET | `/tableau-de-bord?annee=` | Tableau de bord (É-02) : bandeau, cartes « À faire » des droits de l'utilisateur (DA-49), sessions de l'année, indicateurs clés (F-47 L) ; aucune identité d'étudiant | connecté |
+| GET | `/tableau-de-bord?annee=` | Tableau de bord (É-02) : bandeau, cartes « À faire » des droits de l'utilisateur (DA-49), sessions de l'année, indicateurs clés (F-47 L), « à qui le tour » (`aQuiLeTour` : étape et droit attendu de chaque épreuve en cours, profils qui portent ce droit ; F-20 E, F-23 E, F-25 V ou F-26 E, DA-72) ; aucune identité d'étudiant | connecté |
 | PATCH | `/moi/langue` | Changer la langue d'interface (FR, EN) | connecté |
 | POST | `/auth/connexion`, `/auth/deconnexion`, `/auth/mot-de-passe` | Authentification | public / connecté |
 

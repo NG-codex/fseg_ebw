@@ -13,6 +13,7 @@ let db: PrismaClient;
 let jeu: JeuExamen;
 const c: Record<string, string> = {};
 const ids: Record<string, string> = {};
+const circuit: { session?: string; mcom?: string } = {}; // session S1 et épreuve MCOM, reprises par « à qui le tour »
 const http = () => request(app.getHttpServer());
 const COMPTES: Record<string, string[]> = {
   gs: ['GS'],
@@ -73,6 +74,7 @@ describe('É-02 tableau de bord', () => {
     expect(t.annee).toEqual({ id: jeu.anneeId, libelle: jeu.libelle });
     expect(t.cartes).toEqual([]);
     expect(t.indicateurs).toBeNull();
+    expect(t.aQuiLeTour).toBeNull(); // aucun droit du circuit des examens
     // Sans paramètre : l'année ouverte (ou aucune).
     await http().get('/api/v1/tableau-de-bord').set('Cookie', c.adm!).expect(200);
   });
@@ -138,6 +140,7 @@ describe('É-02 tableau de bord', () => {
     const epreuves = (await http().get(`/api/v1/sessions/${s.body.id}/epreuves`).set('Cookie', c.re!).expect(200))
       .body as { id: string; codeMatiere: string }[];
     const mcom = epreuves.find((e) => e.codeMatiere === 'MCOM')!.id;
+    Object.assign(circuit, { session: s.body.id, mcom });
 
     let ose = await tableau('ose');
     expect(detail(carte(ose, 'EN_TETES_MANQUANTS'), 'MCOM')).toBe(6);
@@ -159,7 +162,15 @@ describe('É-02 tableau de bord', () => {
 
     const osn = await tableau('osn');
     expect(carte(osn, 'COPIES_SANS_NOTE')).toMatchObject({ compteur: 1, ecran: 'E-11' });
-    expect(Object.keys(osn).sort()).toEqual(['annee', 'cartes', 'indicateurs', 'profils', 'sessions', 'utilisateur']);
+    expect(Object.keys(osn).sort()).toEqual([
+      'aQuiLeTour',
+      'annee',
+      'cartes',
+      'indicateurs',
+      'profils',
+      'sessions',
+      'utilisateur',
+    ]);
     sansIdentite(osn);
     expect(carte(await tableau('re'), 'EPREUVES_A_CONTROLER')).toBeUndefined();
 
@@ -173,6 +184,66 @@ describe('É-02 tableau de bord', () => {
     const re = carte(await tableau('re'), 'EPREUVES_A_CONTROLER');
     expect(re?.compteur).toBe(1);
     expect(detail(re, 'MCOM')).toBe(1);
+  });
+
+  it('à qui le tour (DA-72) : étape et droit attendu par épreuve, d’abord ce qui attend le compte, sans identité', async () => {
+    const mcom = circuit.mcom!;
+    const ligne = (t: TableauDeBord) => t.aQuiLeTour?.epreuves.find((e) => e.epreuveId === mcom);
+    const premiere = (t: TableauDeBord) => t.aQuiLeTour!.epreuves[0]!;
+    // Sans droit du circuit (F-20 E, F-23 E, F-25 V, F-26 E) : pas de bloc.
+    for (const compte of ['gs', 'sj', 'adm']) expect((await tableau(compte)).aQuiLeTour).toBeNull();
+
+    // MCOM : émargés saisis, un en-tête, une note ; en-têtes non validés → opérateur des en-têtes.
+    const ose = await tableau('ose');
+    expect(ligne(ose)).toMatchObject({
+      sessionId: circuit.session,
+      semestre: 1,
+      type: 'NORMALE',
+      code: 'MCOM',
+      etape: 'EN_TETES',
+      renvoi: false,
+      attendu: { fonction: 'F-20', niveau: 'E' },
+      pourMoi: true,
+    });
+    // Les autres épreuves de la session attendent le nombre d'émargés, aussi de l'opérateur des en-têtes.
+    const autres = ose.aQuiLeTour!.epreuves.filter((e) => e.epreuveId !== mcom);
+    expect(autres.length).toBeGreaterThan(0);
+    expect(autres.every((e) => e.etape === 'EMARGES' && e.pourMoi)).toBe(true);
+    // Rôles : profils qui portent chaque droit attendu, libellés dans les deux langues (habilitations.yaml).
+    expect(ose.aQuiLeTour!.roles).toContainEqual({
+      fonction: 'F-23',
+      niveau: 'E',
+      profils: [
+        { code: 'OSN', libelle: "Opérateur de saisie des notes d'examen", libelleEn: 'Exam mark entry operator' },
+      ],
+    });
+    sansIdentite(ose);
+    expect(ligne(await tableau('osn'))).toMatchObject({ etape: 'EN_TETES', pourMoi: false });
+
+    // En-têtes validés → l'opérateur des notes ; l'épreuve passe en tête de sa liste.
+    await http().post(`/api/v1/epreuves/${mcom}/terminer-en-tetes`).set('Cookie', c.ose!).send({}).expect(200);
+    const osn = await tableau('osn');
+    expect(premiere(osn)).toMatchObject({ epreuveId: mcom, etape: 'NOTES', pourMoi: true });
+    expect(ligne(await tableau('ose'))).toMatchObject({ etape: 'NOTES', pourMoi: false });
+    sansIdentite(osn);
+
+    // Notes validées → contrôle par le responsable des examens.
+    await http().post(`/api/v1/epreuves/${mcom}/terminer-notes`).set('Cookie', c.osn!).send({}).expect(200);
+    expect(premiere(await tableau('re'))).toMatchObject({
+      epreuveId: mcom,
+      etape: 'CONTROLE',
+      attendu: { fonction: 'F-25', niveau: 'V' },
+      pourMoi: true,
+    });
+
+    // Renvoi des notes (RG-60) → de nouveau à l'opérateur des notes, marqué « renvoi ».
+    await http()
+      .post(`/api/v1/epreuves/${mcom}/renvoyer-saisie`)
+      .set('Cookie', c.re!)
+      .send({ cible: 'NOTES', motif: 'Note mal reportée depuis la fiche de report' })
+      .expect(200);
+    expect(premiere(await tableau('osn'))).toMatchObject({ epreuveId: mcom, etape: 'NOTES', renvoi: true });
+    expect(ligne(await tableau('re'))).toMatchObject({ etape: 'NOTES', renvoi: true, pourMoi: false });
   });
 
   it('SJ : sessions en PV provisoire', async () => {

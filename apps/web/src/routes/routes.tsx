@@ -27,6 +27,7 @@ const e11 = () => import('../pages/e11-notes-examen');
 const e12 = () => import('../pages/e12-controle');
 const e13 = () => import('../pages/e13-suivi-session');
 const e14 = () => import('../pages/e14-resultats');
+const e16 = () => import('../pages/e16-requetes');
 const e17 = () => import('../pages/e17-editions');
 const e19 = () => import('../pages/e19-enseignants-salles');
 const e20 = () => import('../pages/e20-comptes-journal');
@@ -193,6 +194,9 @@ export const SCREEN_ROUTES: readonly ScreenRoute[] = [
     fonctions: ['F-29', 'F-30'],
     Page: page(e14, 'PageResultats'),
   },
+  // Students' requests: read (F-39 L) for every profile that follows them; recording (F-37 E) and handling (F-38 V)
+  // are actions of the screen, checked by the server.
+  { path: '/requetes', ecran: 'É-16', phase: 1, fonctions: ['F-39'], Page: page(e16, 'PageRequetes') },
   { path: '/editions', ecran: 'É-17', phase: 1, fonctions: ['F-43', 'F-44'], Page: page(e17, 'PageEditions') },
   {
     path: '/referentiels/enseignants',

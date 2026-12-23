@@ -7,7 +7,7 @@
 
 ## Disposition
 - `TableauListe` : n°, date, matricule, nom, session, matière, motif (extrait), statut, délai restant.
-- Filtres : session, statut, matière.
+- Filtres : session, statut, matière, étudiant (matricule, nom ou n° de requête).
 - Bouton GS « Nouvelle requête » (modale) ; clic sur une ligne → fenêtre modale de traitement `lg` (RE), règle 9 du gabarit.
 
 ## Enregistrement (GS)
@@ -25,4 +25,10 @@ Conflit d'intérêt : un RE qui est aussi enseignant de la matière ne peut pas 
 
 ## État de réalisation (23/12/2026)
 - Servi par l'API : `POST /requetes` (F-37 E), `GET /requetes` et `GET /requetes/{id}` (F-39 L, filtres session, matière, inscription, statut), `POST /requetes/{id}/traiter` (F-38 V, décision « Fondée » ou « Non fondée », motif obligatoire, version). Numéro `REQ-AAAA-NNNN`. Date limite : celle de la session, sinon date de publication + `delaiRequetesJours` du jeu de règles ; hors délai, refus avec la date (critère 2).
-- Pas encore livré : l'écran lui-même ; la pièce jointe ; le conflit d'intérêt (RE enseignant de la matière) ; l'affichage des notes et des en-têtes non rattachés au traitement ; l'écriture de la nouvelle version de note et le recalcul d'une requête fondée (critère 1) : la décision et la note proposée sont enregistrées, la note n'est pas encore modifiée.
+- Écran livré (`apps/web/src/pages/e16-requetes/`, route `/requetes`, entrée « Requêtes » du menu Examens au droit F-39 L) :
+  - Liste : requêtes des sessions de l'année choisie dans l'en-tête (l'API n'a pas de filtre par année : la liste servie est restreinte aux sessions de l'année). Colonnes n°, date, étudiant (nom et matricule), session, matière, motif (extrait), statut, délai restant (jours avant la date limite servie ; « Échu », « Non fixé », « Clos » pour une requête traitée). Filtres session et statut envoyés au serveur (`?session=&statut=` dans l'adresse) ; matière et étudiant appliqués à la liste servie.
+  - « Nouvelle requête » (F-37 E) : session parmi les sessions publiées de l'année (action `TRAITER_REQUETE` permise ; choisie d'office s'il n'y en a qu'une), étudiant inscrit dans l'année (recherche par matricule ou nom), matière du programme de l'inscription au semestre de la session (lignes ni annulées ni dispensées, `GET /inscriptions/{id}/programme`, F-58 L), motif (10 caractères au moins). Le serveur donne le numéro ; la fiche de la requête s'ouvre ensuite.
+  - Détail (clic sur une ligne, fenêtre `lg`, `?requete=` dans l'adresse) : étudiant, session, matière, motif, date limite, décision, motif de la décision, note proposée, et l'historique servi : réception et traitement, avec leur date.
+  - Traitement (F-38 V, requête reçue ou en cours) : note proposée (/20, facultative, contrôlée avant la confirmation) ; « Déclarer fondée » ou « Marquer non fondée » ouvrent la confirmation sensible qui rappelle que la décision est définitive et demande le motif ; corps envoyé `{ version, decision, motif, nouvelleNote? }` (la note seulement pour « Fondée »).
+  - Fiche étudiant (É-06) : l'onglet « Requêtes » était déjà servi par `GET /etudiants/{id}/requetes` ; inchangé.
+- Pas encore livré : l'écriture de la nouvelle version de note et le recalcul d'une requête fondée (critère 1) : le serveur enregistre la décision et la note proposée, la note n'est pas modifiée ; l'écran le dit (bandeau sur une requête fondée, texte de la confirmation). Également : la pièce jointe ; le conflit d'intérêt (RE enseignant de la matière) ; au traitement, les notes TD et examen avec leur historique, les en-têtes non rattachés, le n° d'anonymat et les décisions du jury (aucune route ne les sert pour une requête) ; les noms des auteurs dans l'historique (le serveur ne sert que leurs identifiants) (critère 3 partiel).

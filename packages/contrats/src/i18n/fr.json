@@ -1255,6 +1255,119 @@
     "sousTitreChoix_other": "{{count}} sessions pour l'année {{annee}} : choisissez-en une pour afficher ses résultats.",
     "sousTitreAucune": "Aucune session d'examen n'est encore ouverte pour l'année {{annee}}."
   },
+  "e16": {
+    "titre": "Requêtes",
+    "sousTitreAttente": "Réclamations des étudiants sur les sessions publiées de l'année.",
+    "sousTitre_one": "{{count}} requête affichée, dont {{enAttente}} à traiter.",
+    "sousTitre_other": "{{count}} requêtes affichées, dont {{enAttente}} à traiter.",
+    "actions": {
+      "nouvelle": "Nouvelle requête"
+    },
+    "liste": {
+      "titre": "Requêtes",
+      "compte_one": "{{count}} requête · {{enAttente}} à traiter",
+      "compte_other": "{{count}} requêtes · {{enAttente}} à traiter"
+    },
+    "colonnes": {
+      "numero": "N°",
+      "date": "Date",
+      "etudiant": "Étudiant",
+      "session": "Session",
+      "matiere": "Matière",
+      "motif": "Motif",
+      "statut": "Statut",
+      "delai": "Délai restant"
+    },
+    "statuts": {
+      "RECUE": "Reçue",
+      "EN_COURS": "En cours",
+      "FONDEE": "Fondée",
+      "NON_FONDEE": "Non fondée"
+    },
+    "delai": {
+      "jours_one": "{{count}} j",
+      "jours_other": "{{count}} j",
+      "echu": "Échu",
+      "clos": "Clos",
+      "nonFixe": "Non fixé"
+    },
+    "filtres": {
+      "session": "Session",
+      "toutesSessions": "Toutes les sessions",
+      "statut": "Statut",
+      "tousStatuts": "Tous les statuts",
+      "matiere": "Matière",
+      "toutesMatieres": "Toutes les matières",
+      "etudiant": "Étudiant",
+      "etudiantAide": "Matricule, nom ou n° de requête"
+    },
+    "vide": {
+      "titre": "Aucune requête",
+      "texte": "Les requêtes se déposent après la publication des résultats d'une session, avant sa date limite."
+    },
+    "nouvelle": {
+      "titre": "Nouvelle requête",
+      "sousTitre": "Réclamation déposée par l'étudiant à la scolarité, sur une session publiée.",
+      "enregistrer": "Enregistrer la requête",
+      "succes": "Requête {{numero}} enregistrée.",
+      "session": "Session",
+      "aucuneSession": "Aucune session publiée cette année",
+      "etudiant": "Étudiant",
+      "etudiantAide": "Matricule ou nom (2 caractères au moins)",
+      "matiere": "Matière",
+      "matiereAttente": "Choisissez d'abord l'étudiant.",
+      "matiereAucune": "Aucune matière au programme de l'étudiant pour le semestre de cette session.",
+      "motif": "Motif de la requête",
+      "motifAide": "Ce que l'étudiant conteste, avec ses mots (10 caractères au moins)."
+    },
+    "detail": {
+      "titre": "{{numero}} · {{nom}}",
+      "chargement": "Requête",
+      "etudiant": "Étudiant",
+      "session": "Session",
+      "matiere": "Matière",
+      "motif": "Motif de la requête",
+      "dateLimite": "Date limite des requêtes",
+      "dateLimiteAvecDelai": "{{date}} ({{delai}})",
+      "dateLimiteNonFixee": "Pas encore fixée",
+      "decision": "Décision",
+      "motifDecision": "Motif de la décision",
+      "noteProposee": "Note proposée",
+      "noteSur20": "{{note}} / 20",
+      "historique": "Historique",
+      "recue": "{{date}} : requête reçue par la scolarité",
+      "traitee": {
+        "FONDEE": "{{date}} : requête déclarée fondée",
+        "NON_FONDEE": "{{date}} : requête déclarée non fondée"
+      },
+      "noteNonAppliquee": "La note proposée est enregistrée avec la décision. La nouvelle version de la note de l'étudiant et le recalcul de ses résultats ne sont pas encore faits par l'application."
+    },
+    "traitement": {
+      "titre": "Décision de traitement",
+      "aide": "Une requête fondée peut porter la note proposée ; le motif de la décision est demandé à la confirmation. La décision est définitive.",
+      "note": "Note proposée (/20)",
+      "noteAide": "Facultative, seulement si la requête est fondée.",
+      "fondee": "Déclarer fondée",
+      "nonFondee": "Marquer non fondée",
+      "succes": {
+        "FONDEE": "Requête {{numero}} déclarée fondée.",
+        "NON_FONDEE": "Requête {{numero}} déclarée non fondée."
+      }
+    },
+    "confirmation": {
+      "titre": {
+        "FONDEE": "Déclarer la requête {{numero}} fondée ?",
+        "NON_FONDEE": "Déclarer la requête {{numero}} non fondée ?"
+      },
+      "fondeeAvecNote": "La décision est définitive : la requête ne pourra plus être traitée. La note proposée ({{note}} / 20) est enregistrée avec la décision ; la note de l'étudiant et ses résultats ne sont pas encore modifiés par l'application.",
+      "fondeeSansNote": "La décision est définitive : la requête ne pourra plus être traitée. La note de l'étudiant et ses résultats ne sont pas encore modifiés par l'application.",
+      "nonFondee": "La décision est définitive : la requête ne pourra plus être traitée. L'étudiant garde sa note.",
+      "bouton": {
+        "FONDEE": "Déclarer fondée",
+        "NON_FONDEE": "Marquer non fondée"
+      }
+    }
+  },
   "tableau": {
     "vide": "Rien en attente pour vous.",
     "cartes": {

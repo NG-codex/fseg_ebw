@@ -8,6 +8,7 @@ import { CopiesController } from '../evaluations/copies.controller.js';
 import { EpreuvesController } from '../evaluations/epreuves.controller.js';
 import { NotesTdController } from '../notes-td/notes-td.controller.js';
 import { ResultatsController } from '../resultats/resultats.controller.js';
+import { VerrouillageController } from '../resultats/verrouillage.controller.js';
 import { SessionsController } from './sessions.controller.js';
 import {
   ACTIONS_SESSION,
@@ -29,6 +30,8 @@ const ROUTES: Record<string, [object, string]> = {
   CHANGER_MODE_CALCUL: [ResultatsController, 'changerModeCalcul'],
   CREER_RATTRAPAGE: [ResultatsController, 'creerRattrapage'],
   PUBLIER: [ResultatsController, 'publier'],
+  VERROUILLER: [VerrouillageController, 'verrouiller'],
+  ROUVRIR: [VerrouillageController, 'rouvrir'],
   FIXER_INTERVALLE: [EpreuvesController, 'fixerIntervalle'],
   SAISIR_EN_TETE: [EpreuvesController, 'saisirEnTete'],
   SAISIR_PRESENTS: [EpreuvesController, 'saisirPresents'],

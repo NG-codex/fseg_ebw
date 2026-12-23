@@ -861,8 +861,8 @@ describe('I2-02 table des états : chaque action routée, dans chaque état (per
       DELIBERER: null,
       PUBLIER: () => post(`/sessions/${id}/publier`, 'rf', { motif }),
       TRAITER_REQUETE: null,
-      VERROUILLER: null,
-      ROUVRIR: null,
+      VERROUILLER: () => post(`/sessions/${id}/verrouiller`, 're', { motif }),
+      ROUVRIR: () => post(`/sessions/${id}/rouvrir`, 're', { motif }),
     };
     const ecarts: string[] = [];
     for (const etat of ORDRE_ETATS) {

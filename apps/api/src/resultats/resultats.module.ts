@@ -6,11 +6,13 @@ import { CalculService } from './calcul.service.js';
 import { PublicationService } from './publication.service.js';
 import { ResultatsController } from './resultats.controller.js';
 import { ResultatsService } from './resultats.service.js';
+import { VerrouillageController } from './verrouillage.controller.js';
+import { VerrouillageService } from './verrouillage.service.js';
 
 @Module({
   imports: [SessionsModule, ParametrageModule],
-  controllers: [ResultatsController],
-  providers: [CalculService, PublicationService, ResultatsService],
+  controllers: [ResultatsController, VerrouillageController],
+  providers: [CalculService, PublicationService, ResultatsService, VerrouillageService],
   exports: [ResultatsService],
 })
 export class ResultatsModule {}

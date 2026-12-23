@@ -48,7 +48,7 @@ Chaque fonction du cahier d'analyse est suivie jusqu'à ses écrans, aux règles
 | F-28 | Contrôler la complétude | OSE L, OSN L, RE E | É-13 | RG-10, RG-12, RG-19, RG-26, RG-30, RG-65 | 4 | TH-040 ; TR-13-01 à 04 |
 | F-76 | Ouvrir les sessions d'examen et en construire les épreuves | RE E, GS L, OSE L, OSN L, SJ L, RF L | É-13 | RG-10, RG-12, RG-19, RG-26, RG-30, RG-65 | — | TH-041 ; TR-13-01 à 04 |
 | F-29 | Imprimer les résultats par matière | GS L, RE E, SJ L, ENS L, RF L | É-14 | RG-05, RG-12, RG-27, RG-28, RG-30, RG-65 | 1 | TH-042 ; TR-14-01 à 06 |
-| F-30 | Résultats par UE et semestre | RE L, SJ L, RF L | É-14 | RG-05, RG-12, RG-27, RG-28, RG-30, RG-65 | 1 | TH-043 ; TR-14-01 à 06 |
+| F-30 | Résultats par UE et semestre | RE L, SJ L, RF L | É-14 | RG-05, RG-12, RG-27, RG-28, RG-30, RG-65 | 2 | TH-043 ; TR-14-01 à 06 |
 | F-31 | Admis au rattrapage | GS L, OSE L, RE L, ENS L, RF L | É-13 | RG-10, RG-12, RG-19, RG-26, RG-30, RG-65 | 1 | TH-044 ; TR-13-01 à 04 |
 | F-32 | Conduire la session de rattrapage | OSE E, OSN E, RE V | É-13 | RG-10, RG-12, RG-19, RG-26, RG-30, RG-65 | 1 | TH-045 ; TR-13-01 à 04 |
 | F-33 | Préparer la délibération (PV provisoire) | RE E, SJ L, RF L | É-13, É-15 | RG-10, RG-12, RG-13, RG-19, RG-26, RG-28, RG-30, RG-65 | 1 | TH-046 ; TR-13-01 à 04 ; TR-15-01 à 09 |

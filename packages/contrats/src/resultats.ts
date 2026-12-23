@@ -257,3 +257,16 @@ export const ResultatsUeSchema = z.object({
   statistiques: z.array(StatistiqueResultatsSchema), // une par UE
 });
 export type ResultatsUe = z.infer<typeof ResultatsUeSchema>;
+
+// GET /sessions/{id}/resultats/credits (É-15) : statistiques annuelles des crédits d'une formation (RG-28), document
+// de préparation du jury pour une décision CREDITS_ANNUELS ; crédits calculés, avant délibération.
+export const StatistiquesCreditsRequeteSchema = z.object({ formation: uuid });
+export type StatistiquesCreditsRequete = z.infer<typeof StatistiquesCreditsRequeteSchema>;
+export const StatistiquesCreditsSchema = z.object({
+  execution: ExecutionResumeSchema.nullable(),
+  formation: z.object({ id: z.string(), intitule: z.string() }),
+  // null : session du semestre 1 (pas de bilan de l'année), pas encore calculée, ou calculée avant le 23/12/2026
+  // (une seule fiche pour toute la session : un nouveau calcul la répartit par formation).
+  statistique: StatistiqueResultatsSchema.nullable(),
+});
+export type StatistiquesCredits = z.infer<typeof StatistiquesCreditsSchema>;

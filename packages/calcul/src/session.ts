@@ -316,7 +316,20 @@ function dansBande(v: Decimal, d: DecisionJury): boolean {
   );
 }
 
-function appliquerDecision(d: DecisionJury, etat: EtatInscription, semestre: 1 | 2, r: ReglesCalcul): void {
+// SEMESTRE et CREDITS_ANNUELS visent la formation de l'inscription ; « S1 » / « S2 » (SEMESTRE) ou l'identifiant de
+// la session (CREDITS_ANNUELS) visent toutes les formations de la session.
+function viseInscription(d: DecisionJury, etat: EtatInscription, session: EntreeCalcul['session']): boolean {
+  if (d.referenceId === etat.inscription.formationId) return true;
+  return d.referenceId === (d.portee === 'SEMESTRE' ? `S${session.semestre}` : session.id);
+}
+
+function appliquerDecision(
+  d: DecisionJury,
+  etat: EtatInscription,
+  session: EntreeCalcul['session'],
+  r: ReglesCalcul,
+): void {
+  const { semestre } = session;
   const ev = evaluer(etat, true, r);
   // Une décision ne vise que les inscrits à la matière, jamais une matière acquise (RG-20).
   const matiere = etat.lignes.find((l) => l.matiere.id === d.referenceId && !l.ligne.dispensee && l.finale !== null);
@@ -341,13 +354,13 @@ function appliquerDecision(d: DecisionJury, etat: EtatInscription, semestre: 1 |
     u.decisionId = d.id;
   } else if (d.portee === 'SEMESTRE') {
     const moyenne = ev.semestre?.moyenne ?? null;
-    if (d.referenceId !== `S${semestre}` || moyenne === null || !dansBande(moyenne, d)) return;
+    if (!viseInscription(d, etat, session) || moyenne === null || !dansBande(moyenne, d)) return;
     etat.semestre.moyenneForcee = d.noteAttribuee;
     etat.semestre.decisionId = d.id;
   } else {
     // CREDITS_ANNUELS : bilan de l'année, donc en session du semestre 2 ; les UE non validées du semestre deviennent
     // acquises « par décision du jury ».
-    if (semestre !== 2 || !dansBande(ev.creditsAnnee, d)) return;
+    if (semestre !== 2 || !viseInscription(d, etat, session) || !dansBande(ev.creditsAnnee, d)) return;
     etat.annee.creditsForces = d.creditsAttribues;
     etat.annee.decisionId = d.id;
     for (const u of etat.ues) {
@@ -550,18 +563,23 @@ function produireStatistiques(e: EntreeCalcul, calcules: readonly Calcule[], r: 
       tranches: repartirParTranches(moyennes, r.statistiques.tranchesNotes, 'NOTES'),
     });
   }
-  // Statistiques annuelles des crédits (crédits calculés, avant délibération) : session du semestre 2.
-  if (e.session.semestre === 2 && calcules.length > 0) {
-    const credits = calcules.map(({ calc }) => calc.creditsAnnee);
+  // Statistiques annuelles des crédits par formation (crédits calculés, avant délibération) : session du semestre 2.
+  if (e.session.semestre === 2) {
     const plein = new Decimal(r.statistiques.tranchesCredits[r.statistiques.tranchesCredits.length - 1] as string);
-    statistiques.push({
-      niveau: 'CREDITS_ANNUELS',
-      referenceId: 'ANNEE',
-      inscrits: credits.length,
-      presents: credits.length,
-      valides: credits.filter((c) => c.gte(plein)).length,
-      tranches: repartirParTranches(credits, r.statistiques.tranchesCredits, 'CREDITS'),
-    });
+    const parFormation = new Map<string, Decimal[]>();
+    for (const { etat, calc } of calcules) {
+      const cle = etat.inscription.formationId ?? 'ANNEE';
+      parFormation.set(cle, [...(parFormation.get(cle) ?? []), calc.creditsAnnee]);
+    }
+    for (const [referenceId, credits] of [...parFormation].sort(([a], [b]) => a.localeCompare(b)))
+      statistiques.push({
+        niveau: 'CREDITS_ANNUELS',
+        referenceId,
+        inscrits: credits.length,
+        presents: credits.length,
+        valides: credits.filter((c) => c.gte(plein)).length,
+        tranches: repartirParTranches(credits, r.statistiques.tranchesCredits, 'CREDITS'),
+      });
   }
   return statistiques;
 }
@@ -603,7 +621,7 @@ export function calculerSession(entree: EntreeCalcul, regles: ReglesCalcul): Sor
   for (const d of decisionsApplicables(entree.decisions)) {
     for (const c of calcules) {
       if (d.type === 'INDIVIDUELLE' && d.inscriptionId !== c.etat.inscription.id) continue;
-      appliquerDecision(d, c.etat, semestre, regles);
+      appliquerDecision(d, c.etat, entree.session, regles);
     }
   }
 

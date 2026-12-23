@@ -424,7 +424,11 @@
     },
     "deliberation": {
       "champRequis": "Fill in this field of the jury decision.",
-      "bornes": "The lower bound must be smaller than the upper bound."
+      "bornes": "The lower bound must be smaller than the upper bound.",
+      "creditsSemestre2": "A decision on annual credits is taken in a semester 2 session: it is the record of the year.",
+      "referenceMatiere": "Choose a subject of the year of the session.",
+      "referenceUe": "Choose a course unit of the year of the session.",
+      "referenceFormation": "Choose a programme of the year of the session."
     }
   },
   "imports": {
@@ -5633,13 +5637,14 @@
       "pourcentageCumule": "% cum.",
       "bandeOuverte": "[{{min}} ; {{max}}[",
       "bandeFermee": "[{{min}} ; {{max}}]",
-      "choisir": "Fill the bounds with the band {{tranche}}"
+      "choisir": "Fill the bounds with the band {{tranche}}",
+      "titreCredits": "Annual credit statistics - {{reference}}",
+      "videCredits": "No credit statistics for this programme yet: they are produced by the calculation of the semester 2 session."
     },
     "formulaire": {
       "titre": "New collective decision",
       "portee": "Scope",
       "reference": "Reference",
-      "touteLaSession": "All the students of the session (record of the year)",
       "choisirMatiere": "Choose the subject in the filters of the report.",
       "choisirUe": "Choose the course unit in the filters of the report.",
       "borneInferieure": "Lower bound (included)",
@@ -5652,7 +5657,8 @@
       "avertissementSousBorne": "The value granted is lower than the lower bound: the students concerned would be lowered. Check before saving.",
       "dateJury": "Date of the jury",
       "enregistrer": "Save the decision",
-      "succes": "Decision of the jury saved. The session is recalculated."
+      "succes": "Decision of the jury saved. The session is recalculated.",
+      "choisirFormation": "Choose the programme in the filters of the report."
     },
     "confirmation": {
       "titre": "Save the decision of the jury",
@@ -5672,7 +5678,7 @@
     },
     "erreurs": {
       "portee": "Choose the scope of the decision.",
-      "reference": "Choose the subject or course unit in the filters of the report.",
+      "reference": "Choose the subject, course unit or programme in the filters of the report.",
       "valeur": "Enter a whole number of credits.",
       "date": "Enter the date of the jury."
     }

@@ -424,7 +424,11 @@
     },
     "deliberation": {
       "champRequis": "Renseignez ce champ de la décision du jury.",
-      "bornes": "La borne inférieure doit être plus petite que la borne supérieure."
+      "bornes": "La borne inférieure doit être plus petite que la borne supérieure.",
+      "creditsSemestre2": "Une décision sur les crédits annuels se prend en session du semestre 2 : c'est le bilan de l'année.",
+      "referenceMatiere": "Choisissez une matière de l'année de la session.",
+      "referenceUe": "Choisissez une UE de l'année de la session.",
+      "referenceFormation": "Choisissez une formation de l'année de la session."
     }
   },
   "imports": {
@@ -5633,13 +5637,14 @@
       "pourcentageCumule": "% cum.",
       "bandeOuverte": "[{{min}} ; {{max}}[",
       "bandeFermee": "[{{min}} ; {{max}}]",
-      "choisir": "Remplir les bornes avec la tranche {{tranche}}"
+      "choisir": "Remplir les bornes avec la tranche {{tranche}}",
+      "titreCredits": "Statistiques annuelles des crédits - {{reference}}",
+      "videCredits": "Pas encore de statistiques des crédits pour cette formation : elles sont produites par le calcul de la session du semestre 2."
     },
     "formulaire": {
       "titre": "Nouvelle décision collective",
       "portee": "Portée",
       "reference": "Référence",
-      "touteLaSession": "Tous les étudiants de la session (bilan de l'année)",
       "choisirMatiere": "Choisissez la matière dans les filtres du PV.",
       "choisirUe": "Choisissez l'UE dans les filtres du PV.",
       "borneInferieure": "Borne inférieure (incluse)",
@@ -5652,7 +5657,8 @@
       "avertissementSousBorne": "La valeur attribuée est inférieure à la borne inférieure : les étudiants concernés seraient abaissés. Vérifiez avant d'enregistrer.",
       "dateJury": "Date du jury",
       "enregistrer": "Enregistrer la décision",
-      "succes": "Décision du jury enregistrée. La session est recalculée."
+      "succes": "Décision du jury enregistrée. La session est recalculée.",
+      "choisirFormation": "Choisissez la formation dans les filtres du PV."
     },
     "confirmation": {
       "titre": "Enregistrer la décision du jury",
@@ -5672,7 +5678,7 @@
     },
     "erreurs": {
       "portee": "Choisissez la portée de la décision.",
-      "reference": "Choisissez la matière ou l'UE visée dans les filtres du PV.",
+      "reference": "Choisissez la matière, l'UE ou la formation visée dans les filtres du PV.",
       "valeur": "Saisissez un nombre entier de crédits.",
       "date": "Saisissez la date du jury."
     }

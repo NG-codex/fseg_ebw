@@ -458,6 +458,7 @@ export class CalculService {
       const entree: InscriptionCalcul = {
         id: i.id,
         nom,
+        formationId: i.formationId, // décisions SEMESTRE et CREDITS_ANNUELS, fiche des crédits (RG-13, RG-28)
         statut: i.statut,
         programmeValide: programmeUtilisable(i),
         programme: propres.map((l) => ({

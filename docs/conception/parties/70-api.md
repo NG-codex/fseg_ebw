@@ -188,10 +188,11 @@ Choix : une transaction expirée ou impossible à ouvrir à temps (P2028) donne 
 | GET | `/sessions/{id}/suivi` | Suivi de la session (É-13) : complétude par épreuve, dernière exécution du calcul (référence, empreintes, version des règles, anomalies non bloquantes), historique des exécutions, synthèse par matière, admis au rattrapage par matière | F-28 L |
 | GET | `/sessions/{id}/resultats?formation=&ue=&matiere=` | Résultats par matière de la dernière exécution (TD, examen, finale, délibérée, décision, statut, crédits, cote, mention, « (R) », retenue) et statistiques du moteur ; périmètre ENS : ses matières | F-29 L |
 | GET | `/sessions/{id}/resultats/ue?formation=&ue=` | Résultats par UE et semestre d'une formation (moyennes, matières compensées, crédits, MGP, rang) | F-30 L |
+| GET | `/sessions/{id}/resultats/credits?formation=` | Statistiques annuelles des crédits d'une formation (RG-28 : tranches, effectif, %, cumul, taux) de la dernière exécution ; `statistique: null` en semestre 1, avant le calcul ou pour un calcul antérieur au 23/12/2026 (É-15) | F-30 L |
 | GET | `/sessions/{id}/admis-rattrapage` | Étudiants admis au rattrapage, par matière | F-31 L |
 | POST | `/sessions/{id}/rattrapage` | Créer la session de rattrapage depuis la session normale publiée, avec les seules épreuves des matières qui ont un admis | F-32 V |
 | GET | `/sessions/{id}/statistiques-tranches` | Fiches de délibération (RG-28) | F-33 L |
-| POST | `/sessions/{id}/decisions` | Enregistrer une décision du jury | F-34 E |
+| POST | `/sessions/{id}/decisions` | Enregistrer une décision du jury ; la référence désigne, dans l'année de la session, la matière (NOTE_EXAMEN, MATIERE), l'UE (UE) ou la formation (SEMESTRE, CREDITS_ANNUELS), sinon 422 ; CREDITS_ANNUELS en session du semestre 2 seulement (422) | F-34 E |
 | POST | `/decisions/{id}/annuler` | Annuler une décision (motif) | F-34 E |
 | POST | `/sessions/{id}/deliberer` | Clore la délibération | F-34 E |
 | POST | `/sessions/{id}/publication/demande` | Demander la publication avec un motif, version lue ; une seule demande en attente (409 `ETAT_INVALIDE` sinon) | F-40 E |

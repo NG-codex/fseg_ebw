@@ -221,8 +221,8 @@ export function htmlEntete(e: DonneesEntete, langue: Langue): string {
   const centre = e.disposition === 'TEXTE_LOGO_TEXTE';
   const logosCentre = centre
     ? [
+        // Logos empilés au centre : le premier (université) en haut, le second (faculté) en dessous (consigne de l'utilisateur, 23/12/2026).
         logo(e.logos.centre, 'logo', langue),
-        e.logos.centre && e.logos.centreSecond ? '<span class="filet-logos"></span>' : '',
         logo(e.logos.centreSecond, 'logo', langue),
       ].join('')
     : '';

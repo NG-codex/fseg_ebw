@@ -13,6 +13,12 @@ Format d'une entrée :
 - Décision : DA-xx (si une décision d'architecture est prise ou modifiée).
 ```
 
+## 2026-12-23 - En-tête des documents : logos empilés, université en haut, faculté en dessous (I1-05 ; É-21 ; partie 50)
+- Quoi : dans la disposition texte · logos · texte, les deux logos centraux de l'en-tête commun (`gabarits/_entete.html`, `_style.css`, `htmlEntete`) sont l'un au-dessus de l'autre, celui de l'université en haut et celui de la faculté en dessous, et non plus côte à côte ; le filet vertical entre eux disparaît ; largeur des logos 52 px (60 px auparavant) pour garder un en-tête compact. Vaut pour tous les documents (PV, listes, documents de l'étudiant, aperçu d'É-21).
+- Pourquoi : consigne de l'utilisateur du 23/12/2026, validée sur un aperçu généré avec l'en-tête de la base de démonstration.
+- Écarts : les maquettes `docs/maquettes/stitch/PV-*.html` et `liste-jury.html` montrent encore les logos côte à côte ; le code suit la consigne.
+- Sections du dossier mises à jour : partie 50 (en-tête) ; fiche É-21 ; `docs/analyse/chapitres/09-exigences-fonctionnelles.md` ; commentaire de `Etablissement.logoCentreSecondChemin`.
+
 ## 2026-12-23 - É-25 : l'étudiant choisi dans la recherche du moratoire est gardé (I1-07 ; É-25 ; F-61)
 - Quoi : dans la fenêtre « Nouvelle demande de moratoire », le champ Étudiant signale aussi le libellé de l'option qui vient d'être choisie ; ce signal effaçait l'inscription choisie et l'enregistrement était refusé (« champ obligatoire »). Le libellé déjà retenu est désormais ignoré, comme dans la fenêtre des requêtes d'É-16. Test ajouté : recherche, choix, enregistrement.
 - Pourquoi : anomalie relevée le 23/12/2026 pendant la réalisation d'É-16 ; la demande ne fonctionnait que depuis É-07 (étudiant prérempli).

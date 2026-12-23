@@ -98,7 +98,7 @@ erDiagram
 | origineTraductions | JSONB |  | oui |  | { [indexLigne]: OrigineTraduction } : montre dans l'aperçu ce qui vient du glossaire, du moteur ou d'une correction |
 | disposition | énumération DispositionEntete |  | oui | TEXTE_LOGO_TEXTE | valeurs : TEXTE_LOGO_TEXTE, LOGO_TEXTE_LOGO |
 | logoCentreChemin | TEXT |  | non |  | disposition TEXTE_LOGO_TEXTE |
-| logoCentreSecondChemin | TEXT |  | non |  | second logo, à droite du premier, séparé d'un filet (optionnel) : modèle FSEG du 08/12/2026, université à gauche, faculté à droite |
+| logoCentreSecondChemin | TEXT |  | non |  | second logo, sous le premier (optionnel) : université en haut, faculté en dessous (consigne du 23/12/2026) |
 | coordonneesEntete | TEXT |  | non |  | ligne sous l'en-tête : « BP 118 Ebolowa \| Tél. … \| Email : … » |
 | logoGaucheChemin | TEXT |  | non |  | disposition LOGO_TEXTE_LOGO |
 | logoDroitChemin | TEXT |  | non |  |  |

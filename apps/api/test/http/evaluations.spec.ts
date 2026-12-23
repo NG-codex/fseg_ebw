@@ -27,6 +27,7 @@ const COMPTES: Record<string, string[]> = {
   gs: ['GS'],
   agent: ['OSE', 'OSN'],
   cisi: ['GS', 'OSE', 'OSN', 'RE'],
+  rf: ['RF'], // publication (F-40 V)
 };
 
 let sessionId = '';
@@ -858,7 +859,7 @@ describe('I2-02 table des états : chaque action routée, dans chaque état (per
       EDITER_PV_PROVISOIRE: null,
       SAISIR_DECISIONS: null,
       DELIBERER: null,
-      PUBLIER: null,
+      PUBLIER: () => post(`/sessions/${id}/publier`, 'rf', { motif }),
       TRAITER_REQUETE: null,
       VERROUILLER: null,
       ROUVRIR: null,

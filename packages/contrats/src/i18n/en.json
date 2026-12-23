@@ -950,7 +950,6 @@
     "actions": {
       "jury": "Jury meeting",
       "pvProvisoire": "Issue the provisional report",
-      "validerPublication": "Approve publication",
       "publier": "Publish",
       "verrouiller": "Lock",
       "rouvrir": "Reopen"
@@ -967,15 +966,9 @@
         "bouton": "Issue the provisional report",
         "succes": "Provisional report issued: the session is ready for the jury meeting."
       },
-      "validation": {
-        "titre": "Approve publication?",
-        "consequences": "The head of examinations will then be able to publish the results. This approval is recorded in the audit log.",
-        "bouton": "Approve publication",
-        "succes": "Publication approved."
-      },
       "publier": {
         "titre": "Publish the results?",
-        "consequences": "The results become official and the period for requests begins. This action is recorded in the audit log.",
+        "consequences": "The session moves to the “Published” status and its results become official. Students who have not paid what is required (the year's fees, or the amount set by their moratorium) have their results withheld: they appear on no published document until the payment is made. The head of examinations can no longer recalculate. This action is recorded in the audit log.",
         "bouton": "Publish the results",
         "mot": "PUBLISH",
         "succes": "Results published."
@@ -998,8 +991,6 @@
       "calculAvantLevee": "The calculation can be run once anonymity has been lifted for every exam (“Checks and lifting of anonymity” screen).",
       "calculApres": "Results can no longer be recalculated in the “{{actuel}}” status: use a request or a reopening.",
       "normaleSansDeliberation": "No deliberation for a normal session: results are published after the calculation.",
-      "publicationDejaValidee": "Publication is already approved; the head of examinations can publish.",
-      "attenteValidation": "Publication must first be approved by the head of the faculty.",
       "delaiNonFixe": "The deadline for requests has not been set yet.",
       "delaiRequetes": "The period for requests runs until {{date}}.",
       "rattrapageApresPublication": "The resit session is created after the normal session has been published.",

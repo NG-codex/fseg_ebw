@@ -153,6 +153,7 @@
 | POST | `/api/v1/sessions/:id/epreuves/generer` | F-76 (E) | apps/api/src/sessions/sessions.controller.ts |
 | POST | `/api/v1/sessions/:id/lever-anonymat` | F-26 (E) | apps/api/src/sessions/sessions.controller.ts |
 | POST | `/api/v1/sessions/:id/mode-calcul` | F-76 (E) | apps/api/src/resultats/resultats.controller.ts |
+| POST | `/api/v1/sessions/:id/publier` | F-40 (V) | apps/api/src/resultats/resultats.controller.ts |
 | POST | `/api/v1/sessions/:id/rattrapage` | F-32 (V) | apps/api/src/resultats/resultats.controller.ts |
 | POST | `/api/v1/sessions/:id/renvoyer-saisie` | F-25 (V) | apps/api/src/sessions/sessions.controller.ts |
 | GET | `/api/v1/sessions/:id/resultats` | F-29 (L) | apps/api/src/resultats/resultats.controller.ts |

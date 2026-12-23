@@ -681,11 +681,81 @@ describe('Éditions : périmètre de l’enseignant, liste des paiements, phase 
   });
 });
 
+describe('É-13 publication de la session (RG-30, RG-29, RG-61) : retenues dans la même transaction', () => {
+  const MOTIF = 'Publication après calcul';
+  it('droits : F-40 V (RF) ; le responsable des examens (F-40 E) et l’opérateur sont refusés', async () => {
+    await post(`/sessions/${sessionId}/publier`, 're', { motif: MOTIF }).expect(403);
+    await post(`/sessions/${sessionId}/publier`, 'ose', { motif: MOTIF }).expect(403);
+    const sansMotif = await post(`/sessions/${sessionId}/publier`, 'rf', {});
+    expect([sansMotif.status, sansMotif.body.champ]).toEqual([400, 'motif']);
+  });
+
+  it('hors état : 409 ETAT_SESSION_INVALIDE, rien n’est créé', async () => {
+    await db.session.update({ where: { id: sessionId }, data: { etat: 'ANONYMAT_LEVE' } });
+    const r = await post(`/sessions/${sessionId}/publier`, 'rf', { motif: MOTIF });
+    expect([r.status, r.body.code]).toEqual([409, 'ETAT_SESSION_INVALIDE']);
+    await db.session.update({ where: { id: sessionId }, data: { etat: 'CALCULEE' } });
+    expect(await db.retenueResultats.count({ where: { sessionId } })).toBe(0);
+  });
+
+  it('publication : retenue NON_PAYE sous le seuil, MORATOIRE sous le montant à atteindre, aucune au-delà', async () => {
+    const paiement = (inscriptionId: string, montant: number, recu: string) =>
+      db.paiement.create({
+        data: {
+          inscriptionId,
+          tranche: 1,
+          montant,
+          datePaiement: new Date('2001-10-05'),
+          numeroRecu: `PUB-${jeu.libelle}-${recu}`,
+          banque: 'Banque essai',
+          saisiParId: ids.gs!,
+        },
+      });
+    const moratoire = (inscriptionId: string, montantAAtteindre: number) =>
+      db.moratoire.create({
+        data: {
+          inscriptionId,
+          sessionId,
+          montantAAtteindre,
+          echeance: new Date('2099-12-31'),
+          semestres: [1],
+          motif: 'Moratoire accordé par le Doyen',
+          saisiParId: ids.gs!,
+          valideParId: ids.rf!,
+          valideLe: new Date(),
+        },
+      });
+    await paiement(ins.A!, 50000, 'A'); // droits annuels soldés : publiés
+    await paiement(ins.B!, 30000, 'B');
+    await moratoire(ins.B!, 25000); // montant à atteindre atteint : publiés
+    await moratoire(ins.C!, 50000); // moratoire non régularisé : retenus (MORATOIRE)
+    await paiement(ins.D!, 25000, 'D'); // sous le seuil de publication : retenus (NON_PAYE)
+    const { version } = await db.session.findUniqueOrThrow({ where: { id: sessionId } });
+    await post(`/sessions/${sessionId}/publier`, 'rf', { motif: MOTIF, version: version + 7 }).expect(409);
+    const r = await post(`/sessions/${sessionId}/publier`, 'rf', { motif: MOTIF, version }).expect(200);
+    expect(r.body.etat).toBe('PUBLIEE');
+    const retenues = await db.retenueResultats.findMany({ where: { sessionId } });
+    const par = new Map(retenues.map((x) => [x.inscriptionId, x]));
+    expect(retenues).toHaveLength(3);
+    expect(par.has(ins.A!)).toBe(false);
+    expect(par.has(ins.B!)).toBe(false);
+    expect(par.get(ins.C!)).toMatchObject({ motif: 'MORATOIRE', montantDu: 50000, leveeLe: null });
+    expect(par.get(ins.D!)).toMatchObject({ motif: 'NON_PAYE', montantDu: 25000 });
+    expect(par.get(ins.E!)).toMatchObject({ motif: 'NON_PAYE', montantDu: 50000 });
+    const journal = await db.journalAudit.findMany({ where: { objetId: sessionId }, orderBy: { id: 'asc' } });
+    expect(journal.map((j) => j.action)).toEqual(expect.arrayContaining(['SESSION_PUBLIEE', 'RETENUES_CREEES']));
+    const historique = await db.historiqueEtatSession.findFirstOrThrow({
+      where: { sessionId, etat: 'PUBLIEE' },
+    });
+    expect(historique).toMatchObject({ etatAvant: 'CALCULEE', action: 'PUBLIER', motif: MOTIF, parId: ids.rf });
+    const encore = await post(`/sessions/${sessionId}/publier`, 'rf', { motif: MOTIF });
+    expect([encore.status, encore.body.code]).toEqual([409, 'ETAT_SESSION_INVALIDE']);
+  });
+});
+
 describe('É-13 critère 4 : session de rattrapage, épreuves des seules matières concernées, calcul SR', () => {
   let sr = '';
   it('création depuis la session normale publiée (F-32 V)', async () => {
-    expect((await post(`/sessions/${sessionId}/rattrapage`, 're')).body.code).toBe('ETAT_SESSION_INVALIDE');
-    await db.session.update({ where: { id: sessionId }, data: { etat: 'PUBLIEE' } });
     await post(`/sessions/${sessionId}/rattrapage`, 'ose').expect(403);
     const r = await post(`/sessions/${sessionId}/rattrapage`, 're').expect(201);
     sr = r.body.id;

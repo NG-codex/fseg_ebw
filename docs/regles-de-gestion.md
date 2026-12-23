@@ -411,7 +411,7 @@ VERROUILLEE → DELIBEREE       (réouverture motivée, RE)
 | Éditer PV provisoire | CALCULEE | RE |
 | Saisir décisions du jury | PV_PROVISOIRE, DELIBEREE | SJ |
 | Marquer délibérée | PV_PROVISOIRE | SJ |
-| Publier | DELIBEREE (rattrapage) ; CALCULEE (sessions normales) | RE (RF valide) |
+| Publier (crée les retenues de RG-30 dans la même transaction) | DELIBEREE (rattrapage) ; CALCULEE (sessions normales) | RF (F-40 V), motif obligatoire ; en une seule étape : la préparation par RE (F-40 E) n'est pas encore servie |
 | Traiter une requête fondée | PUBLIEE | RE |
 | Verrouiller | PUBLIEE (délai de requêtes écoulé) | RE |
 | Rouvrir | VERROUILLEE | RE, motif obligatoire |

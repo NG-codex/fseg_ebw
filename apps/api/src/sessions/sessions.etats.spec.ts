@@ -28,6 +28,7 @@ const ROUTES: Record<string, [object, string]> = {
   CALCULER: [ResultatsController, 'calculer'],
   CHANGER_MODE_CALCUL: [ResultatsController, 'changerModeCalcul'],
   CREER_RATTRAPAGE: [ResultatsController, 'creerRattrapage'],
+  PUBLIER: [ResultatsController, 'publier'],
   FIXER_INTERVALLE: [EpreuvesController, 'fixerIntervalle'],
   SAISIR_EN_TETE: [EpreuvesController, 'saisirEnTete'],
   SAISIR_PRESENTS: [EpreuvesController, 'saisirPresents'],

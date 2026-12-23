@@ -1,7 +1,7 @@
 // Machine à états de la session d'examen (regles-de-gestion § 5, dossier § 7, invariant 5), écrite UNE fois :
 // pour chaque action, les états où elle est permise, le droit qui l'exécute et l'état d'arrivée. Toute écriture
 // du circuit de l'examen passe par `verifierEtat` (sinon 409 ETAT_SESSION_INVALIDE). Les actions non encore
-// routées (PV provisoire, jury, publication, requêtes, verrouillage) sont déclarées ici pour que la table reste
+// routées (PV provisoire, jury, requêtes, verrouillage) sont déclarées ici pour que la table reste
 // complète.
 import type { EtatSession } from '../generated/prisma/client.js';
 import { erreurs } from '../commun/erreurs.js';
@@ -195,12 +195,13 @@ export const ACTIONS_SESSION = {
     routee: false,
   },
   DELIBERER: { etats: ['PV_PROVISOIRE'], droit: { fonction: 'F-34', niveau: 'E' }, vers: 'DELIBEREE', routee: false },
-  // CALCULEE pour une session sans délibération (normale, RG-10), DELIBEREE pour le rattrapage.
+  // CALCULEE pour une session sans délibération (normale, RG-10), DELIBEREE pour le rattrapage. Une seule étape, au
+  // droit qui valide (F-40 V, responsable de la faculté) ; retenues de RG-30 créées dans la même transaction.
   PUBLIER: {
     etats: ['CALCULEE', 'DELIBEREE'],
-    droit: { fonction: 'F-40', niveau: 'E' },
+    droit: { fonction: 'F-40', niveau: 'V' },
     vers: 'PUBLIEE',
-    routee: false,
+    routee: true,
   },
   TRAITER_REQUETE: { etats: ['PUBLIEE'], droit: { fonction: 'F-38', niveau: 'V' }, vers: 'PUBLIEE', routee: false },
   VERROUILLER: { etats: ['PUBLIEE'], droit: { fonction: 'F-36', niveau: 'V' }, vers: 'VERROUILLEE', routee: false },

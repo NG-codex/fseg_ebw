@@ -85,6 +85,14 @@ const RE: Moi['droits'] = {
   'F-40': ['E', 'L'],
 };
 
+const RF: Moi['droits'] = {
+  'F-01': ['L'],
+  'F-28': ['L'],
+  'F-31': ['L'],
+  'F-36': ['L'],
+  'F-40': ['V', 'L'],
+};
+
 function render(s: Session, data: SuiviSession, droits: Moi['droits'] = RE, extra: Record<string, unknown> = {}) {
   const calls = mockApi({
     'GET /moi': testMoi(droits),
@@ -225,9 +233,38 @@ describe('É-13 Suivi de session', { timeout: 60_000 }, () => {
       'Pas de délibération en session normale : les résultats se publient après le calcul.',
     );
     fireEvent.mouseLeave(pv.parentElement!);
-    const publier = screen.getByRole('button', { name: 'Publier' });
-    expect(publier).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Verrouiller' })).toBeDisabled();
+    // F-40 E (head of examinations) does not publish: publication is served at the approving right (F-40 V).
+    expect(screen.queryByRole('button', { name: 'Publier' })).not.toBeInTheDocument();
+  });
+
+  it('publication (F-40 V): sensitive confirmation with motif and typed word, then POST with the version', async () => {
+    const calls = render(session('CALCULEE'), suivi('CALCULEE'), RF, {
+      [`POST /sessions/${SESSION}/publier`]: session('PUBLIEE'),
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Publier' }));
+    const dialog = (await screen.findByRole('heading', { name: 'Publier les résultats ?' })).closest<HTMLElement>(
+      '[role="dialog"]',
+    )!;
+    expect(within(dialog).getByText(/ont leurs résultats retenus/)).toBeInTheDocument();
+    const confirmer = within(dialog).getByRole('button', { name: 'Publier les résultats' });
+    expect(confirmer).toBeDisabled();
+    fireEvent.change(within(dialog).getByLabelText(/Motif/), { target: { value: 'Résultats du semestre 1' } });
+    expect(confirmer).toBeDisabled();
+    fireEvent.change(within(dialog).getByLabelText(/PUBLIER/), { target: { value: 'publier' } });
+    fireEvent.click(confirmer);
+    await waitFor(() =>
+      expect(sent(calls, 'POST', `/sessions/${SESSION}/publier`)).toEqual([
+        { motif: 'Résultats du semestre 1', version: 4 },
+      ]),
+    );
+  });
+
+  it('publication disabled with its reason before the calculation', async () => {
+    render(session('ANONYMAT_LEVE'), suivi('ANONYMAT_LEVE'), RF);
+    const publier = await screen.findByRole('button', { name: 'Publier' });
+    expect(publier).toBeDisabled();
+    expect(await raison(publier)).toBe("Possible seulement dans l'état « Calculée » (état actuel : « Anonymat levé »).");
   });
 
   it('summary after the calculation, with the link to the results (É-14)', async () => {

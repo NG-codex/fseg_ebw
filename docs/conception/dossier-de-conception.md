@@ -48,6 +48,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 
 | Version | Date | Auteur | Objet |
 | --- | --- | --- | --- |
+| 0.82 | 23/12/2026 | Équipe de développement | Feuille de présence au nouveau format : par matière et, au choix, par formation ; signature à la remise et observations ; rattrapage : admis autorisés seulement |
 | 0.81 | 23/12/2026 | Équipe de développement | Publication d'une session calculée (F-40 V) avec création des retenues dans la même transaction (RG-30, RG-29, RG-61) ; circuit en une seule étape, au droit qui valide (DA-63) ; verrouillage non livré (RG-26) |
 | 0.82 | 23/12/2026 | Équipe de développement | Rôles choisis de l'Agent CISI ; en équipe réduite, un cumul incompatible reste sans effet jusqu'à la validation expresse du Doyen, avec motif obligatoire, ou son refus motivé (RG-50, DA-64) ; colonne `affectation_role.motif_validation`, route `…/refuser`. |
 | 0.80 | 23/12/2026 | Équipe de développement | Mode de calcul de la note finale choisi par session (RG-65) : pondéré (maquette) ou moyenne simple, changement motivé avec recalcul jusqu'à la publication, affichage sur les écrans de traitement des notes (DA-62) |
@@ -649,6 +650,8 @@ La préinscription étant désormais gérée dans l'application (É-23), l'impor
 Le détail par type de PV figure dans le cahier d'analyse (chapitre 9, exigences d'édition).
 
 **Complétude des PV des notes (23/12/2026, RG-63, RG-64)** : le PV des notes par matière ou par UE (`RESULTATS_MATIERE`) est refusé tant qu'une de ses matières n'a pas toutes ses notes d'examen saisies et son anonymat levé, ou que les résultats de la session ne sont pas calculés ; le PV des notes de TD (`PV_NOTES_TD`, par matière, par UE ou par formation et semestre, au style du PV des notes) l'est tant que les notes de TD ne sont pas toutes saisies et validées par le responsable des examens. Le refus (409 `PV_INCOMPLET`) porte la liste de ce qui manque (`params.manques`), affichée sur É-17 (`ManquesPv`). Les PV se tirent au droit F-41 E (RE, GS, SJ, RF) et F-44 E ; l'enseignant les lit pour ses matières (F-41 L, périmètre « matieres »). Une zone « Observations » en bas du PV porte le motif d'une levée d'anonymat faite malgré une alerte : elle est alimentée par la seule fonction `observationsPv` (`apps/api/src/editions/completude-pv.ts`), qui lit `motifLevee` et `alertesLevee` de l'épreuve (RG-60).
+
+**Feuille de présence (23/12/2026)** : `FEUILLE_PRESENCE` s'imprime à la demande par matière (l'épreuve de la session) et, au choix, par formation (paramètre facultatif `formation`) ; colonnes N°, matricule, noms et prénoms, formation, signature à la remise, observations ; en session normale, tous les inscrits de la matière, les non-autorisés signalés « Non autorisé à composer » ; en rattrapage, les admis au rattrapage autorisés seulement. Droits inchangés (F-43 E et F-44 E : GS, RE) ; PDF et Excel ; accessible depuis le centre des éditions (É-17) et depuis chaque épreuve (É-10, É-12). Détail : partie 50.
 
 ## 11. Interfaces utilisateur
 

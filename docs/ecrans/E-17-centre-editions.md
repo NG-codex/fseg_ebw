@@ -21,7 +21,7 @@
 | Notes de TD | NOTES_TD | OSE | matière | PDF |
 | Liste d'anonymats | LISTE_ANONYMATS | RE | épreuve | PDF (confidentiel) |
 | Liste de notes par anonymat | LISTE_NOTES_ANONYMAT | OSN | épreuve | PDF |
-| Feuille de présence (décision du chef de produit du 18/12/2026) | FEUILLE_PRESENCE | GS, RE | session, épreuve, salle (facultative, imprimée seulement) | PDF, Excel |
+| Feuille de présence (décisions du 18/12/2026 et du 23/12/2026) | FEUILLE_PRESENCE | GS, RE | session, épreuve (la matière), formation (facultative : à défaut, toutes les formations de la matière), salle (facultative, imprimée seulement) ; colonnes N°, matricule, noms et prénoms, formation, signature à la remise, observations ; session normale : tous les inscrits de la matière, « Non autorisé à composer » en observation ; rattrapage : admis au rattrapage autorisés seulement | PDF, Excel |
 | Résultats par matière (PV des notes) | RESULTATS_MATIERE | RE, GS, SJ, RF (F-41 E) ; ENS lit ses matières | session, matière ou UE | PDF, Excel |
 | PV des notes de TD | PV_NOTES_TD | RE, GS, SJ, RF (F-41 E) ; ENS lit ses matières | matière, UE, ou formation et semestre | PDF, Excel |
 | Admis au rattrapage | ADMIS_RATTRAPAGE | RE, GS | session, formation | PDF, Excel |

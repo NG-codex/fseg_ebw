@@ -598,7 +598,9 @@
       "totalTd": "Total TD /20",
       "observation": "Observation",
       "noTable": "N° de table / copie",
-      "signature": "Signature"
+      "signature": "Signature",
+      "signatureRemise": "Signature à la remise",
+      "observations": "Observations"
     },
     "cartouche": {
       "cycle": "Cycle",

@@ -12,7 +12,7 @@ import type {
   Session as SessionVue,
   TransitionDeliberation,
 } from '@fseg/contrats';
-import type { Prisma, Session } from '../generated/prisma/client.js';
+import type { Session } from '../generated/prisma/client.js';
 import { AuditService } from '../audit/audit.service.js';
 import { contexteCourant } from '../commun/contexte.js';
 import { erreurs } from '../commun/erreurs.js';
@@ -21,7 +21,6 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { SessionsService } from '../sessions/sessions.service.js';
 import { CalculService } from './calcul.service.js';
 
-type Tx = Prisma.TransactionClient;
 const OPTIONS_TX = { maxWait: 10_000, timeout: 120_000 };
 
 @Injectable()

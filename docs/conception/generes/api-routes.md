@@ -149,11 +149,15 @@
 | POST | `/api/v1/sessions/:id/calculer` | F-27 (E) | apps/api/src/resultats/resultats.controller.ts |
 | GET | `/api/v1/sessions/:id/coherence` | F-28 (L) | apps/api/src/evaluations/epreuves.controller.ts |
 | POST | `/api/v1/sessions/:id/controler` | F-25 (V) | apps/api/src/sessions/sessions.controller.ts |
+| GET | `/api/v1/sessions/:id/decisions` | F-34 (L) | apps/api/src/resultats/deliberation.controller.ts |
+| POST | `/api/v1/sessions/:id/decisions` | F-34 (E) | apps/api/src/resultats/deliberation.controller.ts |
+| POST | `/api/v1/sessions/:id/deliberer` | F-34 (E) | apps/api/src/resultats/deliberation.controller.ts |
 | GET | `/api/v1/sessions/:id/epreuves` | F-28 (L) | apps/api/src/evaluations/epreuves.controller.ts |
 | POST | `/api/v1/sessions/:id/epreuves/generer` | F-76 (E) | apps/api/src/sessions/sessions.controller.ts |
 | POST | `/api/v1/sessions/:id/lever-anonymat` | F-26 (E) | apps/api/src/sessions/sessions.controller.ts |
 | POST | `/api/v1/sessions/:id/mode-calcul` | F-76 (E) | apps/api/src/resultats/resultats.controller.ts |
 | POST | `/api/v1/sessions/:id/publier` | F-40 (V) | apps/api/src/resultats/resultats.controller.ts |
+| POST | `/api/v1/sessions/:id/pv-provisoire` | F-33 (E) | apps/api/src/resultats/deliberation.controller.ts |
 | POST | `/api/v1/sessions/:id/rattrapage` | F-32 (V) | apps/api/src/resultats/resultats.controller.ts |
 | POST | `/api/v1/sessions/:id/renvoyer-saisie` | F-25 (V) | apps/api/src/sessions/sessions.controller.ts |
 | GET | `/api/v1/sessions/:id/resultats` | F-29 (L) | apps/api/src/resultats/resultats.controller.ts |

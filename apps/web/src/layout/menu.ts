@@ -117,6 +117,7 @@ export const MENU: readonly MenuEntry[] = [
     fonctions: ['F-29', 'F-30'],
     activeOn: ['/resultats'],
   },
+  { key: 'requetes', path: '/requetes', phase: 1, icon: 'forum', section: 'examens', fonctions: ['F-39'] },
   // ── Documents
   { key: 'editions', path: '/editions', phase: 1, icon: 'print', section: 'documents', fonctions: ['F-43', 'F-44'] },
   {

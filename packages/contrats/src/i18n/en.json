@@ -1219,6 +1219,119 @@
     "sousTitreChoix_other": "{{count}} sessions for the {{annee}} academic year: choose one to show its results.",
     "sousTitreAucune": "No exam session has been opened yet for the {{annee}} academic year."
   },
+  "e16": {
+    "titre": "Complaints",
+    "sousTitreAttente": "Students' complaints about the published sessions of the year.",
+    "sousTitre_one": "{{count}} complaint shown, {{enAttente}} to process.",
+    "sousTitre_other": "{{count}} complaints shown, {{enAttente}} to process.",
+    "actions": {
+      "nouvelle": "New complaint"
+    },
+    "liste": {
+      "titre": "Complaints",
+      "compte_one": "{{count}} complaint · {{enAttente}} to process",
+      "compte_other": "{{count}} complaints · {{enAttente}} to process"
+    },
+    "colonnes": {
+      "numero": "No.",
+      "date": "Date",
+      "etudiant": "Student",
+      "session": "Session",
+      "matiere": "Subject",
+      "motif": "Reason",
+      "statut": "Status",
+      "delai": "Time left"
+    },
+    "statuts": {
+      "RECUE": "Received",
+      "EN_COURS": "In progress",
+      "FONDEE": "Upheld",
+      "NON_FONDEE": "Rejected"
+    },
+    "delai": {
+      "jours_one": "{{count}} day",
+      "jours_other": "{{count}} days",
+      "echu": "Expired",
+      "clos": "Closed",
+      "nonFixe": "Not set"
+    },
+    "filtres": {
+      "session": "Session",
+      "toutesSessions": "All sessions",
+      "statut": "Status",
+      "tousStatuts": "All statuses",
+      "matiere": "Subject",
+      "toutesMatieres": "All subjects",
+      "etudiant": "Student",
+      "etudiantAide": "Matricule, name or complaint no."
+    },
+    "vide": {
+      "titre": "No complaint",
+      "texte": "Complaints are filed once the results of a session are published, before its deadline."
+    },
+    "nouvelle": {
+      "titre": "New complaint",
+      "sousTitre": "Complaint brought by the student to the registry, on a published session.",
+      "enregistrer": "Record the complaint",
+      "succes": "Complaint {{numero}} recorded.",
+      "session": "Session",
+      "aucuneSession": "No published session this year",
+      "etudiant": "Student",
+      "etudiantAide": "Matricule or name (at least 2 characters)",
+      "matiere": "Subject",
+      "matiereAttente": "Choose the student first.",
+      "matiereAucune": "No subject in the student's programme for the semester of this session.",
+      "motif": "Reason for the complaint",
+      "motifAide": "What the student disputes, in their own words (at least 10 characters)."
+    },
+    "detail": {
+      "titre": "{{numero}} · {{nom}}",
+      "chargement": "Complaint",
+      "etudiant": "Student",
+      "session": "Session",
+      "matiere": "Subject",
+      "motif": "Reason for the complaint",
+      "dateLimite": "Deadline for complaints",
+      "dateLimiteAvecDelai": "{{date}} ({{delai}})",
+      "dateLimiteNonFixee": "Not set yet",
+      "decision": "Decision",
+      "motifDecision": "Reason for the decision",
+      "noteProposee": "Proposed mark",
+      "noteSur20": "{{note}} / 20",
+      "historique": "History",
+      "recue": "{{date}}: complaint received by the registry",
+      "traitee": {
+        "FONDEE": "{{date}}: complaint upheld",
+        "NON_FONDEE": "{{date}}: complaint rejected"
+      },
+      "noteNonAppliquee": "The proposed mark is recorded with the decision. The new version of the student's mark and the recalculation of the results are not yet done by the application."
+    },
+    "traitement": {
+      "titre": "Decision",
+      "aide": "An upheld complaint may carry the proposed mark; the reason for the decision is asked at confirmation. The decision is final.",
+      "note": "Proposed mark (/20)",
+      "noteAide": "Optional, only if the complaint is upheld.",
+      "fondee": "Uphold",
+      "nonFondee": "Reject",
+      "succes": {
+        "FONDEE": "Complaint {{numero}} upheld.",
+        "NON_FONDEE": "Complaint {{numero}} rejected."
+      }
+    },
+    "confirmation": {
+      "titre": {
+        "FONDEE": "Uphold complaint {{numero}}?",
+        "NON_FONDEE": "Reject complaint {{numero}}?"
+      },
+      "fondeeAvecNote": "The decision is final: the complaint cannot be processed again. The proposed mark ({{note}} / 20) is recorded with the decision; the student's mark and results are not yet changed by the application.",
+      "fondeeSansNote": "The decision is final: the complaint cannot be processed again. The student's mark and results are not yet changed by the application.",
+      "nonFondee": "The decision is final: the complaint cannot be processed again. The student keeps their mark.",
+      "bouton": {
+        "FONDEE": "Uphold",
+        "NON_FONDEE": "Reject"
+      }
+    }
+  },
   "tableau": {
     "vide": "Nothing pending for you.",
     "cartes": {

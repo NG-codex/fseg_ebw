@@ -72,10 +72,10 @@ Légende des droits : **E** = exécute (crée, saisit, importe, modifie ou lance
 | F-38 | Traiter une requête |  |  |  |  | V |  |  | L |
 | F-39 | Suivre les requêtes |  | L |  |  | L |  |  | L |
 | F-40 | Publier les résultats |  |  |  |  | E |  |  | V |
-| F-41 | Éditer les PV |  | L |  |  | E | L |  | L |
+| F-41 | Éditer les PV |  | E |  |  | E | E | L | E |
 | F-42 | Éditer les documents étudiant |  | E |  |  | L |  |  | L |
 | F-43 | Éditer les listes |  | E | L |  | E |  | L | L |
-| F-44 | Produire en PDF et Excel |  | E | E | E | E | E | L | L |
+| F-44 | Produire en PDF et Excel |  | E | E | E | E | E | L | E |
 | F-45 | Statistiques des effectifs |  | E |  |  | L |  |  | L |
 | F-46 | Statistiques des résultats |  | E |  |  | E | L |  | L |
 | F-47 | Statistiques des paiements (par niveau et globales, arriérés) |  | E |  |  |  |  |  | L |

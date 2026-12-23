@@ -46,6 +46,7 @@ Conduite conseillée à l'interface, par catégorie : `validation` → message s
 | 409 | DERNIER_ADMINISTRATEUR | conflit | non | Action impossible sur le dernier administrateur actif |
 | 409 | PROPRE_COMPTE | conflit | non | Action impossible sur son propre compte |
 | 409 | SAISIE_INCOMPLETE | conflit | non | Contrôle impossible : épreuves incomplètes |
+| 409 | PV_INCOMPLET | conflit | non | PV des notes refusé : notes, levée de l'anonymat ou calcul manquants (RG-63), notes de TD non saisies ou non validées (RG-64) ; `params.manques` liste ce qui manque |
 | 409 | CONTROLE_MANQUANT | conflit | non | Levée d'anonymat sans double pointage |
 | 409 | CALCUL_IMPOSSIBLE | conflit | non | Anomalies bloquantes du calcul ; rien n'est enregistré |
 | 409 | CONFLIT | conflit | non | Conflit signalé par le cadre (statut 409 sans code propre) |

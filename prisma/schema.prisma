@@ -389,6 +389,7 @@ enum TypeDocument {
   STATISTIQUES
   SYNTHESE_PILOTAGE // tableau de bord du Doyen imprimé (É-26) : agrégats seuls, document interne
   FEUILLE_PRESENCE // feuille de présence d’une épreuve, imprimée avant l’examen (décision du 18/12/2026)
+  PV_NOTES_TD // PV des notes de TD d'une matière, d'une UE ou d'une formation (RG-64, décision du 23/12/2026)
 
   @@map("type_document")
 }

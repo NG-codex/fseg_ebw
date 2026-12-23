@@ -58,7 +58,8 @@
       "CONFLIT": "This request conflicts with the current state of the data. Reload the page and try again.",
       "CONFLIT_CONCURRENT": "Another operation was changing the same data at the same time. Nothing was saved: try again.",
       "REFERENCE_INVALIDE": "An item linked to this operation does not exist or no longer exists. Reload the page and try again.",
-      "SERVICE_INDISPONIBLE": "The service is temporarily unavailable. Nothing was saved: try again in a few moments."
+      "SERVICE_INDISPONIBLE": "The service is temporarily unavailable. Nothing was saved: try again in a few moments.",
+      "PV_INCOMPLET": "The record cannot be printed yet: marks or the calculation are missing. The list of what is missing is shown."
     },
     "motDePasse": {
       "tropCourt": "The password must be at least 10 characters long.",
@@ -314,7 +315,10 @@
       "releveSansResultat": "Transcript not possible: no result for {{nom}} has been computed yet for {{annee}}.",
       "releveAucunSolde": "No transcript to print: no {{niveau}} student has both results computed for {{annee}} and university fees fully paid.",
       "releveDefinitif": "A final transcript is only possible once the year's session results are published; print it as provisional.",
-      "epreuveHorsSession": "This exam does not belong to the selected session."
+      "epreuveHorsSession": "This exam does not belong to the selected session.",
+      "matiereUeOuFormation": "Choose a subject, a course unit or a programme (only one of the three).",
+      "semestreFormation": "Choose the semester of the programme.",
+      "pvTdSansTd": "None of the chosen subjects has tutorials: there is no tutorial marks record to print."
     },
     "taches": {
       "echec": "The processing failed. Start it again or inform the administrator, quoting reference {{correlation}}.",
@@ -501,7 +505,8 @@
       "RECU_PAIEMENT": "Payment receipt",
       "CERTIFICAT_SCOLARITE": "Certificate of enrolment",
       "RELEVE_NOTES": "Transcript of records",
-      "FEUILLE_PRESENCE": "Attendance sheet"
+      "FEUILLE_PRESENCE": "Attendance sheet",
+      "PV_NOTES_TD": "Tutorial marks record"
     },
     "titres": {
       "LISTE_ETUDIANTS": "LIST OF STUDENTS",
@@ -514,7 +519,8 @@
       "RECU_PAIEMENT": "PAYMENT RECEIPT",
       "CERTIFICAT_SCOLARITE": "CERTIFICATE OF ENROLMENT",
       "RELEVE_NOTES": "Transcript of records",
-      "FEUILLE_PRESENCE": "ATTENDANCE SHEET"
+      "FEUILLE_PRESENCE": "ATTENDANCE SHEET",
+      "PV_NOTES_TD": "RECORD OF TUTORIAL MARKS"
     },
     "groupes": {
       "LISTES": "Lists",
@@ -702,7 +708,9 @@
         "pourcent": "{{valeur}} %",
         "trancheOuverte": "[{{min}}-{{max}}[",
         "trancheFermee": "[{{min}}-{{max}}]"
-      }
+      },
+      "libellePiedTd": "Tutorial marks record · one page per subject",
+      "observations": "Remarks"
     },
     "observations": {
       "sansAutorisation": "Sat without authorisation",
@@ -1730,7 +1738,21 @@
       "versionEntete": "Header version"
     },
     "sousTitre_one": "{{count}} document can be produced with your rights.",
-    "sousTitre_other": "{{count}} documents can be produced with your rights."
+    "sousTitre_other": "{{count}} documents can be produced with your rights.",
+    "pvIncomplet": {
+      "titre": "This record cannot be printed yet",
+      "ligne": "{{matiere}} : {{motif}}",
+      "motifs": {
+        "SAISIE_NON_TERMINEE": "entry of the headers or exam marks not finished",
+        "NOTES_MANQUANTES_one": "{{count}} script without an exam mark",
+        "NOTES_MANQUANTES_other": "{{count}} scripts without an exam mark",
+        "ANONYMAT_NON_LEVE": "anonymity not lifted",
+        "CALCUL_NON_FAIT": "The results of the session are not calculated yet.",
+        "NOTES_TD_MANQUANTES_one": "{{count}} student without a complete tutorial mark",
+        "NOTES_TD_MANQUANTES_other": "{{count}} students without a complete tutorial mark",
+        "NOTES_TD_NON_VALIDEES": "tutorial marks not validated by the examinations officer"
+      }
+    }
   },
   "e20": {
     "titre": "Accounts and audit log",

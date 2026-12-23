@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ParametresResultatsMatiereSchema } from './editions.js';
+import { MOTIFS_MANQUE_PV, ParametresPvNotesTdSchema, ParametresResultatsMatiereSchema } from './editions.js';
 import {
   AnomalieCalculSchema,
   CalculSessionSchema,
@@ -49,6 +49,20 @@ describe('contrats du calcul et des résultats (É-13, É-14)', () => {
       rattrapage: null,
     };
     expect(SuiviSessionSchema.parse(suivi)).toEqual(suivi);
+  });
+
+  it('ParametresPvNotesTdSchema (RG-64) : une matière, une UE, ou une formation avec son semestre', () => {
+    expect(ParametresPvNotesTdSchema.parse({ matiere: id })).toEqual({ matiere: id });
+    expect(ParametresPvNotesTdSchema.parse({ ue: id, annee: id })).toEqual({ ue: id, annee: id });
+    expect(ParametresPvNotesTdSchema.parse({ formation: id, semestre: '2' })).toEqual({ formation: id, semestre: 2 });
+    const messages = (v: object) => {
+      const r = ParametresPvNotesTdSchema.safeParse(v);
+      return r.success ? [] : r.error.issues.map((i) => i.message);
+    };
+    expect(messages({ matiere: id, ue: id })).toEqual(['erreurs.editions.matiereUeOuFormation']);
+    expect(messages({})).toEqual(['erreurs.editions.matiereUeOuFormation']);
+    expect(messages({ formation: id })).toEqual(['erreurs.editions.semestreFormation']);
+    expect(MOTIFS_MANQUE_PV).toContain('ANONYMAT_NON_LEVE');
   });
 
   it('ParametresResultatsMatiereSchema : une matière ou une UE, pas les deux ni aucune', () => {

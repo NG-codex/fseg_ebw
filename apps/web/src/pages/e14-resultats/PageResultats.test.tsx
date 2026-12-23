@@ -219,7 +219,7 @@ describe('É-14 Résultats', { timeout: 60_000 }, () => {
     expect(screen.getByText('8,71')).toBeInTheDocument();
     expect(screen.getByLabelText('10,00, Décision du jury du 20/02/2027 (note calculée : 9,40)')).toBeInTheDocument();
     expect(screen.getByText('80,6 %')).toBeInTheDocument();
-    // UE and semester views need F-30; printing needs F-29 E.
+    // UE and semester views need F-30; printing needs F-41 E.
     expect(screen.queryByRole('radio', { name: 'Par UE' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Imprimer' })).not.toBeInTheDocument();
   });
@@ -232,8 +232,8 @@ describe('É-14 Résultats', { timeout: 60_000 }, () => {
     ).toBe(false);
   });
 
-  it('prints through the editions screen with the right (F-29 E, by matière)', async () => {
-    render({ 'F-29': ['E', 'L'], 'F-30': ['L'] }, `/sessions/${S}/resultats?matiere=${id(201)}`);
+  it('prints through the editions screen with the right (F-41 E, by matière)', async () => {
+    render({ 'F-29': ['L'], 'F-41': ['E'], 'F-30': ['L'] }, `/sessions/${S}/resultats?matiere=${id(201)}`);
     const imprimer = await screen.findByRole('link', { name: 'Imprimer' });
     expect(imprimer).toHaveAttribute('href', `/editions?type=RESULTATS_MATIERE&session=${S}&matiere=${id(201)}`);
   });

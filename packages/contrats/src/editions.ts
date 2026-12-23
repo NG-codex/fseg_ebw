@@ -18,6 +18,7 @@ export const TypeEditionDisponibleSchema = z.enum([
   'CERTIFICAT_SCOLARITE',
   'RELEVE_NOTES',
   'FEUILLE_PRESENCE',
+  'PV_NOTES_TD',
 ]);
 export type TypeEditionDisponible = z.infer<typeof TypeEditionDisponibleSchema>;
 
@@ -80,6 +81,46 @@ export const ParametresResultatsMatiereSchema = z
     message: 'erreurs.editions.matiereOuUe',
     path: ['matiere'],
   });
+
+// PV des notes de TD (PV_NOTES_TD, RG-64, décision de l'utilisateur du 23/12/2026) : une matière, une UE (un PV par
+// matière à TD de l'UE), ou une formation et un semestre (un PV par matière à TD du semestre). L'année ne sert qu'au
+// formulaire (choix des formations).
+export const ParametresPvNotesTdSchema = z
+  .object({
+    annee: z.string().uuid().optional(),
+    formation: z.string().uuid().optional(),
+    semestre: semestre.optional(),
+    ue: z.string().uuid().optional(),
+    matiere: z.string().uuid().optional(),
+  })
+  .strict()
+  .refine((p) => [p.matiere, p.ue, p.formation].filter((x) => x !== undefined).length === 1, {
+    message: 'erreurs.editions.matiereUeOuFormation',
+    path: ['matiere'],
+  })
+  .refine((p) => p.formation === undefined || p.semestre !== undefined, {
+    message: 'erreurs.editions.semestreFormation',
+    path: ['semestre'],
+  });
+
+// Refus d'un PV incomplet (409 PV_INCOMPLET, RG-63 et RG-64) : `params.manques`, une ligne par ce qui manque.
+// Matière (code et intitulé) ; `n` : nombre de notes manquantes quand il est connu. CALCUL_NON_FAIT vaut pour la
+// session entière (code et intitulé nuls).
+export const MOTIFS_MANQUE_PV = [
+  'SAISIE_NON_TERMINEE',
+  'NOTES_MANQUANTES',
+  'ANONYMAT_NON_LEVE',
+  'CALCUL_NON_FAIT',
+  'NOTES_TD_MANQUANTES',
+  'NOTES_TD_NON_VALIDEES',
+] as const;
+export type MotifManquePv = (typeof MOTIFS_MANQUE_PV)[number];
+export interface ManquePv {
+  code: string | null;
+  intitule: string | null;
+  motif: MotifManquePv;
+  n?: number;
+}
 
 // Documents de l'étudiant (F-42) : reçu d'un paiement enregistré, certificat de scolarité d'une inscription (RG-54).
 export const ParametresRecuPaiementSchema = z.object({ paiement: z.string().uuid() }).strict();

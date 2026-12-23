@@ -58,7 +58,8 @@
       "CONFLIT": "Cette demande est en conflit avec l'état actuel des données. Rechargez la page puis recommencez.",
       "CONFLIT_CONCURRENT": "Une autre opération modifiait les mêmes données au même moment. Rien n'a été enregistré : réessayez.",
       "REFERENCE_INVALIDE": "Un élément lié à cette opération n'existe pas ou n'existe plus. Rechargez la page puis recommencez.",
-      "SERVICE_INDISPONIBLE": "Le service est momentanément indisponible. Rien n'a été enregistré : réessayez dans quelques instants."
+      "SERVICE_INDISPONIBLE": "Le service est momentanément indisponible. Rien n'a été enregistré : réessayez dans quelques instants.",
+      "PV_INCOMPLET": "PV impossible pour l'instant : des notes ou le calcul manquent. La liste de ce qui manque est affichée."
     },
     "motDePasse": {
       "tropCourt": "Le mot de passe doit contenir au moins 10 caractères.",
@@ -314,7 +315,10 @@
       "releveSansResultat": "Relevé impossible : aucun résultat de {{nom}} n'est encore calculé pour {{annee}}.",
       "releveAucunSolde": "Aucun relevé à imprimer : aucun étudiant de {{niveau}} n'a à la fois des résultats calculés pour {{annee}} et ses droits universitaires entièrement payés.",
       "releveDefinitif": "Le relevé définitif n'est possible qu'après la publication des résultats des sessions de l'année ; imprimez-le en provisoire.",
-      "epreuveHorsSession": "Cette épreuve n'appartient pas à la session choisie."
+      "epreuveHorsSession": "Cette épreuve n'appartient pas à la session choisie.",
+      "matiereUeOuFormation": "Choisissez une matière, une UE ou une formation (une seule des trois).",
+      "semestreFormation": "Choisissez le semestre de la formation.",
+      "pvTdSansTd": "Aucune matière choisie n'a de TD : il n'y a pas de PV des notes de TD à imprimer."
     },
     "taches": {
       "echec": "Le traitement a échoué. Relancez-le ou prévenez l'administrateur en citant la référence {{correlation}}.",
@@ -501,7 +505,8 @@
       "RECU_PAIEMENT": "Reçu de paiement",
       "CERTIFICAT_SCOLARITE": "Certificat de scolarité",
       "RELEVE_NOTES": "Relevé de notes",
-      "FEUILLE_PRESENCE": "Feuille de présence"
+      "FEUILLE_PRESENCE": "Feuille de présence",
+      "PV_NOTES_TD": "PV des notes de TD"
     },
     "titres": {
       "LISTE_ETUDIANTS": "LISTE DES ÉTUDIANTS",
@@ -514,7 +519,8 @@
       "RECU_PAIEMENT": "REÇU DE PAIEMENT",
       "CERTIFICAT_SCOLARITE": "CERTIFICAT DE SCOLARITÉ",
       "RELEVE_NOTES": "Relevé de notes",
-      "FEUILLE_PRESENCE": "FEUILLE DE PRÉSENCE"
+      "FEUILLE_PRESENCE": "FEUILLE DE PRÉSENCE",
+      "PV_NOTES_TD": "PROCÈS-VERBAL DES NOTES DE TD"
     },
     "groupes": {
       "LISTES": "Listes",
@@ -702,7 +708,9 @@
         "pourcent": "{{valeur}} %",
         "trancheOuverte": "[{{min}}-{{max}}[",
         "trancheFermee": "[{{min}}-{{max}}]"
-      }
+      },
+      "libellePiedTd": "PV des notes de TD · une page par matière",
+      "observations": "Observations"
     },
     "observations": {
       "sansAutorisation": "Composé sans autorisation",
@@ -1730,7 +1738,21 @@
       "versionEntete": "Version de l'en-tête"
     },
     "sousTitre_one": "{{count}} document peut être édité avec vos droits.",
-    "sousTitre_other": "{{count}} documents peuvent être édités avec vos droits."
+    "sousTitre_other": "{{count}} documents peuvent être édités avec vos droits.",
+    "pvIncomplet": {
+      "titre": "Ce PV ne peut pas encore être imprimé",
+      "ligne": "{{matiere}} : {{motif}}",
+      "motifs": {
+        "SAISIE_NON_TERMINEE": "saisie des en-têtes ou des notes d'examen non terminée",
+        "NOTES_MANQUANTES_one": "{{count}} copie sans note d'examen",
+        "NOTES_MANQUANTES_other": "{{count}} copies sans note d'examen",
+        "ANONYMAT_NON_LEVE": "anonymat non levé",
+        "CALCUL_NON_FAIT": "Les résultats de la session ne sont pas encore calculés.",
+        "NOTES_TD_MANQUANTES_one": "{{count}} étudiant sans note de TD complète",
+        "NOTES_TD_MANQUANTES_other": "{{count}} étudiants sans note de TD complète",
+        "NOTES_TD_NON_VALIDEES": "notes de TD non validées par le responsable des examens"
+      }
+    }
   },
   "e20": {
     "titre": "Comptes et journal",

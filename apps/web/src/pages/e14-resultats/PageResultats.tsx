@@ -42,9 +42,9 @@ export function PageResultats() {
         ? parUe.data?.statistiques.find((s) => s.referenceId === ueOption?.id)
         : undefined;
 
-  // PV of the marks (RESULTATS_MATIERE, F-29 E) of a matière or of every matière of a UE, from the editions centre.
+  // PV of the marks (RESULTATS_MATIERE, F-41 E) of a matière or of every matière of a UE, from the editions centre.
   const impression =
-    !sessionId || !can('F-29', 'E')
+    !sessionId || !can('F-41', 'E')
       ? null
       : vue === 'matiere' && matiere
         ? `type=RESULTATS_MATIERE&session=${sessionId}&matiere=${matiere.id}`
@@ -83,7 +83,7 @@ export function PageResultats() {
         subtitle={sousTitre}
         breadcrumbs={fil}
         actions={
-          can('F-29', 'E') &&
+          can('F-41', 'E') &&
           (impression ? (
             <Button component={Link} to={`/editions?${impression}`} leftSection={<Icon name="print" size={18} />}>
               {t('e14.imprimer')}

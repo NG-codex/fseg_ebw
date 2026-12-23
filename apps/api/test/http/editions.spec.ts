@@ -122,7 +122,8 @@ describe('É-17 catalogue et droits par type (critère 3)', () => {
     const ose = await http().get('/api/v1/editions/catalogue').set('Cookie', cookies.OSE!).expect(200);
     expect(ose.body.map((e: { type: string }) => e.type)).toEqual(['NOTES_TD']); // sa liste de contrôle (I2-09)
     const rf = await http().get('/api/v1/editions/catalogue').set('Cookie', cookies.RF!).expect(200);
-    expect(rf.body).toEqual([]);
+    // RF tire les PV (F-41 E et F-44 E, décision de l'utilisateur du 23/12/2026), pas les listes.
+    expect(rf.body.map((e: { type: string }) => e.type)).toEqual(['RESULTATS_MATIERE', 'PV_NOTES_TD']);
     await http().get('/api/v1/editions/catalogue').set('Cookie', cookies.ADM!).expect(403);
   });
 

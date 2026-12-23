@@ -105,10 +105,10 @@ fonctions:
   F-39: { libelle: "Suivre les requêtes", droits: { GS: L, RE: L, RF: L } }
   F-40: { libelle: "Publier les résultats", droits: { RE: E, RF: V } }
   # ── Éditions
-  F-41: { libelle: "Éditer les PV", droits: { GS: L, RE: E, SJ: L, RF: L } }
+  F-41: { libelle: "Éditer les PV", droits: { GS: E, RE: E, SJ: E, ENS: L, RF: E }, perimetre: { ENS: matieres } } # 23/12/2026 : GS, SJ, RF tirent les PV ; ENS lit ceux de ses matières
   F-42: { libelle: "Éditer les documents étudiant", droits: { GS: E, RE: L, RF: L } }
   F-43: { libelle: "Éditer les listes", droits: { GS: E, OSE: L, RE: E, ENS: L, RF: L }, perimetre: { ENS: matieres } }
-  F-44: { libelle: "Produire en PDF et Excel", droits: { GS: E, OSE: E, OSN: E, RE: E, SJ: E, ENS: L, RF: L } }
+  F-44: { libelle: "Produire en PDF et Excel", droits: { GS: E, OSE: E, OSN: E, RE: E, SJ: E, ENS: L, RF: E } } # RF : E pour tirer les PV (23/12/2026)
   # ── Statistiques
   F-45: { libelle: "Statistiques des effectifs", droits: { GS: E, RE: L, RF: L } }
   F-46: { libelle: "Statistiques des résultats", droits: { GS: E, RE: E, SJ: L, RF: L } }

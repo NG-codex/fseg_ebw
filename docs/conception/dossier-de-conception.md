@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.75 – document vivant (dépôt GitHub) |
+| Version | 0.79 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -48,6 +48,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 
 | Version | Date | Auteur | Objet |
 | --- | --- | --- | --- |
+| 0.79 | 23/12/2026 | Équipe de développement | PV des notes : refus motivé tant que les notes, la levée de l'anonymat ou le calcul manquent (RG-63, 409 `PV_INCOMPLET`) ; PV des notes de TD par matière, UE ou formation (RG-64) ; PV tirés par RE, GS, SJ et RF (F-41) ; zone « Observations » |
 | 0.75 | 22/12/2026 | Équipe de développement | Interface des retours du 18/12/2026 : nombre de présents et feuille de présence (É-10), colonne « Anonymat » et levée par matière depuis le tableau (É-12), écran des demandes de correction et dépôt depuis les écrans de saisie (É-30) |
 | 0.74 | 22/12/2026 | PapsonBoyRaphael | Cohérence des effectifs d'une épreuve (RG-58, provisoire) : inscrits, solvables, présents, copies et en-têtes rattachés comparés sur É-10 et É-12 ; alertes sans nouveau blocage ; étudiant proposé pour une copie sans en-tête, arbitrage du responsable des examens à partir de deux ; saisie du nombre de présents à l'écran |
 | 0.73 | 22/12/2026 | PapsonBoyRaphael | Image de l'API : l'outil de migration installé par npm reprend toutes les versions imposées de `pnpm-workspace.yaml` (mysql2 vulnérable relevé par l'analyse Trivy sur main) |
@@ -629,6 +630,8 @@ La préinscription étant désormais gérée dans l'application (É-23), l'impor
 - date d'édition, référence de l'exécution de calcul, version d'en-tête, pagination « page x sur y », zones de signature.
 
 Le détail par type de PV figure dans le cahier d'analyse (chapitre 9, exigences d'édition).
+
+**Complétude des PV des notes (23/12/2026, RG-63, RG-64)** : le PV des notes par matière ou par UE (`RESULTATS_MATIERE`) est refusé tant qu'une de ses matières n'a pas toutes ses notes d'examen saisies et son anonymat levé, ou que les résultats de la session ne sont pas calculés ; le PV des notes de TD (`PV_NOTES_TD`, par matière, par UE ou par formation et semestre, au style du PV des notes) l'est tant que les notes de TD ne sont pas toutes saisies et validées par le responsable des examens. Le refus (409 `PV_INCOMPLET`) porte la liste de ce qui manque (`params.manques`), affichée sur É-17 (`ManquesPv`). Les PV se tirent au droit F-41 E (RE, GS, SJ, RF) et F-44 E ; l'enseignant les lit pour ses matières (F-41 L, périmètre « matieres »). Une zone « Observations » en bas du PV porte le motif d'une levée d'anonymat faite malgré une alerte : elle est alimentée par la seule fonction `observationsPv` (`apps/api/src/editions/completude-pv.ts`), vide tant que ce motif n'est pas enregistré sur l'épreuve.
 
 ## 11. Interfaces utilisateur
 

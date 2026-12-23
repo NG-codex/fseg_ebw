@@ -27,6 +27,7 @@ const e11 = () => import('../pages/e11-notes-examen');
 const e12 = () => import('../pages/e12-controle');
 const e13 = () => import('../pages/e13-suivi-session');
 const e14 = () => import('../pages/e14-resultats');
+const e15 = () => import('../pages/e15-seance-jury');
 const e17 = () => import('../pages/e17-editions');
 const e19 = () => import('../pages/e19-enseignants-salles');
 const e20 = () => import('../pages/e20-comptes-journal');
@@ -192,6 +193,15 @@ export const SCREEN_ROUTES: readonly ScreenRoute[] = [
     phase: 1,
     fonctions: ['F-29', 'F-30'],
     Page: page(e14, 'PageResultats'),
+  },
+  // Jury session (RG-13): decisions of the jury `GET|POST /sessions/{id}/decisions` (F-34 L, F-34 E).
+  { path: '/jury', ecran: 'É-15', phase: 1, fonctions: ['F-34'], Page: page(e15, 'PageSeanceJury') },
+  {
+    path: '/sessions/:sessionId/jury',
+    ecran: 'É-15',
+    phase: 1,
+    fonctions: ['F-34'],
+    Page: page(e15, 'PageSeanceJury'),
   },
   { path: '/editions', ecran: 'É-17', phase: 1, fonctions: ['F-43', 'F-44'], Page: page(e17, 'PageEditions') },
   {

@@ -1219,6 +1219,99 @@
     "sousTitreChoix_other": "{{count}} sessions pour l'année {{annee}} : choisissez-en une pour afficher ses résultats.",
     "sousTitreAucune": "Aucune session d'examen n'est encore ouverte pour l'année {{annee}}."
   },
+  "e15": {
+    "titre": "Séance du jury",
+    "sousTitre": "{{session}} : chaque décision est appliquée par le moteur de calcul, qui recalcule toute la session.",
+    "sousTitreChoix_one": "{{count}} session en délibération en {{annee}}.",
+    "sousTitreChoix_other": "{{count}} sessions en délibération en {{annee}}.",
+    "sousTitreAucune": "Aucune session en délibération en {{annee}}.",
+    "suivi": "Suivi de la session",
+    "lectureSeule": "Consultation seulement : vous voyez les décisions du jury, mais vous ne pouvez pas en saisir.",
+    "filtres": {
+      "aria": "Session et PV affichés",
+      "session": "Session",
+      "choisirSession": "Choisir une session",
+      "formation": "Formation",
+      "ue": "UE",
+      "matiere": "Matière",
+      "toutesMatieres": "Toutes les matières de l'UE"
+    },
+    "sansSession": {
+      "titre": "Choisissez une session en délibération",
+      "texte": "La liste ne propose que les sessions dont le PV provisoire est édité : le jury y prend ses décisions."
+    },
+    "aucuneSession": {
+      "titre": "Aucune session en délibération",
+      "texte": "Une session de rattrapage entre en délibération quand son PV provisoire est édité depuis le suivi de la session."
+    },
+    "raisons": {
+      "normale": "Pas de délibération en session normale : ses résultats se publient après le calcul.",
+      "etat": "Décisions en lecture seule : la session est à l'état « {{etat}} ». Le jury décide quand la session est à l'état « PV provisoire » ou « Délibérée »."
+    },
+    "portees": {
+      "NOTE_EXAMEN": "Note d'examen d'une matière",
+      "MATIERE": "Note finale d'une matière",
+      "UE": "Moyenne d'une UE",
+      "SEMESTRE": "Moyenne du semestre",
+      "CREDITS_ANNUELS": "Crédits annuels"
+    },
+    "fiche": {
+      "titreMatiere": "Fiche de délibération note d'examen - {{reference}}",
+      "titreUe": "Fiche de délibération moyenne d'UE - {{reference}}",
+      "taux": "Taux de réussite actuel : {{taux}}.",
+      "aide": "Cliquez une tranche pour remplir les bornes de la décision.",
+      "vide": "Pas encore de répartition : la session n'est pas calculée pour ce choix.",
+      "tranche": "Tranche",
+      "effectif": "Effectif",
+      "pourcentage": "% eff.",
+      "cumul": "Cumul",
+      "pourcentageCumule": "% cum.",
+      "bandeOuverte": "[{{min}} ; {{max}}[",
+      "bandeFermee": "[{{min}} ; {{max}}]",
+      "choisir": "Remplir les bornes avec la tranche {{tranche}}"
+    },
+    "formulaire": {
+      "titre": "Nouvelle décision collective",
+      "portee": "Portée",
+      "reference": "Référence",
+      "touteLaSession": "Tous les étudiants de la session (bilan de l'année)",
+      "choisirMatiere": "Choisissez la matière dans les filtres du PV.",
+      "choisirUe": "Choisissez l'UE dans les filtres du PV.",
+      "borneInferieure": "Borne inférieure (incluse)",
+      "borneSuperieure": "Borne supérieure (exclue)",
+      "noteAttribuee": "Note attribuée",
+      "creditsInferieur": "Crédits minimum (inclus)",
+      "creditsSuperieur": "Crédits maximum (exclus)",
+      "creditsAttribues": "Crédits attribués",
+      "borneExclue": "La décision s'applique aux valeurs comprises entre les deux bornes, borne supérieure exclue.",
+      "avertissementSousBorne": "La valeur attribuée est inférieure à la borne inférieure : les étudiants concernés seraient abaissés. Vérifiez avant d'enregistrer.",
+      "dateJury": "Date du jury",
+      "enregistrer": "Enregistrer la décision",
+      "succes": "Décision du jury enregistrée. La session est recalculée."
+    },
+    "confirmation": {
+      "titre": "Enregistrer la décision du jury",
+      "consequences": "Le moteur de calcul recalcule toute la session. Les notes délibérées s'affichent à côté des notes calculées, qui restent conservées. La décision ne se supprime pas.",
+      "bouton": "Enregistrer et recalculer"
+    },
+    "decisions": {
+      "titre": "Décisions déjà prises",
+      "vide": "Aucune décision pour cette session",
+      "videTexte": "Les décisions collectives du jury s'affichent ici dans leur ordre d'application.",
+      "ordre": "N° {{ordre}}",
+      "bandeNote": "[{{inf}} ; {{sup}}[ → {{valeur}}",
+      "bandeCredits": "[{{inf}} ; {{sup}}[ crédits → {{valeur}} crédits",
+      "detail": "Jury du {{date}} · saisie par {{auteur}}",
+      "motif": "Motif : {{motif}}",
+      "annulee": "annulée"
+    },
+    "erreurs": {
+      "portee": "Choisissez la portée de la décision.",
+      "reference": "Choisissez la matière ou l'UE visée dans les filtres du PV.",
+      "valeur": "Saisissez un nombre entier de crédits.",
+      "date": "Saisissez la date du jury."
+    }
+  },
   "tableau": {
     "vide": "Rien en attente pour vous.",
     "cartes": {
@@ -1497,7 +1590,8 @@
     "autorisations": "Autorisations à composer",
     "moratoires": "Moratoires",
     "imports": "Imports",
-    "demandesCorrection": "Demandes de correction"
+    "demandesCorrection": "Demandes de correction",
+    "seanceJury": "Séance du jury"
   },
   "etatsSession": {
     "OUVERTE": "Ouverte",

@@ -1,0 +1,161 @@
+/* É-15 Séance du jury (v3, mockup V33): wide screen usable on a projector, the PV on the left (about 65 %), the
+   deliberation sheet, the new decision and the decisions taken on the right (about 35 %). */
+
+.barre {
+  padding: 14px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.filtres {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.grille {
+  display: grid;
+  grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
+  gap: clamp(16px, 1.6vw, 24px);
+  align-items: start;
+}
+@media (max-width: 1200px) {
+  .grille {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.colonne {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 1.6vw, 24px);
+  min-width: 0;
+}
+
+.carte {
+  padding: 18px 20px;
+}
+.titreCarte {
+  margin: 0 0 6px;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 700;
+  color: var(--fseg-forest-dark);
+}
+.aide {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--fseg-ink-secondary);
+}
+.etiquette {
+  font-size: 14px;
+  font-weight: 500;
+}
+.reference {
+  margin: 2px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+.erreur {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--fseg-danger);
+}
+
+/* Deliberation sheet (RG-28). */
+.tranches {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.tranches th {
+  text-align: right;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fseg-ink-secondary);
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--fseg-border-subtle);
+}
+.tranches td {
+  text-align: right;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--fseg-border-subtle);
+}
+.tranches th:first-child,
+.tranches td:first-child {
+  text-align: left;
+}
+.cliquable {
+  cursor: pointer;
+}
+.cliquable:hover {
+  background: var(--fseg-warning-bg);
+}
+.lienTranche {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: var(--fseg-primary);
+  cursor: pointer;
+}
+
+/* New decision. */
+.formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.bornes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* Decisions taken. */
+.decisions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.decisions li {
+  border: 1px solid var(--fseg-border-subtle);
+  border-radius: 8px;
+  padding: 10px 14px;
+  background: var(--fseg-surface-muted);
+}
+.decisionTete {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.ordre {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--fseg-ink-secondary);
+}
+.bande {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--fseg-primary);
+  font-variant-numeric: tabular-nums;
+}
+.decisionDetail,
+.motif {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--fseg-ink-secondary);
+}
+.annulee {
+  text-decoration: line-through;
+  opacity: 0.75;
+}

@@ -214,7 +214,7 @@ export const TYPES: Record<TypeEditionDisponible, DefinitionType> = {
   },
   // PV par formation (décision de l'utilisateur du 23/12/2026) : récapitulatif d'une formation pour une session (un
   // semestre), une ligne par étudiant (moyennes des UE, du semestre, crédits, décision) ; mêmes droits et même refus
-  // qu'un PV des notes (F-41, RG-63) ; A4 paysage.
+  // qu'un PV des notes (F-41, RG-63) ; A4 portrait, comme le PV des notes (la feuille de style impose le portrait).
   PV_RECAPITULATIF: {
     groupe: 'PV',
     source: 'pv',
@@ -227,7 +227,7 @@ export const TYPES: Record<TypeEditionDisponible, DefinitionType> = {
     phase: 1,
     codeReference: 'PV',
     gabarit: 'pv.html',
-    paysage: true,
+    paysage: false,
     publie: false,
     schema: ParametresPvFormationSchema,
     parametres: [

@@ -135,12 +135,13 @@ export class MoratoiresService {
     const etablissement = await tx.etablissement.findFirst({ where: { enVigueur: true } });
     const sigle = etablissement?.sigleFaculte.trim() || 'FSEG';
     const prefixe = `${sigle}-MOR-${new Date().getFullYear()}-`;
-    const dernier = await tx.moratoire.findFirst({
+    // Highest numeric rank of the year; a reference of another form (data taken over) is ignored.
+    const existantes = await tx.moratoire.findMany({
       where: { reference: { startsWith: prefixe } },
-      orderBy: { reference: 'desc' },
       select: { reference: true },
     });
-    const numero = Number(dernier?.reference?.slice(prefixe.length) ?? '0') + 1;
+    const rangs = existantes.map((m) => m.reference!.slice(prefixe.length)).filter((r) => /^\d+$/.test(r));
+    const numero = Math.max(0, ...rangs.map(Number)) + 1;
     return `${prefixe}${String(numero).padStart(4, '0')}`;
   }
 

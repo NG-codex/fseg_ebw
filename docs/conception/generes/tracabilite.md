@@ -31,8 +31,8 @@ Chaque fonction du cahier d'analyse est suivie jusqu'à ses écrans, aux règles
 | F-13 | Corriger ou annuler un paiement | GS E, RF V | É-07 | RG-18, RG-24, RG-25, RG-29, RG-30, RG-37b, RG-42, RG-52, RG-54, RG-55 | 2 | TH-023 ; TR-07-01 à 06 |
 | F-14 | Consulter la situation financière | GS L, RE L, RF L | É-07 | RG-18, RG-24, RG-25, RG-29, RG-30, RG-37b, RG-42, RG-52, RG-54, RG-55 | 1 | TH-024 ; TR-07-01 à 06 |
 | F-15 | Produire les listes d'autorisation à composer | GS E, OSE L, RE L, RF L | É-08 | RG-08, RG-09, RG-29 | 1 | TH-025 ; TR-08-01 à 05 |
-| F-61 | Enregistrer un moratoire accordé par le Doyen | GS E, RF V, RE L | É-25 | RG-08, RG-09, RG-29, RG-30 | 4 | TH-026 ; TR-25-01 à 04 |
-| F-62 | Suivre et lever les résultats retenus | GS L, RE L, SJ L, RF V | É-25 | RG-08, RG-09, RG-29, RG-30 | 2 | TH-027 ; TR-25-01 à 04 |
+| F-61 | Créer une demande de moratoire, la valider ou la refuser | GS E, RF V, RE L | É-25 | RG-08, RG-09, RG-29, RG-30, RG-61 | 4 | TH-026 ; TR-25-01 à 04 |
+| F-62 | Suivre et lever les résultats retenus | GS L, RE L, SJ L, RF V | É-25 | RG-08, RG-09, RG-29, RG-30, RG-61 | 2 | TH-027 ; TR-25-01 à 04 |
 | F-16 | Saisir les notes de TD | OSE E, RE L, ENS E | É-09, É-30 | RG-01, RG-07, RG-31, RG-39, RG-40, RG-53, RG-57, RG-65 | 5 | TH-028 ; TR-09-01 à 07 ; TR-30-01 à 07 |
 | F-17 | Importer les notes de TD depuis Excel | OSE E, RE L | É-05, É-09 | RG-01, RG-07, RG-08, RG-26, RG-29, RG-35, RG-40, RG-53, RG-65 | 1 | TH-029 ; TR-05-01 à 05 ; TR-09-01 à 07 |
 | F-18 | Valider les notes de TD | RE V | É-09, É-30 | RG-01, RG-07, RG-31, RG-39, RG-40, RG-53, RG-57, RG-65 | 2 | TH-030 ; TR-09-01 à 07 ; TR-30-01 à 07 |
@@ -82,11 +82,12 @@ Chaque fonction du cahier d'analyse est suivie jusqu'à ses écrans, aux règles
 | F-55 | Consulter le journal | ADM L, RE L, RF L | É-20 | RG-46, RG-50 | 2 | TH-074 ; TR-20-01 à 08 |
 | F-56 | Sauvegarder et restaurer | ADM E | É-20 | RG-46, RG-50 | 1 | TH-075 ; TR-20-01 à 08 |
 | F-77 | Demander la correction de la maquette ou de l'identité de l'établissement | RF E, GS L | É-30 | RG-31, RG-39, RG-53, RG-57 | — | TH-076 ; TR-30-01 à 07 |
+| F-80 | Paramétrer les pièces du dossier de moratoire | GS E, RF L, RE L | É-25 | RG-08, RG-09, RG-29, RG-30, RG-61 | — | TH-077 ; TR-25-01 à 04 |
 
-**Couverture** : fonctions rattachées à un écran 76 / 76 (100,0 %) ; fonctions portées par au moins une route du catalogue 74 / 76 (97,4 %) ; toutes les fonctions ont un test d'habilitation.
+**Couverture** : fonctions rattachées à un écran 77 / 77 (100,0 %) ; fonctions portées par au moins une route du catalogue 74 / 77 (96,1 %) ; toutes les fonctions ont un test d'habilitation.
 
 **Sans écran** : aucune.
 
-**Sans route au catalogue** : F-76, F-77.
+**Sans route au catalogue** : F-76, F-77, F-80.
 
-**Règles de gestion** : 63 règles ; 51 appliquées par au moins un écran ; les autres relèvent du moteur de calcul ou des éditions : RG-03, RG-04, RG-06, RG-11, RG-14, RG-15, RG-16, RG-17, RG-23b, RG-38, RG-47, RG-51.
+**Règles de gestion** : 64 règles ; 52 appliquées par au moins un écran ; les autres relèvent du moteur de calcul ou des éditions : RG-03, RG-04, RG-06, RG-11, RG-14, RG-15, RG-16, RG-17, RG-23b, RG-38, RG-47, RG-51.

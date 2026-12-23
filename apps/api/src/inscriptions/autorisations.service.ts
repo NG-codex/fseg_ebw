@@ -141,7 +141,7 @@ export class AutorisationsService {
         moratoire: m
           ? {
               id: m.id,
-              referenceDecision: m.referenceDecision,
+              referenceDecision: m.reference ?? m.referenceDecision ?? '',
               echeance: m.echeance.toISOString(),
               valide: m.valideParId !== null,
             }

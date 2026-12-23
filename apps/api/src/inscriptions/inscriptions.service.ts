@@ -218,6 +218,7 @@ export class InscriptionsService {
       paiements: toutes.flatMap((x) => x.paiements.map((p) => vuePaiement(p, x.anneeLibelle))),
       moratoires: i.moratoires.map((m) => ({
         id: m.id,
+        reference: m.reference,
         referenceDecision: m.referenceDecision,
         echeance: m.echeance.toISOString(),
         semestres: m.semestres,

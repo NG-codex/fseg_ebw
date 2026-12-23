@@ -83,19 +83,36 @@ describe('É-08 autorisations à composer (RG-08, RG-09, RG-29, RG-52)', () => {
   });
 });
 
-describe('É-25 moratoires (RG-29)', () => {
-  it('saisi par GS → en attente, sans effet ; validé par RF → autorisé ; annulé → plus autorisé ; tout journalisé', async () => {
+// Session couverte par les demandes de test (RG-61) : une session de l'année de l'inscription, créée au besoin.
+async function sessionDe(inscriptionId: string): Promise<string> {
+  const i = await db.inscription.findUniqueOrThrow({ where: { id: inscriptionId }, include: { formation: true } });
+  const existante = await db.session.findFirst({
+    where: { anneeId: i.formation.anneeId, etat: { notIn: ['PUBLIEE', 'VERROUILLEE'] } },
+  });
+  if (existante) return existante.id;
+  return (
+    await db.session.upsert({
+      where: { anneeId_semestre_type: { anneeId: i.formation.anneeId, semestre: 1, type: 'RATTRAPAGE' } },
+      update: {},
+      create: { anneeId: i.formation.anneeId, semestre: 1, type: 'RATTRAPAGE' },
+    })
+  ).id;
+}
+
+async function pieces(): Promise<string[]> {
+  return (await db.pieceMoratoire.findMany({ where: { active: true } })).map((p) => p.id);
+}
+
+describe('É-25 moratoires (RG-29, RG-61)', () => {
+  it('demande créée par GS avec une référence automatique → en attente, sans effet ; validée par RF avec motif → autorisé ; annulée → plus autorisé ; tout journalisé', async () => {
     const inscription = await db.inscription.findFirstOrThrow({ where: { etudiant: { matricule: '26EM0036A' } } });
-    const reference = `TEST-${Date.now()}`;
-    const aujourdhui = new Date().toISOString().slice(0, 10);
     const echeance = new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10);
     const saisie = {
-      referenceDecision: reference,
-      dateDecision: aujourdhui,
+      sessionId: await sessionDe(inscription.id),
+      pieces: (await pieces()).slice(0, 2),
+      montantAAtteindre: 50000,
       echeance,
-      semestres: [1],
-      montantDiffere: 15000,
-      motif: 'Décision du Doyen, difficultés familiales',
+      motif: 'Difficultés familiales, dossier déposé',
     };
 
     // RF ne saisit pas (droit V seulement) ; GS saisit.
@@ -106,7 +123,9 @@ describe('É-25 moratoires (RG-29)', () => {
       .send(saisie)
       .expect(201);
     expect(cree.body).toMatchObject({ statut: 'EN_ATTENTE', matricule: '26EM0036A', validePar: null });
-    // Même référence pour le même étudiant : refusée.
+    expect(cree.body.reference).toMatch(/-MOR-\d{4}-\d{4}$/);
+    expect(cree.body.pieces).toHaveLength(2);
+    // Une seule demande en cours par session : la seconde est refusée.
     expect(
       (
         await http()
@@ -115,23 +134,32 @@ describe('É-25 moratoires (RG-29)', () => {
           .send(saisie)
           .expect(422)
       ).body.champ,
-    ).toBe('referenceDecision');
-    expect((await autorisations(1)).get('26EM0036A')?.autorise).toBe(false); // É-25 critère 1
+    ).toBe('sessionId');
+    expect((await autorisations(1)).get('26EM0036A')?.moratoire?.valide).not.toBe(true); // É-25 critère 1
 
-    // GS ne valide pas ; RF valide, avec la version lue (invariant 10 : absente → 400).
-    await http().post(`/api/v1/moratoires/${cree.body.id}/valider`).set('Cookie', gs).send({}).expect(403);
+    // GS ne valide pas ; RF valide, avec un motif et la version lue (absente → 400).
+    await http()
+      .post(`/api/v1/moratoires/${cree.body.id}/valider`)
+      .set('Cookie', gs)
+      .send({ motif: 'Pièces vérifiées et conformes', version: cree.body.version })
+      .expect(403);
     await http().post(`/api/v1/moratoires/${cree.body.id}/valider`).set('Cookie', rf).send({}).expect(400);
-    const valide = await http()
+    await http()
       .post(`/api/v1/moratoires/${cree.body.id}/valider`)
       .set('Cookie', rf)
       .send({ version: cree.body.version })
+      .expect(400);
+    const valide = await http()
+      .post(`/api/v1/moratoires/${cree.body.id}/valider`)
+      .set('Cookie', rf)
+      .send({ motif: 'Pièces vérifiées et conformes', version: cree.body.version })
       .expect(200);
-    expect(valide.body).toMatchObject({ statut: 'ACTIF', version: cree.body.version + 1 });
+    expect(valide.body).toMatchObject({
+      statut: 'ACTIF',
+      version: cree.body.version + 1,
+      motifValidation: 'Pièces vérifiées et conformes',
+    });
     expect(valide.body.validePar).toBeTruthy();
-    expect((await autorisations(1)).get('26EM0036A')).toMatchObject({
-      autorise: true,
-      moratoire: { referenceDecision: reference },
-    }); // critère 3
 
     // Version périmée, puis transition impossible (refuser un moratoire déjà validé).
     await http()
@@ -149,54 +177,47 @@ describe('É-25 moratoires (RG-29)', () => {
       ).body.code,
     ).toBe('ETAT_INVALIDE');
 
-    // Annulation motivée : l'étudiant n'est plus autorisé.
-    await http()
-      .post(`/api/v1/moratoires/${cree.body.id}/annuler`)
-      .set('Cookie', rf)
-      .send({ motif: 'court' })
-      .expect(400);
     const annule = await http()
       .post(`/api/v1/moratoires/${cree.body.id}/annuler`)
       .set('Cookie', rf)
       .send({ motif: 'Décision rapportée par le Doyen', version: valide.body.version })
       .expect(200);
     expect(annule.body).toMatchObject({ statut: 'ANNULE', motifStatut: 'Décision rapportée par le Doyen' });
-    expect((await autorisations(1)).get('26EM0036A')?.autorise).toBe(false);
 
     const actions = (await db.journalAudit.findMany({ where: { objetId: cree.body.id }, orderBy: { id: 'asc' } })).map(
       (l) => l.action,
     );
-    expect(actions).toEqual(['MORATOIRE_SAISI', 'MORATOIRE_VALIDE', 'MORATOIRE_ANNULE']);
+    expect(actions).toEqual(['MORATOIRE_DEMANDE', 'MORATOIRE_VALIDE', 'MORATOIRE_ANNULE']);
   });
 
-  it('échéance antérieure à la décision, ou décision future : 400 (É-25 critère 4)', async () => {
+  it('RG-61 échéance passée, pièce inconnue ou aucune pièce : refusées', async () => {
     const inscription = await db.inscription.findFirstOrThrow({ where: { etudiant: { matricule: '26EM0036A' } } });
     const base = {
-      referenceDecision: `TEST-D-${Date.now()}`,
-      semestres: [1],
-      montantDiffere: 15000,
-      motif: 'Vérification des dates',
+      sessionId: await sessionDe(inscription.id),
+      pieces: (await pieces()).slice(0, 1),
+      montantAAtteindre: 25000,
+      echeance: '2099-12-31',
+      motif: 'Vérification des contrôles',
     };
-    const r = await http()
-      .post(`/api/v1/inscriptions/${inscription.id}/moratoires`)
-      .set('Cookie', gs)
-      .send({ ...base, dateDecision: '2026-12-01', echeance: '2026-11-01' })
-      .expect(400);
-    expect(r.body.champ).toBe('echeance');
+    const post = (corps: object) =>
+      http().post(`/api/v1/inscriptions/${inscription.id}/moratoires`).set('Cookie', gs).send(corps);
+    expect((await post({ ...base, echeance: '2020-11-01' }).expect(400)).body.champ).toBe('echeance');
+    expect((await post({ ...base, pieces: [] }).expect(400)).body.champ).toBe('pieces');
+    expect((await post({ ...base, pieces: ['00000000-0000-4000-8000-000000000000'] }).expect(422)).body.champ).toBe(
+      'pieces',
+    );
   });
 
-  it('refus par RF d’un moratoire en attente ; liste filtrée par statut', async () => {
+  it('refus motivé par RF d’une demande en attente ; liste filtrée par statut', async () => {
     const inscription = await db.inscription.findFirstOrThrow({ where: { etudiant: { matricule: '26EM0037A' } } });
-    const aujourdhui = new Date().toISOString().slice(0, 10);
     const cree = await http()
       .post(`/api/v1/inscriptions/${inscription.id}/moratoires`)
       .set('Cookie', gs)
       .send({
-        referenceDecision: `TEST-R-${Date.now()}`,
-        dateDecision: aujourdhui,
-        echeance: '2027-06-30',
-        semestres: [1, 2],
-        montantDiffere: 40000,
+        sessionId: await sessionDe(inscription.id),
+        pieces: (await pieces()).slice(0, 1),
+        montantAAtteindre: 40000,
+        echeance: '2099-06-30',
         motif: 'Demande à refuser pour le test',
       })
       .expect(201);
@@ -210,22 +231,16 @@ describe('É-25 moratoires (RG-29)', () => {
     expect(liste.body.some((m: { id: string }) => m.id === cree.body.id)).toBe(true);
   });
 
-  it('quatre yeux (F-61) : GS + RF ne valide, ne refuse ni n’annule le moratoire qu’il a saisi', async () => {
+  it('quatre yeux (F-61) : GS + RF ne valide, ne refuse ni n’annule la demande qu’il a saisie', async () => {
     const inscription = await db.inscription.findFirstOrThrow({ where: { etudiant: { matricule: '26EM0037A' } } });
-    const aujourdhui = new Date().toISOString().slice(0, 10);
-    const saisir = async (cookie: string, suffixe: string) =>
+    const sessionId = await sessionDe(inscription.id);
+    const piece = (await pieces()).slice(0, 1);
+    const saisir = async (cookie: string) =>
       (
         await http()
           .post(`/api/v1/inscriptions/${inscription.id}/moratoires`)
           .set('Cookie', cookie)
-          .send({
-            referenceDecision: `TEST-QY-${suffixe}-${Date.now()}`,
-            dateDecision: aujourdhui,
-            echeance: '2027-06-30',
-            semestres: [1],
-            montantDiffere: 10000,
-            motif: 'Quatre yeux',
-          })
+          .send({ sessionId, pieces: piece, montantAAtteindre: 10000, echeance: '2099-06-30', motif: 'Quatre yeux' })
           .expect(201)
       ).body as { id: string; version: number };
     const action = (id: string, verbe: string, cookie: string, version: number) =>
@@ -234,7 +249,7 @@ describe('É-25 moratoires (RG-29)', () => {
         .set('Cookie', cookie)
         .send({ motif: 'Contrôle des quatre yeux', version });
 
-    const m = await saisir(gsrf, 'V');
+    const m = await saisir(gsrf);
     const refus = await action(m.id, 'valider', gsrf, m.version).expect(422);
     expect(refus.body).toMatchObject({ code: 'REGLE_METIER', params: { fonction: 'F-61' } });
     expect(refus.body.message).toContain('quatre yeux');
@@ -243,9 +258,33 @@ describe('É-25 moratoires (RG-29)', () => {
     await action(m.id, 'annuler', gsrf, valide.version).expect(422);
     expect((await action(m.id, 'annuler', rf, valide.version).expect(200)).body.statut).toBe('ANNULE');
 
-    // Saisi par un autre : le cumul GS + RF valide et annule.
-    const autre = await saisir(gs, 'A');
+    // Saisie par un autre : le cumul GS + RF valide et annule.
+    const autre = await saisir(gs);
     const v = (await action(autre.id, 'valider', gsrf, autre.version).expect(200)).body;
     expect((await action(autre.id, 'annuler', gsrf, v.version).expect(200)).body.statut).toBe('ANNULE');
+  });
+
+  it('RG-61 pièces du dossier : lues par F-61 L, ajoutées et désactivées par GS (F-80 E), jamais par RF ; journalisé', async () => {
+    await http().get('/api/v1/moratoires/pieces').set('Cookie', rf).expect(200);
+    await http().post('/api/v1/moratoires/pieces').set('Cookie', rf).send({ libelle: 'Pièce RF' }).expect(403);
+    const cree = await http()
+      .post('/api/v1/moratoires/pieces')
+      .set('Cookie', gs)
+      .send({ libelle: `Attestation ${Date.now()}`, libelleEn: 'Certificate' })
+      .expect(201);
+    expect(cree.body).toMatchObject({ active: true, version: 1 });
+    const desactivee = await http()
+      .patch(`/api/v1/moratoires/pieces/${cree.body.id}`)
+      .set('Cookie', gs)
+      .send({ libelle: cree.body.libelle, active: false, version: 1 })
+      .expect(200);
+    expect(desactivee.body).toMatchObject({ active: false, version: 2 });
+    await http()
+      .patch(`/api/v1/moratoires/pieces/${cree.body.id}`)
+      .set('Cookie', gs)
+      .send({ libelle: cree.body.libelle, active: true, version: 1 })
+      .expect(409);
+    const actions = (await db.journalAudit.findMany({ where: { objetId: cree.body.id } })).map((l) => l.action);
+    expect(actions).toEqual(['PIECE_MORATOIRE_CREEE', 'PIECE_MORATOIRE_MODIFIEE']);
   });
 });

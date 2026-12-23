@@ -2,14 +2,14 @@
 
 - **Routes** : `/inscriptions/moratoires` ; `/sessions/:sessionId/retenues`
 - **Profils** : GS (E saisie) ; RF (V validation, levée manuelle) ; RE (L) ; SJ (L)
-- **Fonctions** : F-61, F-62
-- **Règles** : RG-08, RG-09, RG-29, RG-30
-- **Objectif** : enregistrer les moratoires accordés par le Doyen et suivre les étudiants dont les résultats ne sont pas publiés (« étudiants à ne pas afficher »).
+- **Fonctions** : F-61, F-62, F-80
+- **Règles** : RG-08, RG-09, RG-29, RG-30, RG-61
+- **Objectif** : enregistrer les demandes de moratoire déposées à la scolarité, les faire valider ou refuser par le responsable de la faculté, et suivre les étudiants dont les résultats ne sont pas publiés (« étudiants à ne pas afficher »).
 
 > Valeurs PROVISOIRES (Q24) : seuil de publication = droits annuels ; moratoire validé par RF.
 
-## Onglet « Moratoires »
-`TableauListe` : matricule, nom, formation, référence de la décision, date, échéance, semestres couverts, montant différé, statut (`En attente de validation` : saisi, sans effet ; `Actif` : validé ; `Régularisé`, `Expiré`, `Annulé`, `Refusé`), validé par. Bouton GS « Nouveau moratoire » (modale : étudiant, référence, date de décision, échéance, semestres, montant différé, motif, pièce jointe facultative).
+## Onglet « Moratoires » (demandes, RG-61, 23/12/2026)
+`TableauListe` : matricule, nom, formation, référence de la demande (`<sigle>-MOR-AAAA-NNNN`, ou référence de la décision pour un moratoire saisi avant le 23/12/2026) avec sa date, échéance, session couverte, montant à atteindre, statut (`En attente de validation` : sans effet ; `Actif` : validé ; `Régularisé`, `Expiré`, `Annulé`, `Refusé`), validé par. Le filtre de statut « En attente de validation » sert de file des demandes à traiter pour le responsable de la faculté. Bouton GS « Nouvelle demande » (fenêtre : étudiant, session couverte parmi les sessions de l'année non publiées, pièces présentes cochées dans la liste paramétrée, montant à atteindre prérempli avec les droits de l'année, échéance à venir, motif) ; la référence attribuée par le serveur s'affiche à l'enregistrement et en grand dans le détail, à recopier sur le dossier papier. Bouton « Pièces du dossier » : liste des pièces, ajout et désactivation par la scolarité (F-80 E), lecture pour les autres.
 
 ## Onglet « Résultats retenus » (par session publiée)
 Liste interne : matricule, nom, formation, motif (`Non payé`, `Moratoire`), montant dû à la publication, montant payé depuis, statut (`Retenu`, `Levé le … (paiement)`, `Levé le … par …`). Bouton « Imprimer la liste des étudiants à ne pas afficher » (LISTE_RESULTATS_RETENUS, mention « USAGE INTERNE »).
@@ -17,10 +17,11 @@ Liste interne : matricule, nom, formation, motif (`Non payé`, `Moratoire`), mon
 ## Actions
 | Action | Profil | Effet |
 | --- | --- | --- |
-| Enregistrer un moratoire | GS | statut ACTIF, sans effet avant validation ; journal `MORATOIRE_SAISI` |
-| Valider / refuser | RF | validation : effet sur l'autorisation à composer (RG-08/09), journal `MORATOIRE_VALIDE` ; refus (motif obligatoire) : statut `REFUSE`, jamais d'effet, journal `MORATOIRE_REFUSE` |
+| Créer une demande | GS | référence attribuée, statut `EN_ATTENTE`, sans effet avant validation ; journal `MORATOIRE_DEMANDE` |
+| Paramétrer les pièces | GS (F-80 E) | ajout, modification, désactivation ; journal `PIECE_MORATOIRE_CREEE`, `PIECE_MORATOIRE_MODIFIEE` |
+| Valider / refuser | RF (jamais l'auteur de la demande) | validation (motif obligatoire) : effet sur l'autorisation à composer (RG-08/09) pour le semestre de la session, journal `MORATOIRE_VALIDE` ; refus (motif obligatoire) : statut `REFUSE`, jamais d'effet, journal `MORATOIRE_REFUSE` |
 | Annuler | RF | motif obligatoire |
-| Lever une retenue | RF | motif obligatoire ; levée automatique sinon dès que le seuil est atteint |
+| Lever une retenue | RF | motif obligatoire ; levée automatique sinon dès que le seuil est atteint (montant à atteindre de la demande validée de la session, à défaut le seuil de RG-30) |
 
 ## Critères d'acceptation
 1. Exemple E21 de bout en bout (moratoire → composition → publication → retenue → paiement → levée).

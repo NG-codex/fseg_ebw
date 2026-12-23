@@ -76,9 +76,17 @@
       "reference": "The decision reference must be 3 to 40 characters long.",
       "semestres": "Choose at least one semester.",
       "montant": "The amount must be greater than 0.",
-      "echeance": "The due date must be after the decision date.",
+      "echeance": "The due date must be in the future.",
       "dateFuture": "The decision date cannot be in the future.",
-      "referenceExistante": "This reference is already recorded for this student."
+      "referenceExistante": "This reference is already recorded for this student.",
+      "session": "Choose the session covered by the moratorium.",
+      "pieces": "Tick at least one document present in the file.",
+      "libellePiece": "The document label must be 2 to 120 characters long.",
+      "sessionAutreAnnee": "This session does not belong to the year of the enrolment.",
+      "sessionPubliee": "The results of this session are already published: a moratorium no longer has any effect on it.",
+      "pieceInconnue": "One of the ticked documents does not exist or is no longer used: reload the list of documents.",
+      "demandeExistante": "This student already has a pending request or an active moratorium for this session.",
+      "echeancePassee": "The due date of this moratorium has passed: it can no longer be validated. Refuse it or record a new request."
     },
     "autorisations": {
       "sansJeuRegles": "No validated rule set for this year: the thresholds are not defined.",
@@ -2939,18 +2947,18 @@
       "liste": "Payment extension decisions",
       "compte_one": "{{count}} file · Year {{annee}}",
       "compte_other": "{{count}} files · Year {{annee}}",
-      "nouveau": "New payment extension",
+      "nouveau": "New request",
       "annuler": "Cancel the extension",
       "nonValide": "Not approved (approval is up to the head of the faculty)",
       "colonnes": {
         "matricule": "Student ID",
         "nom": "Name",
         "formation": "Programme",
-        "reference": "Decision ref.",
+        "reference": "Reference",
         "date": "Date",
         "echeance": "Deadline",
-        "semestres": "Semesters",
-        "montant": "Amount",
+        "semestres": "Session",
+        "montant": "Amount to reach",
         "statut": "Status",
         "validePar": "Approved by",
         "validation": "Approval"
@@ -2973,11 +2981,16 @@
       },
       "detail": {
         "titre": "Payment extension no. {{reference}}",
-        "valideLe": "{{nom}}, on {{date}}"
+        "valideLe": "{{nom}}, on {{date}}",
+        "demandeLe": "Requested on",
+        "aRecopier": "Reference to copy on the paper file",
+        "decisionAncienne": "Decision of the Dean (earlier record)",
+        "motifValidation": "Reason for the validation",
+        "motifStatut": "Reason for the refusal or cancellation"
       },
       "confirmationValider": {
         "titre": "Approve payment extension no. {{reference}}",
-        "consequences": "{{etudiant}} will be allowed to sit exams ({{semestres}}) until {{echeance}}, even without reaching the payment threshold. Their results will remain withheld until the payment is settled.",
+        "consequences": "Check in the paper file the documents ticked by the registry. Once validated, {{etudiant}} will be allowed to sit ({{semestres}}) until {{echeance}}, even without reaching the payment threshold. The results will stay withheld until the amount to reach is paid. The reason for your decision is kept.",
         "succes": "Payment extension no. {{reference}} approved."
       },
       "confirmationAnnuler": {
@@ -3005,8 +3018,8 @@
       }
     },
     "nouveau": {
-      "titre": "New payment extension",
-      "sousTitre": "Exceptional payment deadline granted by the Dean.",
+      "titre": "New moratorium request",
+      "sousTitre": "Request filed by the student at the registry, with a paper file.",
       "etudiant": "Student",
       "reference": "Reference of the Dean's decision",
       "date": "Date",
@@ -3017,12 +3030,30 @@
         "s1": "S1",
         "s2": "S2"
       },
-      "montant": "Deferred amount (FCFA)",
+      "montant": "Amount to reach (FCFA)",
       "motif": "Reason",
-      "succes": "Payment extension no. {{reference}} recorded. It has no effect until the head of the faculty approves it."
+      "succes": "Request no. {{reference}} recorded. Copy this reference on the paper file before passing it on to the head of the faculty.",
+      "session": "Session covered",
+      "aucuneSession": "No open session for the year",
+      "pieces": "Documents in the file",
+      "piecesAide": "Tick the documents the student provided.",
+      "montantAide": "Fees paid from which the results will be published."
     },
     "erreurs": {
       "echeanceAvantDecision": "The deadline cannot be earlier than the date of the decision."
+    },
+    "sessions": {
+      "NORMALE": "Regular session, S{{semestre}}",
+      "RATTRAPAGE": "Resit, S{{semestre}}"
+    },
+    "pieces": {
+      "bouton": "File documents",
+      "titre": "Documents of the moratorium file",
+      "aide": "The registry ticks these documents on each request; the head of the faculty checks that they are in the paper file. A document is never deleted: switch it off.",
+      "aucune": "No document set: the registry must add some first.",
+      "libelle": "Label",
+      "libelleEn": "English label",
+      "ajouter": "Add"
     }
   },
   "e09": {

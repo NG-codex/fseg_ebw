@@ -7,6 +7,8 @@ import {
   MoratoireCreationSchema,
   MoratoiresRequeteSchema,
   PaiementCreationSchema,
+  PieceMoratoireModificationSchema,
+  PieceMoratoireSaisieSchema,
   PaiementSchema,
   SituationFinanciereSchema,
   ValidationSchema,
@@ -26,38 +28,46 @@ describe('contrats des autorisations (É-08)', () => {
   });
 });
 
-describe('contrats des moratoires (É-25, RG-29)', () => {
+describe('contrats des moratoires (É-25, RG-29, RG-61)', () => {
   const valide = {
-    referenceDecision: 'DEC-FSEG-2026-091',
-    dateDecision: '2026-10-15',
-    echeance: '2026-12-31',
-    semestres: [1],
-    montantDiffere: 25000,
-    motif: 'Décision du Doyen',
+    sessionId: '00000000-0000-4000-8000-000000000001',
+    pieces: ['00000000-0000-4000-8000-000000000002'],
+    montantAAtteindre: 25000,
+    echeance: '2099-12-31',
+    motif: 'Difficultés familiales, dossier complet',
   };
 
-  it('MoratoireCreationSchema : décision complète acceptée, dates converties', () => {
+  it('RG-61 MoratoireCreationSchema : demande complète acceptée, échéance convertie', () => {
     const m = MoratoireCreationSchema.parse(valide);
-    expect(m.dateDecision).toBeInstanceOf(Date);
-    expect(m.semestres).toEqual([1]);
+    expect(m.echeance).toBeInstanceOf(Date);
+    expect(m.pieces).toHaveLength(1);
   });
 
-  it('MoratoireCreationSchema : référence, semestres, montant, échéance et date future contrôlés', () => {
-    expect(messages(MoratoireCreationSchema.safeParse({ ...valide, referenceDecision: 'AB' }))).toContain(
-      'erreurs.moratoire.reference',
+  it('RG-61 MoratoireCreationSchema : session, pièces, montant et échéance future contrôlés', () => {
+    expect(messages(MoratoireCreationSchema.safeParse({ ...valide, sessionId: 'x' }))).toContain(
+      'erreurs.moratoire.session',
     );
-    expect(messages(MoratoireCreationSchema.safeParse({ ...valide, semestres: [] }))).toContain(
-      'erreurs.moratoire.semestres',
+    expect(messages(MoratoireCreationSchema.safeParse({ ...valide, pieces: [] }))).toContain(
+      'erreurs.moratoire.pieces',
     );
-    expect(messages(MoratoireCreationSchema.safeParse({ ...valide, montantDiffere: 0 }))).toContain(
+    expect(messages(MoratoireCreationSchema.safeParse({ ...valide, montantAAtteindre: 0 }))).toContain(
       'erreurs.moratoire.montant',
     );
-    expect(messages(MoratoireCreationSchema.safeParse({ ...valide, echeance: '2026-10-01' }))).toContain(
+    expect(messages(MoratoireCreationSchema.safeParse({ ...valide, echeance: '2020-10-01' }))).toContain(
       'erreurs.moratoire.echeance',
     );
-    expect(
-      messages(MoratoireCreationSchema.safeParse({ ...valide, dateDecision: '2099-01-01', echeance: '2099-02-01' })),
-    ).toContain('erreurs.moratoire.dateFuture');
+  });
+
+  it('RG-61 pièces du dossier : libellé contrôlé, ordre et activation par défaut, version exigée en modification', () => {
+    expect(PieceMoratoireSaisieSchema.parse({ libelle: 'Lettre de demande' })).toMatchObject({
+      ordre: 0,
+      active: true,
+    });
+    expect(messages(PieceMoratoireSaisieSchema.safeParse({ libelle: 'A' }))).toContain(
+      'erreurs.moratoire.libellePiece',
+    );
+    expect(PieceMoratoireModificationSchema.safeParse({ libelle: 'Lettre' }).success).toBe(false);
+    expect(PieceMoratoireModificationSchema.safeParse({ libelle: 'Lettre', version: 1 }).success).toBe(true);
   });
 
   it('DecisionMotiveeSchema et ValidationSchema : motif obligatoire, version facultative', () => {
@@ -168,7 +178,16 @@ describe('contrats de l’inscription et des reçus (É-07)', () => {
       ],
       arrieres: 0,
       paiements: [paiement],
-      moratoires: [{ id, referenceDecision: 'DEC-1', echeance: '2026-12-31', semestres: [1], statut: 'ACTIF' }],
+      moratoires: [
+        {
+          id,
+          reference: 'FSEG-MOR-2026-0001',
+          referenceDecision: null,
+          echeance: '2026-12-31',
+          semestres: [1],
+          statut: 'ACTIF',
+        },
+      ],
       retenues: [{ id, sessionId: id, motif: 'NON_PAYE', montantDu: 25000 }],
     };
     expect(SituationFinanciereSchema.safeParse(situation).success).toBe(true);

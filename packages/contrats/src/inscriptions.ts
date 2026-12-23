@@ -35,7 +35,7 @@ export const LigneAutorisationSchema = z.object({
   autorise: z.boolean(),
   motifs: z.array(MotifNonAutorisationSchema), // conditions non remplies (RG-08 : la liste des non autorisés donne le motif)
   moratoire: z
-    .object({ id: z.string(), referenceDecision: z.string(), echeance: z.string(), valide: z.boolean() })
+    .object({ id: z.string(), referenceDecision: z.string(), echeance: z.string(), valide: z.boolean() }) // référence affichée : celle de la demande, à défaut celle de la décision
     .nullable(), // moratoire qui autorise, sinon moratoire en attente de validation
 });
 export type LigneAutorisation = z.infer<typeof LigneAutorisationSchema>;
@@ -51,19 +51,38 @@ export const AutorisationsSchema = z.object({
 });
 export type Autorisations = z.infer<typeof AutorisationsSchema>;
 
-// POST /inscriptions/{id}/moratoires (RG-29) : décision écrite et signée du Doyen.
+// POST /inscriptions/{id}/moratoires (RG-29, RG-61) : demande créée par la scolarité sur dossier physique ; la
+// référence est attribuée par le serveur. Session parmi celles déjà créées ; pièces cochées dans la liste paramétrée.
 export const MoratoireCreationSchema = z
   .object({
-    referenceDecision: z.string().trim().min(3, 'erreurs.moratoire.reference').max(40, 'erreurs.moratoire.reference'),
-    dateDecision: z.coerce.date(),
+    sessionId: z.string().uuid('erreurs.moratoire.session'),
+    pieces: z.array(z.string().uuid()).min(1, 'erreurs.moratoire.pieces'),
+    montantAAtteindre: z.number().int().positive('erreurs.moratoire.montant'),
     echeance: z.coerce.date(),
-    semestres: z.array(z.union([z.literal(1), z.literal(2)])).min(1, 'erreurs.moratoire.semestres'),
-    montantDiffere: z.number().int().positive('erreurs.moratoire.montant'),
     motif: MotifSchema,
   })
-  .refine((m) => m.echeance > m.dateDecision, { message: 'erreurs.moratoire.echeance', path: ['echeance'] })
-  .refine((m) => m.dateDecision <= new Date(), { message: 'erreurs.moratoire.dateFuture', path: ['dateDecision'] });
+  .refine((m) => m.echeance > new Date(), { message: 'erreurs.moratoire.echeance', path: ['echeance'] });
 export type MoratoireCreation = z.infer<typeof MoratoireCreationSchema>;
+
+// Pièces du dossier de moratoire (F-80) : création et modification (libellés, ordre, activation).
+export const PieceMoratoireSaisieSchema = z.object({
+  libelle: z.string().trim().min(2, 'erreurs.moratoire.libellePiece').max(120, 'erreurs.moratoire.libellePiece'),
+  libelleEn: z.string().trim().max(120).nullable().optional(),
+  ordre: z.number().int().min(0).default(0),
+  active: z.boolean().default(true),
+});
+export type PieceMoratoireSaisie = z.infer<typeof PieceMoratoireSaisieSchema>;
+export const PieceMoratoireModificationSchema = PieceMoratoireSaisieSchema.extend({ version: z.number().int() });
+export type PieceMoratoireModification = z.infer<typeof PieceMoratoireModificationSchema>;
+export const PieceMoratoireSchema = z.object({
+  id: z.string(),
+  libelle: z.string(),
+  libelleEn: z.string().nullable(),
+  ordre: z.number().int(),
+  active: z.boolean(),
+  version: z.number().int(),
+});
+export type PieceMoratoire = z.infer<typeof PieceMoratoireSchema>;
 
 export const DecisionMotiveeSchema = z.object({ motif: MotifSchema, version: z.number().int().optional() });
 export const ValidationSchema = z.object({ version: z.number().int().optional() }).default({});
@@ -90,15 +109,21 @@ export const MoratoireSchema = z.object({
   noms: z.string(),
   prenoms: z.string(),
   formation: z.string(), // ex. « L1 SEG », « L3 CCA »
-  referenceDecision: z.string(),
-  dateDecision: z.string(),
+  reference: z.string().nullable(), // SIGLE-MOR-AAAA-NNNN, à recopier sur le dossier physique (RG-61)
+  session: z.object({ id: z.string(), semestre: z.number().int(), type: z.enum(['NORMALE', 'RATTRAPAGE']) }).nullable(),
+  pieces: z.array(z.object({ id: z.string(), libelle: z.string(), libelleEn: z.string().nullable() })),
+  montantAAtteindre: z.number().int().nullable(),
+  referenceDecision: z.string().nullable(), // moratoire ancien : décision du Doyen
+  dateDecision: z.string().nullable(),
   echeance: z.string(),
   semestres: z.array(z.number().int()),
   montantDiffere: z.number().int().nullable(),
   motif: z.string().nullable(),
   statut: z.enum(['EN_ATTENTE', 'ACTIF', 'REGULARISE', 'EXPIRE', 'ANNULE', 'REFUSE']),
+  saisiLe: z.string(),
   validePar: z.string().nullable(),
   valideLe: z.string().nullable(),
+  motifValidation: z.string().nullable(),
   motifStatut: z.string().nullable(),
   version: z.number().int(),
 });
@@ -212,7 +237,8 @@ export const SituationFinanciereSchema = z.object({
   moratoires: z.array(
     z.object({
       id: z.string(),
-      referenceDecision: z.string(),
+      reference: z.string().nullable(),
+      referenceDecision: z.string().nullable(),
       echeance: z.string(),
       semestres: z.array(z.number().int()),
       statut: MoratoireSchema.shape.statut,

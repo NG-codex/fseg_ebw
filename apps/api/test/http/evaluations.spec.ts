@@ -438,7 +438,8 @@ describe('I2-05 notes par anonymat (É-11) et séparation', () => {
     expect(Object.keys(r.body).sort()).toEqual(['compteurs', 'contexte', 'copies']);
     for (const x of r.body.copies)
       expect(Object.keys(x).sort()).toEqual(['absent', 'id', 'note', 'numeroAnonymat', 'version']);
-    expect(r.body.compteurs).toEqual({ copies: 4, notees: 0, absentes: 0, sansNote: 4 });
+    // RG-59 : l'opérateur des notes voit le nombre d'émargés (un nombre, aucun nom).
+    expect(r.body.compteurs).toEqual({ copies: 4, notees: 0, absentes: 0, sansNote: 4, emarges: 0 });
     sansIdentite(r.body);
     sansIdentite((await get(`/sessions/${sessionId}/epreuves`, 'osn').expect(200)).body);
     sansIdentite((await get(`/epreuves/${ep.MA1}`, 'osn').expect(200)).body);

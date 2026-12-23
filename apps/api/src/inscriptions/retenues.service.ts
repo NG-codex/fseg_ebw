@@ -2,7 +2,7 @@
 // retenue pour chaque inscription sous son seuil ; elle est levée automatiquement au paiement (DA-37) ou, à défaut,
 // levée à la main par le responsable de la faculté (F-62 V), avec un motif. Une retenue n'est jamais supprimée : la
 // levée renseigne `leveeLe`, `leveeParId` et `motifLevee`, dans la transaction de son journal (invariant 2). La levée
-// ne se fait qu'une fois : une seconde levée (concurrente ou non) reçoit 409 ETAT_INVALIDE (DA-64).
+// ne se fait qu'une fois : une seconde levée (concurrente ou non) reçoit 409 ETAT_INVALIDE (DA-65).
 import { Injectable } from '@nestjs/common';
 import type { Retenue, RetenuesRequete } from '@fseg/contrats';
 import type { Prisma } from '../generated/prisma/client.js';

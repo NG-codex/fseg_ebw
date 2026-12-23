@@ -1,4 +1,4 @@
-// Onglet « Notes et résultats » de la fiche étudiant (É-06, F-60 L, DA-64) : par année et par session, les résultats
+// Onglet « Notes et résultats » de la fiche étudiant (É-06, F-60 L, DA-68) : par année et par session, les résultats
 // de la dernière exécution du calcul (invariant 6 : produits par le moteur, jamais recalculés ici), les notes de TD et
 // les notes d'examen, versions courantes seulement.
 // - Anonymat (invariant 3) : une note d'examen n'est servie que si l'anonymat de son épreuve est levé ; le calcul

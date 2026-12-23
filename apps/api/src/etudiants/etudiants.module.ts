@@ -48,7 +48,7 @@ export class EtudiantsController {
     return this.etudiants.requetes(id);
   }
 
-  // Onglet « Notes et résultats » de la fiche (DA-64) : dernière exécution du calcul, notes de TD et d'examen.
+  // Onglet « Notes et résultats » de la fiche (DA-68) : dernière exécution du calcul, notes de TD et d'examen.
   @Get(':id/resultats')
   @Droit('F-60', 'L')
   resultats(@Param('id', ParseUUIDPipe) id: string) {

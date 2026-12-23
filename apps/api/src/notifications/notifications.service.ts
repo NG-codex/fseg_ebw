@@ -1,4 +1,4 @@
-// « Mes notifications » (DA-64) : celles adressées au compte connecté et celles adressées à un droit F-xx qu'il
+// « Mes notifications » (DA-66) : celles adressées au compte connecté et celles adressées à un droit F-xx qu'il
 // détient par ses profils actifs (invariant 11), sauf celles de ses propres actions. Lecture marquée par compte.
 import { Injectable } from '@nestjs/common';
 import type { MesNotifications, NotificationVue, TypeNotification } from '@fseg/contrats';

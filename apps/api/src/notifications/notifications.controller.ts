@@ -1,4 +1,4 @@
-// Routes « mes notifications » (DA-64) : ouvertes à tout compte connecté, chacun ne voit que les siennes.
+// Routes « mes notifications » (DA-66) : ouvertes à tout compte connecté, chacun ne voit que les siennes.
 import { Controller, Get, HttpCode, Module, Param, ParseUUIDPipe, Post } from '@nestjs/common';
 import type { MesNotifications } from '@fseg/contrats';
 import { Connecte } from '../comptes/droits.js';

@@ -27,7 +27,7 @@ Liste interne : matricule, nom, formation, motif (`Non payé`, `Moratoire`), mon
 1. Exemple E21 de bout en bout (moratoire → composition → publication → retenue → paiement → levée).
 2. Un étudiant retenu n'apparaît ni sur la liste publiée, ni sur son relevé, ni sur la liste des admis affichée ; il apparaît sur le PV du jury.
 3. La levée automatique se produit dans la transaction d'enregistrement du reçu qui atteint le seuil.
-4. Moratoire échu sans paiement → statut EXPIRE dès l'échéance passée (calculé à la lecture par le serveur, DA-64 ; badge « Expiré »), retenue maintenue.
+4. Moratoire échu sans paiement → statut EXPIRE dès l'échéance passée (calculé à la lecture par le serveur, DA-65 ; badge « Expiré »), retenue maintenue.
 
 ## Réalisation de l'interface (12/12/2026)
 

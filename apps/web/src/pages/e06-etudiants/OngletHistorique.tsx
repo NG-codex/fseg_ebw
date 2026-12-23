@@ -7,7 +7,7 @@ import { PanneauOnglet } from './PanneauOnglet';
 /**
  * History tab: origin of the record, validation of an emergency entry, registrations, blockings and unblockings of
  * the registration number (F-69, with reason and author) and identity corrections (F-65: requested, validated or
- * rejected, field, old and new value). Blockings and corrections are sent by the server with their right (DA-64).
+ * rejected, field, old and new value). Blockings and corrections are sent by the server with their right (DA-68).
  */
 export function OngletHistorique({ etudiant }: { etudiant: FicheEtudiant }) {
   const { t } = useTranslation();

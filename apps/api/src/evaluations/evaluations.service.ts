@@ -307,7 +307,7 @@ export class EvaluationsService {
     return this.lireEpreuve(id);
   }
 
-  // Renvoi (RG-60, DA-64) : l'opérateur renvoyé (le compte qui avait validé) et l'autre opérateur (qui garde sa
+  // Renvoi (RG-60, DA-66) : l'opérateur renvoyé (le compte qui avait validé) et l'autre opérateur (qui garde sa
   // validation) sont notifiés ; à défaut de compte, le droit de la saisie (F-20 E ou F-23 E).
   private async notifierRenvoi(tx: Tx, e: Epreuve, cible: CibleRenvoi, motif: string): Promise<void> {
     const enTetes = compteOuDroit(e.enTetesTerminesParId, DROIT_EN_TETES);

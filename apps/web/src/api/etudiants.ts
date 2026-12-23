@@ -134,7 +134,7 @@ export type NoteFiche = {
   presence?: string;
 };
 
-/** `GET /etudiants/{id}/resultats` (F-60 L): marks and results by year and by session (DA-64). */
+/** `GET /etudiants/{id}/resultats` (F-60 L): marks and results by year and by session (DA-68). */
 export type AnneeResultatsFiche = {
   annee: string;
   inscriptionId: string;
@@ -226,7 +226,7 @@ export function useRequetesEtudiant(id: string | undefined, enabled = true) {
   });
 }
 
-/** `GET /etudiants/{id}/resultats` (F-60 L): marks and results of the record tab, by year and session (DA-64). */
+/** `GET /etudiants/{id}/resultats` (F-60 L): marks and results of the record tab, by year and session (DA-68). */
 export function useResultatsEtudiant(id: string | undefined, enabled = true) {
   return useQuery({
     queryKey: etudiantsKeys.resultats(id),

@@ -1,4 +1,4 @@
-// Verrouillage et réouverture d'une session publiée (RG-26, É-13, DA-64) : droit F-36 V (responsable des examens),
+// Verrouillage et réouverture d'une session publiée (RG-26, É-13, DA-67) : droit F-36 V (responsable des examens),
 // motif obligatoire, version lue de la session (invariant 10). Mêmes droits que la table des états (sessions.etats.ts).
 import { Body, Controller, HttpCode, Param, ParseUUIDPipe, Post } from '@nestjs/common';
 import { PublicationSessionSchema, type PublicationSession, type Session } from '@fseg/contrats';

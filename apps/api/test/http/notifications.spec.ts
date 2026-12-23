@@ -1,4 +1,4 @@
-// Notifications dans l'application (DA-64) : « mes notifications » d'un compte connecté, adressées à son compte ou à
+// Notifications dans l'application (DA-66) : « mes notifications » d'un compte connecté, adressées à son compte ou à
 // un droit F-xx qu'il détient (invariant 11), sauf les siennes ; lecture marquée par compte.
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
@@ -56,7 +56,7 @@ afterAll(async () => {
 const miennes = (body: { notifications: { params: Record<string, unknown> }[] }) =>
   body.notifications.filter((n) => n.params.matiere === marque);
 
-describe('mes notifications (DA-64)', () => {
+describe('mes notifications (DA-66)', () => {
   it('sans connexion : 401', async () => {
     await http().get('/api/v1/notifications').expect(401);
     await http().get('/api/v1/notifications/non-lues').expect(401);

@@ -1751,7 +1751,7 @@ model ChampLu {
   @@map("champ_lu")
 }
 
-// Notification dans l'application (circuit OSE / OSN / RE, DA-64) : créée dans la transaction de l'événement
+// Notification dans l'application (circuit OSE / OSN / RE, DA-66) : créée dans la transaction de l'événement
 // (validation d'une saisie, renvoi en saisie, levée d'anonymat). Destinataire : un compte (destinataireId) ou un
 // droit F-xx au niveau donné (fonction, niveau), résolu à la lecture par les profils de chacun (invariant 11).
 // Le message est une clé i18n et ses paramètres : il ne contient jamais l'identité d'un étudiant (invariant 3).

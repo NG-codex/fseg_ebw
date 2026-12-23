@@ -1,4 +1,4 @@
-// Création des notifications du circuit OSE / OSN / RE (DA-64), appelée DANS la transaction de l'événement : si
+// Création des notifications du circuit OSE / OSN / RE (DA-66), appelée DANS la transaction de l'événement : si
 // l'écriture échoue, l'événement échoue (comme le journal d'audit, invariant 2). Destinataires choisis par compte
 // ou par droit F-xx (invariant 11 : aucun code de profil). Les paramètres ne portent que le code de la matière, la
 // cible et le motif saisi par le responsable : jamais l'identité d'un étudiant (invariant 3).
@@ -58,7 +58,7 @@ export interface Levable {
   notesTermineesParId: string | null;
 }
 
-// Levée de l'anonymat d'une épreuve (RG-60, DA-64) : les deux opérateurs qui ont validé (à défaut, les droits de
+// Levée de l'anonymat d'une épreuve (RG-60, DA-66) : les deux opérateurs qui ont validé (à défaut, les droits de
 // saisie) apprennent que la saisie de l'épreuve est close.
 export async function notifierLevee(tx: Tx, auteurId: string | undefined, e: Levable): Promise<void> {
   await notifier(

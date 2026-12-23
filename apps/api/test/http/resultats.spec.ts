@@ -753,7 +753,7 @@ describe('É-13 publication de la session (RG-30, RG-29, RG-61) : retenues dans 
   });
 });
 
-describe('É-25 résultats retenus (RG-30, F-62) : liste, levée manuelle motivée, moratoire expiré (DA-64)', () => {
+describe('É-25 résultats retenus (RG-30, F-62) : liste, levée manuelle motivée, moratoire expiré (DA-65)', () => {
   // Retenues posées directement (indépendantes du circuit de publication, couvert plus haut).
   const retenue = (inscriptionId: string, montantDu: number) =>
     db.retenueResultats.upsert({
@@ -801,7 +801,7 @@ describe('É-25 résultats retenus (RG-30, F-62) : liste, levée manuelle motiv�
     await post('/retenues/00000000-0000-4000-8000-000000000000/lever', 'rf', { motif: 'Essai' }).expect(404);
   });
 
-  it('DA-64 : un moratoire validé à l’échéance passée est affiché EXPIRE ; sa retenue reste active', async () => {
+  it('DA-65 : un moratoire validé à l’échéance passée est affiché EXPIRE ; sa retenue reste active', async () => {
     const { etudiantId } = await db.inscription.findUniqueOrThrow({ where: { id: ins.E! } });
     const m = await db.moratoire.create({
       data: {

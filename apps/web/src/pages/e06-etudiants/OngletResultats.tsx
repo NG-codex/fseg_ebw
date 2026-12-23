@@ -8,7 +8,7 @@ import { SessionResultats } from './SessionResultats';
 import { TableNotes } from './TableNotes';
 
 /**
- * Marks and results tab (F-60, DA-64): by year and session, the results of the latest calculation run (invariant 6),
+ * Marks and results tab (F-60, DA-68): by year and session, the results of the latest calculation run (invariant 6),
  * then the TD marks and the exam marks whose anonymity is lifted (invariant 3), current versions only. Results under
  * an active retention (RG-30) carry a « Results withheld » badge; without F-62 the server sends none.
  */

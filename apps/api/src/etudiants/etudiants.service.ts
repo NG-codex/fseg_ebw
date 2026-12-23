@@ -252,7 +252,7 @@ export class EtudiantsService {
     };
   }
 
-  // Historique de la fiche (DA-64) : blocages et déblocages du matricule (F-69 L, RG-43) et corrections d'identité
+  // Historique de la fiche (DA-68) : blocages et déblocages du matricule (F-69 L, RG-43) et corrections d'identité
   // (F-65 L, RG-35), lus dans leurs tables, avec le nom de l'auteur ; null sans le droit de lecture.
   private async historique(id: string) {
     const voitBlocages = this.habilitations.autorise(this.profils(), 'F-69', 'L');

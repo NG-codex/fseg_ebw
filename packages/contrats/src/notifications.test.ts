@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MesNotificationsSchema } from './notifications.js';
 
-describe('MesNotificationsSchema (DA-64)', () => {
+describe('MesNotificationsSchema (DA-66)', () => {
   it('accepte une liste et un nombre non lu', () => {
     const ok = MesNotificationsSchema.safeParse({
       notifications: [

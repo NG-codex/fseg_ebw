@@ -1,4 +1,4 @@
-// Verrouillage et réouverture d'une session publiée (RG-26, § 5 des règles, É-13, DA-64). Dans la même transaction que
+// Verrouillage et réouverture d'une session publiée (RG-26, § 5 des règles, É-13, DA-67). Dans la même transaction que
 // le changement d'état, l'historique et le journal :
 // - verrouillage (PUBLIEE → VERROUILLEE, F-36 V) : un `Acquis` (origine CALCUL) par matière ou UE validée de la
 //   dernière exécution du calcul (`acquisACreer`, produit par le moteur) ; un acquis actif déjà créé pour le même

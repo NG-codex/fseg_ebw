@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useMarquerLu, useMesNotifications } from '../api/notifications';
 import { Icon } from '../components/Icon';
 
-/** Bell of the header: unread count and the list of notifications of the circuit (DA-64). */
+/** Bell of the header: unread count and the list of notifications of the circuit (DA-66). */
 export function Cloche() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();

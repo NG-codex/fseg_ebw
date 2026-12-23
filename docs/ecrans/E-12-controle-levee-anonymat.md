@@ -72,7 +72,7 @@ Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, ti
 
 Le mode de calcul de la session (RG-65) est rappelé au-dessus du tableau des épreuves (`ModeCalculSession`).
 
-## Notifications du circuit (DA-64, 23/12/2026)
+## Notifications du circuit (DA-66, 23/12/2026)
 
 - À la fin de saisie des en-têtes (É-10) ou des notes (É-11), le droit F-25 V reçoit une notification « le pointage vous attend », avec un lien vers cet écran.
 - Au renvoi en saisie, l'opérateur renvoyé reçoit le motif et un lien vers son écran ; l'autre opérateur est prévenu que sa validation est conservée. À défaut du compte qui avait validé, la notification va au droit de la saisie (F-20 E ou F-23 E).

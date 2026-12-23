@@ -1,4 +1,4 @@
-// Verrouillage et réouverture d'une session publiée (RG-26, § 5, É-13, DA-64) : acquis créés dans la transaction du
+// Verrouillage et réouverture d'une session publiée (RG-26, § 5, É-13, DA-67) : acquis créés dans la transaction du
 // verrouillage depuis la dernière exécution du calcul, annulés (jamais supprimés) à la réouverture ; idempotence.
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';

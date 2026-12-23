@@ -1,4 +1,4 @@
-// Notifications dans l'application (circuit OSE / OSN / RE, DA-64) : « mes notifications » de l'en-tête. Le
+// Notifications dans l'application (circuit OSE / OSN / RE, DA-66) : « mes notifications » de l'en-tête. Le
 // message se compose dans la langue de l'utilisateur à partir de la clé et des paramètres (invariant 15).
 import { z } from 'zod';
 

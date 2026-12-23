@@ -1,4 +1,4 @@
--- Notifications dans l'application (circuit OSE / OSN / RE, DA-64) : notification et lecture par compte.
+-- Notifications dans l'application (circuit OSE / OSN / RE, DA-66) : notification et lecture par compte.
 -- CreateTable
 CREATE TABLE "notification" (
     "id" TEXT NOT NULL,

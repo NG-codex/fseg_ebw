@@ -54,7 +54,7 @@ export class MoratoiresService {
     const inscription: Prisma.InscriptionWhereInput = etudiantId
       ? { etudiantId }
       : { formation: { anneeId: (await this.annees.anneeOuOuverte(anneeId)).id } };
-    // Expiration (DA-64) : un moratoire validé dont l'échéance est passée est EXPIRE, calculé à la lecture.
+    // Expiration (DA-65) : un moratoire validé dont l'échéance est passée est EXPIRE, calculé à la lecture.
     const maintenant = new Date();
     const echu: Prisma.MoratoireWhereInput = {
       statut: 'ACTIF',
@@ -268,7 +268,7 @@ export class MoratoiresService {
     return m.statut === 'ACTIF' && m.valideParId === null;
   }
 
-  // Échéance dépassée sans régularisation (DA-64) : le moratoire validé est affiché EXPIRE ; ses retenues restent
+  // Échéance dépassée sans régularisation (DA-65) : le moratoire validé est affiché EXPIRE ; ses retenues restent
   // (RG-30) jusqu'au paiement (levée automatique, DA-37) ou à une levée manuelle motivée (F-62 V).
   private echu(m: { statut: string; valideParId: string | null; echeance: Date }, maintenant: Date): boolean {
     return m.statut === 'ACTIF' && m.valideParId !== null && m.echeance < maintenant;

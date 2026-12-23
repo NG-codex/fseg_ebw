@@ -555,6 +555,9 @@ describe('É-10 Cohérence des effectifs (RG-58)', { timeout: 60_000 }, () => {
     const puts: unknown[] = [];
     setup(
       {
+        [`GET /sessions/${SESSION}/epreuves`]: [
+          { ...epreuve, compteurs: { ...epreuve.compteurs, presents: null, ecart: null }, presents: null },
+        ],
         [`GET /epreuves/${EPREUVE}/coherence`]: coherence({
           effectifs: { inscrits: 30, solvables: 29, presents: null, copies: 12, enTetes: 12 },
           controles: [

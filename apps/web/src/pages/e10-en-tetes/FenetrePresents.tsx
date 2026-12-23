@@ -3,7 +3,6 @@ import { NumberInput, TextInput } from '@mantine/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSaisirPresents } from '../../api/evaluations';
-import { Banner } from '../../components/Banner';
 import { FenetreFormulaire } from '../../components/FenetreFormulaire';
 import { notifySuccess } from '../../components/notifications';
 import classes from './PageEnTetes.module.css';
@@ -48,7 +47,6 @@ export function FenetrePresents({ epreuve, opened, onClose }: Props) {
       }}
     >
       <p className={classes.aide}>{t('e10.effectifs.presents.texte')}</p>
-      {epreuve.enTetesTermines && <Banner tone="warning">{t('e10.effectifs.presents.rouvre')}</Banner>}
       <NumberInput
         label={t('e10.effectifs.presents.nombre')}
         value={nombre}

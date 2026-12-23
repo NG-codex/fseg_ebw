@@ -7,7 +7,7 @@
 
 ## Disposition
 1. **Frise d'états** horizontale : Ouverte → Saisie → Contrôlée → Anonymat levé → Calculée → PV provisoire → Délibérée → Publiée → Verrouillée ; état courant en surbrillance, états passés avec date et auteur.
-2. **Complétude** : tableau par épreuve (copies, notées, absentes, TD manquants) ; total des anomalies.
+2. **Complétude** : tableau par épreuve (copies, notées, absentes, TD manquants) ; total des anomalies. Bouton « Générer les épreuves » (F-76 E ; masqué sans ce droit) dans le titre du tableau : construit les épreuves manquantes depuis les programmes des inscrits (`POST /sessions/{id}/epreuves/generer`, RG-19), par exemple après des inscriptions tardives ; les épreuves existantes sont gardées ; désactivé avec sa raison hors des états OUVERTE et SAISIE (23/12/2026).
 3. **Calcul** : bouton « Calculer les résultats » ; dernière exécution (date, auteur, version des règles, empreinte) ; liste des anomalies renvoyées par le moteur (NOTE_MANQUANTE, HORS_BAREME, REGLE_NON_DEFINIE) avec lien vers l'écran de correction.
 4. **Synthèse** après calcul : par matière, nombre de validés / non validés / absents, taux de réussite ; lien vers É-14.
 5. **Rattrapage** (session normale) : nombre d'étudiants et de matières concernés ; bouton « Créer la session de rattrapage » (crée la session SR et les épreuves des matières concernées).

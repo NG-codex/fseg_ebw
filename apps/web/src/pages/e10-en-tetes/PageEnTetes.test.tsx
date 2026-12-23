@@ -365,20 +365,20 @@ describe('É-10 Nombre de présents et feuille de présence (RG-56)', { timeout:
       presents: null,
     };
     setup({ [`GET /sessions/${SESSION}/epreuves`]: [sansPresents] });
-    expect(await screen.findByText('Copies 189 / présents : non saisi')).toBeInTheDocument();
+    expect(await screen.findByText('Copies 189 / émargés : non saisi')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Terminer la saisie/ })).toBeDisabled();
     expect(screen.getAllByText(/Saisissez d'abord le nombre d'émargés/).length).toBeGreaterThan(0);
   });
 
   it('a gap between copies and signatures is shown in red, as a warning: the entry can be finished', async () => {
     setup({ [`GET /sessions/${SESSION}/epreuves`]: [saisiAvec(190)] });
-    expect(await screen.findByText('Copies 189 / présents 190 (écart -1)')).toBeInTheDocument();
+    expect(await screen.findByText('Copies 189 / émargés 190 (écart -1)')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Terminer la saisie/ })).toBeEnabled();
   });
 
   it('matching numbers: the chip is green and "Terminer la saisie" is enabled', async () => {
     setup({ [`GET /sessions/${SESSION}/epreuves`]: [saisiAvec(189)] });
-    expect(await screen.findByText('Copies 189 / présents 189')).toBeInTheDocument();
+    expect(await screen.findByText('Copies 189 / émargés 189')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Terminer la saisie/ })).toBeEnabled();
   });
 
@@ -418,7 +418,7 @@ describe('É-10 Nombre de présents et feuille de présence (RG-56)', { timeout:
 
   it('without the catalogue entry, no attendance-sheet button', async () => {
     setup();
-    await screen.findByText('Copies 189 / présents 189');
+    await screen.findByText('Copies 189 / émargés 189');
     expect(screen.queryByRole('button', { name: 'Imprimer la feuille de présence' })).not.toBeInTheDocument();
   });
 
@@ -538,7 +538,7 @@ describe('É-10 Cohérence des effectifs (RG-58)', { timeout: 60_000 }, () => {
     expect(within(lignes[2]!).getByText('Alerte')).toBeInTheDocument();
     expect(within(lignes[4]!).getByText('Alerte')).toBeInTheDocument();
     expect(within(carte).getByText('2 alertes')).toBeInTheDocument();
-    expect(within(carte).getByText(/30 présents pour 29 solvables : un présent de trop/)).toBeInTheDocument();
+    expect(within(carte).getByText(/30 émargés pour 29 solvables : un émargé de trop/)).toBeInTheDocument();
     expect(within(carte).getByText(/Une copie n'est rattachée à aucun étudiant/)).toBeInTheDocument();
     // The only expected student without a header is named; the operator cannot link the copy.
     expect(
@@ -577,16 +577,16 @@ describe('É-10 Cohérence des effectifs (RG-58)', { timeout: 60_000 }, () => {
       OSE_LECTEUR,
     );
     const carte = await screen.findByRole('region', { name: 'Cohérence des effectifs' });
-    expect(await within(carte).findByText('Présents à saisir')).toBeInTheDocument();
+    expect(await within(carte).findByText('Émargés à saisir')).toBeInTheDocument();
     expect(within(carte).getByText('à saisir')).toBeInTheDocument();
     expect(within(carte).getAllByText('En attente')).toHaveLength(2);
-    expect(within(carte).getByText(/Le nombre de présents n'est pas encore saisi/)).toBeInTheDocument();
-    fireEvent.click(within(carte).getByRole('button', { name: 'Saisir le nombre de présents' }));
+    expect(within(carte).getByText(/Le nombre d'émargés n'est pas encore saisi/)).toBeInTheDocument();
+    fireEvent.click(within(carte).getByRole('button', { name: "Saisir le nombre d'émargés" }));
     const modal = await screen.findByRole('dialog');
     fireEvent.click(within(modal).getByRole('button', { name: 'Enregistrer le nombre' }));
-    expect(await within(modal).findByText(/Saisissez le nombre de présents/)).toBeInTheDocument();
+    expect(await within(modal).findByText(/Saisissez le nombre d'émargés/)).toBeInTheDocument();
     expect(puts).toHaveLength(0);
-    fireEvent.change(within(modal).getByRole('textbox', { name: 'Nombre de présents' }), { target: { value: '30' } });
+    fireEvent.change(within(modal).getByRole('textbox', { name: "Nombre d'émargés" }), { target: { value: '30' } });
     fireEvent.change(within(modal).getByRole('textbox', { name: /Référence de la feuille de présence/ }), {
       target: { value: ' PV-12 ' },
     });
@@ -617,9 +617,28 @@ describe('É-10 Cohérence des effectifs (RG-58)', { timeout: 60_000 }, () => {
     );
     const carte = await screen.findByRole('region', { name: 'Cohérence des effectifs' });
     expect(
-      within(carte).getByText('Présents saisis le 18/01/2027 par OPERATEUR Test (référence : PV-12).'),
+      within(carte).getByText('Émargés saisis le 18/01/2027 par OPERATEUR Test (référence : PV-12).'),
     ).toBeInTheDocument();
-    expect(within(carte).getByRole('button', { name: 'Modifier le nombre de présents' })).toBeDisabled();
+    expect(within(carte).getByRole('button', { name: "Modifier le nombre d'émargés" })).toBeDisabled();
+  });
+
+  it('validated header entry: the number of signatures can no longer be changed, action disabled (RG-59)', async () => {
+    setup(
+      {
+        [`GET /sessions/${SESSION}/epreuves`]: [
+          {
+            ...epreuve,
+            enTetesTermines: { le: '2027-01-18T10:00:00.000Z', par: 'OPERATEUR Test' },
+            presents: { nombre: 30, reference: null, saisiPar: 'OPERATEUR Test', saisiLe: '2027-01-18T09:00:00.000Z' },
+          },
+        ],
+        [`GET /epreuves/${EPREUVE}/coherence`]: coherence(),
+        [`GET /epreuves/${EPREUVE}/sans-en-tete`]: [sansEnTete()],
+      },
+      OSE_LECTEUR,
+    );
+    const carte = await screen.findByRole('region', { name: 'Cohérence des effectifs' });
+    expect(await within(carte).findByRole('button', { name: "Modifier le nombre d'émargés" })).toBeDisabled();
   });
 
   it('the list of the students without a header opens without reading the correspondence (control right)', async () => {
@@ -644,7 +663,7 @@ describe('É-10 Cohérence des effectifs (RG-58)', { timeout: 60_000 }, () => {
     ).fetchSpy;
     const carte = await screen.findByRole('region', { name: 'Cohérence des effectifs' });
     expect(
-      await within(carte).findByText("D'après le nombre de présents, il reste 2 en-têtes à saisir."),
+      await within(carte).findByText("D'après le nombre d'émargés, il reste 2 en-têtes à saisir."),
     ).toBeInTheDocument();
     fireEvent.click(await screen.findByText('Étudiants sans en-tête (2)'));
     const modal = await screen.findByRole('dialog');

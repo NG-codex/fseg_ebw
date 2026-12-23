@@ -360,9 +360,7 @@ describe('É-12 Contrôle et levée d’anonymat', { timeout: 60_000 }, () => {
     fireEvent.click(await screen.findByRole('button', { name: /Marquer contrôlée l'épreuve prête/ }));
     expect(await screen.findByText('Le contrôle est impossible pour ces épreuves')).toBeInTheDocument();
     expect(
-      screen.getByText(
-        /Écart entre le nombre de présents et le nombre de copies \(copies 302, présents 300, écart 2\)/,
-      ),
+      screen.getByText(/Écart entre le nombre d'émargés et le nombre de copies \(copies 302, émargés 300, écart 2\)/),
     ).toBeInTheDocument();
   });
 

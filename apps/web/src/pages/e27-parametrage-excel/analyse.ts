@@ -36,11 +36,19 @@ export function elementsAppliques(lot: LotImportVue): number {
  * sheet is ignored when the workbook is loaded. The server decides; this only warns before the download.
  */
 export const FONCTION_FEUILLE: Record<FeuilleParametrage, string> = {
+  ETABLISSEMENT: 'F-57',
+  SIGNATAIRES: 'F-57',
+  ANNEE: 'F-01',
+  CYCLES: 'F-02',
+  NIVEAUX: 'F-02',
+  FILIERES: 'F-02',
+  SPECIALITES: 'F-02',
   FORMATIONS: 'F-02',
   UE: 'F-03',
   MATIERES: 'F-03',
   REGLES: 'F-05',
   ENSEIGNANTS: 'F-49',
+  SALLES: 'F-50',
   AFFECTATIONS: 'F-67',
   COMPTES: 'F-52',
 };

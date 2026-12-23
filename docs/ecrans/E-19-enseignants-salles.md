@@ -35,6 +35,11 @@ Nom* (unique), capacité* (entier > 0). Utilisées pour planifier les épreuves 
 6. Remplacement au 15/01 : le PV de la session normale du semestre 1 (composée en décembre) porte l'ancien responsable ; celui du semestre 2 le nouveau.
 7. La maquette d'une formation dont une matière n'a pas de responsable validé est signalée dans É-03 (« 3 matières sans responsable »), sans bloquer.
 
+## Réalisation (23/12/2026)
+
+- **Critère 6** : le PV des notes par matière (`RESULTATS_MATIERE`) imprime le responsable dont l'affectation était en cours le jour de l'épreuve de la matière dans la session (affectations validées et clôturées depuis), à défaut à la date du calcul ; la liste des notes de TD (`NOTES_TD`) imprime le responsable en cours à l'édition, dans son cartouche et sa zone de signature. Le nom vient des données du document, aucun en-tête n'est écrit dans un gabarit.
+- **Import par le modèle Excel (É-27)** : feuilles Enseignants, Affectations et Salles ; création, modification, désactivation d'un enseignant, proposition d'une affectation (validée ensuite par RF) et clôture par « Actif = N » vérifiées de bout en bout. Les salles n'ont toujours ni route ni écran ; le fichier est le seul moyen de les tenir (clé : nom).
+
 ## Réalisation de l'interface (12/12/2026)
 
 Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, titres en serif, badges en pastilles, champs arrondis ; phrase-résumé (enseignants, en activité ; matières et responsables pour les affectations) ; recherche dans la carte de la liste ; affectations : une seule carte, cycle et niveau en barres segmentées, boutons « Reprendre » et « Valider la sélection » dans l'en-tête — le lien « N affectations à valider » du bandeau disparaît, le compteur passe dans la phrase et le bouton ouvre la même validation.

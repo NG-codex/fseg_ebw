@@ -384,7 +384,7 @@
     },
     "parametrage": {
       "structure": "This file does not have the structure of the set-up workbook. Download a new template from this screen.",
-      "feuilleInconnue": "Unknown sheet: choose among FORMATIONS, UE, MATIERES, REGLES, ENSEIGNANTS, AFFECTATIONS, COMPTES.",
+      "feuilleInconnue": "Unknown sheet: choose among ETABLISSEMENT, SIGNATAIRES, ANNEE, CYCLES, NIVEAUX, FILIERES, SPECIALITES, FORMATIONS, UE, MATIERES, REGLES, ENSEIGNANTS, SALLES, AFFECTATIONS, COMPTES.",
       "anneeInconnue": "The file's academic year does not exist in the application.",
       "obligatoire": "Column \"{{colonne}}\" is mandatory.",
       "doublon": "Key {{cle}} already appears on row {{premiere}}.",
@@ -398,7 +398,16 @@
       "responsableEnDouble": "Course {{matiere}} already has a head in this file (row {{premiere}}).",
       "derogation": "Combining profiles \"{{profil}}\" and \"{{autre}}\" is subject to a condition: assign it from the accounts screen, with the reason for the exemption.",
       "erreursPresentes": "The file contains errors: correct them and upload it again. Nothing has been written.",
-      "rienAAppliquer": "This batch is not a set-up workbook."
+      "rienAAppliquer": "This batch is not a set-up workbook.",
+      "parametreEtablissementInconnu": "The parameter {{parametre}} does not exist: choose it from the list.",
+      "parametreManquant": "First version of the identity: the parameter {{parametre}} is required.",
+      "rang": "The rank must be a whole number from 1 to {{max}}.",
+      "anneeNonModifiable": "The dates of year {{annee}} cannot be changed by file.",
+      "codeInvalide": "The code {{code}} is not valid: at most 10 characters, capital letters, digits or hyphens.",
+      "texteLong": "The text exceeds {{max}} characters.",
+      "rattachementFige": "{{code}} already has programmes: its link can no longer change.",
+      "capacite": "The capacity must be a whole number greater than 0.",
+      "referenceInconnue": "The code {{code}} exists neither in the application nor in the {{feuille}} sheet."
     },
     "acquis": {
       "existant": "A credit {{code}} already exists ({{annee}}).",
@@ -1619,6 +1628,16 @@
       "dateDebut": "Start date",
       "identifiant": "Login",
       "profils": "Profiles (comma-separated codes)",
+      "typeDocument": "Document type",
+      "rang": "Rank (printing order)",
+      "qualite": "Title",
+      "qualiteEn": "English title",
+      "libelle": "Label",
+      "libelleEn": "English label",
+      "cycle": "Cycle",
+      "ordre": "Order",
+      "capacite": "Capacity",
+      "dateFin": "End date",
       "resultat": "Analysis result"
     },
     "lisezMoi": {
@@ -5007,7 +5026,15 @@
       "REGLES": "Rules",
       "ENSEIGNANTS": "Teachers",
       "AFFECTATIONS": "Assignments",
-      "COMPTES": "Accounts"
+      "COMPTES": "Accounts",
+      "ETABLISSEMENT": "Institution",
+      "SIGNATAIRES": "Signatories",
+      "ANNEE": "Year",
+      "CYCLES": "Cycles",
+      "NIVEAUX": "Levels",
+      "FILIERES": "Fields",
+      "SPECIALITES": "Specialties",
+      "SALLES": "Rooms"
     },
     "generer": {
       "titre": "Download the Excel template",
@@ -5109,6 +5136,14 @@
     "validations": {
       "titre": "Validations that will be requested",
       "aucune": "No validation will be requested.",
+      "ETABLISSEMENT": {
+        "objet": "Institution identity (new version)",
+        "par": "Faculty officer"
+      },
+      "ANNEE": {
+        "objet": "Opening of the new years",
+        "par": "Faculty officer"
+      },
       "JEU_REGLES": {
         "objet": "Rule set",
         "par": "Examinations officer"
@@ -5150,7 +5185,15 @@
       "REGLES": "Calculation rules of the year (thresholds, scales), one per row.",
       "ENSEIGNANTS": "List of lecturers and their contact details.",
       "AFFECTATIONS": "Who teaches which subject (lead, co-lecturer, tutor).",
-      "COMPTES": "User accounts of the application and their profiles."
+      "COMPTES": "User accounts of the application and their profiles.",
+      "ETABLISSEMENT": "The identity printed on documents: names, acronyms, header and footer lines, notes per document. A new version is submitted to the faculty officer.",
+      "SIGNATAIRES": "Who signs each document (title in French and English, name), in printing order.",
+      "ANNEE": "Academic years: label and dates. A new year waits for its opening by the faculty officer.",
+      "CYCLES": "Study cycles (bachelor, master…).",
+      "NIVEAUX": "Levels (L1, L2…), their cycle and order.",
+      "FILIERES": "The faculty's fields of study.",
+      "SPECIALITES": "Specialties and their field.",
+      "SALLES": "Examination rooms and their capacity."
     },
     "apercu": {
       "titre": "Preview of the file",

@@ -15,6 +15,13 @@ describe('paramétrage par modèle Excel (É-27)', () => {
     const r = ModeleParametrageRequeteSchema.safeParse({ feuilles: 'UE,XYZ' });
     expect(r.success).toBe(false);
     expect(r.error?.issues[0]?.message).toBe('erreurs.parametrage.feuilleInconnue');
+    // Feuilles ajoutées le 23/12/2026 : identité, signataires, année, référentiel et salles.
+    expect(
+      ModeleParametrageRequeteSchema.parse({
+        feuilles: 'etablissement,signataires,annee,cycles,niveaux,filieres,specialites,salles',
+      }).feuilles,
+    ).toEqual(['ETABLISSEMENT', 'SIGNATAIRES', 'ANNEE', 'CYCLES', 'NIVEAUX', 'FILIERES', 'SPECIALITES', 'SALLES']);
+    expect(ModeleParametrageRequeteSchema.safeParse({ feuilles: 'campagne' }).success).toBe(false);
   });
 
   it('rapport par feuille', () => {
@@ -37,6 +44,9 @@ describe('paramétrage par modèle Excel (É-27)', () => {
       ],
     };
     expect(RapportParametrageSchema.parse(rapport)).toEqual(rapport);
+    const identite = { ...rapport, validationsDemandees: ['ETABLISSEMENT', 'ANNEE'] };
+    expect(RapportParametrageSchema.parse(identite).validationsDemandees).toEqual(['ETABLISSEMENT', 'ANNEE']);
+    expect(RapportParametrageSchema.safeParse({ ...rapport, validationsDemandees: ['CAMPAGNE'] }).success).toBe(false);
   });
 
   it('aperçu du modèle : colonnes avec leur nature, nombre de lignes et premières lignes de chaque feuille', () => {

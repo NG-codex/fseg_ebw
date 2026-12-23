@@ -8,13 +8,16 @@ import { createHash, randomBytes } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Inject, Injectable } from '@nestjs/common';
-import type {
-  ApercuModeleParametrage,
-  FeuilleParametrage,
-  ModeleParametrageRequete,
-  RapportParametrage,
+import {
+  ElementsPiedSchema,
+  TypeDocumentSchema,
+  type ApercuModeleParametrage,
+  type EtablissementSaisie,
+  type FeuilleParametrage,
+  type ModeleParametrageRequete,
+  type RapportParametrage,
 } from '@fseg/contrats';
-import { Prisma, type LotImport } from '../../generated/prisma/client.js';
+import { Prisma, type Etablissement, type LotImport } from '../../generated/prisma/client.js';
 import { AuditService } from '../../audit/audit.service.js';
 import { contexteCourant } from '../../commun/contexte.js';
 import { erreurs } from '../../commun/erreurs.js';
@@ -29,6 +32,7 @@ import {
   aplatir,
   analyser,
   celluleRegle,
+  etablissementAPlat,
   type AnalyseParametrage,
   type ContexteParametrage,
   type LigneAnalysee,
@@ -39,6 +43,7 @@ import {
   genererClasseur,
   libelleColonne,
   lireClasseurParametrage,
+  PARAMETRES_ETABLISSEMENT,
   type ContenuClasseur,
   type ValeurEcrite,
 } from './modele.js';
@@ -50,6 +55,35 @@ const intitule = (f: { niveau: { code: string }; filiere: { code: string }; spec
   `${f.niveau.code} ${f.specialite?.code ?? f.filiere.code}`;
 const jour = (d: Date) => d.toISOString().slice(0, 10);
 const dateUtc = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
+
+// Version de l'identité au format de la saisie d'É-21 (éléments du pied illisibles : valeurs par défaut).
+function saisieEtablissement(v: Etablissement): EtablissementSaisie {
+  const elements = ElementsPiedSchema.safeParse(v.elementsPied);
+  return {
+    langueSaisie: v.langueSaisie === 'EN' ? 'en' : 'fr',
+    nomUniversiteFr: v.nomUniversiteFr,
+    nomUniversiteEn: v.nomUniversiteEn,
+    nomFaculteFr: v.nomFaculteFr,
+    nomFaculteEn: v.nomFaculteEn,
+    sigleUniversite: v.sigleUniversite,
+    sigleFaculte: v.sigleFaculte,
+    lignesEnteteFr: v.lignesEnteteFr as string[],
+    lignesEnteteEn: v.lignesEnteteEn as string[],
+    disposition: v.disposition,
+    logoCentre: v.logoCentreChemin,
+    logoCentreSecond: v.logoCentreSecondChemin,
+    logoGauche: v.logoGaucheChemin,
+    logoDroit: v.logoDroitChemin,
+    coordonneesEntete: v.coordonneesEntete,
+    lignesPiedFr: v.lignesPiedFr as string[],
+    lignesPiedEn: v.lignesPiedEn as string[],
+    dispositionPied: v.dispositionPied,
+    mentionsPiedParType: (v.mentionsPiedParType ?? {}) as EtablissementSaisie['mentionsPiedParType'],
+    elementsPied: elements.success ? elements.data : ElementsPiedSchema.parse({}),
+    signataires: (v.signataires ?? {}) as EtablissementSaisie['signataires'],
+    dateEffet: v.dateEffet,
+  };
+}
 
 @Injectable()
 export class ParametrageFichierService {
@@ -71,9 +105,9 @@ export class ParametrageFichierService {
   async contexte(db: Client, anneeId: string): Promise<ContexteParametrage> {
     const annee = await db.anneeAcademique.findUniqueOrThrow({ where: { id: anneeId } });
     const [niveaux, filieres, specialites, formations, enseignants, comptes, jeux] = await Promise.all([
-      db.niveau.findMany({ include: { cycle: true } }),
+      db.niveau.findMany({ include: { cycle: true, _count: { select: { formations: true } } } }),
       db.filiere.findMany(),
-      db.specialite.findMany(),
+      db.specialite.findMany({ include: { _count: { select: { formations: true } } } }),
       db.formation.findMany({
         where: { anneeId },
         include: {
@@ -89,11 +123,25 @@ export class ParametrageFichierService {
       db.utilisateur.findMany({ include: { roles: { where: { actif: true } } } }),
       db.jeuRegles.findMany({ where: { anneeId }, orderBy: { version: 'desc' } }),
     ]);
+    const [annees, cycles, salles, identite] = await Promise.all([
+      db.anneeAcademique.findMany(),
+      db.cycle.findMany(),
+      db.salle.findMany(),
+      db.etablissement
+        .findFirst({ where: { enVigueur: true } })
+        .then((v) => v ?? db.etablissement.findFirst({ orderBy: { numero: 'desc' } })),
+    ]);
     const ctx: ContexteParametrage = {
       annee,
-      niveaux: new Map(niveaux.map((n) => [n.code, n])),
+      etablissement: identite ? { numero: identite.numero, saisie: saisieEtablissement(identite) } : null,
+      annees: new Map(
+        annees.map((a) => [a.libelle, { id: a.id, dateDebut: jour(a.dateDebut), dateFin: jour(a.dateFin) }]),
+      ),
+      cycles: new Map(cycles.map((c) => [c.code, c])),
+      niveaux: new Map(niveaux.map((n) => [n.code, { ...n, avecFormations: n._count.formations > 0 }])),
       filieres: new Map(filieres.map((f) => [f.code, f])),
-      specialites: new Map(specialites.map((s) => [s.code, s])),
+      specialites: new Map(specialites.map((s) => [s.code, { ...s, avecFormations: s._count.formations > 0 }])),
+      salles: new Map(salles.map((x) => [x.nom, x])),
       formations: new Map(),
       ues: new Map(),
       matieres: new Map(),
@@ -175,6 +223,9 @@ export class ParametrageFichierService {
         ouiNon: [traduire('parametrage.oui', langue), traduire('parametrage.non', langue)],
         roles: ['RESPONSABLE', 'CO_INTERVENANT', 'CHARGE_TD'],
         profils: [...this.habilitations.profils, ...Object.keys(this.habilitations.profilsComposes())],
+        cycles: [...ctx.cycles.keys()].sort(),
+        typesDocument: [...TypeDocumentSchema.options],
+        parametresEtablissement: PARAMETRES_ETABLISSEMENT,
       },
       feuilles: feuilles.map((feuille) => ({
         feuille,
@@ -228,6 +279,55 @@ export class ParametrageFichierService {
     const on = (b: boolean) => traduire(b ? 'parametrage.oui' : 'parametrage.non', langue);
     const lignes: Record<string, ValeurEcrite>[] = [];
     const trier = <T>(m: Map<string, T>) => [...m.entries()].sort(([a], [b]) => a.localeCompare(b));
+    if (f === 'ETABLISSEMENT') {
+      const plat = etablissementAPlat(ctx.etablissement?.saisie ?? null);
+      for (const parametre of PARAMETRES_ETABLISSEMENT)
+        if (plat.has(parametre)) lignes.push({ parametre, valeur: plat.get(parametre)! });
+    }
+    if (f === 'SIGNATAIRES') {
+      const signataires = ctx.etablissement?.saisie.signataires ?? {};
+      for (const typeDocument of TypeDocumentSchema.options)
+        (signataires[typeDocument] ?? []).forEach((s, i) =>
+          lignes.push({
+            typeDocument,
+            rang: i + 1,
+            qualite: s.qualite,
+            qualiteEn: s.qualiteEn,
+            nom: s.nom,
+            actif: on(true),
+          }),
+        );
+    }
+    if (f === 'ANNEE')
+      for (const [libelle, a] of trier(ctx.annees))
+        lignes.push({ libelle, dateDebut: dateUtc(a.dateDebut), dateFin: dateUtc(a.dateFin) });
+    if (f === 'CYCLES')
+      for (const [code, c] of trier(ctx.cycles))
+        lignes.push({ code, libelle: c.libelle, libelleEn: c.libelleEn, actif: on(c.actif) });
+    if (f === 'NIVEAUX')
+      for (const [code, n] of [...ctx.niveaux].sort(([a, x], [b, y]) => x.ordre - y.ordre || a.localeCompare(b)))
+        lignes.push({
+          code,
+          libelle: n.libelle ?? null,
+          libelleEn: n.libelleEn ?? null,
+          cycle: n.cycle.code,
+          ordre: n.ordre,
+        });
+    if (f === 'FILIERES')
+      for (const [code, x] of trier(ctx.filieres))
+        lignes.push({ code, libelle: x.libelle ?? null, libelleEn: x.libelleEn ?? null });
+    if (f === 'SPECIALITES') {
+      const codeFiliere = new Map([...ctx.filieres.values()].map((x) => [x.id, x.code]));
+      for (const [code, x] of trier(ctx.specialites))
+        lignes.push({
+          code,
+          libelle: x.libelle ?? null,
+          libelleEn: x.libelleEn ?? null,
+          filiere: codeFiliere.get(x.filiereId) ?? null,
+          actif: on(x.actif !== false),
+        });
+    }
+    if (f === 'SALLES') for (const [nom, x] of trier(ctx.salles)) lignes.push({ nom, capacite: x.capacite });
     if (f === 'FORMATIONS')
       for (const [nom] of trier(ctx.formations)) {
         const [niveau, cible] = nom.split(' ') as [string, string];
@@ -370,6 +470,9 @@ export class ParametrageFichierService {
     const tout = a.feuilles.flatMap(lignes);
     const validations: RapportParametrage['validationsDemandees'] = [];
     const feuille = (x: FeuilleParametrage) => a.feuilles.find((f) => f.feuille === x)?.lignes ?? [];
+    const ecrite = (l: { statut: string }) => ['CREATION', 'MODIFICATION', 'DESACTIVATION'].includes(l.statut);
+    if ([...feuille('ETABLISSEMENT'), ...feuille('SIGNATAIRES')].some(ecrite)) validations.push('ETABLISSEMENT');
+    if (feuille('ANNEE').some((l) => l.statut === 'CREATION')) validations.push('ANNEE');
     if (feuille('REGLES').some((l) => l.statut === 'CREATION' || l.statut === 'MODIFICATION'))
       validations.push('JEU_REGLES');
     if (feuille('AFFECTATIONS').some((l) => l.statut === 'CREATION')) validations.push('AFFECTATIONS');
@@ -473,15 +576,135 @@ export class ParametrageFichierService {
       apres: Object.fromEntries(l.differences.map((d) => [d.champ, d.nouvelle])),
     });
 
+    // Identité : nouvelle version SOUMISE (validée ensuite par RF sur É-21, quatre yeux), jamais validée ici.
+    if (a.etablissement) {
+      const e = a.etablissement as EtablissementSaisie;
+      const { _max } = await tx.etablissement.aggregate({ _max: { numero: true } });
+      const v = await tx.etablissement.create({
+        data: {
+          numero: (_max.numero ?? 0) + 1,
+          statut: 'SOUMISE',
+          soumiseLe: new Date(),
+          langueSaisie: e.langueSaisie === 'en' ? 'EN' : 'FR',
+          nomUniversiteFr: e.nomUniversiteFr,
+          nomUniversiteEn: e.nomUniversiteEn,
+          nomFaculteFr: e.nomFaculteFr,
+          nomFaculteEn: e.nomFaculteEn,
+          sigleUniversite: e.sigleUniversite,
+          sigleFaculte: e.sigleFaculte,
+          lignesEnteteFr: e.lignesEnteteFr,
+          lignesEnteteEn: e.lignesEnteteEn,
+          origineTraductions: {},
+          disposition: e.disposition,
+          logoCentreChemin: e.logoCentre,
+          logoCentreSecondChemin: e.logoCentreSecond,
+          logoGaucheChemin: e.logoGauche,
+          logoDroitChemin: e.logoDroit,
+          coordonneesEntete: e.coordonneesEntete,
+          lignesPiedFr: e.lignesPiedFr,
+          lignesPiedEn: e.lignesPiedEn,
+          dispositionPied: e.dispositionPied,
+          mentionsPiedParType: e.mentionsPiedParType as Prisma.InputJsonValue,
+          elementsPied: e.elementsPied as Prisma.InputJsonValue,
+          signataires: e.signataires as Prisma.InputJsonValue,
+          dateEffet: new Date(e.dateEffet),
+          creeParId: auteur,
+        },
+      });
+      const changes = [...lignes('ETABLISSEMENT'), ...lignes('SIGNATAIRES')];
+      await journal(
+        'Etablissement',
+        v.id,
+        { numero: ctx.etablissement?.numero ?? null },
+        {
+          numero: v.numero,
+          statut: v.statut,
+          modifications: changes.map((l) => ({ cle: l.cle, statut: l.statut, differences: l.differences })),
+        },
+      );
+      await this.audit.ecrire(tx, {
+        action: 'ETABLISSEMENT_SOUMIS',
+        objet: 'Etablissement',
+        objetId: v.id,
+        ancienneValeur: { numero: v.numero, statut: 'BROUILLON' },
+        nouvelleValeur: { numero: v.numero, statut: 'SOUMISE' },
+        motif,
+      });
+    }
+    // Années : créées EN_PREPARATION, ouvertes ensuite par RF (É-03) ; ANNEE_CREEE porte l'auteur (quatre yeux).
+    for (const l of lignes('ANNEE')) {
+      const d = l.donnees as { libelle: string; dateDebut: string; dateFin: string };
+      const an = await tx.anneeAcademique.create({
+        data: {
+          libelle: d.libelle,
+          dateDebut: dateUtc(d.dateDebut),
+          dateFin: dateUtc(d.dateFin),
+          statut: 'EN_PREPARATION',
+        },
+      });
+      await this.audit.ecrire(tx, {
+        action: 'ANNEE_CREEE',
+        objet: 'AnneeAcademique',
+        objetId: an.id,
+        nouvelleValeur: { libelle: an.libelle, dateDebut: an.dateDebut, dateFin: an.dateFin, statut: an.statut },
+        motif,
+      });
+      await journal('AnneeAcademique', an.id, null, { ...d, statut: an.statut });
+    }
+    // Référentiel : cycles, niveaux, filières, spécialités (codes jamais modifiés ; « Actif = N » désactive).
+    const ids = {
+      cycles: new Map([...ctx.cycles].map(([k, x]) => [k, x.id])),
+      niveaux: new Map([...ctx.niveaux].map(([k, x]) => [k, x.id])),
+      filieres: new Map([...ctx.filieres].map(([k, x]) => [k, x.id])),
+      specialites: new Map([...ctx.specialites].map(([k, x]) => [k, x.id])),
+    };
+    const ecrireReferentiel = async (
+      feuille: FeuilleParametrage,
+      objet: string,
+      table: { create: (a: { data: never }) => Promise<{ id: string }>; update: (a: never) => Promise<unknown> },
+      cible: Map<string, string>,
+      data: (d: Record<string, unknown>) => Record<string, unknown>,
+    ) => {
+      for (const l of lignes(feuille)) {
+        const champs = data(l.donnees);
+        if (l.statut === 'CREATION') {
+          const x = await table.create({ data: { code: l.cle, ...champs } as never });
+          cible.set(l.cle, x.id);
+          await journal(objet, x.id, null, { code: l.cle, ...champs });
+        } else {
+          await table.update({ where: { id: l.existantId! }, data: champs } as never);
+          await journal(objet, l.existantId!, diff(l).avant, diff(l).apres);
+        }
+      }
+    };
+    const libelles = (d: Record<string, unknown>) => ({
+      libelle: d.libelle as string,
+      libelleEn: (d.libelleEn as string | null) ?? null,
+    });
+    await ecrireReferentiel('CYCLES', 'Cycle', tx.cycle as never, ids.cycles, (d) => ({
+      ...libelles(d),
+      actif: d.actif as boolean,
+    }));
+    await ecrireReferentiel('NIVEAUX', 'Niveau', tx.niveau as never, ids.niveaux, (d) => ({
+      ...libelles(d),
+      ordre: d.ordre as number,
+      cycleId: ids.cycles.get(d.cycle as string)!,
+    }));
+    await ecrireReferentiel('FILIERES', 'Filiere', tx.filiere as never, ids.filieres, libelles);
+    await ecrireReferentiel('SPECIALITES', 'Specialite', tx.specialite as never, ids.specialites, (d) => ({
+      ...libelles(d),
+      actif: d.actif as boolean,
+      filiereId: ids.filieres.get(d.filiere as string)!,
+    }));
     // Formations
     const formations = new Map(ctx.formations);
     for (const l of lignes('FORMATIONS')) {
       const d = l.donnees as { niveau: string; filiere: string; specialite: string | null };
       const data = {
         anneeId: ctx.annee.id,
-        niveauId: ctx.niveaux.get(d.niveau)!.id,
-        filiereId: ctx.filieres.get(d.filiere)!.id,
-        specialiteId: d.specialite ? ctx.specialites.get(d.specialite)!.id : null,
+        niveauId: ids.niveaux.get(d.niveau)!,
+        filiereId: ids.filieres.get(d.filiere)!,
+        specialiteId: d.specialite ? ids.specialites.get(d.specialite)! : null,
       };
       const f = await tx.formation.create({ data });
       formations.set(l.cle, f.id);
@@ -584,6 +807,17 @@ export class ParametrageFichierService {
       } else {
         await tx.enseignant.update({ where: { id: l.existantId! }, data: { ...data, version: { increment: 1 } } });
         await journal('Enseignant', l.existantId!, diff(l).avant, diff(l).apres);
+      }
+    }
+    // Salles (É-19, F-50) : clé « nom » ; seule la capacité change.
+    for (const l of lignes('SALLES')) {
+      const capacite = l.donnees.capacite as number;
+      if (l.statut === 'CREATION') {
+        const x = await tx.salle.create({ data: { nom: l.cle, capacite } });
+        await journal('Salle', x.id, null, { nom: l.cle, capacite });
+      } else {
+        await tx.salle.update({ where: { id: l.existantId! }, data: { capacite } });
+        await journal('Salle', l.existantId!, diff(l).avant, diff(l).apres);
       }
     }
     // Affectations : créées PROPOSEE (validation par RF) ; « Actif = N » annule une proposition, clôture une

@@ -384,7 +384,7 @@
     },
     "parametrage": {
       "structure": "Ce fichier n'a pas la structure du modèle de paramétrage. Téléchargez un modèle neuf depuis cet écran.",
-      "feuilleInconnue": "Feuille inconnue : choisissez parmi FORMATIONS, UE, MATIERES, REGLES, ENSEIGNANTS, AFFECTATIONS, COMPTES.",
+      "feuilleInconnue": "Feuille inconnue : choisissez parmi ETABLISSEMENT, SIGNATAIRES, ANNEE, CYCLES, NIVEAUX, FILIERES, SPECIALITES, FORMATIONS, UE, MATIERES, REGLES, ENSEIGNANTS, SALLES, AFFECTATIONS, COMPTES.",
       "anneeInconnue": "L'année du fichier n'existe pas dans l'application.",
       "obligatoire": "La colonne « {{colonne}} » est obligatoire.",
       "doublon": "La clé {{cle}} figure déjà à la ligne {{premiere}}.",
@@ -398,7 +398,16 @@
       "responsableEnDouble": "La matière {{matiere}} a déjà un responsable dans ce fichier (ligne {{premiere}}).",
       "derogation": "Le cumul des profils « {{profil}} » et « {{autre}} » est soumis à condition : attribuez-le depuis l'écran des comptes, avec le motif de la dérogation.",
       "erreursPresentes": "Le fichier contient des erreurs : corrigez-les puis rechargez-le. Rien n'a été écrit.",
-      "rienAAppliquer": "Ce lot n'est pas un classeur de paramétrage."
+      "rienAAppliquer": "Ce lot n'est pas un classeur de paramétrage.",
+      "parametreEtablissementInconnu": "Le paramètre {{parametre}} n'existe pas : choisissez-le dans la liste.",
+      "parametreManquant": "Première version de l'identité : le paramètre {{parametre}} est obligatoire.",
+      "rang": "Le rang doit être un nombre entier de 1 à {{max}}.",
+      "anneeNonModifiable": "Les dates de l'année {{annee}} ne se modifient pas par fichier.",
+      "codeInvalide": "Le code {{code}} n'est pas valable : 10 caractères au plus, lettres majuscules, chiffres ou tirets.",
+      "texteLong": "Le texte dépasse {{max}} caractères.",
+      "rattachementFige": "{{code}} a déjà des formations : son rattachement ne change plus.",
+      "capacite": "La capacité doit être un nombre entier supérieur à 0.",
+      "referenceInconnue": "Le code {{code}} n'existe ni dans l'application ni dans la feuille {{feuille}}."
     },
     "acquis": {
       "existant": "Un acquis {{code}} existe déjà ({{annee}}).",
@@ -1619,6 +1628,16 @@
       "dateDebut": "Date de début",
       "identifiant": "Identifiant",
       "profils": "Profils (codes séparés par des virgules)",
+      "typeDocument": "Type de document",
+      "rang": "Rang (ordre d'impression)",
+      "qualite": "Qualité",
+      "qualiteEn": "Qualité en anglais",
+      "libelle": "Libellé",
+      "libelleEn": "Libellé anglais",
+      "cycle": "Cycle",
+      "ordre": "Ordre",
+      "capacite": "Capacité",
+      "dateFin": "Date de fin",
       "resultat": "Résultat de l'analyse"
     },
     "lisezMoi": {
@@ -5007,7 +5026,15 @@
       "REGLES": "Règles",
       "ENSEIGNANTS": "Enseignants",
       "AFFECTATIONS": "Affectations",
-      "COMPTES": "Comptes"
+      "COMPTES": "Comptes",
+      "ETABLISSEMENT": "Établissement",
+      "SIGNATAIRES": "Signataires",
+      "ANNEE": "Année",
+      "CYCLES": "Cycles",
+      "NIVEAUX": "Niveaux",
+      "FILIERES": "Filières",
+      "SPECIALITES": "Spécialités",
+      "SALLES": "Salles"
     },
     "generer": {
       "titre": "Télécharger le modèle Excel",
@@ -5109,6 +5136,14 @@
     "validations": {
       "titre": "Validations qui seront demandées",
       "aucune": "Aucune validation ne sera demandée.",
+      "ETABLISSEMENT": {
+        "objet": "Identité de l'établissement (nouvelle version)",
+        "par": "Responsable de la faculté"
+      },
+      "ANNEE": {
+        "objet": "Ouverture des années créées",
+        "par": "Responsable de la faculté"
+      },
       "JEU_REGLES": {
         "objet": "Jeu de règles",
         "par": "Responsable des examens"
@@ -5150,7 +5185,15 @@
       "REGLES": "Les règles de calcul de l'année (seuils, barèmes), une par ligne.",
       "ENSEIGNANTS": "La liste des enseignants et leurs coordonnées.",
       "AFFECTATIONS": "Qui enseigne quelle matière (responsable, intervenant, chargé de TD).",
-      "COMPTES": "Les comptes des utilisateurs de l'application et leurs profils."
+      "COMPTES": "Les comptes des utilisateurs de l'application et leurs profils.",
+      "ETABLISSEMENT": "L'identité imprimée sur les documents : noms, sigles, lignes d'en-tête et de pied, mentions par document. Une nouvelle version est proposée au responsable de la faculté.",
+      "SIGNATAIRES": "Qui signe chaque document (qualité en français et en anglais, nom), dans l'ordre d'impression.",
+      "ANNEE": "Les années académiques : libellé et dates. Une année créée attend son ouverture par le responsable de la faculté.",
+      "CYCLES": "Les cycles d'études (licence, master…).",
+      "NIVEAUX": "Les niveaux (L1, L2…), leur cycle et leur ordre.",
+      "FILIERES": "Les filières de la faculté.",
+      "SPECIALITES": "Les spécialités et leur filière.",
+      "SALLES": "Les salles d'examen et leur capacité."
     },
     "apercu": {
       "titre": "Aperçu du fichier",

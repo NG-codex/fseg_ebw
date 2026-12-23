@@ -3,11 +3,19 @@ import { z } from 'zod';
 
 // Feuilles du classeur, dans l'ordre d'application (RG-45 § 4 : ordre des dépendances).
 export const FeuilleParametrageSchema = z.enum([
+  'ETABLISSEMENT',
+  'SIGNATAIRES',
+  'ANNEE',
+  'CYCLES',
+  'NIVEAUX',
+  'FILIERES',
+  'SPECIALITES',
   'FORMATIONS',
   'UE',
   'MATIERES',
   'REGLES',
   'ENSEIGNANTS',
+  'SALLES',
   'AFFECTATIONS',
   'COMPTES',
 ]);
@@ -97,8 +105,9 @@ export const RapportParametrageSchema = z.object({
   versionModele: z.string(),
   annee: z.object({ id: z.string(), libelle: z.string() }),
   totaux: Compteurs.extend({ feuilles: z.number().int(), lignes: z.number().int() }),
-  // Validations qui seront demandées après application (RG-45 § 5) : JEU_REGLES (RE), AFFECTATIONS (RF), PROFILS (RF).
-  validationsDemandees: z.array(z.enum(['JEU_REGLES', 'AFFECTATIONS', 'PROFILS'])),
+  // Validations qui seront demandées après application (RG-45 § 5) : ETABLISSEMENT (nouvelle version de l'identité,
+  // RF), ANNEE (ouverture, RF), JEU_REGLES (RE), AFFECTATIONS (RF), PROFILS (RF).
+  validationsDemandees: z.array(z.enum(['ETABLISSEMENT', 'ANNEE', 'JEU_REGLES', 'AFFECTATIONS', 'PROFILS'])),
   applicable: z.boolean(), // aucune erreur
   feuilles: z.array(RapportFeuilleSchema),
 });

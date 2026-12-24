@@ -9,8 +9,11 @@ import { EtatErreur } from '../../components/EtatErreur';
 import { Loading } from '../../components/Loading';
 import { TableauListe } from '../../components/TableauListe';
 import { useAnnee } from '../../context/annee';
+import { useDroits } from '../../droits/useDroits';
 import { localized } from '../../i18n/formats';
 import { PageHeader } from '../../layout/PageHeader';
+import { AcquisAValider } from './AcquisAValider';
+import { BoutonGenererProgrammes } from './BoutonGenererProgrammes';
 import { BoutonImprimerParcours } from './BoutonImprimerParcours';
 import classes from './e22.module.css';
 import { useColonnesParcours } from './useColonnesParcours';
@@ -21,11 +24,13 @@ const ETATS: EtatProgramme[] = ['A_GENERER', 'A_VALIDER', 'VALIDE'];
  * É-22 list by level (`/parcours?niveau=`, F-58 L, mockups V25 and V53): one tab per level of the year, and in each
  * tab three separate tables, never a mixed list (criterion 7): repeating students of the level, debts on courses of
  * the level, conditional progressions to the next level. Filters (field, programme state) apply to the three tables.
- * "Print the level list" downloads the PDF built by the server. Grouped validation is not offered yet.
+ * "Print the level list" downloads the PDF built by the server; "Generate the programmes of the level" (F-58 E) builds
+ * them in one call. Grouped validation is not offered yet.
  */
 export function PageListeParcours() {
   const { t } = useTranslation();
   const { annee, label } = useAnnee();
+  const { can } = useDroits();
   const [params, setParams] = useSearchParams();
   const demande = params.get('niveau') ?? undefined;
   const { data, isLoading, error, refetch, isFetching } = useListeParcours(annee?.id, demande);
@@ -144,8 +149,18 @@ export function PageListeParcours() {
       <PageHeader
         title={t('e22.liste.titre')}
         subtitle={sousTitre}
-        actions={annee && niveau ? <BoutonImprimerParcours annee={annee.id} niveau={niveau.code} /> : undefined}
+        actions={
+          annee && niveau ? (
+            <>
+              <BoutonImprimerParcours annee={annee.id} niveau={niveau.code} />
+              {can('F-58', 'E') && annee.statut !== 'CLOTUREE' && (
+                <BoutonGenererProgrammes annee={annee.id} niveau={niveau.id} />
+              )}
+            </>
+          ) : undefined
+        }
       />
+      <AcquisAValider />
       {contenu()}
     </div>
   );

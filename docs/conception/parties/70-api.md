@@ -126,6 +126,8 @@ Choix : une transaction expirée ou impossible à ouvrir à temps (P2028) donne 
 | POST | `/etudiants/{id}/blocages` | Bloquer un matricule (motif) ; `PATCH /blocages/{id}` pour débloquer (évolution ultérieure, RG-43) | F-69 E, F-69 V |
 | GET | `/etudiants/{id}/acquis` | Acquis (parcours) ; périmètre ENS : étudiant de ses matières (sinon 404), acquis de même code que ses matières | F-60 L |
 | POST | `/etudiants/{id}/acquis` | Acquis historique | F-59 E |
+| GET | `/acquis/a-valider` | Acquis historiques en attente, regroupés par année et référence du PV | F-59 L |
+| POST | `/acquis/valider` | Valider tous les acquis en attente d'un PV `{ anneeLibelle, referencePv }` ; 409 si rien n'est en attente | F-59 V |
 | POST | `/acquis/{id}/valider` | Valider un acquis historique | F-59 V |
 | POST | `/acquis/{id}/annuler` | Annuler un acquis (motif) | F-59 V |
 
@@ -149,7 +151,7 @@ Choix : une transaction expirée ou impossible à ouvrir à temps (P2028) donne 
 | POST | `/inscriptions/{id}/programme/valider` | Valider le programme | F-58 V |
 | POST | `/inscriptions/{id}/programme/rouvrir` | Rouvrir un programme validé (motif) ; refusé dès qu'une copie existe | F-58 V |
 | POST | `/lignes-programme/{id}/retirer` | Retirer (ANNULER) ou dispenser (DISPENSER) une ligne d'un programme non validé (motif) | F-58 E |
-| POST | `/programmes/generer` | Générer les programmes d'une formation ou d'une année | F-58 E |
+| POST | `/programmes/generer` | Générer les programmes d'une formation, d'un niveau (`niveau` avec `annee`) ou d'une année | F-58 E |
 
 ### Évaluations et sessions
 

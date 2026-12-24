@@ -113,6 +113,33 @@ describe('É-05 import des acquis historiques (I1-12)', () => {
     expect(v.body).toMatchObject({ code: 'ECO901', valide: true, origine: 'HISTORIQUE' });
   });
 
+  it('validation groupée par PV : RE seul, tous les acquis du PV, chacun journalisé ; PV déjà validé refusé', async () => {
+    const pv = { anneeLibelle: '2024-2025', referencePv: `PV-GROUPE-${MATRICULE}` };
+    const r = await deposer(
+      await classeur([
+        [MATRICULE, pv.anneeLibelle, 'UE', 'UE911', 12, 6, pv.referencePv],
+        [MATRICULE, pv.anneeLibelle, 'MATIERE', 'ECO912', 11, 3, pv.referencePv],
+      ]),
+    ).expect(201);
+    await http().post(`/api/v1/imports/${r.body.id}/executer`).set('Cookie', gs).expect(200);
+
+    await http().get('/api/v1/acquis/a-valider').set('Cookie', ose).expect(403);
+    const attente = await http().get('/api/v1/acquis/a-valider').set('Cookie', re).expect(200);
+    expect(attente.body).toContainEqual({ ...pv, acquis: 2, etudiants: 1 });
+
+    await http().post('/api/v1/acquis/valider').set('Cookie', gs).send(pv).expect(403);
+    const v = await http().post('/api/v1/acquis/valider').set('Cookie', re).send(pv).expect(200);
+    expect(v.body).toEqual({ ...pv, acquis: 2, etudiants: 1 });
+    const valides = await db.acquis.findMany({ where: { etudiantId, referencePv: pv.referencePv } });
+    expect(valides.every((a) => a.valideParId)).toBe(true);
+    expect(
+      await db.journalAudit.count({
+        where: { action: 'ACQUIS_VALIDE', objetId: { in: valides.map((a) => a.id) } },
+      }),
+    ).toBe(2);
+    await http().post('/api/v1/acquis/valider').set('Cookie', re).send(pv).expect(409);
+  });
+
   it('modèle téléchargeable (F-59) ; un profil sans F-59 E ne dépose pas (403)', async () => {
     const m = await http()
       .get('/api/v1/imports/modeles/ACQUIS_HISTORIQUES')

@@ -6,6 +6,8 @@
 | --- | --- | --- | --- |
 | POST | `/api/v1/acquis/:id/annuler` | F-59 (V) | apps/api/src/parcours/programme.controller.ts |
 | POST | `/api/v1/acquis/:id/valider` | F-59 (V) | apps/api/src/parcours/programme.controller.ts |
+| GET | `/api/v1/acquis/a-valider` | F-59 (L) | apps/api/src/parcours/programme.controller.ts |
+| POST | `/api/v1/acquis/valider` | F-59 (V) | apps/api/src/parcours/programme.controller.ts |
 | GET | `/api/v1/affectations` | F-67 (L) | apps/api/src/enseignants/enseignants.controller.ts |
 | POST | `/api/v1/affectations` | F-67 (E) | apps/api/src/enseignants/enseignants.controller.ts |
 | GET | `/api/v1/affectations-profils` | F-53 (L) | apps/api/src/comptes/comptes.controller.ts |

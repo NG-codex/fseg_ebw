@@ -130,11 +130,11 @@ export class ProgrammeService {
     return this.lire(inscriptionId);
   }
 
-  // Génération groupée (É-22 « Générer les programmes du niveau ») : une formation, ou toute une année.
+  // Génération groupée (É-22 « Générer les programmes du niveau ») : une formation, un niveau de l'année ou l'année.
   async genererPlusieurs(g: GenerationProgrammes): Promise<BilanGeneration> {
     const where: Prisma.InscriptionWhereInput = g.formation
       ? { formationId: g.formation }
-      : { formation: { anneeId: g.annee } };
+      : { formation: { anneeId: g.annee, ...(g.niveau ? { niveauId: g.niveau } : {}) } };
     const inscriptions = await this.prisma.client.inscription.findMany({
       where,
       orderBy: { id: 'asc' },

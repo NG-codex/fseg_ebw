@@ -212,3 +212,51 @@ describe('arriérés (RG-42, DA-83)', () => {
     await deposer('ARRIERES', Buffer.from('x'), 'ose').expect(403);
   });
 });
+
+describe('liste d’étudiants d’une année antérieure, déposée après celle de l’année en cours (É-05)', () => {
+  it('ajoute l’inscription passée et complète la fiche sans remplacer une valeur plus récente', async () => {
+    const matricule = `20EM${String(Date.now() % 10000).padStart(4, '0')}R`;
+    await db.etudiant.deleteMany({ where: { matricule, inscriptions: { none: {} } } });
+    const e = await db.etudiant.create({
+      data: {
+        matricule,
+        noms: 'APRES',
+        prenoms: 'Coup',
+        dateNaissance: new Date('2002-02-02'),
+        lieuNaissance: 'Kribi',
+        sexe: 'M',
+        nationalite: 'Camerounaise',
+        telephone: '699000002',
+        origine: 'IMPORT',
+        inscriptions: { create: { formationId: jeu.formationL3, anneeLibelle: jeu.libelle } },
+      },
+    });
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('Étudiants');
+    ws.addRow(['MATRICULE', 'NOMS', 'PRÉNOMS', 'DATE DE NAISSANCE', 'LIEU DE NAISSANCE', 'SEXE', 'NATIONALITÉ']);
+    ws.addRow([matricule, 'APRES', 'Coup', '02/02/2002', 'Kribi', 'M', 'Camerounaise']);
+    [
+      ['RÉGION', 'Sud'],
+      ['TÉLÉPHONE', '699000001'],
+      ['NIVEAU', 'L1'],
+      ['SPÉCIALITÉ', 'SEG'],
+      ['STATUT', 'NOUVEAU'],
+    ].forEach(([titre, v], i) => {
+      ws.getCell(1, 8 + i).value = titre!;
+      ws.getCell(2, 8 + i).value = v!;
+    });
+    const passee = await db.anneeAcademique.findUniqueOrThrow({ where: { libelle: anneeDue } });
+    const lot = await http()
+      .post('/api/v1/imports')
+      .set('Cookie', c.gs!)
+      .field('type', 'ETUDIANTS')
+      .field('annee', passee.id)
+      .attach('fichier', Buffer.from(await wb.xlsx.writeBuffer()), 'annee-passee.xlsx')
+      .expect(201);
+    expect(lot.body).toMatchObject({ manquants: [], acceptees: 1, rejetees: 0 });
+    await poster(`/imports/${lot.body.id}/executer`).expect(200);
+    const apres = await db.etudiant.findUniqueOrThrow({ where: { id: e.id }, include: { inscriptions: true } });
+    expect(apres).toMatchObject({ telephone: '699000002', region: 'Sud' });
+    expect(apres.inscriptions.map((i) => i.anneeLibelle).sort()).toEqual([anneeDue, jeu.libelle].sort());
+  });
+});

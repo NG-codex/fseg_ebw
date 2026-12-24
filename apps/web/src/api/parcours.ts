@@ -6,6 +6,8 @@ import type {
   GenerationProgrammes,
   ListeParcours,
   Programme,
+  PvAcquis,
+  PvAValider,
   RetraitLigne,
 } from '@fseg/contrats';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -43,6 +45,24 @@ export function useValiderAcquis() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (acquisId: string) => api.post<Acquis>(`/acquis/${acquisId}/valider`),
+    onSuccess: () => client.invalidateQueries({ queryKey: parcoursKeys.all }),
+  });
+}
+
+/** `GET /acquis/a-valider` (F-59 L): historical credits awaiting validation, grouped by PV. */
+export function useAcquisAValider(enabled: boolean) {
+  return useQuery({
+    queryKey: [...parcoursKeys.all, 'acquis-a-valider'],
+    queryFn: () => api.get<PvAValider[]>('/acquis/a-valider'),
+    enabled: actif(enabled),
+  });
+}
+
+/** `POST /acquis/valider` (F-59 V): every waiting credit of one PV. */
+export function useValiderPvAcquis() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: PvAcquis) => api.post<PvAValider>('/acquis/valider', body),
     onSuccess: () => client.invalidateQueries({ queryKey: parcoursKeys.all }),
   });
 }

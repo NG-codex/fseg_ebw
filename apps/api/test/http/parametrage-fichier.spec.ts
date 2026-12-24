@@ -232,6 +232,20 @@ describe('É-27 analyse et application', () => {
   );
 
   it(
+    'classeur préparé sur une autre installation : année retrouvée par son libellé, refusée si elle n’existe pas',
+    async () => {
+      const wb = await charger(await modele());
+      wb.getWorksheet('Lisez-moi')!.getCell('B4').value = '00000000-0000-4000-8000-000000000000';
+      const r = await deposer(await ecrire(wb)).expect(201);
+      expect((await db.lotImport.findUniqueOrThrow({ where: { id: r.body.id } })).anneeId).toBe(jeu.anneeId);
+      wb.getWorksheet('Lisez-moi')!.getCell('B3').value = '1901-1902';
+      const inconnue = await deposer(await ecrire(wb)).expect(422);
+      expect(inconnue.body.message).toContain('1901-1902');
+    },
+    T,
+  );
+
+  it(
     'critère 5 : colonne renommée ou fichier étranger refusés à l’analyse',
     async () => {
       const wb = await charger(await modele());

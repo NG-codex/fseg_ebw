@@ -14,6 +14,8 @@
 // - Colonne STATUT (facultative, RG-19) : nouveau, redoublant ou passage conditionnel. Vide : une nouvelle inscription
 //   est « nouveau », avec un signalement pour un ancien matricule ; une inscription existante garde son statut. Le
 //   statut d'une inscription existante ne change que si son programme n'est pas encore généré.
+// - Fichier d'une année antérieure à la dernière inscription de l'étudiant (reprise après coup) : les autres champs
+//   ne remplissent que les cases vides de la fiche ; une valeur plus récente n'est jamais remplacée.
 // - Un reçu exige un montant, un numéro et une date ; aucune date n'est inventée.
 import type { JeuRegles } from '@fseg/contrats';
 import type { StatutInscription } from '../generated/prisma/client.js';
@@ -162,6 +164,7 @@ export interface ContexteEtudiants {
   etudiants: Map<
     string,
     { id: string } & DonneesEtudiant & {
+        anneePosterieure?: boolean; // déjà inscrit dans une année plus récente que celle de l'import
         inscription: {
           id: string;
           formationId: string;
@@ -386,7 +389,9 @@ export function analyserLigne(
       telephone: texte(v.telephone)?.replace(/\s/g, '') ?? null,
     };
     for (const c of CHAMPS_COMPLEMENTAIRES) {
-      // Une cellule vide ne change rien (É-05).
+      // Une cellule vide ne change rien (É-05). Fichier d'une année antérieure : il complète la fiche sans remplacer
+      // une valeur plus récente.
+      if (existant.anneePosterieure && existant[c] !== null) continue;
       if (complements[c] !== null && complements[c] !== existant[c])
         differences.push({ champ: c, ancienne: existant[c], nouvelle: complements[c], appliquee: true });
     }

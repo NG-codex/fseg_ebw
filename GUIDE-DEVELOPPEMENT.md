@@ -65,6 +65,7 @@ pnpm test                # tous les tests
 pnpm test:calcul         # moteur de calcul seul
 pnpm lint && pnpm typecheck
 pnpm i18n:verifier       # catalogues fr/en complets et clés du code présentes (joué par l'étape Qualité)
+pnpm depcruise           # dépendances permises entre paquets et modules (joué par l'étape Qualité)
 pnpm db:verifier         # la base migrée correspond à schema.prisma (joué après les migrations des tests de l'API)
 pnpm docs:generer        # reconstruit docs/conception/generes/ (modèle, habilitations, routes)
 pnpm docs:verifier       # échoue si la conception n'a pas suivi le code
@@ -81,9 +82,11 @@ Avant de déclarer une tâche terminée : `pnpm lint && pnpm typecheck && pnpm t
 
 La chaîne (`.github/workflows/ci.yml`, dossier de conception § 12.3) tourne sur chaque demande de fusion vers `main`. Le contrôle « Intégration continue verte » est exigé pour fusionner, avec la revue d'un second développeur ; la fusion se fait en un seul commit qui prend le titre de la demande, au format `type(module): résumé`. Ses étapes s'activent d'elles-mêmes quand le code qu'elles contrôlent arrive ; pour que ce soit le cas, chaque paquet respecte ce contrat (on ne modifie pas le workflow pour ajouter un paquet) :
 
-- chaque paquet déclare `lint`, `typecheck`, `test` et `build` dans son `package.json` ; `test` porte ses seuils de couverture (§ 12.2 : 100 % pour `packages/calcul` et les schémas de `packages/contrats`, 80 % pour les services de l'API) et échoue en dessous ;
+- chaque paquet déclare `lint`, `typecheck`, `test` et `build` dans son `package.json` ; `test` porte ses seuils de couverture (§ 12.2 : 100 % pour `packages/calcul` et les schémas de `packages/contrats`, 80 % pour les services de l'API, plancher de `apps/web/vite.config.ts` pour l'interface, à relever et jamais à baisser) et échoue en dessous ;
 - `apps/api` existe → tests de l'API sur une base PostgreSQL jetable. La base est préparée comme sur un poste (rôles `fseg_admin` / `fseg_app`, bases `fseg` / `fseg_test`) et reçoit les mêmes variables que le `.env` local (`DATABASE_URL`, `DATABASE_URL_APP`, `DATABASE_URL_TEST`) ; le développeur de l'API déclare à la racine `db:deploy` (`prisma migrate deploy`) et `db:seed`, joués avant `test:api` ;
-- scripts racine `depcruise` (dependency-cruiser) et `i18n:verifier` : joués par l'étape Qualité dès qu'ils sont déclarés ;
+- scripts racine `depcruise` (dependency-cruiser, règles dans `.dependency-cruiser.cjs`) et `i18n:verifier` : joués par l'étape Qualité, obligatoires ;
+- les tests de l'API tournent en parallèle, une base par processus (`BASES_TEST`, 1 par défaut sur un poste) : un test ne compte que ses propres données, jamais toute une table ;
+- un travail sauté fait échouer « Intégration continue verte » ; seul le bout en bout peut l'être, tant qu'il est sans objet ;
 - `deploiement/docker/<nom>.Dockerfile` (contexte : racine du dépôt) → image `fseg-<nom>`, construite à chaque demande de fusion, analysée par Trivy sur `main` ;
 - script racine `test:e2e` (Playwright et axe-core) → joué sur `main` et sur les étiquettes, après les migrations et le jeu fictif ;
 - une version se livre par une étiquette `vX.Y.Z` posée sur `main`, après fusion de `docs/versions/vX.Y.Z.md` et du passage de `version` dans `package.json` (`docs/versions/README.md`).

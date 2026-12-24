@@ -30,6 +30,7 @@
     "docs:verifier": "node scripts/docs/verifier.mjs",
     "docs:analyse": "node scripts/docs/dossier.mjs analyse",
     "docs:dossier": "node scripts/docs/dossier.mjs",
+    "depcruise": "depcruise --config .dependency-cruiser.cjs apps/api/src apps/web/src packages/calcul/src packages/contrats/src",
     "ci:commits": "bash scripts/ci/verifier-commits.sh",
     "ci:secrets": "bash scripts/ci/detecter-secrets.sh",
     "i18n:verifier": "node scripts/ci/verifier-i18n.mjs && node scripts/ci/verifier-textes-en-dur.mjs",
@@ -38,6 +39,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@mermaid-js/mermaid-cli": "^12.2.0",
+    "dependency-cruiser": "^18.9.1",
     "docx": "^9.16.2",
     "dotenv": "^17.4.2",
     "eslint": "^10.16.0",

@@ -224,7 +224,7 @@ describe('É-17 éditions Excel par la file des tâches (202, suivi, télécharg
     const ligne = (lignes: unknown[][], matricule: string) => lignes.find((l) => l[1] === matricule);
     expect(ligne(autorises, '26EM0001A')?.[3]).toBe(50000);
     expect(String(ligne(autorises, '26EM0038A')?.[6])).toMatch(/^Moratoire n° .+ jusqu'au \d{2}\/\d{2}\/\d{4}$/);
-    expect(ligne(nonAutorises, '26EM0035A')?.[5]).toBe(15000);
+    expect(ligne(nonAutorises, '26EM0035A')?.[5]).toBe(25000);
     expect(ligne(autorises, '26EM0035A')).toBeUndefined();
   });
 

@@ -4,7 +4,6 @@ import { expect, test, type Page } from '@playwright/test';
 import { Api, compteAyant, entrer, menu, texte, verifierAccessibilite } from '../soutien/application.ts';
 
 const MATRICULE = '24EM0900R';
-const NOM = 'REVENANT ESSAI';
 const ANNEE = '2026-2027';
 
 test('inscrire un ancien étudiant, encaisser ses reçus, puis le trouver parmi les autorisés', async ({ page }) => {
@@ -27,14 +26,25 @@ test('inscrire un ancien étudiant, encaisser ses reçus, puis le trouver parmi 
 
   await test.step('enregistrer le reçu des droits puis celui des frais médicaux', async () => {
     await expect(page.getByText(texte('e07.situation.frais.NON_PAYES'), { exact: true })).toBeVisible();
-    await enregistrerRecu(page, 'DROITS_UNIVERSITAIRES', 'E2E-DROITS-1', '50000');
-    await enregistrerRecu(page, 'FRAIS_MEDICAUX', 'E2E-FRAIS-1', '3000');
+    await enregistrerRecu(page, 'DROITS_UNIVERSITAIRES', 'E2E-DROITS-1');
+    // Un numéro déjà enregistré est refusé, sans perdre la saisie.
+    await remplirRecu(page, 'DROITS_UNIVERSITAIRES', 'E2E-DROITS-1');
+    const fenetre = page.getByRole('dialog');
+    await expect(fenetre.getByRole('alert')).toBeVisible();
+    await expect(fenetre.getByLabel(texte('e07.recu.numero'))).toHaveValue('E2E-DROITS-1');
+    await fenetre.getByLabel(texte('e07.recu.numero')).fill('E2E-DROITS-2');
+    await fenetre.getByRole('button', { name: texte('commun.actions.enregistrer') }).click();
+    await expect(page.getByText(texte('e07.recu.succes', { numero: 'E2E-DROITS-2' }))).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    // Droits soldés : il ne reste que les frais médicaux ; ensuite le bouton disparaît.
+    await enregistrerRecu(page, null, 'E2E-FRAIS-1');
+    await expect(page.getByRole('button', { name: texte('e07.actions.enregistrerRecu') })).toHaveCount(0);
   });
 
   const chemin = new URL(page.url()).pathname;
   await test.step('les reçus sont conservés et l’étudiant est autorisé', async () => {
     await page.goto(chemin);
-    for (const numero of ['E2E-DROITS-1', 'E2E-FRAIS-1'])
+    for (const numero of ['E2E-DROITS-1', 'E2E-DROITS-2', 'E2E-FRAIS-1'])
       await expect(page.getByRole('row').filter({ hasText: numero })).toBeVisible();
     await expect(page.getByText(texte('e07.situation.oui'), { exact: true })).toHaveCount(2); // semestres 1 et 2
     await verifierAccessibilite(page);
@@ -53,18 +63,7 @@ test('inscrire un ancien étudiant, encaisser ses reçus, puis le trouver parmi 
   });
 });
 
-test('un numéro de reçu déjà enregistré est refusé, sans perdre la saisie', async ({ page }) => {
-  await entrer(page, compteAyant('F-12', 'E'));
-  await page.goto('/inscriptions');
-  await page.getByRole('textbox', { name: texte('e07.recherche.libelle') }).fill(MATRICULE);
-  await page.getByRole('option', { name: new RegExp(NOM) }).click();
-  await remplirRecu(page, null, 'E2E-DROITS-1', '1000');
-  const fenetre = page.getByRole('dialog');
-  await expect(fenetre.getByRole('alert')).toBeVisible();
-  await expect(fenetre.getByLabel(texte('e07.recu.numero'))).toHaveValue('E2E-DROITS-1');
-});
-
-async function remplirRecu(page: Page, nature: string | null, numero: string, montant: string) {
+async function remplirRecu(page: Page, nature: string | null, numero: string) {
   await page
     .getByRole('button', { name: texte('e07.actions.enregistrerRecu') })
     .first()
@@ -82,14 +81,11 @@ async function remplirRecu(page: Page, nature: string | null, numero: string, mo
     await fenetre.getByLabel(texte('e07.recu.nomBanque')).fill('Banque fictive');
   }
   await fenetre.getByLabel(texte('e07.recu.numero')).fill(numero);
-  await fenetre.getByLabel(texte('e07.recu.montant')).fill(montant);
-  const depassement = fenetre.getByLabel(texte('e07.recu.motifDepassement'));
-  if (await depassement.isVisible()) await depassement.fill('Reçu fictif du parcours');
   await fenetre.getByRole('button', { name: texte('commun.actions.enregistrer') }).click();
 }
 
-async function enregistrerRecu(page: Page, nature: string, numero: string, montant: string) {
-  await remplirRecu(page, nature, numero, montant);
+async function enregistrerRecu(page: Page, nature: string | null, numero: string) {
+  await remplirRecu(page, nature, numero);
   await expect(page.getByText(texte('e07.recu.succes', { numero }))).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
 }

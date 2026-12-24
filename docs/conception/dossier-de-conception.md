@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.94 – document vivant (dépôt GitHub) |
+| Version | 0.95 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -50,6 +50,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 | --- | --- | --- | --- |
 | 0.93 | 24/12/2026 | Équipe de développement | Intégration continue renforcée : dépendances entre modules contrôlées, plancher de couverture de l'interface, travail sauté en échec, tests de l'API en parallèle (§ 12, DA-80) |
 | 0.94 | 24/12/2026 | Équipe de développement | Parcours de bout en bout dans un vrai navigateur, choisis selon les écrans modifiés (§ 12, DA-81) |
+| 0.95 | 24/12/2026 | Équipe de développement | Reçus au montant exact d'une tranche, de la totalité ou des frais médicaux (§ 6, RG-08, RG-52) ; changement de mot de passe réparé (É-01) |
 | 0.92 | 23/12/2026 | Équipe de développement | Menu latéral allégé : les écrans en lecture seule ne s'affichent que pour les rôles qui en ont l'usage (`menu_lecture` de `habilitations.yaml`, DA-79) |
 | 0.91 | 23/12/2026 | Équipe de développement | Requête fondée qui corrige la note et relance le calcul, date limite des requêtes avant verrouillage ; PV semestriel, PV annuel et PV récapitulatif du cycle, zone Observations ; jury de synthèse et listes signées (initiale, additive, rectificative), éléments de délibération signés (DA-75) ; portées semestre et crédits annuels par formation, statistiques des crédits (DA-76) ; feuilles Excel du paramétrage restantes ; acquis historiques, liste des parcours (DA-78), pièce jointe du moratoire, contrôle des textes en dur |
 | 0.90 | 23/12/2026 | Équipe de développement | En-tête des documents : logos empilés au centre, université en haut et faculté en dessous (§ 10, partie 50, É-21) |
@@ -484,6 +485,8 @@ Le moteur est une bibliothèque de fonctions pures : à données et règles iden
 La publication est une étape distincte du calcul : elle crée les retenues des étudiants qui n'ont pas payé ou sont sous moratoire (RG-30). Le moteur calcule tout le monde ; c'est le service de publication et d'édition qui filtre.
 
 **Jeu de règles** : les paramètres (seuils, arrondi, grille de notation, tranches statistiques, droits, frais, rattrapage, délibération, redoublement, dettes) et leurs valeurs par défaut sont décrits dans `docs/regles-de-gestion.md`, § 1, qui fait foi. Ils sont stockés en JSON dans `jeu_regles.parametres` et validés par le schéma `JeuReglesSchema` de `packages/contrats` : clés inconnues refusées, notes, seuils et points transmis en chaînes décimales (jamais en nombre à virgule flottante), grille de notation commençant à 0 et strictement croissante (RG-27), tranches statistiques croissantes (RG-28), seuils de droits cohérents (RG-08, RG-09), bordereau de préinscription égal à la somme de ses parts (RG-37). Les messages d'erreur du schéma sont des clés des catalogues `fr.json` et `en.json` (`erreurs.jeuRegles.*`). Les valeurs par défaut ne sont écrites qu'à un seul endroit du code, le jeu de données de développement (`apps/api/src/seed/jeu-regles-defaut.ts`, invariant 7).
+
+**Montants des reçus (RG-08, RG-52 ; 24/12/2026)** : `montantsRecuDroits` (`packages/calcul`) donne les montants permis pour le prochain reçu de droits d'une année, à partir du jeu de règles et de ce qui est déjà payé. Le serveur (sous verrou de l'inscription), l'import des étudiants et l'écran É-07 s'appuient tous sur cette fonction ; la situation financière renvoie les montants permis. `motif_depassement` ne concerne plus que des reçus antérieurs.
 
 **Règles d'implémentation**
 

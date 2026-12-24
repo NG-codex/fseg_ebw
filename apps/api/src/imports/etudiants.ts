@@ -13,6 +13,7 @@
 //   faculté sont nécessaires, RG-29) ; l'étudiant est signalé « moratoire à saisir dans É-25 ».
 // - Un reçu exige un montant, un numéro et une date ; aucune date n'est inventée.
 import type { JeuRegles } from '@fseg/contrats';
+import { montantsRecuDroits } from '@fseg/calcul';
 import type { ChampAttendu, Correspondance } from './correspondance.js';
 import { normaliser } from './correspondance.js';
 import { type Cellule, lireDate, lireMontant, texte } from './lecture-fichier.js';
@@ -148,7 +149,7 @@ export interface ContexteEtudiants {
   formations: Map<string, { id: string; libelle: string }>;
   etudiants: Map<
     string,
-    { id: string } & DonneesEtudiant & { inscription: { id: string; formationId: string } | null }
+    { id: string } & DonneesEtudiant & { inscription: { id: string; formationId: string; droitsPayes: number } | null }
   >;
   // reçus déjà en base : « banque|numéro » → inscription
   recus: Map<string, string>;
@@ -257,8 +258,6 @@ export function analyserLigne(
   const totalDroits = paiements.reduce((s, p) => s + p.montant, 0);
   const totalDeclare = lireMontant(v.totalDu);
   if (totalDeclare && totalDeclare !== totalDroits) err('totalIncoherent', { total: totalDeclare, somme: totalDroits });
-  if (totalDroits > ctx.regles.droitsUniversitaires.total)
-    err('depassementDroits', { somme: totalDroits, total: ctx.regles.droitsUniversitaires.total });
 
   const nouvel = matricule ? estNouvelEtudiant(matricule, ctx.annee.libelle) : false;
   const montantFrais = lireMontant(v.frais);
@@ -266,7 +265,7 @@ export function analyserLigne(
   if (montantFrais === undefined) err('montantIllisible', { champ: 'frais', valeur: texte(v.frais) });
   else if (montantFrais) {
     const attendu = nouvel ? ctx.regles.fraisPreinscription.bordereau : ctx.regles.fraisMedicaux.ancien;
-    if (montantFrais !== attendu) avert('montantFraisInattendu', { montant: montantFrais, attendu });
+    if (montantFrais !== attendu) err('montantFraisInattendu', { montant: montantFrais, attendu });
     if (nouvel)
       fraisAnnee = 'PAYES_PREINSCRIPTION'; // bordereau de préinscription : pièce du dossier, pas un paiement (RG-37)
     else {
@@ -288,6 +287,20 @@ export function analyserLigne(
       err('recuDejaUtilise', { recu: p.numeroRecu });
     return !inscriptionDuRecu;
   });
+
+  // RG-08 : chaque nouveau reçu de droits paie exactement une tranche ou la totalité, compte tenu des reçus en base.
+  const droits = ctx.regles.droitsUniversitaires;
+  let paye = existant?.inscription?.droitsPayes ?? 0;
+  for (const p of nouveauxPaiements.filter((x) => x.nature === 'DROITS_UNIVERSITAIRES')) {
+    const attendus = montantsRecuDroits(droits, paye);
+    if (!attendus.includes(p.montant)) {
+      if (attendus.length)
+        err('montantDroits', { recu: p.numeroRecu, montant: p.montant, attendus: attendus.join(' / ') });
+      else err(paye >= droits.total ? 'droitsSoldes' : 'droitsIrreguliers', { recu: p.numeroRecu, paye });
+      break;
+    }
+    paye += p.montant;
+  }
 
   const moratoire = texte(v.moratoire);
   if (moratoire && !['NON', 'N', '0', '-'].includes(normaliser(moratoire)))

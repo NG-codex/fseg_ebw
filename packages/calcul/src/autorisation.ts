@@ -63,3 +63,13 @@ export function autorisationComposer(e: EntreeAutorisation, r: ReglesAutorisatio
     parMoratoire: moratoire?.id ?? null,
   };
 }
+
+// RG-08 : montants permis pour le prochain reçu de droits universitaires d'une année, selon ce qui est déjà payé.
+// Rien de payé : la première tranche ou la totalité ; première tranche payée : la seconde. Droits soldés, ou somme
+// payée qui ne correspond à aucune tranche (reçu erroné à annuler d'abord) : aucun montant.
+export function montantsRecuDroits(droits: { semestre1Min: number; total: number }, dejaPaye: number): number[] {
+  const { semestre1Min: premiere, total } = droits;
+  const deuxTranches = premiere > 0 && premiere < total;
+  if (dejaPaye === 0) return deuxTranches ? [premiere, total] : [total];
+  return deuxTranches && dejaPaye === premiere ? [total - premiere] : [];
+}

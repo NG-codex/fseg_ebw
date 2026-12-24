@@ -1,5 +1,5 @@
 import type { Moi } from '@fseg/contrats';
-import { configure, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, configure, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { mockApi, renderWithProviders, testMoi } from '../../test/render';
@@ -59,7 +59,7 @@ const semestre = (seuil: number, resteAPayer: number) => ({
   parMoratoire: null,
 });
 
-/** E10: 15 000 + 10 000 paid (S1 reached, not S2), one receipt cancelled (E11). */
+/** First instalment paid by two old receipts, 15 000 + 10 000 (S1 reached, not S2), one receipt cancelled (E11). */
 const situation = (extra: Record<string, unknown> = {}) => {
   const paiements = [
     paiement(1),
@@ -82,11 +82,19 @@ const situation = (extra: Record<string, unknown> = {}) => {
     formation: 'L2 SEG',
     statut: 'PASSAGE_CONDITIONNEL',
     date: '2026-09-02T08:00:00.000Z',
-    droits: { total: 50000, paye: 25000, solde: 25000 },
-    fraisAnnee: { statut: 'PAYES_PREINSCRIPTION', recu: null },
+    droits: { total: 50000, paye: 25000, solde: 25000, montantsRecu: [25000] },
+    fraisAnnee: { statut: 'PAYES_PREINSCRIPTION', recu: null, montantRecu: null },
     autorisations: { semestre1: semestre(25000, 0), semestre2: semestre(50000, 25000) },
     historique: [
-      { inscriptionId: I1, annee: '2026-2027', formation: 'L2 SEG', droitsDus: 50000, paye: 25000, solde: 25000 },
+      {
+        inscriptionId: I1,
+        annee: '2026-2027',
+        formation: 'L2 SEG',
+        droitsDus: 50000,
+        paye: 25000,
+        solde: 25000,
+        montantsRecu: [25000],
+      },
     ],
     arrieres: 0,
     paiements,
@@ -96,14 +104,32 @@ const situation = (extra: Record<string, unknown> = {}) => {
   };
 };
 
+const SOLDES = { total: 50000, paye: 50000, solde: 0, montantsRecu: [] };
+
 /** Critère 8: 25 000 FCFA owed on 2025-2026, nothing paid yet on 2026-2027. */
 const situationArriere = () =>
   situation({
-    droits: { total: 50000, paye: 0, solde: 50000 },
+    droits: { total: 50000, paye: 0, solde: 50000, montantsRecu: [25000, 50000] },
     autorisations: { semestre1: semestre(25000, 25000), semestre2: semestre(50000, 50000) },
     historique: [
-      { inscriptionId: I1, annee: '2026-2027', formation: 'L2 SEG', droitsDus: 50000, paye: 0, solde: 50000 },
-      { inscriptionId: I0, annee: '2025-2026', formation: 'L1 SEG', droitsDus: 50000, paye: 25000, solde: 25000 },
+      {
+        inscriptionId: I1,
+        annee: '2026-2027',
+        formation: 'L2 SEG',
+        droitsDus: 50000,
+        paye: 0,
+        solde: 50000,
+        montantsRecu: [25000, 50000],
+      },
+      {
+        inscriptionId: I0,
+        annee: '2025-2026',
+        formation: 'L1 SEG',
+        droitsDus: 50000,
+        paye: 25000,
+        solde: 25000,
+        montantsRecu: [25000],
+      },
     ],
     paiements: [paiement(1, { inscriptionId: I0, annee: '2025-2026', montant: 25000 })],
     arrieres: 25000,
@@ -162,6 +188,63 @@ describe('É-07 Inscriptions et paiements', { timeout: 60_000 }, () => {
     await screen.findByRole('heading', { name: 'ABENA Jean' });
     expect(screen.queryByRole('button', { name: /Enregistrer un reçu/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Moratoire/ })).not.toBeInTheDocument();
+  });
+
+  it('everything settled: no receipt button; medical fees still owed: the button stays, exact amount only', async () => {
+    render({ 'F-12': 'E' }, { [`GET /inscriptions/${I1}`]: situation({ droits: SOLDES }) });
+    await screen.findByRole('heading', { name: 'ABENA Jean' });
+    expect(screen.queryByRole('button', { name: /Enregistrer un reçu/ })).not.toBeInTheDocument();
+    cleanup();
+
+    const calls = render(
+      { 'F-12': 'E' },
+      {
+        [`GET /inscriptions/${I1}`]: situation({
+          droits: SOLDES,
+          fraisAnnee: { statut: 'NON_PAYES', recu: null, montantRecu: 3000 },
+        }),
+        [`POST /inscriptions/${I1}/paiements`]: situation({ droits: SOLDES }),
+      },
+    );
+    fireEvent.click(await screen.findByRole('button', { name: /Enregistrer un reçu/ }));
+    const dialog = await dialogue(/Enregistrer un reçu/);
+    expect(within(dialog).getByRole('radio', { name: /3\s000\sFCFA/ })).toBeChecked();
+    fireEvent.change(within(dialog).getByRole('textbox', { name: 'N° de reçu' }), { target: { value: 'FM-1' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Enregistrer' }));
+    await waitFor(() =>
+      expect(posts(calls, `/inscriptions/${I1}/paiements`)[0]).toMatchObject({
+        nature: 'FRAIS_MEDICAUX',
+        montant: 3000,
+      }),
+    );
+  });
+
+  it('nothing paid: first instalment or full amount, no free amount', async () => {
+    const calls = render(
+      { 'F-12': 'E' },
+      {
+        [`GET /inscriptions/${I1}`]: situation({
+          droits: { total: 50000, paye: 0, solde: 50000, montantsRecu: [25000, 50000] },
+          paiements: [],
+        }),
+        [`POST /inscriptions/${I1}/paiements`]: situation({ droits: SOLDES }),
+      },
+    );
+    fireEvent.click((await screen.findAllByRole('button', { name: /Enregistrer un reçu/ }))[0]!);
+    const dialog = await dialogue(/Enregistrer un reçu/);
+    expect(within(dialog).getByRole('radio', { name: /1re tranche : 25\s000\sFCFA/ })).toBeChecked();
+    fireEvent.click(within(dialog).getByRole('radio', { name: /Totalité : 50\s000\sFCFA/ }));
+    expect(within(dialog).getByText('Droits universitaires, les deux tranches en une fois')).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('textbox', { name: 'Banque' }));
+    fireEvent.click(await screen.findByRole('option', { name: 'Autre banque…', hidden: true }));
+    fireEvent.change(await within(dialog).findByRole('textbox', { name: 'Nom de la banque' }), {
+      target: { value: 'UBA' },
+    });
+    fireEvent.change(within(dialog).getByRole('textbox', { name: 'N° de reçu' }), { target: { value: 'DU-1' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Enregistrer' }));
+    await waitFor(() =>
+      expect(posts(calls, `/inscriptions/${I1}/paiements`)[0]).toMatchObject({ tranche: 1, montant: 50000 }),
+    );
   });
 
   it('records a receipt; a duplicate receipt shows the full server message (DOUBLON)', async () => {
@@ -236,7 +319,7 @@ describe('É-07 Inscriptions et paiements', { timeout: 60_000 }, () => {
     );
     fireEvent.click(within(dialog).getByRole('textbox', { name: "Année d'imputation" }));
     fireEvent.click(await screen.findByRole('option', { name: '2025-2026 (arriéré)', hidden: true }));
-    expect(within(dialog).getByRole('textbox', { name: 'Montant' })).toHaveValue('25 000');
+    expect(within(dialog).getByRole('radio', { name: /2e tranche : 25\s000\sFCFA/ })).toBeChecked();
     expect(within(dialog).getByText(/arriéré 2025-2026 soldé/)).toBeInTheDocument();
     fireEvent.change(within(dialog).getByRole('textbox', { name: 'N° de reçu' }), {
       target: { value: 'UBA-2026-05000' },
@@ -424,7 +507,7 @@ describe('É-07 Inscriptions et paiements', { timeout: 60_000 }, () => {
         { 'F-42': 'E', 'F-44': 'E' },
         {
           ...production,
-          [`GET /inscriptions/${I1}`]: situation({ droits: { total: 50000, paye: 50000, solde: 0 } }),
+          [`GET /inscriptions/${I1}`]: situation({ droits: SOLDES }),
         },
         `/inscriptions/${I1}?detail=${id(501)}`,
       );

@@ -7,7 +7,7 @@
 
 ## Disposition
 - Recherche rapide en haut : champ « Matricule ou nom » avec autocomplétion → ouvre le détail.
-- **Détail** : carte identité (lecture), formation de l'année, encart « Situation » (droits universitaires : total payé, autorisé S1 oui/non, autorisé S2 oui/non — en texte, avec « par moratoire » le cas échéant ; **frais médicaux de l'année** : « Payés avec la préinscription », « Payés — reçu n° … » ou « Non payés », RG-52 ; résultats retenus en attente de paiement : liste des sessions concernées), lien « Moratoires » (É-25), tableau des paiements avec leur nature (droits universitaires, frais médicaux), bouton « Enregistrer un reçu » (nature à choisir ; frais médicaux proposés à 3 000 FCFA pour un ancien étudiant).
+- **Détail** : carte identité (lecture), formation de l'année, encart « Situation » (droits universitaires : total payé, autorisé S1 oui/non, autorisé S2 oui/non — en texte, avec « par moratoire » le cas échéant ; **frais médicaux de l'année** : « Payés avec la préinscription », « Payés — reçu n° … » ou « Non payés », RG-52 ; résultats retenus en attente de paiement : liste des sessions concernées), lien « Moratoires » (É-25), tableau des paiements avec leur nature (droits universitaires, frais médicaux), bouton « Enregistrer un reçu » (nature à choisir ; frais médicaux de 3 000 FCFA pour un ancien étudiant), affiché seulement s'il reste quelque chose à payer par reçu : droits de l'année, arriéré ou frais médicaux.
 - Si l'étudiant n'a pas d'inscription pour l'année : bouton « Inscrire pour 2026-2027 » (formation pré-remplie depuis l'import, statut NOUVEAU / REDOUBLANT / PASSAGE_CONDITIONNEL). Pour un redoublant ou un passage conditionnel : message « Programme à générer et à faire valider (É-22) » ; seuils de droits selon RG-24 ; alerte RG-25 si le nombre maximal de redoublements est dépassé.
 
 ## Historique et arriérés (RG-42, demande A3)
@@ -16,8 +16,8 @@ Onglet « Toutes les années » : une ligne par inscription (année, formation, 
 ## Formulaire « Enregistrer un reçu » (modale)
 | Champ | Règle |
 | --- | --- |
-| Tranche | entier ≥ 1, proposé = dernière tranche + 1 |
-| Montant (FCFA) | entier > 0 |
+| Tranche | entier ≥ 1, proposé = première tranche sans reçu valide |
+| Montant (FCFA) | choisi parmi les montants permis par le jeu de règles, jamais saisi librement : 1re tranche (25 000), 2e tranche (25 000) ou totalité (50 000) des droits ; montant exact des frais médicaux (3 000) (RG-08, RG-52) |
 | Date de paiement | ≤ aujourd'hui ; ≥ début de l'année académique − 60 jours |
 | N° de reçu | obligatoire ; unique pour la banque (RG-18) |
 | Banque | liste paramétrable (+ « Autre » avec saisie) |
@@ -41,10 +41,11 @@ Onglet « Toutes les années » : une ligne par inscription (année, formation, 
 
 ## Critères d'acceptation
 1. Reçu en double (même banque, même numéro) refusé avec le nom de l'étudiant déjà concerné.
-2. 15 000 + 10 000 → « Autorisé à composer au semestre 1 : oui ; semestre 2 : non » (E10).
+2. 25 000 payés → « Autorisé à composer au semestre 1 : oui ; semestre 2 : non » ; un reçu de 10 000, 30 000 ou 60 000 est refusé avec les montants permis (RG-08).
 3. Un paiement annulé ne compte plus dans le total (E11) ; il reste visible, barré, avec motif.
 4. Aucun bouton de suppression de paiement.
 5. Saisie complète d'un reçu au clavier en moins de 30 secondes (Tab entre champs, Entrée pour valider).
+6. Droits, arriérés et frais médicaux soldés → le bouton « Enregistrer un reçu » n'apparaît plus.
 8. Un étudiant qui doit 25 000 FCFA sur 2026-2027 et s'inscrit en 2027-2028 voit l'arriéré sur sa situation ; un reçu imputé à 2026-2027 solde l'arriéré et lève la rétention de ses résultats de 2026-2027.
 
 ## Écarts (I1-09)
@@ -75,7 +76,7 @@ Interface branchée sur :
 - **Inscription** : la formation et le statut sont choisis par l'agent. Le serveur ne propose ni formation, ni statut, ni alerte d'arriéré ou de redoublement avant l'inscription.
 - **Carte d'identité** : la date d'inscription remplace la date de naissance et le téléphone, que la situation ne renvoie pas.
 - **Banque** : il n'y a pas de liste des banques sur le serveur. Le formulaire propose les banques déjà utilisées sur les reçus de l'étudiant, la plus récente d'abord, plus « Autre ».
-- **Frais médicaux** : le montant n'est pas proposé, car le serveur ne le renvoie pas.
+- **Montants** (24/12/2026) : le serveur renvoie les montants permis (`droits.montantsRecu`, `historique[].montantsRecu`, `fraisAnnee.montantRecu`) ; l'écran n'offre que ceux-là. Si les reçus déjà enregistrés ne correspondent à aucune tranche, la fenêtre demande d'annuler d'abord le reçu erroné.
 - **Résultats retenus** : seul leur nombre est affiché (session non détaillée).
 - **Bandeau « programme à valider »** : il est lu sur `GET /inscriptions/{id}/programme` (F-58).
 - **Refus d'une annulation** : `POST /paiements/{id}/refuser-annulation` et la certification d'un reçu (`POST /paiements/{id}/certifier`) existent côté serveur mais ne sont pas encore proposés à l'écran.
@@ -84,8 +85,7 @@ Pièces manquantes côté serveur :
 
 - recherche d'inscriptions ;
 - proposition d'inscription ;
-- liste des banques ;
-- montant des frais médicaux dans la situation.
+- liste des banques.
 
 ## Documents de l'étudiant (16/12/2026)
 

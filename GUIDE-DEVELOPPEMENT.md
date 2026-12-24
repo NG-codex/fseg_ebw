@@ -41,6 +41,7 @@ apps/web/src/components/     composants partagés (GrilleSaisie, BadgeEtatSessio
 packages/calcul/src/         fonctions pures, aucun import de Prisma, de NestJS ou du réseau
 packages/contrats/src/       schémas Zod et types partagés api/web ; i18n/fr.json et i18n/en.json (textes d'interface et messages d'erreur)
 gabarits/                    gabarits HTML des éditions + bloc d'en-tête commun
+e2e/                         parcours de bout en bout (Playwright, axe-core) ; carte.mjs : quel parcours joue quel écran
 prisma/                      schéma et migrations
 deploiement/docker/          une image par fichier <nom>.Dockerfile (construite et analysée par l'intégration continue)
 docs/                        spécifications ; docs/versions/ : une note par version livrée
@@ -63,6 +64,7 @@ pnpm db:seed:essai       # + jeu d'essai métier fictif : 305 étudiants (L1 à 
 pnpm dev                 # api + web
 pnpm test                # tous les tests
 pnpm test:calcul         # moteur de calcul seul
+pnpm test:e2e            # parcours de bout en bout dans un vrai navigateur, sur une base jetable fseg_e2e (--base origin/main : ceux que la branche concerne)
 pnpm lint && pnpm typecheck
 pnpm i18n:verifier       # catalogues fr/en complets et clés du code présentes (joué par l'étape Qualité)
 pnpm depcruise           # dépendances permises entre paquets et modules (joué par l'étape Qualité)
@@ -82,13 +84,14 @@ Avant de déclarer une tâche terminée : `pnpm lint && pnpm typecheck && pnpm t
 
 La chaîne (`.github/workflows/ci.yml`, dossier de conception § 12.3) tourne sur chaque demande de fusion vers `main`. Le contrôle « Intégration continue verte » est exigé pour fusionner, avec la revue d'un second développeur ; la fusion se fait en un seul commit qui prend le titre de la demande, au format `type(module): résumé`. Ses étapes s'activent d'elles-mêmes quand le code qu'elles contrôlent arrive ; pour que ce soit le cas, chaque paquet respecte ce contrat (on ne modifie pas le workflow pour ajouter un paquet) :
 
-- chaque paquet déclare `lint`, `typecheck`, `test` et `build` dans son `package.json` ; `test` porte ses seuils de couverture (§ 12.2 : 100 % pour `packages/calcul` et les schémas de `packages/contrats`, 80 % pour les services de l'API, plancher de `apps/web/vite.config.ts` pour l'interface, à relever et jamais à baisser) et échoue en dessous ;
+- chaque paquet déclare `lint`, `typecheck`, `test` et `build` dans son `package.json` (`e2e` n'a rien à construire : pas de `build`, et ses parcours ont leur propre commande) ; `test` porte ses seuils de couverture (§ 12.2 : 100 % pour `packages/calcul` et les schémas de `packages/contrats`, 80 % pour les services de l'API, plancher de `apps/web/vite.config.ts` pour l'interface, à relever et jamais à baisser) et échoue en dessous ;
 - `apps/api` existe → tests de l'API sur une base PostgreSQL jetable. La base est préparée comme sur un poste (rôles `fseg_admin` / `fseg_app`, bases `fseg` / `fseg_test`) et reçoit les mêmes variables que le `.env` local (`DATABASE_URL`, `DATABASE_URL_APP`, `DATABASE_URL_TEST`) ; le développeur de l'API déclare à la racine `db:deploy` (`prisma migrate deploy`) et `db:seed`, joués avant `test:api` ;
 - scripts racine `depcruise` (dependency-cruiser, règles dans `.dependency-cruiser.cjs`) et `i18n:verifier` : joués par l'étape Qualité, obligatoires ;
 - les tests de l'API tournent en parallèle, une base par processus (`BASES_TEST`, 1 par défaut sur un poste) : un test ne compte que ses propres données, jamais toute une table ;
-- un travail sauté fait échouer « Intégration continue verte » ; seul le bout en bout peut l'être, tant qu'il est sans objet ;
+- un travail sauté fait échouer « Intégration continue verte » ; seul le bout en bout peut l'être, quand la demande de fusion ne concerne aucun parcours (documentation, tests) ;
 - `deploiement/docker/<nom>.Dockerfile` (contexte : racine du dépôt) → image `fseg-<nom>`, construite à chaque demande de fusion, analysée par Trivy sur `main` ;
-- script racine `test:e2e` (Playwright et axe-core) → joué sur `main` et sur les étiquettes, après les migrations et le jeu fictif ;
+- **tout nouvel écran arrive avec son parcours de bout en bout** : `e2e/parcours/<nom>.spec.ts`, déclaré dans `e2e/carte.mjs` avec les écrans et les modules de l'API qu'il traverse ; `pnpm e2e:verifier` (étape Qualité) échoue sinon. Les étapes préparatoires passent par l'API, l'action de l'écran se fait dans le navigateur avec le bon rôle, puis l'étape suivante du circuit est vérifiée. Les écrans antérieurs sans parcours figurent dans une liste d'exceptions qui ne fait que raccourcir ;
+- script racine `test:e2e` : une demande de fusion joue les parcours des écrans et modules modifiés, plus la connexion et le menu ; un changement de code commun (contrats, habilitations, menu, composants, base, moteur) les joue tous, comme `main` et les étiquettes ;
 - une version se livre par une étiquette `vX.Y.Z` posée sur `main`, après fusion de `docs/versions/vX.Y.Z.md` et du passage de `version` dans `package.json` (`docs/versions/README.md`).
 
 Chaque contrôle se rejoue sur un poste : `bash scripts/ci/verifier-commits.sh`, `bash scripts/ci/detecter-secrets.sh --index` (avant un commit), `pnpm docs:verifier --base origin/main`. Aucun secret, aucune donnée réelle dans le dépôt : il est public.

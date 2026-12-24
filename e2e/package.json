@@ -1,0 +1,20 @@
+{
+  "name": "@fseg/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Parcours de bout en bout joués dans un vrai navigateur (Playwright, axe-core)",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint . && prettier --check . --ignore-path ../.prettierignore",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test selection.test.mjs",
+    "parcours": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.11.0",
+    "@playwright/test": "1.65.2",
+    "@types/node": "~22.19.11",
+    "typescript": "~6.0.3",
+    "yaml": "^2.9.1"
+  }
+}

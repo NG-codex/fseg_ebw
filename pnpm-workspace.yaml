@@ -3,6 +3,7 @@
 packages:
   - apps/*
   - packages/*
+  - e2e
 # Scripts d'installation des dépendances (pnpm refuse l'installation tant qu'ils ne sont pas tranchés) :
 # - puppeteer : télécharge le Chromium de mmdc (diagrammes Mermaid de pnpm docs:dossier) ; l'intégration
 #   continue le saute (PUPPETEER_SKIP_DOWNLOAD) ;

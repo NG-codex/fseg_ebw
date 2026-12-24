@@ -3,13 +3,16 @@
 // métier : 305 étudiants sur tous les niveaux, comptes nominatifs par profil, enseignants, maquettes de M2 fictives ;
 // puis joue l'activité de l'année par l'API (essai-scenario.ts) : programmes, notes de TD, sessions des deux
 // semestres (S1 calculée, S2 en cours de saisie), éditions. L'API doit tourner (pnpm dev ; ESSAI_API_URL sinon).
+// Options --e2e et --e2e-session : données des parcours de bout en bout (e2e/, DA-81), sur leur base jetable.
 // Connexion par DATABASE_URL (rôle fseg_admin, .env de la racine). Refuse de s'exécuter en production.
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/prisma/client.js';
 import { hacheurCommun, semerEssai } from './essai.js';
-import { jouerScenario } from './essai-scenario.js';
+import { semerE2e } from './e2e.js';
+import { lireHabilitations } from './habilitations.js';
+import { jouerScenario, preparerSaisieNotes } from './essai-scenario.js';
 import { semer } from './semer.js';
 
 const RACINE = fileURLToPath(new URL('../../../../', import.meta.url));
@@ -29,6 +32,17 @@ async function principal(): Promise<void> {
   const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: adresse.toString() }, { schema }) });
 
   try {
+    // La dernière ligne de la sortie est lue par le parcours (e2e/parcours/parcours-note.spec.ts).
+    if (process.argv.includes('--e2e-session')) {
+      const epreuve = await preparerSaisieNotes(prisma, {
+        racine: RACINE,
+        api: process.env.ESSAI_API_URL ?? `http://127.0.0.1:${process.env.PORT ?? 3000}/api/v1`,
+        motDePasse: process.env.SEED_MOT_DE_PASSE ?? MOT_DE_PASSE_DEV,
+        journal: (ligne) => console.log(`  ${ligne}`),
+      });
+      console.log(JSON.stringify(epreuve));
+      return;
+    }
     const debut = Date.now();
     const bilan = await semer(prisma, {
       racine: RACINE,
@@ -37,6 +51,7 @@ async function principal(): Promise<void> {
     console.log(`Jeu de données de développement en place (${adresse.pathname.slice(1)}, ${Date.now() - debut} ms) :`);
     console.table(bilan);
     console.log('Comptes : <profil>.dev (ex. gs.dev, re.dev), mot de passe commun du jeu de développement.');
+    if (process.argv.includes('--e2e')) await semerE2e(prisma, lireHabilitations(RACINE));
     if (process.argv.includes('--essai')) {
       const debutEssai = Date.now();
       const essai = await semerEssai(prisma, {

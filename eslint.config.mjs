@@ -9,7 +9,7 @@ import globals from 'globals';
 export default tseslint.config(
   { ignores: ['**/dist/**', '**/coverage/**', '**/generated/**', 'docs/**', 'scripts/**', 'gabarits/**', '*.html'] },
   {
-    files: ['apps/**/*.{ts,tsx}', 'packages/**/*.ts'],
+    files: ['apps/**/*.{ts,tsx}', 'packages/**/*.ts', 'e2e/**/*.{ts,mjs}'],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
@@ -19,5 +19,6 @@ export default tseslint.config(
     files: ['apps/api/**/*.ts'],
     languageOptions: { globals: { ...globals.node, ...globals.jest } },
   },
+  { files: ['e2e/**/*.{ts,mjs}'], languageOptions: { globals: globals.node } },
   prettier,
 );

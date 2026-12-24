@@ -11,7 +11,8 @@
 // Rejouable : chaque étape lit l'état et ne refait pas ce qui est fait. Données FICTIVES (essai-notes.ts).
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { lignesComposant } from '../parcours/programme.regles.js';
-import { comptesEssai } from './essai.js';
+import { COMPTE_COMMISSION } from './e2e.js';
+import { comptesEssai, type CompteEssai } from './essai.js';
 import { noteExamenEssai, noteTdEssai, numerosAnonymat, part, type BornesTd } from './essai-notes.js';
 import { lireHabilitations, type Habilitations } from './habilitations.js';
 import { ANNEE } from './semer.js';
@@ -124,7 +125,7 @@ interface MatiereTdLue {
   code: string;
   terminee: unknown;
   validee: unknown;
-  compteurs: { manquants: number };
+  compteurs: { etudiants: number; manquants: number };
 }
 interface GrilleTdLue {
   matiere: { bornes: BornesTd };
@@ -150,20 +151,8 @@ export async function jouerScenario(db: PrismaClient, options: OptionsScenario):
   const dire = options.journal ?? (() => undefined);
   const annee = await db.anneeAcademique.findUniqueOrThrow({ where: { libelle: ANNEE } });
   const h = lireHabilitations(options.racine);
-  const compte = comptePar(h);
-  const c = {
-    gs: compte('F-58', 'E'), // programmes, dettes, listes
-    re: compte('F-58', 'V'), // validation des programmes, sessions, contrôle, levée, calcul, PV
-    enTetes: compte('F-20', 'E'), // opérateur des en-têtes
-    notes: compte('F-23', 'E'), // opérateur des notes, jamais auteur des en-têtes (RG-39)
-    pointage: compte('F-25', 'E', 1), // second compte : pointage des associations (commission de contrôle)
-    td: compte('F-16', 'E'), // complète les notes de TD d'une matière sans enseignant connecté
-  };
-
-  const sante = await fetch(`${options.api}/sante`).catch(() => null);
-  if (!sante?.ok)
-    throw new Error(`API injoignable à ${options.api} : lancer d'abord l'API (pnpm dev), puis relancer la commande.`);
-  const api = new ClientEssai(options.api, options.motDePasse);
+  const c = acteurs(h, comptesEssai(h));
+  const api = await ouvrirApi(options);
   const bilan: BilanScenario = {
     programmesValides: 0,
     dettes: 0,
@@ -236,10 +225,83 @@ export async function jouerScenario(db: PrismaClient, options: OptionsScenario):
   return bilan;
 }
 
+// Préparation du parcours de bout en bout « parcours d'une note » (e2e/, DA-81), sur le seul jeu de développement :
+// semestre 1 mené par l'API jusqu'à la saisie des notes d'examen, sauf une épreuve dont les en-têtes sont validés et
+// dont aucune note n'est saisie. Le parcours saisit ces notes dans le navigateur, puis mène la session à la publication.
+export interface EpreuveASaisir {
+  sessionId: string;
+  epreuveId: string;
+  codeMatiere: string;
+  copies: number;
+}
+
+export async function preparerSaisieNotes(db: PrismaClient, options: OptionsScenario): Promise<EpreuveASaisir> {
+  if (process.env.NODE_ENV === 'production') throw new Error('Le jeu d’essai ne se joue jamais en production.');
+  const dire = options.journal ?? (() => undefined);
+  const annee = await db.anneeAcademique.findUniqueOrThrow({ where: { libelle: ANNEE } });
+  const h = lireHabilitations(options.racine);
+  const comptes = h.profils.map((p) => ({ identifiant: `${p.toLowerCase()}.dev`, profils: [p] })); // semer.ts
+  const c = { ...acteurs(h, comptes), pointage: COMPTE_COMMISSION };
+  const api = await ouvrirApi(options);
+
+  await api.post(c.gs, '/programmes/generer', { annee: annee.id });
+  const session = await sessionNormale(api, c.re, annee.id, 1);
+  await api.post(c.re, `/sessions/${session.id}/epreuves/generer`);
+  dire(`${await notesTd(api, [], c, annee.id, 1, false)} notes de TD saisies et validées.`);
+
+  const autorises = await autorisations(api, c.gs, 1);
+  const epreuves = await api.get<EpreuveLue[]>(c.re, `/sessions/${session.id}/epreuves`);
+  const correspondance = new Map<string, Map<string, string>>();
+  for (const e of epreuves) {
+    const r = await enTetes(db, api, c.enTetes, annee.id, e, autorises, 'complet', { reste: 0 });
+    if (r.crees > 0) correspondance.set(e.id, r.numeros);
+  }
+  dire(`En-têtes saisis pour ${correspondance.size} épreuves.`);
+
+  // Réservée au navigateur : la plus petite épreuve, pour un parcours court.
+  const [reservee, ...autres] = epreuves
+    .filter((e) => correspondance.has(e.id))
+    .sort((a, b) => correspondance.get(a.id)!.size - correspondance.get(b.id)!.size);
+  if (!reservee) throw new Error('Aucune épreuve à saisir : la base a déjà servi, repartir d’une base neuve.');
+  let saisies = 0;
+  for (const e of autres) {
+    saisies += await notes(api, c.notes, e, correspondance.get(e.id)!, 1, 'complet');
+    await pointer(api, c, e, 1);
+  }
+  dire(`${saisies} notes d'examen saisies et pointées ; il reste ${reservee.codeMatiere}.`);
+  return {
+    sessionId: session.id,
+    epreuveId: reservee.id,
+    codeMatiere: reservee.codeMatiere,
+    copies: correspondance.get(reservee.id)!.size,
+  };
+}
+
+// Comptes qui jouent chaque étape, choisis par leurs droits.
+function acteurs(h: Habilitations, comptes: readonly CompteActeur[]) {
+  const compte = comptePar(h, comptes);
+  return {
+    gs: compte('F-58', 'E'), // programmes, dettes, listes
+    re: compte('F-58', 'V'), // validation des programmes, sessions, contrôle, levée, calcul, PV
+    enTetes: compte('F-20', 'E'), // opérateur des en-têtes
+    notes: compte('F-23', 'E'), // opérateur des notes, jamais auteur des en-têtes (RG-39)
+    pointage: compte('F-25', 'E', 1), // second compte s'il existe : pointage des associations (commission de contrôle)
+    td: compte('F-16', 'E'), // complète les notes de TD d'une matière sans enseignant connecté
+  };
+}
+
+async function ouvrirApi(options: OptionsScenario): Promise<ClientEssai> {
+  const sante = await fetch(`${options.api}/sante`).catch(() => null);
+  if (!sante?.ok)
+    throw new Error(`API injoignable à ${options.api} : lancer d'abord l'API (pnpm dev), puis relancer la commande.`);
+  return new ClientEssai(options.api, options.motDePasse);
+}
+
+type CompteActeur = Pick<CompteEssai, 'identifiant' | 'profils'>;
+
 // Compte du jeu d'essai titulaire d'un droit (premier profil qui l'a dans habilitations.yaml, jamais un code de
 // profil écrit dans le code : invariant 11) ; rang 1 = second compte de ce profil.
-function comptePar(h: Habilitations) {
-  const comptes = comptesEssai(h);
+function comptePar(h: Habilitations, comptes: readonly CompteActeur[]) {
   return (fonction: string, droit: 'E' | 'V', rang = 0): string => {
     const profil = h.profilAyantDroit(fonction, droit);
     const titulaires = comptes.filter((x) => x.profils.length === 1 && x.profils[0] === profil);
@@ -338,6 +400,7 @@ async function notesTd(
         enseignantsSaisissent = false;
         break;
       }
+      if (grille.lignes.length === 0) continue; // matière sans inscrit (jeu de développement seul)
       const lignes = grille.lignes.filter((l) => l.version === 0);
       const cible = etape === 'partiel' ? Math.ceil(grille.lignes.length * 0.6) : grille.lignes.length;
       const aSaisir = lignes.slice(0, Math.max(0, cible - (grille.lignes.length - lignes.length)));
@@ -353,7 +416,7 @@ async function notesTd(
   }
   // Validation par RE : toutes les matières du semestre 1, une sur deux des matières complètes du semestre 2.
   for (const m of await api.get<MatiereTdLue[]>(c.re, filtre)) {
-    if (m.validee || !m.terminee || m.compteurs.manquants > 0) continue;
+    if (m.validee || !m.terminee || m.compteurs.etudiants === 0 || m.compteurs.manquants > 0) continue;
     if (enCours && part(`S2|validation-td|${m.code}`) >= 0.5) continue;
     await api.post(c.re, `/matieres/${m.id}/notes-td/valider`);
   }

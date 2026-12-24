@@ -1,5 +1,5 @@
 import { AppShell } from '@mantine/core';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { onUnauthenticated } from '../api/client';
@@ -9,6 +9,17 @@ import classes from './AppLayout.module.css';
 import { AppHeader } from './AppHeader';
 import { SideMenu } from './SideMenu';
 import { LARGEUR_MENU, LARGEUR_MENU_REPLIE, useMenuReplie } from './useMenuReplie';
+
+type EtatArrivee = { depuisConnexion?: boolean } | null;
+
+/**
+ * Forgets the arrival flag, so that reloading the page does not play the motion again. Written in the history entry
+ * and not through the router: a navigation here would cancel a menu click made during the motion.
+ */
+function oublierArrivee() {
+  const entree = window.history.state as { usr?: EtatArrivee } | null;
+  if (entree?.usr?.depuisConnexion) window.history.replaceState({ ...entree, usr: null }, '');
+}
 
 /**
  * Layout of signed-in screens (v3): full-height green side menu, 64 px header, content. Just after signing in, the
@@ -20,7 +31,7 @@ export function AppLayout() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { pathname, search, state } = useLocation();
-  const depuisConnexion = (state as { depuisConnexion?: boolean } | null)?.depuisConnexion === true;
+  const [rideau, setRideau] = useState((state as EtatArrivee)?.depuisConnexion === true);
   const { etroit, replie, basculer } = useMenuReplie();
   const largeurMenu = replie ? LARGEUR_MENU_REPLIE : LARGEUR_MENU;
 
@@ -53,12 +64,14 @@ export function AppLayout() {
       <a className={classes.evitement} href="#contenu">
         {t('commun.allerAuContenu')}
       </a>
-      {depuisConnexion && (
+      {rideau && (
         <div
           className={classes.rideau}
           aria-hidden="true"
-          // Forgets the flag, so that reloading the page does not play the motion again.
-          onAnimationEnd={() => navigate(pathname + search, { replace: true, state: null })}
+          onAnimationEnd={() => {
+            setRideau(false);
+            oublierArrivee();
+          }}
         />
       )}
       <AppShell layout="alt" navbar={{ width: largeurMenu, breakpoint: 0 }} header={{ height: 64 }} padding={0}>

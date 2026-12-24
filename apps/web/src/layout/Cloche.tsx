@@ -14,13 +14,13 @@ export function Cloche() {
   const liste = data?.notifications ?? [];
   return (
     <Popover width={360} position="bottom-end" shadow="md">
-      <Popover.Target>
-        <Indicator label={nonLues} size={16} disabled={nonLues === 0} offset={4}>
+      <Indicator label={nonLues} size={16} disabled={nonLues === 0} offset={4}>
+        <Popover.Target>
           <ActionIcon variant="subtle" size="lg" aria-label={t('notifications.ouvrir', { nombre: nonLues })}>
             <Icon name="notifications" size={22} />
           </ActionIcon>
-        </Indicator>
-      </Popover.Target>
+        </Popover.Target>
+      </Indicator>
       <Popover.Dropdown>
         <Stack gap="xs">
           <Text fw={600}>{t('notifications.titre')}</Text>

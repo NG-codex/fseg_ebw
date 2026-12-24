@@ -12,7 +12,9 @@
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-vm-modules --no-warnings=ExperimentalWarning node_modules/jest/bin/jest.js --maxWorkers=${BASES_TEST:-1} --coverage",
     "seed": "tsx src/seed/index.ts",
-    "seed:essai": "tsx src/seed/index.ts --essai"
+    "seed:essai": "tsx src/seed/index.ts --essai",
+    "seed:e2e": "tsx src/seed/index.ts --e2e",
+    "seed:e2e:session": "tsx src/seed/index.ts --e2e-session"
   },
   "dependencies": {
     "@fseg/calcul": "workspace:*",

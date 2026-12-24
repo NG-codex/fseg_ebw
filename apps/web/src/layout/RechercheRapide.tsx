@@ -1,4 +1,4 @@
-import { Modal } from '@mantine/core';
+import { Modal, VisuallyHidden } from '@mantine/core';
 import { useDebouncedValue, useHotkeys } from '@mantine/hooks';
 import { useEffect, useId, useMemo, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -107,8 +107,8 @@ export function RechercheRapide() {
         size={640}
         padding={0}
         closeOnClickOutside
-        title={undefined}
-        aria-label={t('gabarit.recherche.titre')}
+        title={<VisuallyHidden>{t('gabarit.recherche.titre')}</VisuallyHidden>}
+        styles={{ header: { minHeight: 0, padding: 0 } }}
       >
         <div className={classes.champ}>
           <Icon name="search" size={22} color="var(--fseg-primary)" />

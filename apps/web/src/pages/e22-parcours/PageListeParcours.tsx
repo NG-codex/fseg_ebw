@@ -72,67 +72,69 @@ export function PageListeParcours() {
               </Tabs.Tab>
             ))}
           </Tabs.List>
+          <Tabs.Panel value={niveau.code} className={classes.page} mt="md">
+            <div className={classes.filtres}>
+              <Select
+                size="sm"
+                w={200}
+                label={t('e22.liste.filtres.filiere')}
+                placeholder={t('e22.liste.filtres.toutes')}
+                data={filieres}
+                value={filiere}
+                onChange={setFiliere}
+                clearable
+              />
+              <Select
+                size="sm"
+                w={200}
+                label={t('e22.liste.filtres.etat')}
+                placeholder={t('e22.liste.filtres.tous')}
+                data={ETATS.map((e) => ({ value: e, label: t(`e22.etats.${e}`) }))}
+                value={etat}
+                onChange={setEtat}
+                clearable
+              />
+            </div>
+            <TableauListe
+              title={t('e22.liste.sections.redoublants.titre')}
+              count={t('e22.liste.effectif', { count: compteurs!.redoublants })}
+              columns={colonnes.redoublants}
+              data={filtrer(data.redoublants)}
+              getRowId={(r) => r.inscriptionId}
+              refreshing={isFetching}
+              empty={{ title: t('e22.liste.sections.redoublants.vide') }}
+              ariaLabel={t('e22.liste.sections.redoublants.titre')}
+            />
+            <TableauListe
+              title={t('e22.liste.sections.dettes.titre')}
+              count={t('e22.liste.effectif', { count: compteurs!.dettes })}
+              columns={colonnes.dettes}
+              data={filtrer(data.dettes)}
+              getRowId={(r) => r.inscriptionId}
+              refreshing={isFetching}
+              empty={{ title: t('e22.liste.sections.dettes.vide') }}
+              ariaLabel={t('e22.liste.sections.dettes.titre')}
+            />
+            <TableauListe
+              title={t('e22.liste.sections.passages.titre')}
+              count={
+                limites.maxUe !== null || limites.maxCredits !== null
+                  ? t('e22.liste.effectifLimites', {
+                      count: compteurs!.passages,
+                      ue: limites.maxUe ?? '-',
+                      credits: limites.maxCredits ?? '-',
+                    })
+                  : t('e22.liste.effectif', { count: compteurs!.passages })
+              }
+              columns={colonnes.passages}
+              data={filtrer(data.passages)}
+              getRowId={(r) => r.inscriptionId}
+              refreshing={isFetching}
+              empty={{ title: t('e22.liste.sections.passages.vide') }}
+              ariaLabel={t('e22.liste.sections.passages.titre')}
+            />
+          </Tabs.Panel>
         </Tabs>
-        <div className={classes.filtres}>
-          <Select
-            size="sm"
-            w={200}
-            label={t('e22.liste.filtres.filiere')}
-            placeholder={t('e22.liste.filtres.toutes')}
-            data={filieres}
-            value={filiere}
-            onChange={setFiliere}
-            clearable
-          />
-          <Select
-            size="sm"
-            w={200}
-            label={t('e22.liste.filtres.etat')}
-            placeholder={t('e22.liste.filtres.tous')}
-            data={ETATS.map((e) => ({ value: e, label: t(`e22.etats.${e}`) }))}
-            value={etat}
-            onChange={setEtat}
-            clearable
-          />
-        </div>
-        <TableauListe
-          title={t('e22.liste.sections.redoublants.titre')}
-          count={t('e22.liste.effectif', { count: compteurs!.redoublants })}
-          columns={colonnes.redoublants}
-          data={filtrer(data.redoublants)}
-          getRowId={(r) => r.inscriptionId}
-          refreshing={isFetching}
-          empty={{ title: t('e22.liste.sections.redoublants.vide') }}
-          ariaLabel={t('e22.liste.sections.redoublants.titre')}
-        />
-        <TableauListe
-          title={t('e22.liste.sections.dettes.titre')}
-          count={t('e22.liste.effectif', { count: compteurs!.dettes })}
-          columns={colonnes.dettes}
-          data={filtrer(data.dettes)}
-          getRowId={(r) => r.inscriptionId}
-          refreshing={isFetching}
-          empty={{ title: t('e22.liste.sections.dettes.vide') }}
-          ariaLabel={t('e22.liste.sections.dettes.titre')}
-        />
-        <TableauListe
-          title={t('e22.liste.sections.passages.titre')}
-          count={
-            limites.maxUe !== null || limites.maxCredits !== null
-              ? t('e22.liste.effectifLimites', {
-                  count: compteurs!.passages,
-                  ue: limites.maxUe ?? '-',
-                  credits: limites.maxCredits ?? '-',
-                })
-              : t('e22.liste.effectif', { count: compteurs!.passages })
-          }
-          columns={colonnes.passages}
-          data={filtrer(data.passages)}
-          getRowId={(r) => r.inscriptionId}
-          refreshing={isFetching}
-          empty={{ title: t('e22.liste.sections.passages.vide') }}
-          ariaLabel={t('e22.liste.sections.passages.titre')}
-        />
       </>
     );
   };

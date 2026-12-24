@@ -28,7 +28,7 @@ function PageSaisie() {
   );
 }
 
-function rendre() {
+function rendre(state: unknown = null) {
   mockApi({
     'GET /moi': testMoi(DROITS as never),
     'GET /expiree': { __status: 401, code: 'NON_AUTHENTIFIE', message: 'Session expirée.' },
@@ -38,7 +38,7 @@ function rendre() {
       { path: '/', element: <AppLayout />, children: [{ path: 'evaluations/td', element: <PageSaisie /> }] },
       { path: '/connexion', element: <p>{CONNEXION}</p> },
     ],
-    { initialEntries: ['/evaluations/td'] },
+    { initialEntries: [{ pathname: '/evaluations/td', state }] },
   );
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
@@ -67,6 +67,18 @@ afterEach(() => localStorage.removeItem(CLE_MENU_REPLIE));
 
 // The whole layout (menu, header, queries) is rendered: slower than a component alone when the suite runs in parallel.
 vi.setConfig({ testTimeout: 30_000 });
+
+describe('AppLayout: arrival after signing in', () => {
+  it('ends the motion without a navigation, which would cancel a menu click made meanwhile', async () => {
+    const router = rendre({ depuisConnexion: true });
+    await screen.findByRole('button', { name: 'Charger' });
+    const rideau = document.querySelector('[class*="rideau"]')!;
+    const naviguer = vi.spyOn(router, 'navigate');
+    fireEvent.animationEnd(rideau);
+    expect(rideau).not.toBeInTheDocument();
+    expect(naviguer).not.toHaveBeenCalled();
+  });
+});
 
 describe('AppLayout: expired session', () => {
   it('goes to sign-in despite unsaved input, and says the input was lost', async () => {

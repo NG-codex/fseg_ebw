@@ -4,7 +4,13 @@ import { RapportParametrageSchema } from './parametrage-fichier.js';
 
 // Types d'import disponibles dans cette version (ETUDIANTS, NOTES_TD, PARAMETRAGE avec I1-13, ACQUIS_HISTORIQUES avec
 // I1-12 ; MAQUETTE ensuite).
-export const TypeImportDisponibleSchema = z.enum(['ETUDIANTS', 'NOTES_TD', 'ACQUIS_HISTORIQUES', 'PARAMETRAGE']);
+export const TypeImportDisponibleSchema = z.enum([
+  'ETUDIANTS',
+  'NOTES_TD',
+  'ACQUIS_HISTORIQUES',
+  'ARRIERES',
+  'PARAMETRAGE',
+]);
 export type TypeImportDisponible = z.infer<typeof TypeImportDisponibleSchema>;
 
 export const DepotImportSchema = z.object({
@@ -73,8 +79,18 @@ export const LotImportVueSchema = z.object({
             code: z.string().nullable(),
             anneeLibelle: z.string().nullable(),
             noteFinale: z.string().nullable(),
+            resultat: z.string().nullable().optional(), // V : acquis ; NV : dette (RG-22) ou reprise d'office
             creditsAcquis: z.string().nullable(),
             referencePv: z.string().nullable(),
+          })
+          .nullable()
+          .optional(),
+        // ARRIERES : année due, déjà payé et reste dû, en FCFA (RG-42)
+        arriere: z
+          .object({
+            anneeLibelle: z.string().nullable(),
+            paye: z.number().int().nullable(),
+            montantDu: z.number().int().nullable(),
           })
           .nullable()
           .optional(),

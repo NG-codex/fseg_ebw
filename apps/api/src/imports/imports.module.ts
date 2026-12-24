@@ -31,8 +31,10 @@ import { contexteCourant } from '../commun/contexte.js';
 import { corps } from '../commun/validation.js';
 import { ComptesModule } from '../comptes/comptes.module.js';
 import { Connecte, Droit } from '../comptes/droits.js';
+import { InscriptionsModule } from '../inscriptions/inscriptions.module.js';
 import { NotesTdModule } from '../notes-td/notes-td.controller.js';
 import { ParametrageModule } from '../parametrage/parametrage.module.js';
+import { ParcoursModule } from '../parcours/parcours.module.js';
 import { ImportsService } from './imports.service.js';
 import { ParametrageFichierService } from './parametrage/parametrage-fichier.service.js';
 
@@ -144,7 +146,7 @@ export class ParametrageFichierController {
 }
 
 @Module({
-  imports: [ParametrageModule, NotesTdModule, ComptesModule],
+  imports: [ParametrageModule, NotesTdModule, ComptesModule, InscriptionsModule, ParcoursModule],
   controllers: [ImportsController, ParametrageFichierController],
   providers: [ImportsService, ParametrageFichierService],
 })

@@ -11,7 +11,7 @@
 - Si l'étudiant n'a pas d'inscription pour l'année : bouton « Inscrire pour 2026-2027 » (formation pré-remplie depuis l'import, statut NOUVEAU / REDOUBLANT / PASSAGE_CONDITIONNEL). Pour un redoublant ou un passage conditionnel : message « Programme à générer et à faire valider (É-22) » ; seuils de droits selon RG-24 ; alerte RG-25 si le nombre maximal de redoublements est dépassé.
 
 ## Historique et arriérés (RG-42, demande A3)
-Onglet « Toutes les années » : une ligne par inscription (année, formation, droits dus, payé, solde) et le total des arriérés ; détail des reçus par année. Bandeau orange à l'inscription d'un étudiant qui a un arriéré.
+Onglet « Toutes les années » : une ligne par inscription (année, formation, droits dus, payé, solde) et le total des arriérés ; détail des reçus par année. Bandeau orange à l'inscription d'un étudiant qui a un arriéré. Les impayés antérieurs à l'application se reprennent par import (É-05, « Arriérés », DA-83) : ils apparaissent ici comme une inscription passée.
 
 ## Formulaire « Enregistrer un reçu » (modale)
 | Champ | Règle |

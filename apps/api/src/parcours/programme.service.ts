@@ -274,6 +274,8 @@ export class ProgrammeService {
       const i = await tx.inscription.findUnique({ where: { id: inscriptionId }, include: { programme: true } });
       if (!i) throw erreurs.introuvable({ objet: 'Inscription' });
       if (!i.programme.length) throw erreurs.regleMetier('erreurs.programme.vide');
+      // Dettes importées avant la génération : validé ainsi, l'étudiant n'aurait aucune matière de son année.
+      if (i.programme.every((l) => l.type === 'DETTE')) throw erreurs.regleMetier('erreurs.programme.dettesSeules');
       // Quatre yeux (F-58) : pas par l'auteur d'une ligne (génération, dette) ni d'un retrait ou d'une dispense.
       if (!i.programmeValideParId) {
         const lignes = i.programme.map((l) => l.id);
@@ -327,76 +329,83 @@ export class ProgrammeService {
   // Dette d'un niveau inférieur (RG-22) : PASSAGE_CONDITIONNEL, programme non validé, matière de l'année d'un
   // niveau inférieur du même cycle, non acquise ; limites `dettes.maxUe` et `dettes.maxCredits` si renseignées.
   async ajouterDette(inscriptionId: string, d: AjoutDette): Promise<Programme> {
-    await this.prisma.client.$transaction(async (tx) => {
-      const i = await tx.inscription.findUnique({
-        where: { id: inscriptionId },
-        include: {
-          formation: { include: { niveau: true } },
-          programme: { where: { type: 'DETTE', annulee: false }, include: { matiere: { include: { ue: true } } } },
-        },
-      });
-      if (!i) throw erreurs.introuvable({ objet: 'Inscription' });
-      if (i.statut !== 'PASSAGE_CONDITIONNEL')
-        throw erreurs.regleMetier('erreurs.programme.detteStatut', undefined, 'matiereId');
-      if (i.programmeValideParId) throw dejaValide();
-      const m = await tx.matiere.findUnique({
-        where: { id: d.matiereId },
-        include: { ue: { include: { formation: { include: { niveau: true } } } } },
-      });
-      if (!m) throw erreurs.introuvable({ objet: 'Matiere' });
-      const niveauMatiere = m.ue.formation.niveau;
-      if (
-        m.ue.formation.anneeId !== i.formation.anneeId ||
-        niveauMatiere.cycleId !== i.formation.niveau.cycleId ||
-        niveauMatiere.ordre >= i.formation.niveau.ordre
-      )
-        throw erreurs.regleMetier('erreurs.programme.detteNiveau', { code: m.code }, 'matiereId');
-      const acquise = await tx.acquis.findFirst({
-        where: {
-          etudiantId: i.etudiantId,
-          AND: [
-            acquisUtilisables,
-            {
-              OR: [
-                { niveau: 'MATIERE', code: m.code },
-                { niveau: 'UE', code: m.ue.code },
-              ],
-            },
-          ],
-        },
-      });
-      if (acquise) throw new ErreurApi(422, 'MATIERE_ACQUISE', { champ: 'matiereId', params: { code: m.code } });
-      if (
-        await tx.ligneProgramme.findUnique({ where: { inscriptionId_matiereId: { inscriptionId, matiereId: m.id } } })
-      )
-        throw erreurs.doublon('matiereId', 'erreurs.programme.ligneExistante', { code: m.code });
-      const limites = (await this.annees.jeuReglesEnVigueur(i.formation.anneeId))?.parametres.dettes;
-      const dettes = [...i.programme.map((l) => l.matiere), m];
-      const ues = new Set(dettes.map((x) => x.ueId)).size;
-      const credits = dettes.reduce((s, x) => s.plus(x.credits.toString()), new Decimal(0));
-      if (limites?.maxUe != null && ues > limites.maxUe)
-        throw erreurs.regleMetier('erreurs.programme.detteLimiteUe', { max: limites.maxUe }, 'matiereId');
-      if (limites?.maxCredits != null && credits.greaterThan(limites.maxCredits))
-        throw erreurs.regleMetier('erreurs.programme.detteLimiteCredits', { max: limites.maxCredits }, 'matiereId');
-      const l = await tx.ligneProgramme.create({
-        data: {
-          inscriptionId,
-          matiereId: m.id,
-          type: 'DETTE',
-          motif: d.motif,
-          referencePv: d.referencePv,
-          creeParId: this.auteur(),
-        },
-      });
-      await this.audit.ecrire(tx, {
-        action: 'PROGRAMME_DETTE_AJOUTEE',
-        objet: 'LigneProgramme',
-        objetId: l.id,
-        nouvelleValeur: { inscriptionId, matiere: m.code, niveau: niveauMatiere.code, referencePv: d.referencePv },
-        motif: d.motif,
-      });
-    });
+    await this.prisma.client.$transaction((tx) => this.ecrireDette(tx, inscriptionId, d));
     return this.lire(inscriptionId);
+  }
+
+  // Contrôles et écriture d'une dette dans la transaction de l'appelant : écran É-22 et import É-05 (`lotImportId`).
+  async ecrireDette(tx: Tx, inscriptionId: string, d: AjoutDette, lotImportId?: string): Promise<void> {
+    const i = await tx.inscription.findUnique({
+      where: { id: inscriptionId },
+      include: {
+        formation: { include: { niveau: true } },
+        programme: { where: { type: 'DETTE', annulee: false }, include: { matiere: { include: { ue: true } } } },
+      },
+    });
+    if (!i) throw erreurs.introuvable({ objet: 'Inscription' });
+    if (i.statut !== 'PASSAGE_CONDITIONNEL')
+      throw erreurs.regleMetier('erreurs.programme.detteStatut', undefined, 'matiereId');
+    if (i.programmeValideParId) throw dejaValide();
+    const m = await tx.matiere.findUnique({
+      where: { id: d.matiereId },
+      include: { ue: { include: { formation: { include: { niveau: true } } } } },
+    });
+    if (!m) throw erreurs.introuvable({ objet: 'Matiere' });
+    const niveauMatiere = m.ue.formation.niveau;
+    if (
+      m.ue.formation.anneeId !== i.formation.anneeId ||
+      niveauMatiere.cycleId !== i.formation.niveau.cycleId ||
+      niveauMatiere.ordre >= i.formation.niveau.ordre
+    )
+      throw erreurs.regleMetier('erreurs.programme.detteNiveau', { code: m.code }, 'matiereId');
+    const acquise = await tx.acquis.findFirst({
+      where: {
+        etudiantId: i.etudiantId,
+        AND: [
+          acquisUtilisables,
+          {
+            OR: [
+              { niveau: 'MATIERE', code: m.code },
+              { niveau: 'UE', code: m.ue.code },
+            ],
+          },
+        ],
+      },
+    });
+    if (acquise) throw new ErreurApi(422, 'MATIERE_ACQUISE', { champ: 'matiereId', params: { code: m.code } });
+    if (await tx.ligneProgramme.findUnique({ where: { inscriptionId_matiereId: { inscriptionId, matiereId: m.id } } }))
+      throw erreurs.doublon('matiereId', 'erreurs.programme.ligneExistante', { code: m.code });
+    const limites = (await this.annees.jeuReglesEnVigueur(i.formation.anneeId))?.parametres.dettes;
+    const dettes = [...i.programme.map((l) => l.matiere), m];
+    const ues = new Set(dettes.map((x) => x.ueId)).size;
+    const credits = dettes.reduce((s, x) => s.plus(x.credits.toString()), new Decimal(0));
+    if (limites?.maxUe != null && ues > limites.maxUe)
+      throw erreurs.regleMetier('erreurs.programme.detteLimiteUe', { max: limites.maxUe }, 'matiereId');
+    if (limites?.maxCredits != null && credits.greaterThan(limites.maxCredits))
+      throw erreurs.regleMetier('erreurs.programme.detteLimiteCredits', { max: limites.maxCredits }, 'matiereId');
+    const l = await tx.ligneProgramme.create({
+      data: {
+        inscriptionId,
+        matiereId: m.id,
+        type: 'DETTE',
+        motif: d.motif,
+        referencePv: d.referencePv,
+        creeParId: this.auteur(),
+      },
+    });
+    await this.audit.ecrire(tx, {
+      action: 'PROGRAMME_DETTE_AJOUTEE',
+      objet: 'LigneProgramme',
+      objetId: l.id,
+      nouvelleValeur: {
+        inscriptionId,
+        matiere: m.code,
+        niveau: niveauMatiere.code,
+        referencePv: d.referencePv,
+        ...(lotImportId ? { lotImportId } : {}),
+      },
+      motif: d.motif,
+    });
   }
 
   // Retrait (ligne annulée) ou dispense motivés d'une ligne d'un programme non validé (É-22).

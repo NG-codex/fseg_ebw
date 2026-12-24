@@ -145,13 +145,26 @@
         "noteIncomplete": "Ligne incomplète : la note de TD sera calculée quand les deux notes seront saisies.",
         "matriculeInconnu": "Aucun étudiant ne porte le matricule {{matricule}}.",
         "niveauAcquis": "Le niveau « {{valeur}} » n'est pas reconnu : saisissez UE ou MATIERE.",
-        "acquisDouble": "L'acquis {{code}} de l'étudiant {{matricule}} apparaît déjà à la ligne {{premiere}}.",
+        "acquisDouble": "Le code {{code}} de l'étudiant {{matricule}} apparaît déjà à la ligne {{premiere}} : gardez une seule ligne, avec le dernier résultat.",
         "valeurInvalide": "La valeur de la colonne « {{champ}} » n'est pas valide.",
         "statutInconnu": "Le statut « {{valeur}} » n'est pas reconnu : saisissez NOUVEAU, REDOUBLANT ou PASSAGE CONDITIONNEL.",
         "statutNouvelEtudiant": "Le matricule {{matricule}} est celui d'un étudiant entré cette année : il ne peut être ni redoublant ni en passage conditionnel.",
         "statutNonPrecise": "Statut non précisé pour un ancien étudiant : il sera inscrit comme « Nouveau » et suivra toutes les matières du niveau. Remplissez la colonne STATUT s'il redouble ou passe avec des dettes.",
         "statutProgrammeGenere": "Le statut diffère de celui de l'inscription, dont le programme est déjà généré : l'import ne peut plus le changer.",
-        "dettesASaisir": "Passage conditionnel : ajoutez les matières dues dans le parcours de l'étudiant, puis faites valider son programme."
+        "dettesASaisir": "Passage conditionnel : reprenez ensuite les matières dues avec le fichier « Acquis et dettes », ou ajoutez-les dans le parcours de l'étudiant, puis faites valider son programme.",
+        "resultatInconnu": "Le résultat « {{valeur}} » n'est pas reconnu : saisissez V (validé) ou NV (non validé).",
+        "detteUe": "L'UE {{code}} n'est pas validée : saisissez plutôt une ligne pour chacune de ses matières, avec V ou NV.",
+        "detteStatut": "La matière {{code}} n'est pas validée, mais l'étudiant n'est pas inscrit en passage conditionnel cette année : corrigez d'abord son statut avec le fichier des étudiants.",
+        "detteAmbigue": "La matière {{code}} existe dans plusieurs formations d'un niveau inférieur : ajoutez cette dette dans le parcours de l'étudiant.",
+        "repriseDOffice": "Matière {{code}} non validée d'un redoublant : elle est reprise d'office, rien n'est enregistré pour cette ligne.",
+        "noteSousSeuil": "La note {{note}} est inférieure à {{seuil}} et le résultat est vide : la ligne sera reprise comme un acquis. Écrivez NV si la matière n'est pas validée.",
+        "anneeInconnue": "L'année {{annee}} n'existe pas dans l'application : créez-la avec ses formations, puis déposez de nouveau le fichier.",
+        "anneeNonAnterieure": "L'année {{annee}} n'est pas antérieure à {{courante}} : un arriéré porte sur une année passée.",
+        "arriereNouvelEtudiant": "Le matricule {{matricule}} est celui d'un étudiant entré cette année : il ne peut pas avoir d'arriéré.",
+        "arriereDejaInscrit": "L'étudiant {{matricule}} a déjà une inscription en {{annee}} : enregistrez ses reçus depuis l'écran des inscriptions.",
+        "arriereDouble": "L'arriéré {{annee}} de l'étudiant {{matricule}} apparaît déjà à la ligne {{premiere}}.",
+        "arriereSolde": "Les droits {{annee}} sont soldés : il n'y a pas d'arriéré à reprendre.",
+        "arriereIncoherent": "Le reste dû ({{montant}} FCFA) ne correspond pas : droits de l'année {{total}} FCFA, déjà payé {{paye}} FCFA, soit {{solde}} FCFA à payer. Corrigez le montant ou ajoutez le reçu."
       },
       "toutOuRien": "Le fichier contient {{rejetees}} ligne(s) rejetée(s) : corrigez-les puis importez de nouveau. Rien n'a été écrit.",
       "anneeSansRegles": "L'année {{annee}} n'a pas encore de règles d'évaluation validées : les reçus et les frais ne peuvent pas être contrôlés. Choisissez l'année ouverte, ou faites valider les règles de cette année, puis déposez de nouveau le fichier."
@@ -331,7 +344,8 @@
       "detteLimiteUe": "Dette refusée : la limite de {{max}} UE non validées autorisées pour un passage conditionnel est atteinte.",
       "detteLimiteCredits": "Dette refusée : la limite de {{max}} crédits dus autorisés pour un passage conditionnel est atteinte.",
       "ligneDejaRetiree": "Cette ligne est déjà retirée ou dispensée.",
-      "referencePv": "Saisissez la référence du PV (80 caractères au plus)."
+      "referencePv": "Saisissez la référence du PV (80 caractères au plus).",
+      "dettesSeules": "Ce programme ne contient que des dettes : générez d'abord les matières de l'année."
     },
     "anonymat": {
       "confirmation": "Tapez LEVER pour confirmer la levée de l'anonymat."
@@ -549,17 +563,62 @@
       }
     },
     "acquis": {
-      "feuille": "Acquis historiques",
+      "feuille": "Acquis et dettes",
       "colonnes": {
         "matricule": "MATRICULE",
         "nomsPrenoms": "NOMS ET PRÉNOMS",
-        "anneeLibelle": "ANNÉE D'ACQUISITION",
+        "anneeLibelle": "ANNÉE",
         "niveau": "NIVEAU (UE ou MATIERE)",
         "code": "CODE",
         "noteFinale": "NOTE RETENUE",
+        "resultat": "RÉSULTAT (V ou NV)",
         "noteTd": "NOTE TD",
         "creditsAcquis": "CRÉDITS",
         "referencePv": "RÉFÉRENCE DU PV"
+      },
+      "aide": {
+        "matricule": "Matricule de l'étudiant. Il doit déjà être dans l'application : importez d'abord le fichier des étudiants, avec la colonne STATUT.",
+        "nomsPrenoms": "Pour vous repérer pendant la saisie. Cette colonne n'est pas enregistrée.",
+        "anneeLibelle": "Année du PV, par exemple 2025-2026.",
+        "niveau": "MATIERE pour une matière, UE pour une UE entière déjà validée.",
+        "code": "Code de la matière ou de l'UE dans la maquette.",
+        "noteFinale": "Note retenue par le jury, sur 20. Facultative quand le résultat est NV.",
+        "resultat": "V : validé, la note est conservée. NV : non validé. Pour un étudiant en passage conditionnel, la matière devient une dette ; pour un redoublant, elle est reprise d'office. Vide : V.",
+        "noteTd": "Note de TD sur 20, si elle est connue.",
+        "creditsAcquis": "Crédits obtenus, si vous les connaissez.",
+        "referencePv": "Référence écrite sur le PV papier. Elle permet au responsable des examens de vérifier."
+      }
+    },
+    "aide": {
+      "feuille": "Mode d'emploi",
+      "colonne": "COLONNE (* obligatoire)",
+      "remplir": "COMMENT LA REMPLIR"
+    },
+    "arrieres": {
+      "feuille": "Arriérés",
+      "colonnes": {
+        "matricule": "MATRICULE",
+        "nomsPrenoms": "NOMS ET PRÉNOMS",
+        "anneeLibelle": "ANNÉE DUE",
+        "niveau": "NIVEAU",
+        "specialite": "SPÉCIALITÉ",
+        "montantDu": "RESTE DÛ",
+        "banque": "BANQUE",
+        "du1": "MONTANT PAYÉ",
+        "recuDu1": "N° DU REÇU",
+        "dateDu1": "DATE DU REÇU"
+      },
+      "aide": {
+        "matricule": "Matricule de l'étudiant, déjà présent dans l'application.",
+        "nomsPrenoms": "Pour vous repérer pendant la saisie. Cette colonne n'est pas enregistrée.",
+        "anneeLibelle": "Année passée dont les droits ne sont pas soldés, par exemple 2025-2026. Elle doit exister dans l'application, avec ses formations.",
+        "niveau": "Niveau de l'étudiant cette année-là, par exemple L1.",
+        "specialite": "Spécialité de l'étudiant cette année-là, ou filière pour un tronc commun.",
+        "montantDu": "Montant encore à payer pour cette année, en FCFA. Il doit être égal aux droits de l'année moins le montant payé.",
+        "banque": "Banque du reçu. Vide : CCA Bank.",
+        "du1": "Montant du reçu de la première tranche, si l'étudiant a payé une partie. Vide : il n'a rien payé.",
+        "recuDu1": "Numéro du reçu. Obligatoire si un montant payé est saisi.",
+        "dateDu1": "Date du reçu, JJ/MM/AAAA. Obligatoire si un montant payé est saisi."
       }
     }
   },
@@ -2541,7 +2600,8 @@
       "ETUDIANTS": "Étudiants de l'ancienne application",
       "NOTES_TD": "Notes de TD",
       "PARAMETRAGE": "Paramétrage",
-      "ACQUIS_HISTORIQUES": "Acquis historiques"
+      "ACQUIS_HISTORIQUES": "Acquis et dettes",
+      "ARRIERES": "Arriérés"
     },
     "etapes": {
       "aria": "Étapes de l'assistant d'import",
@@ -2632,7 +2692,8 @@
       "ETUDIANTS": "Voir les étudiants",
       "NOTES_TD": "Voir les notes de TD",
       "PARAMETRAGE": "Voir le paramétrage",
-      "ACQUIS_HISTORIQUES": "Voir les parcours"
+      "ACQUIS_HISTORIQUES": "Voir les parcours",
+      "ARRIERES": "Voir les inscriptions"
     },
     "historique": {
       "titre": "Historique des imports",

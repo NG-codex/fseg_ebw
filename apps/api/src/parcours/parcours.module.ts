@@ -13,5 +13,6 @@ import { ProgrammeService } from './programme.service.js';
   imports: [ParametrageModule, EditionsModule],
   controllers: [ProgrammeController, ListeParcoursController],
   providers: [ProgrammeService, AcquisService, ListeParcoursService],
+  exports: [ProgrammeService], // dettes reprises par l'import des acquis (É-05, DA-83)
 })
 export class ParcoursModule {}

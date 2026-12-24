@@ -13,6 +13,13 @@ Format d'une entrée :
 - Décision : DA-xx (si une décision d'architecture est prise ou modifiée).
 ```
 
+## 2026-12-24 - Entrée « Demandes de correction » du menu rendue à la scolarité (É-30 ; F-03, F-57, F-77 ; RG-57 ; DA-79)
+- Quoi : l'entrée « Demandes de correction » du menu latéral et la route `/demandes-correction` s'ouvrent aussi avec F-03 et F-57, les droits qui traitent les demandes sur la maquette et l'identité de l'établissement (section `demandes_correction` de `habilitations.yaml`). Avec F-03 E ou F-57 E, l'écran est un écran de travail : l'entrée s'affiche sans figurer dans `menu_lecture`. Test du filtre du menu ajouté (scolarité : entrée affichée ; F-03 L et F-57 L seuls : non).
+- Pourquoi : anomalie relevée le 24/12/2026 : une demande de correction de l'identité de l'établissement déposée par le responsable de la faculté n'apparaissait pas chez la scolarité. Le serveur la servait (liste et carte du tableau de bord), mais l'entrée du menu ne connaissait que F-77, où la scolarité n'a que la lecture ; depuis le menu allégé (DA-79, `menu_lecture` de GS sans cette entrée), elle était masquée.
+- Écarts : l'écart noté sur la fiche É-30 (F-03 et F-57 n'ouvraient pas la route) est levé. Aucune notification n'est envoyée au dépôt d'une demande de correction ni à la soumission d'une version de l'établissement : la carte du tableau de bord reste le seul signal.
+- Sections du dossier mises à jour : § 11 (tableau des écrans, ligne É-30) ; fiche É-30 ; état d'avancement (I0-05).
+- Décision : aucune.
+
 ## 2026-12-24 - Import des étudiants : statut de l'inscription et refus d'une année sans règles (I1-07, I1-12 ; É-05 ; RG-19)
 - Quoi : (1) colonne facultative STATUT (nouveau, redoublant, passage conditionnel, en français ou en anglais) dans le fichier et le modèle des étudiants ; le statut est montré dans l'aperçu et écrit sur l'inscription. (2) Ancien matricule sans statut : signalé ; statut non reconnu, ou redoublant pour un matricule de l'année : ligne rejetée. (3) Un nouvel import corrige le statut d'une inscription tant que son programme n'est pas généré (journal `INSCRIPTION_MODIFIEE`). (4) Dépôt refusé (`erreurs.imports.anneeSansRegles`) pour une année sans jeu de règles en vigueur, avant la création du lot. (5) Contrat : `apercu.statutInscription`.
 - Pourquoi : demande de l'utilisateur du 24/12/2026 : l'import inscrivait tout étudiant comme nouveau, donc un redoublant recomposait tout malgré ses acquis ; un dépôt pour une année sans règles laissait un import vide dans l'historique.

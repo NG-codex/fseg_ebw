@@ -115,7 +115,9 @@ export const MENU: readonly MenuEntry[] = [
     phase: 1,
     icon: 'rate_review',
     section: 'examens',
-    fonctions: ['F-77', 'F-20', 'F-23', 'F-25', 'F-16', 'F-18'],
+    // F-03 E and F-57 E handle the requests on the curriculum and the institution (registrar, RG-57): a working
+    // screen for that account, shown without menuLecture (DA-79).
+    fonctions: ['F-77', 'F-20', 'F-23', 'F-25', 'F-16', 'F-18', 'F-03', 'F-57'],
   },
   {
     key: 'resultats',

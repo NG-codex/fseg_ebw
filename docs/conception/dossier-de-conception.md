@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.97 – document vivant (dépôt GitHub) |
+| Version | 0.98 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -51,6 +51,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 | 0.93 | 24/12/2026 | Équipe de développement | Intégration continue renforcée : dépendances entre modules contrôlées, plancher de couverture de l'interface, travail sauté en échec, tests de l'API en parallèle (§ 12, DA-80) |
 | 0.94 | 24/12/2026 | Équipe de développement | Parcours de bout en bout dans un vrai navigateur, choisis selon les écrans modifiés (§ 12, DA-81) |
 | 0.95 | 24/12/2026 | Équipe de développement | Reçus au montant exact d'une tranche, de la totalité ou des frais médicaux (§ 6, RG-08, RG-52) ; changement de mot de passe réparé (É-01) |
+| 0.98 | 24/12/2026 | Équipe de développement | Entrée « Demandes de correction » du menu rendue à la scolarité, qui traite les demandes sur la maquette et l'établissement (§ 11, É-30) |
 | 0.97 | 24/12/2026 | Équipe de développement | Import des étudiants : statut de l'inscription (nouveau, redoublant, passage conditionnel) et refus d'une année sans règles (§ 10) |
 | 0.96 | 24/12/2026 | Équipe de développement | Statut et numéro imprimés sur chaque document édité, PDF et Excel (§ 9, § 10, DA-82) |
 | 0.92 | 23/12/2026 | Équipe de développement | Menu latéral allégé : les écrans en lecture seule ne s'affichent que pour les rôles qui en ont l'usage (`menu_lecture` de `habilitations.yaml`, DA-79) |
@@ -759,7 +760,7 @@ Les écrans sont conçus pour du personnel non informaticien qui saisit beaucoup
 | É-27 | Paramétrage par modèle Excel : génération du classeur (vide ou pré-rempli), rechargement, analyse feuille par feuille, application en une transaction, validations habituelles | GS ; ADM (comptes) ; RE, RF (lecture) | F-71 |
 | É-28 | Préinscription hors ligne (guichet mobile, PWA) et synchronisation ; administration des portables (version 1.1) | GS ; ADM (portables) | F-72 |
 | É-29 | Lecture automatique des documents numérisés : dossiers, en-têtes, fiches de report, vérification et confirmation (version 1.1) | GS ; OSE ; OSN | F-73, F-74, F-75 |
-| É-30 | Demandes de correction : en-tête de copie, note d'examen, note de TD (appliquées par le serveur) ; maquette et identité de l'établissement (faites par la scolarité, puis marquées traitées) (RG-57) ; déposées depuis É-09, É-10, É-11, É-12, É-03 et É-21 | OSE, OSN, RE, RF déposent ; RE et GS traitent | F-77 et section `demandes_correction` |
+| É-30 | Demandes de correction : en-tête de copie, note d'examen, note de TD (appliquées par le serveur) ; maquette et identité de l'établissement (faites par la scolarité, puis marquées traitées) (RG-57) ; déposées depuis É-09, É-10, É-11, É-12, É-03 et É-21 | OSE, OSN, RE, RF déposent ; RE et GS traitent | F-77, F-03, F-57 et section `demandes_correction` |
 | É-26 | Tableau de bord de pilotage de la faculté : effectifs, préinscription, paiements, examens, résultats, jury, requêtes, enseignements, évolution sur cinq ans | RF | F-70 |
 
 **Réalisation de l'interface** (`apps/web`, DA-51)

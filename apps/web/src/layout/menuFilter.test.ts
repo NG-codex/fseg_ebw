@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { MenuEntry } from './menu';
+import habilitations from '../../../../docs/habilitations.yaml?raw';
+import type { Droits } from '../droits/droits';
+import { MENU, type MenuEntry } from './menu';
 import { activeKey, sectionsMenu, visibleMenu } from './menuFilter';
 
 describe('Side menu filtered by rights and delivered phase (V00)', () => {
@@ -126,5 +128,40 @@ describe('Side menu headings (v3)', () => {
       { titre: 'menu.parametrage', entrees: ['etablissement', 'regles', 'imports'] },
       { titre: 'menu.administration', entrees: ['journal'] },
     ]);
+  });
+
+  it('lighter menu (DA-79): a read-only entry shows only when menuLecture names it, a working entry always', () => {
+    const doyen: Droits = { 'F-76': ['L'], 'F-61': ['V', 'L'], 'F-58': ['L'], 'F-55': ['L'] };
+    expect(visibleMenu(doyen, 1).map((e) => e.key)).toEqual([
+      'tableauDeBord',
+      'parcours',
+      'moratoires',
+      'sessions',
+      'administration',
+    ]);
+    const allege = visibleMenu(doyen, 1, undefined, ['sessions']);
+    expect(allege.map((e) => e.key)).toEqual(['tableauDeBord', 'moratoires', 'sessions']);
+    const avecJournal = visibleMenu(doyen, 1, undefined, ['sessions', 'journal']).find(
+      (e) => e.key === 'administration',
+    );
+    expect(avecJournal?.children?.map((e) => e.key)).toEqual(['journal']);
+    // Registering a request (F-37 E) makes « Requêtes » a working screen, shown without menuLecture.
+    expect(visibleMenu({ 'F-37': ['E', 'L'], 'F-39': ['L'] }, 1, undefined, []).map((e) => e.key)).toEqual([
+      'tableauDeBord',
+      'requetes',
+    ]);
+  });
+
+  it('every key of menu_lecture in docs/habilitations.yaml names an entry of the menu', () => {
+    const bloc = habilitations.split(/^menu_lecture:\n/m)[1]?.split(/\n\S/)[0] ?? '';
+    const cles = [...bloc.matchAll(/\[([^\]]*)\]/g)].flatMap((m) =>
+      m[1]!
+        .split(',')
+        .map((c) => c.trim())
+        .filter(Boolean),
+    );
+    expect(cles.length).toBeGreaterThan(0);
+    const connues = new Set(MENU.flatMap((e) => [e.key, ...(e.children ?? []).map((c) => c.key)]));
+    expect(cles.filter((c) => !connues.has(c))).toEqual([]);
   });
 });

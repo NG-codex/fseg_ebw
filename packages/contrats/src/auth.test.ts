@@ -60,6 +60,9 @@ describe('contrats de la connexion (É-01)', () => {
     };
     expect(MoiSchema.safeParse(moi).success).toBe(true);
     expect(MoiSchema.safeParse({ ...moi, phaseLivree: 4 }).success).toBe(false);
+    // Menu allégé (DA-79) : liste de clés d'entrées, facultative.
+    expect(MoiSchema.safeParse({ ...moi, menuLecture: ['sessions'] }).success).toBe(true);
+    expect(MoiSchema.safeParse({ ...moi, menuLecture: 'sessions' }).success).toBe(false);
   });
 });
 

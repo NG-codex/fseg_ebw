@@ -39,7 +39,8 @@ export function SideMenu({ replie = false, onBasculer }: Props) {
   const { data: entete } = useEntetePublic();
   const logo = (entete && (entete.logos.centre ?? entete.logos.gauche ?? entete.logos.droit)) || logoFaculte;
   const { data: moi } = useMoi();
-  const menu = visibleMenu(droits, moi?.phaseLivree ?? 1);
+  // Lighter menu (DA-79): read-only screens only when `menuLecture` names them.
+  const menu = visibleMenu(droits, moi?.phaseLivree ?? 1, undefined, moi?.menuLecture);
   const active = activeKey(menu, pathname);
   // The entry whose child is the current page is marked too: one can see which branch the page belongs to.
   const parent = menu.find((e) => e.children?.some((c) => c.key === active))?.key;

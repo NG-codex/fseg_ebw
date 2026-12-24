@@ -1,7 +1,8 @@
 /**
  * Common side menu (mockup V00): the single table of menu entries. An entry appears only if the account has
  * at least one right on a function of the screen (common frame) and if its phase is delivered (`phaseLivree`
- * of `GET /moi`); no profile list here (invariant 11). Phase 1 = increments 1 and 2 of docs/plan-increments.md.
+ * of `GET /moi`); with read-only rights alone, only if its key is in `menuLecture` of `GET /moi` (lighter menu,
+ * DA-79, `menu_lecture` of docs/habilitations.yaml); no profile list here (invariant 11). Phase 1 = increments 1 and 2 of docs/plan-increments.md.
  */
 export type MenuEntry = {
   /** Translation key under "menu.". */
@@ -134,7 +135,15 @@ export const MENU: readonly MenuEntry[] = [
     fonctions: ['F-34'],
     activeOn: ['/jury'],
   },
-  { key: 'requetes', path: '/requetes', phase: 1, icon: 'forum', section: 'examens', fonctions: ['F-39'] },
+  {
+    key: 'requetes',
+    path: '/requetes',
+    phase: 1,
+    icon: 'forum',
+    section: 'examens',
+    // F-37 (enregistrer) et F-38 (traiter) font de l'écran un écran de travail (menu allégé, DA-79).
+    fonctions: ['F-37', 'F-38', 'F-39'],
+  },
   { key: 'jurys', path: '/jurys', phase: 1, icon: 'workspace_premium', section: 'examens', fonctions: ['F-43'] },
   // ── Documents
   { key: 'editions', path: '/editions', phase: 1, icon: 'print', section: 'documents', fonctions: ['F-43', 'F-44'] },

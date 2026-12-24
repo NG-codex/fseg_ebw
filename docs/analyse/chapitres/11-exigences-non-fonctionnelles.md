@@ -44,6 +44,7 @@ Chaque exigence non fonctionnelle porte un identifiant **ENF-xx** et appartient 
 | Réf. | Exigence | Vérification |
 | --- | --- | --- |
 | ENF-08 | Interface bilingue français / anglais au choix de chaque utilisateur, utilisable par du personnel non informaticien ; saisie rapide au clavier ; textes paramétrés saisis dans une langue et traduits automatiquement (évolution ultérieure ; saisie manuelle de l'anglais d'ici là) ; toutes les opérations sur un élément (créer, consulter, modifier, supprimer, désactiver) se font dans une fenêtre modale au-dessus de la liste, avec confirmation avant toute suppression ou désactivation ; seules les grilles de saisie en masse des notes et des en-têtes restent dans la page | Revue des écrans et documents dans les deux langues (CA-09) ; tests de saisie au clavier |
+| ENF-08a | Menu allégé (23/12/2026) : chaque utilisateur ne voit dans le menu que les écrans de son travail ; un écran qu'il ne peut que consulter n'y figure que si son rôle en a l'usage (liste par rôle paramétrable dans `habilitations.yaml`, sans développement) ; l'écran reste accessible par la recherche rapide | Recette du menu de chaque profil du jeu d'essai |
 
 ## NFR — Catégorie C7 Compatibilité et portabilité
 

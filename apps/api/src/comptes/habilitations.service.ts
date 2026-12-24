@@ -66,6 +66,8 @@ const FichierSchema = z
     quatre_yeux: z.array(z.string()).optional(),
     // Demandes de correction (RG-57) : droits pour déposer et pour traiter, par objet. Sans section : personne.
     demandes_correction: DemandesCorrectionSchema.optional(),
+    // Menu allégé (DA-79) : entrées du menu latéral affichées malgré des droits de lecture seule, par profil.
+    menu_lecture: z.record(z.string(), z.array(z.string().regex(/^[A-Za-z]\w*$/))).optional(),
   })
   .passthrough()
   .superRefine((h, ctx) => {
@@ -79,6 +81,7 @@ const FichierSchema = z
     for (const paire of h.incompatibilites ?? []) paire.forEach((p) => verifier('incompatibilites', p));
     for (const c of h.sous_condition ?? []) c.profils.forEach((p) => verifier('sous_condition', p));
     for (const p of h.validation_affectation ?? []) verifier('validation_affectation', p);
+    for (const p of Object.keys(h.menu_lecture ?? {})) verifier('menu_lecture', p);
     const approbation = h.separation?.approbation_rf;
     if (Array.isArray(approbation)) for (const p of approbation) verifier('separation.approbation_rf', p);
     for (const f of h.quatre_yeux ?? []) {
@@ -260,6 +263,12 @@ export class HabilitationsService {
       const d = droits[p];
       return d === niveau || (niveau === 'L' && (d === 'E' || d === 'V'));
     });
+  }
+
+  // Entrées du menu latéral affichées en lecture seule pour ces profils (union, triée ; DA-79, GET /moi).
+  menuLecture(profils: readonly string[]): string[] {
+    const cles = new Set(profils.flatMap((p) => this.h.menu_lecture?.[p] ?? []));
+    return [...cles].sort();
   }
 
   // Droits effectifs des profils, par fonction : ex. { 'F-12': ['E', 'L'], 'F-14': ['L'] } (GET /moi).

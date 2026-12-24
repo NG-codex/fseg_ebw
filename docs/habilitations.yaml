@@ -205,6 +205,21 @@ quatre_yeux:
   - F-43   # liste rectificative du jury de synthèse : pas par celui qui l'a établie (RG-44)
   - F-67   # affectation d'un enseignant : pas par celui qui l'a proposée
 
+# Menu allégé (23/12/2026, DA-79) : une entrée du menu latéral s'affiche d'office quand le compte a un droit E ou V
+# sur une fonction de son écran. Quand il n'y a que des droits L, elle ne s'affiche que si l'un des profils du compte
+# la cite ici (clé de l'entrée dans apps/web/src/layout/menu.ts). Les droits ne changent pas : l'écran reste ouvert
+# par un lien et par la recherche rapide (Ctrl K), et le serveur contrôle toujours les droits. Proposition à valider
+# par la FSEG, modifiable sans développement.
+menu_lecture:
+  ADM: [journal]
+  GS: [sessions, resultats]
+  OSE: []
+  OSN: []
+  RE: [seanceJury, anneesMaquettes]
+  SJ: [sessions, resultats]
+  ENS: [resultats, editions]
+  RF: [etudiants, sessions, resultats, seanceJury, requetes, journal]
+
 # Demandes de correction (RG-57, É-30 ; décision du chef de produit du 18/12/2026, à confirmer par la FSEG) : pour
 # chaque objet, les droits qui permettent de DÉPOSER une demande (l'un d'eux suffit) et celui qui la TRAITE (appliquer,
 # marquer traitée, refuser). Contrôlé au démarrage : objet connu, fonction connue accordant ce niveau à un profil.

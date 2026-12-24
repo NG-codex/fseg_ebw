@@ -48,6 +48,9 @@ export const MoiSchema = z.object({
     }),
   ),
   droits: z.record(z.string(), z.array(z.enum(['L', 'E', 'V']))),
+  // Menu allégé (DA-79) : entrées du menu latéral affichées malgré des droits de lecture seule (clés de menu.ts).
+  // Absent : toutes les entrées accessibles s'affichent.
+  menuLecture: z.array(z.string()).optional(),
   phaseLivree: z.number().int().min(1).max(3),
 });
 export type Moi = z.infer<typeof MoiSchema>;

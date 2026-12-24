@@ -124,6 +124,8 @@ export class AuthController {
       })),
       // Le compte qui doit changer son mot de passe n'a encore aucun droit (É-01 critère 4).
       droits: u.doitChangerMotDePasse ? {} : this.habilitations.droitsEffectifs(codes),
+      // Menu allégé (DA-79) : entrées montrées malgré des droits de lecture seule.
+      menuLecture: u.doitChangerMotDePasse ? [] : this.habilitations.menuLecture(codes),
       phaseLivree: this.config.PHASE_LIVREE,
     };
   }

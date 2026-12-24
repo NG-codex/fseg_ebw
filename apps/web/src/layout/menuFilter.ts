@@ -1,21 +1,38 @@
-import { hasAnyRight, type Droits } from '../droits/droits';
+import { hasAnyRight, hasRight, type Droits } from '../droits/droits';
 import { MENU, type MenuEntry } from './menu';
 
-/** Entries visible for the given rights and delivered phase (`phaseLivree` of `GET /moi`). */
+/**
+ * True if the entry is shown for these rights: no function (any account), a right E or V on one of its functions
+ * (a working screen), or read-only rights and its key in `menuLecture` (lighter menu, DA-79). Without
+ * `menuLecture`, every entry the account can open is shown.
+ */
+function montree(entry: MenuEntry, droits: Droits | undefined, menuLecture: readonly string[] | undefined): boolean {
+  if (entry.fonctions.length === 0) return true;
+  if (!hasAnyRight(droits, entry.fonctions)) return false;
+  if (!menuLecture) return true;
+  const travail = entry.fonctions.some((f) => hasRight(droits, f, 'E') || hasRight(droits, f, 'V'));
+  return travail || menuLecture.includes(entry.key);
+}
+
+/**
+ * Entries visible for the given rights and delivered phase (`phaseLivree` of `GET /moi`). `menuLecture`
+ * (`GET /moi`) lightens the menu: the side menu passes it, the quick search (Ctrl K) does not, so that a screen
+ * left out of the menu can still be found.
+ */
 export function visibleMenu(
   droits: Droits | undefined,
   phaseLivree: number,
   menu: readonly MenuEntry[] = MENU,
+  menuLecture?: readonly string[],
 ): MenuEntry[] {
   return menu.flatMap((entry): MenuEntry[] => {
     if (entry.phase > phaseLivree) return [];
     if (entry.children) {
-      const children = entry.children.filter((c) => c.phase <= phaseLivree && hasAnyRight(droits, c.fonctions));
+      const children = entry.children.filter((c) => c.phase <= phaseLivree && montree(c, droits, menuLecture));
       if (children.length === 0) return [];
       return [{ ...entry, path: children[0]!.path, children }];
     }
-    if (entry.fonctions.length > 0 && !hasAnyRight(droits, entry.fonctions)) return [];
-    return [entry];
+    return montree(entry, droits, menuLecture) ? [entry] : [];
   });
 }
 

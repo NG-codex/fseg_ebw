@@ -268,7 +268,7 @@ Choix : une transaction expirée ou impossible à ouvrir à temps (P2028) donne 
 | GET | `/journal` | Journal d'audit filtré | F-55 L |
 | POST | `/sauvegardes` | Sauvegarde à la demande | F-56 E |
 | GET | `/sante` | Point de santé sans authentification : statut, base, stockage, traduction, version (aucune donnée métier) | — |
-| GET | `/moi` | Compte connecté : nom, profils, droits, langue | connecté |
+| GET | `/moi` | Compte connecté : nom, profils, droits, langue, entrées du menu montrées en lecture seule (`menuLecture`, DA-79) | connecté |
 | GET | `/tableau-de-bord?annee=` | Tableau de bord (É-02) : bandeau, cartes « À faire » des droits de l'utilisateur (DA-49), sessions de l'année, indicateurs clés (F-47 L), « à qui le tour » (`aQuiLeTour` : étape et droit attendu de chaque épreuve en cours, profils qui portent ce droit ; F-20 E, F-23 E, F-25 V ou F-26 E, DA-72) ; aucune identité d'étudiant | connecté |
 | PATCH | `/moi/langue` | Changer la langue d'interface (FR, EN) | connecté |
 | POST | `/auth/connexion`, `/auth/deconnexion`, `/auth/mot-de-passe` | Authentification | public / connecté |

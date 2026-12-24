@@ -190,4 +190,15 @@ sous_condition: [{ profils: [RF, GS], condition: "Contrôle du journal" }]
     expect(sans.regleDemandeCorrection('NOTE_TD')).toEqual({ demander: [], traiter: null });
     expect(sans.peutTraiterCorrection(['RF'], 'NOTE_TD')).toBe(false);
   });
+
+  it('menu allégé (DA-79) : union triée des entrées en lecture des profils, profil inconnu refusé', () => {
+    const h = service(fichier(`${YAML_TEST}menu_lecture:\n  GS: [sessions, resultats]\n  RF: [journal, sessions]\n`));
+    expect(h.menuLecture(['GS'])).toEqual(['resultats', 'sessions']);
+    expect(h.menuLecture(['GS', 'RF'])).toEqual(['journal', 'resultats', 'sessions']);
+    expect(h.menuLecture(['ENS'])).toEqual([]);
+    expect(service(fichier(YAML_TEST)).menuLecture(['GS'])).toEqual([]);
+    expect(() => lireFichierHabilitations(fichier(`${YAML_TEST}menu_lecture:\n  XX: [sessions]\n`))).toThrow(
+      /menu_lecture : profil inconnu XX/,
+    );
+  });
 });

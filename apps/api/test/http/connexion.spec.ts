@@ -39,6 +39,8 @@ describe('É-01 connexion', () => {
       expect.objectContaining({ code: 'GS', libelle: 'Gestionnaire de scolarité', libelleEn: 'Registrar' }),
     ]);
     expect(r.body.droits['F-12']).toEqual(['E', 'L']);
+    // Menu allégé (DA-79) : entrées en lecture seule montrées à la scolarité (menu_lecture de habilitations.yaml).
+    expect(r.body.menuLecture).toEqual(['resultats', 'sessions']);
     expect(JSON.stringify(r.body)).not.toMatch(/argon2|motDePasse/); // critère 5 : jamais le hachage
     const cookie = [r.headers['set-cookie']].flat()[0]!;
     expect(cookie).toMatch(/^fseg_session=/);

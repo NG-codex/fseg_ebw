@@ -60,6 +60,7 @@ export interface Colonne {
   cle: string;
   nature: 'obligatoire' | 'facultative' | 'liste' | 'calculee';
   obligatoire?: boolean; // pour une colonne « liste »
+  ajoutee?: true; // dernière colonne, ajoutée après coup : un classeur téléchargé avant reste accepté sans elle
   liste?: Liste;
   formule?: (ligne: number, langue: Langue) => string;
 }
@@ -188,6 +189,7 @@ export const FEUILLES: DefinitionFeuille[] = [
       fa('telephone'),
       fa('courriel'),
       li('actif', 'ouiNon'),
+      { ...fa('compte'), ajoutee: true }, // compte ENS lié : l'enseignant voit alors ses affectations validées
     ],
   },
   { feuille: 'SALLES', nom: 'Salles', fonction: 'F-50', colonnes: [ob('nom'), ob('capacite')] },
@@ -343,22 +345,24 @@ export async function lireClasseurParametrage(contenu: Buffer): Promise<Classeur
     if (!ws) continue;
     const entetes = (ws.getRow(1).values as ExcelJS.CellValue[]).slice(1).map((v) => normaliser(valeurCellule(v)));
     while (entetes.length && !entetes.at(-1)) entetes.pop();
-    const attendues = (l: Langue) => d.colonnes.map((c) => normaliser(libelleColonne(c.cle, l)));
-    const conforme = (l: Langue) => {
-      const a = attendues(l);
+    const conforme = (colonnes: Colonne[], l: Langue) => {
       const resultat = normaliser(libelleColonne('resultat', l));
-      const reste = entetes.slice(a.length);
+      const reste = entetes.slice(colonnes.length);
       return (
-        a.every((x, i) => entetes[i] === x) && (reste.length === 0 || (reste.length === 1 && reste[0] === resultat))
+        colonnes.every((c, i) => entetes[i] === normaliser(libelleColonne(c.cle, l))) &&
+        (reste.length === 0 || (reste.length === 1 && reste[0] === resultat))
       );
     };
-    if (!conforme('FR') && !conforme('EN')) throw refus();
+    const colonnes = [d.colonnes, d.colonnes.filter((c) => !c.ajoutee)].find(
+      (x) => conforme(x, 'FR') || conforme(x, 'EN'),
+    );
+    if (!colonnes) throw refus();
     const lignes: LigneLue[] = [];
     ws.eachRow({ includeEmpty: false }, (row, numero) => {
       if (numero === 1) return;
       const valeurs: Record<string, Cellule> = {};
       let remplie = false;
-      d.colonnes.forEach((c, i) => {
+      colonnes.forEach((c, i) => {
         if (c.nature === 'calculee') return;
         const v = valeurCellule(row.getCell(i + 1).value);
         valeurs[c.cle] = v;
@@ -384,7 +388,15 @@ export async function annoterClasseur(
     if (!ws) continue;
     ws.unprotect();
     const d = FEUILLES.find((f) => f.nom === nom)!;
-    const col = d.colonnes.length + 1;
+    // Classeur d'avant l'ajout d'une colonne : le résultat se place juste après les siennes.
+    const complet = d.colonnes.every(
+      (c, i) =>
+        !c.ajoutee ||
+        (['FR', 'EN'] as const).some(
+          (l) => normaliser(valeurCellule(ws.getCell(1, i + 1).value)) === normaliser(libelleColonne(c.cle, l)),
+        ),
+    );
+    const col = d.colonnes.filter((c) => complet || !c.ajoutee).length + 1;
     ws.getCell(1, col).value = libelleColonne('resultat', langue);
     ws.getCell(1, col).font = { bold: true };
     ws.getColumn(col).width = 60;

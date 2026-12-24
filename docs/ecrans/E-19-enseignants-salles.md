@@ -38,7 +38,7 @@ Nom* (unique), capacité* (entier > 0). Utilisées pour planifier les épreuves 
 ## Réalisation (23/12/2026)
 
 - **Critère 6** : le PV des notes par matière (`RESULTATS_MATIERE`) imprime le responsable dont l'affectation était en cours le jour de l'épreuve de la matière dans la session (affectations validées et clôturées depuis), à défaut à la date du calcul ; la liste des notes de TD (`NOTES_TD`) imprime le responsable en cours à l'édition, dans son cartouche et sa zone de signature. Le nom vient des données du document, aucun en-tête n'est écrit dans un gabarit.
-- **Import par le modèle Excel (É-27)** : feuilles Enseignants, Affectations et Salles ; création, modification, désactivation d'un enseignant, proposition d'une affectation (validée ensuite par RF) et clôture par « Actif = N » vérifiées de bout en bout. Les salles n'ont toujours ni route ni écran ; le fichier est le seul moyen de les tenir (clé : nom).
+- **Import par le modèle Excel (É-27)** : feuilles Enseignants, Affectations et Salles ; création, modification, désactivation d'un enseignant, lien avec son compte de connexion, proposition d'une affectation (validée ensuite par RF) et clôture par « Actif = N » vérifiées de bout en bout. Les salles n'ont toujours ni route ni écran ; le fichier est le seul moyen de les tenir (clé : nom).
 
 ## Réalisation de l'interface (12/12/2026)
 

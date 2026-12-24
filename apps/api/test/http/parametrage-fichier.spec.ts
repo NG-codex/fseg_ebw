@@ -471,6 +471,66 @@ describe('É-27 analyse et application', () => {
   );
 
   it(
+    'compte lié par la feuille Enseignants (RG-40, F-67) : après validation de RF, l’enseignant voit ses affectations',
+    async () => {
+      const identifiant = `pf.ens.${suffixe}`.toLowerCase();
+      await preparerCompte(db, identifiant, { profils: ['ENS'] });
+      await preparerCompte(db, 'pf.rf', { profils: ['RF'] });
+      const [a, b] = [`ENS-7${suffixe}`, `ENS-6${suffixe}`];
+      const ajouter = (ws: ExcelJS.Worksheet, valeurs: (string | Date | null)[]) => {
+        const n = premiereLibre(ws);
+        valeurs.forEach((v, i) => (ws.getRow(n).getCell(i + 1).value = v));
+      };
+      // Compte inconnu, puis compte déjà pris dans le même fichier.
+      const faux = await charger(await modele());
+      const ws = faux.getWorksheet('Enseignants')!;
+      expect(ws.getRow(1).getCell(9).value).toBe('Compte de connexion (identifiant)');
+      ajouter(ws, [a, 'Lié', 'Un', null, null, null, null, 'O', identifiant]);
+      ajouter(ws, [b, 'Lié', 'Deux', null, null, null, null, 'O', identifiant]);
+      ajouter(ws, [`ENS-5${suffixe}`, 'Lié', 'Trois', null, null, null, null, 'O', 'compte.absent']);
+      const messages = feuille(rapport(await deposer(await ecrire(faux)).expect(201)), 'ENSEIGNANTS')
+        .lignes.filter((l) => l.statut === 'ERREUR')
+        .map((l) => l.erreurs[0]!.message);
+      expect(messages).toEqual([expect.stringContaining('déjà lié'), expect.stringContaining('introuvable')]);
+
+      const wb = await charger(await modele());
+      ajouter(wb.getWorksheet('Enseignants')!, [a, 'Lié', 'Un', null, null, null, null, 'O', identifiant]);
+      ajouter(wb.getWorksheet('Affectations')!, [
+        'L1 SEG',
+        'MS2',
+        a,
+        'CHARGE_TD',
+        null,
+        new Date(Date.UTC(2001, 10, 2)),
+        'O',
+      ]);
+      const r = await deposer(await ecrire(wb)).expect(201);
+      expect(rapport(r).totaux).toMatchObject({ creations: 2, erreurs: 0 });
+      await http().post(`/api/v1/imports/${r.body.id}/executer`).set('Cookie', c.gs!).expect(200);
+      const af = await db.affectationEnseignement.findFirstOrThrow({ where: { enseignant: { code: a } } });
+      await http()
+        .post('/api/v1/affectations/valider')
+        .set('Cookie', await connecter(app, 'pf.rf'))
+        .send({ ids: [af.id], decision: 'VALIDER' })
+        .expect(200);
+      const vues = await http()
+        .get(`/api/v1/affectations?annee=${jeu.anneeId}`)
+        .set('Cookie', await connecter(app, identifiant))
+        .expect(200);
+      expect(vues.body.map((x: { id: string }) => x.id)).toEqual([af.id]);
+
+      // Le lien est réécrit dans le modèle ; un classeur téléchargé avant cette colonne reste accepté sans rien changer.
+      const ancien = await charger(await modele());
+      const feuilleEns = ancien.getWorksheet('Enseignants')!;
+      expect(ligne(feuilleEns, a).getCell(9).value).toBe(identifiant);
+      feuilleEns.eachRow((x) => (x.getCell(9).value = null));
+      const relu = await deposer(await ecrire(ancien)).expect(201);
+      expect(rapport(relu).totaux).toMatchObject({ creations: 0, modifications: 0, erreurs: 0 });
+    },
+    T,
+  );
+
+  it(
     'critères 7 et 8 : ADM n’applique que la feuille Comptes ; compte créé sans mot de passe utilisable',
     async () => {
       const wb = await charger(await modele('adm'));

@@ -24,7 +24,7 @@
 | Habilitations | Chaque route × chaque profil : autorisé → 2xx, refusé → 403 ; chaque paire de profils incompatibles refusée | Jest, tests générés depuis `habilitations.yaml` | 100 % des routes |
 | Interface | Écrans, menu, composants et hooks (jsdom) | Vitest, Testing Library | Plancher de `apps/web/vite.config.ts` (24/12/2026 : 68 % des lignes, 70 % des fonctions, 80 % des branches), à relever, jamais à baisser |
 | Contrats | Schémas Zod partagés : un exemple valide et un invalide par schéma | Vitest | 100 % des schémas |
-| Bout en bout | Scénario d'une année fictive enchaînant les 22 cas d'utilisation (Livre 10) | Playwright | Scénario complet vert avant chaque livraison d'incrément |
+| Bout en bout | Parcours par rôle dans un vrai navigateur (`e2e/`, DA-81) : connexion et menu de chaque rôle, inscription et paiement, note d'examen de la saisie à la publication ; à étendre jusqu'aux 22 cas d'utilisation (Livre 10) | Playwright | Parcours concernés verts à chaque demande de fusion, tous sur `main` et avant une livraison |
 | Non-régression | Rejeu d'un semestre réel anonymisé déjà délibéré | Vitest | Zéro écart avec le PV officiel |
 | Accessibilité | Écrans principaux analysés automatiquement | axe-core avec Playwright | Aucune erreur grave |
 | Performance | Scénario de charge (Livre 12, P10) | k6 | Objectifs P10 tenus |
@@ -43,12 +43,12 @@ flowchart TB
   C --> D["Tests du moteur, des contrats<br/>et de l'interface (couverture)"]
   C --> E["Tests de l'API<br/>sur PostgreSQL jetable"]
   C --> F["Documentation vivante<br/>docs:verifier"]
+  C --> I["Bout en bout Playwright, accessibilité<br/>parcours concernés par la demande,<br/>tous sur main et les étiquettes"]
   D --> G["Construction<br/>paquets, images Docker"]
   E --> G
   F --> G
   G --> H{"main<br/>ou étiquette ?"}
   H -- oui --> T["Analyse des images (Trivy)"]
-  H -- oui --> I["Bout en bout Playwright<br/>accessibilité"]
   H -- non --> V
   T --> V["Intégration continue verte<br/>(contrôle exigé pour fusionner)"]
   I --> V
@@ -58,18 +58,30 @@ flowchart TB
 
 | Travail | Ce qui le fait échouer | Quand il s'exécute | Durée indicative |
 | --- | --- | --- | --- |
-| Périmètre | — (indique ce qui existe déjà : `apps/api`, Dockerfiles, script `test:e2e`) | Toujours | < 1 min |
-| Qualité | Une erreur de lint ou de type, une dépendance interdite, une clé de traduction manquante, un secret dans l'historique, une dépendance de production à vulnérabilité haute ou critique, un commit ou un titre hors convention | Toujours | 2 min |
+| Périmètre | — (indique ce qui existe : `apps/api`, Dockerfiles, et les parcours de bout en bout concernés) | Toujours | < 1 min |
+| Qualité | Une erreur de lint ou de type, une dépendance interdite, une clé de traduction manquante, un écran sans parcours de bout en bout (`e2e:verifier`), un secret dans l'historique, une dépendance de production à vulnérabilité haute ou critique, un commit ou un titre hors convention | Toujours | 2 min |
 | Tests du moteur, des contrats et de l'interface | Un test rouge ou une couverture sous le seuil fixé par le paquet (`pnpm test:unitaires`) | Toujours | 1 min |
 | Tests de l'API (trois processus, une base chacun) | Un test rouge, une couverture des services sous 80 %, une route sans test d'habilitation, une migration qui ne s'applique pas, une base migrée qui diffère de `schema.prisma` (`db:verifier`) | Dès que `apps/api` existe | 5 min |
 | Documentation vivante | Un schéma, une route, une habilitation, un écran ou le déploiement modifiés sans la documentation correspondante ; parties générées non à jour | Toujours | 1 min |
 | Construction | Erreur de construction d'un paquet ou d'une image | Après les trois précédents | 3 min |
 | Analyse des images (Trivy) | Vulnérabilité critique ou haute corrigeable dans une image | `main` et étiquettes, dès qu'un Dockerfile existe | 2 min |
-| Bout en bout (Playwright, axe-core) | Un pas du scénario en échec, une erreur d'accessibilité grave | `main` et étiquettes, dès que le script `test:e2e` existe | 10 min |
-| Intégration continue verte | Un des travaux ci-dessus en échec, annulé ou sauté (seul le bout en bout peut être sauté, tant qu'il est sans objet) | Toujours | < 1 min |
+| Bout en bout (Playwright, axe-core) | Un pas d'un parcours en échec, une erreur d'accessibilité grave | Demande de fusion : parcours concernés ; `main` et étiquettes : tous | 5 min |
+| Intégration continue verte | Un des travaux ci-dessus en échec, annulé ou sauté (seul le bout en bout peut être sauté, quand aucun parcours n'est concerné) | Toujours | < 1 min |
 | Paquet de livraison | Étiquette hors numérotation sémantique, version différente de `package.json`, note de version absente | Étiquettes `vX.Y.Z` seulement | 3 min |
 
-Les images et le bout en bout s'activent d'eux-mêmes à mesure que le code arrive ; les autres travaux sont obligatoires depuis le 24/12/2026 (DA-80) : un script retiré ou un travail sauté fait échouer la chaîne. Elle n'a pas à être modifiée quand un module ou un écran est ajouté, tant que le contrat des scripts est respecté (`GUIDE-DEVELOPPEMENT.md`, « Intégration continue »).
+Les images s'activent d'elles-mêmes à mesure que le code arrive ; les autres travaux sont obligatoires depuis le 24/12/2026 (DA-80) : un script retiré ou un travail sauté fait échouer la chaîne. Elle n'a pas à être modifiée quand un module ou un écran est ajouté, tant que le contrat des scripts est respecté (`GUIDE-DEVELOPPEMENT.md`, « Intégration continue »).
+
+**Parcours de bout en bout (DA-81).** Le paquet `e2e/` contient un fichier par parcours et la carte `carte.mjs`, qui dit quels écrans et quels modules de l'API chacun traverse. `selection.mjs` compare les fichiers changés à cette carte :
+
+| Ce qui change | Parcours joués |
+| --- | --- |
+| Un écran (`apps/web/src/pages/…`) ou un module métier de l'API | Ses parcours, plus la connexion et le menu |
+| Du code commun : contrats, habilitations, menu, composants, base, moteur de calcul, socle de l'API, outillage | Tous |
+| Les seuls textes d'interface (`fr.json`, `en.json`) | La connexion et le menu |
+| Documentation, tests des paquets, scripts sans rapport | Aucun |
+| `main` et étiquettes | Tous |
+
+`scripts/ci/bout-en-bout.sh` (`pnpm test:e2e`) recrée la base `fseg_e2e`, y met le jeu fictif, construit l'application, la sert sur les ports 3100 et 5273, puis lance les parcours. Il se rejoue sur un poste sans toucher à la base de développement. Dans un parcours, les étapes d'avant passent par l'API avec les comptes du jeu fictif, l'action testée se fait dans le navigateur, et l'étape suivante du circuit est vérifiée. Les textes attendus viennent du catalogue `fr.json` et les comptes sont choisis par leurs droits.
 
 La base de test de l'intégration continue est une base PostgreSQL jetable (service `postgres:16`) lancée pour la durée du travail, sans aucune donnée réelle ; c'est le seul cas où PostgreSQL tourne dans un conteneur (DA-21). Le script `scripts/ci/preparer-base-test.sh` y crée les mêmes rôles (`fseg_admin`, `fseg_app`), les mêmes bases (`fseg`, `fseg_test`) et les mêmes droits que sur un poste, avec les fichiers SQL communs de `scripts/sql/` qu'utilise aussi `envsetting.sh`, puis exporte les mêmes variables que le `.env` du poste (`DATABASE_URL`, `DATABASE_URL_APP`, `DATABASE_URL_TEST`, mots de passe tirés au hasard et masqués dans les traces). Les migrations (`db:deploy`) et le jeu fictif (`db:seed`) sont ensuite joués avant les tests. Avec `BASES_TEST=N`, le script crée aussi `fseg_test_1` à `fseg_test_N` : Jest lance N processus, chacun sur sa base, et réunit lui-même la couverture (aucun fichier échangé entre travaux, compatible avec Gitea).
 

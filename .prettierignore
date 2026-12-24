@@ -4,6 +4,10 @@
 !apps/**
 !packages/
 !packages/**
+!e2e/
+!e2e/**
 **/dist/
 **/coverage/
 **/generated/
+e2e/test-results/
+e2e/playwright-report/

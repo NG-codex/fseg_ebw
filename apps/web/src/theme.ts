@@ -117,6 +117,7 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
     '--mantine-color-body': tokens.surface,
     '--mantine-color-text': tokens['on-surface'],
     '--mantine-color-dimmed': tokens['ink-secondary'],
+    '--mantine-color-placeholder': tokens['ink-secondary'],
     '--mantine-color-default-border': tokens['border-hairline'],
   },
   dark: {},

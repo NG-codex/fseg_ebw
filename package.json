@@ -15,6 +15,8 @@
     "test": "pnpm -r --if-present run test",
     "test:calcul": "pnpm -r --if-present --filter ./packages/calcul run test",
     "test:unitaires": "pnpm -r --if-present --filter \"!./apps/api\" run test",
+    "test:e2e": "bash scripts/ci/bout-en-bout.sh",
+    "e2e:verifier": "node e2e/selection.mjs --verifier",
     "test:api": "pnpm -r --if-present --filter ./apps/api run test",
     "build": "pnpm -r --if-present run build",
     "preparer": "prisma generate && pnpm --filter \"./packages/*\" build",

@@ -183,83 +183,86 @@ export function PageEtablissement() {
                 <Tabs.Tab value="signataires">{t('e21.onglets.signataires')}</Tabs.Tab>
                 <Tabs.Tab value="pied">{t('e21.onglets.pied')}</Tabs.Tab>
               </Tabs.List>
-            </Tabs>
-
-            <>
-              <div className={classes.disposition}>
-                <div>
-                  {onglet === 'identite' && <OngletIdentite form={form} lectureSeule={lectureSeule} />}
-                  {onglet === 'signataires' && (
-                    <OngletSignataires
-                      form={form}
-                      lectureSeule={lectureSeule}
-                      type={typeSignataires}
-                      onType={setTypeSignataires}
-                    />
-                  )}
-                  {onglet === 'pied' && <OngletPied form={form} lectureSeule={lectureSeule} />}
-                </div>
-                <aside className={classes.colonneApercu} aria-label={t('e21.apercu.titre')}>
-                  <div className={classes.apercuEntete}>
-                    <h2 className={classes.carteTitre}>{t(`e21.apercu.titres.${onglet}`)}</h2>
-                    <StatusBadge tone="success">{t('e21.apercu.tempsReel')}</StatusBadge>
+              <Tabs.Panel value={onglet} pt="md">
+                <Stack gap="md">
+                  <div className={classes.disposition}>
+                    <div>
+                      {onglet === 'identite' && <OngletIdentite form={form} lectureSeule={lectureSeule} />}
+                      {onglet === 'signataires' && (
+                        <OngletSignataires
+                          form={form}
+                          lectureSeule={lectureSeule}
+                          type={typeSignataires}
+                          onType={setTypeSignataires}
+                        />
+                      )}
+                      {onglet === 'pied' && <OngletPied form={form} lectureSeule={lectureSeule} />}
+                    </div>
+                    <aside className={classes.colonneApercu} aria-label={t('e21.apercu.titre')}>
+                      <div className={classes.apercuEntete}>
+                        <h2 className={classes.carteTitre}>{t(`e21.apercu.titres.${onglet}`)}</h2>
+                        <StatusBadge tone="success">{t('e21.apercu.tempsReel')}</StatusBadge>
+                      </div>
+                      {onglet === 'pied' && (
+                        <Select
+                          label={t('e21.apercu.pour')}
+                          size="xs"
+                          allowDeselect={false}
+                          value={typePied}
+                          onChange={(x) => x && setTypePied(x as TypeDocument)}
+                          data={TYPES_MENTIONS.map((ty) => ({ value: ty, label: t(`e21.typesDocument.${ty}`) }))}
+                        />
+                      )}
+                      {onglet === 'signataires' && (
+                        <p className={classes.aide}>{t(`e21.typesDocument.${typeSignataires}`)}</p>
+                      )}
+                      {apercu}
+                      <ApercuImprime
+                        lireContenu={() => saisie(form.values)}
+                        typeInitial={
+                          onglet === 'signataires' ? typeSignataires : onglet === 'pied' ? typePied : 'PV_UE'
+                        }
+                      />
+                    </aside>
                   </div>
-                  {onglet === 'pied' && (
-                    <Select
-                      label={t('e21.apercu.pour')}
-                      size="xs"
-                      allowDeselect={false}
-                      value={typePied}
-                      onChange={(x) => x && setTypePied(x as TypeDocument)}
-                      data={TYPES_MENTIONS.map((ty) => ({ value: ty, label: t(`e21.typesDocument.${ty}`) }))}
-                    />
-                  )}
-                  {onglet === 'signataires' && (
-                    <p className={classes.aide}>{t(`e21.typesDocument.${typeSignataires}`)}</p>
-                  )}
-                  {apercu}
-                  <ApercuImprime
-                    lireContenu={() => saisie(form.values)}
-                    typeInitial={onglet === 'signataires' ? typeSignataires : onglet === 'pied' ? typePied : 'PV_UE'}
-                  />
-                </aside>
-              </div>
 
-              {invalide && Object.keys(form.errors).length > 0 && (
-                <Banner tone="danger">{t('e21.erreurs.formulaire')}</Banner>
-              )}
-              {(peutSaisir || can('F-57', 'V')) && (
-                <div className={classes.barreActions}>
-                  {peutSaisir && (
-                    <>
-                      <ActionDesactivee
-                        variant="default"
-                        reason={raisonSoumettre}
-                        loading={enregistrer.isPending && !soumettre.isPending}
-                        onClick={() => sauver()}
-                      >
-                        {t('e21.actions.enregistrerBrouillon')}
-                      </ActionDesactivee>
-                      <ActionDesactivee
-                        reason={raisonSoumettre}
-                        loading={soumettre.isPending}
-                        onClick={soumettreVersion}
-                      >
-                        {t('e21.actions.soumettre')}
-                      </ActionDesactivee>
-                    </>
+                  {invalide && Object.keys(form.errors).length > 0 && (
+                    <Banner tone="danger">{t('e21.erreurs.formulaire')}</Banner>
                   )}
-                  {can('F-57', 'V') && (
-                    <>
-                      <span className={classes.aide}>{t('e21.actions.doyen')}</span>
-                      <ActionDesactivee reason={raisonValider} onClick={() => setConfirmerValidation(true)}>
-                        {t('commun.actions.valider')}
-                      </ActionDesactivee>
-                    </>
+                  {(peutSaisir || can('F-57', 'V')) && (
+                    <div className={classes.barreActions}>
+                      {peutSaisir && (
+                        <>
+                          <ActionDesactivee
+                            variant="default"
+                            reason={raisonSoumettre}
+                            loading={enregistrer.isPending && !soumettre.isPending}
+                            onClick={() => sauver()}
+                          >
+                            {t('e21.actions.enregistrerBrouillon')}
+                          </ActionDesactivee>
+                          <ActionDesactivee
+                            reason={raisonSoumettre}
+                            loading={soumettre.isPending}
+                            onClick={soumettreVersion}
+                          >
+                            {t('e21.actions.soumettre')}
+                          </ActionDesactivee>
+                        </>
+                      )}
+                      {can('F-57', 'V') && (
+                        <>
+                          <span className={classes.aide}>{t('e21.actions.doyen')}</span>
+                          <ActionDesactivee reason={raisonValider} onClick={() => setConfirmerValidation(true)}>
+                            {t('commun.actions.valider')}
+                          </ActionDesactivee>
+                        </>
+                      )}
+                    </div>
                   )}
-                </div>
-              )}
-            </>
+                </Stack>
+              </Tabs.Panel>
+            </Tabs>
 
             {versions && versions.length > 0 && <HistoriqueVersions versions={versions} onVoir={ouvrirVersion} />}
           </Stack>

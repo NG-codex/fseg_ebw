@@ -7,9 +7,9 @@
 #   - la base jetable est jointe par son nom de service ou par le port publié (scripts/ci/preparer-base-test.sh) ;
 #   - la publication d'une version passe par l'API de la forge qui exécute (scripts/ci/publier-version.sh).
 #
-# Les images et le bout en bout s'activent quand leur code arrive (travail « detection ») ; tout autre travail
-# sauté est un échec (DA-80). Le seul contrôle à exiger dans la protection de main est
-# « Intégration continue verte » (scripts/ci/proteger-main.sh).
+# Les images s'activent quand leur code arrive. Le bout en bout joue les parcours que la demande de fusion concerne,
+# et tous sur main et les étiquettes (travail « detection », DA-81). Tout autre travail sauté est un échec
+# (DA-80). Le seul contrôle à exiger dans la protection de main est « Intégration continue verte » (scripts/ci/proteger-main.sh).
 name: ci
 
 on:
@@ -38,10 +38,14 @@ jobs:
     outputs:
       api: ${{ steps.perimetre.outputs.api }}
       images: ${{ steps.perimetre.outputs.images }}
-      e2e: ${{ steps.perimetre.outputs.e2e }}
+      parcours: ${{ steps.perimetre.outputs.parcours }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0                    # fichiers changés par la demande de fusion : parcours concernés
       - id: perimetre
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}   # vide sur main et les étiquettes : tous les parcours
         run: bash scripts/ci/detecter-perimetre.sh >> "$GITHUB_OUTPUT"
 
   qualite:
@@ -61,6 +65,8 @@ jobs:
         run: pnpm depcruise
       - name: Textes bilingues (i18n:verifier)
         run: pnpm i18n:verifier
+      - name: Chaque écran a son parcours de bout en bout, ou figure parmi les exceptions (e2e/carte.mjs)
+        run: pnpm e2e:verifier
       - name: Secrets (gitleaks)
         run: bash scripts/ci/detecter-secrets.sh
       - name: Dépendances vulnérables (pnpm audit)
@@ -155,12 +161,8 @@ jobs:
 
   bout-en-bout:
     name: Bout en bout (Playwright, accessibilité)
-    needs: [detection, construction]
-    if: >-
-      always() && !cancelled()
-      && needs.construction.result == 'success'
-      && needs.detection.outputs.e2e == 'true'
-      && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    needs: [detection, qualite]
+    if: needs.detection.outputs.parcours != ''
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -181,14 +183,12 @@ jobs:
         env:
           PORT_SERVICE: ${{ job.services.postgres.ports['5432'] }}   # contexte « job » : étapes seulement
         run: bash scripts/ci/preparer-base-test.sh
-      - name: Migrations et jeu fictif
-        run: |
-          pnpm run --if-present db:deploy
-          pnpm run --if-present db:seed
       - name: Navigateur Chromium
-        run: pnpm exec playwright install --with-deps chromium
-      - name: Scénario de bout en bout et analyse axe-core
-        run: pnpm test:e2e
+        run: pnpm --filter @fseg/e2e exec playwright install --with-deps chromium
+      - name: Parcours concernés et analyse axe-core
+        env:
+          PARCOURS: ${{ needs.detection.outputs.parcours }}
+        run: pnpm test:e2e $PARCOURS
 
   ci-verte:
     # Seul contrôle exigé par la protection de main : il résume tous les autres. Un travail sauté est un échec,
@@ -201,14 +201,14 @@ jobs:
       - name: Bilan des travaux
         env:
           RESULTATS: ${{ toJSON(needs) }}
-          # Bout en bout : main et étiquettes, dès que le script test:e2e existe (seul travail qui peut être sauté).
-          E2E_ATTENDU: ${{ needs.detection.outputs.e2e == 'true' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
+          # Bout en bout : seul travail qui peut être sauté, quand aucun parcours n'est concerné.
+          PARCOURS: ${{ needs.detection.outputs.parcours }}
         run: |
           node -e '
             const travaux = JSON.parse(process.env.RESULTATS);
             let ok = true;
             for (const [nom, t] of Object.entries(travaux)) {
-              const sautable = nom === "bout-en-bout" && process.env.E2E_ATTENDU !== "true";
+              const sautable = nom === "bout-en-bout" && process.env.PARCOURS === "";
               const bon = t.result === "success" || (sautable && t.result === "skipped");
               console.log(`${bon ? "✓" : "✗"} ${nom} : ${t.result}`);
               ok &&= bon;

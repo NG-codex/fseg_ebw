@@ -13,6 +13,13 @@ Format d'une entrée :
 - Décision : DA-xx (si une décision d'architecture est prise ou modifiée).
 ```
 
+## 2026-12-24 - Premier jeu de règles d'une année par le classeur de paramétrage (I1-13 ; É-27, É-04 ; F-05, F-71 ; RG-45)
+- Quoi : (1) dans une année sans jeu de règles, le type de chaque valeur de la feuille Règles vient du jeu par défaut : un seuil « 10 » est lu comme un texte et non comme un nombre ; (2) dans cette année, le modèle « pré-rempli » liste les paramètres avec leurs valeurs par défaut. Tests : relecture du jeu par défaut sans erreur et à l'identique.
+- Pourquoi : anomalie relevée le 24/12/2026 en partant d'une base sans paramétrage : la feuille Règles était toujours refusée (`seuilValidation.matiere`, `seuilValidation.ue`), et le modèle ne donnait pas la liste des paramètres. Or ce classeur est le seul moyen de créer le premier jeu d'une base neuve.
+- Écarts : rechargé tel quel dans une année sans jeu de règles, le modèle pré-rempli propose la création du jeu par défaut (critère 2 de la fiche précisé) ; il reste soumis à la validation du responsable des examens.
+- Sections du dossier mises à jour : § 10 (paramétrage par modèle Excel) ; fiche É-27 (critère 2, réalisation).
+- Décision : aucune.
+
 ## 2026-12-24 - Reprise du passé d'un étudiant : dettes et arriérés par import (I1-07, I1-09, I1-12 ; É-05, É-07, É-22 ; RG-19, RG-22, RG-42 ; DA-83)
 - Quoi : (1) fichier « Acquis et dettes » (type `ACQUIS_HISTORIQUES`) : colonne facultative RÉSULTAT. V ou vide : acquis, comme avant ; NV : dette au programme d'un passage conditionnel (à valider par le responsable des examens), ou aucune écriture pour un redoublant, dont la matière est reprise d'office ; mêmes contrôles que l'ajout à l'écran, plafonds comptés sur tout le fichier. (2) Nouveau type `ARRIERES` (F-07 E, migration `20261224110000_import_arrieres`) : une année antérieure impayée crée l'inscription de cette année et le reçu de la première tranche s'il existe ; le reste dû saisi doit égaler le solde. (3) Modèles faits pour une saisie à la main : listes déroulantes (UE ou MATIERE, V ou NV) et feuille « Mode d'emploi ». (4) Un programme qui ne contient que des dettes ne se valide plus (`erreurs.programme.dettesSeules`). (5) Les en-têtes de nos modèles, en français et en anglais, sont toujours reconnus. (6) Contrat : `apercu.acquis.resultat`, `apercu.arriere`.
 - Pourquoi : décisions de l'utilisateur du 24/12/2026 : les notes passées n'existent que sur papier ; reprendre les acquis, les dettes et les impayés, pas tout l'historique. Anomalie corrigée : la colonne « NIVEAU (UE ou MATIERE) » du modèle des acquis n'était pas reconnue au dépôt du modèle rempli.

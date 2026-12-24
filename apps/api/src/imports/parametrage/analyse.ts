@@ -27,6 +27,7 @@ import { Prisma } from '../../generated/prisma/client.js';
 import { existeCle } from '../../commun/i18n.js';
 import type { HabilitationsService } from '../../comptes/habilitations.service.js';
 import { controleFormation } from '../../parametrage/maquette.service.js';
+import { JEU_REGLES_PAR_DEFAUT } from '../../seed/jeu-regles-defaut.js';
 import type { Cellule } from '../lecture-fichier.js';
 import {
   definition,
@@ -454,6 +455,8 @@ export const celluleRegle = (v: unknown): string | number =>
 function regles(lignes: LigneLue[], ctx: ContexteParametrage): { lignes: LigneAnalysee[]; parametres: unknown } {
   const base = ctx.jeu.parametres;
   const feuilles = aplatir(base);
+  // Année sans jeu de règles : le type de chaque valeur (« 10 » texte ou nombre) vient du jeu par défaut.
+  const types = base ? feuilles : aplatir(JEU_REGLES_PAR_DEFAUT);
   const fusion = structuredClone(base ?? {});
   const deja = new Map<string, number>();
   const resultat = lignes.map((lue) => {
@@ -465,7 +468,7 @@ function regles(lignes: LigneLue[], ctx: ContexteParametrage): { lignes: LigneAn
     let valeur: unknown = undefined;
     if (base && !feuilles.has(parametre)) l.erreur('parametre', 'erreurs.parametrage.parametreInconnu', { parametre });
     else if (texte(brut) !== null) {
-      if (typeof ancien === 'string') valeur = texte(brut);
+      if (typeof types.get(parametre) === 'string') valeur = texte(brut);
       else if (typeof brut === 'number') valeur = brut;
       else
         try {

@@ -223,7 +223,7 @@ stop
 
 | N° | Étape | Profil | Écran | Fonction | État après | Bloquant |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | L'enseignant remet la fiche de notes de TD signée (il ne saisit rien, `saisieTdParEnseignant = false`) | ENS (hors application) | — | — | — | — |
+| 1 | L'enseignant remplit à la main la fiche de notation imprimée depuis l'application (par lui ou par l'OSE), la signe et la remet (il ne saisit rien, `saisieTdParEnseignant = false`) | ENS, OSE | É-09 | F-19 | — | — |
 | 2 | Saisir les notes, nominatives (pas d'anonymat pour les TD), ou importer le fichier Excel | OSE | É-09 | F-16, F-17 | Saisies | Bornes 0 à 20 ; étudiant inscrit à la matière |
 | 3 | Imprimer la liste et la pointer contre la fiche de l'enseignant | OSE | É-09 | F-19 | — | — |
 | 4 | Valider les notes de TD de la matière | RE (V) | É-09 | F-18 | Validées | Toutes les lignes saisies ou « absent » ; aucune note finale calculée sans TD validés |

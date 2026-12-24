@@ -39,6 +39,10 @@ export const ListeMatieresTdRequeteSchema = z.object({
 });
 export type ListeMatieresTdRequete = z.infer<typeof ListeMatieresTdRequeteSchema>;
 
+// GET /matieres/{id}/notes-td/fiche : fiche de notation à remplir à la main, dans la langue demandée.
+export const FicheNotationRequeteSchema = z.object({ langue: z.enum(['fr', 'en']).optional() });
+export type FicheNotationRequete = z.infer<typeof FicheNotationRequeteSchema>;
+
 const trace = z.object({ le: z.string(), par: z.string().nullable() });
 const note = z.string().nullable();
 

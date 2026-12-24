@@ -90,7 +90,7 @@ Les fonctions sont regroupées par module. La colonne « Acteurs » donne les pr
 | F-16 | Saisir les notes de TD | Saisir dans l'application les notes de TD (présence et participation /8, contrôle continu /12, ou contrôle continu seul /20) ; saisie par la cellule informatique (réponse Q13) ; correction par nouvelle version motivée | OSE (E), ENS (E) | M | 1 |
 | F-17 | Importer les notes de TD depuis Excel | Produire pour chaque matière le fichier Excel de notes de TD pré-rempli (modèle proposé par la FSEG : matricule, noms, niveau, spécialité, matière, PP/8, CC/12, TD/20) et l'importer, avec contrôles et rapport d'erreurs (RG-51) | OSE (E) | C | 1 |
 | F-18 | Valider les notes de TD | Le responsable des examens valide les notes d'une matière ; après validation, toute modification est tracée et motivée | RE (V) | M | 1 |
-| F-19 | Imprimer les notes de TD | Liste par matière, imprimée à la fin de chaque saisie (RG-53), pour vérification et signature de l'enseignant | OSE (E) | M | 1 |
+| F-19 | Imprimer les notes de TD | Liste par matière, imprimée à la fin de chaque saisie (RG-53), pour vérification et signature de l'enseignant ; fiche de notation vide à remplir à la main avant la saisie (OSE, ENS pour ses matières) | OSE (E) | M | 1 |
 
 ## Exigences fonctionnelles du module M6 — Examens : en-têtes, notes et anonymat
 

@@ -5,6 +5,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import ExcelJS from 'exceljs';
 import request from 'supertest';
 import type { PrismaClient } from '../../src/generated/prisma/client.js';
+import { chromiumDisponible, NavigateurPdf, type OptionsImpression } from '../../src/editions/navigateur.js';
 import { demarrerApplicationTest } from './application-test.js';
 import { clientAdmin, connecter, preparerCompte } from './comptes-test.js';
 import { creerJeuExamen, type JeuExamen } from './examens-fixture.js';
@@ -13,6 +14,8 @@ let app: NestExpressApplication;
 let db: PrismaClient;
 let jeu: JeuExamen;
 const c: Record<string, string> = {};
+let html = ''; // dernier document imprimé (fiche de notation)
+const AVEC_CHROMIUM = chromiumDisponible();
 const http = () => request(app.getHttpServer());
 const api = (chemin: string) => `/api/v1${chemin}`;
 // osere : cumul OSE + RE (AGENT_CISI, EQUIPE_REDUITE), qui saisit (F-16 E) et valide (F-18 V) — quatre yeux.
@@ -38,6 +41,12 @@ const td = (m: string) => `/matieres/${m}/notes-td`;
 beforeAll(async () => {
   db = clientAdmin();
   app = await demarrerApplicationTest({ CONNEXIONS_PAR_MINUTE_ET_IP: '10000' });
+  const navigateur = app.get(NavigateurPdf);
+  const imprimer = navigateur.imprimer.bind(navigateur);
+  navigateur.imprimer = async (h: string, o: OptionsImpression) => {
+    html = h;
+    return AVEC_CHROMIUM ? imprimer(h, o) : Buffer.from('%PDF-1.4 essai');
+  };
   const ids: Record<string, string> = {};
   for (const [nom, profils] of Object.entries(COMPTES)) {
     ids[nom] = await preparerCompte(db, `td.${nom}`, { profils });
@@ -187,6 +196,38 @@ describe('É-09 grille des notes de TD', () => {
     const r = await get(td(mat.MB3), 'ose').expect(422);
     expect(r.body.message).toBe("Cette matière n'a pas de TD.");
     await get(td('00000000-0000-4000-8000-000000000000'), 'ose').expect(404);
+  });
+});
+
+describe('É-09 fiche de notation à remplir (F-19 L)', () => {
+  it('OSE et l’enseignant de la matière l’impriment ; autre matière et OSN refusés', async () => {
+    const r = await get(`${td(mat.MA1)}/fiche?langue=fr`, 'ose')
+      .buffer(true)
+      .expect(200);
+    expect(r.headers['content-type']).toContain('application/pdf');
+    expect(r.headers['content-disposition']).toContain('fiche-notation-td-MA1.pdf');
+    await get(`${td(mat.MA1)}/fiche`, 'ens').expect(200);
+    await get(`${td(mat.MCOM3)}/fiche`, 'ens').expect(403);
+    await get(`${td(mat.MA1)}/fiche`, 'osn').expect(403);
+    await get(`${td(mat.MB3)}/fiche`, 'ose').expect(422);
+  });
+
+  it('étudiants de la grille, barème, cases vides même avec des notes saisies ; aucun document enregistré', async () => {
+    const avant = await db.documentEdite.count({ where: { parametres: { path: ['matiere'], equals: mat.MA1 } } });
+    const g = (await get(td(mat.MA1), 'ose').expect(200)).body;
+    expect(g.compteurs.saisis).toBeGreaterThan(0);
+    await get(`${td(mat.MA1)}/fiche?langue=fr`, 'ose').expect(200);
+    for (const l of g.lignes) expect(html).toContain(l.matricule);
+    expect(html).toContain('Présence et participation /8');
+    expect(html).toContain('Contrôle continu /12');
+    expect(html).toContain('Total TD /20');
+    const cases = [...html.matchAll(/<td class="[^"]*emargement[^"]*">([^<]*)<\/td>/g)].map((x) => x[1]!.trim());
+    expect(cases).toEqual(Array(g.lignes.length * 3).fill(''));
+    expect(await db.documentEdite.count({ where: { parametres: { path: ['matiere'], equals: mat.MA1 } } })).toBe(avant);
+    // TD sans présences (CC_SEUL) : une seule colonne sur 20 ; langue anglaise.
+    await get(`${td(mat.MCOM3)}/fiche?langue=en`, 'ose').expect(200);
+    expect(html).toContain('Continuous assessment /20');
+    expect(html).not.toContain('Attendance and participation');
   });
 });
 

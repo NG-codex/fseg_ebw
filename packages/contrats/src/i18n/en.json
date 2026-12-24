@@ -398,7 +398,8 @@
       "nonTerminee": "First finish data entry and print the list of tutorial marks.",
       "aucunEtudiant": "No student is enrolled in this course.",
       "anneeCloturee": "Academic year {{annee}} is closed: tutorial marks can no longer be changed.",
-      "matiereRequise": "Choose the course of the tutorial marks."
+      "matiereRequise": "Choose the course of the tutorial marks.",
+      "ficheSansEtudiant": "No student takes this course yet: the marking sheet would be empty. Generate the students' programmes first."
     },
     "resultats": {
       "sansJeuRegles": "No validated rule set is in force for this year: have the assessment rules validated before the calculation.",
@@ -1158,6 +1159,18 @@
         "NORMALE": "Normal session",
         "RATTRAPAGE": "Resit session"
       }
+    },
+    "ficheNotationTd": {
+      "titre": "Tutorial marking sheet",
+      "type": "Tutorial marking sheet",
+      "consigne": "To be filled in by hand by the lecturer",
+      "colonnes": {
+        "presence": "Attendance and participation /{{max}}",
+        "controleContinu": "Continuous assessment /{{max}}",
+        "total": "Tutorial total /{{max}}"
+      },
+      "remise": "Handed in by the lecturer (date and signature)",
+      "reception": "Received by the data entry operator (date and signature)"
     }
   },
   "notesTd": {
@@ -3738,7 +3751,8 @@
       "imprimer": "Print",
       "enregistrer": "Save",
       "valider": "Validate tutorial marks",
-      "terminer": "Finish entry"
+      "terminer": "Finish entry",
+      "fiche": "Print the blank marking sheet"
     },
     "attente": {
       "titre": "Choose a course",
@@ -3800,7 +3814,8 @@
       "validee": "Tutorial marks validated.",
       "terminee": "Entry finished: the tutorial mark list has been generated. Next step: the head of examinations validates the tutorial marks.",
       "listeTelechargee": "TD marks list downloaded.",
-      "listeEnPreparation": "The list is being prepared: it will be available in the editions centre."
+      "listeEnPreparation": "The list is being prepared: it will be available in the editions centre.",
+      "ficheTelechargee": "Marking sheet downloaded: the lecturer fills it in by hand, then the marks are entered here."
     },
     "aria": {
       "synthese": "Entry summary",

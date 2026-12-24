@@ -13,6 +13,13 @@ Format d'une entrée :
 - Décision : DA-xx (si une décision d'architecture est prise ou modifiée).
 ```
 
+## 2026-12-24 - Fiche de notation des TD à remplir à la main (I2-03 ; É-09 ; F-19 ; RG-19, RG-20, RG-40, RG-53)
+- Quoi : bouton « Imprimer la fiche à remplir » dans É-09 et route `GET /matieres/{id}/notes-td/fiche?langue=` (F-19 L ; ENS : ses matières). PDF avec l'en-tête de l'établissement, les étudiants de la grille, le barème du jeu de règles dans l'en-tête des colonnes (une seule colonne en `CC_SEUL`), des cases toujours vides et deux zones de remise (enseignant, opérateur de saisie). Tests de la route (droits, périmètre, cases vides) et de l'écran.
+- Pourquoi : demande de l'utilisateur du 24/12/2026 : l'enseignant remplit la fiche sur papier et la remet à l'opérateur de saisie. Imprimer la liste de contrôle avant la saisie donnait des lignes trop basses, sans barème, et comptait comme une première impression.
+- Écarts : la fiche n'est ni conservée au centre des éditions ni comptée dans les réimpressions de RG-53 ; elle ne contient aucune note. Refusée quand aucun étudiant ne suit la matière.
+- Sections du dossier mises à jour : § 8 (route), § 10 (éditions) ; partie 70 ; fiche É-09 ; processus des notes de TD du cahier d'analyse, F-19.
+- Décision : aucune (même impression directe que DA-78).
+
 ## 2026-12-24 - Affectations par fichier : l'enseignant relié à son compte (I1-06b, I1-13 ; É-27, É-19 ; F-49, F-67, F-71 ; RG-40, RG-45)
 - Quoi : la feuille Enseignants du classeur de paramétrage reçoit une dernière colonne facultative « Compte de connexion (identifiant) » : elle relie l'enseignant à un compte existant. Compte inconnu, ou déjà relié à un autre enseignant (en base ou dans le fichier) : ligne en erreur. Le modèle pré-rempli donne le compte relié ; un classeur téléchargé avant cet ajout reste accepté sans la colonne. Test de bout en bout : import, validation par le responsable de la faculté, affectation visible par l'enseignant.
 - Pourquoi : demande de l'utilisateur du 24/12/2026 (les imports prennent en compte les affectations). Les affectations s'importaient déjà, mais un enseignant importé n'avait pas de compte relié : il ne voyait aucune de ses matières (RG-40).

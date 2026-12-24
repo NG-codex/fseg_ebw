@@ -398,7 +398,8 @@
       "nonTerminee": "Terminez d'abord la saisie et imprimez la liste des notes de TD.",
       "aucunEtudiant": "Aucun étudiant n'est inscrit à cette matière.",
       "anneeCloturee": "L'année {{annee}} est clôturée : les notes de TD ne se modifient plus.",
-      "matiereRequise": "Choisissez la matière des notes de TD."
+      "matiereRequise": "Choisissez la matière des notes de TD.",
+      "ficheSansEtudiant": "Aucun étudiant ne suit encore cette matière : la fiche de notation serait vide. Générez d'abord les programmes des étudiants."
     },
     "resultats": {
       "sansJeuRegles": "Aucun jeu de règles validé n'est en vigueur pour cette année : faites valider les règles d'évaluation avant le calcul.",
@@ -1158,6 +1159,18 @@
         "NORMALE": "Session normale",
         "RATTRAPAGE": "Session de rattrapage"
       }
+    },
+    "ficheNotationTd": {
+      "titre": "Fiche de notation des travaux dirigés",
+      "type": "Fiche de notation des TD",
+      "consigne": "À remplir à la main par l'enseignant",
+      "colonnes": {
+        "presence": "Présence et participation /{{max}}",
+        "controleContinu": "Contrôle continu /{{max}}",
+        "total": "Total TD /{{max}}"
+      },
+      "remise": "Remis par l'enseignant (date et signature)",
+      "reception": "Reçu par l'opérateur de saisie (date et signature)"
     }
   },
   "notesTd": {
@@ -3738,7 +3751,8 @@
       "imprimer": "Imprimer",
       "enregistrer": "Enregistrer",
       "valider": "Valider les notes de TD",
-      "terminer": "Terminer la saisie"
+      "terminer": "Terminer la saisie",
+      "fiche": "Imprimer la fiche à remplir"
     },
     "attente": {
       "titre": "Choisissez une matière",
@@ -3800,7 +3814,8 @@
       "validee": "Notes de TD validées.",
       "terminee": "Saisie terminée : la liste des notes de TD a été générée. Prochaine étape : le responsable des examens valide les notes de TD.",
       "listeTelechargee": "Liste des notes de TD téléchargée.",
-      "listeEnPreparation": "La liste est en préparation : elle sera disponible dans le centre des éditions."
+      "listeEnPreparation": "La liste est en préparation : elle sera disponible dans le centre des éditions.",
+      "ficheTelechargee": "Fiche de notation téléchargée : l'enseignant la remplit à la main, puis les notes se saisissent ici."
     },
     "aria": {
       "synthese": "Synthèse de saisie",

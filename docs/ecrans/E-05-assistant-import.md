@@ -64,6 +64,7 @@ Aide de l'écran : un gros fichier s'importe en une seule transaction ; pendant 
 7. Dépôt pour une année sans règles validées → refus avec un message clair, aucun import vide dans l'historique.
 8. Un PV recopié (V et NV) pour un passage conditionnel crée ses acquis et ses dettes en une fois ; le responsable des examens les valide.
 9. Un étudiant qui doit 25 000 FCFA sur une année antérieure voit cet arriéré sur sa situation après l'import ; un reçu ordinaire le solde.
+10. Le fichier d'une année antérieure déposé après celui de l'année en cours ajoute l'inscription et les paiements passés ; région, département, baccalauréat et téléphone ne remplissent que les cases vides (24/12/2026).
 
 ## Réalisation de l'interface (12/12/2026)
 

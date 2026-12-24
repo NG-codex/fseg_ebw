@@ -5,12 +5,17 @@ import {
   GenerationProgrammesSchema,
   ListeParcoursRequeteSchema,
   ListeParcoursSchema,
+  PvAcquisSchema,
+  PvAValiderSchema,
   RetraitLigneSchema,
 } from './programme.js';
 
 describe('programme et acquis (É-22)', () => {
-  it('génération : une formation ou une année', () => {
+  it('génération : une formation, une année ou un niveau de l’année', () => {
     expect(GenerationProgrammesSchema.safeParse({}).success).toBe(false);
+    const id = '00000000-0000-4000-8000-000000000000';
+    expect(GenerationProgrammesSchema.safeParse({ niveau: id }).success).toBe(false);
+    expect(GenerationProgrammesSchema.safeParse({ annee: id, niveau: id }).success).toBe(true);
     expect(GenerationProgrammesSchema.safeParse({ annee: '00000000-0000-4000-8000-000000000000' }).success).toBe(true);
   });
 
@@ -30,6 +35,17 @@ describe('programme et acquis (É-22)', () => {
     expect(AcquisCreationSchema.parse(a)).toMatchObject({ code: 'ECO101', noteFinale: '12.5' });
     expect(AcquisCreationSchema.safeParse({ ...a, noteFinale: '21' }).success).toBe(false);
     expect(AcquisCreationSchema.safeParse({ ...a, anneeLibelle: '2024' }).success).toBe(false);
+  });
+
+  it('validation groupée des acquis : année et référence du PV exigées', () => {
+    expect(PvAcquisSchema.safeParse({ anneeLibelle: '2024-2025', referencePv: ' PV-1 ' }).data).toEqual({
+      anneeLibelle: '2024-2025',
+      referencePv: 'PV-1',
+    });
+    expect(PvAcquisSchema.safeParse({ anneeLibelle: '2024-2025', referencePv: ' ' }).success).toBe(false);
+    expect(
+      PvAValiderSchema.safeParse({ anneeLibelle: '2024-2025', referencePv: 'PV-1', acquis: 3, etudiants: 1 }).success,
+    ).toBe(true);
   });
 
   it('liste par niveau : niveau par code ou identifiant, année facultative ; aucune note dans la réponse', () => {

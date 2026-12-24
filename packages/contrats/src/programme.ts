@@ -8,8 +8,12 @@ const ERR = 'erreurs.programme';
 
 // POST /programmes/generer : génération groupée pour une formation, ou pour toutes les formations d'une année.
 export const GenerationProgrammesSchema = z
-  .object({ annee: z.string().uuid().optional(), formation: z.string().uuid().optional() })
-  .refine((g) => g.annee !== undefined || g.formation !== undefined, {
+  .object({
+    annee: z.string().uuid().optional(),
+    niveau: z.string().uuid().optional(), // un niveau de l'année (É-22) ; demande `annee`
+    formation: z.string().uuid().optional(),
+  })
+  .refine((g) => g.annee !== undefined || (g.formation !== undefined && g.niveau === undefined), {
     message: `${ERR}.perimetreRequis`,
     path: ['formation'],
   });
@@ -123,6 +127,20 @@ export const AcquisSchema = z.object({
   creeLe: z.string(),
 });
 export type Acquis = z.infer<typeof AcquisSchema>;
+
+// Validation groupée par PV (É-22, F-59) : les acquis historiques en attente portant la même référence de PV et la
+// même année ; le responsable des examens compare au PV papier, puis valide le PV en une fois.
+export const PvAcquisSchema = z.object({
+  anneeLibelle: z.string().trim().min(1).max(20),
+  referencePv: z.string().trim().min(1, `${ERR}.referencePv`).max(80, `${ERR}.referencePv`),
+});
+export type PvAcquis = z.infer<typeof PvAcquisSchema>;
+
+export const PvAValiderSchema = PvAcquisSchema.extend({
+  acquis: z.number().int(),
+  etudiants: z.number().int(),
+});
+export type PvAValider = z.infer<typeof PvAValiderSchema>;
 
 // ─── Liste par niveau (É-22, `/parcours?niveau=`, F-58 L) ───
 

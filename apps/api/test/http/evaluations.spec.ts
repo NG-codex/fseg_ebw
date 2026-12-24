@@ -81,8 +81,13 @@ describe('I1-12 programme de l’inscription (RG-19)', () => {
   it('génération groupée par année : lignes COURANTE de chaque matière de la formation', async () => {
     await post('/programmes/generer', 'gs', {}).expect(400);
     await post('/programmes/generer', 'osn', { annee: jeu.anneeId }).expect(403);
+    // Un niveau de l'année (É-22) : seules les inscriptions de ce niveau ; un niveau sans son année est refusé.
+    const l3 = await db.formation.findUniqueOrThrow({ where: { id: jeu.formationL3 } });
+    await post('/programmes/generer', 'gs', { niveau: l3.niveauId }).expect(400);
+    const niveau = await post('/programmes/generer', 'gs', { annee: jeu.anneeId, niveau: l3.niveauId }).expect(200);
+    expect(niveau.body).toEqual({ inscriptions: 2, lignesCreees: 2 * 2, programmesValidesIgnores: 0 });
     const r = await post('/programmes/generer', 'gs', { annee: jeu.anneeId }).expect(200);
-    expect(r.body).toEqual({ inscriptions: 7, lignesCreees: 5 * 3 + 2 * 2, programmesValidesIgnores: 0 });
+    expect(r.body).toEqual({ inscriptions: 5, lignesCreees: 5 * 3, programmesValidesIgnores: 0 });
     // Idempotente : une seconde génération ne crée rien.
     expect(
       (await post('/programmes/generer', 'gs', { formation: jeu.formationL3 }).expect(200)).body.lignesCreees,

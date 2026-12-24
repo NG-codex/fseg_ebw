@@ -6,6 +6,7 @@ import {
   AjoutDetteSchema,
   GenerationProgrammesSchema,
   MotifObligatoireSchema,
+  PvAcquisSchema,
   RetraitLigneSchema,
   type Acquis,
   type AcquisCreation,
@@ -13,6 +14,8 @@ import {
   type BilanGeneration,
   type GenerationProgrammes,
   type Programme,
+  type PvAcquis,
+  type PvAValider,
   type RetraitLigne,
   type z,
 } from '@fseg/contrats';
@@ -96,6 +99,19 @@ export class ProgrammeController {
     @Body(corps(AcquisCreationSchema)) d: AcquisCreation,
   ): Promise<Acquis> {
     return this.acquis.creer(id, d);
+  }
+
+  @Get('acquis/a-valider')
+  @Droit('F-59', 'L')
+  acquisAValider(): Promise<PvAValider[]> {
+    return this.acquis.aValider();
+  }
+
+  @Post('acquis/valider')
+  @Droit('F-59', 'V')
+  @HttpCode(200)
+  validerPvAcquis(@Body(corps(PvAcquisSchema)) d: PvAcquis): Promise<PvAValider> {
+    return this.acquis.validerPv(d);
   }
 
   @Post('acquis/:id/valider')

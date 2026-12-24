@@ -65,6 +65,9 @@ function render(droits: Moi['droits'] = { 'F-58': ['L'], 'F-01': ['L'] }, url = 
   const calls = mockApi({
     'GET /moi': testMoi(droits),
     'GET /annees': [ANNEE],
+    'POST /programmes/generer': { inscriptions: 40, lignesCreees: 480, programmesValidesIgnores: 1 },
+    'GET /acquis/a-valider': [{ anneeLibelle: '2025-2026', referencePv: 'PV-L1-SEG', acquis: 12, etudiants: 4 }],
+    'POST /acquis/valider': { anneeLibelle: '2025-2026', referencePv: 'PV-L1-SEG', acquis: 12, etudiants: 4 },
     'GET /parcours': (_b: unknown, u: URL) => liste(u.searchParams.get('niveau') === 'L2' ? NIVEAUX[1]! : NIVEAUX[0]!),
   });
   renderWithProviders(<PageListeParcours />, { url, pattern: '/parcours' });
@@ -117,5 +120,32 @@ describe('É-22 list by level (/parcours)', () => {
     const appel = calls.mock.calls.map(([u]) => String(u)).find((u) => u.includes('/parcours/impression'))!;
     expect(appel).toContain('niveau=L1');
     expect(appel).toContain('langue=fr');
+  });
+
+  cas('generates the programmes of the level in one call, only with F-58 E', async () => {
+    const calls = render({ 'F-58': ['L', 'E'], 'F-01': ['L'] });
+    fireEvent.click(await screen.findByRole('button', { name: 'Générer les programmes du niveau' }));
+    const trouver = () => calls.mock.calls.find(([u]) => String(u).includes('/programmes/generer'));
+    await waitFor(() => expect(trouver()).toBeDefined());
+    const appel = trouver()!;
+    expect(JSON.parse(String(appel[1]?.body))).toEqual({ annee: ANNEE.id, niveau: NIVEAUX[0]!.id });
+  });
+
+  cas('validates the imported credits of one PV after a confirmation (F-59 V)', async () => {
+    const calls = render({ 'F-58': ['L'], 'F-59': ['V'], 'F-01': ['L'] });
+    fireEvent.click(await screen.findByRole('button', { name: 'Valider le PV PV-L1-SEG' }));
+    const dialogue = await screen.findByRole('dialog');
+    expect(within(dialogue).getByText(/12 acquis de 4 étudiant/)).toBeInTheDocument();
+    fireEvent.click(within(dialogue).getByRole('button', { name: 'Valider ce PV' }));
+    const trouver = () => calls.mock.calls.find(([u]) => String(u).endsWith('/acquis/valider'));
+    await waitFor(() => expect(trouver()).toBeDefined());
+    expect(JSON.parse(String(trouver()![1]?.body))).toEqual({ anneeLibelle: '2025-2026', referencePv: 'PV-L1-SEG' });
+  });
+
+  cas('hides the generation without F-58 E, and the credits to validate without F-59 V', async () => {
+    render();
+    await screen.findByRole('button', { name: 'Imprimer la liste du niveau' });
+    expect(screen.queryByRole('button', { name: 'Générer les programmes du niveau' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Acquis importés à valider')).not.toBeInTheDocument();
   });
 });

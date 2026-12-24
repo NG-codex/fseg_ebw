@@ -424,8 +424,13 @@ export class ParametrageFichierService {
     if (!/\.xlsx$/i.test(fichier.originalname))
       throw erreurs.regleMetier('erreurs.parametrage.structure', undefined, 'fichier');
     const lu = await lireClasseurParametrage(fichier.buffer);
-    const annee = await this.prisma.client.anneeAcademique.findUnique({ where: { id: lu.anneeId } });
-    if (!annee) throw erreurs.regleMetier('erreurs.parametrage.anneeInconnue', undefined, 'fichier');
+    // Identifiant inconnu (classeur préparé sur une autre installation) : l'année de même libellé, montrée par l'aperçu.
+    const { anneeAcademique } = this.prisma.client;
+    const annee =
+      (await anneeAcademique.findUnique({ where: { id: lu.anneeId } })) ??
+      (await anneeAcademique.findUnique({ where: { libelle: lu.anneeLibelle } }));
+    if (!annee)
+      throw erreurs.regleMetier('erreurs.parametrage.anneeInconnue', { annee: lu.anneeLibelle || '?' }, 'fichier');
     this.annees.exigerModifiable(annee);
     const analyse = analyser(
       lu.versionModele,

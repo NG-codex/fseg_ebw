@@ -832,6 +832,16 @@ export class ImportsService {
     if (!jeu) throw erreurs.regleMetier('erreurs.autorisations.sansJeuRegles');
     const formations = await this.formationsParCle(db, annee.id);
     const etudiants = new Map<string, ContexteEtudiants['etudiants'] extends Map<string, infer V> ? V : never>();
+    // Reprise d'une année antérieure : la fiche de ces étudiants vient d'une année plus récente.
+    const plusRecents = new Set(
+      (
+        await db.inscription.findMany({
+          where: { anneeLibelle: { gt: annee.libelle } },
+          distinct: ['etudiantId'],
+          select: { etudiantId: true },
+        })
+      ).map((i) => i.etudiantId),
+    );
     for (const e of await db.etudiant.findMany({
       include: {
         inscriptions: {
@@ -855,6 +865,7 @@ export class ImportsService {
         anneeBac: e.anneeBac,
         mentionBac: e.mentionBac,
         telephone: e.telephone,
+        anneePosterieure: plusRecents.has(e.id),
         inscription: i
           ? {
               id: i.id,

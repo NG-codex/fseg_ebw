@@ -315,6 +315,7 @@ export interface LigneLue {
 export interface ClasseurLu {
   versionModele: string;
   anneeId: string;
+  anneeLibelle: string;
   feuilles: Map<FeuilleParametrage, LigneLue[]>;
 }
 
@@ -337,6 +338,7 @@ export async function lireClasseurParametrage(contenu: Buffer): Promise<Classeur
   const lisezMoi = wb.getWorksheet(FEUILLE_LISEZ_MOI);
   const versionModele = String(valeurCellule(lisezMoi?.getCell('B2').value ?? null) ?? '');
   const anneeId = String(valeurCellule(lisezMoi?.getCell('B4').value ?? null) ?? '');
+  const anneeLibelle = String(valeurCellule(lisezMoi?.getCell('B3').value ?? null) ?? '').trim();
   if (!lisezMoi || versionModele !== VERSION_MODELE || !anneeId) throw refus();
 
   const feuilles = new Map<FeuilleParametrage, LigneLue[]>();
@@ -372,7 +374,7 @@ export async function lireClasseurParametrage(contenu: Buffer): Promise<Classeur
     });
     feuilles.set(d.feuille, lignes);
   }
-  return { versionModele, anneeId, feuilles };
+  return { versionModele, anneeId, anneeLibelle, feuilles };
 }
 
 // Rapport (É-27 « Télécharger le rapport ») : le classeur d'origine avec la colonne « Résultat de l'analyse ».

@@ -411,7 +411,7 @@
     "parametrage": {
       "structure": "Ce fichier n'a pas la structure du modèle de paramétrage. Téléchargez un modèle neuf depuis cet écran.",
       "feuilleInconnue": "Feuille inconnue : choisissez parmi ETABLISSEMENT, SIGNATAIRES, ANNEE, CYCLES, NIVEAUX, FILIERES, SPECIALITES, FORMATIONS, UE, MATIERES, REGLES, ENSEIGNANTS, SALLES, AFFECTATIONS, COMPTES.",
-      "anneeInconnue": "L'année du fichier n'existe pas dans l'application.",
+      "anneeInconnue": "L'année {{annee}} du fichier n'existe pas dans l'application : créez-la d'abord (Années et maquettes), puis déposez de nouveau le fichier.",
       "obligatoire": "La colonne « {{colonne}} » est obligatoire.",
       "doublon": "La clé {{cle}} figure déjà à la ligne {{premiere}}.",
       "formationInconnue": "La formation {{formation}} n'existe ni dans l'année ni dans la feuille Formations.",
@@ -3379,6 +3379,10 @@
       "niveaux": "Niveaux de l'année",
       "aucunNiveau": "Aucune formation n'est ouverte dans l'année choisie.",
       "imprimer": "Imprimer la liste du niveau",
+      "generer": "Générer les programmes du niveau",
+      "generes_one": "{{count}} programme généré ou complété.",
+      "generes_other": "{{count}} programmes générés ou complétés.",
+      "dejaGeneres": "Aucun programme à compléter à ce niveau : les programmes à valider ont été recalculés avec les acquis validés.",
       "effectif_one": "{{count}} étudiant",
       "effectif_other": "{{count}} étudiants",
       "effectifLimites_one": "{{count}} étudiant · limite des dettes : {{ue}} UE, {{credits}} crédits",
@@ -3574,6 +3578,25 @@
       "succes": "Programme de {{nom}} validé.",
       "credits": "Crédits invalides : nombre avec 2 décimales au plus (ex. 3 ou 2,5).",
       "annee": "Année invalide : format AAAA-AAAA (ex. 2023-2024)."
+    },
+    "aValider": {
+      "titre": "Acquis importés à valider",
+      "aide": "Comparez avec le PV papier, puis validez le PV en une fois.",
+      "effectif_one": "{{count}} PV en attente",
+      "effectif_other": "{{count}} PV en attente",
+      "colonnes": {
+        "annee": "Année",
+        "pv": "Référence du PV",
+        "etudiants": "Étudiants",
+        "acquis": "Acquis",
+        "action": "Action"
+      },
+      "valider": "Valider ce PV",
+      "validerPv": "Valider le PV {{pv}}",
+      "confirmerTitre": "Valider les acquis du PV {{pv}} ?",
+      "confirmerTexte": "{{acquis}} acquis de {{etudiants}} étudiant(s) deviennent utilisables : un redoublant en est dispensé à la génération de son programme.",
+      "succes_one": "{{count}} acquis validé.",
+      "succes_other": "{{count}} acquis validés."
     }
   },
   "e25": {

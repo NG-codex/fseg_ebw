@@ -411,7 +411,7 @@
     "parametrage": {
       "structure": "This file does not have the structure of the set-up workbook. Download a new template from this screen.",
       "feuilleInconnue": "Unknown sheet: choose among ETABLISSEMENT, SIGNATAIRES, ANNEE, CYCLES, NIVEAUX, FILIERES, SPECIALITES, FORMATIONS, UE, MATIERES, REGLES, ENSEIGNANTS, SALLES, AFFECTATIONS, COMPTES.",
-      "anneeInconnue": "The file's academic year does not exist in the application.",
+      "anneeInconnue": "The file's academic year {{annee}} does not exist in the application: create it first (Years and curricula), then upload the file again.",
       "obligatoire": "Column \"{{colonne}}\" is mandatory.",
       "doublon": "Key {{cle}} already appears on row {{premiere}}.",
       "formationInconnue": "Programme {{formation}} exists neither in the year nor in the Formations sheet.",
@@ -3379,6 +3379,10 @@
       "niveaux": "Levels of the year",
       "aucunNiveau": "No programme is open in the selected year.",
       "imprimer": "Print the level list",
+      "generer": "Generate the programmes of the level",
+      "generes_one": "{{count}} programme generated or completed.",
+      "generes_other": "{{count}} programmes generated or completed.",
+      "dejaGeneres": "No programme to complete at this level: the programmes to validate were recalculated with the validated credits.",
       "effectif_one": "{{count}} student",
       "effectif_other": "{{count}} students",
       "effectifLimites_one": "{{count}} student · debt limit: {{ue}} units, {{credits}} credits",
@@ -3574,6 +3578,25 @@
       "succes": "Programme of {{nom}} validated.",
       "credits": "Invalid credits: number with at most 2 decimals (e.g. 3 or 2.5).",
       "annee": "Invalid year: format YYYY-YYYY (e.g. 2023-2024)."
+    },
+    "aValider": {
+      "titre": "Imported credits to validate",
+      "aide": "Compare with the paper report, then validate the report in one go.",
+      "effectif_one": "{{count}} report waiting",
+      "effectif_other": "{{count}} reports waiting",
+      "colonnes": {
+        "annee": "Year",
+        "pv": "Report reference",
+        "etudiants": "Students",
+        "acquis": "Credits earned",
+        "action": "Action"
+      },
+      "valider": "Validate this report",
+      "validerPv": "Validate report {{pv}}",
+      "confirmerTitre": "Validate the credits of report {{pv}}?",
+      "confirmerTexte": "{{acquis}} credits of {{etudiants}} student(s) become usable: a repeating student is exempted from them when the programme is generated.",
+      "succes_one": "{{count}} credit validated.",
+      "succes_other": "{{count}} credits validated."
     }
   },
   "e25": {

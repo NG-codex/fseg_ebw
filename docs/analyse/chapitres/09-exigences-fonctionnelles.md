@@ -80,7 +80,7 @@ Les fonctions sont regroupées par module. La colonne « Acteurs » donne les pr
 | ID | Fonction | Description et contrôles | Acteurs | Prio. | Phase |
 | --- | --- | --- | --- | --- | --- |
 | F-58 | Gérer le programme d'une inscription (reprises, dettes, dispenses) | Établir le programme de chaque inscription : matières de l'année, matières reprises (redoublants), matières dues d'un niveau inférieur, dispenses ; validé avant la composition | GS (E), RE (V) | M | 2 |
-| F-59 | Reprendre les acquis antérieurs (historique) | Reprendre les acquis antérieurs (matières et UE déjà validées avant la mise en service) et, sur le même fichier recopié du PV, les matières dues d'un passage conditionnel, validés par le responsable des examens | GS (E), RE (V) | M | 2 |
+| F-59 | Reprendre les acquis antérieurs (historique) | Reprendre les acquis antérieurs (matières et UE déjà validées avant la mise en service) et, sur le même fichier recopié du PV, les matières dues d'un passage conditionnel, validés PV par PV par le responsable des examens | GS (E), RE (V) | M | 2 |
 | F-60 | Consulter le parcours et les acquis d'un étudiant | Consulter le parcours d'un étudiant : acquis, matières à reprendre, années | — | M | 2 |
 
 ## Exigences fonctionnelles du module M5 — Notes de travaux dirigés

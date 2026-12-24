@@ -2,7 +2,7 @@
 // (repris d'un PV antérieur à l'application, référence du PV obligatoire), validation par le responsable des
 // examens avant tout usage, annulation motivée. Un acquis n'est jamais supprimé.
 import { Injectable } from '@nestjs/common';
-import type { Acquis, AcquisCreation } from '@fseg/contrats';
+import type { Acquis, AcquisCreation, PvAcquis, PvAValider } from '@fseg/contrats';
 import type { Prisma } from '../generated/prisma/client.js';
 import { AuditService } from '../audit/audit.service.js';
 import { contexteCourant } from '../commun/contexte.js';
@@ -27,7 +27,7 @@ export class AcquisService {
     private readonly habilitations: HabilitationsService,
   ) {}
 
-  private async vue(a: AcquisLu): Promise<Acquis> {
+  private async vue(a: AcquisLu, intitules?: Map<string, string>): Promise<Acquis> {
     const validePar = a.valideParId
       ? await this.prisma.client.utilisateur.findUnique({ where: { id: a.valideParId } })
       : null;
@@ -35,7 +35,7 @@ export class AcquisService {
       id: a.id,
       niveau: a.niveau,
       code: a.code,
-      intitule: a.matiere?.intitule ?? a.ue?.intitule ?? null,
+      intitule: a.matiere?.intitule ?? a.ue?.intitule ?? intitules?.get(`${a.niveau}|${a.code}`) ?? null,
       anneeLibelle: a.anneeLibelle,
       noteFinale: a.noteFinale?.toFixed(2) ?? null,
       noteTd: a.noteTd?.toFixed(2) ?? null,
@@ -82,7 +82,31 @@ export class AcquisService {
       include: { matiere: true, ue: true },
       orderBy: [{ anneeLibelle: 'asc' }, { niveau: 'asc' }, { code: 'asc' }],
     });
-    return Promise.all(acquis.map((a) => this.vue(a)));
+    const intitules = await this.intitules(acquis);
+    return Promise.all(acquis.map((a) => this.vue(a, intitules)));
+  }
+
+  // Un acquis historique ne porte que le code (stable d'une année à l'autre, RG-20) : son intitulé est celui de la
+  // maquette la plus récente qui a ce code.
+  private async intitules(acquis: AcquisLu[]): Promise<Map<string, string>> {
+    const codes = (niveau: 'UE' | 'MATIERE') => ({
+      code: { in: acquis.filter((a) => a.niveau === niveau && !a.matiere && !a.ue).map((a) => a.code) },
+    });
+    const { ue, matiere } = this.prisma.client;
+    const ues = await ue.findMany({
+      where: codes('UE'),
+      select: { code: true, intitule: true },
+      orderBy: { formation: { annee: { dateDebut: 'asc' } } },
+    });
+    const matieres = await matiere.findMany({
+      where: codes('MATIERE'),
+      select: { code: true, intitule: true },
+      orderBy: { ue: { formation: { annee: { dateDebut: 'asc' } } } },
+    });
+    return new Map([
+      ...ues.map((u) => [`UE|${u.code}`, u.intitule] as const),
+      ...matieres.map((m) => [`MATIERE|${m.code}`, m.intitule] as const),
+    ]);
   }
 
   // POST /etudiants/{id}/acquis (F-59 E) : acquis HISTORIQUE, sans effet avant la validation de RE.
@@ -140,6 +164,59 @@ export class AcquisService {
       });
     });
     return this.un(id);
+  }
+
+  // GET /acquis/a-valider (F-59 L) : acquis historiques en attente, regroupés par PV.
+  async aValider(): Promise<PvAValider[]> {
+    const lignes = await this.prisma.client.acquis.groupBy({
+      by: ['anneeLibelle', 'referencePv', 'etudiantId'],
+      where: { origine: 'HISTORIQUE', annule: false, valideParId: null, referencePv: { not: null } },
+      _count: { _all: true },
+      orderBy: [{ anneeLibelle: 'asc' }, { referencePv: 'asc' }],
+    });
+    const pvs = new Map<string, PvAValider>();
+    for (const l of lignes) {
+      const cle = `${l.anneeLibelle}|${l.referencePv}`;
+      const pv = pvs.get(cle) ?? {
+        anneeLibelle: l.anneeLibelle,
+        referencePv: l.referencePv!,
+        acquis: 0,
+        etudiants: 0,
+      };
+      pvs.set(cle, { ...pv, acquis: pv.acquis + l._count._all, etudiants: pv.etudiants + 1 });
+    }
+    return [...pvs.values()];
+  }
+
+  // POST /acquis/valider (F-59 V) : tous les acquis en attente d'un PV, en une transaction ; chacun est journalisé.
+  async validerPv(d: PvAcquis): Promise<PvAValider> {
+    return this.prisma.client.$transaction(
+      async (tx) => {
+        const enAttente = { origine: 'HISTORIQUE', annule: false, valideParId: null } as const;
+        const acquis = await tx.acquis.findMany({
+          where: { ...enAttente, anneeLibelle: d.anneeLibelle, referencePv: d.referencePv },
+          orderBy: { id: 'asc' },
+        });
+        if (!acquis.length) throw new ErreurApi(409, 'ETAT_INVALIDE', { cle: 'erreurs.acquis.nonValidable' });
+        // Quatre yeux (F-59) : un seul acquis saisi par ce compte suffit à refuser le PV.
+        this.habilitations.exigerAutreAuteur('F-59', [...new Set(acquis.map((a) => a.creeParId))]);
+        const n = await tx.acquis.updateMany({
+          where: { ...enAttente, id: { in: acquis.map((a) => a.id) } },
+          data: { valideParId: contexteCourant()!.utilisateurId! },
+        });
+        if (n.count !== acquis.length)
+          throw new ErreurApi(409, 'ETAT_INVALIDE', { cle: 'erreurs.acquis.nonValidable' });
+        for (const a of acquis)
+          await this.audit.ecrire(tx, {
+            action: 'ACQUIS_VALIDE',
+            objet: 'Acquis',
+            objetId: a.id,
+            nouvelleValeur: { code: a.code, referencePv: d.referencePv },
+          });
+        return { ...d, acquis: acquis.length, etudiants: new Set(acquis.map((a) => a.etudiantId)).size };
+      },
+      { timeout: 120_000, maxWait: 10_000 },
+    );
   }
 
   // POST /acquis/{id}/annuler (F-59 V, motif) : jamais de suppression (RG-26).

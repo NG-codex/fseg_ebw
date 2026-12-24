@@ -5,7 +5,7 @@
 | Rubrique | Valeur |
 | --- | --- |
 | Référence | CENADI/DEL/FSEG/CA/2026-01 |
-| Version | 0.32 – projet soumis à validation (document vivant) |
+| Version | 0.33 – projet soumis à validation (document vivant) |
 | Date | 10/12/2026 |
 | Norme | ISO/IEC/IEEE 29148:2018 (spécification des exigences du logiciel) |
 | Rédigé par | M. BOKENGUE Jeannot Constant, ingénieur système Linux et développeur ; YOUMBA, architecte logiciel – CENADI / DEL |
@@ -16,6 +16,7 @@
 
 | Version | Date | Auteur | Modifications |
 | --- | --- | --- | --- |
+| 0.33 | 24/12/2026 | Équipe de développement | Reprise du passé par import : matières dues et droits impayés (F-07, F-59, RG-22, RG-42 ; chapitres 9 et 10) |
 | 0.32 | 24/12/2026 | Équipe de développement | Identité de l'établissement : une demande de correction du responsable de la faculté renvoie en brouillon la version soumise (F-57, F-77, chapitre 9) |
 | 0.31 | 24/12/2026 | Équipe de développement | Import des étudiants avec le statut de l'inscription : nouveau, redoublant, passage conditionnel (F-07, chapitre 9) |
 | 0.30 | 24/12/2026 | Équipe de développement | Chaque document édité, PDF ou Excel, porte sa référence et son statut, provisoire ou définitif, en toutes lettres (ENF-14, chapitres 6, 9 et 11) |

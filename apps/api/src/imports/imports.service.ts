@@ -3,7 +3,8 @@
 // exécution en UNE transaction, journalisée, qui refait l'analyse sur l'état courant de la base : si elle ne
 // donne plus le même résultat que l'aperçu validé par l'utilisateur, rien n'est écrit (409, nouvelle analyse).
 // Types disponibles : ETUDIANTS (reprise, F-07), NOTES_TD (F-17, une matière par fichier, tout ou rien, RG-51),
-// ACQUIS_HISTORIQUES (F-59, acquis en attente de validation RE, RG-26) et PARAMETRAGE (classeur de paramétrage, F-71,
+// ACQUIS_HISTORIQUES (F-59, acquis en attente de validation RE, RG-26 ; dettes d'un PV, F-58, RG-22), ARRIERES (droits
+// impayés d'années antérieures, F-07, RG-42) et PARAMETRAGE (classeur de paramétrage, F-71,
 // É-27), confié à ParametrageFichierService. MAQUETTE (F-06) suivra.
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -21,10 +22,19 @@ import { CONFIG, type Config } from '../config/config.js';
 import { NotesTdService, type MatiereTdComplete } from '../notes-td/notes-td.service.js';
 import { AnneesService } from '../parametrage/annees.service.js';
 import { libelleFormation } from '../parcours/programme.regles.js';
-import { droitsPayes } from '../inscriptions/inscriptions.service.js';
+import { ProgrammeService } from '../parcours/programme.service.js';
+import { droitsPayes, InscriptionsService } from '../inscriptions/inscriptions.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { analyserLigneArriere, CHAMPS_ARRIERES, type ContexteArrieres, type LigneArriere } from './arrieres.js';
 import { analyserLigneAcquis, CHAMPS_ACQUIS, type ContexteAcquis, type LigneAcquis } from './acquis.js';
-import { type ChampAttendu, champsManquants, type Correspondance, proposerCorrespondance } from './correspondance.js';
+import {
+  type ChampAttendu,
+  champsManquants,
+  type Correspondance,
+  normaliser,
+  proposerCorrespondance,
+} from './correspondance.js';
+import type { ContexteDettes, InscriptionDette, MatiereDette } from './dettes.js';
 import {
   ALTERNATIVES_NOMS,
   analyserLigne,
@@ -32,6 +42,7 @@ import {
   cleFormation,
   type ContexteEtudiants,
   type LigneAnalysee,
+  type PaiementImporte,
 } from './etudiants.js';
 import { lireClasseur } from './lecture-fichier.js';
 import { ParametrageFichierService } from './parametrage/parametrage-fichier.service.js';
@@ -48,6 +59,7 @@ const FONCTION_PAR_TYPE: Record<TypeImportDisponible, string> = {
   ETUDIANTS: 'F-07',
   NOTES_TD: 'F-17',
   ACQUIS_HISTORIQUES: 'F-59',
+  ARRIERES: 'F-07', // reprise des données : crée des inscriptions et des reçus, comme ETUDIANTS
   PARAMETRAGE: 'F-71',
 };
 
@@ -56,11 +68,12 @@ const DEFINITIONS: Record<TypeImportDisponible, { champs: ChampAttendu[]; altern
   ETUDIANTS: { champs: CHAMPS_ETUDIANTS, alternatives: ALTERNATIVES_NOMS, cle: 'imports.etudiants' },
   NOTES_TD: { champs: CHAMPS_NOTES_TD, alternatives: ALTERNATIVES_NOTES_TD, cle: 'imports.notesTd' },
   ACQUIS_HISTORIQUES: { champs: CHAMPS_ACQUIS, alternatives: [], cle: 'imports.acquis' },
+  ARRIERES: { champs: CHAMPS_ARRIERES, alternatives: [], cle: 'imports.arrieres' },
   // Classeur de paramétrage : analysé feuille par feuille par ParametrageFichierService, sans colonnes attendues.
   PARAMETRAGE: { champs: [], alternatives: [], cle: 'imports.parametrage' }, // i18n:ignorer (préfixe de colonnes, aucune colonne)
 };
 
-type Ligne = LigneAnalysee | LigneNotesTd | LigneAcquis;
+type Ligne = LigneAnalysee | LigneNotesTd | LigneAcquis | LigneArriere;
 
 interface RapportLot {
   entetes: string[];
@@ -78,6 +91,17 @@ interface LotLu {
 
 type Tx = Prisma.TransactionClient;
 
+const LIGNES_AIDEES = 1000; // lignes du modèle qui portent les listes déroulantes
+
+// Les en-têtes de nos propres modèles, en français et en anglais, sont toujours reconnus, en plus des autres graphies.
+const champsReconnus = (type: TypeImportDisponible): ChampAttendu[] => {
+  const { champs, cle } = DEFINITIONS[type];
+  return champs.map((c) => ({
+    ...c,
+    alias: [...c.alias, ...(['FR', 'EN'] as const).map((l) => normaliser(traduire(`${cle}.colonnes.${c.champ}`, l)))],
+  }));
+};
+
 const matiereValidee = () => new ErreurApi(409, 'ETAT_INVALIDE', { cle: 'erreurs.notesTd.matiereValidee' });
 
 @Injectable()
@@ -89,6 +113,8 @@ export class ImportsService {
     private readonly habilitations: HabilitationsService,
     private readonly notesTd: NotesTdService,
     private readonly parametrage: ParametrageFichierService,
+    private readonly programmes: ProgrammeService,
+    private readonly inscriptions: InscriptionsService,
     @Inject(CONFIG) private readonly config: Config,
   ) {}
 
@@ -97,9 +123,13 @@ export class ImportsService {
     if (!(type in FONCTION_PAR_TYPE)) throw erreurs.regleMetier('erreurs.imports.typeIndisponible', { type }, 'type');
     const t = type as TypeImportDisponible;
     const fonction = FONCTION_PAR_TYPE[t];
+    this.exigerFonction(fonction, niveau);
+    return t;
+  }
+
+  private exigerFonction(fonction: string, niveau: 'E' | 'L'): void {
     if (!this.habilitations.autorise(contexteCourant()?.profils ?? [], fonction, niveau))
       throw erreurs.droitInsuffisant({ fonction, niveau });
-    return t;
   }
 
   typesPermis(): TypeImportDisponible[] {
@@ -151,7 +181,7 @@ export class ImportsService {
       JSON.stringify(memorisee.entetes) === JSON.stringify(classeur.entetes) &&
       memorisee.correspondance
         ? memorisee.correspondance
-        : proposerCorrespondance(classeur.entetes, DEFINITIONS[type].champs);
+        : proposerCorrespondance(classeur.entetes, champsReconnus(type));
 
     const empreinte = createHash('sha256').update(fichier.buffer).digest('hex');
     const lot = await this.prisma.client.lotImport.create({
@@ -270,7 +300,20 @@ export class ImportsService {
           }
         } else if (type === 'ACQUIS_HISTORIQUES') {
           // Acquis historiques (RG-26) : créés en attente de validation par RE, comme la saisie à l'écran (F-59 E).
-          for (const l of actuel.lignes as LigneAcquis[]) {
+          const lignesAcquis = actuel.lignes as LigneAcquis[];
+          if (lignesAcquis.some((l) => l.dette)) this.exigerFonction('F-58', 'E');
+          for (const l of lignesAcquis) {
+            if (l.dette)
+              await this.programmes.ecrireDette(
+                tx,
+                l.dette.inscriptionId,
+                {
+                  matiereId: l.dette.matiereId,
+                  motif: `Import ${lot.nomFichier} (${id})`,
+                  referencePv: l.dette.referencePv,
+                },
+                id,
+              );
             if (l.statut !== 'ACCEPTEE' || !l.acquis || !l.etudiantId) continue;
             const d = l.acquis;
             const cree = await tx.acquis.create({
@@ -294,6 +337,9 @@ export class ImportsService {
               nouvelleValeur: { etudiantId: l.etudiantId, ...d, lotImportId: id },
             });
           }
+        } else if (type === 'ARRIERES') {
+          for (const l of actuel.lignes as LigneArriere[])
+            if (l.statut === 'ACCEPTEE') await this.ecrireArriere(tx, l, auteurId, id);
         } else {
           let compteurs: Record<string, number> = {};
           for (const l of (actuel.lignes as LigneAnalysee[]).filter((x) => x.statut === 'ACCEPTEE')) {
@@ -364,20 +410,56 @@ export class ImportsService {
     return this.parametrage.rapportFichier(lot, langue);
   }
 
-  // Modèle à télécharger : vide (ETUDIANTS, ACQUIS_HISTORIQUES) ; pour NOTES_TD, fichier pré-rempli de la matière (RG-51).
+  // Modèle à télécharger : vide (ETUDIANTS, ACQUIS_HISTORIQUES, ARRIERES) ; pour NOTES_TD, fichier pré-rempli de la matière (RG-51).
   async modele(typeDemande: string, langue: Langue, matiereId?: string): Promise<Buffer> {
     const type = this.exigerDroit(typeDemande, 'L');
     if (type === 'NOTES_TD') {
       if (!matiereId) throw erreurs.validation({ champ: 'matiere', cle: 'erreurs.notesTd.matiereRequise' });
       return this.modeleNotesTd(matiereId, langue);
     }
-    const def = type === 'ACQUIS_HISTORIQUES' ? DEFINITIONS.ACQUIS_HISTORIQUES : DEFINITIONS.ETUDIANTS;
+    const def = type === 'PARAMETRAGE' ? DEFINITIONS.ETUDIANTS : DEFINITIONS[type];
     const classeur = new ExcelJS.Workbook();
     const feuille = classeur.addWorksheet(traduire(`${def.cle}.feuille`, langue));
     feuille.addRow(def.champs.map((c) => traduire(`${def.cle}.colonnes.${c.champ}`, langue)));
     feuille.getRow(1).font = { bold: true };
     feuille.columns.forEach((c) => (c.width = 18));
+    feuille.views = [{ state: 'frozen', ySplit: 1 }];
+    if (type === 'ACQUIS_HISTORIQUES' || type === 'ARRIERES') this.aideSaisie(classeur, feuille, type, langue);
     return Buffer.from(await classeur.xlsx.writeBuffer());
+  }
+
+  // Les PV et les registres antérieurs sont sur papier : le modèle se remplit à la main. Listes déroulantes pour les
+  // valeurs fixes, et une seconde feuille « Mode d'emploi » (l'import ne lit que la première).
+  private aideSaisie(
+    classeur: ExcelJS.Workbook,
+    feuille: ExcelJS.Worksheet,
+    type: 'ACQUIS_HISTORIQUES' | 'ARRIERES',
+    langue: Langue,
+  ): void {
+    const def = DEFINITIONS[type];
+    const listes: Record<string, string> =
+      type === 'ACQUIS_HISTORIQUES' ? { niveau: 'UE,MATIERE', resultat: 'V,NV' } : {};
+    for (const [champ, valeurs] of Object.entries(listes)) {
+      const colonne = def.champs.findIndex((c) => c.champ === champ) + 1;
+      for (let ligne = 2; ligne <= LIGNES_AIDEES; ligne++)
+        feuille.getCell(ligne, colonne).dataValidation = {
+          type: 'list',
+          allowBlank: true,
+          formulae: [`"${valeurs}"`],
+          showErrorMessage: true,
+        };
+    }
+    const aide = classeur.addWorksheet(traduire('imports.aide.feuille', langue));
+    aide.addRow([traduire('imports.aide.colonne', langue), traduire('imports.aide.remplir', langue)]);
+    aide.getRow(1).font = { bold: true };
+    for (const c of def.champs)
+      aide.addRow([
+        traduire(`${def.cle}.colonnes.${c.champ}`, langue) + (c.obligatoire ? ' *' : ''),
+        traduire(`${def.cle}.aide.${c.champ}`, langue),
+      ]);
+    aide.getColumn(1).width = 28;
+    aide.getColumn(2).width = 100;
+    aide.getColumn(2).alignment = { wrapText: true, vertical: 'top' };
   }
 
   // Rapport des rejets (É-05) : les cellules d'origine des lignes rejetées et leur motif, à corriger puis réimporter.
@@ -462,10 +544,18 @@ export class ImportsService {
       return { entetes: classeur.entetes, correspondance, manquants, lignes };
     }
     if (type === 'ACQUIS_HISTORIQUES') {
-      const ctx = await this.contexteAcquis(db);
+      const ctx = await this.contexteAcquis(db, annee);
       const dejaVus = new Map<string, number>();
       const lignes = classeur.lignes.map((l) =>
         analyserLigneAcquis(l.numero, l.cellules, correspondance, ctx, dejaVus),
+      );
+      return { entetes: classeur.entetes, correspondance, manquants, lignes };
+    }
+    if (type === 'ARRIERES') {
+      const ctx = await this.contexteArrieres(db, annee);
+      const dejaVus = { annees: new Map<string, number>(), recus: new Map<string, number>() };
+      const lignes = classeur.lignes.map((l) =>
+        analyserLigneArriere(l.numero, l.cellules, correspondance, ctx, dejaVus),
       );
       return { entetes: classeur.entetes, correspondance, manquants, lignes };
     }
@@ -476,7 +566,7 @@ export class ImportsService {
   }
 
   // Acquis historiques : étudiants par matricule et acquis non annulés déjà présents (un seul par niveau et code).
-  private async contexteAcquis(db: Tx): Promise<ContexteAcquis> {
+  private async contexteAcquis(db: Tx, annee: { id: string; libelle: string }): Promise<ContexteAcquis> {
     const etudiants = new Map(
       (await db.etudiant.findMany({ select: { id: true, matricule: true, noms: true, prenoms: true } })).map((e) => [
         e.matricule.toUpperCase(),
@@ -491,7 +581,154 @@ export class ImportsService {
         })
       ).map((x) => [`${x.etudiantId}|${x.niveau}|${x.code}`, x.anneeLibelle]),
     );
-    return { etudiants, existants };
+    const parametres = (await this.annees.jeuReglesEnVigueur(annee.id))?.parametres;
+    return {
+      etudiants,
+      existants,
+      dettes: await this.contexteDettes(db, annee, parametres?.dettes ?? null),
+      seuils: parametres?.seuilValidation ?? null,
+    };
+  }
+
+  // Dettes (RG-22) : inscriptions de l'année avec leur programme, matières des maquettes de l'année par code.
+  private async contexteDettes(
+    db: Tx,
+    annee: { id: string },
+    limites: ContexteDettes['limites'],
+  ): Promise<ContexteDettes> {
+    const matieres = new Map<string, MatiereDette[]>();
+    for (const m of await db.matiere.findMany({
+      where: { ue: { formation: { anneeId: annee.id } } },
+      include: { ue: { include: { formation: { include: { niveau: true } } } } },
+    })) {
+      const f = m.ue.formation;
+      const code = m.code.toUpperCase();
+      const vue: MatiereDette = {
+        id: m.id,
+        code,
+        ueId: m.ueId,
+        ueCode: m.ue.code.toUpperCase(),
+        credits: m.credits.toString(),
+        formationId: f.id,
+        cycleId: f.niveau.cycleId,
+        ordre: f.niveau.ordre,
+        filiereId: f.filiereId,
+        specialiteId: f.specialiteId,
+      };
+      matieres.set(code, [...(matieres.get(code) ?? []), vue]);
+    }
+    const inscriptions = new Map<string, InscriptionDette>();
+    for (const i of await db.inscription.findMany({
+      where: { formation: { anneeId: annee.id } },
+      include: { formation: { include: { niveau: true } }, programme: { include: { matiere: true } } },
+    }))
+      inscriptions.set(i.etudiantId, {
+        id: i.id,
+        statut: i.statut,
+        programmeValide: i.programmeValideParId !== null,
+        formationId: i.formationId,
+        cycleId: i.formation.niveau.cycleId,
+        ordre: i.formation.niveau.ordre,
+        filiereId: i.formation.filiereId,
+        specialiteId: i.formation.specialiteId,
+        matieres: new Set(i.programme.map((l) => l.matiereId)),
+        dettes: i.programme
+          .filter((l) => l.type === 'DETTE' && !l.annulee)
+          .map((l) => ({ ueId: l.matiere.ueId, credits: l.matiere.credits.toString() })),
+      });
+    return { inscriptions, matieres, limites };
+  }
+
+  // Arriérés (RG-42) : toutes les années avec leurs formations et leurs droits (jeu de règles de l'année, à défaut
+  // celui de l'année ouverte), inscriptions et reçus déjà en base.
+  private async contexteArrieres(db: Tx, annee: { id: string; libelle: string }): Promise<ContexteArrieres> {
+    const toutes = await db.anneeAcademique.findMany();
+    const debut = toutes.find((x) => x.id === annee.id)!.dateDebut;
+    const annees: ContexteArrieres['annees'] = new Map();
+    for (const x of toutes) {
+      if (x.dateDebut >= debut) {
+        annees.set(x.libelle, null); // connue, mais pas antérieure : refusée ligne par ligne
+        continue;
+      }
+      annees.set(x.libelle, {
+        droits: (await this.inscriptions.regles(x.id)).droitsUniversitaires,
+        formations: await this.formationsParCle(db, x.id),
+      });
+    }
+    const etudiants = new Map(
+      (
+        await db.etudiant.findMany({
+          select: {
+            id: true,
+            matricule: true,
+            noms: true,
+            prenoms: true,
+            inscriptions: { select: { anneeLibelle: true } },
+          },
+        })
+      ).map((e) => [
+        e.matricule.toUpperCase(),
+        { id: e.id, noms: e.noms, prenoms: e.prenoms, annees: new Set(e.inscriptions.map((i) => i.anneeLibelle)) },
+      ]),
+    );
+    const recus = new Set(
+      (await db.paiement.findMany({ select: { banque: true, numeroRecu: true } })).map((p) =>
+        `${p.banque}|${p.numeroRecu}`.toUpperCase(),
+      ),
+    );
+    return { annee, annees, etudiants, recus };
+  }
+
+  // Formations d'une année, retrouvées par « niveau|spécialité » (codes ou libellés).
+  private async formationsParCle(db: Tx, anneeId: string): Promise<Map<string, { id: string; libelle: string }>> {
+    const formations = new Map<string, { id: string; libelle: string }>();
+    for (const f of await db.formation.findMany({
+      where: { anneeId },
+      include: { niveau: true, filiere: true, specialite: true },
+    })) {
+      const libelle = libelleFormation(f);
+      const cibles = f.specialite ? [f.specialite.code, f.specialite.libelle] : [f.filiere.code, f.filiere.libelle];
+      for (const niveau of [f.niveau.code, f.niveau.libelle])
+        for (const s of cibles) formations.set(cleFormation(niveau, s), { id: f.id, libelle });
+    }
+    return formations;
+  }
+
+  // Inscription de l'année due et reçu de la première tranche : le solde devient l'arriéré (RG-42).
+  private async ecrireArriere(tx: Tx, l: LigneArriere, auteurId: string, lotId: string): Promise<void> {
+    const i = await tx.inscription.create({
+      data: { etudiantId: l.etudiantId!, formationId: l.formationId!, anneeLibelle: l.anneeLibelle! },
+    });
+    await this.audit.ecrire(tx, {
+      action: 'INSCRIPTION_CREEE',
+      objet: 'Inscription',
+      objetId: i.id,
+      nouvelleValeur: {
+        etudiantId: i.etudiantId,
+        formationId: i.formationId,
+        anneeLibelle: i.anneeLibelle,
+        statut: i.statut,
+        arriere: l.apercu.arriere.montantDu,
+        lotImportId: lotId,
+      },
+    });
+    if (l.paiement) await this.ecrirePaiement(tx, i.id, l.paiement, auteurId, lotId);
+  }
+
+  private async ecrirePaiement(
+    tx: Tx,
+    inscriptionId: string,
+    p: PaiementImporte,
+    auteurId: string,
+    lotId: string,
+  ): Promise<void> {
+    const cree = await tx.paiement.create({ data: { inscriptionId, ...p, saisiParId: auteurId } });
+    await this.audit.ecrire(tx, {
+      action: 'PAIEMENT_ENREGISTRE',
+      objet: 'Paiement',
+      objetId: cree.id,
+      nouvelleValeur: { inscriptionId, ...p, lotImportId: lotId },
+    });
   }
 
   private async contexteNotesTd(db: Tx, matiereId: string): Promise<ContexteNotesTd> {
@@ -593,16 +830,7 @@ export class ImportsService {
   private async contexteEtudiants(db: Tx, annee: { id: string; libelle: string }): Promise<ContexteEtudiants> {
     const jeu = await this.annees.jeuReglesEnVigueur(annee.id);
     if (!jeu) throw erreurs.regleMetier('erreurs.autorisations.sansJeuRegles');
-    const formations = new Map<string, { id: string; libelle: string }>();
-    for (const f of await db.formation.findMany({
-      where: { anneeId: annee.id },
-      include: { niveau: true, filiere: true, specialite: true },
-    })) {
-      const libelle = libelleFormation(f);
-      const cibles = f.specialite ? [f.specialite.code, f.specialite.libelle] : [f.filiere.code, f.filiere.libelle];
-      for (const niveau of [f.niveau.code, f.niveau.libelle])
-        for (const s of cibles) formations.set(cleFormation(niveau, s), { id: f.id, libelle });
-    }
+    const formations = await this.formationsParCle(db, annee.id);
     const etudiants = new Map<string, ContexteEtudiants['etudiants'] extends Map<string, infer V> ? V : never>();
     for (const e of await db.etudiant.findMany({
       include: {
@@ -750,15 +978,7 @@ export class ImportsService {
         motif: `Import ${lotId}`,
       });
     }
-    for (const p of l.paiements ?? []) {
-      const cree = await tx.paiement.create({ data: { inscriptionId, ...p, saisiParId: auteurId } });
-      await this.audit.ecrire(tx, {
-        action: 'PAIEMENT_ENREGISTRE',
-        objet: 'Paiement',
-        objetId: cree.id,
-        nouvelleValeur: { inscriptionId, ...p, lotImportId: lotId },
-      });
-    }
+    for (const p of l.paiements ?? []) await this.ecrirePaiement(tx, inscriptionId, p, auteurId, lotId);
     const m = /^(\d{2}EM)(\d{4})/.exec(l.matricule!);
     if (m) compteurs[m[1]!] = Math.max(compteurs[m[1]!] ?? 0, Number(m[2]));
     return compteurs;

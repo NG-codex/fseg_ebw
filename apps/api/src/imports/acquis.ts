@@ -4,10 +4,14 @@
 // acceptée crée un acquis HISTORIQUE « en attente de validation » par le responsable des examens, qui le valide ou
 // l'annule depuis la fiche du parcours (quatre yeux : pas par l'auteur de l'import). Import partiel : les lignes
 // rejetées sont écartées et listées dans le rapport des rejets.
+// Colonne facultative RÉSULTAT (DA-83) : le PV papier se recopie tel quel. V, ou vide : acquis ; NV : matière non
+// validée, qui devient une dette pour un passage conditionnel (dettes.ts, RG-22) ; sa note est alors facultative.
+import { Decimal } from '@fseg/calcul';
 import { AcquisCreationSchema, type AcquisCreation } from '@fseg/contrats';
 import { lireNote } from '../notes-td/notes-td.regles.js';
 import type { ChampAttendu, Correspondance } from './correspondance.js';
 import { normaliser } from './correspondance.js';
+import { type ContexteDettes, resoudreDette } from './dettes.js';
 import type { Difference, Message } from './etudiants.js';
 import { type Cellule, texte } from './lecture-fichier.js';
 
@@ -28,6 +32,11 @@ export const CHAMPS_ACQUIS: ChampAttendu[] = [
     obligatoire: true,
     alias: a('NOTE RETENUE', 'NOTE', 'NOTE FINALE', 'MOYENNE', 'NOTE/20', 'MOYENNE/20'),
   },
+  {
+    champ: 'resultat',
+    obligatoire: false,
+    alias: a('RÉSULTAT', 'RÉSULTAT (V ou NV)', 'V/NV', 'DÉCISION', 'RESULT', 'RESULT (V or NV)'),
+  },
   { champ: 'noteTd', obligatoire: false, alias: a('NOTE TD', 'NOTE TD/20', 'TD') },
   { champ: 'creditsAcquis', obligatoire: false, alias: a('CRÉDITS', 'CREDITS', 'CRÉDITS ACQUIS', 'CREDITS ACQUIS') },
   {
@@ -42,6 +51,7 @@ export interface ApercuAcquis {
   code: string | null;
   anneeLibelle: string | null;
   noteFinale: string | null;
+  resultat: string | null; // V, NV, ou la valeur lue si elle n'est pas reconnue
   creditsAcquis: string | null;
   referencePv: string | null;
 }
@@ -65,15 +75,33 @@ export interface LigneAcquis {
   // Présents si la ligne est acceptée :
   etudiantId?: string;
   acquis?: AcquisCreation;
+  dette?: { inscriptionId: string; matiereId: string; referencePv: string }; // matière non validée (RG-22)
 }
 
 // État de la base utile à l'analyse, chargé une fois par lot.
 export interface ContexteAcquis {
   etudiants: Map<string, { id: string; noms: string; prenoms: string }>; // matricule (majuscules) → étudiant
   existants: Map<string, string>; // `${etudiantId}|${niveau}|${code}` → année de l'acquis non annulé déjà présent
+  dettes: ContexteDettes;
+  seuils: { matiere: string; ue: string } | null; // seuils de validation (RG-05) ; null sans jeu de règles
 }
 
 const NIVEAUX: Record<string, 'UE' | 'MATIERE'> = { UE: 'UE', MATIERE: 'MATIERE', EC: 'MATIERE', COURSE: 'MATIERE' };
+
+const RESULTATS: Record<string, 'V' | 'NV'> = {
+  V: 'V',
+  VALIDE: 'V',
+  VALIDEE: 'V',
+  ACQUIS: 'V',
+  ACQUISE: 'V',
+  PASSED: 'V',
+  NV: 'NV',
+  'NON VALIDE': 'NV',
+  'NON VALIDEE': 'NV',
+  'NON ACQUIS': 'NV',
+  'NON ACQUISE': 'NV',
+  FAILED: 'NV',
+};
 
 const cleExistant = (etudiantId: string, niveau: string, code: string) => `${etudiantId}|${niveau}|${code}`;
 
@@ -109,6 +137,10 @@ export function analyserLigneAcquis(
   const noteTd = lireNote(valeur('noteTd'));
   const creditsAcquis = lireCredits(valeur('creditsAcquis'));
   const referencePv = texte(valeur('referencePv'));
+  const resultatLu = texte(valeur('resultat'));
+  const resultat = resultatLu ? (RESULTATS[normaliser(resultatLu)] ?? null) : 'V';
+  const nonValidee = resultat === 'NV';
+  const avertissements: Message[] = [];
 
   const apercu: LigneAcquis['apercu'] = {
     matricule,
@@ -122,6 +154,7 @@ export function analyserLigneAcquis(
       code,
       anneeLibelle,
       noteFinale: noteFinale ?? texte(valeur('noteFinale')),
+      resultat: resultat ?? resultatLu,
       creditsAcquis,
       referencePv,
     },
@@ -133,7 +166,9 @@ export function analyserLigneAcquis(
   else if (!niveau) err('niveauAcquis', { valeur: niveauLu });
   if (!code) err('champObligatoire', { champ: 'code' });
   if (!anneeLibelle) err('champObligatoire', { champ: 'anneeLibelle' });
-  if (noteFinale === null) err('champObligatoire', { champ: 'noteFinale' });
+  if (!resultat) err('resultatInconnu', { valeur: resultatLu });
+  if (nonValidee && niveau === 'UE') err('detteUe', { code });
+  if (noteFinale === null && !nonValidee) err('champObligatoire', { champ: 'noteFinale' });
   for (const [champ, v] of [
     ['noteFinale', noteFinale],
     ['noteTd', noteTd],
@@ -148,7 +183,7 @@ export function analyserLigneAcquis(
       niveau,
       code,
       anneeLibelle,
-      noteFinale,
+      noteFinale: noteFinale ?? null,
       noteTd: noteTd ?? null,
       creditsAcquis,
       referencePv,
@@ -171,15 +206,38 @@ export function analyserLigneAcquis(
     if (annee !== undefined) motifs.push({ cle: 'erreurs.acquis.existant', params: { code: acquis.code, annee } });
   }
 
-  const statut = motifs.length ? 'REJETEE' : 'ACCEPTEE';
+  // Matière non validée : dette d'un passage conditionnel, reprise d'office d'un redoublant, sinon refus.
+  let dette: LigneAcquis['dette'];
+  let signature = acquis && etudiant ? `${etudiant.id}|${acquis.niveau}|${acquis.code}` : '';
+  if (acquis && etudiant && !motifs.length) {
+    if (nonValidee) {
+      const r = resoudreDette(etudiant.id, matricule!, acquis.code, ctx.dettes, (ue) =>
+        ctx.existants.has(cleExistant(etudiant.id, 'UE', ue)),
+      );
+      if ('motif' in r) motifs.push(r.motif);
+      else if ('reprise' in r) {
+        avertissements.push({ cle: 'erreurs.imports.ligne.repriseDOffice', params: { code: acquis.code } });
+        signature = `REPRISE|${signature}`;
+      } else {
+        dette = { ...r, referencePv: acquis.referencePv };
+        signature = `DETTE|${r.inscriptionId}|${r.matiereId}`;
+      }
+    } else if (!resultatLu && ctx.seuils && acquis.noteFinale != null) {
+      const seuil = acquis.niveau === 'UE' ? ctx.seuils.ue : ctx.seuils.matiere;
+      if (new Decimal(acquis.noteFinale).lessThan(seuil))
+        avertissements.push({ cle: 'erreurs.imports.ligne.noteSousSeuil', params: { note: noteFinale, seuil } });
+    }
+  }
+
+  const accepte = !motifs.length;
   return {
     ligne: numero,
-    statut,
+    statut: accepte ? 'ACCEPTEE' : 'REJETEE',
     apercu,
     motifs,
-    avertissements: [],
+    avertissements,
     differences: [],
-    signature: statut === 'ACCEPTEE' ? `${etudiant!.id}|${acquis!.niveau}|${acquis!.code}` : 'REJETEE',
-    ...(statut === 'ACCEPTEE' ? { etudiantId: etudiant!.id, acquis: acquis! } : {}),
+    signature: accepte ? signature : 'REJETEE',
+    ...(accepte ? { etudiantId: etudiant!.id, ...(nonValidee ? { dette } : { acquis: acquis! }) } : {}),
   };
 }

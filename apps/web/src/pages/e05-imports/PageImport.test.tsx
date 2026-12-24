@@ -63,6 +63,7 @@ describe('É-05 Imports', { timeout: 30_000 }, () => {
       code: 'ECO101',
       anneeLibelle: '2024-2025',
       noteFinale: '12.5',
+      resultat: 'V',
       creditsAcquis: null,
       referencePv: 'PV-2025-L1-07',
     };
@@ -103,9 +104,45 @@ describe('É-05 Imports', { timeout: 30_000 }, () => {
     });
     renderWithProviders(<PageImport />, { url: `/imports/nouveau?type=acquis&lot=${LOT}` });
     expect(await screen.findByText('acquis_2024.xlsx')).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: 'Acquis historiques' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Acquis et dettes' })).toBeChecked();
     expect(await screen.findByText('ECO101')).toBeInTheDocument();
     expect(screen.getByText('PV-2025-L1-07')).toBeInTheDocument();
+  });
+
+  it('offers the arrears import with F-07 E (?type=arrieres); the preview shows the year, amount paid and owed', async () => {
+    mockApi({
+      'GET /moi': testMoi({ 'F-07': ['E', 'L'] }),
+      [`GET /imports/${LOT}`]: lot(1, {
+        id: LOT,
+        type: 'ARRIERES',
+        statut: 'ANALYSE',
+        valideLe: null,
+        champsAttendus: [{ champ: 'montantDu', obligatoire: true, libelle: 'RESTE DÛ' }],
+        details: [
+          {
+            ligne: 2,
+            statut: 'ACCEPTEE',
+            apercu: {
+              matricule: '24EM0001A',
+              noms: 'ABENA',
+              prenoms: 'Marie',
+              dateNaissance: null,
+              niveau: 'L1',
+              specialite: 'SEG',
+              arriere: { anneeLibelle: '2025-2026', paye: 25000, montantDu: 25000 },
+            },
+            motifs: [],
+            avertissements: [],
+            differences: [],
+          },
+        ],
+      }),
+    });
+    renderWithProviders(<PageImport />, { url: `/imports/nouveau?type=arrieres&lot=${LOT}` });
+    expect(await screen.findByRole('radio', { name: 'Arriérés' })).toBeChecked();
+    expect(await screen.findByRole('columnheader', { name: 'RESTE DÛ' })).toBeInTheDocument();
+    expect(screen.getByText('2025-2026')).toBeInTheDocument();
+    expect(screen.getAllByText(/^25.000/)).toHaveLength(2);
   });
 
   it('history: lists the batches with their status and filters by type from the URL', async () => {

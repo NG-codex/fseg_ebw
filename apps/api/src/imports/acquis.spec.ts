@@ -1,5 +1,6 @@
 import { analyserLigneAcquis, CHAMPS_ACQUIS, type ContexteAcquis } from './acquis.js';
 import { champsManquants, proposerCorrespondance } from './correspondance.js';
+import type { InscriptionDette, MatiereDette } from './dettes.js';
 
 const ENTETES = [
   'MATRICULE',
@@ -16,6 +17,8 @@ const correspondance = proposerCorrespondance(ENTETES, CHAMPS_ACQUIS);
 const ctx = (): ContexteAcquis => ({
   etudiants: new Map([['24EM0001A', { id: 'e1', noms: 'ABENA', prenoms: 'Marie' }]]),
   existants: new Map([['e1|UE|UE102', '2023-2024']]),
+  dettes: { inscriptions: new Map(), matieres: new Map(), limites: null },
+  seuils: { matiere: '10', ue: '10' },
 });
 
 describe('import ACQUIS_HISTORIQUES (É-05, É-22, F-59, RG-26)', () => {
@@ -142,5 +145,137 @@ describe('import ACQUIS_HISTORIQUES (É-05, É-22, F-59, RG-26)', () => {
       new Map(),
     );
     expect(l.motifs.map((m) => m.cle)).toEqual(['erreurs.maquette.code', 'erreurs.maquette.credits']);
+  });
+});
+
+describe('colonne RÉSULTAT : matière non validée d’un PV recopié (DA-83, RG-19, RG-22)', () => {
+  const avecResultat = proposerCorrespondance(
+    ['MATRICULE', 'ANNÉE', 'NIVEAU', 'CODE', 'NOTE', 'RÉSULTAT', 'PV'],
+    CHAMPS_ACQUIS,
+  );
+  const m = (id: string, code: string, extra: Partial<MatiereDette> = {}): MatiereDette => ({
+    id,
+    code,
+    ueId: `ue-${id}`,
+    ueCode: `UE-${id}`.toUpperCase(),
+    credits: '3',
+    formationId: 'f-l1',
+    cycleId: 'lic',
+    ordre: 1,
+    filiereId: 'seg',
+    specialiteId: null,
+    ...extra,
+  });
+  const contexte = (i: Partial<InscriptionDette> | null, matieres: MatiereDette[], limites = {}): ContexteAcquis => {
+    const parCode = new Map<string, MatiereDette[]>();
+    for (const x of matieres) parCode.set(x.code, [...(parCode.get(x.code) ?? []), x]);
+    const inscription: InscriptionDette = {
+      id: 'i1',
+      statut: 'PASSAGE_CONDITIONNEL',
+      programmeValide: false,
+      formationId: 'f-l2',
+      cycleId: 'lic',
+      ordre: 2,
+      filiereId: 'seg',
+      specialiteId: null,
+      matieres: new Set(),
+      dettes: [],
+      ...i,
+    };
+    return {
+      ...ctx(),
+      dettes: {
+        inscriptions: new Map(i ? [['e1', inscription]] : []),
+        matieres: parCode,
+        limites: { maxUe: null, maxCredits: null, ...limites },
+      },
+    };
+  };
+  const lire = (
+    c: ContexteAcquis,
+    code: string,
+    resultat: string | null,
+    note: string | null = null,
+    niveau = 'MATIERE',
+  ) =>
+    analyserLigneAcquis(
+      2,
+      ['24EM0001A', '2025-2026', niveau, code, note, resultat, 'PV-1'],
+      avecResultat,
+      c,
+      new Map(),
+    );
+
+  it('NV pour un passage conditionnel : dette, note facultative, aucun acquis', () => {
+    const l = lire(contexte({}, [m('m1', 'ECO101')]), 'eco101', 'nv');
+    expect(l.motifs).toEqual([]);
+    expect(l.dette).toEqual({ inscriptionId: 'i1', matiereId: 'm1', referencePv: 'PV-1' });
+    expect(l.acquis).toBeUndefined();
+    expect(l.apercu.acquis.resultat).toBe('NV');
+    expect(l.signature).toBe('DETTE|i1|m1');
+  });
+
+  it('NV pour un redoublant : reprise d’office de son niveau, rien à écrire ; autre niveau refusé', () => {
+    const c = contexte({ statut: 'REDOUBLANT', formationId: 'f-l1', ordre: 1 }, [
+      m('m1', 'ECO101'),
+      m('m2', 'ECO201', { formationId: 'f-l2', ordre: 2 }),
+    ]);
+    const l = lire(c, 'ECO101', 'NV', '7');
+    expect([l.statut, l.dette, l.acquis]).toEqual(['ACCEPTEE', undefined, undefined]);
+    expect(l.avertissements.map((x) => x.cle)).toEqual(['erreurs.imports.ligne.repriseDOffice']);
+    expect(lire(c, 'ECO201', 'NV').motifs.map((x) => x.cle)).toEqual(['erreurs.imports.ligne.detteStatut']);
+  });
+
+  it.each([
+    ['non inscrit cette année', contexte(null, [m('m1', 'ECO101')]), 'erreurs.imports.ligne.matriculeNonInscrit'],
+    ['nouveau', contexte({ statut: 'NOUVEAU' }, [m('m1', 'ECO101')]), 'erreurs.imports.ligne.detteStatut'],
+    ['programme validé', contexte({ programmeValide: true }, [m('m1', 'ECO101')]), 'erreurs.programme.dejaValide'],
+    ['même niveau', contexte({}, [m('m1', 'ECO101', { ordre: 2 })]), 'erreurs.programme.detteNiveau'],
+    ['autre cycle', contexte({}, [m('m1', 'ECO101', { cycleId: 'mas' })]), 'erreurs.programme.detteNiveau'],
+    [
+      'déjà au programme',
+      contexte({ matieres: new Set(['m1']) }, [m('m1', 'ECO101')]),
+      'erreurs.programme.ligneExistante',
+    ],
+    ['UE déjà acquise', contexte({}, [m('m1', 'ECO101', { ueCode: 'UE102' })]), 'erreurs.imports.ligne.matiereAcquise'],
+    [
+      'plafond de crédits',
+      contexte({}, [m('m1', 'ECO101')], { maxCredits: 2 }),
+      'erreurs.programme.detteLimiteCredits',
+    ],
+  ])('dette refusée : %s', (_cas, c, cle) => {
+    expect(lire(c, 'ECO101', 'NV').motifs.map((x) => x.cle)).toEqual([cle]);
+  });
+
+  it('plafond d’UE compté sur tout le fichier', () => {
+    const c = contexte({}, [m('m1', 'ECO101'), m('m2', 'ECO102')], { maxUe: 1 });
+    expect(lire(c, 'ECO101', 'NV').statut).toBe('ACCEPTEE');
+    expect(lire(c, 'ECO102', 'NV').motifs.map((x) => x.cle)).toEqual(['erreurs.programme.detteLimiteUe']);
+  });
+
+  it('même code dans plusieurs formations : la spécialité de l’étudiant, sinon refus', () => {
+    const deux = [
+      m('m1', 'ECO101', { filiereId: 'ges', specialiteId: 'cca' }),
+      m('m2', 'ECO101', { filiereId: 'ges', specialiteId: 'mkt' }),
+    ];
+    const l = lire(contexte({ filiereId: 'ges', specialiteId: 'mkt' }, deux), 'ECO101', 'NV');
+    expect(l.dette?.matiereId).toBe('m2');
+    expect(lire(contexte({}, deux), 'ECO101', 'NV').motifs.map((x) => x.cle)).toEqual([
+      'erreurs.imports.ligne.detteAmbigue',
+    ]);
+  });
+
+  it('résultat illisible, UE non validée, note sous le seuil sans résultat', () => {
+    const c = contexte({}, [m('m1', 'ECO101')]);
+    expect(lire(c, 'ECO101', 'peut-être', '12').motifs.map((x) => x.cle)).toEqual([
+      'erreurs.imports.ligne.resultatInconnu',
+    ]);
+    expect(lire(c, 'UE101', 'NV', null, 'UE').motifs.map((x) => x.cle)).toEqual(['erreurs.imports.ligne.detteUe']);
+    const vide = lire(c, 'ECO101', null, '8');
+    expect([vide.statut, vide.avertissements.map((x) => x.cle)]).toEqual([
+      'ACCEPTEE',
+      ['erreurs.imports.ligne.noteSousSeuil'],
+    ]);
+    expect(lire(c, 'ECO101', 'V', '8').avertissements).toEqual([]);
   });
 });

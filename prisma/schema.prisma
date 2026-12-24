@@ -341,7 +341,8 @@ enum TypeImport {
   ETUDIANTS
   NOTES_TD
   MAQUETTE
-  ACQUIS_HISTORIQUES // reprise des acquis des redoublants et étudiants avec dettes (F-59)
+  ACQUIS_HISTORIQUES // reprise des PV antérieurs : acquis (F-59) et dettes (F-58, RG-22)
+  ARRIERES // droits impayés d'années antérieures (RG-42, DA-83)
   PARAMETRAGE // classeur de paramétrage complet généré par l'application (F-71, É-27, RG-45)
 
   @@map("type_import")

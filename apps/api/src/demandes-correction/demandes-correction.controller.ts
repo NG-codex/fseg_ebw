@@ -17,6 +17,7 @@ import {
 } from '@fseg/contrats';
 import { corps } from '../commun/validation.js';
 import { Connecte } from '../comptes/droits.js';
+import { EtablissementModule } from '../etablissement/etablissement.module.js';
 import { EvaluationsModule } from '../evaluations/evaluations.module.js';
 import { NotesTdModule } from '../notes-td/notes-td.controller.js';
 import { SessionsModule } from '../sessions/sessions.module.js';
@@ -86,7 +87,7 @@ export class DemandesCorrectionController {
 }
 
 @Module({
-  imports: [SessionsModule, EvaluationsModule, NotesTdModule],
+  imports: [SessionsModule, EvaluationsModule, NotesTdModule, EtablissementModule],
   controllers: [DemandesCorrectionController],
   providers: [DemandesCorrectionService],
   exports: [DemandesCorrectionService],

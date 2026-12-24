@@ -9,7 +9,8 @@
 //   L'application passe par les services des évaluations et des notes de TD, dans UNE transaction : nouvelle
 //   version de la note (motif « Demande DC-… »), copie rattachée à l'inscription du matricule proposé, pointage
 //   annulé (RG-31), journal. Appliquée après le calcul : `recalculRequis` (la session est à recalculer, F-27).
-// - Maquette et établissement : la scolarité corrige par les écrans existants, puis marque la demande traitée.
+// - Maquette et établissement : la scolarité corrige par les écrans existants, puis marque la demande traitée. Le
+//   dépôt d'une demande sur l'établissement renvoie en brouillon, dans sa transaction, la version soumise (É-21).
 // - Anonymat (invariant 3, RG-39) : une demande de note d'examen désigne la copie par son numéro et sa vue ne porte
 //   aucune identité (schéma strict) ; avant la levée, qui a vu la correspondance d'une épreuve ne dépose, ne lit ni
 //   ne traite une demande sur ses notes, et qui en a saisi des notes ne dépose, ne lit ni ne traite une demande sur
@@ -44,6 +45,7 @@ import {
   CORRESPONDANCE_CONSULTEE,
   NOTE_COURANTE,
 } from '../evaluations/copies.regles.js';
+import { EtablissementService } from '../etablissement/etablissement.service.js';
 import { EvaluationsService } from '../evaluations/evaluations.service.js';
 import { NotesTdService, type MatiereTdComplete } from '../notes-td/notes-td.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -99,6 +101,7 @@ export class DemandesCorrectionService {
     private readonly sessions: SessionsService,
     private readonly evaluations: EvaluationsService,
     private readonly notesTd: NotesTdService,
+    private readonly etablissement: EtablissementService,
   ) {}
 
   // ── Dépôt
@@ -195,6 +198,7 @@ export class DemandesCorrectionService {
         },
         motif: d.motif,
       });
+      if (d.objet === 'ETABLISSEMENT') await this.etablissement.renvoyerSoumise(tx, demande);
       return demande.id;
     });
     return this.lire(id);

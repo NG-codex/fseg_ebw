@@ -12,8 +12,8 @@ Chaque fonction du cahier d'analyse est suivie jusqu'à ses écrans, aux règles
 | F-04 | Dupliquer une maquette | GS E | É-03 | RG-05, RG-32, RG-40, RG-41, RG-45 | 1 | TH-004 ; TR-03-01 à 11 |
 | F-05 | Paramétrer les règles d'évaluation | GS E, RE V, SJ L, RF L | É-04 | RG-02 | 3 | TH-005 ; TR-04-01 à 04 |
 | F-06 | Importer la maquette depuis Excel | GS E | É-03, É-05 | RG-01, RG-05, RG-08, RG-18, RG-19, RG-20, RG-22, RG-26, RG-29, RG-32, RG-35, RG-40, RG-41, RG-42, RG-45, RG-52 | 1 | TH-006 ; TR-03-01 à 11 ; TR-05-01 à 09 |
-| F-57 | Paramétrer l'identité de l'établissement | GS E, RE L, RF V | É-21, É-30 | RG-31, RG-39, RG-41, RG-53, RG-57 | 7 | TH-007 ; TR-21-01 à 10 ; TR-30-01 à 07 |
-| F-68 | Relire et corriger les traductions (glossaire) | GS E, RF V, RE L | É-21 | RG-41 | 2 | TH-008 ; TR-21-01 à 10 |
+| F-57 | Paramétrer l'identité de l'établissement | GS E, RE L, RF V | É-21, É-30 | RG-31, RG-39, RG-41, RG-53, RG-57 | 7 | TH-007 ; TR-21-01 à 11 ; TR-30-01 à 07 |
+| F-68 | Relire et corriger les traductions (glossaire) | GS E, RF V, RE L | É-21 | RG-41, RG-57 | 2 | TH-008 ; TR-21-01 à 11 |
 | F-63 | Saisir et contrôler les dossiers de préinscription | GS E, RE L, RF L | É-23 | RG-32, RG-34, RG-36, RG-37, RG-48, RG-49 | 10 | TH-009 ; TR-23-01 à 10 |
 | F-64 | Valider un dossier et attribuer le matricule | GS E, RF L | É-23 | RG-32, RG-34, RG-36, RG-37, RG-48, RG-49 | 2 | TH-010 ; TR-23-01 à 10 |
 | F-65 | Corriger l'identité d'un étudiant | GS E, RF V, RE L | É-24 | RG-35 | 4 | TH-011 ; TR-24-01 à 04 |

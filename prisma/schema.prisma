@@ -433,6 +433,10 @@ model Etablissement {
   dateEffet              DateTime            @map("date_effet")
   enVigueur              Boolean             @default(false) @map("en_vigueur") // une seule ligne true (contrôle applicatif + index partiel en migration)
   soumiseLe              DateTime?           @map("soumise_le")
+  // Demande de correction (RG-57, objet ETABLISSEMENT) dont le dépôt a renvoyé la version soumise en brouillon :
+  // son numéro, son motif, son auteur et sa date s'affichent à la scolarité sur É-21.
+  renvoiDemandeId        String?             @map("renvoi_demande_id")
+  renvoiDemande          DemandeCorrection?  @relation(fields: [renvoiDemandeId], references: [id])
   valideParId            String?             @map("valide_par_id")
   valideLe               DateTime?           @map("valide_le")
   creeParId              String              @map("cree_par_id")
@@ -1289,6 +1293,7 @@ model DemandeCorrection {
   traiteLe       DateTime?               @map("traite_le")
   motifDecision  String?                 @map("motif_decision")
   version        Int                     @default(1)
+  etablissements Etablissement[] // ETABLISSEMENT : version soumise renvoyée en brouillon par le dépôt
 
   @@index([statut, objet])
   @@index([demandeParId])

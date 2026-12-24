@@ -177,7 +177,7 @@ Choix : une transaction expirée ou impossible à ouvrir à temps (P2028) donne 
 | POST | `/sessions/{id}/controler` | Marquer contrôlée | F-25 V |
 | POST | `/sessions/{id}/renvoyer-saisie` | Renvoyer en saisie des épreuves désignées (motif) ; leurs pointages sont annulés | F-25 V |
 | POST | `/sessions/{id}/lever-anonymat` | Lever l'anonymat | F-26 E |
-| POST | `/demandes-correction` | Déposer une demande de correction (RG-57) : `EN_TETE`, `NOTE_EXAMEN`, `NOTE_TD`, `MAQUETTE`, `ETABLISSEMENT` | Connecté ; droit de dépôt de l'objet (`demandes_correction`) |
+| POST | `/demandes-correction` | Déposer une demande de correction (RG-57) : `EN_TETE`, `NOTE_EXAMEN`, `NOTE_TD`, `MAQUETTE`, `ETABLISSEMENT` (renvoie en brouillon la version soumise de l'établissement) | Connecté ; droit de dépôt de l'objet (`demandes_correction`) |
 | GET | `/demandes-correction?statut=&objet=&epreuve=&matiere=&mien=` | Demandes déposées par le compte et celles dont il traite l'objet (séparation RG-39 avant la levée) | Connecté |
 | GET | `/demandes-correction/{id}` | Une demande (mêmes règles de visibilité) | Connecté |
 | POST | `/demandes-correction/{id}/appliquer` | Appliquer une demande d'en-tête ou de note (une transaction) | Connecté ; droit de traitement de l'objet |

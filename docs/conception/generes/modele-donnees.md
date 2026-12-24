@@ -14,6 +14,7 @@ Les tables sont regroupées par domaine ; chaque domaine commence par un diagram
 erDiagram
   Etablissement {
     string id PK
+    string renvoiDemandeId FK
   }
   Traduction {
     string id PK
@@ -65,6 +66,7 @@ erDiagram
   Salle {
     string id PK
   }
+  DemandeCorrection |o--o{ Etablissement : "renvoiDemandeId"
   AnneeAcademique ||--o{ JeuRegles : "anneeId"
   Cycle ||--o{ Niveau : "cycleId"
   Filiere ||--o{ Specialite : "filiereId"
@@ -113,6 +115,7 @@ erDiagram
 | dateEffet | TIMESTAMP |  | oui |  |  |
 | enVigueur | BOOLEAN |  | oui | false | une seule ligne true (contrôle applicatif + index partiel en migration) |
 | soumiseLe | TIMESTAMP |  | non |  |  |
+| renvoiDemandeId | TEXT | FK → DemandeCorrection.id | non |  | Référence vers la table DemandeCorrection |
 | valideParId | TEXT |  | non |  | Utilisateur qui a validé |
 | valideLe | TIMESTAMP |  | non |  | Date de la validation |
 | creeParId | TEXT |  | oui |  |  |
@@ -120,7 +123,7 @@ erDiagram
 
 **Contraintes d'unicité** : unicité (numero).
 
-**Relations** : est référencée par **DocumentEdite** (un Etablissement pour plusieurs DocumentEdite) par `DocumentEdite.etablissementId`.
+**Relations** : appartient à **DemandeCorrection** (plusieurs Etablissement pour un DemandeCorrection) par la clé étrangère `renvoiDemandeId` ; est référencée par **DocumentEdite** (un Etablissement pour plusieurs DocumentEdite) par `DocumentEdite.etablissementId`.
 
 ### Table Traduction
 
@@ -1387,7 +1390,7 @@ erDiagram
 
 **Index** : (statut, objet) ; (demandeParId) ; (epreuveId) ; (matiereId).
 
-**Relations** : appartient à **Session** (plusieurs DemandeCorrection pour un Session) par la clé étrangère `sessionId` ; appartient à **Epreuve** (plusieurs DemandeCorrection pour un Epreuve) par la clé étrangère `epreuveId` ; appartient à **Copie** (plusieurs DemandeCorrection pour un Copie) par la clé étrangère `copieId` ; appartient à **Matiere** (plusieurs DemandeCorrection pour un Matiere) par la clé étrangère `matiereId` ; appartient à **Inscription** (plusieurs DemandeCorrection pour un Inscription) par la clé étrangère `inscriptionId`.
+**Relations** : appartient à **Session** (plusieurs DemandeCorrection pour un Session) par la clé étrangère `sessionId` ; appartient à **Epreuve** (plusieurs DemandeCorrection pour un Epreuve) par la clé étrangère `epreuveId` ; appartient à **Copie** (plusieurs DemandeCorrection pour un Copie) par la clé étrangère `copieId` ; appartient à **Matiere** (plusieurs DemandeCorrection pour un Matiere) par la clé étrangère `matiereId` ; appartient à **Inscription** (plusieurs DemandeCorrection pour un Inscription) par la clé étrangère `inscriptionId` ; est référencée par **Etablissement** (un DemandeCorrection pour plusieurs Etablissement) par `Etablissement.renvoiDemandeId` (facultative).
 
 ### Table SessionConnexion
 

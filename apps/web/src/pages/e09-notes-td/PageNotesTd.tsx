@@ -4,7 +4,14 @@ import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { errorMessage } from '../../api/client';
-import { useCommanderListe, useNotesTd, useTerminerNotesTd, useValiderNotesTd } from '../../api/evaluations';
+import { useMutation } from '@tanstack/react-query';
+import {
+  imprimerFicheNotation,
+  useCommanderListe,
+  useNotesTd,
+  useTerminerNotesTd,
+  useValiderNotesTd,
+} from '../../api/evaluations';
 import { ActionDesactivee } from '../../components/ActionDesactivee';
 import { Banner } from '../../components/Banner';
 import { ConfirmationSensible } from '../../components/ConfirmationSensible';
@@ -55,6 +62,11 @@ export function PageNotesTd() {
   const valider = useValiderNotesTd(matiereId);
   const terminer = useTerminerNotesTd(matiereId);
   const imprimer = useCommanderListe();
+  const fiche = useMutation({
+    mutationFn: (m: { id: string; code: string }) => imprimerFicheNotation(m.id, m.code),
+    onSuccess: () => notifySuccess(t('e09.notifications.ficheTelechargee')),
+    onError: notifyError,
+  });
   const confirmation = useUrlModal('valider');
   const grid = useRef<GrilleSaisieHandle>(null);
   // "Missing only": frozen when switched on, so that a row does not vanish while typing.
@@ -162,6 +174,16 @@ export function PageNotesTd() {
               >
                 {t('e09.actions.importer')}
               </ActionDesactivee>
+            )}
+            {can('F-19') && grille && grille.lignes.length > 0 && (
+              <Button
+                variant="default"
+                leftSection={<Icon name="edit_note" size={18} />}
+                loading={fiche.isPending}
+                onClick={() => fiche.mutate(grille.matiere)}
+              >
+                {t('e09.actions.fiche')}
+              </Button>
             )}
             {peutImprimer && grille && (
               <Button

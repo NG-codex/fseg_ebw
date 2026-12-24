@@ -1,13 +1,16 @@
 // Notes de TD (É-09, I2-03 ; partie 70, « Évaluations et sessions »). Le périmètre ENS (ses matières) et la condition
 // `saisieTdParEnseignant` sont appliqués par le service ; l'import passe par l'assistant d'import (type NOTES_TD).
-import { Body, Controller, Get, HttpCode, Module, Param, ParseUUIDPipe, Post, Put, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Module, Param, ParseUUIDPipe, Post, Put, Query, Res } from '@nestjs/common';
+import type { Response } from 'express';
 import {
   ActionNotesTdSchema,
   CorrectionNoteTdSchema,
+  FicheNotationRequeteSchema,
   ListeMatieresTdRequeteSchema,
   SaisieNoteTdSchema,
   type ActionNotesTd,
   type CorrectionNoteTd,
+  type FicheNotationRequete,
   type GrilleNotesTd,
   type LigneNoteTd,
   type ListeMatieresTdRequete,
@@ -17,13 +20,18 @@ import {
 } from '@fseg/contrats';
 import { corps } from '../commun/validation.js';
 import { Droit } from '../comptes/droits.js';
+import { EditionsModule } from '../editions/editions.controller.js';
 import { ParametrageModule } from '../parametrage/parametrage.module.js';
 import { SessionsModule } from '../sessions/sessions.module.js';
+import { FicheNotationService } from './fiche-notation.service.js';
 import { NotesTdService } from './notes-td.service.js';
 
 @Controller()
 export class NotesTdController {
-  constructor(private readonly notes: NotesTdService) {}
+  constructor(
+    private readonly notes: NotesTdService,
+    private readonly fiches: FicheNotationService,
+  ) {}
 
   @Get('notes-td')
   @Droit('F-16', 'L')
@@ -35,6 +43,19 @@ export class NotesTdController {
   @Droit('F-16', 'L')
   grille(@Param('id', ParseUUIDPipe) id: string): Promise<GrilleNotesTd> {
     return this.notes.grille(id);
+  }
+
+  // Fiche à remplir à la main par l'enseignant : jamais une note, rien n'est enregistré.
+  @Get('matieres/:id/notes-td/fiche')
+  @Droit('F-19', 'L')
+  async fiche(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query(corps(FicheNotationRequeteSchema)) r: FicheNotationRequete,
+    @Res() res: Response,
+  ): Promise<void> {
+    const f = await this.fiches.imprimer(id, r);
+    res.setHeader('Cache-Control', 'no-store');
+    res.attachment(f.nom).type('application/pdf').send(f.contenu);
   }
 
   @Get('matieres/:id/notes-td/:inscriptionId/historique')
@@ -89,9 +110,9 @@ export class NotesTdController {
 }
 
 @Module({
-  imports: [ParametrageModule, SessionsModule],
+  imports: [ParametrageModule, SessionsModule, EditionsModule],
   controllers: [NotesTdController],
-  providers: [NotesTdService],
+  providers: [NotesTdService, FicheNotationService],
   exports: [NotesTdService],
 })
 export class NotesTdModule {}

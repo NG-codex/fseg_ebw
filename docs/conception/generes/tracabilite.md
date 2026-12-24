@@ -36,7 +36,7 @@ Chaque fonction du cahier d'analyse est suivie jusqu'à ses écrans, aux règles
 | F-16 | Saisir les notes de TD | OSE E, RE L, ENS E | É-09, É-30 | RG-01, RG-07, RG-31, RG-39, RG-40, RG-53, RG-57, RG-65 | 5 | TH-028 ; TR-09-01 à 07 ; TR-30-01 à 07 |
 | F-17 | Importer les notes de TD depuis Excel | OSE E, RE L | É-05, É-09 | RG-01, RG-07, RG-08, RG-18, RG-19, RG-20, RG-22, RG-26, RG-29, RG-35, RG-40, RG-42, RG-52, RG-53, RG-65 | 1 | TH-029 ; TR-05-01 à 09 ; TR-09-01 à 07 |
 | F-18 | Valider les notes de TD | RE V | É-09, É-30 | RG-01, RG-07, RG-31, RG-39, RG-40, RG-53, RG-57, RG-65 | 2 | TH-030 ; TR-09-01 à 07 ; TR-30-01 à 07 |
-| F-19 | Imprimer les notes de TD | OSE E, RE L, ENS L | É-09 | RG-01, RG-07, RG-40, RG-53, RG-65 | 1 | TH-031 ; TR-09-01 à 07 |
+| F-19 | Imprimer les notes de TD | OSE E, RE L, ENS L | É-09 | RG-01, RG-07, RG-40, RG-53, RG-65 | 2 | TH-031 ; TR-09-01 à 07 |
 | F-20 | Saisir les en-têtes de copies (anonymat + matricule) | OSE E, RE V | É-10, É-30 | RG-18, RG-19, RG-20, RG-31, RG-39, RG-49, RG-53, RG-56, RG-57, RG-58, RG-59 | 5 | TH-032 ; TR-10-01 à 15 ; TR-30-01 à 07 |
 | F-21 | Générer les anonymats (non utilisé : anonymats au composteur, Q14) | RE E | É-10 | RG-18, RG-19, RG-20, RG-31, RG-39, RG-49, RG-53, RG-56, RG-58, RG-59 | — | TH-033 ; TR-10-01 à 15 |
 | F-22 | Imprimer les listes anonymats-noms (contrôle) | OSE E, RE E | É-10 | RG-18, RG-19, RG-20, RG-31, RG-39, RG-49, RG-53, RG-56, RG-58, RG-59 | 1 | TH-034 ; TR-10-01 à 15 |

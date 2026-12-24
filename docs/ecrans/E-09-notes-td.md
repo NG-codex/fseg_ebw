@@ -7,7 +7,7 @@
 
 ## Disposition
 - `BandeauContexte` : année, semestre, formation, UE, matière, responsable et chargés de TD (RG-40) ; statut de la matière : « En saisie » / « Validée par [RE] le [date] ».
-- Barre d'actions : « Importer depuis Excel » (F-17, `AssistantImport` type NOTES_TD pré-filtré), « Imprimer » (F-19), « Valider les notes » (RE).
+- Barre d'actions : « Importer depuis Excel » (F-17, `AssistantImport` type NOTES_TD pré-filtré), « Imprimer la fiche à remplir » (F-19 L), « Imprimer » (F-19), « Valider les notes » (RE).
 - `GrilleSaisie` : matricule | noms et prénoms | présence et participation (/8) | contrôle continu (/12) | total /20 (calculé, lecture) | état de la ligne. Pour une matière en mode `CC_SEUL` (« TD sans présences », RG-01, Q26) : une seule colonne « contrôle continu (/20) ».
 - Pied : « 142 étudiants · 137 saisis · 5 manquants » ; filtre « Afficher seulement les manquants ».
 
@@ -50,3 +50,7 @@ Correctifs d'ergonomie (15/12/2026) : l'état d'enregistrement et la première e
 ## Mode de calcul de la session (RG-65, 23/12/2026)
 
 Le mode de calcul de la session normale du semestre (RG-65) est rappelé sous la grille (composant `ModeCalculSession` : une phrase et un exemple chiffré), à titre d'information.
+
+## Fiche de notation à remplir (24/12/2026)
+
+« Imprimer la fiche à remplir » (F-19 L : OSE, RE, et ENS pour ses matières) télécharge un PDF que l'enseignant remplit à la main puis remet à l'opérateur de saisie : en-tête de l'établissement, matière, enseignants, étudiants de la grille, colonnes avec leur barème (une seule en `CC_SEUL`), cases toujours vides, zones « Remis par l'enseignant » et « Reçu par l'opérateur de saisie ». Le bouton n'apparaît pas tant qu'aucun étudiant ne suit la matière. Cette fiche ne remplace pas la liste de contrôle imprimée en fin de saisie (RG-53) et ne compte pas dans ses réimpressions.

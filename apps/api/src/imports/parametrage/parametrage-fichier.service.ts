@@ -28,6 +28,7 @@ import { hacherMotDePasse } from '../../comptes/mot-de-passe.js';
 import { CONFIG, type Config } from '../../config/config.js';
 import { AnneesService } from '../../parametrage/annees.service.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { JEU_REGLES_PAR_DEFAUT } from '../../seed/jeu-regles-defaut.js';
 import {
   aplatir,
   analyser,
@@ -366,7 +367,8 @@ export class ParametrageFichierService {
         });
       }
     if (f === 'REGLES')
-      for (const [parametre, valeur] of aplatir(ctx.jeu.parametres))
+      // Année sans jeu de règles : valeurs par défaut proposées, sinon la feuille ne dirait pas quoi remplir.
+      for (const [parametre, valeur] of aplatir(ctx.jeu.parametres ?? JEU_REGLES_PAR_DEFAUT))
         lignes.push({ parametre, valeur: celluleRegle(valeur) });
     if (f === 'ENSEIGNANTS')
       for (const [code, e] of trier(ctx.enseignants))

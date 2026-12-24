@@ -5,6 +5,7 @@ import { useForm } from '@mantine/form';
 import 'dayjs/locale/fr';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import {
   useEnregistrerBrouillon,
   useSoumettreVersion,
@@ -169,6 +170,25 @@ export function PageEtablissement() {
               <Banner tone="warning" title={t('e21.bandeaux.soumiseTitre')}>
                 {t(peutSaisir ? 'e21.bandeaux.soumiseSaisie' : 'e21.bandeaux.soumise', {
                   date: dateEffet(courante.dateEffet),
+                })}
+              </Banner>
+            )}
+            {/* Returned to draft by a correction request of the Dean (RG-57, F-77): its number, motif and author. */}
+            {courante?.statut === 'BROUILLON' && courante.renvoi && (
+              <Banner
+                tone="warning"
+                title={t('e21.bandeaux.renvoyeeTitre')}
+                action={
+                  <Link to={`/demandes-correction?demande=${courante.renvoi.demandeId}`}>
+                    {t('e21.bandeaux.voirDemande')}
+                  </Link>
+                }
+              >
+                {t(peutSaisir ? 'e21.bandeaux.renvoyeeSaisie' : 'e21.bandeaux.renvoyee', {
+                  numero: courante.renvoi.numero,
+                  date: dateEffet(courante.renvoi.le),
+                  par: courante.renvoi.par,
+                  motif: courante.renvoi.motif,
                 })}
               </Banner>
             )}

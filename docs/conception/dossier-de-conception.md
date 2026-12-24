@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.98 – document vivant (dépôt GitHub) |
+| Version | 0.99 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -51,6 +51,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 | 0.93 | 24/12/2026 | Équipe de développement | Intégration continue renforcée : dépendances entre modules contrôlées, plancher de couverture de l'interface, travail sauté en échec, tests de l'API en parallèle (§ 12, DA-80) |
 | 0.94 | 24/12/2026 | Équipe de développement | Parcours de bout en bout dans un vrai navigateur, choisis selon les écrans modifiés (§ 12, DA-81) |
 | 0.95 | 24/12/2026 | Équipe de développement | Reçus au montant exact d'une tranche, de la totalité ou des frais médicaux (§ 6, RG-08, RG-52) ; changement de mot de passe réparé (É-01) |
+| 0.99 | 24/12/2026 | Équipe de développement | Identité de l'établissement : une demande de correction du Doyen renvoie la version soumise en brouillon, que la scolarité corrige et soumet de nouveau (§ 5, § 11, RG-57, É-21) |
 | 0.98 | 24/12/2026 | Équipe de développement | Entrée « Demandes de correction » du menu rendue à la scolarité, qui traite les demandes sur la maquette et l'établissement (§ 11, É-30) |
 | 0.97 | 24/12/2026 | Équipe de développement | Import des étudiants : statut de l'inscription (nouveau, redoublant, passage conditionnel) et refus d'une année sans règles (§ 10) |
 | 0.96 | 24/12/2026 | Équipe de développement | Statut et numéro imprimés sur chaque document édité, PDF et Excel (§ 9, § 10, DA-82) |
@@ -380,7 +381,7 @@ Le modèle sépare trois familles : la structure académique d'une année (maque
 
 **Notifications** (`Notification`, `NotificationLecture`, DA-66) : message du circuit OSE / OSN / RE (clé i18n et paramètres, lien), adressé à un compte ou à un droit F-xx ; la lecture est enregistrée par compte, rien n'est supprimé.
 
-**Demandes de correction** (`DemandeCorrection`, RG-57) : objet (en-tête, note d'examen, note de TD, maquette, établissement), références (session, épreuve, copie, matière, inscription pour une note de TD seulement, ou cible en texte), valeur actuelle relevée par le serveur, valeur proposée, motif, statut (en attente, appliquée, traitée, refusée, annulée), demandeur et personne qui l'a traitée ; numéro `DC-AAAA-NNNN` ; jamais supprimée.
+**Demandes de correction** (`DemandeCorrection`, RG-57) : objet (en-tête, note d'examen, note de TD, maquette, établissement), références (session, épreuve, copie, matière, inscription pour une note de TD seulement, ou cible en texte), valeur actuelle relevée par le serveur, valeur proposée, motif, statut (en attente, appliquée, traitée, refusée, annulée), demandeur et personne qui l'a traitée ; numéro `DC-AAAA-NNNN` ; jamais supprimée. Une demande sur l'établissement renvoie en brouillon la version soumise, qui garde sa référence (`Etablissement.renvoiDemandeId`, montrée sur É-21).
 
 ```mermaid
 erDiagram
@@ -752,7 +753,7 @@ Les écrans sont conçus pour du personnel non informaticien qui saisit beaucoup
 | É-18 | Statistiques | GS, RE, RF | F-45 à F-48 |
 | É-19 | Enseignants et salles | GS | F-49 à F-51 |
 | É-20 | Comptes, profils, journal | ADM, RF | F-52 à F-55 |
-| É-21 | Paramètres de l'établissement : en-tête, logos, signataires, avec aperçu d'un PV | GS ; RF valide | F-57 |
+| É-21 | Paramètres de l'établissement : en-tête, logos, signataires, avec aperçu d'un PV ; version soumise renvoyée en brouillon par une demande de correction (bandeau avec le motif) | GS ; RF valide ou demande une correction | F-57, F-77 |
 | É-22 | Parcours, acquis et programme de l'étudiant (redoublants, dettes) ; liste `/parcours` par niveau (un onglet par niveau, trois tableaux, impression PDF) | GS ; RE valide | F-58 à F-60 |
 | É-23 | Préinscription : campagne, dossiers, pièces, attribution du matricule | GS ; RF ouvre la campagne | F-63, F-64, F-66 |
 | É-24 | Corrections d'identité | GS ; RF valide | F-65 |
@@ -907,7 +908,7 @@ Scripts racine : `pnpm dev` (API et interface), `pnpm build`, `pnpm test`, `pnpm
 | DA-33 | Jeu de règles : le numéro de version de l'année reste dans `jeu_regles.version` ; la concurrence (invariant 10) passe par une colonne `revision`, exposée sous le nom `version` par l'API (le numéro sous `numero`) ; statut enregistré limité au circuit (brouillon, en attente, validé), les statuts affichés « en vigueur », « figée » et « remplacée » étant déduits (version validée la plus récente, note présente dans l'année) | Adoptée | 12/12/2026 |
 | DA-30 | API en modules ES, comme NestJS 12 qui n'est publié que sous cette forme ; tests de l'API sous Jest en mode ESM (`--experimental-vm-modules`, préréglage `ts-jest/presets/default-esm`) ; TypeScript 6.0 tant que l'outillage n'accepte pas la 7 | Adoptée | 11/12/2026 |
 | DA-35 | Comptes et profils sans code de profil : l'« administrateur » (garde-fou du dernier administrateur) est le compte actif qui détient F-52 E ; un profil de `validation_affectation` est sans effet tant que `affectation_role.valide_par_id` est vide (même filtre pour la session et `/moi`) ; les cumuls internes à un profil composé n'exigent pas de motif de dérogation ; mot de passe provisoire tiré par le générateur cryptographique et renvoyé une seule fois | Adoptée | 12/12/2026 |
-| DA-36 | Identité de l'établissement en versions à circuit (brouillon, soumise, validée) : `numero` numérote les versions, `version` sert au contrôle de concurrence ; une version validée dont la date d'effet est arrivée devient la version en vigueur à la première lecture (bascule journalisée, index unique partiel C8), sans tâche planifiée ; logos reconnus et mesurés par la lecture de leurs premiers octets (PNG, JPEG), sans bibliothèque d'image, servis sans connexion sous un nom aléatoire | Adoptée | 12/12/2026 |
+| DA-36 | Identité de l'établissement en versions à circuit (brouillon, soumise, validée) : `numero` numérote les versions, `version` sert au contrôle de concurrence ; une version validée dont la date d'effet est arrivée devient la version en vigueur à la première lecture (bascule journalisée, index unique partiel C8), sans tâche planifiée ; logos reconnus et mesurés par la lecture de leurs premiers octets (PNG, JPEG), sans bibliothèque d'image, servis sans connexion sous un nom aléatoire ; une demande de correction de l'établissement (RG-57) renvoie la version soumise en brouillon (24/12/2026) | Adoptée | 12/12/2026 |
 | DA-37 | Effets d'un reçu sur les retenues et les moratoires calculés dans la transaction de son enregistrement : dès que les droits valides de l'inscription atteignent le seuil de publication (`retenue.seuilPublication` = DROITS_ANNUELS, seuil du semestre 2 de l'inscription, RG-24 compris), ses `retenue_resultats` actives sont levées (`RETENUE_LEVEE`) et ses moratoires validés passent `REGULARISE` ; annulation d'un paiement en deux temps portée par des colonnes de `paiement` (demande, validation, refus), sans table de demandes, l'auteur de la demande ne pouvant pas l'examiner | Adoptée | 12/12/2026 |
 | DA-39 | Gabarits d'édition en HTML sans logique, remplis par une substitution minimale écrite dans l'API (`{{x}}` échappé, `{{{x}}}` fragment construit par le code, `{{@cle}}` libellé du catalogue), sans moteur de gabarits ajouté ; un gabarit commun par famille de documents (`liste.html` pour les listes), colonnes et cartouche déclarés par type dans le code | Adoptée | 12/12/2026 |
 | DA-40 | File des tâches différées en base : prise par `UPDATE … WHERE id = (SELECT … FOR UPDATE SKIP LOCKED)` en une instruction, deux tâches en parallèle, trois tentatives pour une panne imprévue et échec immédiat pour une erreur métier, exécution au nom du demandeur (contexte gardé dans la tâche), suivi réservé au demandeur et aux détenteurs de la fonction de la tâche ; un seul navigateur Chromium par API, un contexte et une page par document | Adoptée | 12/12/2026 |

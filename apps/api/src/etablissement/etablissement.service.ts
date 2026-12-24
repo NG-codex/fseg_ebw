@@ -1,6 +1,6 @@
 // Identité de l'établissement (É-21, I1-05, F-57 ; invariant 9) : versions successives de l'en-tête, des logos,
 // du pied de page et des signataires de tous les documents. Circuit : brouillon (GS, modifiable) → soumise (GS)
-// → validée (RF). Une version validée entre en vigueur à sa date d'effet ; une seule est en vigueur (C8), les
+// → validée (RF) ; une demande de correction de l'établissement (RG-57, F-77) renvoie la version soumise en brouillon. Une version validée entre en vigueur à sa date d'effet ; une seule est en vigueur (C8), les
 // autres restent dans l'historique : un document archivé garde la version utilisée (DocumentEdite.etablissementId).
 // Chaque écriture est journalisée dans sa transaction (invariant 2) et vérifie la version lue (invariant 10).
 import { createHash, randomUUID } from 'node:crypto';
@@ -182,6 +182,29 @@ export class EtablissementService {
     return (await this.vues([v]))[0]!;
   }
 
+  // Dépôt d'une demande de correction de l'établissement (RG-57, F-77 E), dans sa transaction : la version soumise
+  // redevient un brouillon que la scolarité corrige et soumet de nouveau ; elle garde la demande, montrée sur É-21.
+  // Aucun document ne change. Sans version soumise, la demande vise la version en vigueur : rien ne bouge ici.
+  async renvoyerSoumise(tx: Tx, demande: { id: string; numero: string; motif: string }): Promise<number[]> {
+    const soumises = await tx.etablissement.findMany({ where: { statut: 'SOUMISE' } });
+    for (const v of soumises) {
+      const n = await tx.etablissement.updateMany({
+        where: { id: v.id, version: v.version, statut: 'SOUMISE' },
+        data: { statut: 'BROUILLON', soumiseLe: null, renvoiDemandeId: demande.id, version: { increment: 1 } },
+      });
+      if (n.count === 0) throw erreurs.versionPerimee();
+      await this.audit.ecrire(tx, {
+        action: 'ETABLISSEMENT_RENVOYE',
+        objet: 'Etablissement',
+        objetId: v.id,
+        ancienneValeur: { numero: v.numero, statut: 'SOUMISE' },
+        nouvelleValeur: { numero: v.numero, statut: 'BROUILLON', demande: demande.numero },
+        motif: demande.motif,
+      });
+    }
+    return soumises.map((v) => v.numero);
+  }
+
   // ── Logos
 
   // PNG ou JPEG (reconnu par son contenu), 2 Mo au plus (limite du dépôt), 300 × 300 pixels au moins (É-21
@@ -350,9 +373,23 @@ export class EtablissementService {
     };
   }
 
-  // Forme de l'API, avec le nom de l'auteur et du valideur.
+  // Forme de l'API, avec le nom de l'auteur et du valideur, et la demande de correction qui a renvoyé la version.
   private async vues(lignes: Etablissement[]): Promise<EtablissementVersion[]> {
-    const ids = [...new Set(lignes.flatMap((l) => [l.creeParId, l.valideParId]).filter((x): x is string => !!x))];
+    const demandeIds = lignes.map((l) => l.renvoiDemandeId).filter((x): x is string => !!x);
+    const demandes = new Map(
+      (demandeIds.length
+        ? await this.prisma.client.demandeCorrection.findMany({ where: { id: { in: demandeIds } } })
+        : []
+      ).map((d) => [d.id, d]),
+    );
+    const ids = [
+      ...new Set(
+        [
+          ...lignes.flatMap((l) => [l.creeParId, l.valideParId]),
+          ...[...demandes.values()].map((d) => d.demandeParId),
+        ].filter((x): x is string => !!x),
+      ),
+    ];
     const noms = new Map(
       (await this.prisma.client.utilisateur.findMany({ where: { id: { in: ids } } })).map((u) => [
         u.id,
@@ -360,6 +397,12 @@ export class EtablissementService {
       ]),
     );
     const nom = (id: string) => noms.get(id) ?? id;
+    const renvoi = (
+      d: { id: string; numero: string; motif: string; demandeParId: string; demandeLe: Date } | undefined,
+    ) =>
+      d
+        ? { demandeId: d.id, numero: d.numero, motif: d.motif, par: nom(d.demandeParId), le: d.demandeLe.toISOString() }
+        : null;
     return lignes.map((v) => {
       const elements = ElementsPiedSchema.safeParse(v.elementsPied);
       return {
@@ -396,6 +439,7 @@ export class EtablissementService {
         soumiseLe: v.soumiseLe?.toISOString() ?? null,
         validePar: v.valideParId ? nom(v.valideParId) : null,
         valideLe: v.valideLe?.toISOString() ?? null,
+        renvoi: renvoi(v.renvoiDemandeId ? demandes.get(v.renvoiDemandeId) : undefined),
       };
     });
   }

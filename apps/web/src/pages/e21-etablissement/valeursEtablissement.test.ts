@@ -73,6 +73,7 @@ describe('É-21 version form', () => {
       creePar: 'Gestionnaire',
       creeLe: '2026-01-01T08:00:00.000Z',
       soumiseLe: null,
+      renvoi: null,
       validePar: null,
       valideLe: null,
     };

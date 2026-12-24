@@ -55,7 +55,10 @@ export function useDemandeCorrection(id: string | null) {
   });
 }
 
-/** Reloads what a request can change: the requests, and the épreuves, marks and TD grids it may correct. */
+/**
+ * Reloads what a request can change: the requests, the épreuves, marks and TD grids it may correct, and the
+ * institution's versions (a request on the institution returns the submitted version to draft, É-21).
+ */
 function useInvalidateApresDemande() {
   const client = useQueryClient();
   return () =>
@@ -65,6 +68,7 @@ function useInvalidateApresDemande() {
       client.invalidateQueries({ queryKey: ['sessions'] }),
       client.invalidateQueries({ queryKey: ['matieres'] }),
       client.invalidateQueries({ queryKey: ['tableau-de-bord'] }),
+      client.invalidateQueries({ queryKey: ['etablissement'] }),
     ]);
 }
 

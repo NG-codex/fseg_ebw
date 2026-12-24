@@ -37,6 +37,7 @@ Liste des traductions mémorisées : texte source, langue, traduction, origine, 
 | Enregistrer le brouillon | GS | nouvelle version non en vigueur (`POST /etablissement/versions`) ; un brouillon se modifie par `PATCH` avec le contenu complet du formulaire et la version lue |
 | Soumettre | GS | en attente de validation |
 | Valider | RF | devient la version en vigueur à la date d'effet (aussitôt si elle est arrivée, sinon à la première consultation qui la suit) ; l'ancienne reste dans l'historique ; un avertissement rappelle les lignes « Traduction automatique — à relire » (non bloquant) |
+| Demander une correction | RF (F-77 E), motif obligatoire | demande de correction de l'établissement (É-30, RG-57) ; si une version attend la validation, elle redevient aussitôt un brouillon que la scolarité corrige puis soumet de nouveau ; un bandeau au-dessus du formulaire montre le numéro de la demande, son motif, son auteur et sa date, avec le lien « Voir la demande » ; journal `ETABLISSEMENT_RENVOYE`. Aucun bouton « Renvoyer en brouillon » |
 | Corriger une traduction | GS | met à jour la ligne et le glossaire (F-68) ; la correction sert ensuite partout |
 
 ## Critères d'acceptation
@@ -51,6 +52,7 @@ Liste des traductions mémorisées : texte source, langue, traduction, origine, 
 8. Avec la langue de saisie « anglais », la colonne française est produite par traduction et reste à gauche.
 9. Le pied de page n'est jamais écrit dans un gabarit : modifier une ligne du pied commun ou la mention d'un type de document change toutes les éditions suivantes de ce type ; un document définitif déjà archivé garde son pied d'origine.
 10. L'aperçu montre le pied de page du type de document choisi dans une liste (PV des notes, relevé…), avec ses éléments automatiques.
+11. Une version soumise erronée n'oblige pas le Doyen à la valider : sa demande de correction la renvoie en brouillon ; la scolarité voit la demande dans « Demandes de correction », « Ouvrir l'établissement » la mène au brouillon, modifiable, avec le motif en bandeau ; elle corrige, soumet de nouveau et marque la demande traitée ; aucun document ne change entre-temps. Sans version soumise, la demande ne change aucune version.
 
 ## Réalisation de l'interface (12/12/2026)
 

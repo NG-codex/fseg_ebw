@@ -144,6 +144,13 @@ export const EtablissementVersionSchema = EtablissementChampsSchema.extend({
   soumiseLe: z.string().nullable(),
   validePar: z.string().nullable(),
   valideLe: z.string().nullable(),
+  /**
+   * Correction request (RG-57, object ETABLISSEMENT) whose filing returned the submitted version to draft: number,
+   * motif, author and date, shown to the registrar on É-21.
+   */
+  renvoi: z
+    .object({ demandeId: z.string().uuid(), numero: z.string(), motif: z.string(), par: z.string(), le: z.string() })
+    .nullable(),
 });
 export type EtablissementVersion = z.infer<typeof EtablissementVersionSchema>;
 

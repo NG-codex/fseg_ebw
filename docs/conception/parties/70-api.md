@@ -124,7 +124,7 @@ Choix : une transaction expirée ou impossible à ouvrir à temps (P2028) donne 
 | POST | `/etudiants/secours` | Saisie de secours | F-08bis E |
 | PATCH | `/etudiants/{id}` | Mise à jour des données non identitaires (adresse, téléphone, courriel) ; l'identité passe par une correction (RG-35) | F-08 E |
 | POST | `/etudiants/{id}/blocages` | Bloquer un matricule (motif) ; `PATCH /blocages/{id}` pour débloquer (évolution ultérieure, RG-43) | F-69 E, F-69 V |
-| GET | `/etudiants/{id}/acquis` | Acquis (parcours) ; périmètre ENS : étudiant de ses matières (sinon 404), acquis de même code que ses matières | F-60 L |
+| GET | `/etudiants/{id}/acquis` | Acquis (parcours) ; périmètre ENS : étudiant de ses matières (sinon 404), acquis de même code que ses matières ; `codeUe` : UE de la matière, si elle est connue | F-60 L |
 | POST | `/etudiants/{id}/acquis` | Acquis historique | F-59 E |
 | GET | `/acquis/a-valider` | Acquis historiques en attente, regroupés par année et référence du PV | F-59 L |
 | POST | `/acquis/valider` | Valider tous les acquis en attente d'un PV `{ anneeLibelle, referencePv }` ; 409 si rien n'est en attente | F-59 V |

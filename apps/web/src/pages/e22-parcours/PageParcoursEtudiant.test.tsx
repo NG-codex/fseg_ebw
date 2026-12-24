@@ -40,6 +40,7 @@ const acquis = {
   anneeLibelle: '2025-2026',
   noteFinale: '12.5',
   noteTd: null,
+  codeUe: 'UEX',
   creditsAcquis: '6',
   origine: 'CALCUL',
   referencePv: null,

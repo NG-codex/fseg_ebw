@@ -114,6 +114,7 @@ export const AcquisSchema = z.object({
   niveau: z.enum(['MATIERE', 'UE']),
   code: z.string(),
   intitule: z.string().nullable(), // intitulé de la matière ou de l'UE de l'année d'acquisition, s'il est connu
+  codeUe: z.string().nullable(), // UE de la matière, si elle est connue (null pour une UE)
   anneeLibelle: z.string(),
   noteFinale: z.string().nullable(),
   noteTd: z.string().nullable(),

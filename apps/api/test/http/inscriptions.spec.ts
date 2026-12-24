@@ -4,6 +4,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import type { LigneAutorisation } from '@fseg/contrats';
 import type { PrismaClient } from '../../src/generated/prisma/client.js';
+import { AnneesService } from '../../src/parametrage/annees.service.js';
 import { semer } from '../../src/seed/semer.js';
 import { RACINE } from '../base/connexions.js';
 import { demarrerApplicationTest } from './application-test.js';
@@ -80,6 +81,33 @@ describe('É-08 autorisations à composer (RG-08, RG-09, RG-29, RG-52)', () => {
   it('semestre invalide : 400 VALIDATION sur le champ semestre', async () => {
     const r = await http().get('/api/v1/autorisations?semestre=3').set('Cookie', gs).expect(400);
     expect(r.body).toMatchObject({ code: 'VALIDATION', champ: 'semestre' });
+  });
+});
+
+describe('É-07 inscription sans règles d’évaluation en vigueur', () => {
+  it('refusée (422) sans rien enregistrer', async () => {
+    const formation = await db.formation.findFirstOrThrow({ where: { annee: { statut: 'OUVERTE' } } });
+    const etudiant = await db.etudiant.create({
+      data: {
+        matricule: '25EM7788A',
+        noms: 'SANS REGLES',
+        prenoms: 'Essai',
+        dateNaissance: new Date('2004-01-01'),
+        lieuNaissance: 'Ebolowa',
+        sexe: 'F',
+        nationalite: 'Camerounaise',
+        origine: 'IMPORT',
+      },
+    });
+    const annees = app.get(AnneesService);
+    annees.jeuReglesEnVigueur = () => Promise.resolve(null);
+    const r = await http()
+      .post('/api/v1/inscriptions')
+      .set('Cookie', gs)
+      .send({ etudiantId: etudiant.id, formationId: formation.id });
+    Reflect.deleteProperty(annees, 'jeuReglesEnVigueur'); // la méthode de la classe reprend
+    expect(r.status).toBe(422);
+    expect(await db.inscription.count({ where: { etudiantId: etudiant.id } })).toBe(0);
   });
 });
 

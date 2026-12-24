@@ -74,7 +74,7 @@ export function syntheseProgramme(programme: Programme) {
   };
 }
 
-/** Acquired elements of a year: UE acquisitions, then matières (the server does not give the UE of a matière). */
+/** Acquired elements of a year: UE acquisitions, then matières. */
 export type GroupeAcquis = {
   code: string;
   intitule: string | null;
@@ -86,7 +86,10 @@ export type AnneeAcquis = { annee: string; groupes: GroupeAcquis[]; credits: num
 
 const compte = (a: Acquis) => a.valide && !a.annule;
 
-/** Acquired elements by year (latest first); credits count only validated, non-cancelled elements. */
+/**
+ * Acquired elements by year (latest first); credits count only validated, non-cancelled elements. The credits of a
+ * matière are already in those of its UE when the UE is acquired the same year: they are not added twice.
+ */
 export function acquisParAnnee(acquis: Acquis[]): { annees: AnneeAcquis[]; credits: number } {
   const parAnnee = new Map<string, Acquis[]>();
   for (const a of acquis) parAnnee.set(a.anneeLibelle, [...(parAnnee.get(a.anneeLibelle) ?? []), a]);
@@ -103,6 +106,7 @@ export function acquisParAnnee(acquis: Acquis[]): { annees: AnneeAcquis[]; credi
           matieres: [],
           credits: compte(ue) ? Number(ue.creditsAcquis ?? 0) : 0,
         }));
+      const uesAcquises = new Set(ues.filter((g) => g.ue && compte(g.ue)).map((g) => g.code));
       const matieres = elements.filter((a) => a.niveau === 'MATIERE').sort((a, b) => a.code.localeCompare(b.code));
       const groupes = matieres.length
         ? [
@@ -112,7 +116,9 @@ export function acquisParAnnee(acquis: Acquis[]): { annees: AnneeAcquis[]; credi
               intitule: null,
               ue: null,
               matieres,
-              credits: matieres.filter(compte).reduce((n, m) => n + Number(m.creditsAcquis ?? 0), 0),
+              credits: matieres
+                .filter((m) => compte(m) && !(m.codeUe && uesAcquises.has(m.codeUe)))
+                .reduce((n, m) => n + Number(m.creditsAcquis ?? 0), 0),
             },
           ]
         : ues;

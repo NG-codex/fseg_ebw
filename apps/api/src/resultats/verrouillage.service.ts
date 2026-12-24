@@ -104,20 +104,24 @@ export class VerrouillageService {
       select: { id: true, etudiantId: true, anneeLibelle: true },
     });
     const inscription = new Map(inscriptions.map((i) => [i.id, i]));
+    // La session normale et le rattrapage d'un semestre portent les mêmes matières validées : un seul acquis actif
+    // par étudiant, année, matière ou UE, quel que soit l'ordre des verrouillages.
+    const cle = (a: { etudiantId: string; anneeLibelle: string; niveau: string; code: string }) =>
+      `${a.etudiantId}|${a.anneeLibelle}|${a.niveau}|${a.code}`;
     const existants = new Set(
       (
         await tx.acquis.findMany({
-          where: { origine: 'CALCUL', annule: false, resultatId: { in: resultats.map((r) => r.id) } },
-          select: { resultatId: true },
+          where: { origine: 'CALCUL', annule: false, etudiantId: { in: inscriptions.map((i) => i.etudiantId) } },
+          select: { etudiantId: true, anneeLibelle: true, niveau: true, code: true },
         })
-      ).map((a) => a.resultatId),
+      ).map(cle),
     );
     const auteur = contexteCourant()!.utilisateurId!;
     const data: Prisma.AcquisCreateManyInput[] = [];
     for (const a of aCreer) {
       const i = inscription.get(a.inscriptionId);
+      if (!i || existants.has(cle({ ...i, niveau: a.niveau, code: a.code }))) continue;
       const resultatId = resultatDe.get(`${a.inscriptionId}|${a.niveau}|${a.reference}`) ?? null;
-      if (!i || (resultatId && existants.has(resultatId))) continue;
       data.push({
         etudiantId: i.etudiantId,
         niveau: a.niveau,

@@ -17,7 +17,9 @@ export const acquisUtilisables: Prisma.AcquisWhereInput = {
   OR: [{ origine: 'CALCUL' }, { valideParId: { not: null } }],
 };
 
-type AcquisLu = Prisma.AcquisGetPayload<{ include: { matiere: true; ue: true } }>;
+const AVEC_MAQUETTE = { matiere: { include: { ue: true } }, ue: true } satisfies Prisma.AcquisInclude;
+type AcquisLu = Prisma.AcquisGetPayload<{ include: typeof AVEC_MAQUETTE }>;
+type Maquette = Map<string, { intitule: string; codeUe: string | null }>;
 
 @Injectable()
 export class AcquisService {
@@ -27,15 +29,17 @@ export class AcquisService {
     private readonly habilitations: HabilitationsService,
   ) {}
 
-  private async vue(a: AcquisLu, intitules?: Map<string, string>): Promise<Acquis> {
+  private async vue(a: AcquisLu, maquette?: Maquette): Promise<Acquis> {
     const validePar = a.valideParId
       ? await this.prisma.client.utilisateur.findUnique({ where: { id: a.valideParId } })
       : null;
+    const connu = maquette?.get(`${a.niveau}|${a.code}`);
     return {
       id: a.id,
       niveau: a.niveau,
       code: a.code,
-      intitule: a.matiere?.intitule ?? a.ue?.intitule ?? intitules?.get(`${a.niveau}|${a.code}`) ?? null,
+      intitule: a.matiere?.intitule ?? a.ue?.intitule ?? connu?.intitule ?? null,
+      codeUe: a.matiere?.ue.code ?? connu?.codeUe ?? null,
       anneeLibelle: a.anneeLibelle,
       noteFinale: a.noteFinale?.toFixed(2) ?? null,
       noteTd: a.noteTd?.toFixed(2) ?? null,
@@ -51,9 +55,7 @@ export class AcquisService {
   }
 
   private async un(id: string): Promise<Acquis> {
-    return this.vue(
-      await this.prisma.client.acquis.findUniqueOrThrow({ where: { id }, include: { matiere: true, ue: true } }),
-    );
+    return this.vue(await this.prisma.client.acquis.findUniqueOrThrow({ where: { id }, include: AVEC_MAQUETTE }));
   }
 
   // GET /etudiants/{id}/acquis (F-60 L) : toutes années ; périmètre ENS : un étudiant dont le programme porte une de
@@ -79,16 +81,16 @@ export class AcquisService {
     }
     const acquis = await this.prisma.client.acquis.findMany({
       where: { etudiantId, ...(codes ? { niveau: 'MATIERE', code: { in: codes } } : {}) },
-      include: { matiere: true, ue: true },
+      include: AVEC_MAQUETTE,
       orderBy: [{ anneeLibelle: 'asc' }, { niveau: 'asc' }, { code: 'asc' }],
     });
-    const intitules = await this.intitules(acquis);
-    return Promise.all(acquis.map((a) => this.vue(a, intitules)));
+    const maquette = await this.maquette(acquis);
+    return Promise.all(acquis.map((a) => this.vue(a, maquette)));
   }
 
-  // Un acquis historique ne porte que le code (stable d'une année à l'autre, RG-20) : son intitulé est celui de la
-  // maquette la plus récente qui a ce code.
-  private async intitules(acquis: AcquisLu[]): Promise<Map<string, string>> {
+  // Un acquis historique ne porte que le code (stable d'une année à l'autre, RG-20) : son intitulé et son UE sont ceux
+  // de la maquette la plus récente qui a ce code.
+  private async maquette(acquis: AcquisLu[]): Promise<Maquette> {
     const codes = (niveau: 'UE' | 'MATIERE') => ({
       code: { in: acquis.filter((a) => a.niveau === niveau && !a.matiere && !a.ue).map((a) => a.code) },
     });
@@ -100,12 +102,12 @@ export class AcquisService {
     });
     const matieres = await matiere.findMany({
       where: codes('MATIERE'),
-      select: { code: true, intitule: true },
+      select: { code: true, intitule: true, ue: { select: { code: true } } },
       orderBy: { ue: { formation: { annee: { dateDebut: 'asc' } } } },
     });
-    return new Map([
-      ...ues.map((u) => [`UE|${u.code}`, u.intitule] as const),
-      ...matieres.map((m) => [`MATIERE|${m.code}`, m.intitule] as const),
+    return new Map<string, { intitule: string; codeUe: string | null }>([
+      ...ues.map((u) => [`UE|${u.code}`, { intitule: u.intitule, codeUe: null }] as const),
+      ...matieres.map((m) => [`MATIERE|${m.code}`, { intitule: m.intitule, codeUe: m.ue.code }] as const),
     ]);
   }
 

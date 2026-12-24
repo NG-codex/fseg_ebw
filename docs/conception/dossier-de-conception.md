@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.101 – document vivant (dépôt GitHub) |
+| Version | 0.102 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -52,6 +52,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 | 0.94 | 24/12/2026 | Équipe de développement | Parcours de bout en bout dans un vrai navigateur, choisis selon les écrans modifiés (§ 12, DA-81) |
 | 0.95 | 24/12/2026 | Équipe de développement | Reçus au montant exact d'une tranche, de la totalité ou des frais médicaux (§ 6, RG-08, RG-52) ; changement de mot de passe réparé (É-01) |
 | 0.101 | 24/12/2026 | Équipe de développement | Années antérieures reprises après l'année en cours : validation des acquis par PV, programmes d'un niveau (§ 8, § 10, DA-84) |
+| 0.102 | 24/12/2026 | Équipe de développement | Verrouillage : un seul acquis actif par étudiant, année, matière ou UE (session normale et rattrapage) ; inscription refusée avant l'écriture sans règles en vigueur (§ 8) |
 | 0.100 | 24/12/2026 | Équipe de développement | Reprise du passé par import : dettes d'un PV et arriérés d'années antérieures (§ 8, § 10, DA-83) |
 | 0.99 | 24/12/2026 | Équipe de développement | Identité de l'établissement : une demande de correction du Doyen renvoie la version soumise en brouillon, que la scolarité corrige et soumet de nouveau (§ 5, § 11, RG-57, É-21) |
 | 0.98 | 24/12/2026 | Équipe de développement | Entrée « Demandes de correction » du menu rendue à la scolarité, qui traite les demandes sur la maquette et l'établissement (§ 11, É-30) |
@@ -607,7 +608,7 @@ L'interface et le serveur communiquent uniquement par une API REST en JSON, docu
 | `/sessions/{id}/publication/refus` | Refus motivé de la demande en attente (W-07 étape 7) ; la demande est close, la session inchangée | RF (F-40 V) |
 | `/sessions/{id}/publication/apercu` | Nombre de retenues par motif que la publication créerait (rien n'est écrit) et demande en attente | RE, RF (F-40 L) |
 | `/sessions/{id}/publier` | Publication d'une session calculée (ou délibérée), sur une demande en attente, avec création des retenues dans la même transaction (RG-30, DA-63) ; motif obligatoire, version lue | RF (F-40 V) |
-| `/sessions/{id}/verrouiller` | Verrouillage d'une session publiée avec création des acquis dans la même transaction (RG-26, DA-67) ; motif obligatoire, version lue ; refusé (422) avant la date limite des requêtes ou tant qu'une requête reste à traiter | RE (F-36 V) |
+| `/sessions/{id}/verrouiller` | Verrouillage d'une session publiée avec création des acquis dans la même transaction (RG-26, DA-67), un seul acquis actif par étudiant, année, matière ou UE (la session normale et le rattrapage portent les mêmes matières validées) ; motif obligatoire, version lue ; refusé (422) avant la date limite des requêtes ou tant qu'une requête reste à traiter | RE (F-36 V) |
 | `/sessions/{id}/rouvrir` | Réouverture d'une session verrouillée (retour à « Délibérée ») ; acquis de la session annulés avec le motif, jamais supprimés (DA-67) | RE (F-36 V) |
 | `/requetes` | POST : enregistrement d'une requête sur une session publiée, avant la date limite (date de la session, sinon publication + `delaiRequetesJours`) ; GET : liste filtrable (session, matière, inscription, statut) | GS (F-37 E) ; GS, RE, RF (F-39 L) |
 | `/requetes/{id}` | Détail d'une requête (date limite comprise) ; pour une requête fondée avec une note : `correction` (ancienne et nouvelle note, version de la note, référence du recalcul, documents à rééditer) | GS, RE, RF (F-39 L) |

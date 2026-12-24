@@ -70,7 +70,7 @@ Interface branchée sur :
 - `GET /inscriptions/{id}/programme` ;
 - les actions `generer`, `valider`, `rouvrir` et `lignes` du programme ;
 - `POST /lignes-programme/{id}/retirer` ;
-- `GET/POST /etudiants/{id}/acquis` et `POST /acquis/{id}/valider|annuler`.
+- `GET/POST /etudiants/{id}/acquis` et `POST /acquis/{id}/valider|annuler`. L'acquis d'une matière sert le code de son UE (`codeUe`) : ses crédits ne s'ajoutent pas à ceux de l'UE acquise la même année.
 
 L'écran s'ouvre sur `/etudiants/:id/parcours?inscription=<id>`.
 

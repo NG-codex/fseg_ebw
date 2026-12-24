@@ -26,12 +26,12 @@ const post = (chemin: string, compte: string, corps: object = {}) =>
   http().post(`/api/v1${chemin}`).set('Cookie', c[compte]!).send(corps);
 
 // Exécution du calcul de la session : résultats MATIERE et UE validés et leurs acquis à créer (sortie du moteur).
-async function execution(): Promise<void> {
+async function execution(session = sessionId): Promise<void> {
   numero += 1;
   const jeuRegles = await db.jeuRegles.findFirstOrThrow({ where: { anneeId: jeu.anneeId } });
   const x = await db.executionCalcul.create({
     data: {
-      sessionId,
+      sessionId: session,
       numero,
       reference: `CALC-${jeu.libelle}-V-${numero}`,
       jeuReglesId: jeuRegles.id,
@@ -71,7 +71,7 @@ async function execution(): Promise<void> {
     await db.resultat.create({
       data: {
         inscriptionId,
-        sessionId,
+        sessionId: session,
         executionId: x.id,
         niveau,
         referenceId,
@@ -185,5 +185,16 @@ describe('É-13 verrouillage de la session (RG-26) : acquis dans la même transa
     await db.session.update({ where: { id: sessionId }, data: { etat: 'PUBLIEE' } });
     await post(`/sessions/${sessionId}/verrouiller`, 're', { motif: MOTIF }).expect(200);
     expect(await acquis()).toHaveLength(4);
+  });
+
+  it('rattrapage verrouillé après la session normale : les matières déjà acquises ne sont pas enregistrées deux fois', async () => {
+    const actifs = async () => (await acquis()).filter((x) => !x.annule).map((x) => x.code);
+    expect(await actifs()).toEqual(['VM1', 'VU1']);
+    const rattrapage = await db.session.create({
+      data: { anneeId: jeu.anneeId, semestre: 1, type: 'RATTRAPAGE', etat: 'PUBLIEE' },
+    });
+    await execution(rattrapage.id);
+    await post(`/sessions/${rattrapage.id}/verrouiller`, 're', { motif: MOTIF }).expect(200);
+    expect(await actifs()).toEqual(['VM1', 'VU1']);
   });
 });

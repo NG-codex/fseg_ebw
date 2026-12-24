@@ -78,6 +78,8 @@ export class InscriptionsService {
     const formation = await this.prisma.client.formation.findUnique({ where: { id: d.formationId }, ...FORMATION });
     if (!formation || formation.annee.statut !== 'OUVERTE')
       throw erreurs.regleMetier('erreurs.inscription.formationFermee', undefined, 'formationId');
+    // Contrôlé avant l'écriture : sans règles d'évaluation, la situation renvoyée échouerait après l'inscription.
+    await this.regles(formation.anneeId);
 
     const anneeLibelle = formation.annee.libelle;
     const existante = await this.prisma.client.inscription.findUnique({

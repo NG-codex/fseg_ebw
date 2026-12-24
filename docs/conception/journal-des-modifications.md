@@ -20,6 +20,12 @@ Format d'une entrée :
 - Sections du dossier mises à jour : § 8, § 10, § 14 (DA-84) ; partie 70 ; fiches É-22, É-05 et É-27 ; cahier d'analyse, F-59 ; état d'avancement (I1-07, I1-12, I1-13) ; fichiers générés.
 - Décision : DA-84.
 
+## 2026-12-24 - En-têtes des listes collés par-dessus les premières lignes (É-03, É-20, É-25 ; composants DefilementTableau, TableauListe)
+- Quoi : (1) dans une zone de tableau qui défile de côté (`DefilementTableau`, liste plus large que sa carte), les en-têtes collants restent en haut de la zone (`top: 0`) au lieu d'être décalés de la hauteur de l'en-tête de l'application. (2) É-03, onglet « Années académiques » : la carte de la liste rogne ses coins par `overflow: clip` au lieu de `overflow: hidden`, qui en faisait un conteneur de défilement.
+- Pourquoi : anomalie relevée le 24/12/2026 : sur la liste des années académiques, la ligne d'en-tête recouvrait la première année (2027-2028 cachée). Un en-tête collant se place par rapport à son conteneur de défilement : décalé de 64 px sous le haut de la carte ou de la zone, il couvrait les premières lignes. Le défaut touchait tous les comptes et tous les navigateurs ; un parcours de tous les écrans du menu l'a aussi trouvé sur les moratoires (É-25) et le journal d'audit (É-20), dont la liste défile de côté à 1280 px de large.
+- Écarts : aucun. Dans une zone qui défile de côté, les en-têtes défilent avec le tableau, comme le prévoyait déjà le composant.
+- Sections du dossier mises à jour : aucune : détail d'implémentation.
+
 ## 2026-12-24 - Fiche de notation des TD à remplir à la main (I2-03 ; É-09 ; F-19 ; RG-19, RG-20, RG-40, RG-53)
 - Quoi : bouton « Imprimer la fiche à remplir » dans É-09 et route `GET /matieres/{id}/notes-td/fiche?langue=` (F-19 L ; ENS : ses matières). PDF avec l'en-tête de l'établissement, les étudiants de la grille, le barème du jeu de règles dans l'en-tête des colonnes (une seule colonne en `CC_SEUL`), des cases toujours vides et deux zones de remise (enseignant, opérateur de saisie). Tests de la route (droits, périmètre, cases vides) et de l'écran.
 - Pourquoi : demande de l'utilisateur du 24/12/2026 : l'enseignant remplit la fiche sur papier et la remet à l'opérateur de saisie. Imprimer la liste de contrôle avant la saisie donnait des lignes trop basses, sans barème, et comptait comme une première impression.

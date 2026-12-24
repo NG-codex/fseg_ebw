@@ -5,7 +5,9 @@
   box-shadow: var(--fseg-ombre-carte);
   border-radius: var(--fseg-radius-carte);
   background: var(--fseg-surface-card);
-  overflow: hidden;
+  /* clip, not hidden: hidden makes a scroll container, and the sticky headers of the list would stick below its
+     top edge, over the first row, instead of below the page header. */
+  overflow: clip;
 }
 .carteListe > section {
   border: 0;

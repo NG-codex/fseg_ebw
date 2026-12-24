@@ -9,6 +9,13 @@
   overflow-x: auto;
   scrollbar-width: thin;
 }
+/*
+ * A scrolling area is the scroll container of its sticky headers: their offset under the application header would
+ * then be counted from the top of the area, and the header row would sit over the first rows. It stays at the top.
+ */
+.zone.deborde th {
+  top: 0;
+}
 .deborde:focus-visible {
   outline: 2px solid var(--fseg-primary);
   outline-offset: -2px;

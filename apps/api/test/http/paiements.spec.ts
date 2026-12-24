@@ -233,12 +233,11 @@ describe('É-07 inscription annuelle (F-11, RG-42, RG-52)', () => {
 });
 
 describe('É-07 reçus de paiement (F-12, RG-08, RG-18, RG-37b, RG-52)', () => {
-  it('E10 : 15 000 + 10 000 → autorisé au semestre 1, non autorisé au semestre 2 (critère 2)', async () => {
+  it('première tranche (25 000) → autorisé au semestre 1, non autorisé au semestre 2 (critère 2)', async () => {
     const i = await inscription(await etudiant(false));
-    await payer(i, recu(15000)).expect(201);
-    const r = await payer(i, recu(10000, { tranche: 2 })).expect(201);
+    const r = await payer(i, recu(25000)).expect(201);
     const s = r.body as SituationFinanciere;
-    expect(s.droits).toEqual({ total: 50000, paye: 25000, solde: 25000 });
+    expect(s.droits).toEqual({ total: 50000, paye: 25000, solde: 25000, montantsRecu: [25000] });
     expect(s.autorisations.semestre1).toMatchObject({ autorise: true, seuil: 25000, resteAPayer: 0 });
     expect(s.autorisations.semestre2).toMatchObject({ autorise: false, resteAPayer: 25000, motifs: ['DROITS'] });
     expect(await actions(s.paiements[0]!.id)).toEqual(['PAIEMENT_ENREGISTRE']);
@@ -265,13 +264,45 @@ describe('É-07 reçus de paiement (F-12, RG-08, RG-18, RG-37b, RG-52)', () => {
     expect(qr.body.champ).toBe('codeQr');
   });
 
-  it('RG-08 : au-delà des droits annuels, enregistré seulement avec un motif', async () => {
+  it('RG-08 : un reçu paie exactement une tranche ou la totalité ; tout autre montant est refusé', async () => {
     const i = await inscription(await etudiant(false));
-    await payer(i, recu(50000)).expect(201);
-    const sans = await payer(i, recu(5000, { tranche: 2 })).expect(422);
-    expect(sans.body).toMatchObject({ code: 'REGLE_METIER', champ: 'motif' });
-    const avec = await payer(i, recu(5000, { tranche: 2, motif: 'Imputation à un arriéré de 2025-2026' })).expect(201);
-    expect(avec.body.paiements.at(-1)).toMatchObject({ motifDepassement: 'Imputation à un arriéré de 2025-2026' });
+    expect((await situation(i)).droits.montantsRecu).toEqual([25000, 50000]);
+    for (const montant of [10000, 30000, 60000]) {
+      const r = await payer(i, recu(montant)).expect(422);
+      expect(r.body).toMatchObject({ code: 'REGLE_METIER', champ: 'montant' });
+      expect(r.body.message).toContain('25000 / 50000');
+    }
+    await payer(i, recu(25000)).expect(201);
+    expect((await payer(i, recu(50000, { tranche: 2 })).expect(422)).body.champ).toBe('montant');
+    const solde = (await payer(i, recu(25000, { tranche: 2 })).expect(201)).body as SituationFinanciere;
+    expect(solde.droits).toEqual({ total: 50000, paye: 50000, solde: 0, montantsRecu: [] });
+    // Droits soldés : plus aucun reçu, même avec un motif.
+    const trop = await payer(i, recu(25000, { tranche: 3, motif: 'Imputation à un arriéré' })).expect(422);
+    expect(trop.body.message).toContain('déjà soldés');
+  });
+
+  it('RG-08 : deux reçus simultanés de la totalité, un seul est enregistré', async () => {
+    const i = await inscription(await etudiant(false));
+    const r = await Promise.all([payer(i, recu(50000)), payer(i, recu(50000))]);
+    expect(r.map((x) => x.status).sort()).toEqual([201, 422]);
+    expect((await situation(i)).droits.paye).toBe(50000);
+  });
+
+  it('RG-08 : reçu ancien d’un montant irrégulier → à annuler avant tout autre reçu', async () => {
+    const i = await inscription(await etudiant(false));
+    await db.paiement.create({
+      data: {
+        inscriptionId: i,
+        tranche: 1,
+        montant: 15000,
+        numeroRecu: `IRR-${unique()}`,
+        banque: 'UBA',
+        datePaiement: new Date('2026-10-03'),
+        saisiParId: ids.GS!,
+      },
+    });
+    const r = await payer(i, recu(25000, { tranche: 2 })).expect(422);
+    expect(r.body.message).toContain('aucune tranche');
   });
 
   it('date : ni future (400), ni plus de 60 jours avant le début de l’année (422) ; montant entier > 0', async () => {
@@ -286,7 +317,10 @@ describe('É-07 reçus de paiement (F-12, RG-08, RG-18, RG-37b, RG-52)', () => {
 
   it('RG-52 : frais médicaux d’un ancien → PAYES avec le reçu ; une seule fois ; refusés pour un nouveau', async () => {
     const i = await inscription(await etudiant(true), { frais: 'NON_PAYES' });
+    expect((await situation(i)).fraisAnnee.montantRecu).toBe(3000);
+    expect((await payer(i, recu(5000, { nature: 'FRAIS_MEDICAUX' })).expect(422)).body.champ).toBe('montant');
     const r = await payer(i, recu(3000, { nature: 'FRAIS_MEDICAUX' })).expect(201);
+    expect(r.body.fraisAnnee.montantRecu).toBeNull();
     expect(r.body.fraisAnnee).toMatchObject({ statut: 'PAYES', recu: { banque: 'UBA' } });
     expect(r.body.droits.paye).toBe(0); // distincts des droits universitaires
     const encore = await payer(i, recu(3000, { nature: 'FRAIS_MEDICAUX' })).expect(422);
@@ -408,7 +442,7 @@ describe('É-07 annulation d’un paiement (F-13 : GS demande, RF valide ou refu
     expect(r.body.code).toBe('REGLE_METIER');
     // Validé par une autre personne : frais médicaux de nouveau non payés.
     await http().post(`/api/v1/paiements/${p.id}/valider-annulation`).set('Cookie', c.RF!).send({}).expect(200);
-    expect((await situation(i)).fraisAnnee).toEqual({ statut: 'NON_PAYES', recu: null });
+    expect((await situation(i)).fraisAnnee).toEqual({ statut: 'NON_PAYES', recu: null, montantRecu: 3000 });
     await http()
       .post('/api/v1/paiements/00000000-0000-4000-8000-000000000000/annuler')
       .set('Cookie', c.GS!)
@@ -443,12 +477,12 @@ describe('RG-30 et RG-29 : levée automatique dans la transaction du reçu (É-2
     s = await situation(i);
     expect(s.retenues).toEqual([{ id: r.id, sessionId: sessionS2, motif: 'MORATOIRE', montantDu: 25000 }]);
 
-    // Un reçu sous le seuil ne lève rien.
-    await payer(i, recu(10000, { tranche: 2 })).expect(201);
+    // Un reçu refusé ne lève rien.
+    await payer(i, recu(10000, { tranche: 2 })).expect(422);
     expect((await db.retenueResultats.findUniqueOrThrow({ where: { id: r.id } })).leveeLe).toBeNull();
 
     // Le reçu qui atteint 50 000 lève la retenue et régularise le moratoire, dans sa transaction.
-    s = (await payer(i, recu(15000, { tranche: 3 })).expect(201)).body;
+    s = (await payer(i, recu(25000, { tranche: 2 })).expect(201)).body;
     expect(s.retenues).toEqual([]);
     expect(s.moratoires).toEqual([expect.objectContaining({ id: m.id, statut: 'REGULARISE' })]);
     const levee = await db.retenueResultats.findUniqueOrThrow({ where: { id: r.id } });

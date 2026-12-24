@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { autorisationComposer, type EntreeAutorisation, type ReglesAutorisation } from './autorisation.js';
+import {
+  autorisationComposer,
+  montantsRecuDroits,
+  type EntreeAutorisation,
+  type ReglesAutorisation,
+} from './autorisation.js';
 
 const regles: ReglesAutorisation = {
   droitsUniversitaires: { semestre1Min: 25000, semestre2Min: 50000, total: 50000, cumul: true },
@@ -148,5 +153,26 @@ describe('RG-24 droits des redoublants', () => {
     expect(
       autorisationComposer(entree({ statutInscription: 'NOUVEAU', paiements: [du(25000)] }), propres).autorise,
     ).toBe(true);
+  });
+});
+
+describe('RG-08 montants permis pour un reçu de droits universitaires', () => {
+  const droits = { semestre1Min: 25000, total: 50000 };
+
+  it('RG-08 rien de payé : première tranche ou totalité ; première tranche payée : la seconde', () => {
+    expect(montantsRecuDroits(droits, 0)).toEqual([25000, 50000]);
+    expect(montantsRecuDroits(droits, 25000)).toEqual([25000]);
+    expect(montantsRecuDroits({ semestre1Min: 30000, total: 50000 }, 30000)).toEqual([20000]);
+  });
+
+  it('RG-08 droits soldés ou somme qui ne correspond à aucune tranche : aucun montant', () => {
+    expect(montantsRecuDroits(droits, 50000)).toEqual([]);
+    expect(montantsRecuDroits(droits, 15000)).toEqual([]);
+  });
+
+  it('RG-08 droits réglables en une seule fois : la totalité seulement', () => {
+    expect(montantsRecuDroits({ semestre1Min: 50000, total: 50000 }, 0)).toEqual([50000]);
+    expect(montantsRecuDroits({ semestre1Min: 0, total: 50000 }, 0)).toEqual([50000]);
+    expect(montantsRecuDroits({ semestre1Min: 50000, total: 50000 }, 50000)).toEqual([]);
   });
 });

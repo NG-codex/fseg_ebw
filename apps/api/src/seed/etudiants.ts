@@ -72,10 +72,9 @@ function personne(i: number): Pick<EtudiantFictif, 'noms' | 'prenoms' | 'sexe' |
 // L1 (nouveaux, entrés en 2026) : bordereau de préinscription payé, sauf trois cas de « préinscription non payée ».
 function situationL1(i: number): SituationPaiement {
   if (i < 16) return { droits: [50000] }; // droits annuels en une fois : autorisé S1 et S2
-  if (i < 28) return { droits: [25000] }; // première tranche : autorisé S1 seulement
-  if (i < 32) return { droits: [15000, 10000] }; // E10 : deux reçus cumulés, autorisé S1
+  if (i < 32) return { droits: [25000] }; // première tranche : autorisé S1 seulement
   if (i < 34) return { droits: [25000, 25000], annule: 1 }; // E11 : un reçu annulé, non autorisé S2
-  if (i < 37) return { droits: [10000] }; // sous le seuil : non autorisé
+  if (i < 37) return { droits: [] }; // rien de payé : non autorisé
   if (i < 39) return { droits: [], moratoire: 'VALIDE' }; // RG-29 : moratoire validé par RF, autorisé S1
   return { droits: [], moratoire: 'NON_VALIDE' }; // moratoire saisi, sans effet avant validation
 }

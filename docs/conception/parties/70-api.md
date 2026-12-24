@@ -135,7 +135,7 @@ Choix : une transaction expirée ou impossible à ouvrir à temps (P2028) donne 
 | --- | --- | --- | --- |
 | POST | `/inscriptions` | Inscrire pour l'année | F-11 E |
 | GET | `/inscriptions/{id}` | Inscription et situation | F-14 L |
-| POST | `/inscriptions/{id}/paiements` | Enregistrer un reçu | F-12 E |
+| POST | `/inscriptions/{id}/paiements` | Enregistrer un reçu ; montant exact d'une tranche, de la totalité ou des frais médicaux, sinon 422 (RG-08, RG-52) | F-12 E |
 | POST | `/paiements/{id}/annuler` | Demander l'annulation (motif) | F-13 E |
 | POST | `/paiements/{id}/valider-annulation` | Valider l'annulation | F-13 V |
 | GET | `/autorisations?semestre=&formation=` | Autorisés / non autorisés | F-15 L |

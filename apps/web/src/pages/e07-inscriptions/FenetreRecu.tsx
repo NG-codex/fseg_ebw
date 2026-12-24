@@ -1,7 +1,7 @@
 import type { SituationFinanciere } from '@fseg/contrats';
-import { NumberInput, SegmentedControl, Select, Stack, Text, TextInput } from '@mantine/core';
+import { SegmentedControl, Select, Stack, Text, TextInput } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
-import { ChampMotif } from '../../components/ChampMotif';
+import { Banner } from '../../components/Banner';
 import { FenetreFormulaire } from '../../components/FenetreFormulaire';
 import { Icon } from '../../components/Icon';
 import { notifySuccess } from '../../components/notifications';
@@ -32,16 +32,18 @@ function effetParams(effet: EffetRecu) {
 
 /**
  * "Enregistrer un reçu" modal (mockup V21, size md): bank, year credited (RG-42), receipt number, amount, date; the
+ * amount is one of those the server allows (RG-08, RG-52); the
  * tranche, the new total and the effect are previewed. Keyboard only: Tab between fields, Enter saves (É-07
  * criterion 5). A duplicate receipt is refused by the server with the student already concerned (criterion 1).
  */
 export function FenetreRecu({ opened, situation, onClose, onSaved }: Props) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const {
     form,
     banques,
-    imputations,
+    annees,
     natures,
+    montants,
     apercu,
     bornes,
     mutation,
@@ -52,6 +54,12 @@ export function FenetreRecu({ opened, situation, onClose, onSaved }: Props) {
   } = useFormulaireRecu(situation);
   const values = form.getValues();
   const error = (field: string) => (form.errors[field] ? t(String(form.errors[field])) : undefined);
+  const libelleMontant = (montant: number) => {
+    const params = { montant: formatAmount(montant) };
+    if (values.nature === 'FRAIS_MEDICAUX') return params.montant;
+    if (apercu.dejaPaye > 0) return t('e07.recu.tranche2', params);
+    return montant === apercu.droits ? t('e07.recu.totalite', params) : t('e07.recu.tranche1', params);
+  };
   const clearDuplicate = () => doublon && mutation.reset();
 
   const bankOptions = [
@@ -123,9 +131,11 @@ export function FenetreRecu({ opened, situation, onClose, onSaved }: Props) {
         <Select
           className={classes.span5}
           label={t('e07.recu.anneeImputation')}
-          data={imputations.map((a, i) => ({
+          data={annees.map((a) => ({
             value: a.inscriptionId,
-            label: t(i === 0 ? 'e07.recu.anneeEnCours' : 'e07.recu.anneeArriere', { annee: a.annee }),
+            label: t(a.inscriptionId === situation.inscriptionId ? 'e07.recu.anneeEnCours' : 'e07.recu.anneeArriere', {
+              annee: a.annee,
+            }),
           }))}
           value={values.inscriptionId}
           onChange={(v) => v && changerAnnee(v)}
@@ -159,19 +169,28 @@ export function FenetreRecu({ opened, situation, onClose, onSaved }: Props) {
         )}
       </div>
 
+      {montants.length > 0 ? (
+        <Stack gap={4}>
+          <Text size="sm" fw={600}>
+            {t('e07.recu.montant')}
+          </Text>
+          <SegmentedControl
+            fullWidth
+            aria-label={t('e07.recu.montant')}
+            value={String(values.montant)}
+            onChange={(v) => form.setFieldValue('montant', Number(v))}
+            data={montants.map((m) => ({ value: String(m), label: libelleMontant(m) }))}
+          />
+        </Stack>
+      ) : (
+        <Banner tone="warning">
+          {apercu.dejaPaye >= apercu.droits
+            ? t('e07.recu.droitsSoldes')
+            : t('e07.recu.droitsIrreguliers', { paye: formatAmount(apercu.dejaPaye) })}
+        </Banner>
+      )}
+
       <div className={classes.formRow}>
-        <NumberInput
-          className={classes.span6}
-          label={t('e07.recu.montant')}
-          allowDecimal={false}
-          allowNegative={false}
-          thousandSeparator={i18n.language === 'en' ? ',' : ' '}
-          hideControls
-          rightSection={<span className={classes.muted}>{t('e07.recu.fcfa')}</span>}
-          rightSectionWidth={56}
-          {...form.getInputProps('montant')}
-          error={error('montant')}
-        />
         <ChampDate
           className={classes.span6}
           label={t('e07.recu.date')}
@@ -189,10 +208,12 @@ export function FenetreRecu({ opened, situation, onClose, onSaved }: Props) {
             <span className={classes.previewValue}>
               {values.nature === 'FRAIS_MEDICAUX'
                 ? t('e07.recu.natures.FRAIS_MEDICAUX')
-                : t('e07.recu.trancheDu', {
-                    tranche: apercu.tranche,
-                    libelle: t('e07.tranche.libelle', { count: apercu.tranche, ordinal: true }),
-                  })}
+                : values.montant === apercu.droits
+                  ? t('e07.recu.deuxTranches')
+                  : t('e07.recu.trancheDu', {
+                      tranche: apercu.tranche,
+                      libelle: t('e07.tranche.libelle', { count: apercu.tranche, ordinal: true }),
+                    })}
             </span>
           </div>
           <div className={classes.previewItem}>
@@ -210,15 +231,6 @@ export function FenetreRecu({ opened, situation, onClose, onSaved }: Props) {
           <span>{t(`e07.recu.effet.${apercu.effet.cle}`, effetParams(apercu.effet))}</span>
         </div>
       </div>
-
-      {apercu.depassement && (
-        <ChampMotif
-          label={t('e07.recu.motifDepassement')}
-          description={t('e07.recu.depassement', { droits: formatAmount(apercu.droits) })}
-          {...form.getInputProps('motifDepassement')}
-          error={error('motifDepassement')}
-        />
-      )}
     </FenetreFormulaire>
   );
 }

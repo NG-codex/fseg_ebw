@@ -3,6 +3,7 @@
 // (RG-29) et des résultats retenus (RG-30) ; l'historique couvre toutes les années de l'étudiant (RG-42).
 import { Injectable } from '@nestjs/common';
 import type { InscriptionCreation, JeuRegles, Paiement, SituationFinanciere } from '@fseg/contrats';
+import { montantsRecuDroits } from '@fseg/calcul';
 import type { Prisma } from '../generated/prisma/client.js';
 import { AuditService } from '../audit/audit.service.js';
 import { ErreurApi, erreurs } from '../commun/erreurs.js';
@@ -147,18 +148,19 @@ export class InscriptionsService {
     const courante = toutes.find((x) => x.id === id)!;
 
     // Droits annuels de chaque année : jeu de règles de cette année, à défaut celui de l'inscription consultée.
-    const totaux = new Map<string, number>();
+    const totaux = new Map<string, JeuRegles['droitsUniversitaires']>();
     for (const x of toutes) {
       if (!totaux.has(x.formation.anneeId)) {
         const jeu =
           x.formation.anneeId === i.formation.anneeId
             ? null
             : await this.annees.jeuReglesEnVigueur(x.formation.anneeId);
-        totaux.set(x.formation.anneeId, (jeu?.parametres ?? parametres).droitsUniversitaires.total);
+        totaux.set(x.formation.anneeId, (jeu?.parametres ?? parametres).droitsUniversitaires);
       }
     }
     const historique = toutes.map((x) => {
-      const droitsDus = totaux.get(x.formation.anneeId)!;
+      const droits = totaux.get(x.formation.anneeId)!;
+      const droitsDus = droits.total;
       const paye = droitsPayes(x.paiements);
       return {
         inscriptionId: x.id,
@@ -167,6 +169,7 @@ export class InscriptionsService {
         droitsDus,
         paye,
         solde: Math.max(0, droitsDus - paye),
+        montantsRecu: montantsRecuDroits(droits, paye),
       };
     });
     const arrieres = parametres.arrieres.reportes
@@ -200,7 +203,12 @@ export class InscriptionsService {
       formation: libelleFormation(i.formation),
       statut: i.statut,
       date: i.date.toISOString(),
-      droits: { total, paye, solde: Math.max(0, total - paye) },
+      droits: {
+        total,
+        paye,
+        solde: Math.max(0, total - paye),
+        montantsRecu: montantsRecuDroits(parametres.droitsUniversitaires, paye),
+      },
       fraisAnnee: {
         statut: i.fraisMedicaux,
         recu:
@@ -210,6 +218,11 @@ export class InscriptionsService {
                 banque: recuFrais.banque,
                 datePaiement: recuFrais.datePaiement.toISOString().slice(0, 10),
               }
+            : null,
+        // RG-52 : seul un ancien paie ses frais médicaux par un reçu, une fois par année.
+        montantRecu:
+          i.fraisMedicaux === 'NON_PAYES' && !estNouvelEtudiant(i.etudiant.matricule, i.anneeLibelle)
+            ? parametres.fraisMedicaux.ancien
             : null,
       },
       autorisations: { semestre1: s1!, semestre2: s2! },

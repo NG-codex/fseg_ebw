@@ -15,6 +15,7 @@ import { FicheDepuisEcran } from '../e06-etudiants/FicheDepuisEcran';
 import { PARAM_FICHE } from '../e06-etudiants/useFicheParMatricule';
 import { AucuneSelection } from './AucuneSelection';
 import type { OngletRecus } from './CarteRecus';
+import { recuAttendu } from './apercuRecu';
 import { DetailRecu } from './DetailRecu';
 import { demandeDocument } from './documents';
 import { FenetreDocument } from './FenetreDocument';
@@ -55,6 +56,8 @@ export function PageInscriptions() {
   const paiements = situation?.paiements ?? [];
   const paiementOuvert = detail.value ? paiements.find((p) => p.id === detail.value) : undefined;
   const canEnregistrer = can('F-12', 'E');
+  // Everything settled: the button disappears. The form itself stays mounted until its own success message.
+  const proposerRecu = canEnregistrer && !!situation && recuAttendu(situation);
   const canDocuments = can('F-42', 'E') && can('F-44', 'E');
   const document =
     situation && canDocuments && documentOuvert.value
@@ -86,7 +89,7 @@ export function PageInscriptions() {
           {t('e07.actions.moratoire')}
         </Button>
       )}
-      {canEnregistrer && (
+      {proposerRecu && (
         <Button leftSection={<Icon name="add_card" size={18} />} onClick={() => nouveau.open('recu')}>
           {t('e07.actions.enregistrerRecu')}
         </Button>
@@ -125,7 +128,7 @@ export function PageInscriptions() {
           onOngletChange={setOnglet}
           onOpenRecu={(p) => detail.open(p.id)}
           highlightedId={highlighted}
-          onEnregistrer={canEnregistrer ? () => nouveau.open('recu') : undefined}
+          onEnregistrer={proposerRecu ? () => nouveau.open('recu') : undefined}
           onDocument={canDocuments ? documentOuvert.open : undefined}
         />
       )}

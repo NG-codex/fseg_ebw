@@ -54,8 +54,8 @@ export function useDeconnexion() {
 export function useChangementMotDePasse() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({ ancienMotDePasse, nouveauMotDePasse }: ChangementMotDePasse) =>
-      api.post<void>('/auth/mot-de-passe', { ancienMotDePasse, nouveauMotDePasse }),
+    // The whole body, confirmation included: the server validates it with the same schema as the form.
+    mutationFn: (body: ChangementMotDePasse) => api.post<void>('/auth/mot-de-passe', body),
     onSuccess: () => client.invalidateQueries({ queryKey: moiQueryKey }),
   });
 }

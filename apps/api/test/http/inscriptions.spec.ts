@@ -51,9 +51,9 @@ describe('É-08 autorisations à composer (RG-08, RG-09, RG-29, RG-52)', () => {
     expect(s2.get('26EM0001A')?.autorise).toBe(true);
     expect(s1.get('26EM0017A')).toMatchObject({ autorise: true, totalDroits: 25000 });
     expect(s2.get('26EM0017A')).toMatchObject({ autorise: false, resteAPayer: 25000, motifs: ['DROITS'] });
-    expect(s1.get('26EM0029A')).toMatchObject({ autorise: true, totalDroits: 25000 }); // E10
+    expect(s1.get('26EM0029A')).toMatchObject({ autorise: true, totalDroits: 25000 });
     expect(s2.get('26EM0033A')).toMatchObject({ autorise: false, totalDroits: 25000 }); // E11
-    expect(s1.get('26EM0035A')).toMatchObject({ autorise: false, resteAPayer: 15000 });
+    expect(s1.get('26EM0035A')).toMatchObject({ autorise: false, resteAPayer: 25000 });
   });
 
   it('frais de l’année non payés : motif PREINSCRIPTION (nouveau) ou FRAIS_MEDICAUX (ancien) — RG-52', async () => {

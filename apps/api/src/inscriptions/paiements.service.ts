@@ -6,6 +6,7 @@
 // résultats retenus de l'inscription (RG-30, É-25 critère 3) et régularise ses moratoires validés (RG-29).
 import { Injectable } from '@nestjs/common';
 import type { Certification, JeuRegles, Paiement, PaiementCreation, SituationFinanciere } from '@fseg/contrats';
+import { montantsRecuDroits } from '@fseg/calcul';
 import type { Prisma } from '../generated/prisma/client.js';
 import { AuditService } from '../audit/audit.service.js';
 import { contexteCourant } from '../commun/contexte.js';
@@ -59,16 +60,18 @@ export class PaiementsService {
         throw erreurs.regleMetier('erreurs.paiement.fraisMedicauxNouvel', undefined, 'nature');
       if (i.fraisMedicaux !== 'NON_PAYES')
         throw erreurs.regleMetier('erreurs.paiement.fraisMedicauxDejaPayes', undefined, 'nature');
+      const attendu = parametres.fraisMedicaux.ancien;
+      if (d.montant !== attendu)
+        throw erreurs.regleMetier('erreurs.paiement.montantFrais', { montant: d.montant, attendu }, 'montant');
     }
 
     await this.prisma.client.$transaction(async (tx) => {
+      // Inscription verrouillée : deux reçus simultanés ne peuvent pas dépasser ensemble les droits annuels.
+      await tx.$queryRaw`SELECT id FROM inscription WHERE id = ${inscriptionId} FOR UPDATE`;
       await this.verifierUnicite(tx, d);
       const avant = await tx.paiement.findMany({ where: { inscriptionId } });
-      const total = parametres.droitsUniversitaires.total;
-      const paye = droitsPayes(avant) + (d.nature === 'DROITS_UNIVERSITAIRES' ? d.montant : 0);
-      // RG-08 : au-delà des droits annuels, le reçu ne s'enregistre qu'avec un motif.
-      if (d.nature === 'DROITS_UNIVERSITAIRES' && paye > total && !d.motif)
-        throw erreurs.regleMetier('erreurs.paiement.depassement', { paye, total }, 'motif');
+      if (d.nature === 'DROITS_UNIVERSITAIRES')
+        this.verifierMontantDroits(d.montant, droitsPayes(avant), parametres.droitsUniversitaires);
 
       const p = await tx.paiement.create({
         data: {
@@ -80,7 +83,6 @@ export class PaiementsService {
           banque: d.banque,
           datePaiement: d.datePaiement,
           codeQr: d.codeQr ?? null,
-          motifDepassement: paye > total && d.nature === 'DROITS_UNIVERSITAIRES' ? d.motif! : null,
           saisiParId: this.auteur(),
         },
       });
@@ -100,11 +102,27 @@ export class PaiementsService {
           datePaiement: d.datePaiement.toISOString().slice(0, 10),
           ...(d.nature === 'FRAIS_MEDICAUX' ? { fraisMedicaux: 'PAYES' } : {}),
         },
-        motif: p.motifDepassement,
       });
       await this.regulariser(tx, inscriptionId, parametres, p.id);
     });
     return this.inscriptions.situation(inscriptionId);
+  }
+
+  // RG-08 : un reçu paie exactement la première tranche, la seconde ou la totalité des droits de l'année.
+  private verifierMontantDroits(montant: number, paye: number, droits: JeuRegles['droitsUniversitaires']): void {
+    const attendus = montantsRecuDroits(droits, paye);
+    if (attendus.includes(montant)) return;
+    if (attendus.length)
+      throw erreurs.regleMetier(
+        'erreurs.paiement.montantDroits',
+        { montant, attendus: attendus.join(' / ') },
+        'montant',
+      );
+    throw erreurs.regleMetier(
+      paye >= droits.total ? 'erreurs.paiement.droitsSoldes' : 'erreurs.paiement.droitsIrreguliers',
+      { paye },
+      'montant',
+    );
   }
 
   // RG-18 : (banque, n° de reçu) unique parmi tous les paiements, sans tenir compte de la casse de la banque ;

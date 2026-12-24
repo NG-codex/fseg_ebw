@@ -5,7 +5,7 @@ import { useMemo } from 'react';
 import { ApiError } from '../../api/client';
 import { useEnregistrerPaiement, type PaiementSaisi } from '../../api/inscriptions';
 import { useAnnee } from '../../context/annee';
-import { anneesImputation, apercuRecu } from './apercuRecu';
+import { anneeCourante, anneesImputation, apercuRecu } from './apercuRecu';
 import { isoDate } from './libelles';
 
 type NaturePaiement = Paiement['nature'];
@@ -22,9 +22,8 @@ export type ValeursRecu = {
   banque: string | null;
   banqueAutre: string;
   numeroRecu: string;
-  montant: number | string;
+  montant: number | null;
   datePaiement: string;
-  motifDepassement: string;
 };
 
 /** Banks already used on this student's receipts, the latest first (the server has no list of banks yet). */
@@ -34,7 +33,7 @@ function banquesConnues(paiements: Paiement[]) {
 }
 
 /**
- * State of the receipt form (mockup V21): proposed values (remaining fees, today, last bank used), validation by the
+ * State of the receipt form (mockup V21): amounts allowed by the server (RG-08, RG-52), today, last bank used, validation by the
  * shared schema, preview, and the save call.
  */
 export function useFormulaireRecu(situation: SituationFinanciere) {
@@ -44,43 +43,49 @@ export function useFormulaireRecu(situation: SituationFinanciere) {
   const aujourdhui = isoDate(new Date());
   const debut = annees.find((a) => a.id === situation.anneeId)?.dateDebut;
   const min = debut ? isoDate(new Date(new Date(debut).getTime() - JOURS_AVANT_DEBUT_ANNEE * 86_400_000)) : '';
-  const natures: NaturePaiement[] =
-    situation.fraisAnnee.statut === 'NON_PAYES'
-      ? ['DROITS_UNIVERSITAIRES', 'FRAIS_MEDICAUX']
-      : ['DROITS_UNIVERSITAIRES'];
+  const natures: NaturePaiement[] = [
+    ...(imputations.length ? (['DROITS_UNIVERSITAIRES'] as const) : []),
+    ...(situation.fraisAnnee.montantRecu !== null ? (['FRAIS_MEDICAUX'] as const) : []),
+  ];
+  const natureInitiale = natures[0] ?? 'DROITS_UNIVERSITAIRES';
   const mutation = useEnregistrerPaiement();
 
-  const montantPropose = (nature: NaturePaiement, inscriptionId: string) => {
-    if (nature === 'FRAIS_MEDICAUX') return '';
-    const annee = imputations.find((a) => a.inscriptionId === inscriptionId) ?? imputations[0];
-    const reste = annee.droits - annee.paye;
-    return reste > 0 ? reste : '';
+  const courante = anneeCourante(situation);
+  /** Medical fees belong to the year viewed; university fees may go to an earlier year with arrears (RG-42). */
+  const anneesDe = (nature: NaturePaiement) =>
+    nature === 'FRAIS_MEDICAUX' || !imputations.length ? [courante] : imputations;
+  const anneeDe = (nature: NaturePaiement, inscriptionId: string) =>
+    anneesDe(nature).find((a) => a.inscriptionId === inscriptionId) ?? anneesDe(nature)[0] ?? courante;
+  const montantsDe = (nature: NaturePaiement, inscriptionId: string): number[] => {
+    if (nature === 'DROITS_UNIVERSITAIRES') return anneeDe(nature, inscriptionId).montantsRecu;
+    return situation.fraisAnnee.montantRecu === null ? [] : [situation.fraisAnnee.montantRecu];
+  };
+  /** Values that depend on the nature and the year: the first amount allowed is selected. */
+  const choix = (nature: NaturePaiement, voulue: string) => {
+    const { inscriptionId } = anneeDe(nature, voulue);
+    return { nature, inscriptionId, montant: montantsDe(nature, inscriptionId)[0] ?? null };
   };
 
   const toBody = (v: ValeursRecu) => {
-    const annee = imputations.find((a) => a.inscriptionId === v.inscriptionId) ?? imputations[0];
+    const annee = anneeDe(v.nature, v.inscriptionId);
     const apercu = apercuRecu(situation, annee, v.nature, Number(v.montant));
     return {
       nature: v.nature,
       tranche: apercu.tranche,
-      montant: v.montant === '' ? undefined : Number(v.montant),
+      montant: v.montant ?? undefined,
       datePaiement: v.datePaiement,
       numeroRecu: v.numeroRecu.trim(),
       banque: (v.banque === AUTRE_BANQUE ? v.banqueAutre : (v.banque ?? '')).trim(),
-      motif: apercu.depassement ? v.motifDepassement.trim() : undefined,
     };
   };
 
   const form = useForm<ValeursRecu>({
     initialValues: {
-      nature: 'DROITS_UNIVERSITAIRES',
-      inscriptionId: situation.inscriptionId,
+      ...choix(natureInitiale, situation.inscriptionId),
       banque: banques[0]?.nom ?? null,
       banqueAutre: '',
       numeroRecu: '',
-      montant: montantPropose('DROITS_UNIVERSITAIRES', situation.inscriptionId),
       datePaiement: aujourdhui,
-      motifDepassement: '',
     },
     validate: (values) => {
       const body = toBody(values);
@@ -88,9 +93,6 @@ export function useFormulaireRecu(situation: SituationFinanciere) {
         string,
         string | null
       >;
-      if (body.motif !== undefined && body.motif.length < 10) errors.motif = 'erreurs.motif.tropCourt';
-      if (errors.motif) errors.motifDepassement = errors.motif;
-      delete errors.motif;
       if (values.banque === AUTRE_BANQUE && errors.banque) {
         errors.banqueAutre = errors.banque;
         delete errors.banque;
@@ -100,27 +102,26 @@ export function useFormulaireRecu(situation: SituationFinanciere) {
   });
 
   const values = form.getValues();
-  const annee = imputations.find((a) => a.inscriptionId === values.inscriptionId) ?? imputations[0];
+  const annee = anneeDe(values.nature, values.inscriptionId);
   const apercu = apercuRecu(situation, annee, values.nature, Number(values.montant));
   const doublon = mutation.error instanceof ApiError && mutation.error.code === 'DOUBLON' ? mutation.error : null;
 
   return {
     form,
     banques,
-    imputations,
+    annees: anneesDe(values.nature),
     natures,
+    montants: montantsDe(values.nature, values.inscriptionId),
     apercu,
     bornes: { min, max: aujourdhui },
     mutation,
     /** Duplicate receipt (409 DOUBLON): shown under the receipt number, the other errors at the top of the modal. */
     doublon,
     changerNature: (nature: NaturePaiement) => {
-      form.setFieldValue('nature', nature);
-      form.setFieldValue('montant', montantPropose(nature, form.getValues().inscriptionId));
+      form.setValues(choix(nature, situation.inscriptionId));
     },
     changerAnnee: (inscriptionId: string) => {
-      form.setFieldValue('inscriptionId', inscriptionId);
-      form.setFieldValue('montant', montantPropose(form.getValues().nature, inscriptionId));
+      form.setValues(choix(form.getValues().nature, inscriptionId));
     },
     enregistrer: (onSaved: (numeroRecu: string, paiementId: string) => void) =>
       form.onSubmit((v) => {

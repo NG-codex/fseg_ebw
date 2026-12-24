@@ -197,11 +197,19 @@ describe('contrats de l’inscription et des reçus (É-07)', () => {
       formation: 'L1 SEG',
       statut: 'NOUVEAU',
       date: '2026-10-01T00:00:00.000Z',
-      droits: { total: 50000, paye: 25000, solde: 25000 },
-      fraisAnnee: { statut: 'PAYES_PREINSCRIPTION', recu: null },
+      droits: { total: 50000, paye: 25000, solde: 25000, montantsRecu: [25000] },
+      fraisAnnee: { statut: 'PAYES_PREINSCRIPTION', recu: null, montantRecu: null },
       autorisations: { semestre1: semestre, semestre2: { ...semestre, autorise: false, motifs: ['DROITS'] } },
       historique: [
-        { inscriptionId: id, annee: '2026-2027', formation: 'L1 SEG', droitsDus: 50000, paye: 25000, solde: 25000 },
+        {
+          inscriptionId: id,
+          annee: '2026-2027',
+          formation: 'L1 SEG',
+          droitsDus: 50000,
+          paye: 25000,
+          solde: 25000,
+          montantsRecu: [25000],
+        },
       ],
       arrieres: 0,
       paiements: [paiement],
@@ -219,7 +227,8 @@ describe('contrats de l’inscription et des reçus (É-07)', () => {
     };
     expect(SituationFinanciereSchema.safeParse(situation).success).toBe(true);
     expect(
-      SituationFinanciereSchema.safeParse({ ...situation, fraisAnnee: { statut: 'INCONNU', recu: null } }).success,
+      SituationFinanciereSchema.safeParse({ ...situation, fraisAnnee: { ...situation.fraisAnnee, statut: 'INCONNU' } })
+        .success,
     ).toBe(false);
   });
 });

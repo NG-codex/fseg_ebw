@@ -182,8 +182,8 @@ export const InscriptionCreationSchema = z.object({
 });
 export type InscriptionCreation = z.infer<typeof InscriptionCreationSchema>;
 
-// POST /inscriptions/{id}/paiements (F-12) : reçu bancaire. Montants en FCFA entiers. `motif` n'est exigé que si
-// les droits payés dépassent les droits annuels (RG-08, contrôle du serveur).
+// POST /inscriptions/{id}/paiements (F-12) : reçu bancaire. Montants en FCFA entiers ; le serveur n'accepte
+// que le montant exact d'une tranche, de la totalité ou des frais médicaux (RG-08, RG-52).
 export const PaiementCreationSchema = z
   .object({
     nature: naturePaiement.default('DROITS_UNIVERSITAIRES'),
@@ -193,7 +193,6 @@ export const PaiementCreationSchema = z
     banque: z.string().trim().min(2, 'erreurs.paiement.banque').max(60, 'erreurs.paiement.banque'),
     datePaiement: z.coerce.date(),
     codeQr: z.string().trim().min(1).max(2000).optional(), // RG-37b : contenu du code QR, s'il y en a un
-    motif: MotifSchema.optional(),
   })
   .refine((p) => p.datePaiement <= new Date(), { message: 'erreurs.paiement.dateFuture', path: ['datePaiement'] });
 export type PaiementCreation = z.infer<typeof PaiementCreationSchema>;
@@ -226,7 +225,7 @@ export const PaiementSchema = z.object({
   annulationEnAttente: z.boolean(), // demande d'annulation non encore validée : le reçu compte encore
   motifAnnulation: z.string().nullable(),
   motifRefusAnnulation: z.string().nullable(),
-  motifDepassement: z.string().nullable(),
+  motifDepassement: z.string().nullable(), // reçus antérieurs au 24/12/2026 : un dépassement n'est plus accepté
   certifieLe: z.string().nullable(),
   certifieParNom: z.string().nullable(),
   creeLe: z.string(),
@@ -255,10 +254,16 @@ export const SituationFinanciereSchema = z.object({
   formation: z.string(),
   statut: statutInscription,
   date: z.string(),
-  droits: z.object({ total: z.number().int(), paye: z.number().int(), solde: z.number().int() }),
+  droits: z.object({
+    total: z.number().int(),
+    paye: z.number().int(),
+    solde: z.number().int(),
+    montantsRecu: z.array(z.number().int()), // montants permis pour le prochain reçu (RG-08)
+  }),
   fraisAnnee: z.object({
     statut: statutFraisAnnee,
     recu: z.object({ numeroRecu: z.string(), banque: z.string(), datePaiement: z.string() }).nullable(),
+    montantRecu: z.number().int().nullable(), // montant exact du reçu à enregistrer ; null : aucun reçu attendu (RG-52)
   }),
   autorisations: z.object({ semestre1: AutorisationSemestreSchema, semestre2: AutorisationSemestreSchema }),
   historique: z.array(
@@ -269,6 +274,7 @@ export const SituationFinanciereSchema = z.object({
       droitsDus: z.number().int(),
       paye: z.number().int(),
       solde: z.number().int(),
+      montantsRecu: z.array(z.number().int()),
     }),
   ),
   arrieres: z.number().int(), // soldes des années antérieures (RG-42 ; 0 si `arrieres.reportes` est faux)

@@ -21,6 +21,7 @@ import { CONFIG, type Config } from '../config/config.js';
 import { NotesTdService, type MatiereTdComplete } from '../notes-td/notes-td.service.js';
 import { AnneesService } from '../parametrage/annees.service.js';
 import { libelleFormation } from '../parcours/programme.regles.js';
+import { droitsPayes } from '../inscriptions/inscriptions.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { analyserLigneAcquis, CHAMPS_ACQUIS, type ContexteAcquis, type LigneAcquis } from './acquis.js';
 import { type ChampAttendu, champsManquants, type Correspondance, proposerCorrespondance } from './correspondance.js';
@@ -594,7 +595,7 @@ export class ImportsService {
     }
     const etudiants = new Map<string, ContexteEtudiants['etudiants'] extends Map<string, infer V> ? V : never>();
     for (const e of await db.etudiant.findMany({
-      include: { inscriptions: { where: { anneeLibelle: annee.libelle } } },
+      include: { inscriptions: { where: { anneeLibelle: annee.libelle }, include: { paiements: true } } },
     })) {
       const i = e.inscriptions[0];
       etudiants.set(e.matricule, {
@@ -611,7 +612,7 @@ export class ImportsService {
         anneeBac: e.anneeBac,
         mentionBac: e.mentionBac,
         telephone: e.telephone,
-        inscription: i ? { id: i.id, formationId: i.formationId } : null,
+        inscription: i ? { id: i.id, formationId: i.formationId, droitsPayes: droitsPayes(i.paiements) } : null,
       });
     }
     const recus = new Map(

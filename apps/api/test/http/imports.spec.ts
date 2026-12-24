@@ -268,6 +268,36 @@ describe('É-05 import des étudiants (I1-07)', () => {
     expect((await db.lotImport.findUniqueOrThrow({ where: { id: lot.body.id } })).statut).toBe('ANALYSE');
   });
 
+  it('RG-08, RG-52 : montant de droits ou de frais différent de la règle → ligne rejetée, message clair', async () => {
+    const run = Date.now();
+    const ligne = (n: number, droits: number, frais: number) => [
+      n,
+      matricule(n),
+      `MONTANT${n} Paul`,
+      '12/04/2006',
+      'Ebolowa',
+      'M',
+      'Camerounaise',
+      'L1',
+      'SEG',
+      droits,
+      `TI-MONTANT-${run}-${n}`,
+      '10/10/2026',
+      frais,
+      null,
+      null,
+      null,
+    ];
+    const lot = await deposer(
+      await classeur([ligne(81, 30000, 11000), ligne(82, 25000, 3000), ligne(83, 50000, 11000)]),
+    );
+    expect(lot.status).toBe(201);
+    expect(lot.body).toMatchObject({ acceptees: 1, rejetees: 2 });
+    const texte = JSON.stringify(lot.body);
+    expect(texte).toContain('exactement de 25000 / 50000 FCFA');
+    expect(texte).toContain('exactement de 11000 FCFA');
+  });
+
   it('historique : liste filtrée et consultation d’un lot ; type ou année inconnus refusés', async () => {
     const liste = await http().get('/api/v1/imports?type=ETUDIANTS&statut=VALIDE').set('Cookie', gs).expect(200);
     expect(liste.body.length).toBeGreaterThan(0);

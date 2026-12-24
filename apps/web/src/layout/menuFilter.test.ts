@@ -152,6 +152,15 @@ describe('Side menu headings (v3)', () => {
     ]);
   });
 
+  it('shows « Demandes de correction » to the registrar, who handles the curriculum and institution requests', () => {
+    // Registrar: F-77 L (reads the requests), F-03 E and F-57 E (handles them, RG-57); menu_lecture without the entry.
+    const scolarite: Droits = { 'F-77': ['L'], 'F-03': ['E', 'L'], 'F-57': ['E', 'L'], 'F-76': ['L'] };
+    expect(visibleMenu(scolarite, 1, undefined, ['sessions']).map((e) => e.key)).toContain('demandesCorrection');
+    // Read-only on the curriculum or the institution (teacher, faculty head reading É-21) is not a working screen.
+    const lecture: Droits = { 'F-03': ['L'], 'F-57': ['L'] };
+    expect(visibleMenu(lecture, 1, undefined, []).map((e) => e.key)).not.toContain('demandesCorrection');
+  });
+
   it('every key of menu_lecture in docs/habilitations.yaml names an entry of the menu', () => {
     const bloc = habilitations.split(/^menu_lecture:\n/m)[1]?.split(/\n\S/)[0] ?? '';
     const cles = [...bloc.matchAll(/\[([^\]]*)\]/g)].flatMap((m) =>

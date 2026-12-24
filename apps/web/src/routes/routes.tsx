@@ -183,12 +183,12 @@ export const SCREEN_ROUTES: readonly ScreenRoute[] = [
     Page: page(e12, 'PageControle'),
   },
   // Correction requests (RG-57): any account that may file or handle one (section demandes_correction of
-  // habilitations.yaml); the server filters the list and checks each object.
+  // habilitations.yaml, F-03 and F-57 included); the server filters the list and checks each object.
   {
     path: '/demandes-correction',
     ecran: 'É-30',
     phase: 1,
-    fonctions: ['F-77', 'F-20', 'F-23', 'F-25', 'F-16', 'F-18'],
+    fonctions: ['F-77', 'F-20', 'F-23', 'F-25', 'F-16', 'F-18', 'F-03', 'F-57'],
     Page: page(e30, 'PageDemandesCorrection'),
   },
   // List of the sessions: `GET /sessions` (F-76 L). Follow-up of one session: `GET /sessions/{id}` and

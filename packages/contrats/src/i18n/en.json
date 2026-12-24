@@ -146,9 +146,15 @@
         "matriculeInconnu": "No student has registration number {{matricule}}.",
         "niveauAcquis": "The level “{{valeur}}” is not recognised: enter UE or MATIERE.",
         "acquisDouble": "Credit {{code}} of student {{matricule}} already appears on line {{premiere}}.",
-        "valeurInvalide": "The value in column “{{champ}}” is not valid."
+        "valeurInvalide": "The value in column “{{champ}}” is not valid.",
+        "statutInconnu": "The status “{{valeur}}” is not recognised: enter NEW, REPEATING or CONDITIONAL PROGRESSION.",
+        "statutNouvelEtudiant": "The student ID {{matricule}} belongs to a student admitted this year, who can be neither repeating nor in conditional progression.",
+        "statutNonPrecise": "No status given for a returning student: they will be registered as “New” and take every course of the level. Fill in the STATUS column if they are repeating or progressing with outstanding courses.",
+        "statutProgrammeGenere": "The status differs from that of the registration, whose programme has already been generated: the import can no longer change it.",
+        "dettesASaisir": "Conditional progression: add the outstanding courses in the student's study path, then have the programme validated."
       },
-      "toutOuRien": "The file contains {{rejetees}} rejected line(s): correct them and import again. Nothing was written."
+      "toutOuRien": "The file contains {{rejetees}} rejected line(s): correct them and import again. Nothing was written.",
+      "anneeSansRegles": "The year {{annee}} has no validated assessment rules yet: receipts and fees cannot be checked. Choose the open year, or have the rules of this year validated, then upload the file again."
     },
     "etudiant": {
       "telephone": "Invalid telephone number (example: +237 6 91 22 48 15).",
@@ -498,6 +504,7 @@
         "telephone": "TELEPHONE",
         "niveau": "LEVEL",
         "specialite": "SPECIALTY",
+        "statut": "STATUS",
         "banque": "BANK",
         "du1": "FEES 1",
         "recuDu1": "RECEIPT FEES 1",

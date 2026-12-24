@@ -39,6 +39,7 @@ Source : « MODÈLE FICHIER PRÉINSCRIPTION » (une feuille, une ligne par étud
 | D.U2, Reçu DU2, DATE | `Paiement` tranche 2 | Idem |
 | TOTAL D.U | — | Contrôle : égal à D.U1 + D.U2 |
 | SPÉCIALITÉ | `Inscription.formation` | Correspondance avec la maquette de l'année |
+| STATUT (ajoutée au registre) | `Inscription.statut` | Nouveau, redoublant ou passage conditionnel ; vide pour un ancien matricule : « nouveau », signalé |
 | OBSERVATIONS | Note libre de l'inscription | — |
 
 ### R3. Base de l'application actuelle (SYGETU)
@@ -65,4 +66,5 @@ La base Access `NOUVEAU1415` est inventoriée de la même façon ; sa reprise d�
 | 3 | Étudiants et inscriptions (R2, R3) | Aucun matricule en double ; effectif par formation identique au registre |
 | 4 | Paiements (R2) | Total des D.U par formation identique au registre |
 | 5 | Acquis historiques (R3) | Total de crédits par étudiant identique aux PV |
-| 6 | Rejeu d'un semestre | Zéro écart avec le PV officiel |
+| 6 | Programmes : génération, dettes ajoutées à la main (É-22), validation RE | Aucun redoublant ni passage conditionnel sans programme validé |
+| 7 | Rejeu d'un semestre | Zéro écart avec le PV officiel |

@@ -1,5 +1,5 @@
 import { champsManquants, proposerCorrespondance } from './correspondance.js';
-import { ALTERNATIVES_NOMS, CHAMPS_ETUDIANTS, cleFormation, separerNomsPrenoms } from './etudiants.js';
+import { ALTERNATIVES_NOMS, CHAMPS_ETUDIANTS, cleFormation, lireStatut, separerNomsPrenoms } from './etudiants.js';
 import { lireDate, lireMontant } from './lecture-fichier.js';
 
 describe('import ETUDIANTS : reconnaissance des colonnes (É-05)', () => {
@@ -77,6 +77,16 @@ describe('import ETUDIANTS : reconnaissance des colonnes (É-05)', () => {
 });
 
 describe('import ETUDIANTS : lecture des valeurs', () => {
+  it('RG-19 statut : graphies françaises et anglaises ; vide = null ; valeur inconnue = undefined', () => {
+    expect(lireStatut('Nouvelle')).toBe('NOUVEAU');
+    expect(lireStatut('redoublante')).toBe('REDOUBLANT');
+    expect(lireStatut('Passage conditionnel')).toBe('PASSAGE_CONDITIONNEL');
+    expect(lireStatut('PASSAGE_CONDITIONNEL')).toBe('PASSAGE_CONDITIONNEL');
+    expect(lireStatut('Repeating')).toBe('REDOUBLANT');
+    expect(lireStatut('  ')).toBeNull();
+    expect(lireStatut('ancien')).toBeUndefined();
+  });
+
   it('noms en capitales, prénoms en minuscules (R2)', () => {
     expect(separerNomsPrenoms('ESSOMBA NGONO Claire Marie')).toEqual({
       noms: 'ESSOMBA NGONO',

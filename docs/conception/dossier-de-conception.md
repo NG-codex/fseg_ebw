@@ -11,7 +11,7 @@ Ce dossier traduit le cahier d'analyse en une solution technique : architecture,
 | Projet | Application web de gestion académique de la FSEG – Université d'Ebolowa |
 | Document | Dossier de conception (architecture et conception détaillée) |
 | Référence | CENADI/DEL/FSEG/DC/2026-01 |
-| Version | 0.96 – document vivant (dépôt GitHub) |
+| Version | 0.97 – document vivant (dépôt GitHub) |
 | Rédacteur | M. BOKENGUE Jeannot Constant – CENADI / DEL |
 
 **Documents de référence**
@@ -51,6 +51,7 @@ La traçabilité des exigences vers la conception et les tests est donnée en an
 | 0.93 | 24/12/2026 | Équipe de développement | Intégration continue renforcée : dépendances entre modules contrôlées, plancher de couverture de l'interface, travail sauté en échec, tests de l'API en parallèle (§ 12, DA-80) |
 | 0.94 | 24/12/2026 | Équipe de développement | Parcours de bout en bout dans un vrai navigateur, choisis selon les écrans modifiés (§ 12, DA-81) |
 | 0.95 | 24/12/2026 | Équipe de développement | Reçus au montant exact d'une tranche, de la totalité ou des frais médicaux (§ 6, RG-08, RG-52) ; changement de mot de passe réparé (É-01) |
+| 0.97 | 24/12/2026 | Équipe de développement | Import des étudiants : statut de l'inscription (nouveau, redoublant, passage conditionnel) et refus d'une année sans règles (§ 10) |
 | 0.96 | 24/12/2026 | Équipe de développement | Statut et numéro imprimés sur chaque document édité, PDF et Excel (§ 9, § 10, DA-82) |
 | 0.92 | 23/12/2026 | Équipe de développement | Menu latéral allégé : les écrans en lecture seule ne s'affichent que pour les rôles qui en ont l'usage (`menu_lecture` de `habilitations.yaml`, DA-79) |
 | 0.91 | 23/12/2026 | Équipe de développement | Requête fondée qui corrige la note et relance le calcul, date limite des requêtes avant verrouillage ; PV semestriel, PV annuel et PV récapitulatif du cycle, zone Observations ; jury de synthèse et listes signées (initiale, additive, rectificative), éléments de délibération signés (DA-75) ; portées semestre et crédits annuels par formation, statistiques des crédits (DA-76) ; feuilles Excel du paramétrage restantes ; acquis historiques, liste des parcours (DA-78), pièce jointe du moratoire, contrôle des textes en dur |
@@ -663,6 +664,8 @@ La sécurité vise d'abord l'intégrité des notes : personne, administrateur co
 4. Validation par l'utilisateur : écriture en une seule transaction, journalisée ; en cas d'erreur, rien n'est écrit.
 
 La préinscription étant désormais gérée dans l'application (É-23), l'import d'étudiants sert à la reprise des données de SYGETU et, en phase 1, au chargement du registre des inscrits de la faculté. L'exécution refait l'analyse dans sa transaction : si la base a changé depuis l'aperçu, rien n'est écrit et une nouvelle analyse est demandée. Un import ne modifie jamais l'identité d'un étudiant déjà enregistré (invariant 13) : la différence est signalée et se corrige par une correction d'identité (É-24). Les fichiers déposés sont conservés sous `CHEMIN_STOCKAGE/imports/`, nommés par l'identifiant du lot, avec leur empreinte. Le format exact des fichiers de reprise et de la plateforme de TD sera fixé dès réception d'exemples (questions Q11 et Q12). L'import accepte une table de correspondance de colonnes, pour s'adapter à un fichier qui change sans modifier le code.
+
+**Statut de l'inscription à l'import (É-05, RG-19, 24/12/2026)** : la colonne facultative STATUT donne le statut de l'inscription (nouveau, redoublant, passage conditionnel), dont dépend le programme. Un ancien matricule sans statut est inscrit « nouveau » et signalé. Le statut d'une inscription existante change par un nouvel import, avec une ligne de journal, tant qu'aucune ligne de programme n'existe ; la condition est revérifiée à l'écriture. Le dépôt pour une année sans jeu de règles en vigueur est refusé avant la création du lot. L'ordre de reprise devient : étudiants avec leur statut, acquis historiques et leur validation, puis génération et validation des programmes.
 
 **Liste des parcours d'un niveau (É-22, 23/12/2026, DA-78)** : imprimée par `GET /parcours/impression` en A4 paysage avec le gabarit commun des listes, l'en-tête et le pied de l'établissement en vigueur ; titres, sections et colonnes tirés des catalogues (`editions.parcoursNiveau.*`) dans la langue demandée ; PDF rendu dans la réponse, non archivé.
 

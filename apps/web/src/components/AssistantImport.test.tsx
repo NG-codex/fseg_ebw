@@ -15,6 +15,7 @@ const apercu = (matricule: string, noms: string) => ({
   dateNaissance: '2005-06-12',
   niveau: 'L1',
   specialite: null,
+  statutInscription: 'REDOUBLANT' as const,
 });
 
 const lotAnalyse = (extra: Partial<LotImportVue> = {}): LotImportVue => ({
@@ -132,6 +133,7 @@ describe('AssistantImport (É-05)', { timeout: 30_000 }, () => {
     const rejetee = screen.getByText('T1EM0002A').closest('tr')!;
     expect(within(rejetee).getByText('Rejetée')).toBeInTheDocument();
     expect(within(rejetee).getByText('Matricule déjà utilisé')).toBeInTheDocument();
+    expect(within(rejetee).getByText('Redoublant')).toBeInTheDocument();
     expect(screen.getByText(/3 lignes :/)).toBeInTheDocument();
   });
 

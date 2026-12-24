@@ -45,13 +45,15 @@ type Props = {
 const TAILLE_MAX = 10 * 1024 * 1024;
 /** Columns of the preview of each type ("formation" = niveau – spécialité). */
 const APERCU: Record<TypeImportDisponible, readonly string[]> = {
-  ETUDIANTS: ['matricule', 'nomsPrenoms', 'dateNaissance', 'formation'],
+  ETUDIANTS: ['matricule', 'nomsPrenoms', 'dateNaissance', 'formation', 'statut'],
   NOTES_TD: ['matricule', 'nomsPrenoms', 'presenceParticipation', 'controleContinu', 'noteTd'],
   ACQUIS_HISTORIQUES: ['matricule', 'nomsPrenoms', 'anneeLibelle', 'niveau', 'code', 'noteFinale', 'referencePv'],
   PARAMETRAGE: [],
 };
 const IGNORER = '__ignorer';
 type Filtre = 'toutes' | 'acceptees' | 'rejetees' | 'differences';
+
+const STATUTS_INSCRIPTION = ['NOUVEAU', 'REDOUBLANT', 'PASSAGE_CONDITIONNEL'];
 
 /** Value of a preview cell: names joined, ISO dates as DD/MM/YYYY, marks with the language's separator. */
 function valeurApercu(detail: Detail, code: string): string {
@@ -213,6 +215,10 @@ export function AssistantImport({ types, type, onTypeChange, lotId, onLotChange,
         ? details.filter((d) => d.statut === 'REJETEE')
         : details;
   const colonnesApercu = APERCU[typeCourant];
+  /** Registration status codes are shown in words; any other value as it is. */
+  const libelleStatut = (v: unknown) =>
+    typeof v === 'string' && STATUTS_INSCRIPTION.includes(v) ? t(`e07.statuts.${v}`) : texte(v);
+  const valeurDifference = (champ: string, v: unknown) => (champ === 'statut' ? libelleStatut(v) : texte(v));
 
   const etapes = [
     { n: 1, nom: t('e05.etapes.depot') },
@@ -441,8 +447,8 @@ export function AssistantImport({ types, type, onTypeChange, lotId, onLotChange,
                       <td className={classes.numero}>{d.ligne}</td>
                       <td className={classes.cle}>{d.reference}</td>
                       <td>{libelleChamp(d.champ)}</td>
-                      <td className={classes.ancienne}>{texte(d.ancienne)}</td>
-                      <td>{texte(d.nouvelle)}</td>
+                      <td className={classes.ancienne}>{valeurDifference(d.champ, d.ancienne)}</td>
+                      <td>{valeurDifference(d.champ, d.nouvelle)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -474,7 +480,9 @@ export function AssistantImport({ types, type, onTypeChange, lotId, onLotChange,
                       <td className={classes.numero}>{ligne.ligne}</td>
                       {colonnesApercu.map((code, i) => (
                         <td key={code} className={i === 0 ? classes.cle : undefined}>
-                          {valeurApercu(ligne, code)}
+                          {code === 'statut'
+                            ? libelleStatut(ligne.apercu.statutInscription)
+                            : valeurApercu(ligne, code)}
                         </td>
                       ))}
                       <td>

@@ -11,8 +11,12 @@
 //   correction d'identité validée (É-24, RG-35, invariant 13). Les autres champs (téléphone, région…) sont mis à jour.
 // - Colonne MORATOIRE : rien n'est créé (la décision du Doyen, son échéance et la validation du responsable de la
 //   faculté sont nécessaires, RG-29) ; l'étudiant est signalé « moratoire à saisir dans É-25 ».
+// - Colonne STATUT (facultative, RG-19) : nouveau, redoublant ou passage conditionnel. Vide : une nouvelle inscription
+//   est « nouveau », avec un signalement pour un ancien matricule ; une inscription existante garde son statut. Le
+//   statut d'une inscription existante ne change que si son programme n'est pas encore généré.
 // - Un reçu exige un montant, un numéro et une date ; aucune date n'est inventée.
 import type { JeuRegles } from '@fseg/contrats';
+import type { StatutInscription } from '../generated/prisma/client.js';
 import { montantsRecuDroits } from '@fseg/calcul';
 import type { ChampAttendu, Correspondance } from './correspondance.js';
 import { normaliser } from './correspondance.js';
@@ -54,6 +58,11 @@ export const CHAMPS_ETUDIANTS: ChampAttendu[] = [
   { champ: 'telephone', obligatoire: false, alias: a('TÉLÉPHONE', 'TEL', 'CONTACT') },
   { champ: 'niveau', obligatoire: true, alias: a('NIVEAU', 'CLASSE') },
   { champ: 'specialite', obligatoire: true, alias: a('SPÉCIALITÉ', 'FILIÈRE', 'OPTION', 'PARCOURS') },
+  {
+    champ: 'statut',
+    obligatoire: false,
+    alias: a('STATUT', "STATUT D'INSCRIPTION", "STATUT DE L'ÉTUDIANT", 'STATUT ACADÉMIQUE', 'STATUS'),
+  },
   { champ: 'banque', obligatoire: false, alias: a('BANQUE') },
   { champ: 'du1', obligatoire: false, alias: a('D.U1', 'DU1', 'D.U 1', 'D.U', 'DU', 'DROITS UNIVERSITAIRES') },
   { champ: 'recuDu1', obligatoire: false, alias: a('REÇU DU1', 'RECU DU 1', 'REÇU DU', 'N° REÇU DU') },
@@ -127,6 +136,7 @@ export interface LigneAnalysee {
     dateNaissance: string | null;
     niveau: string | null;
     specialite: string | null;
+    statutInscription: StatutInscription | null;
   };
   motifs: Message[];
   avertissements: Message[];
@@ -137,6 +147,8 @@ export interface LigneAnalysee {
   etudiantId?: string | null;
   formationId?: string;
   inscriptionId?: string | null;
+  statutInscription?: StatutInscription; // d'une nouvelle inscription, ou nouveau statut si changementStatut
+  changementStatut?: boolean; // inscription existante au programme non généré
   fraisAnnee?: 'PAYES_PREINSCRIPTION' | 'PAYES' | null;
   paiements?: PaiementImporte[];
 }
@@ -149,7 +161,15 @@ export interface ContexteEtudiants {
   formations: Map<string, { id: string; libelle: string }>;
   etudiants: Map<
     string,
-    { id: string } & DonneesEtudiant & { inscription: { id: string; formationId: string; droitsPayes: number } | null }
+    { id: string } & DonneesEtudiant & {
+        inscription: {
+          id: string;
+          formationId: string;
+          droitsPayes: number;
+          statut: StatutInscription;
+          programmeGenere: boolean;
+        } | null;
+      }
   >;
   // reçus déjà en base : « banque|numéro » → inscription
   recus: Map<string, string>;
@@ -176,6 +196,27 @@ function lireSexe(c: Cellule | undefined): 'M' | 'F' | null | undefined {
   if (['M', 'MASCULIN', 'H', 'HOMME', 'MALE'].includes(n)) return 'M';
   if (['F', 'FEMININ', 'FEMME', 'FEMALE'].includes(n)) return 'F';
   return undefined;
+}
+
+const STATUTS: Record<StatutInscription, string[]> = {
+  NOUVEAU: a('NOUVEAU', 'NOUVELLE', 'NOUVEL', 'NEW', 'N', 'ADMIS', 'ADMISE', 'PASSANT', 'PASSANTE'),
+  REDOUBLANT: a('REDOUBLANT', 'REDOUBLANTE', 'REPEATING', 'REPEATER', 'R'),
+  PASSAGE_CONDITIONNEL: a(
+    'PASSAGE CONDITIONNEL',
+    'PASSAGE AVEC DETTES',
+    'AVEC DETTES',
+    'DETTES',
+    'CONDITIONAL PROGRESSION',
+    'PC',
+  ),
+};
+
+// Statut d'inscription : null si la cellule est vide, undefined si la valeur n'est pas reconnue.
+export function lireStatut(c: Cellule | undefined): StatutInscription | null | undefined {
+  const t = texte(c);
+  if (!t) return null;
+  const n = normaliser(t);
+  return (Object.keys(STATUTS) as StatutInscription[]).find((s) => STATUTS[s].includes(n));
 }
 
 export function analyserLigne(
@@ -306,6 +347,17 @@ export function analyserLigne(
   if (moratoire && !['NON', 'N', '0', '-'].includes(normaliser(moratoire)))
     avert('moratoireASaisir', { valeur: moratoire });
 
+  // Statut de l'inscription (RG-19) : il décide du programme (reprises, dispenses, dettes).
+  const inscription = existant?.inscription ?? null;
+  const statutLu = lireStatut(v.statut);
+  if (statutLu === undefined) err('statutInconnu', { valeur: texte(v.statut) });
+  else if (statutLu && statutLu !== 'NOUVEAU' && nouvel) err('statutNouvelEtudiant', { matricule });
+  else if (statutLu === null && !inscription && matricule && !nouvel) avert('statutNonPrecise');
+  const changementStatut = Boolean(inscription && statutLu && statutLu !== inscription.statut);
+  if (changementStatut && inscription!.programmeGenere) err('statutProgrammeGenere');
+  if (statutLu === 'PASSAGE_CONDITIONNEL' && (!inscription || changementStatut)) avert('dettesASaisir');
+  const statutInscription = statutLu ?? inscription?.statut ?? 'NOUVEAU';
+
   // Étudiant déjà en base : différences (identité signalée, non appliquée)
   const differences: Difference[] = [];
   if (existant && !motifs.length) {
@@ -338,6 +390,8 @@ export function analyserLigne(
       if (complements[c] !== null && complements[c] !== existant[c])
         differences.push({ champ: c, ancienne: existant[c], nouvelle: complements[c], appliquee: true });
     }
+    if (changementStatut)
+      differences.push({ champ: 'statut', ancienne: inscription!.statut, nouvelle: statutLu, appliquee: true });
     if (differences.some((d) => !d.appliquee)) avert('identiteACorriger');
     if (existant.inscription && formation && existant.inscription.formationId !== formation.id)
       err('inscriptionAutreFormation');
@@ -354,6 +408,7 @@ export function analyserLigne(
     dateNaissance: dateNaissance ? dateNaissance.toISOString().slice(0, 10) : null,
     niveau,
     specialite,
+    statutInscription: statutLu === undefined ? null : statutInscription,
   };
   if (motifs.length) return { ligne: numero, statut: 'REJETEE', apercu, motifs, avertissements, differences };
   return {
@@ -380,7 +435,9 @@ export function analyserLigne(
     },
     etudiantId: existant?.id ?? null,
     formationId: formation!.id,
-    inscriptionId: existant?.inscription?.id ?? null,
+    inscriptionId: inscription?.id ?? null,
+    statutInscription,
+    changementStatut,
     fraisAnnee,
     paiements: nouveauxPaiements,
   };

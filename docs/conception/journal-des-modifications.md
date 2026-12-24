@@ -13,6 +13,13 @@ Format d'une entrée :
 - Décision : DA-xx (si une décision d'architecture est prise ou modifiée).
 ```
 
+## 2026-12-24 - Import des étudiants : statut de l'inscription et refus d'une année sans règles (I1-07, I1-12 ; É-05 ; RG-19)
+- Quoi : (1) colonne facultative STATUT (nouveau, redoublant, passage conditionnel, en français ou en anglais) dans le fichier et le modèle des étudiants ; le statut est montré dans l'aperçu et écrit sur l'inscription. (2) Ancien matricule sans statut : signalé ; statut non reconnu, ou redoublant pour un matricule de l'année : ligne rejetée. (3) Un nouvel import corrige le statut d'une inscription tant que son programme n'est pas généré (journal `INSCRIPTION_MODIFIEE`). (4) Dépôt refusé (`erreurs.imports.anneeSansRegles`) pour une année sans jeu de règles en vigueur, avant la création du lot. (5) Contrat : `apercu.statutInscription`.
+- Pourquoi : demande de l'utilisateur du 24/12/2026 : l'import inscrivait tout étudiant comme nouveau, donc un redoublant recomposait tout malgré ses acquis ; un dépôt pour une année sans règles laissait un import vide dans l'historique.
+- Écarts : les dettes d'un passage conditionnel restent ajoutées à la main (RG-22) ; un lot vide créé avant ce changement s'abandonne depuis l'assistant.
+- Sections du dossier mises à jour : § 10 ; partie 90 ; fiche É-05 ; cahier d'analyse, chapitre 09 (F-07) ; état d'avancement (I1-07).
+- Décision : aucune.
+
 ## 2026-12-24 - Statut et numéro imprimés sur chaque document édité, PDF et Excel (I1-10 ; É-17, É-08 ; DA-82)
 - Quoi : (1) tout document du centre des éditions reçoit une référence : `SIGLE-CODE-AAAA-NNNN` pour un définitif (inchangé), `SIGLE-PROV-AAAA-NNNN` pour un provisoire, quel que soit son type. (2) Le statut est écrit en toutes lettres, « DOCUMENT PROVISOIRE » ou « DOCUMENT DÉFINITIF » : en haut à droite du PDF, devant la date d'édition ou le numéro, et au pied de chaque page avec la référence ; dans un classeur Excel, sous le titre de chaque feuille et au pied des feuilles imprimées. (3) « Vérifier un document » retrouve aussi un provisoire et affiche son statut, avec un avertissement : il n'a pas de valeur officielle (`VerificationEdition.statut`). (4) « Mes dernières éditions » montre la référence. (5) Le rang suivant d'une référence se calcule en nombre : après 9999 vient 10000 (l'ordre du texte redonnait 10000). (6) L'export Excel d'É-08 porte « DOCUMENT PROVISOIRE » en première ligne.
 - Pourquoi : demande de l'utilisateur du 24/12/2026 : une feuille imprimée sans numéro ni statut ne se rattachait à rien, et rien n'y disait qu'elle était provisoire.

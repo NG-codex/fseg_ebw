@@ -104,7 +104,7 @@ export interface DocumentListe {
 }
 
 export interface PageDocument {
-  numero: string | null; // « N° FSEG-RN-2027-0001 » en haut à droite (document définitif)
+  numero: string | null; // « N° FSEG-RN-2027-0001 » en haut à droite
   html: string;
 }
 
@@ -130,7 +130,8 @@ export interface DonneesPied {
   // Éléments automatiques, chacun actif ou non et placé à gauche, au centre ou à droite (É-21, maquette V04).
   elements: ElementsPied;
   dateEdition: string;
-  reference: string | null; // document définitif
+  reference: string | null; // null : aperçu d'É-21, qui n'est pas un document édité
+  statut?: string; // « DOCUMENT PROVISOIRE » ou « DOCUMENT DÉFINITIF », devant la référence sur chaque page (DA-82)
   referenceCalcul: string | null;
   versionEntete: number | null; // null : aperçu d'un brouillon, sans numéro de version
   disposition?: 'DEUX_COLONNES' | 'CENTREE'; // lignes communes : français à gauche et anglais à droite, ou centrées
@@ -273,8 +274,8 @@ function pagination(langue: Langue): string {
 
 export function htmlPied(p: DonneesPied, langue: Langue): string {
   const el = p.elements;
-  // Le libellé du type ouvre la colonne de gauche ; la référence d'un document définitif est toujours imprimée, à la
-  // place de la référence de calcul ; l'empreinte ne peut pas figurer dans le document qu'elle identifie (journal).
+  // Le libellé du type ouvre la colonne de gauche ; le statut et la référence du
+  // document sont toujours imprimés, à la place réservée à la référence de calcul ; l'empreinte ne peut pas figurer dans le document qu'elle identifie (journal).
   const colonnes: Record<'GAUCHE' | 'CENTRE' | 'DROITE', string[]> = {
     GAUCHE: [echapper(p.libelleType)],
     CENTRE: [],
@@ -291,7 +292,12 @@ export function htmlPied(p: DonneesPied, langue: Langue): string {
       echapper(traduire('editions.pied.referenceCalcul', langue, { reference: p.referenceCalcul })),
     );
   if (p.reference)
-    placer(el.referenceCalcul, echapper(traduire('editions.pied.reference', langue, { reference: p.reference })), true);
+    placer(
+      el.referenceCalcul,
+      (p.statut ? `<strong>${echapper(p.statut)}</strong> · ` : '') +
+        echapper(traduire('editions.pied.reference', langue, { reference: p.reference })),
+      true,
+    );
   placer(
     el.versionEntete,
     echapper(
@@ -489,18 +495,21 @@ function htmlSection(s: Section, langue: Langue, tete: string): string {
 export function htmlDocument(
   gabarit: string,
   doc: DocumentListe,
-  o: { entete: string; provisoire: boolean; langue: Langue; filigrane?: string },
+  o: { entete: string; provisoire: boolean; langue: Langue; filigrane?: string; statut?: string },
 ): string {
+  // Statut en toutes lettres en haut à droite, devant la date d'édition ou le numéro (DA-82) : aucune ligne de plus.
+  const statut = o.statut ? `<strong>${echapper(o.statut)}</strong>` : '';
+  const avecStatut = (texte: string) => [statut, texte && echapper(texte)].filter(Boolean).join(' · ');
   // Tête d'un PV (date d'édition, en-tête, titre), répétée en tête de chaque section qui ouvre un PV.
   const tete =
-    `<p class="date-edition">${echapper(doc.dateEdition)}</p>${o.entete}` +
+    `<p class="date-edition">${avecStatut(doc.dateEdition)}</p>${o.entete}` +
     `<h1 class="titre">${echapper(doc.titre)}</h1>`;
   // Documents de l'étudiant : chaque page porte son numéro, l'en-tête et son contenu (gabarit document-etudiant.html).
   const pages = (doc.pages ?? [])
     .map(
       (p, i) =>
         `<article class="page-etudiant${i ? ' nouvelle-page' : ''}">` +
-        `${p.numero ? `<p class="numero-document">${echapper(p.numero)}</p>` : ''}${o.entete}${p.html}</article>`,
+        `${p.numero || statut ? `<p class="numero-document">${avecStatut(p.numero ?? '')}</p>` : ''}${o.entete}${p.html}</article>`,
     )
     .join('');
   return remplir(
@@ -510,7 +519,7 @@ export function htmlDocument(
       langue: o.langue.toLowerCase(),
       style: `${stylePolices()}\n${lireGabarit('_style.css')}`,
       titre: doc.titre,
-      dateEdition: doc.dateEdition,
+      dateEdition: avecStatut(doc.dateEdition),
       entete: o.entete,
       filigrane: o.provisoire
         ? `<div class="filigrane" aria-hidden="true"><span>${echapper(o.filigrane ?? traduire('editions.filigrane', o.langue))}</span></div>`

@@ -169,8 +169,10 @@ export class AutorisationsService {
       traduire(`autorisations.export.${cle}`, langue, params);
     const classeur = new ExcelJS.Workbook();
     const feuille = classeur.addWorksheet(t('feuille', { semestre: r.semestre }));
+    // Extraction de travail, non enregistrée au centre des éditions : statut en tête, sans référence (DA-82).
+    feuille.addRow([traduire('editions.statuts.PROVISOIRE', langue)]).font = { bold: true };
     feuille.addRow(COLONNES_EXPORT.map((c) => t(`colonnes.${c}`)));
-    feuille.getRow(1).font = { bold: true };
+    feuille.getRow(2).font = { bold: true };
     const lignes = [...liste.elements].sort((a, b) => Number(b.autorise) - Number(a.autorise));
     for (const l of lignes) {
       const m = l.moratoire;

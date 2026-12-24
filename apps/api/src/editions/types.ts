@@ -28,6 +28,9 @@ export interface Droit {
   niveau: 'E' | 'V';
 }
 
+// Segment de la référence d'un document provisoire, quel que soit son type : FSEG-PROV-2026-0001 (DA-82).
+export const CODE_PROVISOIRE = 'PROV';
+
 export interface DefinitionType {
   groupe: EntreeCatalogue['groupe'];
   fonction: `F-${string}`; // habilitations.yaml : droit E pour éditer, L pour consulter un document édité

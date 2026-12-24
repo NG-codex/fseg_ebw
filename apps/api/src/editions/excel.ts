@@ -4,7 +4,18 @@
 import ExcelJS from 'exceljs';
 import type { DocumentListe } from './gabarits.js';
 
-export async function classeurListe(doc: DocumentListe, etablissement: string[]): Promise<Buffer> {
+// Statut (« DOCUMENT PROVISOIRE » ou « DOCUMENT DÉFINITIF ») et référence du document : une ligne sous le titre de chaque
+// feuille, et le pied de page de chaque feuille imprimée (DA-82).
+export interface IdentiteDocument {
+  statut: string;
+  reference: string;
+}
+
+export async function classeurListe(
+  doc: DocumentListe,
+  etablissement: string[],
+  identite: IdentiteDocument,
+): Promise<Buffer> {
   const classeur = new ExcelJS.Workbook();
   const noms = new Set<string>();
   for (const s of doc.sections) {
@@ -17,6 +28,9 @@ export async function classeurListe(doc: DocumentListe, etablissement: string[])
     });
     for (const l of etablissement) f.addRow([l]).font = { bold: true };
     f.addRow([doc.titre]).font = { bold: true, size: 13 };
+    const mention = `${identite.statut} · ${identite.reference}`;
+    f.addRow([mention]).font = { bold: true };
+    f.headerFooter.oddFooter = `&L${mention.replace(/&/g, '&&')}&R&P / &N`;
     if (s.titre) f.addRow([s.titre]).font = { bold: true };
     for (const c of [...doc.cartouche, ...(s.cartouche ?? [])]) f.addRow([c.libelle, c.valeur]);
     f.addRow([doc.dateEdition]);

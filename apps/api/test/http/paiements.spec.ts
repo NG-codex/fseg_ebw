@@ -535,13 +535,15 @@ describe('É-08 export Excel des autorisations (F-15 L)', () => {
       .expect('Content-Type', /spreadsheetml/);
     const feuille = await lire(r.body as Buffer);
     expect(feuille.name).toBe('Semestre 1');
-    expect(feuille.getRow(1).getCell(1).value).toBe('MATRICULE');
-    expect(feuille.rowCount - 1).toBe(liste.body.inscrits);
-    expect(feuille.getRow(2).getCell(10).value).toBe('Oui'); // autorisés d'abord
+    expect(feuille.getRow(1).getCell(1).value).toBe('DOCUMENT PROVISOIRE');
+    expect(feuille.getRow(2).getCell(1).value).toBe('MATRICULE');
+    expect(feuille.rowCount - 2).toBe(liste.body.inscrits);
+    expect(feuille.getRow(3).getCell(10).value).toBe('Oui'); // autorisés d'abord
 
     const en = await lire((await telecharger('semestre=1&niveau=L1', c.GSEN!).expect(200)).body as Buffer);
     expect(en.name).toBe('Semester 1');
-    expect(en.getRow(1).getCell(1).value).toBe('STUDENT ID');
+    expect(en.getRow(1).getCell(1).value).toBe('PROVISIONAL DOCUMENT');
+    expect(en.getRow(2).getCell(1).value).toBe('STUDENT ID');
     const valeurs = en.getSheetValues().flat().map(String);
     expect(valeurs.some((v) => v.includes('awaiting approval'))).toBe(true); // moratoire non validé du jeu
 

@@ -28,7 +28,7 @@ Interface branchée sur `GET /autorisations` et `GET /autorisations/export.xlsx`
 
 Écarts avec la fiche et la maquette V22 :
 
-- **Export** : il n'y a qu'un export Excel, ouvert à tout compte qui voit l'écran (F-15). Le serveur ne produit pas encore l'édition PDF des listes, donc le bouton « Imprimer » est retiré.
+- **Export** : il n'y a qu'un export Excel, ouvert à tout compte qui voit l'écran (F-15) ; sa première ligne porte « DOCUMENT PROVISOIRE » (DA-82), sans référence car il n'est pas enregistré au centre des éditions. Le serveur ne produit pas encore l'édition PDF des listes, donc le bouton « Imprimer » est retiré.
 - **Seuil** : il n'est affiché que pour le semestre listé, car le serveur ne renvoie que celui-là.
 - **Changement de niveau** : il ouvre la première formation du niveau, par ordre du code de spécialité ou de filière.
 

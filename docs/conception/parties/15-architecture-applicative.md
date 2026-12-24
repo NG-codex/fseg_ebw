@@ -188,10 +188,10 @@ Un contrôle de l'intégration continue vérifie que chaque clé existe dans les
 2. **Données** : le service `editions` lit les données par les services des modules, après le filtre des résultats retenus (invariant 14) ; il calcule le cartouche (effectifs, statistiques, références).
 3. **Gabarit** : gabarit HTML sans logique de calcul (`gabarits/<type>.html`) ; en-tête et pied de page injectés depuis la version en vigueur de l'établissement ; feuille de style d'impression A4 (marges, saut de page, répétition des en-têtes de tableau).
 4. **Rendu** : Chromium sans interface (Playwright) imprime en PDF ; un navigateur est gardé ouvert et réutilisé, une page par document.
-5. **Archivage** : pour un document définitif, référence unique (`FSEG-PV-2026-0142`), empreinte SHA-256 du PDF, fichier rangé sous `/var/lib/fseg/editions/AAAA/MM/` et ligne `DocumentEdite` ; un document provisoire porte le filigrane « PROVISOIRE » et n'est pas archivé.
+5. **Archivage** : pour un document définitif, référence unique (`FSEG-PV-2026-0142`), empreinte SHA-256 du PDF, fichier rangé sous `/var/lib/fseg/editions/AAAA/MM/` et ligne `DocumentEdite` ; un document provisoire porte une référence `FSEG-PROV-AAAA-NNNN` et la mention « DOCUMENT PROVISOIRE », et n'est pas archivé (DA-82).
 6. **Vérification** : la référence imprimée en pied de page se saisit dans É-17 pour retrouver le document et vérifier qu'il est toujours à jour.
 
-Réalisation (I1-10) : toute édition, même courte, passe par une tâche différée (`POST /editions` → 202) ; les gabarits sont du HTML sans logique (DA-39) ; un document provisoire est rangé sous `editions/provisoires/` pour être téléchargé, sans référence ni journal ; l'empreinte d'un document définitif ne peut pas s'imprimer dans le document lui-même : elle se lit par la vérification de sa référence.
+Réalisation (I1-10) : toute édition, même courte, passe par une tâche différée (`POST /editions` → 202) ; les gabarits sont du HTML sans logique (DA-39) ; un document provisoire est rangé sous `editions/provisoires/` pour être téléchargé, avec sa référence `PROV` mais sans journal (DA-82) ; l'empreinte d'un document définitif ne peut pas s'imprimer dans le document lui-même : elle se lit par la vérification de sa référence.
 
 Objectif de performance : PV d'un niveau calculé et édité en moins d'une minute (ENF-07), mesuré à chaque incrément sur le jeu de recette.
 

@@ -255,6 +255,7 @@ export const VerificationRequeteSchema = z.object({ reference: z.string().trim()
 export const VerificationEditionSchema = z.object({
   editionId: z.string(),
   reference: z.string(),
+  statut: z.enum(['PROVISOIRE', 'DEFINITIVE']), // un provisoire se retrouve aussi, sans valeur officielle (DA-82)
   type: TypeEditionDisponibleSchema,
   libelle: z.string(),
   parametres: z.record(z.string(), z.unknown()),

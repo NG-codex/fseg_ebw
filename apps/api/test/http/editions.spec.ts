@@ -192,7 +192,7 @@ describe('É-17 éditions Excel par la file des tâches (202, suivi, télécharg
       type: 'LISTE_AUTORISES',
       format: 'xlsx',
       statut: 'PROVISOIRE',
-      reference: null,
+      reference: expect.stringMatching(/-PROV-\d{4}-\d{4,}$/),
       fichierDisponible: true,
       versionEntete: enVigueur.numero,
       tacheId,
@@ -211,6 +211,11 @@ describe('É-17 éditions Excel par la file des tâches (202, suivi, télécharg
     const nonAutorises = valeurs(c.worksheets[1]!);
     expect(autorises[0]).toEqual(['Faculté des sciences économiques et de gestion']);
     expect(autorises[1]).toEqual(['LISTE DES ÉTUDIANTS AUTORISÉS À COMPOSER']);
+    // Statut et référence sous le titre de chaque feuille, et au pied des feuilles imprimées (DA-82).
+    const mention = `DOCUMENT PROVISOIRE · Réf. ${ed.body.reference}`;
+    expect(autorises[2]).toEqual([mention]);
+    expect(nonAutorises[2]).toEqual([mention]);
+    expect(c.worksheets[0]!.headerFooter.oddFooter).toContain(mention);
     const entete = autorises.find((l) => l[0] === 'N°');
     expect(entete).toEqual([
       'N°',
@@ -385,6 +390,8 @@ decrirePdf('É-17 PDF réel (Chromium) : définitif archivé et vérifiable, pro
       type: 'LISTE_AUTORISES',
     });
 
+    expect(v.body.statut).toBe('DEFINITIVE');
+
     // Deux éditions définitives : deux références qui se suivent.
     const second = await demander('GS', { type: 'LISTE_ETUDIANTS', parametres: {}, definitive: true });
     expect((await attendre(second.tacheId)).etat).toBe('TERMINEE');
@@ -392,7 +399,7 @@ decrirePdf('É-17 PDF réel (Chromium) : définitif archivé et vérifiable, pro
     expect(Number(ref2.slice(-4))).toBe(Number(ed.reference.slice(-4)) + 1);
   }, 60_000);
 
-  it('LISTE_ETUDIANTS provisoire en anglais : %PDF, sans référence, rangée parmi les provisoires', async () => {
+  it('LISTE_ETUDIANTS provisoire en anglais : %PDF, référence PROV vérifiable comme provisoire, rangée à part', async () => {
     const { editionId, tacheId } = await demander('GS_EN', {
       type: 'LISTE_ETUDIANTS',
       parametres: { niveau: 'L1' },
@@ -402,7 +409,13 @@ decrirePdf('É-17 PDF réel (Chromium) : définitif archivé et vérifiable, pro
     const f = await telecharger(editionId, 'GS_EN');
     expect((f.body as Buffer).subarray(0, 5).toString()).toBe('%PDF-');
     const brut = await db.documentEdite.findUniqueOrThrow({ where: { id: editionId } });
-    expect(brut).toMatchObject({ reference: null, definitif: false, langue: 'EN' });
+    expect(brut).toMatchObject({ definitif: false, langue: 'EN' });
+    expect(brut.reference).toMatch(/-PROV-\d{4}-\d{4,}$/);
+    const v = await http()
+      .get(`/api/v1/editions/verification?reference=${brut.reference}`)
+      .set('Cookie', cookies.RF!)
+      .expect(200);
+    expect(v.body).toMatchObject({ editionId, statut: 'PROVISOIRE' });
     expect(brut.fichierChemin).toContain(join('editions', 'provisoires'));
   }, 60_000);
 });

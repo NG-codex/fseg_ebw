@@ -1242,7 +1242,7 @@ erDiagram
 | definitif | BOOLEAN |  | oui | false |  |
 | langue | énumération Langue |  | non |  | langue d'édition ; null = document bilingue (Q59) ; valeurs : FR, EN |
 | format | énumération FormatEdition |  | oui | PDF | valeurs : PDF, XLSX |
-| reference | TEXT | unique | non |  | document définitif seulement : SIGLE-CODE-AAAA-NNNN, imprimée en pied de page |
+| reference | TEXT | unique | non |  | SIGLE-CODE-AAAA-NNNN (définitif) ou SIGLE-PROV-AAAA-NNNN (provisoire), imprimée avec le statut (DA-82) |
 | tacheId | TEXT |  | non |  | tâche différée qui produit le fichier |
 | executionId | TEXT |  | non |  |  |
 | etablissementId | TEXT | FK → Etablissement.id | oui |  | version de l'en-tête utilisée (É-21 critère 2) |

@@ -13,7 +13,7 @@ import classes from './Editions.module.css';
 import { useLibelleParametres } from './useLibelleParametres';
 
 /**
- * « Vérifier un document » (menace M-06, criterion 11): the final document whose reference is printed in the footer,
+ * « Vérifier un document » (menace M-06, criterion 11): the document whose reference is printed in the footer, final or provisional (said outright),
  * its parameters, date, author, header version and the SHA-256 fingerprint of the archived PDF, which can be
  * reopened to compare with the paper presented. Each verification is logged by the server.
  */
@@ -24,11 +24,13 @@ export function VerificationDocument({ reference, onClose }: { reference: string
   const [ouverture, setOuverture] = useState(false);
   const inconnu = error instanceof ApiError && error.status === 404;
 
+  const provisoire = data?.statut === 'PROVISOIRE';
+
   const ouvrir = async () => {
     if (!data) return;
     setOuverture(true);
     try {
-      const { blob, name = `${data.reference}.pdf` } = await telechargerEdition(data.editionId);
+      const { blob, name = data.reference } = await telechargerEdition(data.editionId);
       const url = URL.createObjectURL(blob);
       const fenetre = window.open(url, '_blank', 'noopener');
       if (!fenetre) saveFile(blob, name);
@@ -58,7 +60,7 @@ export function VerificationDocument({ reference, onClose }: { reference: string
               loading={ouverture}
               onClick={() => void ouvrir()}
             >
-              {t('e17.verification.ouvrir')}
+              {t(provisoire ? 'e17.verification.ouvrirProvisoire' : 'e17.verification.ouvrir')}
             </Button>
           )}
         </>
@@ -66,10 +68,13 @@ export function VerificationDocument({ reference, onClose }: { reference: string
     >
       {isLoading && <Loading />}
       {inconnu && <Banner tone="warning">{t('e17.verification.inconnu')}</Banner>}
+      {provisoire && <Banner tone="warning">{t('e17.verification.avisProvisoire')}</Banner>}
       {data && (
         <dl className={classes.details}>
           <dt>{t('e17.verification.document')}</dt>
           <dd>{data.libelle}</dd>
+          <dt>{t('e17.verification.statut')}</dt>
+          <dd>{t(provisoire ? 'e17.statuts.provisoire' : 'e17.statuts.definitive')}</dd>
           <dt>{t('e17.verification.parametres')}</dt>
           <dd>{libelleParametres(data.parametres)}</dd>
           <dt>{t('e17.verification.date')}</dt>

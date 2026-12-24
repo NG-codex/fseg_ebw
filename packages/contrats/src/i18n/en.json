@@ -750,6 +750,10 @@
       "FRAIS_MEDICAUX": "Medical fees"
     },
     "filigrane": "PROVISIONAL",
+    "statuts": {
+      "PROVISOIRE": "PROVISIONAL DOCUMENT",
+      "DEFINITIF": "FINAL DOCUMENT"
+    },
     "pied": {
       "page": "Page {{page}} of {{total}}",
       "dateEdition": "Printed on {{date}}",
@@ -2160,6 +2164,7 @@
       "compte_other": "{{count}} recent documents",
       "vide": "You have not produced any document yet.",
       "colonnes": {
+        "reference": "Reference",
         "document": "Document",
         "parametres": "Parameters",
         "statut": "Status",
@@ -2179,6 +2184,9 @@
       "enProduction": "Being produced"
     },
     "verification": {
+      "statut": "Status",
+      "avisProvisoire": "Provisional document: it has no official value. Ask for the final edition.",
+      "ouvrirProvisoire": "Open the document",
       "champ": "Reference of the document to check",
       "placeholder": "Check a document (reference)",
       "bouton": "Check",

@@ -42,7 +42,7 @@ interface ParametresReleve {
 
 interface Construction {
   maintenant: Date;
-  reference: string | null; // document définitif : « FSEG-RN-2027-0001 »
+  reference: string | null; // « FSEG-RN-2027-0001 », ou « FSEG-PROV-2027-0001 » pour un provisoire
   etablissement: Etablissement;
 }
 

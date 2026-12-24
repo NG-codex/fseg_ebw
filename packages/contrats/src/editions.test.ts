@@ -121,6 +121,7 @@ describe('contrats du centre des éditions (É-17)', () => {
     expect(
       VerificationEditionSchema.safeParse({
         editionId: 'e',
+        statut: 'PROVISOIRE',
         reference: 'FSEG-LST-2026-0001',
         type: 'LISTE_PAIEMENTS',
         libelle: 'Liste des paiements',

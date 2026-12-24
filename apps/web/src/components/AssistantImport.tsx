@@ -13,7 +13,7 @@ import {
   useLotImport,
 } from '../api/imports';
 import { useFormations, useMaquettes } from '../api/referentiel';
-import { formatDate, formatDateTime, formatNote, formatNumber, localized } from '../i18n/formats';
+import { formatAmount, formatDate, formatDateTime, formatNote, formatNumber, localized } from '../i18n/formats';
 import { ActionDesactivee } from './ActionDesactivee';
 import classes from './AssistantImport.module.css';
 import { Banner } from './Banner';
@@ -47,7 +47,17 @@ const TAILLE_MAX = 10 * 1024 * 1024;
 const APERCU: Record<TypeImportDisponible, readonly string[]> = {
   ETUDIANTS: ['matricule', 'nomsPrenoms', 'dateNaissance', 'formation', 'statut'],
   NOTES_TD: ['matricule', 'nomsPrenoms', 'presenceParticipation', 'controleContinu', 'noteTd'],
-  ACQUIS_HISTORIQUES: ['matricule', 'nomsPrenoms', 'anneeLibelle', 'niveau', 'code', 'noteFinale', 'referencePv'],
+  ACQUIS_HISTORIQUES: [
+    'matricule',
+    'nomsPrenoms',
+    'anneeLibelle',
+    'niveau',
+    'code',
+    'noteFinale',
+    'resultat',
+    'referencePv',
+  ],
+  ARRIERES: ['matricule', 'nomsPrenoms', 'anneeLibelle', 'formation', 'du1', 'montantDu'],
   PARAMETRAGE: [],
 };
 const IGNORER = '__ignorer';
@@ -59,6 +69,7 @@ const STATUTS_INSCRIPTION = ['NOUVEAU', 'REDOUBLANT', 'PASSAGE_CONDITIONNEL'];
 function valeurApercu(detail: Detail, code: string): string {
   const a = detail.apercu;
   const note = (v: string | null | undefined) => (v && /^\d+(\.\d+)?$/.test(v) ? formatNote(v) : (v ?? ''));
+  const montant = (v: number | null | undefined) => (v === null || v === undefined ? '' : formatAmount(v));
   switch (code) {
     case 'matricule':
       return a.matricule ?? '';
@@ -77,8 +88,14 @@ function valeurApercu(detail: Detail, code: string): string {
     case 'noteTd':
       return note(a.notesTd?.total);
     case 'anneeLibelle':
+      return a.acquis?.anneeLibelle ?? a.arriere?.anneeLibelle ?? '';
+    case 'du1':
+      return montant(a.arriere?.paye);
+    case 'montantDu':
+      return montant(a.arriere?.montantDu);
     case 'niveau':
     case 'code':
+    case 'resultat':
     case 'referencePv':
       return a.acquis?.[code] ?? '';
     case 'noteFinale':

@@ -56,7 +56,7 @@ Les fonctions sont regroupées par module. La colonne « Acteurs » donne les pr
 | F-65 | Corriger l'identité d'un étudiant | Corriger l'identité d'un étudiant par une demande motivée, sur présentation d'une pièce légale (carte nationale d'identité, acte de naissance), sous le contrôle du chef de la cellule informatique et validée par le responsable de la faculté ; historique conservé | GS (E), RF (V) | M | 2 |
 | F-69 | Bloquer ou débloquer un matricule | Bloquer ou débloquer un matricule, avec motif et référence de la décision, validé par le responsable de la faculté (cas et effets à confirmer, Q65) | GS (E), RF (V) | S | Ultérieure |
 | F-66 | Gérer la campagne de préinscription | Ouvrir une campagne de préinscription : dates, niveaux ouverts, pièces exigées, modèle de matricule | GS (E), RF (V) | M | 3 |
-| F-07 | Importer les étudiants (reprise des données) | Reprendre les étudiants de SYGETU par import Excel ou CSV contrôlé (aperçu, rejets motivés), avec le statut de l'inscription (nouveau, redoublant, passage conditionnel) ; en exploitation normale, la fiche étudiant naît de la préinscription (F-64) | GS (E) | M | 1 |
+| F-07 | Importer les étudiants (reprise des données) | Reprendre les étudiants de SYGETU par import Excel ou CSV contrôlé (aperçu, rejets motivés), avec le statut de l'inscription (nouveau, redoublant, passage conditionnel) ; reprendre aussi les droits impayés d'années antérieures (arriérés) ; en exploitation normale, la fiche étudiant naît de la préinscription (F-64) | GS (E) | M | 1 |
 | F-08 | Mettre à jour les étudiants | Mettre à jour les informations non identitaires d'une fiche (contacts, photo) ; les champs d'identité ne changent que par une correction validée (F-65) | GS (E) | M | 1 |
 | F-08bis | Saisir un étudiant manquant (secours) | Créer en urgence une fiche étudiant absente (hors préinscription), confirmée ensuite par le responsable des examens | GS (E), RE (V) | S | 1.0 |
 | F-09 | Rechercher et consulter un étudiant | Recherche par matricule, nom ou prénom ; fiche en lecture seule avec inscriptions, paiements, notes et résultats | — | M | 1 |
@@ -80,7 +80,7 @@ Les fonctions sont regroupées par module. La colonne « Acteurs » donne les pr
 | ID | Fonction | Description et contrôles | Acteurs | Prio. | Phase |
 | --- | --- | --- | --- | --- | --- |
 | F-58 | Gérer le programme d'une inscription (reprises, dettes, dispenses) | Établir le programme de chaque inscription : matières de l'année, matières reprises (redoublants), matières dues d'un niveau inférieur, dispenses ; validé avant la composition | GS (E), RE (V) | M | 2 |
-| F-59 | Reprendre les acquis antérieurs (historique) | Reprendre les acquis antérieurs (matières et UE déjà validées avant la mise en service), validés par le responsable des examens | GS (E), RE (V) | M | 2 |
+| F-59 | Reprendre les acquis antérieurs (historique) | Reprendre les acquis antérieurs (matières et UE déjà validées avant la mise en service) et, sur le même fichier recopié du PV, les matières dues d'un passage conditionnel, validés par le responsable des examens | GS (E), RE (V) | M | 2 |
 | F-60 | Consulter le parcours et les acquis d'un étudiant | Consulter le parcours d'un étudiant : acquis, matières à reprendre, années | — | M | 2 |
 
 ## Exigences fonctionnelles du module M5 — Notes de travaux dirigés

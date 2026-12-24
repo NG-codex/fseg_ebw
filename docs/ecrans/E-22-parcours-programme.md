@@ -32,10 +32,10 @@ Filtres dans chaque onglet : filière, spécialité, état du programme. Boutons
 | Générer le programme | GS | inscription sans programme ou programme non validé | applique RG-19/RG-20 ; journal `PROGRAMME_GENERE` |
 | Ajouter une dette | GS | statut `PASSAGE_CONDITIONNEL` | matière du niveau inférieur + motif + référence du PV ; contrôle `dettes.maxUe/maxCredits` (RG-22) |
 | Retirer ou dispenser une ligne | GS | programme non validé | `ChampMotif` obligatoire ; ligne `annulee` ou `dispensee`, jamais supprimée |
-| Valider le programme | RE | programme complet | `programmeValideParId` ; nécessaire pour composer (E17) |
+| Valider le programme | RE | programme complet (refusé s'il ne contient que des dettes) | `programmeValideParId` ; nécessaire pour composer (E17) |
 | Rouvrir le programme | RE | aucune copie encore créée pour les lignes concernées | `ConfirmationSensible` + motif |
 | Saisir un acquis historique | GS | — | formulaire : niveau, code, année, note, crédits, référence du PV ; en attente de validation RE |
-| Importer des acquis historiques | GS | — | via É-05, type `ACQUIS_HISTORIQUES` |
+| Importer des acquis et des dettes | GS | — | via É-05, type `ACQUIS_HISTORIQUES` ; résultat NV : dette d'un passage conditionnel |
 | Valider / annuler un acquis historique | RE | — | motif obligatoire pour l'annulation |
 
 ## Messages
@@ -58,7 +58,7 @@ Filtres dans chaque onglet : filière, spécialité, état du programme. Boutons
 - Chaque ligne porte son niveau (regroupement par niveau de la fiche), l'acquis qui justifie une dispense, la note de TD reportée et, pour une dette, la référence du PV ; le programme porte le nombre de redoublements au même niveau et l'alerte RG-25.
 - Non livrés : validation groupée en un appel (un appel par programme). Voir le journal du 12/12/2026.
 - **Liste `/parcours?niveau=` et son impression (23/12/2026)** : `GET /parcours?niveau=<code ou id>&annee=` (F-58 L ; sans niveau, le premier de l'année ; niveau inconnu : 404) renvoie les niveaux de l'année, les compteurs (redoublants, dettes, passages, programmes à valider), les limites des dettes du jeu de règles (RG-22) et les trois sections, sans aucune note : (1) redoublants inscrits à ce niveau : matières reprises (lignes REPRISE ni annulées ni dispensées), matières dispensées, nombre de redoublements (inscriptions antérieures au même niveau) avec l'alerte RG-25 au-delà de `redoublementsMax`, état du programme (`À générer` sans ligne, `À valider`, `Validé`) ; (2) dettes dans ce niveau : inscriptions de l'année qui ont une ligne DETTE non annulée sur une matière de ce niveau, avec les seuls codes de ce niveau ; (3) passages conditionnels vers le niveau supérieur : inscrits PASSAGE_CONDITIONNEL d'un niveau supérieur du même cycle venus de ce niveau (niveau de leur dernière inscription antérieure, à défaut le niveau immédiatement inférieur du cycle : choix provisoire), avec le nombre, les UE et les crédits de leurs dettes. `GET /parcours/impression?niveau=&annee=&langue=` (F-58 L) rend la même liste en PDF A4 paysage (gabarit commun des listes, en-tête et pied de l'établissement en vigueur, DA-78), non archivé.
-- **Import des acquis historiques (23/12/2026)** : par É-05, type `ACQUIS_HISTORIQUES` (F-59 E) ; chaque acquis importé est « en attente de validation » et se valide ou s'annule ici, un par un, par le responsable des examens (F-59 V).
+- **Import des acquis historiques (23/12/2026)** : par É-05, type `ACQUIS_HISTORIQUES` (F-59 E) ; chaque acquis importé est « en attente de validation » et se valide ou s'annule ici, un par un, par le responsable des examens (F-59 V). Depuis le 24/12/2026, une matière NV du même fichier devient une dette (DA-83), validée avec le programme.
 
 ## Réalisation de l'interface (12/12/2026)
 

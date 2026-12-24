@@ -65,6 +65,7 @@ La base Access `NOUVEAU1415` est inventoriée de la même façon ; sa reprise d�
 | 2 | Maquettes (R1) | 60 crédits par formation, écarts documentés |
 | 3 | Étudiants et inscriptions (R2, R3) | Aucun matricule en double ; effectif par formation identique au registre |
 | 4 | Paiements (R2) | Total des D.U par formation identique au registre |
-| 5 | Acquis historiques (R3) | Total de crédits par étudiant identique aux PV |
-| 6 | Programmes : génération, dettes ajoutées à la main (É-22), validation RE | Aucun redoublant ni passage conditionnel sans programme validé |
+| 5 | Acquis et dettes (R3, ou PV papier recopiés dans le modèle, V ou NV) ; validation des acquis par RE | Total de crédits par étudiant identique aux PV |
+| 5 bis | Arriérés : années dues créées avec leurs formations, puis fichier « Arriérés » | Total des restes dus identique à la liste des impayés |
+| 6 | Programmes : génération, dettes importées à l'étape 5 ou ajoutées à la main (É-22), validation RE | Aucun redoublant ni passage conditionnel sans programme validé |
 | 7 | Rejeu d'un semestre | Zéro écart avec le PV officiel |

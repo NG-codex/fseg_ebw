@@ -145,13 +145,26 @@
         "noteIncomplete": "Incomplete line: the tutorial mark will be computed once both marks are entered.",
         "matriculeInconnu": "No student has registration number {{matricule}}.",
         "niveauAcquis": "The level “{{valeur}}” is not recognised: enter UE or MATIERE.",
-        "acquisDouble": "Credit {{code}} of student {{matricule}} already appears on line {{premiere}}.",
+        "acquisDouble": "Code {{code}} of student {{matricule}} already appears on line {{premiere}}: keep a single line, with the latest result.",
         "valeurInvalide": "The value in column “{{champ}}” is not valid.",
         "statutInconnu": "The status “{{valeur}}” is not recognised: enter NEW, REPEATING or CONDITIONAL PROGRESSION.",
         "statutNouvelEtudiant": "The student ID {{matricule}} belongs to a student admitted this year, who can be neither repeating nor in conditional progression.",
         "statutNonPrecise": "No status given for a returning student: they will be registered as “New” and take every course of the level. Fill in the STATUS column if they are repeating or progressing with outstanding courses.",
         "statutProgrammeGenere": "The status differs from that of the registration, whose programme has already been generated: the import can no longer change it.",
-        "dettesASaisir": "Conditional progression: add the outstanding courses in the student's study path, then have the programme validated."
+        "dettesASaisir": "Conditional progression: then take over the courses owed with the “Credits earned and owed” file, or add them in the student's study path, and have the programme validated.",
+        "resultatInconnu": "The result “{{valeur}}” is not recognised: enter V (validated) or NV (not validated).",
+        "detteUe": "Teaching unit {{code}} is not validated: enter one line for each of its courses instead, with V or NV.",
+        "detteStatut": "Course {{code}} is not validated, but the student is not registered with conditional progression this year: correct the status first with the students file.",
+        "detteAmbigue": "Course {{code}} exists in several programmes of a lower level: add this outstanding course from the student's study path.",
+        "repriseDOffice": "Course {{code}} not validated by a repeating student: it is retaken automatically, nothing is recorded for this line.",
+        "noteSousSeuil": "The mark {{note}} is below {{seuil}} and the result is empty: the line will be taken as a credit earned. Enter NV if the course is not validated.",
+        "anneeInconnue": "The year {{annee}} does not exist in the application: create it with its programmes, then upload the file again.",
+        "anneeNonAnterieure": "The year {{annee}} is not before {{courante}}: arrears relate to a past year.",
+        "arriereNouvelEtudiant": "Student number {{matricule}} belongs to a student admitted this year: they cannot have arrears.",
+        "arriereDejaInscrit": "Student {{matricule}} already has a registration for {{annee}}: record their receipts from the registrations screen.",
+        "arriereDouble": "The {{annee}} arrears of student {{matricule}} already appear on line {{premiere}}.",
+        "arriereSolde": "The {{annee}} fees are settled: there are no arrears to take over.",
+        "arriereIncoherent": "The amount owed ({{montant}} FCFA) does not match: fees of the year {{total}} FCFA, already paid {{paye}} FCFA, so {{solde}} FCFA to pay. Correct the amount or add the receipt."
       },
       "toutOuRien": "The file contains {{rejetees}} rejected line(s): correct them and import again. Nothing was written.",
       "anneeSansRegles": "The year {{annee}} has no validated assessment rules yet: receipts and fees cannot be checked. Choose the open year, or have the rules of this year validated, then upload the file again."
@@ -331,7 +344,8 @@
       "detteLimiteUe": "Carried-over course refused: the limit of {{max}} failed units allowed for conditional promotion is reached.",
       "detteLimiteCredits": "Carried-over course refused: the limit of {{max}} owed credits allowed for conditional promotion is reached.",
       "ligneDejaRetiree": "This line is already withdrawn or exempted.",
-      "referencePv": "Enter the report reference (80 characters at most)."
+      "referencePv": "Enter the report reference (80 characters at most).",
+      "dettesSeules": "This programme only contains outstanding courses: generate the courses of the year first."
     },
     "anonymat": {
       "confirmation": "Type LEVER to confirm lifting anonymity."
@@ -549,17 +563,62 @@
       }
     },
     "acquis": {
-      "feuille": "Historical credits",
+      "feuille": "Credits earned and owed",
       "colonnes": {
         "matricule": "REGISTRATION NUMBER",
         "nomsPrenoms": "SURNAMES AND FIRST NAMES",
-        "anneeLibelle": "YEAR EARNED",
+        "anneeLibelle": "ACADEMIC YEAR",
         "niveau": "LEVEL (UE or MATIERE)",
         "code": "CODE",
         "noteFinale": "MARK KEPT",
+        "resultat": "RESULT (V or NV)",
         "noteTd": "TUTORIAL MARK",
         "creditsAcquis": "CREDITS",
         "referencePv": "REPORT REFERENCE"
+      },
+      "aide": {
+        "matricule": "Student number. The student must already be in the application: import the students file first, with the STATUS column.",
+        "nomsPrenoms": "To help you while typing. This column is not recorded.",
+        "anneeLibelle": "Year of the report, for example 2025-2026.",
+        "niveau": "MATIERE for a course, UE for a whole teaching unit already validated.",
+        "code": "Code of the course or teaching unit in the curriculum.",
+        "noteFinale": "Mark retained by the board, out of 20. Optional when the result is NV.",
+        "resultat": "V: validated, the mark is kept. NV: not validated. For a student with conditional progression, the course becomes an outstanding course; for a repeating student, it is retaken automatically. Empty: V.",
+        "noteTd": "Tutorial mark out of 20, if known.",
+        "creditsAcquis": "Credits earned, if you know them.",
+        "referencePv": "Reference written on the paper report. It lets the examinations officer check."
+      }
+    },
+    "aide": {
+      "feuille": "Instructions",
+      "colonne": "COLUMN (* required)",
+      "remplir": "HOW TO FILL IT IN"
+    },
+    "arrieres": {
+      "feuille": "Arrears",
+      "colonnes": {
+        "matricule": "REGISTRATION NUMBER",
+        "nomsPrenoms": "SURNAMES AND FIRST NAMES",
+        "anneeLibelle": "YEAR OWED",
+        "niveau": "LEVEL",
+        "specialite": "SPECIALTY",
+        "montantDu": "AMOUNT OWED",
+        "banque": "BANK",
+        "du1": "AMOUNT PAID",
+        "recuDu1": "RECEIPT NO.",
+        "dateDu1": "RECEIPT DATE"
+      },
+      "aide": {
+        "matricule": "Student number, already in the application.",
+        "nomsPrenoms": "To help you while typing. This column is not recorded.",
+        "anneeLibelle": "Past year whose fees are not settled, for example 2025-2026. It must exist in the application, with its programmes.",
+        "niveau": "Level of the student that year, for example L1.",
+        "specialite": "Specialty of the student that year, or the stream for a common core.",
+        "montantDu": "Amount still to pay for that year, in FCFA. It must equal the fees of the year minus the amount paid.",
+        "banque": "Bank of the receipt. Empty: CCA Bank.",
+        "du1": "Amount of the first instalment receipt, if the student paid part of the fees. Empty: nothing was paid.",
+        "recuDu1": "Receipt number. Required if an amount paid is entered.",
+        "dateDu1": "Receipt date, DD/MM/YYYY. Required if an amount paid is entered."
       }
     }
   },
@@ -2541,7 +2600,8 @@
       "ETUDIANTS": "Students from the former application",
       "NOTES_TD": "Tutorial marks",
       "PARAMETRAGE": "Settings",
-      "ACQUIS_HISTORIQUES": "Historical credits"
+      "ACQUIS_HISTORIQUES": "Credits earned and owed",
+      "ARRIERES": "Arrears"
     },
     "etapes": {
       "aria": "Steps of the import wizard",
@@ -2632,7 +2692,8 @@
       "ETUDIANTS": "See the students",
       "NOTES_TD": "See the tutorial marks",
       "PARAMETRAGE": "See the settings",
-      "ACQUIS_HISTORIQUES": "See the study paths"
+      "ACQUIS_HISTORIQUES": "See the study paths",
+      "ARRIERES": "See the registrations"
     },
     "historique": {
       "titre": "Import history",

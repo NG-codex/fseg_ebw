@@ -8,6 +8,7 @@ export const TYPES_IMPORT: readonly { type: TypeImportDisponible; fonction: stri
   { type: 'ETUDIANTS', fonction: 'F-07' },
   { type: 'NOTES_TD', fonction: 'F-17' },
   { type: 'ACQUIS_HISTORIQUES', fonction: 'F-59' },
+  { type: 'ARRIERES', fonction: 'F-07' },
 ];
 
 /** Types listed in the history (the account sees those it may read, É-27 batches included). */
@@ -15,6 +16,7 @@ export const TYPES_HISTORIQUE: readonly TypeImportDisponible[] = [
   'ETUDIANTS',
   'NOTES_TD',
   'ACQUIS_HISTORIQUES',
+  'ARRIERES',
   'PARAMETRAGE',
 ];
 
@@ -29,6 +31,7 @@ const ALIASES: Record<string, TypeImportDisponible> = {
   td: 'NOTES_TD',
   acquis: 'ACQUIS_HISTORIQUES',
   'acquis-historiques': 'ACQUIS_HISTORIQUES',
+  dettes: 'ACQUIS_HISTORIQUES',
 };
 
 /** Type read from the address: canonical value or alias; null when absent or unknown. */
@@ -43,5 +46,6 @@ export const ECRAN_APRES_IMPORT: Record<TypeImportDisponible, string> = {
   ETUDIANTS: '/etudiants',
   NOTES_TD: '/evaluations/td',
   ACQUIS_HISTORIQUES: '/parcours',
+  ARRIERES: '/inscriptions',
   PARAMETRAGE: '/parametrage/fichier',
 };

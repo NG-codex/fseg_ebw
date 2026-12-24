@@ -135,6 +135,7 @@ export interface ContexteParametrage {
       telephone: string | null;
       courriel: string | null;
       actif: boolean;
+      compte?: string | null; // identifiant du compte lié
       affectationsActives: string[];
     }
   >;
@@ -510,6 +511,8 @@ function regles(lignes: LigneLue[], ctx: ContexteParametrage): { lignes: LigneAn
 
 function enseignants(lignes: LigneLue[], ctx: ContexteParametrage): LigneAnalysee[] {
   const deja = new Map<string, number>();
+  // Compte lié → code de l'enseignant : ceux de la base, puis ceux du fichier.
+  const lies = new Map([...ctx.enseignants].flatMap(([code, e]) => (e.compte ? [[e.compte, code] as const] : [])));
   return lignes.map((lue) => {
     const code = majuscules(lue.valeurs.code);
     const l = new Ligne(lue, code ?? '');
@@ -534,9 +537,16 @@ function enseignants(lignes: LigneLue[], ctx: ContexteParametrage): LigneAnalyse
       !existant || chaine(brut[c as keyof typeof brut]) !== chaine(existant[c as keyof typeof existant]);
     const r = EnseignantCreationSchema.safeParse(brut);
     if (!r.success) l.problemes.push(...problemesZod(r.error, change));
-    const n = r.success ? { ...brut, ...r.data } : brut;
+    const compte = texte(lue.valeurs.compte)?.toLowerCase() ?? existant?.compte ?? null;
+    if (compte && compte !== existant?.compte) {
+      const u = ctx.comptes.get(compte);
+      if (!u || u.supprime) l.erreur('compte', 'erreurs.enseignant.compteInconnu');
+      else if ((lies.get(compte) ?? code) !== code) l.erreur('compte', 'erreurs.enseignant.compteDejaLie');
+      else if (code) lies.set(compte, code);
+    }
+    const n = { ...(r.success ? { ...brut, ...r.data } : brut), compte };
     if (existant)
-      for (const c of ['nom', 'prenoms', 'grade', 'departement', 'telephone', 'courriel', 'actif'] as const)
+      for (const c of ['nom', 'prenoms', 'grade', 'departement', 'telephone', 'courriel', 'actif', 'compte'] as const)
         l.comparer(c, existant[c], n[c]);
     const desactivation = !!existant && existant.actif && n.actif === false;
     return l.fin(!existant, { ...n }, existant?.id ?? null, desactivation);

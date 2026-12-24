@@ -1713,7 +1713,8 @@
       "ordre": "Ordre",
       "capacite": "Capacité",
       "dateFin": "Date de fin",
-      "resultat": "Résultat de l'analyse"
+      "resultat": "Résultat de l'analyse",
+      "compte": "Compte de connexion (identifiant)"
     },
     "lisezMoi": {
       "titre": "Modèle de paramétrage de l'année — FSEG",

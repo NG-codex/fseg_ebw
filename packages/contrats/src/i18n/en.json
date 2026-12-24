@@ -1713,7 +1713,8 @@
       "ordre": "Order",
       "capacite": "Capacity",
       "dateFin": "End date",
-      "resultat": "Analysis result"
+      "resultat": "Analysis result",
+      "compte": "Sign-in account (username)"
     },
     "lisezMoi": {
       "titre": "Academic year set-up workbook — FSEG",

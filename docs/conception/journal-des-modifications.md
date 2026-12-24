@@ -13,6 +13,13 @@ Format d'une entrée :
 - Décision : DA-xx (si une décision d'architecture est prise ou modifiée).
 ```
 
+## 2026-12-24 - Affectations par fichier : l'enseignant relié à son compte (I1-06b, I1-13 ; É-27, É-19 ; F-49, F-67, F-71 ; RG-40, RG-45)
+- Quoi : la feuille Enseignants du classeur de paramétrage reçoit une dernière colonne facultative « Compte de connexion (identifiant) » : elle relie l'enseignant à un compte existant. Compte inconnu, ou déjà relié à un autre enseignant (en base ou dans le fichier) : ligne en erreur. Le modèle pré-rempli donne le compte relié ; un classeur téléchargé avant cet ajout reste accepté sans la colonne. Test de bout en bout : import, validation par le responsable de la faculté, affectation visible par l'enseignant.
+- Pourquoi : demande de l'utilisateur du 24/12/2026 (les imports prennent en compte les affectations). Les affectations s'importaient déjà, mais un enseignant importé n'avait pas de compte relié : il ne voyait aucune de ses matières (RG-40).
+- Écarts : une cellule vide ne retire pas un lien (RG-45). Le compte doit exister avant l'import ; la version du modèle ne change pas.
+- Sections du dossier mises à jour : § 10 (paramétrage par modèle Excel) ; fiches É-27 et É-19.
+- Décision : aucune.
+
 ## 2026-12-24 - Premier jeu de règles d'une année par le classeur de paramétrage (I1-13 ; É-27, É-04 ; F-05, F-71 ; RG-45)
 - Quoi : (1) dans une année sans jeu de règles, le type de chaque valeur de la feuille Règles vient du jeu par défaut : un seuil « 10 » est lu comme un texte et non comme un nombre ; (2) dans cette année, le modèle « pré-rempli » liste les paramètres avec leurs valeurs par défaut. Tests : relecture du jeu par défaut sans erreur et à l'identique.
 - Pourquoi : anomalie relevée le 24/12/2026 en partant d'une base sans paramétrage : la feuille Règles était toujours refusée (`seuilValidation.matiere`, `seuilValidation.ue`), et le modèle ne donnait pas la liste des paramètres. Or ce classeur est le seul moyen de créer le premier jeu d'une base neuve.

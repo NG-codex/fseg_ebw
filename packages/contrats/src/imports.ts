@@ -55,6 +55,8 @@ export const LotImportVueSchema = z.object({
         dateNaissance: z.string().nullable(),
         niveau: z.string().nullable(),
         specialite: z.string().nullable(),
+        // ETUDIANTS : statut lu dans le fichier, ou celui que l'inscription aura (null si non reconnu)
+        statutInscription: z.enum(['NOUVEAU', 'REDOUBLANT', 'PASSAGE_CONDITIONNEL']).nullable().optional(),
         // NOTES_TD : valeurs lues (chaînes décimales), note de TD recalculée
         notesTd: z
           .object({

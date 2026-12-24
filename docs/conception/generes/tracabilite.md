@@ -11,7 +11,7 @@ Chaque fonction du cahier d'analyse est suivie jusqu'à ses écrans, aux règles
 | F-03 | Gérer les UE et matières | GS E, OSE L, OSN L, RE L, SJ L, ENS L, RF L | É-03, É-30 | RG-05, RG-31, RG-32, RG-39, RG-40, RG-41, RG-45, RG-53, RG-57 | 7 | TH-003 ; TR-03-01 à 11 ; TR-30-01 à 07 |
 | F-04 | Dupliquer une maquette | GS E | É-03 | RG-05, RG-32, RG-40, RG-41, RG-45 | 1 | TH-004 ; TR-03-01 à 11 |
 | F-05 | Paramétrer les règles d'évaluation | GS E, RE V, SJ L, RF L | É-04 | RG-02 | 3 | TH-005 ; TR-04-01 à 04 |
-| F-06 | Importer la maquette depuis Excel | GS E | É-03, É-05 | RG-01, RG-05, RG-08, RG-26, RG-29, RG-32, RG-35, RG-40, RG-41, RG-45, RG-52 | 1 | TH-006 ; TR-03-01 à 11 ; TR-05-01 à 05 |
+| F-06 | Importer la maquette depuis Excel | GS E | É-03, É-05 | RG-01, RG-05, RG-08, RG-19, RG-20, RG-26, RG-29, RG-32, RG-35, RG-40, RG-41, RG-45, RG-52 | 1 | TH-006 ; TR-03-01 à 11 ; TR-05-01 à 07 |
 | F-57 | Paramétrer l'identité de l'établissement | GS E, RE L, RF V | É-21, É-30 | RG-31, RG-39, RG-41, RG-53, RG-57 | 7 | TH-007 ; TR-21-01 à 10 ; TR-30-01 à 07 |
 | F-68 | Relire et corriger les traductions (glossaire) | GS E, RF V, RE L | É-21 | RG-41 | 2 | TH-008 ; TR-21-01 à 10 |
 | F-63 | Saisir et contrôler les dossiers de préinscription | GS E, RE L, RF L | É-23 | RG-32, RG-34, RG-36, RG-37, RG-48, RG-49 | 10 | TH-009 ; TR-23-01 à 10 |
@@ -19,12 +19,12 @@ Chaque fonction du cahier d'analyse est suivie jusqu'à ses écrans, aux règles
 | F-65 | Corriger l'identité d'un étudiant | GS E, RF V, RE L | É-24 | RG-35 | 4 | TH-011 ; TR-24-01 à 04 |
 | F-69 | Bloquer ou débloquer un matricule | GS E, RF V, RE L | É-06 | RG-08, RG-30, RG-35, RG-43 | 1 | TH-012 ; TR-06-01 à 08 |
 | F-66 | Gérer la campagne de préinscription | GS E, RF V | É-23 | RG-32, RG-34, RG-36, RG-37, RG-48, RG-49 | 3 | TH-013 ; TR-23-01 à 10 |
-| F-07 | Importer les étudiants (reprise des données) | GS E | É-05 | RG-01, RG-08, RG-26, RG-29, RG-35, RG-52 | 1 | TH-014 ; TR-05-01 à 05 |
-| F-08 | Mettre à jour les étudiants | GS E | É-05, É-06 | RG-01, RG-08, RG-26, RG-29, RG-30, RG-35, RG-43, RG-52 | 1 | TH-015 ; TR-05-01 à 05 ; TR-06-01 à 08 |
+| F-07 | Importer les étudiants (reprise des données) | GS E | É-05 | RG-01, RG-08, RG-19, RG-20, RG-26, RG-29, RG-35, RG-52 | 1 | TH-014 ; TR-05-01 à 07 |
+| F-08 | Mettre à jour les étudiants | GS E | É-05, É-06 | RG-01, RG-08, RG-19, RG-20, RG-26, RG-29, RG-30, RG-35, RG-43, RG-52 | 1 | TH-015 ; TR-05-01 à 07 ; TR-06-01 à 08 |
 | F-08bis | Saisir un étudiant manquant (secours) | GS E, RE V, RF L | É-06 | RG-08, RG-30, RG-35, RG-43 | 1 | TH-016 ; TR-06-01 à 08 |
 | F-09 | Rechercher et consulter un étudiant | GS L, OSE L, RE L, SJ L, ENS L, RF L | É-06 | RG-08, RG-30, RG-35, RG-43 | 2 | TH-017 ; TR-06-01 à 08 |
 | F-58 | Gérer le programme d'une inscription (reprises, dettes, dispenses) | GS E, RE V, SJ L, RF L | É-22 | RG-19, RG-20, RG-21, RG-22, RG-25, RG-26 | 7 | TH-018 ; TR-22-01 à 08 |
-| F-59 | Reprendre les acquis antérieurs (historique) | GS E, RE V, RF L | É-05, É-22 | RG-01, RG-08, RG-19, RG-20, RG-21, RG-22, RG-25, RG-26, RG-29, RG-35, RG-52 | 4 | TH-019 ; TR-05-01 à 05 ; TR-22-01 à 08 |
+| F-59 | Reprendre les acquis antérieurs (historique) | GS E, RE V, RF L | É-05, É-22 | RG-01, RG-08, RG-19, RG-20, RG-21, RG-22, RG-25, RG-26, RG-29, RG-35, RG-52 | 4 | TH-019 ; TR-05-01 à 07 ; TR-22-01 à 08 |
 | F-60 | Consulter le parcours et les acquis d'un étudiant | GS L, RE L, SJ L, ENS L, RF L | É-22 | RG-19, RG-20, RG-21, RG-22, RG-25, RG-26 | 1 | TH-020 ; TR-22-01 à 08 |
 | F-11 | Inscrire un étudiant pour l'année | GS E, RF L | É-07 | RG-08, RG-18, RG-24, RG-25, RG-29, RG-30, RG-37b, RG-42, RG-52, RG-54, RG-55 | 1 | TH-021 ; TR-07-01 à 07 |
 | F-12 | Enregistrer un reçu de paiement | GS E | É-07 | RG-08, RG-18, RG-24, RG-25, RG-29, RG-30, RG-37b, RG-42, RG-52, RG-54, RG-55 | 1 | TH-022 ; TR-07-01 à 07 |
@@ -34,7 +34,7 @@ Chaque fonction du cahier d'analyse est suivie jusqu'à ses écrans, aux règles
 | F-61 | Créer une demande de moratoire, la valider ou la refuser | GS E, RF V, RE L | É-25 | RG-08, RG-09, RG-29, RG-30, RG-61 | 4 | TH-026 ; TR-25-01 à 04 |
 | F-62 | Suivre et lever les résultats retenus | GS L, RE L, SJ L, RF V | É-25 | RG-08, RG-09, RG-29, RG-30, RG-61 | 2 | TH-027 ; TR-25-01 à 04 |
 | F-16 | Saisir les notes de TD | OSE E, RE L, ENS E | É-09, É-30 | RG-01, RG-07, RG-31, RG-39, RG-40, RG-53, RG-57, RG-65 | 5 | TH-028 ; TR-09-01 à 07 ; TR-30-01 à 07 |
-| F-17 | Importer les notes de TD depuis Excel | OSE E, RE L | É-05, É-09 | RG-01, RG-07, RG-08, RG-26, RG-29, RG-35, RG-40, RG-52, RG-53, RG-65 | 1 | TH-029 ; TR-05-01 à 05 ; TR-09-01 à 07 |
+| F-17 | Importer les notes de TD depuis Excel | OSE E, RE L | É-05, É-09 | RG-01, RG-07, RG-08, RG-19, RG-20, RG-26, RG-29, RG-35, RG-40, RG-52, RG-53, RG-65 | 1 | TH-029 ; TR-05-01 à 07 ; TR-09-01 à 07 |
 | F-18 | Valider les notes de TD | RE V | É-09, É-30 | RG-01, RG-07, RG-31, RG-39, RG-40, RG-53, RG-57, RG-65 | 2 | TH-030 ; TR-09-01 à 07 ; TR-30-01 à 07 |
 | F-19 | Imprimer les notes de TD | OSE E, RE L, ENS L | É-09 | RG-01, RG-07, RG-40, RG-53, RG-65 | 1 | TH-031 ; TR-09-01 à 07 |
 | F-20 | Saisir les en-têtes de copies (anonymat + matricule) | OSE E, RE V | É-10, É-30 | RG-18, RG-19, RG-20, RG-31, RG-39, RG-49, RG-53, RG-56, RG-57, RG-58, RG-59 | 5 | TH-032 ; TR-10-01 à 15 ; TR-30-01 à 07 |

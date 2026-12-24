@@ -146,9 +146,15 @@
         "matriculeInconnu": "Aucun étudiant ne porte le matricule {{matricule}}.",
         "niveauAcquis": "Le niveau « {{valeur}} » n'est pas reconnu : saisissez UE ou MATIERE.",
         "acquisDouble": "L'acquis {{code}} de l'étudiant {{matricule}} apparaît déjà à la ligne {{premiere}}.",
-        "valeurInvalide": "La valeur de la colonne « {{champ}} » n'est pas valide."
+        "valeurInvalide": "La valeur de la colonne « {{champ}} » n'est pas valide.",
+        "statutInconnu": "Le statut « {{valeur}} » n'est pas reconnu : saisissez NOUVEAU, REDOUBLANT ou PASSAGE CONDITIONNEL.",
+        "statutNouvelEtudiant": "Le matricule {{matricule}} est celui d'un étudiant entré cette année : il ne peut être ni redoublant ni en passage conditionnel.",
+        "statutNonPrecise": "Statut non précisé pour un ancien étudiant : il sera inscrit comme « Nouveau » et suivra toutes les matières du niveau. Remplissez la colonne STATUT s'il redouble ou passe avec des dettes.",
+        "statutProgrammeGenere": "Le statut diffère de celui de l'inscription, dont le programme est déjà généré : l'import ne peut plus le changer.",
+        "dettesASaisir": "Passage conditionnel : ajoutez les matières dues dans le parcours de l'étudiant, puis faites valider son programme."
       },
-      "toutOuRien": "Le fichier contient {{rejetees}} ligne(s) rejetée(s) : corrigez-les puis importez de nouveau. Rien n'a été écrit."
+      "toutOuRien": "Le fichier contient {{rejetees}} ligne(s) rejetée(s) : corrigez-les puis importez de nouveau. Rien n'a été écrit.",
+      "anneeSansRegles": "L'année {{annee}} n'a pas encore de règles d'évaluation validées : les reçus et les frais ne peuvent pas être contrôlés. Choisissez l'année ouverte, ou faites valider les règles de cette année, puis déposez de nouveau le fichier."
     },
     "etudiant": {
       "telephone": "Numéro de téléphone invalide (exemple : +237 6 91 22 48 15).",
@@ -498,6 +504,7 @@
         "telephone": "TÉLÉPHONE",
         "niveau": "NIVEAU",
         "specialite": "SPÉCIALITÉ",
+        "statut": "STATUT",
         "banque": "BANQUE",
         "du1": "D.U1",
         "recuDu1": "REÇU DU1",

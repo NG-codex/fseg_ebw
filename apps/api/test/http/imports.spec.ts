@@ -298,6 +298,105 @@ describe('É-05 import des étudiants (I1-07)', () => {
     expect(texte).toContain('exactement de 11000 FCFA');
   });
 
+  it('RG-19 : statut lu dans le fichier, signalé s’il manque, modifiable tant que le programme n’est pas généré', async () => {
+    const run = String(Date.now()).slice(-4);
+    const ancien = (lettre: string) => `21EM${run}${lettre}`;
+    const fichier = async (donnees: [string, string | null][]) => {
+      const c = new ExcelJS.Workbook();
+      const f = c.addWorksheet('Inscrits');
+      f.addRow([...ENTETES.slice(1, 9), 'STATUT']);
+      for (const [m, statut] of donnees)
+        f.addRow([m, 'STATUT Paul', '12/04/2003', 'Ebolowa', 'M', 'Camerounaise', 'L1', 'SEG', statut]);
+      return Buffer.from(await c.xlsx.writeBuffer());
+    };
+    const ligne = (lot: { body: { details: { apercu: { matricule: string } }[] } }, m: string) =>
+      lot.body.details.find((d) => d.apercu.matricule === m) as unknown as {
+        statut: string;
+        apercu: { statutInscription: string | null };
+        motifs: string[];
+        avertissements: string[];
+        differences: unknown[];
+      };
+    const inscription = (m: string) => db.inscription.findFirstOrThrow({ where: { etudiant: { matricule: m } } });
+
+    const lot = await deposer(
+      await fichier([
+        [ancien('A'), 'Redoublant'],
+        [ancien('B'), null],
+        [ancien('C'), 'Passage conditionnel'],
+        [ancien('D'), 'ancien'],
+        [matricule(95), 'Redoublant'],
+      ]),
+    ).expect(201);
+    expect(lot.body).toMatchObject({ acceptees: 3, rejetees: 2 });
+    expect(ligne(lot, ancien('A'))).toMatchObject({ apercu: { statutInscription: 'REDOUBLANT' }, avertissements: [] });
+    expect(ligne(lot, ancien('B')).avertissements.join(' ')).toMatch(/Statut non précisé/);
+    expect(ligne(lot, ancien('C')).avertissements.join(' ')).toMatch(/matières dues/);
+    expect(ligne(lot, ancien('D')).motifs.join(' ')).toMatch(/« ancien » n'est pas reconnu/);
+    expect(ligne(lot, matricule(95)).motifs.join(' ')).toMatch(/entré cette année/);
+    await http().post(`/api/v1/imports/${lot.body.id}/executer`).set('Cookie', gs).expect(200);
+    expect((await inscription(ancien('A'))).statut).toBe('REDOUBLANT');
+    expect((await inscription(ancien('B'))).statut).toBe('NOUVEAU');
+    expect((await inscription(ancien('C'))).statut).toBe('PASSAGE_CONDITIONNEL');
+
+    // Réimport : cellule vide = pas de changement ; autre statut = appliqué et journalisé.
+    const correction = await deposer(
+      await fichier([
+        [ancien('A'), null],
+        [ancien('B'), 'Redoublant'],
+      ]),
+    ).expect(201);
+    expect(ligne(correction, ancien('A'))).toMatchObject({ differences: [], avertissements: [] });
+    expect(ligne(correction, ancien('B')).differences).toEqual([
+      { champ: 'statut', ancienne: 'NOUVEAU', nouvelle: 'REDOUBLANT', appliquee: true },
+    ]);
+    await http().post(`/api/v1/imports/${correction.body.id}/executer`).set('Cookie', gs).expect(200);
+    expect((await inscription(ancien('A'))).statut).toBe('REDOUBLANT');
+    const b = await inscription(ancien('B'));
+    expect(b.statut).toBe('REDOUBLANT');
+    expect(await db.journalAudit.count({ where: { objetId: b.id, action: 'INSCRIPTION_MODIFIEE' } })).toBe(1);
+
+    // Programme généré entre l'aperçu et l'import : rien n'est écrit ; ensuite la ligne est rejetée.
+    const tardif = await deposer(await fichier([[ancien('B'), 'Nouveau']])).expect(201);
+    expect(tardif.body.acceptees).toBe(1);
+    const matiere = await db.matiere.findFirstOrThrow({ where: { ue: { formationId: b.formationId } } });
+    const ligneGeneree = await db.ligneProgramme.create({
+      data: { inscriptionId: b.id, matiereId: matiere.id, type: 'REPRISE', creeParId: 'test' },
+    });
+    try {
+      await http().post(`/api/v1/imports/${tardif.body.id}/executer`).set('Cookie', gs).expect(422);
+      const refuse = await deposer(await fichier([[ancien('B'), 'Nouveau']])).expect(201);
+      expect(ligne(refuse, ancien('B')).motifs.join(' ')).toMatch(/programme est déjà généré/);
+    } finally {
+      await db.ligneProgramme.delete({ where: { id: ligneGeneree.id } }); // le jeu d'essai attend une année sans programme
+    }
+    expect((await inscription(ancien('B'))).statut).toBe('REDOUBLANT');
+  }, 60_000);
+
+  it('année sans règles validées : dépôt refusé avec un message clair, aucun import vide créé', async () => {
+    const annee = await db.anneeAcademique.create({
+      data: {
+        libelle: `sans-regles-${Date.now()}`,
+        dateDebut: new Date('2040-09-01'),
+        dateFin: new Date('2041-08-31'),
+        statut: 'EN_PREPARATION',
+      },
+    });
+    try {
+      const r = await http()
+        .post('/api/v1/imports')
+        .set('Cookie', gs)
+        .field('type', 'ETUDIANTS')
+        .field('annee', annee.id)
+        .attach('fichier', await classeur(lignes()), 'inscrits.xlsx')
+        .expect(422);
+      expect(r.body.message).toContain("n'a pas encore de règles d'évaluation validées");
+      expect(await db.lotImport.count({ where: { anneeId: annee.id } })).toBe(0);
+    } finally {
+      await db.anneeAcademique.delete({ where: { id: annee.id } });
+    }
+  });
+
   it('historique : liste filtrée et consultation d’un lot ; type ou année inconnus refusés', async () => {
     const liste = await http().get('/api/v1/imports?type=ETUDIANTS&statut=VALIDE').set('Cookie', gs).expect(200);
     expect(liste.body.length).toBeGreaterThan(0);

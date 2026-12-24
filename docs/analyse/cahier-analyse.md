@@ -5,7 +5,7 @@
 | Rubrique | Valeur |
 | --- | --- |
 | Référence | CENADI/DEL/FSEG/CA/2026-01 |
-| Version | 0.30 – projet soumis à validation (document vivant) |
+| Version | 0.31 – projet soumis à validation (document vivant) |
 | Date | 10/12/2026 |
 | Norme | ISO/IEC/IEEE 29148:2018 (spécification des exigences du logiciel) |
 | Rédigé par | M. BOKENGUE Jeannot Constant, ingénieur système Linux et développeur ; YOUMBA, architecte logiciel – CENADI / DEL |
@@ -16,6 +16,7 @@
 
 | Version | Date | Auteur | Modifications |
 | --- | --- | --- | --- |
+| 0.31 | 24/12/2026 | Équipe de développement | Import des étudiants avec le statut de l'inscription : nouveau, redoublant, passage conditionnel (F-07, chapitre 9) |
 | 0.30 | 24/12/2026 | Équipe de développement | Chaque document édité, PDF ou Excel, porte sa référence et son statut, provisoire ou définitif, en toutes lettres (ENF-14, chapitres 6, 9 et 11) |
 | 0.29 | 23/12/2026 | Équipe de développement | PV récapitulatif (PV par formation, E-10) avancé en phase 1 à la demande de l'utilisateur : une ligne par étudiant, moyennes des UE et du semestre, crédits, décision ; refusé s'il est incomplet (RG-63) |
 | 0.28 | 16/12/2026 | J. C. BOKENGUE | Documents de l'étudiant avancés en phase 1 à la demande des utilisateurs : reçu de la faculté pour chaque paiement (E-30), certificat de scolarité (E-31, RG-54), relevé de notes d'un étudiant ou de tout un niveau après paiement complet des droits (E-16, RG-55) ; questions Q88 et Q89 |

@@ -122,7 +122,13 @@ export class ImportsService {
     if (type === 'NOTES_TD') {
       if (!matiereId) throw erreurs.validation({ champ: 'matiere', cle: 'erreurs.notesTd.matiereRequise' });
       annee = { id: (await this.matiereImportable(matiereId)).ue.formation.anneeId };
-    } else annee = await this.annees.anneeOuOuverte(anneeId);
+    } else {
+      const choisie = await this.annees.anneeOuOuverte(anneeId);
+      // Sans règles en vigueur, aucune ligne d'étudiant ne peut être contrôlée : refus avant de créer le lot.
+      if (type === 'ETUDIANTS' && !(await this.annees.jeuReglesEnVigueur(choisie.id)))
+        throw erreurs.regleMetier('erreurs.imports.anneeSansRegles', { annee: choisie.libelle }, 'annee');
+      annee = choisie;
+    }
     const classeur = await lireClasseur(fichier.buffer, fichier.originalname);
     const auteurId = contexteCourant()!.utilisateurId!;
 
@@ -233,7 +239,11 @@ export class ImportsService {
         const actuel = await this.analyser(tx, lot, rapport.correspondance, annee);
         const signature = (r: RapportLot) =>
           r.lignes
-            .map((l) => `${l.ligne}:${l.statut}:${'signature' in l ? l.signature : (l.paiements?.length ?? 0)}`)
+            .map((l) => {
+              const contenu =
+                'signature' in l ? l.signature : `${l.paiements?.length ?? 0}:${l.changementStatut ? 'S' : ''}`;
+              return `${l.ligne}:${l.statut}:${contenu}`;
+            })
             .join(',');
         if (signature(actuel) !== signature(rapport)) throw erreurs.regleMetier('erreurs.imports.aReanalyser');
 
@@ -595,7 +605,12 @@ export class ImportsService {
     }
     const etudiants = new Map<string, ContexteEtudiants['etudiants'] extends Map<string, infer V> ? V : never>();
     for (const e of await db.etudiant.findMany({
-      include: { inscriptions: { where: { anneeLibelle: annee.libelle }, include: { paiements: true } } },
+      include: {
+        inscriptions: {
+          where: { anneeLibelle: annee.libelle },
+          include: { paiements: true, _count: { select: { programme: true } } },
+        },
+      },
     })) {
       const i = e.inscriptions[0];
       etudiants.set(e.matricule, {
@@ -612,7 +627,15 @@ export class ImportsService {
         anneeBac: e.anneeBac,
         mentionBac: e.mentionBac,
         telephone: e.telephone,
-        inscription: i ? { id: i.id, formationId: i.formationId, droitsPayes: droitsPayes(i.paiements) } : null,
+        inscription: i
+          ? {
+              id: i.id,
+              formationId: i.formationId,
+              droitsPayes: droitsPayes(i.paiements),
+              statut: i.statut,
+              programmeGenere: i._count.programme > 0,
+            }
+          : null,
       });
     }
     const recus = new Map(
@@ -646,7 +669,7 @@ export class ImportsService {
         nouvelleValeur: { matricule: l.matricule, lotImportId: lotId },
       });
     } else {
-      const appliquees = l.differences.filter((d) => d.appliquee);
+      const appliquees = l.differences.filter((d) => d.appliquee && d.champ !== 'statut'); // statut : sur l'inscription
       const avant = await tx.etudiant.findUniqueOrThrow({ where: { id: etudiantId } });
       if (appliquees.length || !avant.confirmeParImport) {
         await tx.etudiant.update({
@@ -672,7 +695,13 @@ export class ImportsService {
     let inscriptionId = l.inscriptionId;
     if (!inscriptionId) {
       const i = await tx.inscription.create({
-        data: { etudiantId, formationId: l.formationId!, anneeLibelle, fraisMedicaux: l.fraisAnnee ?? 'NON_PAYES' },
+        data: {
+          etudiantId,
+          formationId: l.formationId!,
+          anneeLibelle,
+          statut: l.statutInscription!,
+          fraisMedicaux: l.fraisAnnee ?? 'NON_PAYES',
+        },
       });
       inscriptionId = i.id;
       await this.audit.ecrire(tx, {
@@ -682,6 +711,7 @@ export class ImportsService {
         nouvelleValeur: {
           formationId: l.formationId,
           anneeLibelle,
+          statut: i.statut,
           fraisMedicaux: i.fraisMedicaux,
           lotImportId: lotId,
         },
@@ -703,6 +733,22 @@ export class ImportsService {
           motif: `Import ${lotId}`,
         });
       }
+    }
+    if (l.changementStatut) {
+      // Programme généré entre-temps : rien n'est écrit, une nouvelle analyse est demandée.
+      const n = await tx.inscription.updateMany({
+        where: { id: inscriptionId, programme: { none: {} } },
+        data: { statut: l.statutInscription! },
+      });
+      if (n.count === 0) throw erreurs.regleMetier('erreurs.imports.aReanalyser');
+      await this.audit.ecrire(tx, {
+        action: 'INSCRIPTION_MODIFIEE',
+        objet: 'Inscription',
+        objetId: inscriptionId,
+        ancienneValeur: { statut: l.differences.find((d) => d.champ === 'statut')!.ancienne },
+        nouvelleValeur: { statut: l.statutInscription, lotImportId: lotId },
+        motif: `Import ${lotId}`,
+      });
     }
     for (const p of l.paiements ?? []) {
       const cree = await tx.paiement.create({ data: { inscriptionId, ...p, saisiParId: auteurId } });

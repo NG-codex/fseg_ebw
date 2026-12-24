@@ -11,9 +11,15 @@ export default function preparerBase(): void {
   if (!admin) {
     throw new Error('DATABASE_URL_TEST absente : lancer bash envsetting.sh.');
   }
-  execSync('pnpm exec prisma migrate deploy', {
-    cwd: racine,
-    env: { ...process.env, DATABASE_URL: admin },
-    stdio: ['ignore', 'ignore', 'inherit'],
-  });
+  // BASES_TEST=N : une base par processus Jest (voir urlDuProcessus, connexions.ts), créées par preparer-base-test.sh.
+  const bases = Number(process.env.BASES_TEST ?? '1');
+  for (let n = 1; n <= bases; n++) {
+    const url = new URL(admin);
+    if (bases > 1) url.pathname = `${url.pathname}_${n}`;
+    execSync('pnpm exec prisma migrate deploy', {
+      cwd: racine,
+      env: { ...process.env, DATABASE_URL: url.toString() },
+      stdio: ['ignore', 'ignore', 'inherit'],
+    });
+  }
 }

@@ -74,7 +74,9 @@ describe("Jeu d'essai", () => {
       });
       expect(statuts.map((s) => s.statut).sort()).toEqual(['NOUVEAU', 'PASSAGE_CONDITIONNEL', 'REDOUBLANT']);
       expect(premier!.acquis).toBeGreaterThan(0);
-      expect(await tx.acquis.count({ where: { origine: 'HISTORIQUE', valideParId: null } })).toBe(0);
+      // Seulement les étudiants du jeu d'essai : d'autres fichiers de tests laissent des acquis à valider dans la base.
+      const duJeu = { inscriptions: { some: { anneeLibelle: ANNEE } } };
+      expect(await tx.acquis.count({ where: { origine: 'HISTORIQUE', valideParId: null, etudiant: duJeu } })).toBe(0);
       expect(await tx.ligneProgramme.count({ where: { inscription: { anneeLibelle: ANNEE } } })).toBe(0);
 
       // Comptes : deux par profil (hors enseignants), un par profil composé, un par enseignant, tous rattachés.

@@ -16,5 +16,13 @@ export default defineConfig({
     css: false,
     // Keyboard input simulated under jsdom with Mantine: well above 5 s when the whole suite runs in parallel.
     testTimeout: 15_000,
+    // Coverage floor (dossier § 12.2): the level reached when the floor was set, to be raised, never lowered.
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/test/**', 'src/apercu/**', 'src/main.tsx', 'src/**/*.d.ts'],
+      reporter: ['text-summary', 'json-summary'],
+      thresholds: { lines: 68, statements: 68, functions: 70, branches: 80 },
+    },
   },
 });

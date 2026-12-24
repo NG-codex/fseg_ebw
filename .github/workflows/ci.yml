@@ -7,8 +7,8 @@
 #   - la base jetable est jointe par son nom de service ou par le port publié (scripts/ci/preparer-base-test.sh) ;
 #   - la publication d'une version passe par l'API de la forge qui exécute (scripts/ci/publier-version.sh).
 #
-# Les étapes s'activent d'elles-mêmes quand le code qu'elles contrôlent arrive (travail « detection ») ; une
-# étape sans objet est sautée, pas en échec. Le seul contrôle à exiger dans la protection de main est
+# Les images et le bout en bout s'activent quand leur code arrive (travail « detection ») ; tout autre travail
+# sauté est un échec (DA-80). Le seul contrôle à exiger dans la protection de main est
 # « Intégration continue verte » (scripts/ci/proteger-main.sh).
 name: ci
 
@@ -58,9 +58,9 @@ jobs:
       - name: Types (TypeScript strict)
         run: pnpm typecheck
       - name: Dépendances entre modules (dependency-cruiser)
-        run: pnpm run --if-present depcruise
+        run: pnpm depcruise
       - name: Textes bilingues (i18n:verifier)
-        run: pnpm run --if-present i18n:verifier
+        run: pnpm i18n:verifier
       - name: Secrets (gitleaks)
         run: bash scripts/ci/detecter-secrets.sh
       - name: Dépendances vulnérables (pnpm audit)
@@ -99,6 +99,7 @@ jobs:
     env:
       PGUSER: postgres
       PGPASSWORD: postgres
+      BASES_TEST: '3'                       # trois processus Jest, une base chacun
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/preparer
@@ -107,11 +108,11 @@ jobs:
           PORT_SERVICE: ${{ job.services.postgres.ports['5432'] }}   # contexte « job » : étapes seulement
         run: bash scripts/ci/preparer-base-test.sh
       - name: Migrations
-        run: pnpm run --if-present db:deploy
+        run: pnpm db:deploy
       - name: Migrations conformes au schéma Prisma (aucun écart entre la base migrée et schema.prisma)
-        run: pnpm run --if-present db:verifier
+        run: pnpm db:verifier
       - name: Jeu fictif
-        run: pnpm run --if-present db:seed
+        run: pnpm db:seed
       - name: Jest (habilitations, services, seuils de couverture)
         run: pnpm test:api
 
@@ -190,8 +191,8 @@ jobs:
         run: pnpm test:e2e
 
   ci-verte:
-    # Seul contrôle exigé par la protection de main : il résume tous les autres (une étape sautée parce
-    # qu'elle est sans objet est acceptée ; un échec ou une annulation ne l'est pas).
+    # Seul contrôle exigé par la protection de main : il résume tous les autres. Un travail sauté est un échec,
+    # sauf le bout en bout quand il est sans objet.
     name: Intégration continue verte
     needs: [detection, qualite, tests-unitaires, tests-api, documentation, construction, bout-en-bout]
     if: always()
@@ -200,12 +201,15 @@ jobs:
       - name: Bilan des travaux
         env:
           RESULTATS: ${{ toJSON(needs) }}
+          # Bout en bout : main et étiquettes, dès que le script test:e2e existe (seul travail qui peut être sauté).
+          E2E_ATTENDU: ${{ needs.detection.outputs.e2e == 'true' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
         run: |
           node -e '
             const travaux = JSON.parse(process.env.RESULTATS);
             let ok = true;
             for (const [nom, t] of Object.entries(travaux)) {
-              const bon = t.result === "success" || t.result === "skipped";
+              const sautable = nom === "bout-en-bout" && process.env.E2E_ATTENDU !== "true";
+              const bon = t.result === "success" || (sautable && t.result === "skipped");
               console.log(`${bon ? "✓" : "✗"} ${nom} : ${t.result}`);
               ok &&= bon;
             }

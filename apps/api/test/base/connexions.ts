@@ -16,6 +16,15 @@ function urlApplicativeDeTest(admin: string): string | undefined {
   return app.toString();
 }
 
+// Tests en parallèle (BASES_TEST=N, intégration continue) : chaque processus Jest a sa propre base, nommée
+// <base de test>_<numéro du processus>. Sans BASES_TEST, tous les tests partagent la base de test (un seul processus).
+export function urlDuProcessus(url: string, processus = process.env.JEST_WORKER_ID ?? '1'): string {
+  if (Number(process.env.BASES_TEST ?? '1') <= 1) return url;
+  const u = new URL(url);
+  u.pathname = `${u.pathname}_${processus}`;
+  return u.toString();
+}
+
 export function urlsBaseTest(): { admin: string; app: string } {
   const fichierEnv = `${RACINE}.env`;
   if (existsSync(fichierEnv)) process.loadEnvFile(fichierEnv); // ne remplace pas une variable déjà définie
@@ -27,7 +36,7 @@ export function urlsBaseTest(): { admin: string; app: string } {
         'lancer bash envsetting.sh (ou les définir dans le .env de la racine).',
     );
   }
-  return { admin, app };
+  return { admin: urlDuProcessus(admin), app: urlDuProcessus(app) };
 }
 
 // Le paramètre « schema » est propre à Prisma : on le retire pour le pilote pg.

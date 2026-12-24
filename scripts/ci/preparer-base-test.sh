@@ -7,6 +7,7 @@
 #
 # Entrées (variables d'environnement) :
 #   PGUSER, PGPASSWORD : superutilisateur du conteneur (défaut postgres / postgres) ;
+#   BASES_TEST         : nombre de bases de test pour les tests en parallèle (défaut 1 : fseg_test seule) ;
 #   PORT_SERVICE       : port publié sur la machine, quand le travail ne tourne pas en conteneur (GitHub).
 # Le service doit s'appeler « postgres » : joint par son nom en conteneur (Gitea, act), sinon par localhost.
 set -euo pipefail
@@ -52,7 +53,11 @@ fi
 SQL="$RACINE/scripts/sql"
 psql_su() { psql -X -q -v ON_ERROR_STOP=1 -h "$HOTE" -p "$PORT" "$@"; }
 psql_su -d postgres -v pw_admin="$PW_ADMIN" -v pw_app="$PW_APP" < "$SQL/roles.sql"
-for DB in fseg fseg_test; do
+BASES=(fseg fseg_test)
+if (( ${BASES_TEST:-1} > 1 )); then
+  for n in $(seq 1 "$BASES_TEST"); do BASES+=("fseg_test_$n"); done
+fi
+for DB in "${BASES[@]}"; do
   psql_su -d postgres -v db="$DB" < "$SQL/base.sql"
   psql_su -d "$DB" < "$SQL/droits.sql"
   info "Base $DB prête"

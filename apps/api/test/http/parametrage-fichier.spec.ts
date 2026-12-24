@@ -439,7 +439,7 @@ describe('É-27 analyse et application', () => {
     'I1-06b : enseignant modifié et affectation clôturée par le fichier (Actif = N), de bout en bout',
     async () => {
       const code = `ENS-8${suffixe}`;
-      const ens = await db.enseignant.create({ data: { code, nom: 'Fichier', prenoms: 'Essai' } });
+      const ens = await db.enseignant.create({ data: { code, nom: 'FICHIER', prenoms: 'Essai' } });
       const ma1 = await db.matiere.findFirstOrThrow({
         where: { code: 'MCOM', ue: { formation: { anneeId: jeu.anneeId, niveau: { code: 'L1' } } } },
       });

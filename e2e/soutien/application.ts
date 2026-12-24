@@ -81,6 +81,11 @@ export class Api {
 
 /** Aucune erreur d'accessibilité grave (dossier § 12.2) sur l'écran affiché. */
 export async function verifierAccessibilite(page: Page): Promise<void> {
+  // Un contraste mesuré pendant un fondu serait faux : on attend la fin des transitions en cours.
+  await page.evaluate(async () => {
+    const finies = document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity);
+    await Promise.all(finies.map((a) => a.finished.catch(() => undefined)));
+  });
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     // Critère 2.5.3 : des liens dont le nom résume la ligne affichée (É-02, menu du compte) sont signalés à tort ou

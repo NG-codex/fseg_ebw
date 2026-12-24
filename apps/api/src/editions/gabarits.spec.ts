@@ -1,5 +1,7 @@
 // Rendu HTML des éditions (I1-10) : en-tête et pied injectés depuis l'établissement, jamais écrits dans un gabarit
 // (invariant 9) ; libellés des catalogues dans la langue du document (invariant 15) ; règles de mise en page.
+import ExcelJS from 'exceljs';
+import { classeurListe } from './excel.js';
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -254,6 +256,45 @@ describe('gabarits : document, langue et mise en page', () => {
     expect(html).toContain('Aucun élément ne correspond aux critères choisis.');
     expect(html).not.toContain('class="filigrane"');
     expect(html).toContain('<thead>');
+  });
+
+  it('DA-82 : statut en toutes lettres en haut du document, devant la date ou le numéro, et au pied de page', () => {
+    const o = { entete: '', provisoire: true, langue: 'FR' as const, statut: 'DOCUMENT PROVISOIRE' };
+    expect(htmlDocument('liste.html', document, o)).toContain(
+      `<p class="date-edition"><strong>DOCUMENT PROVISOIRE</strong> · ${document.dateEdition}</p>`,
+    );
+    const pages = {
+      ...document,
+      pages: [
+        { numero: 'N° FF-PROV-2027-0001', html: '' },
+        { numero: null, html: '' },
+      ],
+    };
+    const html = htmlDocument('document-etudiant.html', pages, o);
+    expect(html).toContain('<strong>DOCUMENT PROVISOIRE</strong> · N° FF-PROV-2027-0001</p>');
+    expect(html).toContain('<p class="numero-document"><strong>DOCUMENT PROVISOIRE</strong></p>');
+    const pied = piedDepuisEtablissement(etablissement(), {
+      type: 'LISTE_ETUDIANTS',
+      libelleType: 'Liste',
+      langue: 'FR',
+      dateEdition: '12/12/2026',
+      reference: 'FF-LST-2026-0001',
+      statut: 'DOCUMENT DÉFINITIF',
+    });
+    expect(htmlPied(pied, 'FR')).toContain('<strong>DOCUMENT DÉFINITIF</strong> · Réf. FF-LST-2026-0001');
+  });
+
+  it('DA-82 : classeur Excel, statut et référence sous le titre et au pied de chaque feuille', async () => {
+    for (const statut of ['DOCUMENT PROVISOIRE', 'DOCUMENT DÉFINITIF']) {
+      const contenu = await classeurListe(document, ['Faculté'], { statut, reference: 'Réf. F&F-LST-2026-0001' });
+      const classeur = new ExcelJS.Workbook();
+      await classeur.xlsx.load(contenu as unknown as ArrayBuffer);
+      expect(classeur.worksheets.length).toBeGreaterThan(0);
+      for (const f of classeur.worksheets) {
+        expect(f.getRow(3).getCell(1).value).toBe(`${statut} · Réf. F&F-LST-2026-0001`);
+        expect(f.headerFooter.oddFooter).toContain(`${statut} · Réf. F&&F-LST-2026-0001`);
+      }
+    }
   });
 
   it('langue : filigrane et libellés du catalogue dans la langue du document', () => {

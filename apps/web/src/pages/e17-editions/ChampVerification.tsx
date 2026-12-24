@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Icon } from '../../components/Icon';
 import classes from './Editions.module.css';
 
-/** Header field « Vérifier un document »: the reference printed in the footer of a final document. */
+/** Header field « Vérifier un document »: the reference printed in the footer of a document. */
 export function ChampVerification({ onVerifier }: { onVerifier: (reference: string) => void }) {
   const { t } = useTranslation();
   const [reference, setReference] = useState('');

@@ -1435,7 +1435,7 @@ model DocumentEdite {
   definitif       Boolean       @default(false)
   langue          Langue? // langue d'édition ; null = document bilingue (Q59)
   format          FormatEdition @default(PDF)
-  reference       String?       @unique // document définitif seulement : SIGLE-CODE-AAAA-NNNN, imprimée en pied de page
+  reference       String?       @unique // SIGLE-CODE-AAAA-NNNN (définitif) ou SIGLE-PROV-AAAA-NNNN (provisoire), imprimée avec le statut (DA-82)
   tacheId         String?       @map("tache_id") // tâche différée qui produit le fichier
   executionId     String?       @map("execution_id")
   etablissementId String        @map("etablissement_id") // version de l'en-tête utilisée (É-21 critère 2)

@@ -319,6 +319,7 @@ describe('É-17 Centre des éditions', { timeout: 60_000 }, () => {
         'GET /editions/verification': {
           editionId: id(91),
           reference: 'FSEG-PV-2027-0042',
+          statut: 'DEFINITIVE',
           type: 'RESULTATS_MATIERE',
           libelle: 'PV des notes par matière',
           parametres: { session: id(10), matiere: id(71) },
@@ -333,6 +334,30 @@ describe('É-17 Centre des éditions', { timeout: 60_000 }, () => {
     expect(await screen.findByText('a'.repeat(64))).toBeInTheDocument();
     expect(screen.getAllByText('NDONGO Martin').length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: 'Ouvrir le PDF archivé' })).toBeInTheDocument();
+    expect(screen.queryByText(/pas de valeur officielle/)).not.toBeInTheDocument();
+  });
+
+  it('DA-82: says outright that a verified document is only provisional', async () => {
+    render(
+      RE,
+      {
+        'GET /editions/verification': {
+          editionId: id(92),
+          reference: 'FSEG-PROV-2027-0007',
+          statut: 'PROVISOIRE',
+          type: 'RESULTATS_MATIERE',
+          libelle: 'PV des notes par matière',
+          parametres: {},
+          editeLe: '2027-02-19T15:42:00.000Z',
+          auteur: 'NDONGO Martin',
+          empreinte: 'b'.repeat(64),
+          versionEntete: 2,
+        },
+      },
+      '/editions?verifier=FSEG-PROV-2027-0007',
+    );
+    expect(await screen.findByText(/pas de valeur officielle/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ouvrir le document' })).toBeInTheDocument();
   });
 
   it('PV annuel (I3-05): formation chosen, refused while a session is missing, with what is missing', async () => {

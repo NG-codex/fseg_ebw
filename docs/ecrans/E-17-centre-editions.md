@@ -10,7 +10,7 @@
 - Centre : formulaire de paramètres du document choisi (année, session, formation, UE, matière, étudiant…), case « Édition définitive » (PV et relevés seulement, RE).
 - Droite : aperçu de la première page (PDF) avant téléchargement.
 - Bas : « Mes dernières éditions » (date, document, paramètres, lien de téléchargement).
-- En haut à droite : champ « Vérifier un document » : on saisit la référence imprimée en pied de page d'un document définitif ; l'écran affiche le type, les paramètres, la date d'édition, l'auteur et l'empreinte du PDF archivé, et permet de rouvrir ce PDF pour le comparer au papier présenté (menace M-06).
+- En haut à droite : champ « Vérifier un document » : on saisit la référence imprimée en pied de page d'un document ; l'écran affiche le statut (un provisoire est signalé comme sans valeur officielle, DA-82), le type, les paramètres, la date d'édition, l'auteur et l'empreinte du PDF archivé, et permet de rouvrir ce PDF pour le comparer au papier présenté (menace M-06).
 
 ## Catalogue
 | Document | Type | Profil qui édite | Paramètres | Formats |
@@ -51,11 +51,12 @@
 
 ## Règles d'édition
 - En-tête : bloc commun alimenté par la version en vigueur d'`Etablissement` (jamais dans le gabarit).
-- Cartouche des PV et résultats : année, semestre, session, cycle, niveau, filière, UE (code, intitulé, crédits), matières (code, intitulé, coefficient), enseignants, statut PROVISOIRE/DÉFINITIF, date du jury, effectifs et taux de réussite, date d'édition, référence d'exécution de calcul, version d'en-tête, « Page x sur y », zones de signature selon `Etablissement.signataires`. PDF du PV des notes par matière (14/12/2026) : cartouche de la maquette `PV-notes-matiere` ; le statut se lit au filigrane « PROVISOIRE » et la référence du calcul en pied de page ; le cartouche complet reste dans l'export Excel.
+- Cartouche des PV et résultats : année, semestre, session, cycle, niveau, filière, UE (code, intitulé, crédits), matières (code, intitulé, coefficient), enseignants, statut PROVISOIRE/DÉFINITIF, date du jury, effectifs et taux de réussite, date d'édition, référence d'exécution de calcul, version d'en-tête, « Page x sur y », zones de signature selon `Etablissement.signataires`. PDF du PV des notes par matière (14/12/2026) : cartouche de la maquette `PV-notes-matiere` ; le statut est écrit en haut à droite et en pied de page (DA-82), la référence du calcul en pied de page ; le cartouche complet reste dans l'export Excel.
 - Matières reprises et dettes : sur le PV du niveau de la matière, mention `redoublement.mentionPv` après le nom (RG-23) ; ligne de légende en bas du PV (« (R) : matière reprise »).
 - Bas de chaque PV : répartition des notes par tranches et indicateurs (RG-28) ; colonne « Grade » (lettre, RG-27) seulement si le barème est défini.
 - Documents **publiés** (résultats affichés, relevés, liste des admis affichée, classement) : les étudiants à résultats retenus sont exclus (RG-30) ; une ligne de bas de page indique « n résultats non publiés ». Le PV du jury les contient.
 - PROVISOIRE : filigrane en diagonale portant le sigle de la faculté (« FSEG », tiré de l'établissement, É-21), décision du 14/12/2026 qui remplace le filigrane « PROVISOIRE » ; l'aperçu d'É-21 garde « APERÇU ».
+- Statut et numéro (24/12/2026, DA-82) : tout document porte « DOCUMENT PROVISOIRE » ou « DOCUMENT DÉFINITIF » et sa référence, PDF (en haut à droite et au pied de chaque page) comme Excel (sous le titre et au pied de chaque feuille). Un provisoire est numéroté `SIGLE-PROV-AAAA-NNNN` ; un classeur Excel est toujours provisoire. « Mes dernières éditions » affiche la référence.
 - DÉFINITIF : seulement si la session est DELIBEREE, PUBLIEE ou VERROUILLEE ; enregistré dans `DocumentEdite` avec empreinte SHA-256 ; une réédition crée un nouveau document, l'ancien reste archivé.
 - Documents longs (> 20 pages) générés en tâche de fond avec barre d'avancement ; notification à la fin.
 - Catalogue et demande limités aux types de la phase livrée (`PHASE_LIVREE`) : la liste des paiements (phase 3) n'apparaît pas et sa demande est refusée (« type indisponible ») avant.
@@ -84,7 +85,7 @@
 8. Le lancement d'une édition propose la langue (français, anglais ou bilingue selon le type, Q59) ; le même PV édité en français puis en anglais a les mêmes données, seuls les libellés changent.
 9. Les listes classées par ordre de mérite proposent l'ordre décroissant (par défaut) ou croissant ; les ex aequo partagent le rang et sont triés par ordre alphabétique (E30).
 10. Une matière recomposée en rattrapage porte « (R) » sur la liste des résultats, le relevé de notes et le profil académique (E28).
-11. La vérification d'une référence de document définitif retrouve le PDF archivé et son empreinte ; une référence inconnue affiche « Aucun document édité sous cette référence. » ; chaque vérification est journalisée.
+11. La vérification d'une référence de document définitif retrouve le PDF archivé et son empreinte ; une référence de document provisoire affiche aussi le document, avec l'avertissement « il n'a pas de valeur officielle » (DA-82) ; une référence inconnue affiche « Aucun document édité sous cette référence. » ; chaque vérification est journalisée.
 
 ## Réalisation de l'interface (12/12/2026)
 

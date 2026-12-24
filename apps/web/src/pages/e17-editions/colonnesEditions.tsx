@@ -14,7 +14,7 @@ const telecharger = (edition: Edition) =>
     .then(({ blob, name = `${edition.type}.${edition.format}` }) => saveFile(blob, name))
     .catch(notifyError);
 
-/** Columns of « Mes dernières éditions »: document, parameters, status, date, download. */
+/** Columns of « Mes dernières éditions »: document, reference, parameters, status, date, download. */
 export function colonnesEditions(
   t: TFunction,
   libelleParametres: (p: Record<string, unknown>) => string,
@@ -24,6 +24,11 @@ export function colonnesEditions(
       id: 'document',
       header: t('e17.recentes.colonnes.document'),
       cell: ({ row }) => <span className={classes.docName}>{row.original.libelle}</span>,
+    },
+    {
+      id: 'reference',
+      header: t('e17.recentes.colonnes.reference'),
+      cell: ({ row }) => <span className={`fseg-code ${classes.nowrap}`}>{row.original.reference ?? ''}</span>,
     },
     {
       id: 'parametres',

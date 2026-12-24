@@ -228,7 +228,7 @@ Choix : une transaction expirée ou impossible à ouvrir à temps (P2028) donne 
 | GET | `/editions?etudiant=` | Documents édités d'un étudiant (reçus, certificats, relevés ; fiche, DA-55), dans les droits de lecture de la liste | F-44 L |
 | POST | `/editions` | Lancer une édition (type, paramètres, langue, définitive) | selon le type : F-41, F-42 ou F-43 E ; listes de travail : F-19 (notes de TD), F-22 (anonymats-noms), F-24 (notes par anonymat) |
 | GET | `/editions/{id}` | État et téléchargement | F-44 L |
-| GET | `/editions/verification?reference=` | Retrouver un document définitif par sa référence : type, paramètres, date, auteur, empreinte du PDF archivé | F-44 L |
+| GET | `/editions/verification?reference=` | Retrouver un document par sa référence, définitif ou provisoire : statut, type, paramètres, date, auteur, empreinte du PDF archivé | F-44 L |
 | POST | `/audit/verification` | Recalculer le chaînage du journal (C17) et renvoyer le premier écart trouvé | F-55 L |
 | GET | `/statistiques/effectifs` | Effectifs | F-45 L |
 | GET | `/statistiques/resultats` | Résultats | F-46 L |

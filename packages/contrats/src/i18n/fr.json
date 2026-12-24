@@ -750,6 +750,10 @@
       "FRAIS_MEDICAUX": "Frais médicaux"
     },
     "filigrane": "PROVISOIRE",
+    "statuts": {
+      "PROVISOIRE": "DOCUMENT PROVISOIRE",
+      "DEFINITIF": "DOCUMENT DÉFINITIF"
+    },
     "pied": {
       "page": "Page {{page}} sur {{total}}",
       "dateEdition": "Édité le {{date}}",
@@ -2160,6 +2164,7 @@
       "compte_other": "{{count}} documents récents",
       "vide": "Vous n'avez encore édité aucun document.",
       "colonnes": {
+        "reference": "Référence",
         "document": "Document",
         "parametres": "Paramètres",
         "statut": "Statut",
@@ -2179,6 +2184,9 @@
       "enProduction": "En production"
     },
     "verification": {
+      "statut": "Statut",
+      "avisProvisoire": "Document provisoire : il n'a pas de valeur officielle. Demandez l'édition définitive.",
+      "ouvrirProvisoire": "Ouvrir le document",
       "champ": "Référence du document à vérifier",
       "placeholder": "Vérifier un document (référence)",
       "bouton": "Vérifier",

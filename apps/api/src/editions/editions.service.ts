@@ -2,8 +2,9 @@
 // tâche différée qui le produit, dans la même transaction, et répond aussitôt 202 { editionId, tacheId }. La tâche
 // lit les données (lecture seule), remplit le gabarit avec l'en-tête et le pied de la version de l'établissement
 // enregistrée avec le document (invariant 9), imprime le PDF par Chromium (ou écrit le classeur Excel), enregistre
-// le fichier et son empreinte SHA-256. Un document définitif reçoit d'abord sa référence unique (imprimée en pied de
-// page), est rangé sous editions/AAAA/MM/ et journalisé (EDITION_DEFINITIVE) ; un document provisoire porte en
+// le fichier et son empreinte SHA-256. Tout document reçoit d'abord sa référence unique et porte son statut en
+// toutes lettres, PDF comme Excel (DA-82) : SIGLE-CODE-AAAA-NNNN et « DOCUMENT DÉFINITIF », ou SIGLE-PROV-AAAA-NNNN et
+// « DOCUMENT PROVISOIRE ». Un document définitif est rangé sous editions/AAAA/MM/ et journalisé (EDITION_DEFINITIVE) ; un document provisoire porte en
 // filigrane le sigle de la faculté (« FSEG », version de l'établissement du document) et est rangé sous
 // editions/provisoires/.
 // Droits (habilitations.yaml) : éditer = droit E sur la fonction du type (listes : F-43 ; paiements : F-47 ; notes
@@ -57,7 +58,7 @@ import { NavigateurPdf } from './navigateur.js';
 import { PvFormationService, type ParametresPvFormation } from './pv-formation.service.js';
 import { PvSyntheseService, type ParametresPvSynthese, type TypePvSynthese } from './pv-synthese.service.js';
 import { PvService, type ParametresPv, type ParametresPvTd } from './pv.service.js';
-import { estTypeDisponible, fonctionLecture, TYPES, type DefinitionType } from './types.js';
+import { CODE_PROVISOIRE, estTypeDisponible, fonctionLecture, TYPES, type DefinitionType } from './types.js';
 
 type Tx = Prisma.TransactionClient;
 
@@ -138,6 +139,7 @@ export function piedDepuisEtablissement(
     langue: Langue;
     dateEdition: string;
     reference: string | null;
+    statut?: string;
     referenceCalcul?: string | null;
   },
 ): DonneesPied {
@@ -153,6 +155,7 @@ export function piedDepuisEtablissement(
     elements: lu.success ? lu.data : ElementsPiedSchema.parse({}),
     dateEdition: o.dateEdition,
     reference: o.reference,
+    statut: o.statut,
     referenceCalcul: o.referenceCalcul ?? null,
     versionEntete: e.numero,
     disposition: e.dispositionPied,
@@ -476,6 +479,7 @@ export class EditionsService implements OnModuleInit {
     return {
       editionId: doc.id,
       reference,
+      statut: doc.definitif ? 'DEFINITIVE' : 'PROVISOIRE',
       type: doc.type as TypeEditionDisponible,
       libelle: traduire(`editions.libelles.${doc.type}`, this.langue()),
       parametres: doc.parametres as Record<string, unknown>,
@@ -504,8 +508,7 @@ export class EditionsService implements OnModuleInit {
 
     const parametres = doc.parametres as Record<string, unknown>;
     // Documents de l'étudiant : la référence est imprimée en tête de chaque page, elle est donc attribuée d'abord.
-    if (estTypeDocumentEtudiant(type) && doc.definitif && !doc.reference)
-      doc = await this.attribuerReference(doc, def.codeReference);
+    if (estTypeDocumentEtudiant(type) && !doc.reference) doc = await this.attribuerReference(doc, def.codeReference);
     const contenu =
       type === 'RESULTATS_MATIERE'
         ? await this.pv.construire(doc.parametres as unknown as ParametresPv, langue, {
@@ -540,13 +543,17 @@ export class EditionsService implements OnModuleInit {
     if (signataires.length) contenu.signatures = signataires;
     await avancer(40);
 
-    // La référence d'un document définitif est attribuée avant l'impression : elle figure dans le pied de page.
-    if (doc.definitif && !doc.reference) doc = await this.attribuerReference(doc, def.codeReference);
+    // La référence est attribuée avant l'impression : elle figure dans le pied de page, ou en tête du classeur.
+    if (!doc.reference) doc = await this.attribuerReference(doc, def.codeReference);
 
+    const statut = traduire(`editions.statuts.${doc.definitif ? 'DEFINITIF' : 'PROVISOIRE'}`, langue);
     let fichier: Buffer;
     if (doc.format === 'XLSX') {
       const e = doc.etablissement;
-      fichier = await classeurListe(contenu, [langue === 'EN' ? e.nomFaculteEn : e.nomFaculteFr]);
+      fichier = await classeurListe(contenu, [langue === 'EN' ? e.nomFaculteEn : e.nomFaculteFr], {
+        statut,
+        reference: traduire('editions.pied.reference', langue, { reference: doc.reference! }),
+      });
     } else {
       const entete = htmlEntete(
         await enteteDepuisEtablissement(doc.etablissement, this.config.CHEMIN_STOCKAGE),
@@ -554,7 +561,13 @@ export class EditionsService implements OnModuleInit {
       );
       // Filigrane d'un document provisoire : sigle de la faculté (décision du 14/12/2026), à défaut le libellé du catalogue.
       const filigrane = doc.etablissement.sigleFaculte.trim() || undefined;
-      const html = htmlDocument(def.gabarit, contenu, { entete, provisoire: !doc.definitif, langue, filigrane });
+      const html = htmlDocument(def.gabarit, contenu, {
+        entete,
+        provisoire: !doc.definitif,
+        langue,
+        filigrane,
+        statut,
+      });
       const pied = htmlPied(
         piedDepuisEtablissement(doc.etablissement, {
           type,
@@ -562,6 +575,7 @@ export class EditionsService implements OnModuleInit {
           langue,
           dateEdition: formatDate(maintenant),
           reference: doc.reference,
+          statut,
           referenceCalcul: contenu.execution?.reference ?? null,
         }),
         langue,
@@ -611,18 +625,24 @@ export class EditionsService implements OnModuleInit {
 
   // ─── interne ───
 
-  // Référence unique SIGLE-CODE-AAAA-NNNN, attribuée sous verrou consultatif (deux éditions simultanées n'ont jamais
+  // Référence unique SIGLE-CODE-AAAA-NNNN (code PROV pour un document provisoire, quel que soit son type), attribuée sous verrou consultatif (deux éditions simultanées n'ont jamais
   // le même numéro) ; le sigle vient de l'établissement, jamais du code.
-  private async attribuerReference(doc: DocumentAvecEtablissement, code: string): Promise<DocumentAvecEtablissement> {
+  private async attribuerReference(
+    doc: DocumentAvecEtablissement,
+    codeDefinitif: string,
+  ): Promise<DocumentAvecEtablissement> {
+    const code = doc.definitif ? codeDefinitif : CODE_PROVISOIRE;
     const prefixe = `${doc.etablissement.sigleFaculte}-${code}-${doc.editeLe.getUTCFullYear()}-`;
     return this.prisma.client.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(${VERROU_REFERENCES})`;
-      const dernier = await tx.documentEdite.findFirst({
-        where: { reference: { startsWith: prefixe } },
-        orderBy: { reference: 'desc' },
-        select: { reference: true },
-      });
-      const numero = Number(dernier?.reference?.slice(prefixe.length) ?? '0') + 1;
+      // Plus grand rang en nombre, pas en texte : après 9999 vient 10000 (les provisoires sont nombreux).
+      const [dernier] = await tx.$queryRaw<{ rang: number }[]>`
+        SELECT COALESCE(MAX(CASE WHEN suite ~ '^[0-9]{1,9}$' THEN suite::int END), 0) AS rang
+        FROM (
+          SELECT substr(reference, length(${prefixe}::text) + 1) AS suite
+          FROM document_edite WHERE starts_with(reference, ${prefixe}::text)
+        ) s`;
+      const numero = Number(dernier?.rang ?? 0) + 1;
       return tx.documentEdite.update({
         where: { id: doc.id },
         data: { reference: `${prefixe}${String(numero).padStart(4, '0')}` },

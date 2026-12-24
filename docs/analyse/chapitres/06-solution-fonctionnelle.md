@@ -391,7 +391,7 @@ Produire tous les documents de la faculté sans dépendre d'un prestataire, les 
 #### Responsabilités fonctionnelles
 
 - PV (par UE, récapitulatif, synthèse semestrielle et annuelle), relevés, profils académiques, listes.
-- Référence unique imprimée sur chaque document définitif et vérification d'un document présenté.
+- Référence unique et statut (provisoire ou définitif) imprimés sur chaque document, et vérification d'un document présenté.
 - Statistiques (effectifs, résultats, paiements) et exports ; tableau de bord de pilotage.
 
 #### Acteurs

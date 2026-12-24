@@ -31,7 +31,7 @@ Chaque exigence non fonctionnelle porte un identifiant **ENF-xx** et appartient 
 | --- | --- | --- |
 | ENF-03 | Journal non modifiable de toutes les opérations sensibles (F-54), dont chaque ligne est chaînée à la précédente : une modification faite hors de l'application, même directement dans la base, est détectée par la vérification quotidienne | Test CA-12 : rupture du chaînage détectée |
 | ENF-04 | Aucune suppression physique de note, paiement ou décision ; correction par nouvelle version motivée ; matière acquise verrouillée ; notes verrouillées après publication | Tentative de suppression refusée ; historique des versions contrôlé |
-| ENF-14 | Chaque document définitif porte une référence unique qui permet de retrouver, dans l'application, le document archivé et son empreinte ; double authentification proposée pour les profils qui valident et publient (Q75) | Vérification d'un document par sa référence (É-17) |
+| ENF-14 | Chaque document édité, PDF ou Excel, porte une référence unique et son statut, provisoire ou définitif, en toutes lettres ; pour un document définitif, c'est une référence qui permet de retrouver, dans l'application, le document archivé et son empreinte ; double authentification proposée pour les profils qui valident et publient (Q75) | Vérification d'un document par sa référence (É-17) |
 
 ## NFR — Catégorie C5 Confidentialité et protection des données personnelles
 

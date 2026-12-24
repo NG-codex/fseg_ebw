@@ -4828,10 +4828,14 @@
     },
     "bandeaux": {
       "soumiseTitre": "Version soumise pour validation",
-      "soumise": "Cette version, avec effet au {{date}}, attend la validation du Doyen.",
-      "soumiseSaisie": "Cette version, avec effet au {{date}}, attend la validation du Doyen. Elle n'est plus modifiable.",
+      "soumise": "Cette version, avec effet au {{date}}, attend la validation du Doyen. Si elle est erronée, « Demander une correction » la renvoie en brouillon à la scolarité.",
+      "soumiseSaisie": "Cette version, avec effet au {{date}}, attend la validation du Doyen. Elle n'est plus modifiable, sauf si le Doyen demande une correction : elle redevient alors un brouillon.",
       "nouveauBrouillon": "Vous partez de la version {{version}} en vigueur : l'enregistrement crée un nouveau brouillon, sans changer les documents tant qu'il n'est pas validé.",
-      "lecture": "Consultation seule : la saisie est réservée au service de la scolarité."
+      "lecture": "Consultation seule : la saisie est réservée au service de la scolarité.",
+      "renvoyeeTitre": "Version renvoyée en brouillon par une demande de correction",
+      "renvoyee": "Demande {{numero}} du {{date}}, déposée par {{par}} : {{motif}}",
+      "renvoyeeSaisie": "Demande {{numero}} du {{date}}, déposée par {{par}} : {{motif}}. Corrigez la version, soumettez-la de nouveau, puis marquez la demande traitée.",
+      "voirDemande": "Voir la demande"
     },
     "champs": {
       "nomUniversite": "Nom de l'université",
@@ -5811,7 +5815,7 @@
         "NOTE_EXAMEN": "Indiquez la copie par son numéro d’anonymat (jamais par le nom de l’étudiant), puis la note à retenir ou « Absent ». Le responsable des examens appliquera la correction.",
         "NOTE_TD": "Choisissez l’étudiant et saisissez les valeurs à retenir ; un champ laissé vide reste inchangé. Le responsable des examens appliquera la correction.",
         "MAQUETTE": "Décrivez l’élément de la maquette à corriger et la correction attendue. La scolarité la fera dans l’écran des maquettes, puis marquera la demande traitée.",
-        "ETABLISSEMENT": "Décrivez l’élément de l’identité de l’établissement à corriger et la correction attendue. La scolarité la fera dans l’écran de l’établissement, puis marquera la demande traitée."
+        "ETABLISSEMENT": "Décrivez l’élément de l’identité de l’établissement à corriger et la correction attendue. La scolarité la fera dans l’écran de l’établissement, puis marquera la demande traitée. Une version soumise qui attend votre validation est aussitôt renvoyée en brouillon à la scolarité, qui la corrige et la soumet de nouveau."
       }
     },
     "champs": {

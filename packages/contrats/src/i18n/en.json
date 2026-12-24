@@ -4828,10 +4828,14 @@
     },
     "bandeaux": {
       "soumiseTitre": "Version submitted for approval",
-      "soumise": "This version, effective on {{date}}, awaits the Dean's approval.",
-      "soumiseSaisie": "This version, effective on {{date}}, awaits the Dean's approval. It can no longer be edited.",
+      "soumise": "This version, effective on {{date}}, awaits the Dean's approval. If it is wrong, « Request a correction » sends it back to draft for the registrar.",
+      "soumiseSaisie": "This version, effective on {{date}}, awaits the Dean's approval. It can no longer be edited, unless the Dean requests a correction: it then becomes a draft again.",
       "nouveauBrouillon": "You start from version {{version}} in force: saving creates a new draft, without changing any document until it is approved.",
-      "lecture": "View only: input is reserved for the registrar's office."
+      "lecture": "View only: input is reserved for the registrar's office.",
+      "renvoyeeTitre": "Version sent back to draft by a correction request",
+      "renvoyee": "Request {{numero}} of {{date}}, filed by {{par}}: {{motif}}",
+      "renvoyeeSaisie": "Request {{numero}} of {{date}}, filed by {{par}}: {{motif}}. Correct the version, submit it again, then mark the request handled.",
+      "voirDemande": "View the request"
     },
     "champs": {
       "nomUniversite": "University name",
@@ -5811,7 +5815,7 @@
         "NOTE_EXAMEN": "Name the copy by its anonymity number (never by the student’s name), then the mark to keep or “Absent”. The examinations officer will apply the correction.",
         "NOTE_TD": "Choose the student and enter the values to keep; a field left empty is unchanged. The examinations officer will apply the correction.",
         "MAQUETTE": "Describe the item of the curriculum to correct and the expected correction. The registrar will make it in the curriculum screen, then mark the request handled.",
-        "ETABLISSEMENT": "Describe the item of the institution’s identity to correct and the expected correction. The registrar will make it in the institution screen, then mark the request handled."
+        "ETABLISSEMENT": "Describe the item of the institution’s identity to correct and the expected correction. The registrar will make it in the institution screen, then mark the request handled. A submitted version awaiting your approval goes straight back to draft for the registrar, who corrects it and submits it again."
       }
     },
     "champs": {

@@ -126,8 +126,18 @@ describe('contrats de l’établissement (É-21)', () => {
       soumiseLe: null,
       validePar: 'Test RF',
       valideLe: '2026-12-12T09:00:00.000Z',
+      renvoi: null,
     };
     expect(EtablissementVersionSchema.safeParse(v).success).toBe(true);
+    const renvoi = {
+      demandeId: '8f0f5d0e-2b7a-4c1e-9a55-3c2f1d4e5b6a',
+      numero: 'DC-2026-0001',
+      motif: 'Ligne d’en-tête erronée',
+      par: 'Test RF',
+      le: '2026-12-12T08:30:00.000Z',
+    };
+    expect(EtablissementVersionSchema.safeParse({ ...v, statut: 'BROUILLON', renvoi }).success).toBe(true);
+    expect(EtablissementVersionSchema.safeParse({ ...v, renvoi: { motif: 'x' } }).success).toBe(false);
     expect(EtablissementVersionSchema.safeParse({ ...v, statut: 'EN_VIGUEUR' }).success).toBe(false);
   });
 

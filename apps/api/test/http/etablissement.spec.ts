@@ -343,3 +343,71 @@ describe('É-21 quatre yeux (F-57) : une version n’est jamais validée par son
     expect((await valider(w.id, gsrf).expect(200)).body.statut).toBe('VALIDEE');
   });
 });
+
+describe('É-21 renvoi en brouillon par une demande de correction de l’établissement (RG-57, F-77)', () => {
+  const demander = (cookie: string, motif = 'Ligne d’en-tête erronée après RÉPUBLIQUE DU CAMEROUN') =>
+    http()
+      .post('/api/v1/demandes-correction')
+      .set('Cookie', cookie)
+      .send({ objet: 'ETABLISSEMENT', cible: 'Lignes d’en-tête', valeurProposee: 'RÉPUBLIQUE DU CAMEROUN', motif });
+  const lire = async (id: string) =>
+    ((await http().get('/api/v1/etablissement/versions').set('Cookie', gs).expect(200)).body as { id: string }[]).find(
+      (v) => v.id === id,
+    ) as unknown as Record<string, unknown> & { version: number; renvoi: Record<string, unknown> | null };
+
+  it('la demande du Doyen renvoie la version soumise en brouillon : la scolarité la corrige, la soumet, le Doyen valide', async () => {
+    const v = await brouillon({ lignesEnteteFr: ['RÉPUBLIQUE DU CAMEROUN n’importe quoi', 'Paix – Travail – Patrie'] });
+    await http().post(`/api/v1/etablissement/versions/${v.id}/soumettre`).set('Cookie', gs).send({}).expect(200);
+    const demande = (await demander(rf).expect(201)).body;
+
+    const renvoyee = await lire(v.id);
+    expect(renvoyee).toMatchObject({
+      statut: 'BROUILLON',
+      soumiseLe: null,
+      enVigueur: false,
+      renvoi: { demandeId: demande.id, numero: demande.numero, par: 'Test TEST.RF.ETAB' },
+    });
+    expect(renvoyee.renvoi?.motif).toBe('Ligne d’en-tête erronée après RÉPUBLIQUE DU CAMEROUN');
+    const ligne = await db.journalAudit.findFirstOrThrow({ where: { objetId: v.id, action: 'ETABLISSEMENT_RENVOYE' } });
+    expect(ligne).toMatchObject({ motif: 'Ligne d’en-tête erronée après RÉPUBLIQUE DU CAMEROUN' });
+    expect(ligne.nouvelleValeur).toMatchObject({ statut: 'BROUILLON', demande: demande.numero });
+    // Redevenue brouillon : le Doyen ne la valide plus en l’état.
+    await http().post(`/api/v1/etablissement/versions/${v.id}/valider`).set('Cookie', rf).send({}).expect(409);
+
+    const corrige = await http()
+      .patch(`/api/v1/etablissement/versions/${v.id}`)
+      .set('Cookie', gs)
+      .send({ ...contenu(), version: renvoyee.version })
+      .expect(200);
+    expect(corrige.body.lignesEnteteFr).toEqual(['RÉPUBLIQUE DU CAMEROUN', 'Paix – Travail – Patrie']);
+    await http()
+      .post(`/api/v1/etablissement/versions/${v.id}/soumettre`)
+      .set('Cookie', gs)
+      .send({ version: corrige.body.version })
+      .expect(200);
+    const validee = await http().post(`/api/v1/etablissement/versions/${v.id}/valider`).set('Cookie', rf).send({});
+    expect(validee.status).toBe(200);
+    expect(validee.body).toMatchObject({ statut: 'VALIDEE', renvoi: { numero: demande.numero } });
+    // La scolarité marque ensuite la demande traitée.
+    const traitee = await http()
+      .post(`/api/v1/demandes-correction/${demande.id}/traiter`)
+      .set('Cookie', gs)
+      .send({ version: demande.version });
+    expect(traitee.status).toBe(200);
+    expect(traitee.body.statut).toBe('TRAITEE');
+  });
+
+  it('sans version soumise, la demande vise la version en vigueur : un brouillon reste un brouillon, sans renvoi', async () => {
+    const v = await brouillon();
+    await demander(rf).expect(201);
+    expect(await lire(v.id)).toMatchObject({ statut: 'BROUILLON', renvoi: null });
+    expect(await db.journalAudit.count({ where: { objetId: v.id, action: 'ETABLISSEMENT_RENVOYE' } })).toBe(0);
+  });
+
+  it('la scolarité, sans F-77 E, ne dépose pas : la version soumise ne bouge pas', async () => {
+    const v = await brouillon();
+    await http().post(`/api/v1/etablissement/versions/${v.id}/soumettre`).set('Cookie', gs).send({}).expect(200);
+    await demander(gs).expect(403);
+    expect((await lire(v.id)).statut).toBe('SOUMISE');
+  });
+});

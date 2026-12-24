@@ -17,6 +17,7 @@ export type ValeursEtablissement = Omit<
   | 'soumiseLe'
   | 'validePar'
   | 'valideLe'
+  | 'renvoi'
   | 'coordonneesEntete'
   | 'dateEffet'
 > & { coordonneesEntete: string; dateEffet: string };

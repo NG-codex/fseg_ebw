@@ -10,7 +10,7 @@
     "start": "node dist/main.js",
     "lint": "eslint . && prettier --check src test --ignore-path ../../.prettierignore",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-vm-modules --no-warnings=ExperimentalWarning node_modules/jest/bin/jest.js --runInBand --coverage",
+    "test": "node --experimental-vm-modules --no-warnings=ExperimentalWarning node_modules/jest/bin/jest.js --maxWorkers=${BASES_TEST:-1} --coverage",
     "seed": "tsx src/seed/index.ts",
     "seed:essai": "tsx src/seed/index.ts --essai"
   },

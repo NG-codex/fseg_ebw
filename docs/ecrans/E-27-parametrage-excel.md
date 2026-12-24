@@ -28,7 +28,7 @@ Chaque feuille a une ligne de titre protégée, des colonnes obligatoires sur fo
 | UE | Formation, code, intitulé, intitulé anglais, semestre ; crédits calculés (somme des matières) | Formation + code | É-03 | — |
 | Matières | Code de l'UE, code, intitulé, intitulé anglais, crédits, % examen, % TD, % TPE, mode des TD ; contrôle « somme = 100 » | UE + code | É-03 | — |
 | Règles | Un paramètre du jeu de règles par ligne : libellé clair, valeur, unité, valeurs permises, valeur par défaut, règle concernée (seuils de validation, arrondi, droits des semestres 1 et 2, délai des requêtes, tranches statistiques, mention du rattrapage…) | Nom du paramètre | É-04 | RE |
-| Enseignants | Identifiant, nom, prénoms, grade, département, téléphone, courriel, actif | Identifiant | É-19 (V10) | — |
+| Enseignants | Identifiant, nom, prénoms, grade, département, téléphone, courriel, actif, compte de connexion relié (facultatif, compte existant) | Identifiant | É-19 (V10) | — |
 | Affectations | Code de la matière, identifiant de l'enseignant, rôle (responsable, co-intervenant, chargé de TD), groupe de TD, date de début | Matière + enseignant + rôle + groupe | É-19 (V43) | RF |
 | Salles | Code, nom, capacité | Code | É-19 | — |
 | Campagne | Niveaux ouverts, dates, montant des frais, pièces exigées, format du matricule | Année | É-23 (V12) | RF (ouverture) |
@@ -78,7 +78,7 @@ Les codes et intitulés de ces messages sont des exemples.
 ## Critères d'acceptation
 
 1. Un modèle généré « vide » puis rechargé sans modification produit « 0 création, 0 modification » et aucune erreur.
-2. Un modèle « pré-rempli » rechargé sans modification produit « 0 modification » ; une seule cellule modifiée produit exactement une modification, avec l'ancienne et la nouvelle valeur.
+2. Un modèle « pré-rempli » rechargé sans modification produit « 0 modification » ; une seule cellule modifiée produit exactement une modification, avec l'ancienne et la nouvelle valeur. Exception : dans une année sans jeu de règles, la feuille Règles propose les valeurs par défaut, comptées comme des créations.
 3. Un fichier contenant une seule erreur ne permet pas d'appliquer ; rien n'est écrit en base.
 4. Après application, le jeu de règles importé est à l'état « proposé » et ne sert à aucun calcul avant la validation de RE ; l'en-tête et les affectations attendent la validation de RF.
 5. Un fichier dont on a supprimé ou renommé une colonne est refusé à l'analyse.
@@ -89,6 +89,8 @@ Les codes et intitulés de ces messages sont des exemples.
 10. Le classeur s'ouvre sans alerte dans Excel 2016 et suivants et dans LibreOffice Calc 7 et suivants ; les listes déroulantes y fonctionnent.
 
 ## Réalisation (I1-13)
+- Colonne « Compte de connexion » de la feuille Enseignants (24/12/2026) : l'enseignant relié voit ses affectations dès leur validation. Un classeur téléchargé avant cet ajout reste accepté sans cette colonne.
+- Première installation : créer l'année (É-03), télécharger le modèle pré-rempli de cette année (référentiel vide, règles par défaut), le remplir, le recharger, puis faire valider l'en-tête, les règles et l'année.
 - Feuilles livrées : Lisez-moi, Listes (cachée), Établissement, Signataires, Année, Cycles, Niveaux, Filières, Spécialités, Formations, UE, Matières, Règles, Enseignants, Salles, Affectations, Comptes (les huit feuilles de l'identité, de l'année, du référentiel et des salles depuis le 23/12/2026). Non livrée : Campagne (la préinscription est mise de côté : elle passera par le site de l'université).
 - Clés : Établissement « paramètre » (liste : `nomUniversiteFr`, `nomUniversiteEn`, `nomFaculteFr`, `nomFaculteEn`, `sigleUniversite`, `sigleFaculte`, `coordonneesEntete`, `enteteFr.1` à `enteteFr.8`, `enteteEn.1` à `enteteEn.8`, `piedFr.1` à `piedFr.3`, `piedEn.1` à `piedEn.3`, `mention.<TYPE>.fr` et `mention.<TYPE>.en` par type de document, `dateEffet`) ; Signataires « type de document + rang » (rang 1 à 6 : ordre d'impression, la zone de signature) ; Année « libellé » ; Cycles, Niveaux, Filières, Spécialités « code » ; Formations « niveau + filière + spécialité » (libellé « L3 CCA ») ; UE « formation + code » ; Matières « formation + UE + code » ; Règles « chemin du paramètre » (ex. `droitsUniversitaires.semestre1Min`, valeur en texte, en nombre ou en JSON pour un tableau) ; Enseignants « identifiant » ; Salles « nom » ; Affectations « formation + matière + enseignant + rôle + groupe » ; Comptes « identifiant ».
 - Droits par feuille : F-57 (Établissement, Signataires), F-01 (Année), F-02 (Cycles, Niveaux, Filières, Spécialités, Formations), F-03 (UE, Matières), F-05 (Règles), F-49 (Enseignants), F-50 (Salles), F-67 (Affectations), F-52 (Comptes) au niveau E ; sinon la feuille est « ignorée ».

@@ -109,7 +109,20 @@ describe('É-09 Notes de TD', { timeout: 60_000 }, () => {
     expect(screen.getAllByText('Sans note')).toHaveLength(2);
     expect(screen.getByLabelText('Présence et participation de 26EM0001A')).toHaveValue('7,00');
     // F-19 E and F-44 E: the control list can be printed.
-    expect(screen.getByRole('button', { name: /Imprimer/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Imprimer' })).toBeInTheDocument();
+  });
+
+  it('downloads the blank marking sheet, for a lecturer with F-19 L only too', async () => {
+    const { fetchSpy } = setup(
+      grille({ droits: { ...DROITS_OSE, saisir: false, importer: false, terminer: false } }),
+      { 'F-16': ['L'], 'F-19': ['L'], 'F-44': ['L'] },
+      { [`GET /matieres/${MATIERE}/notes-td/fiche`]: {} },
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Imprimer la fiche à remplir' }));
+    await waitFor(() =>
+      expect(fetchSpy.mock.calls.some(([u]) => String(u).includes('/notes-td/fiche?langue=fr'))).toBe(true),
+    );
+    expect(screen.queryByRole('button', { name: 'Imprimer' })).not.toBeInTheDocument();
   });
 
   it('CC_SEUL: a single column "Contrôle continu /20" and its badge (mockup V27b)', async () => {
@@ -195,13 +208,13 @@ describe('É-09 Notes de TD', { timeout: 60_000 }, () => {
     expect(screen.queryByRole('button', { name: /Importer depuis Excel/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Terminer la saisie/ })).not.toBeInTheDocument();
     // Printing needs F-19 E and F-44 E (`POST /editions` NOTES_TD): F-19 L is not enough.
-    expect(screen.queryByRole('button', { name: /Imprimer/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Imprimer' })).not.toBeInTheDocument();
   });
 
   it('hides the printing with F-19 E but without the production right F-44 E', async () => {
     setup(grille({}), { 'F-16': ['E'], 'F-19': ['E'] });
     await screen.findByText('26EM0001A');
-    expect(screen.queryByRole('button', { name: /Imprimer/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Imprimer' })).not.toBeInTheDocument();
   });
 
   it('RE validates complete TD marks after a sensitive confirmation (POST …/valider)', async () => {

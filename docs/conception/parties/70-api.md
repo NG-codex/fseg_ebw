@@ -157,6 +157,7 @@ Choix : une transaction expirée ou impossible à ouvrir à temps (P2028) donne 
 | --- | --- | --- | --- |
 | GET | `/notes-td?annee=&semestre=&formation=` | Matières avec TD, compteurs et état (ENS : ses matières) | F-16 L |
 | GET | `/matieres/{id}/notes-td` | Grille des notes de TD (bandeau, droits du compte, raisons de non-validation) | F-16 L |
+| GET | `/matieres/{id}/notes-td/fiche?langue=` | Fiche de notation à remplir à la main (PDF, cases vides) ; ENS : ses matières | F-19 L |
 | GET | `/matieres/{id}/notes-td/{inscriptionId}/historique` | Versions d'une ligne (auteurs, motifs) | F-16 L |
 | PUT | `/matieres/{id}/notes-td/{inscriptionId}` | Saisir ou corriger (nouvelle version ; motif pour modifier une valeur saisie) | F-16 E |
 | POST | `/matieres/{id}/notes-td/{inscriptionId}/corriger` | Corriger après validation (motif) | F-18 V |

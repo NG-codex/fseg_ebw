@@ -158,6 +158,13 @@ export function useHistoriqueNoteTd(matiereId: string | undefined, inscriptionId
   });
 }
 
+/** `GET /matieres/{id}/notes-td/fiche` (F-19 L): blank marking sheet (PDF) the lecturer fills in by hand. */
+export async function imprimerFicheNotation(matiereId: string, code: string) {
+  const langue = i18n.language.startsWith('en') ? 'en' : 'fr';
+  const { blob, name } = await api.download(`/matieres/${matiereId}/notes-td/fiche`, { params: { langue } });
+  saveFile(blob, name ?? `fiche-notation-td-${code}.pdf`);
+}
+
 /** `PUT /matieres/{id}/notes-td/{inscriptionId}` (F-16 E): enters a row (a change of a saved value needs a motif). */
 export function enregistrerNoteTd(matiereId: string, inscriptionId: string, body: SaisieNoteTd) {
   return api.put<LigneNoteTd>(`/matieres/${matiereId}/notes-td/${inscriptionId}`, body);

@@ -28,6 +28,7 @@ import { hacherMotDePasse } from '../../comptes/mot-de-passe.js';
 import { CONFIG, type Config } from '../../config/config.js';
 import { AnneesService } from '../../parametrage/annees.service.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { JEU_REGLES_PAR_DEFAUT } from '../../seed/jeu-regles-defaut.js';
 import {
   aplatir,
   analyser,
@@ -131,6 +132,7 @@ export class ParametrageFichierService {
         .findFirst({ where: { enVigueur: true } })
         .then((v) => v ?? db.etablissement.findFirst({ orderBy: { numero: 'desc' } })),
     ]);
+    const identifiants = new Map(comptes.map((u) => [u.id, u.identifiant]));
     const ctx: ContexteParametrage = {
       annee,
       etablissement: identite ? { numero: identite.numero, saisie: saisieEtablissement(identite) } : null,
@@ -148,7 +150,14 @@ export class ParametrageFichierService {
       semestresVerrouilles: new Set(),
       jeu: { parametres: null, enCours: null },
       enseignants: new Map(
-        enseignants.map((e) => [e.code, { ...e, affectationsActives: e.affectations.map((a) => a.id) }]),
+        enseignants.map((e) => [
+          e.code,
+          {
+            ...e,
+            compte: identifiants.get(e.utilisateurId ?? '') ?? null,
+            affectationsActives: e.affectations.map((a) => a.id),
+          },
+        ]),
       ),
       affectations: new Map(),
       responsables: new Map(),
@@ -366,7 +375,8 @@ export class ParametrageFichierService {
         });
       }
     if (f === 'REGLES')
-      for (const [parametre, valeur] of aplatir(ctx.jeu.parametres))
+      // Année sans jeu de règles : valeurs par défaut proposées, sinon la feuille ne dirait pas quoi remplir.
+      for (const [parametre, valeur] of aplatir(ctx.jeu.parametres ?? JEU_REGLES_PAR_DEFAUT))
         lignes.push({ parametre, valeur: celluleRegle(valeur) });
     if (f === 'ENSEIGNANTS')
       for (const [code, e] of trier(ctx.enseignants))
@@ -379,6 +389,7 @@ export class ParametrageFichierService {
           telephone: e.telephone,
           courriel: e.courriel,
           actif: on(e.actif),
+          compte: e.compte ?? null,
         });
     if (f === 'AFFECTATIONS')
       for (const [cle, a] of trier(ctx.affectations)) {
@@ -798,8 +809,10 @@ export class ParametrageFichierService {
         telephone: string | null;
         courriel: string | null;
         actif: boolean;
+        compte: string | null;
       };
-      const { code, ...data } = d;
+      const { code, compte, ...champs } = d;
+      const data = { ...champs, ...(compte ? { utilisateurId: ctx.comptes.get(compte)!.id } : {}) };
       if (l.statut === 'CREATION') {
         const e = await tx.enseignant.create({ data: { code, ...data } });
         enseignants.set(code, e.id);

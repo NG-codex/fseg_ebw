@@ -18,6 +18,26 @@ Format d'une entrée :
 - Pourquoi : anomalie relevée le 24/12/2026 : sur la liste des années académiques, la ligne d'en-tête recouvrait la première année (2027-2028 cachée). Un en-tête collant se place par rapport à son conteneur de défilement : décalé de 64 px sous le haut de la carte ou de la zone, il couvrait les premières lignes. Le défaut touchait tous les comptes et tous les navigateurs ; un parcours de tous les écrans du menu l'a aussi trouvé sur les moratoires (É-25) et le journal d'audit (É-20), dont la liste défile de côté à 1280 px de large.
 - Écarts : aucun. Dans une zone qui défile de côté, les en-têtes défilent avec le tableau, comme le prévoyait déjà le composant.
 - Sections du dossier mises à jour : aucune : détail d'implémentation.
+
+## 2026-12-24 - Fiche de notation des TD à remplir à la main (I2-03 ; É-09 ; F-19 ; RG-19, RG-20, RG-40, RG-53)
+- Quoi : bouton « Imprimer la fiche à remplir » dans É-09 et route `GET /matieres/{id}/notes-td/fiche?langue=` (F-19 L ; ENS : ses matières). PDF avec l'en-tête de l'établissement, les étudiants de la grille, le barème du jeu de règles dans l'en-tête des colonnes (une seule colonne en `CC_SEUL`), des cases toujours vides et deux zones de remise (enseignant, opérateur de saisie). Tests de la route (droits, périmètre, cases vides) et de l'écran.
+- Pourquoi : demande de l'utilisateur du 24/12/2026 : l'enseignant remplit la fiche sur papier et la remet à l'opérateur de saisie. Imprimer la liste de contrôle avant la saisie donnait des lignes trop basses, sans barème, et comptait comme une première impression.
+- Écarts : la fiche n'est ni conservée au centre des éditions ni comptée dans les réimpressions de RG-53 ; elle ne contient aucune note. Refusée quand aucun étudiant ne suit la matière.
+- Sections du dossier mises à jour : § 8 (route), § 10 (éditions) ; partie 70 ; fiche É-09 ; processus des notes de TD du cahier d'analyse, F-19.
+- Décision : aucune (même impression directe que DA-78).
+
+## 2026-12-24 - Affectations par fichier : l'enseignant relié à son compte (I1-06b, I1-13 ; É-27, É-19 ; F-49, F-67, F-71 ; RG-40, RG-45)
+- Quoi : la feuille Enseignants du classeur de paramétrage reçoit une dernière colonne facultative « Compte de connexion (identifiant) » : elle relie l'enseignant à un compte existant. Compte inconnu, ou déjà relié à un autre enseignant (en base ou dans le fichier) : ligne en erreur. Le modèle pré-rempli donne le compte relié ; un classeur téléchargé avant cet ajout reste accepté sans la colonne. Test de bout en bout : import, validation par le responsable de la faculté, affectation visible par l'enseignant.
+- Pourquoi : demande de l'utilisateur du 24/12/2026 (les imports prennent en compte les affectations). Les affectations s'importaient déjà, mais un enseignant importé n'avait pas de compte relié : il ne voyait aucune de ses matières (RG-40).
+- Écarts : une cellule vide ne retire pas un lien (RG-45). Le compte doit exister avant l'import ; la version du modèle ne change pas.
+- Sections du dossier mises à jour : § 10 (paramétrage par modèle Excel) ; fiches É-27 et É-19.
+- Décision : aucune.
+
+## 2026-12-24 - Premier jeu de règles d'une année par le classeur de paramétrage (I1-13 ; É-27, É-04 ; F-05, F-71 ; RG-45)
+- Quoi : (1) dans une année sans jeu de règles, le type de chaque valeur de la feuille Règles vient du jeu par défaut : un seuil « 10 » est lu comme un texte et non comme un nombre ; (2) dans cette année, le modèle « pré-rempli » liste les paramètres avec leurs valeurs par défaut. Tests : relecture du jeu par défaut sans erreur et à l'identique.
+- Pourquoi : anomalie relevée le 24/12/2026 en partant d'une base sans paramétrage : la feuille Règles était toujours refusée (`seuilValidation.matiere`, `seuilValidation.ue`), et le modèle ne donnait pas la liste des paramètres. Or ce classeur est le seul moyen de créer le premier jeu d'une base neuve.
+- Écarts : rechargé tel quel dans une année sans jeu de règles, le modèle pré-rempli propose la création du jeu par défaut (critère 2 de la fiche précisé) ; il reste soumis à la validation du responsable des examens.
+- Sections du dossier mises à jour : § 10 (paramétrage par modèle Excel) ; fiche É-27 (critère 2, réalisation).
 - Décision : aucune.
 
 ## 2026-12-24 - Reprise du passé d'un étudiant : dettes et arriérés par import (I1-07, I1-09, I1-12 ; É-05, É-07, É-22 ; RG-19, RG-22, RG-42 ; DA-83)

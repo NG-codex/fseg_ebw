@@ -129,6 +129,7 @@
 | PUT | `/api/v1/matieres/:id/notes-td/:inscriptionId` | F-16 (E) | apps/api/src/notes-td/notes-td.controller.ts |
 | POST | `/api/v1/matieres/:id/notes-td/:inscriptionId/corriger` | F-18 (V) | apps/api/src/notes-td/notes-td.controller.ts |
 | GET | `/api/v1/matieres/:id/notes-td/:inscriptionId/historique` | F-16 (L) | apps/api/src/notes-td/notes-td.controller.ts |
+| GET | `/api/v1/matieres/:id/notes-td/fiche` | F-19 (L) | apps/api/src/notes-td/notes-td.controller.ts |
 | POST | `/api/v1/matieres/:id/notes-td/terminer` | F-16 (E) | apps/api/src/notes-td/notes-td.controller.ts |
 | POST | `/api/v1/matieres/:id/notes-td/valider` | F-18 (V) | apps/api/src/notes-td/notes-td.controller.ts |
 | GET | `/api/v1/moi` | connecté (tout profil) | apps/api/src/auth/auth.controller.ts |

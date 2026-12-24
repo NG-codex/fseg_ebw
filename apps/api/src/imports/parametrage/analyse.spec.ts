@@ -3,7 +3,8 @@
 import ExcelJS from 'exceljs';
 import { EtablissementSaisieSchema, type FeuilleParametrage } from '@fseg/contrats';
 import type { HabilitationsService } from '../../comptes/habilitations.service.js';
-import { analyser, etablissementAPlat, type ContexteParametrage } from './analyse.js';
+import { JEU_REGLES_PAR_DEFAUT } from '../../seed/jeu-regles-defaut.js';
+import { analyser, aplatir, celluleRegle, etablissementAPlat, type ContexteParametrage } from './analyse.js';
 import { genererClasseur, lireClasseurParametrage, PARAMETRES_ETABLISSEMENT, type LigneLue } from './modele.js';
 
 const h = { autorise: () => true, profilsComposes: () => ({}) } as unknown as HabilitationsService;
@@ -170,6 +171,20 @@ describe('É-27 feuille Année (F-01)', () => {
       'erreurs.parametrage.anneeNonModifiable',
       'erreurs.annee.libelle',
     ]);
+  });
+});
+
+describe('É-27 feuille Règles d’une année sans jeu de règles (F-05)', () => {
+  it('les valeurs par défaut relues du classeur donnent un jeu valide et identique (seuil « 10 » : un texte)', () => {
+    const regles = lignes(
+      ...[...aplatir(JEU_REGLES_PAR_DEFAUT)].map(([parametre, valeur]) => ({
+        parametre,
+        valeur: celluleRegle(valeur),
+      })),
+    );
+    const a = analyse({ REGLES: regles });
+    expect(feuille(a, 'REGLES').lignes.flatMap((l) => l.problemes)).toEqual([]);
+    expect(a.parametres).toEqual(JEU_REGLES_PAR_DEFAUT);
   });
 });
 

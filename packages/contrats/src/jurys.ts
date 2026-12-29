@@ -83,6 +83,7 @@ export const ListeJuryVueSchema = z.object({
   lignes: z.array(LigneListeJurySchema),
   retraits: z.array(LigneListeJurySchema), // liste rectificative : étudiants retirés de la liste corrigée
   resultatsRetenus: z.number().int(), // admis écartés : résultats retenus (RG-30)
+  acquisEnAttente: z.array(z.string()), // matricules : acquis repris non validés par RE, non comptés (RG-26)
   aValider: z.boolean(), // liste rectificative pas encore validée (F-43 V)
   validee: z.object({ par: z.string(), le: z.string(), motif: z.string() }).nullable(),
   signee: z.object({ par: z.string(), le: z.string(), empreinte: z.string() }).nullable(),

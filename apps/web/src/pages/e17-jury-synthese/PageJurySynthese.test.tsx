@@ -36,6 +36,7 @@ const liste = (extra: Partial<ListeJuryVue> = {}): ListeJuryVue => ({
   ],
   retraits: [],
   resultatsRetenus: 2,
+  acquisEnAttente: ['24EM0002A'],
   aValider: false,
   validee: null,
   signee: null,
@@ -79,6 +80,7 @@ describe('É-17 Jury de synthèse (RG-44, F-41, F-43)', { timeout: 60_000 }, () 
     expect(within(apercu).getByText('26EM0118C')).toBeInTheDocument();
     expect(within(apercu).getByText('14,25')).toBeInTheDocument();
     expect(screen.getByText('2 étudiant(s) écarté(s) : résultats retenus')).toBeInTheDocument();
+    expect(screen.getByText(/en attente de validation par le responsable des examens.*24EM0002A/)).toBeInTheDocument();
   });
 
   it('read only with F-43 L; a signed list offers its signed PDF; validation of a corrective list with F-43 V', async () => {

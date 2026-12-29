@@ -135,16 +135,23 @@ export class DemandesReouvertureService {
   }
 
   private async vue(d: DemandeReouverture): Promise<DemandeVue> {
-    const u = await this.prisma.client.utilisateur.findUnique({ where: { id: d.demandeParId } });
+    const ids = [d.demandeParId, ...(d.decisionParId ? [d.decisionParId] : [])];
+    const noms = new Map(
+      (await this.prisma.client.utilisateur.findMany({ where: { id: { in: ids } } })).map((u) => [
+        u.id,
+        `${u.nom} ${u.prenoms}`.trim(),
+      ]),
+    );
     return {
       id: d.id,
       sessionId: d.sessionId,
       statut: d.statut,
       motif: d.motif,
       demandeParId: d.demandeParId,
-      demandeParNom: u ? `${u.nom} ${u.prenoms}`.trim() : null,
+      demandeParNom: noms.get(d.demandeParId) ?? null,
       demandeLe: d.demandeLe.toISOString(),
       decisionParId: d.decisionParId,
+      decisionParNom: d.decisionParId ? (noms.get(d.decisionParId) ?? null) : null,
       decisionLe: d.decisionLe?.toISOString() ?? null,
       motifDecision: d.motifDecision,
     };

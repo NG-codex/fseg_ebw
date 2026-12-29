@@ -19,9 +19,9 @@ const ANNEE = {
 
 const ACTIONS: Partial<Record<Session['etat'], string[]>> = {
   ANONYMAT_LEVE: ['CALCULER'],
-  CALCULEE: ['CALCULER', 'PUBLIER'],
+  CALCULEE: ['CALCULER', 'DEMANDER_PUBLICATION', 'PUBLIER'],
   PUBLIEE: ['CREER_RATTRAPAGE', 'VERROUILLER'],
-  VERROUILLEE: ['ROUVRIR'],
+  VERROUILLEE: ['DEMANDER_REOUVERTURE', 'ROUVRIR'],
 };
 
 function session(etat: Session['etat'], overrides: Partial<Session> = {}): Session {
@@ -84,6 +84,7 @@ const RE: Moi['droits'] = {
   'F-33': ['E', 'L'],
   'F-36': ['V', 'L'],
   'F-40': ['E', 'L'],
+  'F-78': ['E', 'L'],
 };
 
 /** Jury secretary, given the follow-up here to test the header button (the list carries it otherwise). */
@@ -101,6 +102,7 @@ const RF: Moi['droits'] = {
   'F-31': ['L'],
   'F-36': ['L'],
   'F-40': ['V', 'L'],
+  'F-78': ['V', 'L'],
 };
 
 function render(s: Session, data: SuiviSession, droits: Moi['droits'] = RE, extra: Record<string, unknown> = {}) {
@@ -149,6 +151,13 @@ const DEMANDE = {
   motifDecision: null,
 };
 const apercu = (demande: typeof DEMANDE | null) => ({ retenues: { nonPaye: 3, moratoire: 2 }, demande });
+const APERCU_REOUVERTURE = `GET /sessions/${SESSION}/reouverture/apercu`;
+const apercuReouverture = (demande: typeof DEMANDE | null) => ({
+  demande,
+  acquis: 149,
+  vers: 'CALCULEE',
+  anneeCloturee: false,
+});
 
 /** Opens the confirmation of a button and returns the dialog. */
 async function ouvrir(bouton: string, titre: string) {
@@ -263,6 +272,7 @@ describe('É-13 Suivi de session', { timeout: 60_000 }, () => {
     expect(screen.queryByRole('button', { name: 'Publier' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Verrouiller' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Rouvrir' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Demander la réouverture' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Délibérer' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Demander la publication' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Refuser la publication' })).not.toBeInTheDocument();
@@ -270,7 +280,7 @@ describe('É-13 Suivi de session', { timeout: 60_000 }, () => {
   });
 
   it('state actions outside their state: shown disabled with their reason (RG-10 for the provisional report)', async () => {
-    render(session('CALCULEE'), suivi('CALCULEE'), RE, { [APERCU]: apercu(null) });
+    const calls = render(session('CALCULEE'), suivi('CALCULEE'), RE, { [APERCU]: apercu(null) });
     const pv = await screen.findByRole('button', { name: 'Éditer le PV provisoire' });
     expect(pv).toBeDisabled();
     expect(await raison(pv)).toBe(
@@ -281,9 +291,13 @@ describe('É-13 Suivi de session', { timeout: 60_000 }, () => {
     expect(verrouiller).toBeDisabled();
     await attendreRaison(verrouiller, "Possible seulement dans l'état « Publiée » (état actuel : « Calculée »).");
     fireEvent.mouseLeave(verrouiller.parentElement!);
-    const rouvrir = screen.getByRole('button', { name: 'Rouvrir' });
+    // F-78 E (head of examinations) asks for the reopening; reopening and refusing are at the approving right.
+    const rouvrir = screen.getByRole('button', { name: 'Demander la réouverture' });
     expect(rouvrir).toBeDisabled();
     await attendreRaison(rouvrir, "Possible seulement dans l'état « Verrouillée » (état actuel : « Calculée »).");
+    expect(screen.queryByRole('button', { name: 'Rouvrir' })).not.toBeInTheDocument();
+    // No reopening preview is read outside the locked state.
+    expect(sent(calls, 'GET', '/reouverture/apercu')).toEqual([]);
     // F-40 E (head of examinations) asks for the publication; publishing and refusing are at the approving right.
     expect(screen.getByRole('button', { name: 'Demander la publication' })).toBeEnabled();
     expect(screen.queryByRole('button', { name: 'Publier' })).not.toBeInTheDocument();
@@ -427,22 +441,84 @@ describe('É-13 Suivi de session', { timeout: 60_000 }, () => {
     );
   });
 
-  it('reopening (F-36 V): the confirmation says the acquired courses are cancelled, then POST with the version', async () => {
+  it('request for reopening (F-78 E): state reached, acquired courses cancelled, then POST with the version', async () => {
     const calls = render(session('VERROUILLEE'), suivi('VERROUILLEE'), RE, {
-      [`POST /sessions/${SESSION}/rouvrir`]: session('DELIBEREE'),
+      [APERCU_REOUVERTURE]: apercuReouverture(null),
+      [`POST /sessions/${SESSION}/reouverture/demande`]: apercuReouverture(DEMANDE),
     });
     expect(await screen.findByRole('button', { name: 'Verrouiller' })).toBeDisabled();
+    // The head of examinations does not reopen himself (F-78 V).
+    expect(screen.queryByRole('button', { name: 'Rouvrir' })).not.toBeInTheDocument();
+    await waitFor(() => expect(boutonCourant('Demander la réouverture')).toBeEnabled());
+    const dialog = await ouvrir('Demander la réouverture', 'Demander la réouverture ?');
+    // 8.4-a: a normal session goes back to « Calculée », never to « Délibérée ».
+    expect(within(dialog).getByText(/rouverte, elle reviendra à l'état « Calculée »/)).toBeInTheDocument();
+    expect(within(dialog).getByText('149 acquis de la session (matières et UE) seront annulés.')).toBeInTheDocument();
+    fireEvent.change(within(dialog).getByLabelText(/Motif/), { target: { value: 'Requête fondée sur MAE1406' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Demander la réouverture' }));
+    await waitFor(() =>
+      expect(sent(calls, 'POST', `/sessions/${SESSION}/reouverture/demande`)).toEqual([
+        { motif: 'Requête fondée sur MAE1406', version: 4 },
+      ]),
+    );
+  });
+
+  it('request for reopening disabled while a request is pending, and in a closed year (8.5-a)', async () => {
+    render(session('VERROUILLEE', { actionsPermises: [] }), suivi('VERROUILLEE'), RE, {
+      [APERCU_REOUVERTURE]: { ...apercuReouverture(null), anneeCloturee: true },
+    });
+    await screen.findByRole('button', { name: 'Demander la réouverture' });
+    await waitFor(() => expect(boutonCourant('Demander la réouverture')).toBeDisabled());
+    expect(await raison(boutonCourant('Demander la réouverture'))).toBe(
+      "L'année 2026-2027 est clôturée : ses sessions ne se rouvrent plus.",
+    );
+  });
+
+  it('reopening (F-78 V): the dean sees the request, the state reached, then POST with the version', async () => {
+    const calls = render(session('VERROUILLEE'), suivi('VERROUILLEE'), RF, {
+      [APERCU_REOUVERTURE]: apercuReouverture(DEMANDE),
+      [`POST /sessions/${SESSION}/rouvrir`]: session('CALCULEE'),
+    });
+    expect(screen.queryByRole('button', { name: 'Demander la réouverture' })).not.toBeInTheDocument();
+    await screen.findByRole('button', { name: 'Rouvrir' });
+    await waitFor(() => expect(boutonCourant('Rouvrir')).toBeEnabled());
+    expect(boutonCourant('Refuser la réouverture')).toBeEnabled();
     const dialog = await ouvrir('Rouvrir', 'Rouvrir la session ?');
-    expect(
-      within(dialog).getByText(/Les acquis créés au verrouillage sont annulés avec votre motif/),
-    ).toBeInTheDocument();
+    expect(within(dialog).getByText(/la session revient à l'état « Calculée »/)).toBeInTheDocument();
+    expect(within(dialog).getByText('Motif : Calcul vérifié, PV contrôlés')).toBeInTheDocument();
     const confirmer = within(dialog).getByRole('button', { name: 'Rouvrir la session' });
     expect(confirmer).toBeDisabled();
-    fireEvent.change(within(dialog).getByLabelText(/Motif/), { target: { value: 'Requête fondée sur MAE1406' } });
+    fireEvent.change(within(dialog).getByLabelText(/Motif/), { target: { value: 'Requête fondée vérifiée' } });
     fireEvent.click(confirmer);
     await waitFor(() =>
       expect(sent(calls, 'POST', `/sessions/${SESSION}/rouvrir`)).toEqual([
-        { motif: 'Requête fondée sur MAE1406', version: 4 },
+        { motif: 'Requête fondée vérifiée', version: 4 },
+      ]),
+    );
+  });
+
+  it('reopening and its refusal (F-78 V): disabled without a pending request, refusal POST with the motif', async () => {
+    render(session('VERROUILLEE'), suivi('VERROUILLEE'), RF, { [APERCU_REOUVERTURE]: apercuReouverture(null) });
+    await screen.findByRole('button', { name: 'Rouvrir' });
+    expect(await raison(boutonCourant('Rouvrir'))).toBe(
+      "Aucune demande de réouverture n'est en attente : le responsable des examens doit d'abord la demander.",
+    );
+    expect(boutonCourant('Refuser la réouverture')).toBeDisabled();
+  });
+
+  it('refusal of a pending reopening request (F-78 V): motif, then POST', async () => {
+    const calls = render(session('VERROUILLEE'), suivi('VERROUILLEE'), RF, {
+      [APERCU_REOUVERTURE]: apercuReouverture(DEMANDE),
+      [`POST /sessions/${SESSION}/reouverture/refus`]: apercuReouverture(null),
+    });
+    await screen.findByRole('button', { name: 'Refuser la réouverture' });
+    await waitFor(() => expect(boutonCourant('Refuser la réouverture')).toBeEnabled());
+    const dialog = await ouvrir('Refuser la réouverture', 'Refuser la demande de réouverture ?');
+    fireEvent.change(within(dialog).getByLabelText(/Motif/), { target: { value: 'Pièce justificative absente' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Refuser la demande' }));
+    await waitFor(() =>
+      expect(sent(calls, 'POST', `/sessions/${SESSION}/reouverture/refus`)).toEqual([
+        { motif: 'Pièce justificative absente' },
       ]),
     );
   });

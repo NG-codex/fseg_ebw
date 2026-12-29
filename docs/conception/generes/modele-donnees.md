@@ -1296,6 +1296,9 @@ erDiagram
   DemandePublication {
     string id PK
   }
+  DemandeReouverture {
+    string id PK
+  }
   PosteHorsLigne {
     string id PK
   }
@@ -1462,6 +1465,22 @@ erDiagram
 | creeLe | TIMESTAMP |  | oui | date et heure courantes | Date et heure de création |
 
 ### Table DemandePublication
+
+| Colonne | Type SQL | Clé | Obligatoire | Valeur par défaut | Description |
+| --- | --- | --- | --- | --- | --- |
+| id | UUID (texte) | PK | oui | UUID généré | Identifiant technique de la ligne |
+| sessionId | TEXT |  | oui |  |  |
+| statut | énumération StatutDemandePublication |  | oui | EN_ATTENTE | État de la ligne ; valeurs : EN_ATTENTE, VALIDEE, REFUSEE |
+| motif | TEXT |  | oui |  | Motif saisi par l'utilisateur (obligatoire pour une correction ou une annulation) |
+| demandeParId | TEXT |  | oui |  |  |
+| demandeLe | TIMESTAMP |  | oui | date et heure courantes |  |
+| decisionParId | TEXT |  | non |  |  |
+| decisionLe | TIMESTAMP |  | non |  |  |
+| motifDecision | TEXT |  | non |  |  |
+
+**Index** : (sessionId).
+
+### Table DemandeReouverture
 
 | Colonne | Type SQL | Clé | Obligatoire | Valeur par défaut | Description |
 | --- | --- | --- | --- | --- | --- |

@@ -48,8 +48,7 @@ export class DeliberationService {
   // tirent depuis les éditions, RESULTATS_MATIERE). Hors état : 409 ETAT_SESSION_INVALIDE.
   async pvProvisoire(id: string, d: TransitionDeliberation): Promise<SessionVue> {
     await this.prisma.client.$transaction(async (tx) => {
-      const s = await this.sessions.ouvrir(tx, id, 'EDITER_PV_PROVISOIRE', { exclusif: true, version: d.version });
-      await this.verifierDeliberee(s);
+      const s = await this.ouvrirDeliberee(tx, id, 'EDITER_PV_PROVISOIRE', d.version);
       await this.sessions.changerEtat(tx, s, 'EDITER_PV_PROVISOIRE', d.motif);
     });
     return this.sessions.lire(id);
@@ -58,7 +57,7 @@ export class DeliberationService {
   // PV_PROVISOIRE → DELIBEREE : le jury a statué ; la publication (F-40 V) suit.
   async deliberer(id: string, d: TransitionDeliberation): Promise<SessionVue> {
     await this.prisma.client.$transaction(async (tx) => {
-      const s = await this.sessions.ouvrir(tx, id, 'DELIBERER', { exclusif: true, version: d.version });
+      const s = await this.ouvrirDeliberee(tx, id, 'DELIBERER', d.version);
       await this.sessions.changerEtat(tx, s, 'DELIBERER', d.motif);
     });
     return this.sessions.lire(id);
@@ -118,7 +117,7 @@ export class DeliberationService {
   // la même transaction : si le recalcul est impossible, rien n'est enregistré. La session change de version.
   async decider(id: string, d: DecisionCollective): Promise<DecisionJuryVue[]> {
     await this.prisma.client.$transaction(async (tx) => {
-      const s = await this.sessions.ouvrir(tx, id, 'SAISIR_DECISIONS', { exclusif: true, version: d.version });
+      const s = await this.ouvrirDeliberee(tx, id, 'SAISIR_DECISIONS', d.version);
       await this.verifierReference(tx, s, d);
       const n = await tx.session.updateMany({
         where: { id, version: s.version },
@@ -177,6 +176,21 @@ export class DeliberationService {
       if (d.creditsAttribues! > total)
         throw erreurs.regleMetier('erreurs.deliberation.creditsSuperieursAnnee', { total }, 'creditsAttribues');
     }
+  }
+
+  // RG-10 : une session dont le type n'est pas délibéré (la session normale, même rouverte) refuse PV provisoire,
+  // décisions du jury et délibération avec un message clair (422), avant le contrôle de l'état (409) ; la table des
+  // états ferme aussi ces actions à son cycle.
+  private async ouvrirDeliberee(
+    tx: Tx,
+    id: string,
+    action: 'EDITER_PV_PROVISOIRE' | 'SAISIR_DECISIONS' | 'DELIBERER',
+    version?: number,
+  ): Promise<Session> {
+    const session = await tx.session.findUnique({ where: { id } });
+    if (!session) throw erreurs.introuvable({ objet: 'Session' });
+    await this.verifierDeliberee(session);
+    return this.sessions.ouvrir(tx, id, action, { exclusif: true, version });
   }
 
   private async verifierDeliberee(s: Session): Promise<void> {

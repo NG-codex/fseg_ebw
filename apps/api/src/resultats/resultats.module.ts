@@ -6,6 +6,7 @@ import { CalculService } from './calcul.service.js';
 import { DeliberationController } from './deliberation.controller.js';
 import { DeliberationService } from './deliberation.service.js';
 import { DemandesPublicationService } from './demandes-publication.service.js';
+import { DemandesReouvertureService } from './demandes-reouverture.service.js';
 import { PublicationService } from './publication.service.js';
 import { ResultatsController } from './resultats.controller.js';
 import { ResultatsService } from './resultats.service.js';
@@ -19,6 +20,7 @@ import { VerrouillageService } from './verrouillage.service.js';
     CalculService,
     DeliberationService,
     DemandesPublicationService,
+    DemandesReouvertureService,
     PublicationService,
     ResultatsService,
     VerrouillageService,

@@ -4,7 +4,13 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import type { PrismaClient } from '../../src/generated/prisma/client.js';
-import { ACTIONS_SESSION, type ActionSession, estPermise, ORDRE_ETATS } from '../../src/sessions/sessions.etats.js';
+import {
+  ACTIONS_SESSION,
+  type ActionSession,
+  estPermise,
+  etatsPermis,
+  ORDRE_ETATS,
+} from '../../src/sessions/sessions.etats.js';
 import { demarrerApplicationTest } from './application-test.js';
 import { clientAdmin, connecter, preparerCompte } from './comptes-test.js';
 import { creerJeuExamen, type JeuExamen } from './examens-fixture.js';
@@ -866,7 +872,8 @@ describe('I2-02 table des états : chaque action routée, dans chaque état (per
       CREER_RATTRAPAGE: () => post(`/sessions/${id}/rattrapage`, 'cisi'),
       DEMANDER_CORRECTION: null, // demandes-correction.spec.ts (droit par objet, vérifié par le service)
       APPLIQUER_CORRECTION: null,
-      // Session normale : le PV provisoire passe l'état puis est refusé en 422 (RG-10, rattrapage seulement).
+      // Session normale (RG-10) : PV provisoire, décisions du jury et délibération refusés en 422 (deliberationNonPrevue)
+      // dans tous les états ; leur table est vide pour une session non délibérée.
       EDITER_PV_PROVISOIRE: () => post(`/sessions/${id}/pv-provisoire`, 're', { motif }),
       SAISIR_DECISIONS: () =>
         post(`/sessions/${id}/decisions`, 'sj', {
@@ -885,13 +892,16 @@ describe('I2-02 table des états : chaque action routée, dans chaque état (per
           .post(api(`/sessions/${id}/elements-deliberation`))
           .set('Cookie', c['sj']!)
           .field('reference', 'DELIB-TEST'),
+      DEMANDER_PUBLICATION: () => post(`/sessions/${id}/publication/demande`, 're', { motif }),
       PUBLIER: () => post(`/sessions/${id}/publier`, 'rf', { motif }),
       TRAITER_REQUETE: () =>
         post(`/requetes/${requete.id}/traiter`, 're', { version: 1, decision: 'NON_FONDEE', motif }),
       VERROUILLER: () => post(`/sessions/${id}/verrouiller`, 're', { motif }),
-      ROUVRIR: () => post(`/sessions/${id}/rouvrir`, 're', { motif }),
+      DEMANDER_REOUVERTURE: () => post(`/sessions/${id}/reouverture/demande`, 're', { motif }),
+      ROUVRIR: () => post(`/sessions/${id}/rouvrir`, 'rf', { motif }),
     };
     const ecarts: string[] = [];
+    const normale = { deliberee: false }; // session normale, jeu de règles par défaut (RG-10)
     for (const etat of ORDRE_ETATS) {
       for (const [action, appel] of Object.entries(appels) as [ActionSession, (() => request.Test) | null][]) {
         expect(appel === null).toBe(!ACTIONS_SESSION[action].routee);
@@ -899,7 +909,11 @@ describe('I2-02 table des états : chaque action routée, dans chaque état (per
         await db.session.update({ where: { id }, data: { etat } });
         const r = await appel();
         const refusEtat = r.status === 409 && r.body.code === 'ETAT_SESSION_INVALIDE';
-        if (refusEtat === estPermise(action, etat))
+        if (etatsPermis(action, normale).length === 0) {
+          if (r.status !== 422) ecarts.push(`${action} en ${etat} : ${r.status} ${r.body.code ?? ''}`);
+          continue;
+        }
+        if (refusEtat === estPermise(action, etat, normale))
           ecarts.push(`${action} en ${etat} : ${r.status} ${r.body.code ?? ''}`);
         if (refusEtat) expect(r.body.params).toMatchObject({ action, etat });
       }

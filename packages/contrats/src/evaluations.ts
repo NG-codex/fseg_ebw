@@ -109,6 +109,23 @@ export interface ApercuPublication {
   demande: DemandePublication | null;
   dernierRefus: DemandePublication | null;
 }
+// Réouverture d'une session verrouillée en deux étapes (RG-14, quatre yeux). POST /sessions/{id}/reouverture/demande
+// (F-78 E) : motif obligatoire, version lue de la session ; POST /sessions/{id}/rouvrir (F-78 V) : rouvre sur la
+// demande en attente, motif obligatoire ; POST /sessions/{id}/reouverture/refus (F-78 V) : motif du refus obligatoire.
+// Demande et réouverture refusées dans une année clôturée.
+export const DemandeReouvertureCreationSchema = z.object({ motif: MotifSchema, version: versionFacultative });
+export type DemandeReouvertureCreation = z.infer<typeof DemandeReouvertureCreationSchema>;
+export const RefusReouvertureSchema = z.object({ motif: MotifSchema });
+export type RefusReouverture = z.infer<typeof RefusReouvertureSchema>;
+export type DemandeReouverture = DemandePublication; // mêmes champs et statuts
+// GET /sessions/{id}/reouverture/apercu (F-78 L) : demande en attente, nombre d'acquis de la session que la réouverture
+// annulerait (jamais supprimés), état d'arrivée selon le cycle de la session et année clôturée (réouverture fermée).
+export interface ApercuReouverture {
+  demande: DemandeReouverture | null;
+  acquis: number;
+  vers: EtatSession;
+  anneeCloturee: boolean;
+}
 
 // POST /sessions/{id}/controler et /renvoyer-saisie : une épreuve, ou toutes les épreuves de la session.
 export const ControleSessionSchema = z.object({ epreuveId: z.string().uuid().optional(), version: versionFacultative });

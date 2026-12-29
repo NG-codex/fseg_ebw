@@ -1253,9 +1253,8 @@ describe('É-13 critère 4 : session de rattrapage, épreuves des seules matièr
   it('RG-10 : PV provisoire (F-33 E) refusé hors rattrapage et hors état, puis CALCULEE → PV_PROVISOIRE', async () => {
     await post(`/sessions/${sr}/pv-provisoire`, 'sj', { motif: MOTIF }).expect(403);
     await post(`/sessions/${sr}/pv-provisoire`, 'rf', { motif: MOTIF }).expect(403);
-    expect((await post(`/sessions/${sessionId}/pv-provisoire`, 're', { motif: MOTIF })).body.code).toBe(
-      'ETAT_SESSION_INVALIDE',
-    );
+    // Session normale : jamais délibérée (RG-10), refus métier quel que soit son état.
+    expect((await post(`/sessions/${sessionId}/pv-provisoire`, 're', { motif: MOTIF })).body.code).toBe('REGLE_METIER');
     expect((await post(`/sessions/${sr}/pv-provisoire`, 're', {})).status).toBe(400);
     const r = await post(`/sessions/${sr}/pv-provisoire`, 're', { motif: MOTIF }).expect(200);
     expect(r.body.etat).toBe('PV_PROVISOIRE');
@@ -1294,12 +1293,12 @@ describe('É-13 critère 4 : session de rattrapage, épreuves des seules matièr
     expect((await post(`/sessions/${sr}/deliberer`, 'sj', { motif: MOTIF })).status).toBe(409);
   });
 
-  it('RG-13 portées : SEMESTRE sur une formation ; référence vérifiée (422) ; crédits annuels au semestre 2 ; 409 hors état', async () => {
+  it('RG-13 portées : SEMESTRE sur une formation ; référence vérifiée (422) ; crédits annuels au semestre 2 ; 422 en session normale', async () => {
     const l1 = jeu.formationL1;
     const bande = { borneInferieure: '0', borneSuperieure: '20', noteAttribuee: '10', dateJury: '2002-03-02' };
     const semestre = { ...bande, portee: 'SEMESTRE', referenceId: l1, motif: MOTIF };
-    const horsEtat = await post(`/sessions/${sessionId}/decisions`, 'sj', semestre);
-    expect([horsEtat.status, horsEtat.body.code]).toEqual([409, 'ETAT_SESSION_INVALIDE']);
+    const normale = await post(`/sessions/${sessionId}/decisions`, 'sj', semestre);
+    expect([normale.status, normale.body.code]).toEqual([422, 'REGLE_METIER']); // RG-10 : session normale
     await post(`/sessions/${sr}/decisions`, 're', semestre).expect(403);
     // Une matière n'est pas une formation, une formation n'est pas une UE : le moteur ne l'appliquerait à personne.
     for (const corps of [

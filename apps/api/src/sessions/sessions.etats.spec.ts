@@ -17,10 +17,16 @@ import {
   ACTIONS_SESSION,
   type ActionSession,
   actionsPermises,
+  type CycleSession,
   estPermise,
+  etatArrivee,
+  etatsPermis,
   ORDRE_ETATS,
   verifierEtat,
 } from './sessions.etats.js';
+
+const RATTRAPAGE: CycleSession = { deliberee: true };
+const NORMALE: CycleSession = { deliberee: false };
 
 const ROUTES: Record<string, [object, string]> = {
   GENERER_EPREUVES: [SessionsController, 'genererEpreuves'],
@@ -32,6 +38,7 @@ const ROUTES: Record<string, [object, string]> = {
   CALCULER: [ResultatsController, 'calculer'],
   CHANGER_MODE_CALCUL: [ResultatsController, 'changerModeCalcul'],
   CREER_RATTRAPAGE: [ResultatsController, 'creerRattrapage'],
+  DEMANDER_PUBLICATION: [ResultatsController, 'demanderPublication'],
   PUBLIER: [ResultatsController, 'publier'],
   EDITER_PV_PROVISOIRE: [DeliberationController, 'pvProvisoire'],
   SAISIR_DECISIONS: [DeliberationController, 'decider'],
@@ -39,6 +46,7 @@ const ROUTES: Record<string, [object, string]> = {
   TRAITER_REQUETE: [RequetesController, 'traiter'],
   DEPOSER_ELEMENTS_SIGNES: [ElementsDeliberationController, 'deposer'],
   VERROUILLER: [VerrouillageController, 'verrouiller'],
+  DEMANDER_REOUVERTURE: [VerrouillageController, 'demanderReouverture'],
   ROUVRIR: [VerrouillageController, 'rouvrir'],
   FIXER_INTERVALLE: [EpreuvesController, 'fixerIntervalle'],
   SAISIR_EN_TETE: [EpreuvesController, 'saisirEnTete'],
@@ -68,25 +76,62 @@ describe('I2-02 table des états de la session', () => {
     }
   });
 
-  it('cycle de regles-de-gestion § 5 : transitions déclarées', () => {
-    const transitions = actions
-      .filter((a) => ACTIONS_SESSION[a].vers !== null)
-      .flatMap((a) => ACTIONS_SESSION[a].etats.map((e) => `${e}→${ACTIONS_SESSION[a].vers}`));
-    for (const t of [
-      'OUVERTE→SAISIE',
-      'SAISIE→CONTROLEE',
-      'CONTROLEE→SAISIE',
-      'CONTROLEE→ANONYMAT_LEVE',
-      'ANONYMAT_LEVE→CALCULEE',
-      'CALCULEE→PV_PROVISOIRE',
-      'PV_PROVISOIRE→DELIBEREE',
-      'CALCULEE→PUBLIEE',
-      'DELIBEREE→PUBLIEE',
-      'PUBLIEE→PUBLIEE',
-      'PUBLIEE→VERROUILLEE',
-      'VERROUILLEE→DELIBEREE',
-    ])
-      expect(transitions).toContain(t);
+  // Transitions de chaque cycle : la session délibérée (rattrapage) et la session normale (RG-10).
+  const transitions = (cycle: CycleSession) =>
+    actions
+      .filter((a) => etatArrivee(a, cycle) !== null)
+      .flatMap((a) => etatsPermis(a, cycle).map((e) => `${e}→${etatArrivee(a, cycle)}`));
+  const COMMUNES = [
+    'OUVERTE→SAISIE',
+    'SAISIE→CONTROLEE',
+    'CONTROLEE→SAISIE',
+    'CONTROLEE→ANONYMAT_LEVE',
+    'ANONYMAT_LEVE→CALCULEE',
+    'PUBLIEE→PUBLIEE',
+    'PUBLIEE→VERROUILLEE',
+  ];
+
+  it('cycle de regles-de-gestion § 5, rattrapage : PV provisoire, délibération, publication et réouverture', () => {
+    const t = transitions(RATTRAPAGE);
+    for (const x of [...COMMUNES, 'CALCULEE→PV_PROVISOIRE', 'PV_PROVISOIRE→DELIBEREE', 'DELIBEREE→PUBLIEE'])
+      expect(t).toContain(x);
+    expect(t).toContain('VERROUILLEE→DELIBEREE');
+    expect(t).not.toContain('CALCULEE→PUBLIEE'); // 7.2-a : jamais publié sans délibération du jury
+    expect(t).not.toContain('VERROUILLEE→CALCULEE');
+  });
+
+  it('cycle de regles-de-gestion § 5, session normale : CALCULEE → PUBLIEE, réouverture en CALCULEE (RG-10)', () => {
+    const t = transitions(NORMALE);
+    for (const x of [...COMMUNES, 'CALCULEE→PUBLIEE', 'VERROUILLEE→CALCULEE']) expect(t).toContain(x);
+    for (const x of ['CALCULEE→PV_PROVISOIRE', 'PV_PROVISOIRE→DELIBEREE', 'DELIBEREE→PUBLIEE', 'VERROUILLEE→DELIBEREE'])
+      expect(t).not.toContain(x);
+    // Aucun état du cycle normal n'est étranger : jamais PV_PROVISOIRE ni DELIBEREE à l'arrivée.
+    expect(t.some((x) => x.endsWith('→PV_PROVISOIRE') || x.endsWith('→DELIBEREE'))).toBe(false);
+  });
+
+  it('7.2-a : demande de publication et publication selon le type de session', () => {
+    for (const a of ['DEMANDER_PUBLICATION', 'PUBLIER'] as const) {
+      expect(etatsPermis(a, RATTRAPAGE)).toEqual(['DELIBEREE']);
+      expect(etatsPermis(a, NORMALE)).toEqual(['CALCULEE']);
+      expect(estPermise(a, 'CALCULEE', RATTRAPAGE)).toBe(false);
+      expect(estPermise(a, 'PV_PROVISOIRE', RATTRAPAGE)).toBe(false);
+      expect(() => verifierEtat(a, 'CALCULEE', RATTRAPAGE)).toThrow(ErreurApi);
+      expect(estPermise(a, 'DELIBEREE', NORMALE)).toBe(false);
+    }
+  });
+
+  it('8.4-a : session normale fermée au jury, mode de calcul jusqu’au calcul seulement', () => {
+    for (const a of ['EDITER_PV_PROVISOIRE', 'SAISIR_DECISIONS', 'DELIBERER'] as const) {
+      expect(etatsPermis(a, NORMALE)).toEqual([]);
+      for (const e of ORDRE_ETATS) expect(estPermise(a, e, NORMALE)).toBe(false);
+    }
+    expect(estPermise('SAISIR_DECISIONS', 'DELIBEREE', RATTRAPAGE)).toBe(true);
+    expect(estPermise('CHANGER_MODE_CALCUL', 'CALCULEE', NORMALE)).toBe(true);
+    expect(estPermise('CHANGER_MODE_CALCUL', 'DELIBEREE', NORMALE)).toBe(false);
+    expect(estPermise('CHANGER_MODE_CALCUL', 'DELIBEREE', RATTRAPAGE)).toBe(true);
+    expect(etatArrivee('ROUVRIR', NORMALE)).toBe('CALCULEE');
+    expect(etatArrivee('ROUVRIR', RATTRAPAGE)).toBe('DELIBEREE');
+    expect(etatArrivee('DEMANDER_REOUVERTURE', NORMALE)).toBeNull();
   });
 
   it('refus hors état : 409 ETAT_SESSION_INVALIDE avec l’action, l’état et les états permis', () => {
@@ -103,7 +148,11 @@ describe('I2-02 table des états de la session', () => {
         etatsPermis: ['SAISIE'],
       });
     }
-    expect(actionsPermises('VERROUILLEE')).toEqual(['DEPOSER_ELEMENTS_SIGNES', 'ROUVRIR']);
+    expect(actionsPermises('VERROUILLEE')).toEqual(['DEPOSER_ELEMENTS_SIGNES', 'DEMANDER_REOUVERTURE', 'ROUVRIR']);
+    expect(actionsPermises('CALCULEE', NORMALE)).toContain('PUBLIER');
+    expect(actionsPermises('CALCULEE', RATTRAPAGE)).not.toContain('PUBLIER');
+    expect(actionsPermises('CALCULEE', RATTRAPAGE)).toContain('EDITER_PV_PROVISOIRE');
+    expect(actionsPermises('CALCULEE', NORMALE)).not.toContain('EDITER_PV_PROVISOIRE');
     expect(estPermise('LEVER_ANONYMAT', 'SAISIE')).toBe(false);
   });
 

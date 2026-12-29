@@ -4,8 +4,11 @@
 //   dernière exécution du calcul (`acquisACreer`, produit par le moteur) ; un acquis actif déjà créé pour le même
 //   résultat n'est pas recréé (opération idempotente) ; refusé (422) tant qu'une requête de la session reste à
 //   traiter ou que la date limite des requêtes n'est pas passée (W-08, requetes.regles.ts) ;
-// - réouverture (VERROUILLEE → DELIBEREE, F-36 V) : les acquis CALCUL issus de la session sont annulés avec le motif
-//   de la réouverture, jamais supprimés (invariant 12) ; le verrouillage suivant les recrée depuis le dernier calcul.
+// - réouverture (VERROUILLEE → DELIBEREE pour le rattrapage, → CALCULEE pour la session normale, RG-10, RG-14) :
+//   demandée par le responsable des examens (F-78 E, DemandesReouvertureService), faite par le responsable de la
+//   faculté (F-78 V), refusée dans une année clôturée ; les acquis CALCUL issus de la session sont annulés avec le
+//   motif de la réouverture, jamais supprimés (invariant 12) ; le verrouillage suivant les recrée depuis le dernier
+//   calcul.
 import { Injectable } from '@nestjs/common';
 import type { Session as SessionVue } from '@fseg/contrats';
 import type { Prisma, Session } from '../generated/prisma/client.js';
@@ -16,6 +19,7 @@ import { AnneesService } from '../parametrage/annees.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { dateLimiteRequetes, jjMmAaaa, STATUTS_A_TRAITER } from '../requetes/requetes.regles.js';
 import { SessionsService } from '../sessions/sessions.service.js';
+import { DemandesReouvertureService, exigerAnneeOuverte } from './demandes-reouverture.service.js';
 
 type Tx = Prisma.TransactionClient;
 // Forme sérialisée de `AcquisACreer` (packages/calcul) dans `ExecutionCalcul.acquisACreer` (décimaux en chaînes).
@@ -36,6 +40,7 @@ export class VerrouillageService {
     private readonly audit: AuditService,
     private readonly sessions: SessionsService,
     private readonly annees: AnneesService,
+    private readonly demandes: DemandesReouvertureService,
   ) {}
 
   async verrouiller(id: string, motif: string, version?: number): Promise<SessionVue> {
@@ -55,9 +60,13 @@ export class VerrouillageService {
     return this.sessions.lire(id);
   }
 
+  // Validation d'une demande de réouverture en attente (F-78 V, jamais par le demandeur) : la session revient au
+  // dernier état de son cycle avant la publication (DELIBEREE pour le rattrapage, CALCULEE pour la session normale).
   async rouvrir(id: string, motif: string, version?: number): Promise<SessionVue> {
     await this.prisma.client.$transaction(async (tx) => {
       const s = await this.sessions.ouvrir(tx, id, 'ROUVRIR', { exclusif: true, version });
+      await exigerAnneeOuverte(tx, s);
+      await this.demandes.valider(tx, s, motif);
       const annules = await tx.acquis.updateMany({
         where: { origine: 'CALCUL', annule: false, resultatId: { in: await this.resultatsDeLaSession(tx, s.id) } },
         data: { annule: true, motifAnnulation: motif },

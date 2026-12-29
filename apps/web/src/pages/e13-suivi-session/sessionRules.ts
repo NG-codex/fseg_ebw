@@ -1,4 +1,10 @@
-import { EtatSessionSchema, type ApercuPublication, type EtatSession, type Session } from '@fseg/contrats';
+import {
+  EtatSessionSchema,
+  type ApercuPublication,
+  type ApercuReouverture,
+  type EtatSession,
+  type Session,
+} from '@fseg/contrats';
 
 /**
  * Session life cycle as seen by the screens (regles-de-gestion.md § 5, « États de session »; invariant 5). The server
@@ -70,9 +76,16 @@ function etatRequis(session: Pick<Session, 'etat'>, requis: EtatSession): Raison
   return { cle: 'e13.raisons.etatRequis', params: { requis, actuel: session.etat } };
 }
 
-/** States where a session can be published, asked for publication or refused: CALCULEE (normal), DELIBEREE (resit). */
-function raisonEtatPublication(session: Pick<Session, 'type' | 'etat' | 'actionsPermises'> | undefined): Raison {
-  if (permise(session, 'PUBLIER')) return null;
+/**
+ * States where a session can be published, asked for publication or refused: CALCULEE (normal session, RG-10),
+ * DELIBEREE only (resit: never before the provisional report and the deliberation of the jury). The server sends the
+ * actions of the session's own cycle in `actionsPermises`.
+ */
+function raisonEtatPublication(
+  session: Pick<Session, 'type' | 'etat' | 'actionsPermises'> | undefined,
+  action: 'PUBLIER' | 'DEMANDER_PUBLICATION' = 'PUBLIER',
+): Raison {
+  if (permise(session, action)) return null;
   if (!session) return { cle: 'e13.raisons.aVenir' };
   return etatRequis(session, session.type === 'NORMALE' ? 'CALCULEE' : 'DELIBEREE');
 }
@@ -85,7 +98,7 @@ export function raisonDemandePublication(
   session: Pick<Session, 'type' | 'etat' | 'actionsPermises'> | undefined,
   apercu: Pick<ApercuPublication, 'demande'> | undefined,
 ): Raison {
-  const etat = raisonEtatPublication(session);
+  const etat = raisonEtatPublication(session, 'DEMANDER_PUBLICATION');
   if (etat) return etat;
   if (apercu?.demande) return { cle: 'e13.raisons.demandeEnAttente', params: { date: apercu.demande.demandeLe } };
   return null;
@@ -112,9 +125,55 @@ export function raisonVerrouillage(session: Pick<Session, 'etat' | 'actionsPermi
   return etatRequis(session, 'PUBLIEE');
 }
 
-/** Reopening (F-36 V): a locked session goes back to DELIBEREE, its acquired courses and units are cancelled. */
-export function raisonReouverture(session: Pick<Session, 'etat' | 'actionsPermises'> | undefined): Raison {
-  if (permise(session, 'ROUVRIR')) return null;
+type SessionReouverture = Pick<Session, 'etat' | 'annee' | 'actionsPermises'>;
+
+/** Locked session of an open year: the states and the year where a reopening can be asked for, accepted or refused. */
+function raisonEtatReouverture(session: SessionReouverture | undefined, apercu: ApercuLu): Raison {
   if (!session) return { cle: 'e13.raisons.aVenir' };
-  return etatRequis(session, 'VERROUILLEE');
+  if (session.etat !== 'VERROUILLEE') return etatRequis(session, 'VERROUILLEE');
+  if (apercu?.anneeCloturee) return { cle: 'e13.raisons.anneeCloturee', params: { annee: session.annee } };
+  return null;
+}
+
+type ApercuLu = Pick<ApercuReouverture, 'demande' | 'anneeCloturee'> | undefined;
+
+/** State a reopened session goes back to (server preview; until read, the default cycle: RG-10). */
+export function etatApresReouverture(
+  session: Pick<Session, 'type'> | undefined,
+  apercu: Pick<ApercuReouverture, 'vers'> | undefined,
+): EtatSession {
+  return apercu?.vers ?? (session?.type === 'NORMALE' ? 'CALCULEE' : 'DELIBEREE');
+}
+
+/**
+ * Request for reopening (F-78 E, RG-14): a locked session of an open year (8.5-a), when no request is pending yet.
+ * The server checks all of it again.
+ */
+export function raisonDemandeReouverture(session: SessionReouverture | undefined, apercu: ApercuLu): Raison {
+  const etat = raisonEtatReouverture(session, apercu);
+  if (etat) return etat;
+  if (!permise(session, 'DEMANDER_REOUVERTURE')) return etatRequis(session!, 'VERROUILLEE');
+  if (apercu?.demande) return { cle: 'e13.raisons.reouvertureEnAttente', params: { date: apercu.demande.demandeLe } };
+  return null;
+}
+
+/**
+ * Reopening (F-78 V): the dean accepts the pending request (never his own, checked by the server); the session goes
+ * back to DELIBEREE (resit) or CALCULEE (normal session) and its acquired courses and units are cancelled. Disabled
+ * in a closed year, or while the preview is read.
+ */
+export function raisonReouverture(session: SessionReouverture | undefined, apercu: ApercuLu): Raison {
+  const etat = raisonEtatReouverture(session, apercu);
+  if (etat) return etat;
+  if (!permise(session, 'ROUVRIR')) return etatRequis(session!, 'VERROUILLEE');
+  if (!apercu?.demande) return { cle: 'e13.raisons.reouvertureAbsente' };
+  return null;
+}
+
+/** Refusal of the pending reopening request (F-78 V): a locked session with a pending request, even in a closed year. */
+export function raisonRefusReouverture(session: SessionReouverture | undefined, apercu: ApercuLu): Raison {
+  if (!session) return { cle: 'e13.raisons.aVenir' };
+  if (session.etat !== 'VERROUILLEE') return etatRequis(session, 'VERROUILLEE');
+  if (!apercu?.demande) return { cle: 'e13.raisons.reouvertureAbsente' };
+  return null;
 }

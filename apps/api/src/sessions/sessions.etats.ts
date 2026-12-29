@@ -24,6 +24,14 @@ export interface RegleAction {
   droit: { fonction: `F-${string}`; niveau: NiveauDroit }; // droit exigé par la route (habilitations.yaml)
   vers: EtatSession | null; // état d'arrivée ; null = l'état ne change pas
   routee: boolean; // false : action déclarée, route à venir (incréments suivants)
+  // Session non délibérée (type absent de `deliberation.sessions` du jeu de règles, RG-10 : la session normale) :
+  // états et état d'arrivée propres à son cycle, quand ils diffèrent de ceux de la session délibérée (ci-dessus).
+  nonDeliberee?: { etats?: readonly EtatSession[]; vers?: EtatSession | null };
+}
+
+// Cycle de la session : délibérée (rattrapage, 9 étapes) ou non (session normale, 7 étapes : CALCULEE → PUBLIEE).
+export interface CycleSession {
+  deliberee: boolean;
 }
 
 export const ACTIONS_SESSION = {
@@ -155,6 +163,7 @@ export const ACTIONS_SESSION = {
     droit: { fonction: 'F-76', niveau: 'E' },
     vers: null,
     routee: true,
+    nonDeliberee: { etats: ['OUVERTE', 'SAISIE', 'CONTROLEE', 'ANONYMAT_LEVE', 'CALCULEE'] },
   },
   // Création de la session de rattrapage depuis la session normale publiée (§ 7.2, É-13) : l'état de la session
   // normale ne change pas. Droit V de F-32 : celui du responsable des examens (E est la saisie des opérateurs).
@@ -183,19 +192,28 @@ export const ACTIONS_SESSION = {
   },
   // Délibération (RG-10, RG-13) : seulement les sessions de `deliberation.sessions` (le rattrapage) ; décisions
   // collectives du jury enregistrées puis recalculées par le moteur (deliberation.service.ts).
+  // Une session non délibérée n'y a jamais accès (RG-10 : ni PV provisoire, ni décision du jury, ni délibération).
   EDITER_PV_PROVISOIRE: {
     etats: ['CALCULEE'],
     droit: { fonction: 'F-33', niveau: 'E' },
     vers: 'PV_PROVISOIRE',
     routee: true,
+    nonDeliberee: { etats: [] },
   },
   SAISIR_DECISIONS: {
     etats: ['PV_PROVISOIRE', 'DELIBEREE'],
     droit: { fonction: 'F-34', niveau: 'E' },
     vers: null,
     routee: true,
+    nonDeliberee: { etats: [] },
   },
-  DELIBERER: { etats: ['PV_PROVISOIRE'], droit: { fonction: 'F-34', niveau: 'E' }, vers: 'DELIBEREE', routee: true },
+  DELIBERER: {
+    etats: ['PV_PROVISOIRE'],
+    droit: { fonction: 'F-34', niveau: 'E' },
+    vers: 'DELIBEREE',
+    routee: true,
+    nonDeliberee: { etats: [] },
+  },
   // W-07 étape 4 : dépôt des éléments de délibération signés (référence + PDF), une seule fois, sur une session
   // délibérée (puis publiée ou verrouillée si le dépôt a tardé) ; le document déposé est figé.
   DEPOSER_ELEMENTS_SIGNES: {
@@ -204,13 +222,23 @@ export const ACTIONS_SESSION = {
     vers: null,
     routee: true,
   },
-  // CALCULEE pour une session sans délibération (normale, RG-10), DELIBEREE pour le rattrapage. Une seule étape, au
-  // droit qui valide (F-40 V, responsable de la faculté) ; retenues de RG-30 créées dans la même transaction.
+  // DELIBEREE pour une session délibérée (rattrapage), CALCULEE pour une session sans délibération (normale, RG-10) :
+  // le rattrapage ne se publie jamais sans PV provisoire ni délibération du jury. Au droit qui valide (F-40 V,
+  // responsable de la faculté), sur une demande en attente déposée dans les mêmes états (F-40 E) ; le refus d'une
+  // demande (F-40 V) suit aussi ces états. Retenues de RG-30 créées dans la même transaction que la publication.
+  DEMANDER_PUBLICATION: {
+    etats: ['DELIBEREE'],
+    droit: { fonction: 'F-40', niveau: 'E' },
+    vers: null,
+    routee: true,
+    nonDeliberee: { etats: ['CALCULEE'] },
+  },
   PUBLIER: {
-    etats: ['CALCULEE', 'DELIBEREE'],
+    etats: ['DELIBEREE'],
     droit: { fonction: 'F-40', niveau: 'V' },
     vers: 'PUBLIEE',
     routee: true,
+    nonDeliberee: { etats: ['CALCULEE'] },
   },
   // Requête fondée (RG-15) : nouvelle version de la note et recalcul, la session reste PUBLIEE ; une session
   // verrouillée se rouvre d'abord (motif).
@@ -218,22 +246,56 @@ export const ACTIONS_SESSION = {
   // Acquis créés au verrouillage, annulés (jamais supprimés) à la réouverture (RG-26, DA-67) ; verrouillage refusé
   // avant la date limite des requêtes ou tant qu'une requête reste à traiter (verrouillage.service.ts).
   VERROUILLER: { etats: ['PUBLIEE'], droit: { fonction: 'F-36', niveau: 'V' }, vers: 'VERROUILLEE', routee: true },
-  ROUVRIR: { etats: ['VERROUILLEE'], droit: { fonction: 'F-36', niveau: 'V' }, vers: 'DELIBEREE', routee: true },
+  // Réouverture en deux étapes (RG-14, quatre yeux) : le responsable des examens la demande avec un motif (F-78 E) ;
+  // le responsable de la faculté rouvre (F-78 V) ou refuse avec un motif (F-78 V, mêmes états). La session revient au
+  // dernier état de son cycle avant la publication : DELIBEREE (session délibérée, rattrapage), CALCULEE (session
+  // normale). Demande et réouverture refusées dans une année clôturée (verrouillage.service.ts).
+  DEMANDER_REOUVERTURE: {
+    etats: ['VERROUILLEE'],
+    droit: { fonction: 'F-78', niveau: 'E' },
+    vers: null,
+    routee: true,
+  },
+  ROUVRIR: {
+    etats: ['VERROUILLEE'],
+    droit: { fonction: 'F-78', niveau: 'V' },
+    vers: 'DELIBEREE',
+    routee: true,
+    nonDeliberee: { vers: 'CALCULEE' },
+  },
 } as const satisfies Record<string, RegleAction>;
 
 export type ActionSession = keyof typeof ACTIONS_SESSION;
 
-export function estPermise(action: ActionSession, etat: EtatSession): boolean {
-  return (ACTIONS_SESSION[action].etats as readonly EtatSession[]).includes(etat);
+// Sans cycle précisé, la session est délibérée : seules les actions qui distinguent les deux cycles le demandent.
+const DELIBEREE: CycleSession = { deliberee: true };
+
+export const dependDuCycle = (action: ActionSession): boolean =>
+  (ACTIONS_SESSION[action] as RegleAction).nonDeliberee !== undefined;
+
+// États où l'action est permise pour ce cycle de session.
+export function etatsPermis(action: ActionSession, cycle: CycleSession = DELIBEREE): readonly EtatSession[] {
+  const r: RegleAction = ACTIONS_SESSION[action];
+  return (!cycle.deliberee && r.nonDeliberee?.etats) || r.etats;
+}
+
+// État d'arrivée de l'action pour ce cycle de session (null : l'état ne change pas).
+export function etatArrivee(action: ActionSession, cycle: CycleSession = DELIBEREE): EtatSession | null {
+  const r: RegleAction = ACTIONS_SESSION[action];
+  return !cycle.deliberee && r.nonDeliberee?.vers !== undefined ? r.nonDeliberee.vers : r.vers;
+}
+
+export function estPermise(action: ActionSession, etat: EtatSession, cycle?: CycleSession): boolean {
+  return etatsPermis(action, cycle).includes(etat);
 }
 
 // Refuse l'action hors des états permis : 409 ETAT_SESSION_INVALIDE, avec l'état courant et les états permis.
-export function verifierEtat(action: ActionSession, etat: EtatSession): void {
-  if (!estPermise(action, etat))
-    throw erreurs.etatSessionInvalide({ action, etat, etatsPermis: [...ACTIONS_SESSION[action].etats] });
+export function verifierEtat(action: ActionSession, etat: EtatSession, cycle?: CycleSession): void {
+  if (!estPermise(action, etat, cycle))
+    throw erreurs.etatSessionInvalide({ action, etat, etatsPermis: [...etatsPermis(action, cycle)] });
 }
 
 // Actions permises dans un état (affichées par l'interface ; le serveur revérifie toujours).
-export function actionsPermises(etat: EtatSession): ActionSession[] {
-  return (Object.keys(ACTIONS_SESSION) as ActionSession[]).filter((a) => estPermise(a, etat));
+export function actionsPermises(etat: EtatSession, cycle?: CycleSession): ActionSession[] {
+  return (Object.keys(ACTIONS_SESSION) as ActionSession[]).filter((a) => estPermise(a, etat, cycle));
 }

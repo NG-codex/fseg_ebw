@@ -132,6 +132,12 @@ export const CONTRAINTES_UNIQUES: Record<string, ContrainteUnique> = {
     colonnes: ['session_id'],
     champ: null,
   },
+  // Une seule demande de réouverture en attente par session (index partiel, réouverture en deux étapes, RG-14).
+  demande_reouverture_session_en_attente: {
+    table: 'demande_reouverture',
+    colonnes: ['session_id'],
+    champ: null,
+  },
   execution_calcul_reference_key: { table: 'execution_calcul', colonnes: ['reference'], champ: null },
   execution_calcul_session_id_numero_key: {
     table: 'execution_calcul',

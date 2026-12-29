@@ -97,7 +97,10 @@ describe('É-13 Sessions d’examen', { timeout: 60_000 }, () => {
   });
 
   it('the dean publishes from the list (F-40 V without F-28): only the session ready for it, on the pending request', async () => {
-    const prete = { ...session(10, 1, 'NORMALE', 'CALCULEE'), actionsPermises: ['CALCULER', 'PUBLIER'] };
+    const prete = {
+      ...session(10, 1, 'NORMALE', 'CALCULEE'),
+      actionsPermises: ['CALCULER', 'DEMANDER_PUBLICATION', 'PUBLIER'],
+    };
     const calls = render({ 'F-76': ['L'], 'F-40': ['V'] }, [prete, session(12, 2, 'NORMALE', 'SAISIE')], {
       [`GET /sessions/${id(10)}/publication/apercu`]: apercu(DEMANDE),
       [`POST /sessions/${id(10)}/publier`]: { ...prete, etat: 'PUBLIEE' },
@@ -125,8 +128,14 @@ describe('É-13 Sessions d’examen', { timeout: 60_000 }, () => {
   });
 
   it('the dean refuses the request from the list; without a request, publication is disabled', async () => {
-    const prete = { ...session(10, 1, 'NORMALE', 'CALCULEE'), actionsPermises: ['CALCULER', 'PUBLIER'] };
-    const sansDemande = { ...session(12, 2, 'NORMALE', 'CALCULEE'), actionsPermises: ['CALCULER', 'PUBLIER'] };
+    const prete = {
+      ...session(10, 1, 'NORMALE', 'CALCULEE'),
+      actionsPermises: ['CALCULER', 'DEMANDER_PUBLICATION', 'PUBLIER'],
+    };
+    const sansDemande = {
+      ...session(12, 2, 'NORMALE', 'CALCULEE'),
+      actionsPermises: ['CALCULER', 'DEMANDER_PUBLICATION', 'PUBLIER'],
+    };
     const calls = render({ 'F-76': ['L'], 'F-40': ['V'] }, [prete, sansDemande], {
       [`GET /sessions/${id(10)}/publication/apercu`]: apercu(DEMANDE),
       [`GET /sessions/${id(12)}/publication/apercu`]: apercu(null),
@@ -150,7 +159,10 @@ describe('É-13 Sessions d’examen', { timeout: 60_000 }, () => {
   });
 
   it('the head of examinations (F-40 E) asks for the publication from the list, and does not publish', async () => {
-    const prete = { ...session(10, 1, 'NORMALE', 'CALCULEE'), actionsPermises: ['CALCULER', 'PUBLIER'] };
+    const prete = {
+      ...session(10, 1, 'NORMALE', 'CALCULEE'),
+      actionsPermises: ['CALCULER', 'DEMANDER_PUBLICATION', 'PUBLIER'],
+    };
     const calls = render({ 'F-76': ['L'], 'F-28': ['L'], 'F-40': ['E'] }, [prete], {
       [`GET /sessions/${id(10)}/publication/apercu`]: apercu(null),
       [`POST /sessions/${id(10)}/publication/demande`]: apercu(DEMANDE),
@@ -170,11 +182,44 @@ describe('É-13 Sessions d’examen', { timeout: 60_000 }, () => {
 
   it('without F-40 no publication action is offered on the list', async () => {
     render({ 'F-76': ['L'], 'F-28': ['L'] }, [
-      { ...session(10, 1, 'NORMALE', 'CALCULEE'), actionsPermises: ['CALCULER', 'PUBLIER'] },
+      { ...session(10, 1, 'NORMALE', 'CALCULEE'), actionsPermises: ['CALCULER', 'DEMANDER_PUBLICATION', 'PUBLIER'] },
     ]);
     expect(await screen.findByText('Session normale – S1')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Publier' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Demander la publication' })).not.toBeInTheDocument();
+  });
+
+  it('the dean decides on a reopening request from the list (F-78 V): locked sessions only', async () => {
+    const verrouillee = {
+      ...session(10, 1, 'NORMALE', 'VERROUILLEE'),
+      actionsPermises: ['DEMANDER_REOUVERTURE', 'ROUVRIR'],
+    };
+    const calls = render(
+      { 'F-76': ['L'], 'F-78': ['V', 'L'] },
+      [verrouillee, session(11, 1, 'RATTRAPAGE', 'PUBLIEE')],
+      {
+        [`GET /sessions/${id(10)}/reouverture/apercu`]: {
+          demande: DEMANDE,
+          acquis: 12,
+          vers: 'CALCULEE',
+          anneeCloturee: false,
+        },
+        [`POST /sessions/${id(10)}/rouvrir`]: { ...verrouillee, etat: 'CALCULEE' },
+      },
+    );
+    expect(await screen.findAllByRole('button', { name: 'Rouvrir' })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: 'Refuser la réouverture' })).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Demander la réouverture' })).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Rouvrir' })).toBeEnabled());
+    fireEvent.click(screen.getByRole('button', { name: 'Rouvrir' }));
+    const dialog = (await screen.findByRole('heading', { name: 'Rouvrir la session ?' })).closest<HTMLElement>(
+      '[role="dialog"]',
+    )!;
+    fireEvent.change(within(dialog).getByLabelText(/Motif/), { target: { value: 'Requête fondée vérifiée' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Rouvrir la session' }));
+    await waitFor(() =>
+      expect(sent(calls, `/sessions/${id(10)}/rouvrir`)).toEqual([{ motif: 'Requête fondée vérifiée', version: 3 }]),
+    );
   });
 
   it('the jury secretary (F-34 E without F-28) closes the deliberation of a resit from the list', async () => {

@@ -4111,7 +4111,7 @@
         "trace": "Émargés saisis le {{date}} par {{nom}}.",
         "traceReference": "Émargés saisis le {{date}} par {{nom}} (référence : {{reference}}).",
         "titre": "Nombre d'émargés de {{code}}",
-        "texte": "Reportez le nombre d'émargés relevé sur la feuille de présence ou le procès-verbal de surveillance. Il est comparé au nombre d'étudiants solvables et au nombre de copies ; « Terminer la saisie » demande autant de copies que d'émargés.",
+        "texte": "Reportez le nombre d'émargés relevé sur la feuille de présence ou le procès-verbal de surveillance. Il est comparé au nombre d'étudiants solvables et au nombre de copies ; un écart entre copies et émargés reste signalé en alerte, mais ne bloque pas « Terminer la saisie ».",
         "nombre": "Nombre d'émargés",
         "reference": "Référence de la feuille de présence ou du procès-verbal (facultative)",
         "erreurNombre": "Saisissez le nombre d'émargés (un nombre entier, zéro ou plus).",

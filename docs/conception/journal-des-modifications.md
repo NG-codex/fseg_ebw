@@ -13,6 +13,12 @@ Format d'une entrée :
 - Décision : DA-xx (si une décision d'architecture est prise ou modifiée).
 ```
 
+## 2026-12-29 - Règles RG-15 et RG-16 en double, texte d'aide du nombre d'émargés (É-10 ; RG-15, RG-16, RG-56)
+- Quoi : (1) `docs/regles-de-gestion.md` portait deux lignes pour RG-15 et deux pour RG-16, de textes différents : une seule ligne reste pour chacune, celle au texte le plus complet (rien n'est retiré du contenu). (2) É-10, fenêtre « Nombre d'émargés » : le texte d'aide (FR et EN) ne dit plus que « Terminer la saisie » demande autant de copies que d'émargés ; il dit que l'écart reste signalé en alerte sans bloquer, comme RG-56 depuis le 23/12/2026.
+- Pourquoi : rapport de test du 28/12/2026 (constat 6.19-a, section 5 « Erreurs et manques du guide de test »).
+- Sections du dossier mises à jour : § 6 (jeu de règles : une ligne par règle dans `regles-de-gestion.md`).
+- Décision : aucune.
+
 ## 2026-12-24 - Acquis enregistrés et comptés deux fois, inscription enregistrée malgré un refus (I1-08, I1-12, I2-11 ; É-07, É-13, É-22 ; F-11, F-36, F-60 ; RG-26)
 - Quoi : (1) au verrouillage, un étudiant ne reçoit qu'un acquis actif par année, matière ou UE : la session normale et le rattrapage d'un même semestre portent les mêmes matières validées et les enregistraient chacun. (2) É-22 : les crédits d'une matière ne s'ajoutent plus à ceux de son UE acquise la même année ; `GET /etudiants/{id}/acquis` sert pour cela `codeUe`. (3) É-07 : l'inscription dans une année sans règles d'évaluation en vigueur est refusée avant l'écriture ; elle était enregistrée, puis l'écran affichait un refus.
 - Pourquoi : répétition complète d'une année fictive le 24/12/2026 (deux semestres, deux rattrapages, clôture, réinscription) : 216 crédits affichés pour une année de 60, et un étudiant inscrit malgré le message d'erreur.

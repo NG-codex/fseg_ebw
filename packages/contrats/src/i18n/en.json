@@ -4111,7 +4111,7 @@
         "trace": "Signatures entered on {{date}} by {{nom}}.",
         "traceReference": "Signatures entered on {{date}} by {{nom}} (reference: {{reference}}).",
         "titre": "Number of signatures for {{code}}",
-        "texte": "Copy the number of signatures from the attendance sheet or the invigilation report. It is compared with the number of cleared students and with the number of scripts; \"Finish entry\" requires as many scripts as signatures.",
+        "texte": "Copy the number of signatures from the attendance sheet or the invigilation report. It is compared with the number of cleared students and with the number of scripts; a gap between scripts and signatures is shown as a warning but does not block \"Finish entry\".",
         "nombre": "Number of signatures",
         "reference": "Reference of the attendance sheet or of the report (optional)",
         "erreurNombre": "Enter the number of signatures (a whole number, zero or more).",

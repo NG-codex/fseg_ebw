@@ -32,6 +32,8 @@ export type FiltresJournal = {
   action?: string;
   objet?: string;
   objetId?: string;
+  /** Account id: its own lines and those of its profile assignments (decisions of the Dean, 10.3-a). */
+  compte?: string;
   page?: number;
   taille?: number;
 };

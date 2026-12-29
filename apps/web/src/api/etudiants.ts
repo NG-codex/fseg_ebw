@@ -15,7 +15,14 @@ import { api } from './client';
 export type RechercheEtudiants = Partial<EtudiantsRequete>;
 
 /** Page of `GET /etudiants`. */
-export type PageEtudiants = { elements: LigneEtudiant[]; total: number; page: number; taille: number };
+/** `inscrits`: students of the page's filters who have a registration in the chosen year (header, 10.8-c). */
+export type PageEtudiants = {
+  elements: LigneEtudiant[];
+  total: number;
+  inscrits: number;
+  page: number;
+  taille: number;
+};
 
 export type OrigineEtudiant = 'PREINSCRIPTION' | 'IMPORT' | 'SECOURS';
 export type StatutInscription = 'NOUVEAU' | 'REDOUBLANT' | 'PASSAGE_CONDITIONNEL';

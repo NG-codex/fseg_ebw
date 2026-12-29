@@ -236,6 +236,25 @@ describe('É-25 moratoires (RG-29, RG-61)', () => {
     );
   });
 
+  it('RG-61 montant à atteindre supérieur aux droits de l’année (50 000 FCFA) : refusé, rien n’est créé (6.4-b)', async () => {
+    const inscription = await db.inscription.findFirstOrThrow({ where: { etudiant: { matricule: '26EM0036A' } } });
+    const avant = await db.moratoire.count({ where: { inscriptionId: inscription.id } });
+    const r = await http()
+      .post(`/api/v1/inscriptions/${inscription.id}/moratoires`)
+      .set('Cookie', gs)
+      .send({
+        sessionId: await sessionDe(inscription.id),
+        pieces: (await pieces()).slice(0, 1),
+        montantAAtteindre: 60000,
+        echeance: '2099-12-31',
+        motif: 'Montant supérieur aux droits',
+      })
+      .expect(422);
+    expect(r.body).toMatchObject({ code: 'REGLE_METIER', champ: 'montantAAtteindre', params: { total: 50000 } });
+    expect(r.body.message).toContain('50000');
+    expect(await db.moratoire.count({ where: { inscriptionId: inscription.id } })).toBe(avant);
+  });
+
   it('refus motivé par RF d’une demande en attente ; liste filtrée par statut', async () => {
     const inscription = await db.inscription.findFirstOrThrow({ where: { etudiant: { matricule: '26EM0037A' } } });
     const cree = await http()
@@ -364,5 +383,90 @@ describe('É-25 moratoires (RG-29, RG-61)', () => {
       .expect(409);
     const actions = (await db.journalAudit.findMany({ where: { objetId: cree.body.id } })).map((l) => l.action);
     expect(actions).toEqual(['PIECE_MORATOIRE_CREEE', 'PIECE_MORATOIRE_MODIFIEE']);
+  });
+});
+
+describe('É-07 annulations de reçu en attente et rappel de la fenêtre d’inscription (5.7-a, 8.9-a)', () => {
+  it('GET /paiements/annulations (F-13 V) : demandes en attente, les plus anciennes d’abord ; 403 sans le droit', async () => {
+    const paiement = await db.paiement.findFirstOrThrow({
+      where: { statut: 'VALIDE', annulationDemandeeLe: null, inscription: { etudiant: { matricule: '26EM0001A' } } },
+      include: { inscription: { include: { etudiant: true } } },
+    });
+    await http()
+      .post(`/api/v1/paiements/${paiement.id}/annuler`)
+      .set('Cookie', gs)
+      .send({ motif: 'Reçu saisi deux fois par erreur', version: paiement.version })
+      .expect(200);
+    await http().get('/api/v1/paiements/annulations').set('Cookie', gs).expect(403);
+    const r = await http().get('/api/v1/paiements/annulations').set('Cookie', rf).expect(200);
+    const ligne = r.body.find((a: { paiement: { id: string } }) => a.paiement.id === paiement.id);
+    expect(ligne).toMatchObject({
+      inscriptionId: paiement.inscriptionId,
+      matricule: '26EM0001A',
+      paiement: { annulationEnAttente: true, motifAnnulation: 'Reçu saisi deux fois par erreur' },
+    });
+    expect(ligne.demandeParNom).not.toBeNull();
+    const dates = r.body.map((a: { demandeLe: string }) => a.demandeLe);
+    expect([...dates].sort()).toEqual(dates);
+    // Refus depuis la liste : la demande en sort, le reçu reste valide.
+    const lu = await db.paiement.findUniqueOrThrow({ where: { id: paiement.id } });
+    await http()
+      .post(`/api/v1/paiements/${paiement.id}/refuser-annulation`)
+      .set('Cookie', rf)
+      .send({ motif: 'Reçu conforme au relevé bancaire', version: lu.version })
+      .expect(200);
+    const apres = await http().get('/api/v1/paiements/annulations').set('Cookie', rf).expect(200);
+    expect(apres.body.some((a: { paiement: { id: string } }) => a.paiement.id === paiement.id)).toBe(false);
+  });
+
+  it('GET /inscriptions/rappel/{etudiantId} (F-11 E) : dernière année, crédits, liste d’admis et arriéré ; 403 sans le droit', async () => {
+    const etudiant = await db.etudiant.findFirstOrThrow({ where: { matricule: '26EM0001A' } });
+    await http().get(`/api/v1/inscriptions/rappel/${etudiant.id}`).set('Cookie', rf).expect(403);
+    await http().get('/api/v1/inscriptions/rappel/00000000-0000-4000-8000-000000000000').set('Cookie', gs).expect(404);
+    // Étudiant de l'année ouverte sans année antérieure : rien à rappeler.
+    const r = await http().get(`/api/v1/inscriptions/rappel/${etudiant.id}`).set('Cookie', gs).expect(200);
+    expect(r.body).toEqual({ precedente: null, arrieres: 0 });
+    // Une année antérieure (reprise), droits impayés et bilan annuel : rappelés tels quels.
+    const ouverte = await db.anneeAcademique.findFirstOrThrow({ where: { statut: 'OUVERTE' } });
+    const debut = Number(ouverte.libelle.slice(0, 4)) - 1;
+    const libelle = `${debut}-${debut + 1}`;
+    const ancienne =
+      (await db.anneeAcademique.findUnique({ where: { libelle } })) ??
+      (await db.anneeAcademique.create({
+        data: {
+          libelle,
+          dateDebut: new Date(`${debut}-10-01`),
+          dateFin: new Date(`${debut + 1}-09-30`),
+          statut: 'CLOTUREE',
+        },
+      }));
+    const formation = await db.formation.findFirstOrThrow({
+      where: { anneeId: ouverte.id },
+      select: { niveauId: true, filiereId: true, specialiteId: true },
+    });
+    const f =
+      (await db.formation.findFirst({ where: { anneeId: ancienne.id, ...formation } })) ??
+      (await db.formation.create({ data: { anneeId: ancienne.id, ...formation } }));
+    const e = await db.etudiant.create({
+      data: {
+        matricule: `25EM${String(Math.floor(Math.random() * 9000) + 1000)}R`,
+        noms: 'RAPPEL',
+        prenoms: 'Essai',
+        dateNaissance: new Date('2004-01-01'),
+        lieuNaissance: 'Ebolowa',
+        sexe: 'F',
+        nationalite: 'Camerounaise',
+        origine: 'IMPORT',
+      },
+    });
+    await db.inscription.create({ data: { etudiantId: e.id, formationId: f.id, anneeLibelle: libelle } });
+    const rappel = await http().get(`/api/v1/inscriptions/rappel/${e.id}`).set('Cookie', gs).expect(200);
+    expect(rappel.body.precedente).toMatchObject({
+      annee: libelle,
+      creditsAcquis: null,
+      decisionJury: false,
+      listeAdmis: false,
+    });
+    expect(rappel.body.arrieres).toBe(50000);
   });
 });

@@ -55,3 +55,7 @@ Interface branchée sur :
 Pièces manquantes côté serveur :
 
 - export et impression des moratoires.
+
+## Recette du 28/12/2026 (point 6.4-b)
+
+Le montant à atteindre ne dépasse pas les droits universitaires de l'année (RG-61) : 422 sur `montantAAtteindre`, message sous le champ.

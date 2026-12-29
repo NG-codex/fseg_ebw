@@ -3,7 +3,7 @@ import type { FicheEtudiant } from '../../api/etudiants';
 import { Icon } from '../../components/Icon';
 import { StatusBadge } from '../../components/StatusBadge';
 import classes from './e06.module.css';
-import { nomComplet, secoursAConfirmer, TON_STATUT } from './libelles';
+import { nomComplet, secoursAConfirmer, secoursValideEnAttente, TON_STATUT } from './libelles';
 
 type Props = { etudiant: FicheEtudiant; inscription: FicheEtudiant['inscriptions'][number] | undefined };
 
@@ -22,7 +22,11 @@ export function EnteteFiche({ etudiant, inscription }: Props) {
               {t(`e06.statuts.${inscription.statut}`)}
             </StatusBadge>
           )}
-          {secoursAConfirmer(etudiant) && <StatusBadge tone="warning">{t('e06.badges.secours')}</StatusBadge>}
+          {secoursValideEnAttente(etudiant) ? (
+            <StatusBadge tone="info">{t('e06.badges.secoursValide')}</StatusBadge>
+          ) : (
+            secoursAConfirmer(etudiant) && <StatusBadge tone="warning">{t('e06.badges.secours')}</StatusBadge>
+          )}
         </div>
         <h3 className={`fseg-titre ${classes.enteteNom}`}>{nomComplet(etudiant.identite)}</h3>
         <p className={classes.enteteSous}>

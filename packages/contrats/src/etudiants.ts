@@ -21,7 +21,9 @@ export const EtudiantsRequeteSchema = PaginationSchema.extend({
   statut: z.enum(['NOUVEAU', 'REDOUBLANT', 'PASSAGE_CONDITIONNEL']).optional(),
   sexe: z.enum(['M', 'F']).optional(),
   nationalite: z.string().optional(),
-  secours: z.enum(['true', 'false']).optional(), // true : saisies de secours non confirmées par un import
+  // true : saisies de secours non confirmées par un import ; A_VALIDER : saisies de secours que le responsable des
+  // examens n'a pas encore validées (carte du tableau de bord, point 10.8-b).
+  secours: z.enum(['true', 'false', 'A_VALIDER']).optional(),
   tri: z.enum(['matricule:asc', 'matricule:desc', 'noms:asc', 'noms:desc']).default('noms:asc'),
 });
 export type EtudiantsRequete = z.infer<typeof EtudiantsRequeteSchema>;
@@ -68,27 +70,50 @@ export const CoordonneesEtudiantSchema = z
   .strict(); // un champ d'identité ou le matricule dans la demande est refusé (É-06 critère 4)
 export type CoordonneesEtudiant = z.infer<typeof CoordonneesEtudiantSchema>;
 
-// Saisie de secours (F-08 bis) : étudiant ancien absent de la reprise des données.
-export const SaisieSecoursSchema = z.object({
-  matricule: z.string().trim().toUpperCase().regex(FORMAT_MATRICULE, 'erreurs.etudiant.matriculeFormat'),
-  noms: z
-    .string()
-    .trim()
-    .min(1)
-    .transform((n) => n.toLocaleUpperCase('fr')),
-  prenoms: z.string().trim().min(1),
-  sexe: z.enum(['M', 'F']),
-  dateNaissance: z.coerce.date(),
-  lieuNaissance: z.string().trim().min(1),
-  nationalite: z.string().trim().min(1),
-  region: z.string().trim().optional(),
-  departement: z.string().trim().optional(),
-  natureBac: z.string().trim().optional(),
-  anneeBac: z.number().int().min(1950).max(2100).optional(),
-  telephone: telephone.optional(),
-  formationId: z.string().uuid(),
-  motif: MotifSchema,
-});
+// Âge minimal d'un étudiant à la saisie de secours (recette du 28/12/2026, point 10.8-a) : une naissance plus
+// récente que 14 ans avant la date du jour est une faute de frappe (aucun bachelier n'a moins de 14 ans).
+export const AGE_MINIMAL_SECOURS = 14;
+
+// Date du jour moins `ans` années (même jour, même mois).
+export function ilYA(ans: number, maintenant = new Date()): Date {
+  const d = new Date(maintenant);
+  d.setFullYear(d.getFullYear() - ans);
+  return d;
+}
+
+// Saisie de secours (F-08 bis) : étudiant ancien absent de la reprise des données. Naissance au moins
+// AGE_MINIMAL_SECOURS ans avant la date du jour ; année du baccalauréat ni postérieure à l'année en cours, ni
+// antérieure à l'année de naissance (point 10.8-a).
+export const SaisieSecoursSchema = z
+  .object({
+    matricule: z.string().trim().toUpperCase().regex(FORMAT_MATRICULE, 'erreurs.etudiant.matriculeFormat'),
+    noms: z
+      .string()
+      .trim()
+      .min(1)
+      .transform((n) => n.toLocaleUpperCase('fr')),
+    prenoms: z.string().trim().min(1),
+    sexe: z.enum(['M', 'F']),
+    dateNaissance: z.coerce.date().refine((d) => d <= ilYA(AGE_MINIMAL_SECOURS), 'erreurs.etudiant.naissanceRecente'),
+    lieuNaissance: z.string().trim().min(1),
+    nationalite: z.string().trim().min(1),
+    region: z.string().trim().optional(),
+    departement: z.string().trim().optional(),
+    natureBac: z.string().trim().optional(),
+    anneeBac: z
+      .number()
+      .int()
+      .min(1950, 'erreurs.etudiant.anneeBac')
+      .refine((a) => a <= new Date().getFullYear(), 'erreurs.etudiant.anneeBacFuture')
+      .optional(),
+    telephone: telephone.optional(),
+    formationId: z.string().uuid(),
+    motif: MotifSchema,
+  })
+  .refine((s) => s.anneeBac === undefined || s.anneeBac >= s.dateNaissance.getFullYear(), {
+    message: 'erreurs.etudiant.anneeBacAvantNaissance',
+    path: ['anneeBac'],
+  });
 export type SaisieSecours = z.infer<typeof SaisieSecoursSchema>;
 
 // GET /etudiants/{id}/requetes (F-39 L) : requêtes de l'étudiant, toutes sessions (onglet Requêtes de la fiche, É-06,

@@ -7,6 +7,9 @@ export const TypeNotificationSchema = z.enum([
   'NOTES_VALIDEES',
   'SAISIE_RENVOYEE',
   'ANONYMAT_LEVE',
+  // Publication en deux étapes (W-07, points 6.36-a et 6.36-b de la recette du 28/12/2026)
+  'PUBLICATION_DEMANDEE',
+  'PUBLICATION_REFUSEE',
 ]);
 export type TypeNotification = z.infer<typeof TypeNotificationSchema>;
 

@@ -71,3 +71,8 @@ Boutons de l'en-tête du suivi, chacun avec une confirmation sensible (conséque
 Côté serveur (DA-67) : le verrouillage crée les acquis de RG-26 dans la même transaction, sans doublon si l'opération est rejouée ; la réouverture les annule avec le motif, sans les supprimer.
 
 Écarts : la date limite des requêtes est contrôlée par le serveur au verrouillage, mais le bouton n'est pas désactivé d'avance (la session servie ne porte ni la date limite ni le nombre de requêtes à traiter) ; le PV définitif n'est pas encore une édition ; « Délibérer » ne dépose pas les éléments signés de la délibération (étape 4 de W-07, écran É-15 à venir).
+
+## Recette du 28/12/2026 (points 6.36-a, 6.36-b)
+
+- Après un refus de publication, le suivi de la session affiche la dernière demande refusée (date, auteur, motif), rappelée aussi dans la fenêtre de nouvelle demande (`dernierRefus` de l'aperçu de publication) ; l'auteur de la demande reçoit une notification avec le motif.
+- Une demande déposée notifie le droit F-40 V ; la liste des sessions porte le repère « Demande de publication en attente » (`demandePublicationEnAttente`).

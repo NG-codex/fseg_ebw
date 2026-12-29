@@ -60,3 +60,7 @@ Style v3 (15/12/2026, DA-53) : en-tête de page avec phrase-résumé, cartes, ti
 - Cohérence des crédits, nombre de matières sans responsable et contrôle de la maquette lus du serveur (`coherente`, `creditsMatieres`, `ValidationMaquette`), jamais recalculés dans l'interface.
 - Formations créées par codes (niveau, filière, spécialité) ; les listes viennent du référentiel.
 - Sans année choisie (aperçu), l'écran affiche l'état vide « Aucune année académique choisie ».
+
+## Recette du 28/12/2026 (point 8.6-a)
+
+Création d'une année : l'année « AAAA-BBBB » commence en AAAA et finit en BBBB (schéma partagé, message sous la date), et ne chevauche aucune autre année (409 `DOUBLON`, champ `dateDebut`, « Ces dates chevauchent celles de l'année … »). Le contrôle de chevauchement ne porte pas encore sur l'import du classeur de paramétrage (É-27).

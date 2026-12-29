@@ -72,6 +72,25 @@ describe('É-03 années académiques (F-01)', () => {
       .send({ libelle: '2030-2032', dateDebut: '2030-10-01', dateFin: '2031-09-30' })
       .expect(400);
     expect(libelle.body.champ).toBe('libelle');
+    // 8.6-a : dates hors du libellé (400), puis dates qui chevauchent une autre année (409, rien n'est créé).
+    const debut = Number(a.libelle.slice(0, 4));
+    const horsLibelle = await http()
+      .post('/api/v1/annees')
+      .set('Cookie', cookies.GS!)
+      .send({ libelle: `${debut + 1}-${debut + 2}`, dateDebut: '2020-10-01', dateFin: '2021-09-30' })
+      .expect(400);
+    expect(horsLibelle.body.champ).toBe('dateDebut');
+    const voisine = `${debut + 1}-${debut + 2}`;
+    // La base de test n'est jamais vidée : l'année voisine peut exister d'une exécution précédente.
+    if (!(await db.anneeAcademique.findUnique({ where: { libelle: voisine } }))) {
+      const chevauche = await http()
+        .post('/api/v1/annees')
+        .set('Cookie', cookies.GS!)
+        .send({ libelle: voisine, dateDebut: `${debut + 1}-09-01`, dateFin: `${debut + 2}-08-31` })
+        .expect(409);
+      expect(chevauche.body).toMatchObject({ code: 'DOUBLON', champ: 'dateDebut', params: { libelle: a.libelle } });
+      expect(await db.anneeAcademique.count({ where: { libelle: voisine } })).toBe(0);
+    }
     await http().post(`/api/v1/annees/${a.id}/valider`).set('Cookie', cookies.GS!).send({}).expect(403);
     // Une seule année ouverte : celle du jeu de données l'est déjà.
     const refus = await http().post(`/api/v1/annees/${a.id}/valider`).set('Cookie', cookies.RF!).send({}).expect(422);

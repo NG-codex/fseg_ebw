@@ -70,6 +70,16 @@ describe('É-06 étudiants (I1-08)', () => {
     expect(e.paiement).toMatchObject({ total: 50000 });
   });
 
+  it('en-tête de la liste : total des étudiants et nombre d’inscrits de l’année (10.8-c)', async () => {
+    const annee = await db.anneeAcademique.findUniqueOrThrow({ where: { libelle: ANNEE } });
+    const r = await lister('GS', `annee=${annee.id}&taille=1`).expect(200);
+    const sansInscription = await db.etudiant.count({
+      where: { inscriptions: { none: { formation: { anneeId: annee.id } } } },
+    });
+    expect(r.body.inscrits).toBe(r.body.total - sansInscription);
+    expect(r.body.inscrits).toBeLessThanOrEqual(r.body.total);
+  });
+
   it('critère 2 : l’opérateur des en-têtes ne voit ni paiements ni notes', async () => {
     const id = (await lister('OSE', 'matricule=26EM0001A').expect(200)).body.elements[0].id as string;
     expect((await lister('OSE', 'matricule=26EM0001A')).body.elements[0].paiement).toBeNull();
@@ -217,6 +227,21 @@ describe('É-06 étudiants (I1-08)', () => {
       .set('Cookie', cookies.GS!)
       .send({ ...saisie, motif: 'court' })
       .expect(400);
+    // 10.8-a : naissance dans le futur ou trop récente, baccalauréat futur ou antérieur à la naissance : 400.
+    const annee = new Date().getFullYear();
+    for (const [corps, champ] of [
+      [{ dateNaissance: `${annee + 5}-05-12` }, 'dateNaissance'],
+      [{ dateNaissance: `${annee - 3}-01-01` }, 'dateNaissance'],
+      [{ anneeBac: annee + 9 }, 'anneeBac'],
+      [{ anneeBac: 2001 }, 'anneeBac'],
+    ] as const) {
+      const r = await http()
+        .post('/api/v1/etudiants/secours')
+        .set('Cookie', cookies.GS!)
+        .send({ ...saisie, ...corps })
+        .expect(400);
+      expect(r.body.champ).toBe(champ);
+    }
     const cree = await http().post('/api/v1/etudiants/secours').set('Cookie', cookies.GS!).send(saisie).expect(201);
     expect(cree.body).toMatchObject({
       matricule,
@@ -232,6 +257,22 @@ describe('É-06 étudiants (I1-08)', () => {
         (e: LigneEtudiant) => e.matricule === matricule,
       ),
     ).toBe(true);
+    // 10.8-b : la fiche attend la validation du responsable des examens : carte « À faire » et filtre de la liste.
+    const aValider = async () =>
+      (await lister('RE', 'secours=A_VALIDER&taille=200').expect(200)).body.elements.some(
+        (e: LigneEtudiant) => e.matricule === matricule,
+      );
+    expect(await aValider()).toBe(true);
+    const carte = async () =>
+      (
+        (await http().get('/api/v1/tableau-de-bord').set('Cookie', cookies.RE!).expect(200)).body.cartes as {
+          code: string;
+          compteur: number;
+          filtres: Record<string, string>;
+        }[]
+      ).find((c) => c.code === 'SECOURS_A_VALIDER');
+    expect(await carte()).toMatchObject({ filtres: { secours: 'A_VALIDER' } });
+    const avant = (await carte())!.compteur;
 
     await http().post(`/api/v1/etudiants/${cree.body.id}/valider-secours`).set('Cookie', cookies.GS!).expect(403);
     // Version lue obligatoire (invariant 10) : absente → 400, périmée → 409.
@@ -255,6 +296,8 @@ describe('É-06 étudiants (I1-08)', () => {
       .send({ version: cree.body.version })
       .expect(200);
     expect(valide.body.secours.valideLe).toBeTruthy();
+    expect(await aValider()).toBe(false);
+    expect((await carte())?.compteur ?? 0).toBeLessThan(avant);
   });
 
   it('quatre yeux (F-08 bis) : GS + RE ne valide pas la saisie de secours qu’il a faite ; un autre RE la valide', async () => {

@@ -65,6 +65,8 @@ export const SessionSchema = z.object({
     }),
   ),
   actionsPermises: z.array(z.string()), // actions de la table des états permises dans l'état courant
+  // Une demande de publication attend la décision du responsable de la faculté (repère de la liste, point 6.36-b).
+  demandePublicationEnAttente: z.boolean().optional(),
 });
 export type Session = z.infer<typeof SessionSchema>;
 
@@ -96,14 +98,16 @@ export interface DemandePublication {
   demandeParNom: string | null;
   demandeLe: string;
   decisionParId: string | null;
+  decisionParNom: string | null;
   decisionLe: string | null;
   motifDecision: string | null;
 }
 // GET /sessions/{id}/publication/apercu (F-40 E ou V) : retenues que la publication créerait (même calcul que la
-// publication, rien n'est écrit) et demande en attente.
+// publication, rien n'est écrit), demande en attente et dernier refus (date, auteur, motif : point 6.36-a).
 export interface ApercuPublication {
   retenues: { nonPaye: number; moratoire: number };
   demande: DemandePublication | null;
+  dernierRefus: DemandePublication | null;
 }
 
 // POST /sessions/{id}/controler et /renvoyer-saisie : une épreuve, ou toutes les épreuves de la session.

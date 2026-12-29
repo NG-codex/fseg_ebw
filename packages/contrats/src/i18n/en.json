@@ -8,7 +8,8 @@
       "horsDelai": "The deadline for requests on this session expired on {{date}}.",
       "autreAnnee": "The selected enrolment does not belong to the year of the session.",
       "sansCopie": "No script of the student is recorded for this course in this session: their mark cannot be corrected through this request.",
-      "noteInchangee": "The proposed mark is the same as the student's current exam mark."
+      "noteInchangee": "The proposed mark is the same as the student's current exam mark.",
+      "dejaOuverte": "Request {{numero}} of this student on this subject and session is still open: complete it rather than record a second one."
     },
     "jeuRegles": {
       "decimalInvalide": "Enter a positive number with at most two decimal places.",
@@ -96,7 +97,8 @@
       "demandeExistante": "This student already has a pending request or an active moratorium for this session.",
       "echeancePassee": "The due date of this moratorium has passed: it can no longer be validated. Refuse it or record a new request.",
       "pieceJointeFormat": "The file must be a PDF or an image (PNG or JPEG).",
-      "pieceJointeFermee": "This request is closed (refused, cancelled, expired or settled): no more documents can be attached."
+      "pieceJointeFermee": "This request is closed (refused, cancelled, expired or settled): no more documents can be attached.",
+      "montantSuperieurDroits": "The amount to reach cannot exceed the university fees of the year ({{total}} FCFA)."
     },
     "autorisations": {
       "sansJeuRegles": "No validated rule set for this year: the thresholds are not defined.",
@@ -174,7 +176,11 @@
       "email": "Invalid email address.",
       "matriculeFormat": "The student ID must look like 26EM0001A.",
       "matriculeExistant": "Student ID {{matricule}} already exists.",
-      "formationFermee": "This programme does not belong to an open year."
+      "formationFermee": "This programme does not belong to an open year.",
+      "naissanceRecente": "The date of birth must be at least 14 years before today.",
+      "anneeBac": "The baccalaureate year must be a four-digit year, from 1950.",
+      "anneeBacFuture": "The baccalaureate year cannot be later than the current year.",
+      "anneeBacAvantNaissance": "The baccalaureate year cannot precede the year of birth."
     },
     "maquette": {
       "credits": "Credits must be greater than 0, with at most two decimals.",
@@ -204,7 +210,10 @@
       "autreOuverte": "The year {{libelle}} is still open: close it before opening a new year.",
       "sessionsNonVerrouillees": "All sessions must be locked.",
       "cibleNonVide": "The year {{libelle}} already has a curriculum: duplication is only for a year without programmes.",
-      "memeAnnee": "Choose another year as the source."
+      "memeAnnee": "Choose another year as the source.",
+      "debutHorsLibelle": "The year starts during the first year of its label (2028 for 2028-2029).",
+      "finHorsLibelle": "The year ends during the second year of its label (2029 for 2028-2029).",
+      "chevauchement": "These dates overlap those of the year {{libelle}}."
     },
     "enseignant": {
       "code": "The identifier must look like ENS-0142.",
@@ -240,7 +249,9 @@
       "choixSansCompose": "Profiles can only be chosen for a composite profile: “{{profil}}” is not one.",
       "choixHorsCompose": "The profile “{{choisi}}” is not part of the composite profile “{{profil}}” ({{membres}}).",
       "motifDoyenRequis": "The profile “{{profil}}” was assigned despite an incompatibility: the Dean's reason is required to approve it (at least 10 characters).",
-      "refusPropre": "You cannot refuse a profile assigned to yourself."
+      "refusPropre": "You cannot refuse a profile assigned to yourself.",
+      "profilRequis": "Tick at least one role: without a role, the person could not sign in.",
+      "sansProfilActif": "This account has no role currently valid. Please contact the administrator."
     },
     "etablissement": {
       "ligneVide": "A line cannot be empty: delete it.",
@@ -478,7 +489,8 @@
       "referenceMatiere": "Choose a subject of the year of the session.",
       "referenceUe": "Choose a course unit of the year of the session.",
       "referenceFormation": "Choose a programme of the year of the session.",
-      "elementsDejaDeposes": "The signed deliberation documents of this session are already uploaded."
+      "elementsDejaDeposes": "The signed deliberation documents of this session are already uploaded.",
+      "creditsSuperieursAnnee": "The credits granted cannot exceed the year's total for the programme ({{total}} credits)."
     },
     "jurys": {
       "motifRequis": "Give the reason for this list (at least 10 characters).",
@@ -1215,7 +1227,8 @@
       "etape": "Step {{rang}} of {{total}}:",
       "ouvrir": "Open",
       "resultatsCourt": "Results",
-      "cycleNormale": "The steps of a normal session"
+      "cycleNormale": "The steps of a normal session",
+      "demandeEnAttente": "Publication request pending"
     },
     "nouvelleSession": {
       "titre": "New session",
@@ -1438,6 +1451,12 @@
       "etape": "Step {{rang}} of {{total}}: “{{etat}}”.",
       "suivante": "Next step: “{{etat}}”.",
       "derniere": "The session has gone through its whole cycle."
+    },
+    "publication": {
+      "refus": {
+        "titre": "Last publication request refused",
+        "texte": "Refused on {{date}} by {{par}}. Reason: {{motif}}"
+      }
     }
   },
   "e14": {
@@ -2035,7 +2054,8 @@
       "identifiants": "Incorrect username or password.",
       "bloque": "Account temporarily locked after several attempts. Try again in a few minutes.",
       "bloqueJusqua": "Account temporarily locked after several attempts. Try again after {{heure}}.",
-      "inactif": "This account is deactivated. Please contact the administrator."
+      "inactif": "This account is deactivated. Please contact the administrator.",
+      "sansProfil": "This account has no role currently valid. Please contact the administrator."
     },
     "motDePasseObligatoire": {
       "titre": "Choose your password",
@@ -2123,7 +2143,11 @@
       "CORRECTIONS_A_VALIDER_one": "identity correction to validate",
       "CORRECTIONS_A_VALIDER_other": "identity corrections to validate",
       "DEMANDES_CORRECTION_one": "pending correction request",
-      "DEMANDES_CORRECTION_other": "pending correction requests"
+      "DEMANDES_CORRECTION_other": "pending correction requests",
+      "SECOURS_A_VALIDER_one": "emergency record to validate",
+      "SECOURS_A_VALIDER_other": "emergency records to validate",
+      "PUBLICATIONS_A_DECIDER_one": "request to publish results",
+      "PUBLICATIONS_A_DECIDER_other": "requests to publish results"
     },
     "indicateurs": {
       "titre": "Key figures",
@@ -2801,7 +2825,8 @@
     },
     "badges": {
       "secours": "Emergency entry – to confirm",
-      "bloque": "Student ID blocked"
+      "bloque": "Student ID blocked",
+      "secoursValide": "Emergency – validated, awaiting import"
     },
     "paiement": {
       "aJour": "Up to date",
@@ -3030,17 +3055,18 @@
       "succes": "{{nom}} ({{matricule}}) saved as an emergency entry: the head of examinations must now validate the record.",
       "bandeau": "Emergency entry: it is validated by the head of examinations, never by its author. It will be confirmed when the import from the former application contains this student ID.",
       "valider": "Validate the emergency entry",
-      "valide": "Emergency entry validated."
+      "valide": "Emergency entry validated.",
+      "bandeauValide": "Emergency entry validated by the head of examinations, awaiting the import: it will be confirmed when the import from the former application contains this student ID."
     },
     "validation": {
       "matriculeFormat": "Invalid student ID: 2 digits, EM, 4 digits, 1 letter (e.g. 24EM0215C).",
       "courriel": "Invalid email address.",
       "invalide": "Required or invalid value."
     },
-    "sousTitre_one": "{{n}} student registered in {{annee}}. Click a row to open the record.",
-    "sousTitre_other": "{{n}} students registered in {{annee}}. Click a row to open the record.",
-    "sousTitreFiltre_one": "{{n}} student found in {{annee}}. Click a row to open the record.",
-    "sousTitreFiltre_other": "{{n}} students found in {{annee}}. Click a row to open the record.",
+    "sousTitre_one": "{{n}} student, {{inscrits}} of them registered in {{annee}}. Click a row to open the record.",
+    "sousTitre_other": "{{n}} students, {{inscrits}} of them registered in {{annee}}. Click a row to open the record.",
+    "sousTitreFiltre_one": "{{n}} student found, {{inscrits}} of them registered in {{annee}}. Click a row to open the record.",
+    "sousTitreFiltre_other": "{{n}} students found, {{inscrits}} of them registered in {{annee}}. Click a row to open the record.",
     "autorisations": {
       "titre": "Exam authorisations",
       "aide": "Current year, computed from the recorded payments and the validated moratoria.",
@@ -3289,7 +3315,17 @@
       "redoublements": "The maximum number of repeated years is exceeded: the registration will be recorded, but the head of the faculty must approve it. The student will not sit exams before that approval.",
       "programme": "Programme of the year to be generated by the student records officer, then validated by the head of examinations (\"Academic path\" screen).",
       "bouton": "Register",
-      "succes": "Registration for {{annee}} recorded."
+      "succes": "Registration for {{annee}} recorded.",
+      "rappel": {
+        "titre": "Year {{annee}}",
+        "formation": "Registered in {{formation}} ({{statut}}).",
+        "credits": "Credits earned: {{acquis}} out of {{total}}.",
+        "sansBilan": "No yearly result calculated.",
+        "decisionJury": "Result changed by a jury decision.",
+        "listeAdmis": "On a list of admitted students signed by the jury.",
+        "horsListeAdmis": "Not on the lists of admitted students signed by the jury.",
+        "aucune": "No earlier registration in the application."
+      }
     },
     "erreurs": {
       "montantEntier": "Enter a whole amount in FCFA, without decimals.",
@@ -3312,6 +3348,17 @@
       "cadre": "Preview: {{document}}",
       "titreRecu": "Receipt no. {{numero}} · {{nom}}",
       "titreDocument": "{{document}} · {{nom}}"
+    },
+    "annulations": {
+      "titre": "Receipt cancellation requests to process",
+      "vide": "No cancellation request pending.",
+      "recu": "Receipt",
+      "etudiant": "Student",
+      "montant": "Amount",
+      "demande": "Request",
+      "motif": "Reason",
+      "par": "On {{date}} by {{par}}",
+      "ouvrir": "Open receipt no. {{recu}}"
     }
   },
   "e08": {
@@ -5992,7 +6039,11 @@
     "notesValidees": "Exam {{matiere}}: the marks are validated, the check of the marks is waiting for you.",
     "saisieRenvoyee": "Exam {{matiere}}: your entry is sent back to you by the exams officer. Reason: {{motif}}",
     "autreRenvoye": "Exam {{matiere}}: the other entry is sent back for correction (reason: {{motif}}). Your validation is kept.",
-    "anonymatLeve": "Exam {{matiere}}: anonymity is lifted, the entry is closed."
+    "anonymatLeve": "Exam {{matiere}}: anonymity is lifted, the entry is closed.",
+    "publicationDemandee": "Regular session of semester {{semestre}}: you are asked to publish the results. Reason: {{motif}}",
+    "publicationDemandeeRattrapage": "Resit of semester {{semestre}}: you are asked to publish the results. Reason: {{motif}}",
+    "publicationRefusee": "Regular session of semester {{semestre}}: your publication request is refused. Reason: {{motif}}",
+    "publicationRefuseeRattrapage": "Resit of semester {{semestre}}: your publication request is refused. Reason: {{motif}}"
   },
   "schemaCircuit": {
     "titre": "Help: the circuit of an exam",

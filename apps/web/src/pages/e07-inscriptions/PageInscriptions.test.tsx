@@ -530,3 +530,63 @@ describe('É-07 Inscriptions et paiements', { timeout: 60_000 }, () => {
     });
   });
 });
+
+describe('É-07 recette du 28/12/2026 (5.7-a, 8.9-a)', { timeout: 60_000 }, () => {
+  it('« À faire » of the dean: the pending cancellations are listed; a line opens the receipt to decide', async () => {
+    render(
+      { 'F-13': 'V' },
+      {
+        'GET /paiements/annulations': [
+          {
+            paiement: paiement(2, { montant: 10000, annulationEnAttente: true, motifAnnulation: 'Erreur de banque' }),
+            inscriptionId: I1,
+            matricule: '25EM0098A',
+            noms: 'ABENA',
+            prenoms: 'Jean',
+            formation: 'L2 SEG',
+            demandeLe: '2026-12-20T09:00:00.000Z',
+            demandeParNom: 'NGONO Alice',
+          },
+        ],
+      },
+      '/inscriptions?annulation=EN_ATTENTE',
+    );
+    expect(await screen.findByRole('heading', { name: "Demandes d'annulation de reçu à traiter" })).toBeInTheDocument();
+    const ligne = screen.getByRole('row', { name: 'Ouvrir le reçu n° REC-2026-01482' });
+    expect(within(ligne).getByText('Erreur de banque')).toBeInTheDocument();
+    expect(within(ligne).getByText(/NGONO Alice/)).toBeInTheDocument();
+    fireEvent.click(ligne);
+    expect(await dialogue('Reçu n° REC-2026-01482')).toBeInTheDocument();
+  });
+
+  it('no pending cancellation: says so', async () => {
+    render({ 'F-13': 'V' }, { 'GET /paiements/annulations': [] }, '/inscriptions?annulation=EN_ATTENTE');
+    expect(await screen.findByText("Aucune demande d'annulation en attente.")).toBeInTheDocument();
+  });
+
+  it('registration dialog: reminder of last year (credits, jury list) and of the arrears, before saving', async () => {
+    render(
+      { 'F-11': 'E' },
+      {
+        [`GET /inscriptions/rappel/${id(20)}`]: {
+          precedente: {
+            annee: '2025-2026',
+            formation: 'L2 SEG',
+            statut: 'NOUVEAU',
+            creditsAcquis: 0,
+            creditsTotal: 60,
+            decisionJury: false,
+            listeAdmis: false,
+          },
+          arrieres: 50000,
+        },
+      },
+      `/inscriptions?inscrire=${id(20)}`,
+    );
+    expect(await screen.findByText('Année 2025-2026')).toBeInTheDocument();
+    expect(screen.getByText('Inscrit en L2 SEG (Nouveau).')).toBeInTheDocument();
+    expect(screen.getByText('Crédits obtenus : 0 sur 60.')).toBeInTheDocument();
+    expect(screen.getByText("Absent des listes d'admis signées par le jury.")).toBeInTheDocument();
+    expect(screen.getByText(/Cet étudiant a un arriéré de 50\s000\sFCFA/)).toBeInTheDocument();
+  });
+});

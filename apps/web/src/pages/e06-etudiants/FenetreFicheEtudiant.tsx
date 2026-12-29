@@ -12,7 +12,7 @@ import { notifySuccess } from '../../components/notifications';
 import { useDroits } from '../../droits/useDroits';
 import classes from './e06.module.css';
 import { EnteteFiche } from './EnteteFiche';
-import { inscriptionCourante, secoursAConfirmer } from './libelles';
+import { inscriptionCourante, secoursAConfirmer, secoursValideEnAttente } from './libelles';
 import { OngletAutorisations } from './OngletAutorisations';
 import { OngletCoordonnees } from './OngletCoordonnees';
 import { OngletDocuments } from './OngletDocuments';
@@ -149,7 +149,11 @@ export function FenetreFicheEtudiant({ id, onClose, anneeLibelle, navigation }: 
       {isLoading && <Loading />}
       {etudiant && (
         <div className={classes.fiche}>
-          {secoursAConfirmer(etudiant) && <Banner tone="warning">{t('e06.secours.bandeau')}</Banner>}
+          {secoursValideEnAttente(etudiant) ? (
+            <Banner tone="info">{t('e06.secours.bandeauValide')}</Banner>
+          ) : (
+            secoursAConfirmer(etudiant) && <Banner tone="warning">{t('e06.secours.bandeau')}</Banner>
+          )}
           <EnteteFiche etudiant={etudiant} inscription={inscriptionCourante(etudiant.inscriptions, anneeLibelle)} />
           <div className={classes.onglets}>
             <div className={classes.ongletsListe} role="tablist" aria-label={t('e06.fiche.onglets')}>

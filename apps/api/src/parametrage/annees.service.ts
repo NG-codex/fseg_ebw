@@ -108,6 +108,12 @@ export class AnneesService {
   async creer(d: AnneeCreation): Promise<Annee> {
     if (await this.prisma.client.anneeAcademique.findUnique({ where: { libelle: d.libelle } }))
       throw erreurs.doublon('libelle', 'erreurs.annee.existante', { libelle: d.libelle });
+    // Deux années ne se chevauchent pas (point 8.6-a) : début avant la fin de l'autre et fin après son début.
+    const chevauchee = await this.prisma.client.anneeAcademique.findFirst({
+      where: { dateDebut: { lte: d.dateFin }, dateFin: { gte: d.dateDebut } },
+      orderBy: { dateDebut: 'asc' },
+    });
+    if (chevauchee) throw erreurs.doublon('dateDebut', 'erreurs.annee.chevauchement', { libelle: chevauchee.libelle });
     const id = await this.prisma.client.$transaction(async (tx) => {
       const a = await tx.anneeAcademique.create({ data: { ...d, statut: 'EN_PREPARATION' } });
       await this.audit.ecrire(tx, {

@@ -102,7 +102,7 @@ export class AuthService implements OnModuleInit {
         utilisateurId: u.id,
         motif: u.statut !== 'ACTIF' ? `COMPTE_${u.statut}` : 'AUCUN_PROFIL_ACTIF',
       });
-      throw erreurs.compteInactif();
+      throw u.statut !== 'ACTIF' ? erreurs.compteInactif() : erreurs.compteSansProfil();
     }
     const jeton = await db.$transaction(async (tx) => {
       await tx.utilisateur.update({

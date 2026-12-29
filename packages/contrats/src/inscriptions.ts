@@ -299,3 +299,37 @@ export const SituationFinanciereSchema = z.object({
   ), // résultats retenus non levés (RG-30)
 });
 export type SituationFinanciere = z.infer<typeof SituationFinanciereSchema>;
+
+// GET /paiements/annulations (F-13 V) : reçus dont l'annulation attend la décision du responsable de la faculté,
+// les plus anciennes demandes d'abord (É-07, lien « À faire » du tableau de bord, point 5.7-a).
+export const AnnulationEnAttenteSchema = z.object({
+  paiement: PaiementSchema,
+  inscriptionId: z.string(),
+  matricule: z.string(),
+  noms: z.string(),
+  prenoms: z.string(),
+  formation: z.string(), // « L1 ECO »
+  demandeLe: z.string(),
+  demandeParNom: z.string().nullable(),
+});
+export type AnnulationEnAttente = z.infer<typeof AnnulationEnAttenteSchema>;
+
+// GET /inscriptions/rappel/{etudiantId} (F-11 E) : rappel affiché dans la fenêtre d'inscription avant
+// l'enregistrement (point 8.9-a) : dernière inscription antérieure à l'année ouverte (formation, statut), bilan
+// de l'année tel que le dernier calcul l'a rangé (crédits, décision du jury), présence sur une liste d'admis signée
+// d'un jury de synthèse de cette année, et arriérés (RG-42). Simple rappel : l'inscription reste libre.
+export const RappelReinscriptionSchema = z.object({
+  precedente: z
+    .object({
+      annee: z.string(),
+      formation: z.string(),
+      statut: z.string(),
+      creditsAcquis: z.number().nullable(), // null : aucun bilan annuel calculé
+      creditsTotal: z.number().nullable(),
+      decisionJury: z.boolean(), // le bilan de l'année porte une décision du jury
+      listeAdmis: z.boolean(), // présent sur une liste d'admis signée d'un jury de cette année
+    })
+    .nullable(),
+  arrieres: z.number().int(), // FCFA restant dus sur les années précédentes (0 si non reportés)
+});
+export type RappelReinscription = z.infer<typeof RappelReinscriptionSchema>;

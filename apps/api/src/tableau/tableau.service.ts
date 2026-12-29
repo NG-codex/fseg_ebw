@@ -371,6 +371,18 @@ export class TableauService {
         filtres: { acquis: 'A_VALIDER' },
         calculer: () => nombre(db.acquis.count({ where: { origine: 'HISTORIQUE', valideParId: null, annule: false } })),
       },
+      // Saisies de secours à valider (F-08 bis V, point 10.8-b) : celles d'un autre compte (quatre yeux) ne se
+      // distinguent qu'au journal ; la carte les compte toutes, la validation refuse celles du compte lui-même.
+      {
+        code: 'SECOURS_A_VALIDER',
+        droits: [['F-08bis', 'V']],
+        ecran: 'E-06',
+        filtres: { secours: 'A_VALIDER' },
+        calculer: () =>
+          nombre(
+            db.etudiant.count({ where: { origine: 'SECOURS', secoursValideParId: null, confirmeParImport: false } }),
+          ),
+      },
       // ── Jury (SJ)
       {
         code: 'SESSIONS_PV_PROVISOIRE',
@@ -455,6 +467,21 @@ export class TableauService {
         ecran: 'E-24',
         filtres: { statut: 'DEMANDEE' },
         calculer: () => nombre(db.correctionIdentite.count({ where: { statut: 'DEMANDEE' } })),
+      },
+      // Demandes de publication en attente de la décision du responsable de la faculté (F-40 V, point 6.36-b), hors
+      // les siennes (quatre yeux) : la liste des sessions de l'année porte le repère « Demande en attente ».
+      {
+        code: 'PUBLICATIONS_A_DECIDER',
+        droits: [['F-40', 'V']],
+        ecran: 'E-13',
+        filtres: filtresAnnee,
+        calculer: pourAnnee(() =>
+          nombre(
+            db.demandePublication.count({
+              where: { statut: 'EN_ATTENTE', session: { anneeId }, demandeParId: { not: u.id } },
+            }),
+          ),
+        ),
       },
       // ── Demandes de correction (RG-57) : droits de traitement de la section demandes_correction de
       // habilitations.yaml ; seules comptent les demandes des objets que le compte traite, hors les siennes.

@@ -56,6 +56,9 @@ export const erreurs = {
   nonAuthentifie: () => new ErreurApi(401, 'NON_AUTHENTIFIE'),
   identifiantsInvalides: () => new ErreurApi(401, 'IDENTIFIANTS_INVALIDES'),
   compteInactif: () => new ErreurApi(403, 'COMPTE_INACTIF'),
+  // Compte actif sans profil en cours de validité (UC-09, point 10.1-a) : même code, message qui dit pourquoi.
+  compteSansProfil: () =>
+    new ErreurApi(403, 'COMPTE_INACTIF', { cle: 'erreurs.compte.sansProfilActif', params: { raison: 'AUCUN_PROFIL' } }),
   droitInsuffisant: (params?: Record<string, unknown>) => new ErreurApi(403, 'DROIT_INSUFFISANT', { params }),
   introuvable: (params?: Record<string, unknown>) => new ErreurApi(404, 'INTROUVABLE', { params }),
   versionPerimee: () => new ErreurApi(409, 'VERSION_PERIMEE'),

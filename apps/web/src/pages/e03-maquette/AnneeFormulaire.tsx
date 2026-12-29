@@ -61,6 +61,7 @@ export function AnneeFormulaire({ opened, onClose, derniere, onSaved }: Props) {
       onSubmit={submit}
       submitting={creer.isPending}
       error={creer.error}
+      form={form}
     >
       <TextInput
         label={t('e03.annees.champs.libelle')}

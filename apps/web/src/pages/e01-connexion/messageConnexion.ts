@@ -15,7 +15,8 @@ export function messageConnexion(error: unknown, t: TFunction): string {
         ? t('e01.erreurs.bloqueJusqua', { heure: formatTime(date) })
         : t('e01.erreurs.bloque');
     }
-    if (error.code === 'COMPTE_INACTIF') return t('e01.erreurs.inactif');
+    if (error.code === 'COMPTE_INACTIF')
+      return t(error.params?.raison === 'AUCUN_PROFIL' ? 'e01.erreurs.sansProfil' : 'e01.erreurs.inactif');
     if (error.status === 401) return t('e01.erreurs.identifiants');
   }
   return errorMessage(error);

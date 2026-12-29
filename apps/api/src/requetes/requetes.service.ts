@@ -92,6 +92,18 @@ export class RequetesService {
       if (limite && Date.now() > limite.getTime())
         throw erreurs.regleMetier('erreurs.requete.horsDelai', { date: jjMmAaaa(limite) });
       const numero = await this.numero(tx);
+      // Une seule requête ouverte (reçue ou en cours) par étudiant, session et matière (point 6.42-a) : sous le verrou
+      // de la numérotation, deux enregistrements simultanés ne passent pas tous les deux.
+      const ouverte = await tx.requete.findFirst({
+        where: {
+          inscriptionId: d.inscriptionId,
+          sessionId: d.sessionId,
+          matiereId: d.matiereId,
+          statut: { in: ['RECUE', 'EN_COURS'] },
+        },
+        select: { numero: true },
+      });
+      if (ouverte) throw erreurs.doublon('matiereId', 'erreurs.requete.dejaOuverte', { numero: ouverte.numero ?? '' });
       const r = await tx.requete.create({
         data: {
           numero,

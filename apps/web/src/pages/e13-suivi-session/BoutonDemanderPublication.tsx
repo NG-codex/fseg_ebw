@@ -28,7 +28,11 @@ export function BoutonDemanderPublication({ session, apercu, className }: Props)
       className={className}
       titre={t('e13.confirmations.demanderPublication.titre')}
       consequences={
-        <ResumePublication consequences={t('e13.confirmations.demanderPublication.consequences')} apercu={apercu} />
+        <ResumePublication
+          consequences={t('e13.confirmations.demanderPublication.consequences')}
+          apercu={apercu}
+          avecRefus
+        />
       }
       boutonConfirmation={t('e13.confirmations.demanderPublication.bouton')}
       succes={t('e13.confirmations.demanderPublication.succes')}

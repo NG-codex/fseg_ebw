@@ -314,6 +314,22 @@ describe('É-13 Suivi de session', { timeout: 60_000 }, () => {
     );
   });
 
+  it('last refusal of the dean (6.36-a): date, author and motif on the page and in the new request', async () => {
+    const refus = {
+      ...DEMANDE,
+      statut: 'REFUSEE',
+      decisionParId: id(72),
+      decisionParNom: 'ESSOMBA Marie',
+      decisionLe: '2027-01-22T10:00:00.000Z',
+      motifDecision: 'Retenues à revoir',
+    };
+    render(session('CALCULEE'), suivi('CALCULEE'), RE, { [APERCU]: { ...apercu(null), dernierRefus: refus } });
+    expect(await screen.findByText('Dernière demande de publication refusée')).toBeInTheDocument();
+    expect(screen.getByText(/par ESSOMBA Marie\. Motif : Retenues à revoir/)).toBeInTheDocument();
+    const dialog = await ouvrir('Demander la publication', 'Demander la publication ?');
+    expect(within(dialog).getByText(/par ESSOMBA Marie\. Motif : Retenues à revoir/)).toBeInTheDocument();
+  });
+
   it('request for publication disabled while a request is pending, with its date', async () => {
     render(session('CALCULEE'), suivi('CALCULEE'), RE, { [APERCU]: apercu(DEMANDE) });
     await screen.findByRole('button', { name: 'Demander la publication' });

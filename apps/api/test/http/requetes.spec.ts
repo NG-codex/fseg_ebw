@@ -141,6 +141,19 @@ describe('É-16 requêtes', () => {
     expect(journal?.action).toBe('REQUETE_ENREGISTREE');
   });
 
+  it('une seule requête ouverte par étudiant, session et matière : la seconde est refusée (409, référence) (6.42-a)', async () => {
+    const ouverte = await db.requete.findFirstOrThrow({
+      where: { sessionId, inscriptionId: ins.A!, matiereId, statut: 'RECUE' },
+    });
+    const avant = await db.requete.count({ where: { sessionId } });
+    const r = await nouvelle().expect(409);
+    expect(r.body).toMatchObject({ code: 'DOUBLON', champ: 'matiereId', params: { numero: ouverte.numero } });
+    expect(r.body.message).toContain(ouverte.numero);
+    expect(await db.requete.count({ where: { sessionId } })).toBe(avant);
+    // Une autre matière du même étudiant reste possible.
+    await post('/requetes', 'gs', { inscriptionId: ins.A, sessionId, matiereId: autreMatiereId, motif }).expect(201);
+  });
+
   it('refusée après la date limite de la session (422, date dans le message)', async () => {
     await db.session.update({ where: { id: sessionId }, data: { dateLimiteRequetes: new Date('2020-01-02') } });
     const r = await nouvelle().expect(422);
@@ -157,7 +170,10 @@ describe('É-16 requêtes', () => {
   });
 
   it('F-38 : traitement motivé par le responsable des examens, version vérifiée, journal ; fondée sans note', async () => {
-    const id = (await nouvelle().expect(201)).body.id;
+    // La requête ouverte de l'étudiant A sur la matière (enregistrée plus haut) : une seconde serait refusée.
+    const { id } = await db.requete.findFirstOrThrow({
+      where: { sessionId, inscriptionId: ins.A!, matiereId, statut: 'RECUE' },
+    });
     await traiter(id, 'gs', { version: 1, decision: 'NON_FONDEE', motif }).expect(403);
     await traiter(id, 'rf', { version: 1, decision: 'NON_FONDEE', motif }).expect(403);
     await traiter(id, 're', { version: 1, decision: 'FONDEE' }).expect(400);

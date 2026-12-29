@@ -13,6 +13,7 @@ import { ModalError } from '../../components/ModalError';
 import { notifySuccess } from '../../components/notifications';
 import { useAnnee } from '../../context/annee';
 import { nomComplet } from './libelles';
+import { RappelReinscription } from './RappelReinscription';
 
 type Props = { etudiantId: string; onClose: () => void; onSaved: (inscriptionId: string) => void };
 
@@ -23,7 +24,8 @@ const STATUTS: readonly Statut[] = ['NOUVEAU', 'REDOUBLANT', 'PASSAGE_CONDITIONN
 
 /**
  * "Inscrire pour <année>" (É-07, F-11 E): formation of the open year and status, chosen by the agent (the server
- * does not propose them yet); a repeater or a conditional pass has a programme to generate and validate (É-22).
+ * does not propose them), with a reminder of last year and of the arrears before saving (8.9-a); a repeater or a
+ * conditional pass has a programme to generate and validate (É-22).
  */
 export function FenetreInscription({ etudiantId, onClose, onSaved }: Props) {
   const { t } = useTranslation();
@@ -71,6 +73,7 @@ export function FenetreInscription({ etudiantId, onClose, onSaved }: Props) {
       ) : (
         <>
           <ModalError error={etudiant.error} />
+          <RappelReinscription etudiantId={etudiantId} />
           <Select
             label={t('e07.inscription.formation')}
             withAsterisk

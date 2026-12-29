@@ -8,7 +8,8 @@
       "horsDelai": "Le délai des requêtes de cette session a expiré le {{date}}.",
       "autreAnnee": "L'inscription choisie n'appartient pas à l'année de la session.",
       "sansCopie": "Aucune copie de l'étudiant n'est enregistrée pour cette matière dans cette session : sa note ne peut pas être corrigée par cette requête.",
-      "noteInchangee": "La note proposée est identique à la note d'examen actuelle de l'étudiant."
+      "noteInchangee": "La note proposée est identique à la note d'examen actuelle de l'étudiant.",
+      "dejaOuverte": "La requête {{numero}} de cet étudiant sur cette matière et cette session est encore à traiter : complétez-la plutôt que d'en enregistrer une seconde."
     },
     "jeuRegles": {
       "decimalInvalide": "Saisissez un nombre positif avec au plus deux décimales.",
@@ -96,7 +97,8 @@
       "demandeExistante": "Cet étudiant a déjà une demande en cours ou un moratoire actif pour cette session.",
       "echeancePassee": "L'échéance de ce moratoire est passée : il ne peut plus être validé. Refusez-le, puis enregistrez une nouvelle demande.",
       "pieceJointeFormat": "Le fichier doit être un PDF ou une image (PNG ou JPEG).",
-      "pieceJointeFermee": "Cette demande est close (refusée, annulée, expirée ou régularisée) : on n'y joint plus de pièce."
+      "pieceJointeFermee": "Cette demande est close (refusée, annulée, expirée ou régularisée) : on n'y joint plus de pièce.",
+      "montantSuperieurDroits": "Le montant à atteindre ne peut pas dépasser les droits universitaires de l'année ({{total}} FCFA)."
     },
     "autorisations": {
       "sansJeuRegles": "Aucun jeu de règles validé pour cette année : les seuils ne sont pas définis.",
@@ -174,7 +176,11 @@
       "email": "Adresse de courriel invalide.",
       "matriculeFormat": "Le matricule doit avoir la forme 26EM0001A.",
       "matriculeExistant": "Le matricule {{matricule}} existe déjà.",
-      "formationFermee": "Cette formation n'appartient pas à une année ouverte."
+      "formationFermee": "Cette formation n'appartient pas à une année ouverte.",
+      "naissanceRecente": "La date de naissance doit être antérieure d'au moins 14 ans à la date du jour.",
+      "anneeBac": "L'année du baccalauréat doit être une année à quatre chiffres, à partir de 1950.",
+      "anneeBacFuture": "L'année du baccalauréat ne peut pas être postérieure à l'année en cours.",
+      "anneeBacAvantNaissance": "L'année du baccalauréat ne peut pas précéder l'année de naissance."
     },
     "maquette": {
       "credits": "Les crédits doivent être supérieurs à 0, avec au plus deux décimales.",
@@ -204,7 +210,10 @@
       "autreOuverte": "L'année {{libelle}} est encore ouverte : clôturez-la avant d'ouvrir une nouvelle année.",
       "sessionsNonVerrouillees": "Toutes les sessions doivent être verrouillées.",
       "cibleNonVide": "L'année {{libelle}} a déjà une maquette : la duplication est réservée à une année sans formation.",
-      "memeAnnee": "Choisissez une autre année comme source."
+      "memeAnnee": "Choisissez une autre année comme source.",
+      "debutHorsLibelle": "L'année commence pendant la première année de son libellé (2028 pour 2028-2029).",
+      "finHorsLibelle": "L'année finit pendant la seconde année de son libellé (2029 pour 2028-2029).",
+      "chevauchement": "Ces dates chevauchent celles de l'année {{libelle}}."
     },
     "enseignant": {
       "code": "L'identifiant doit avoir la forme ENS-0142.",
@@ -240,7 +249,9 @@
       "choixSansCompose": "Le choix des profils n'est possible qu'avec un profil composé : « {{profil}} » n'en est pas un.",
       "choixHorsCompose": "Le profil « {{choisi}} » ne fait pas partie du profil composé « {{profil}} » ({{membres}}).",
       "motifDoyenRequis": "Le profil « {{profil}} » a été attribué malgré une incompatibilité : pour le valider, le motif du Doyen est obligatoire (10 caractères au moins).",
-      "refusPropre": "Vous ne pouvez pas refuser un profil qui vous est attribué."
+      "refusPropre": "Vous ne pouvez pas refuser un profil qui vous est attribué.",
+      "profilRequis": "Cochez au moins un profil : sans profil, la personne ne pourrait pas se connecter.",
+      "sansProfilActif": "Ce compte n'a aucun profil en cours de validité. Adressez-vous à l'administrateur."
     },
     "etablissement": {
       "ligneVide": "Une ligne ne peut pas être vide : supprimez-la.",
@@ -478,7 +489,8 @@
       "referenceMatiere": "Choisissez une matière de l'année de la session.",
       "referenceUe": "Choisissez une UE de l'année de la session.",
       "referenceFormation": "Choisissez une formation de l'année de la session.",
-      "elementsDejaDeposes": "Les éléments de délibération signés de cette session sont déjà déposés."
+      "elementsDejaDeposes": "Les éléments de délibération signés de cette session sont déjà déposés.",
+      "creditsSuperieursAnnee": "Les crédits accordés ne peuvent pas dépasser le total de l'année de la formation ({{total}} crédits)."
     },
     "jurys": {
       "motifRequis": "Indiquez le motif de cette liste (au moins 10 caractères).",
@@ -1215,7 +1227,8 @@
       "etape": "Étape {{rang}} sur {{total}} :",
       "ouvrir": "Ouvrir",
       "resultatsCourt": "Résultats",
-      "cycleNormale": "Les étapes d'une session normale"
+      "cycleNormale": "Les étapes d'une session normale",
+      "demandeEnAttente": "Demande de publication en attente"
     },
     "nouvelleSession": {
       "titre": "Nouvelle session",
@@ -1438,6 +1451,12 @@
       "etape": "Étape {{rang}} sur {{total}} : « {{etat}} ».",
       "suivante": "Prochaine étape : « {{etat}} ».",
       "derniere": "La session a parcouru tout son cycle."
+    },
+    "publication": {
+      "refus": {
+        "titre": "Dernière demande de publication refusée",
+        "texte": "Refusée le {{date}} par {{par}}. Motif : {{motif}}"
+      }
     }
   },
   "e14": {
@@ -2035,7 +2054,8 @@
       "identifiants": "Identifiant ou mot de passe incorrect.",
       "bloque": "Compte temporairement bloqué après plusieurs essais. Réessayez dans quelques minutes.",
       "bloqueJusqua": "Compte temporairement bloqué après plusieurs essais. Réessayez après {{heure}}.",
-      "inactif": "Ce compte est désactivé. Contactez l'administrateur."
+      "inactif": "Ce compte est désactivé. Contactez l'administrateur.",
+      "sansProfil": "Ce compte n'a aucun profil en cours de validité. Contactez l'administrateur."
     },
     "motDePasseObligatoire": {
       "titre": "Choisissez votre mot de passe",
@@ -2123,7 +2143,11 @@
       "CORRECTIONS_A_VALIDER_one": "correction d'identité à valider",
       "CORRECTIONS_A_VALIDER_other": "corrections d'identité à valider",
       "DEMANDES_CORRECTION_one": "demande de correction en attente",
-      "DEMANDES_CORRECTION_other": "demandes de correction en attente"
+      "DEMANDES_CORRECTION_other": "demandes de correction en attente",
+      "SECOURS_A_VALIDER_one": "fiche de secours à valider",
+      "SECOURS_A_VALIDER_other": "fiches de secours à valider",
+      "PUBLICATIONS_A_DECIDER_one": "demande de publication des résultats",
+      "PUBLICATIONS_A_DECIDER_other": "demandes de publication des résultats"
     },
     "indicateurs": {
       "titre": "Indicateurs clés",
@@ -2801,7 +2825,8 @@
     },
     "badges": {
       "secours": "Secours – à confirmer",
-      "bloque": "Matricule bloqué"
+      "bloque": "Matricule bloqué",
+      "secoursValide": "Secours – validée, en attente de l'import"
     },
     "paiement": {
       "aJour": "À jour",
@@ -3030,17 +3055,18 @@
       "succes": "{{nom}} ({{matricule}}) enregistré en saisie de secours : le responsable des examens doit maintenant valider la fiche.",
       "bandeau": "Saisie de secours : sa validation revient au responsable des examens, jamais à son auteur. Elle sera confirmée quand l'import depuis l'ancienne application contiendra ce matricule.",
       "valider": "Valider la saisie de secours",
-      "valide": "Saisie de secours validée."
+      "valide": "Saisie de secours validée.",
+      "bandeauValide": "Saisie de secours validée par le responsable des examens, en attente de l'import : elle sera confirmée quand l'import depuis l'ancienne application contiendra ce matricule."
     },
     "validation": {
       "matriculeFormat": "Matricule invalide : 2 chiffres, EM, 4 chiffres, 1 lettre (ex. 24EM0215C).",
       "courriel": "Adresse électronique invalide.",
       "invalide": "Valeur obligatoire ou invalide."
     },
-    "sousTitre_one": "{{n}} étudiant inscrit en {{annee}}. Cliquez sur une ligne pour ouvrir la fiche.",
-    "sousTitre_other": "{{n}} étudiants inscrits en {{annee}}. Cliquez sur une ligne pour ouvrir la fiche.",
-    "sousTitreFiltre_one": "{{n}} étudiant trouvé en {{annee}}. Cliquez sur une ligne pour ouvrir la fiche.",
-    "sousTitreFiltre_other": "{{n}} étudiants trouvés en {{annee}}. Cliquez sur une ligne pour ouvrir la fiche.",
+    "sousTitre_one": "{{n}} étudiant, dont {{inscrits}} inscrit en {{annee}}. Cliquez sur une ligne pour ouvrir la fiche.",
+    "sousTitre_other": "{{n}} étudiants, dont {{inscrits}} inscrits en {{annee}}. Cliquez sur une ligne pour ouvrir la fiche.",
+    "sousTitreFiltre_one": "{{n}} étudiant trouvé, dont {{inscrits}} inscrit en {{annee}}. Cliquez sur une ligne pour ouvrir la fiche.",
+    "sousTitreFiltre_other": "{{n}} étudiants trouvés, dont {{inscrits}} inscrits en {{annee}}. Cliquez sur une ligne pour ouvrir la fiche.",
     "autorisations": {
       "titre": "Autorisations à composer",
       "aide": "Année en cours, calculées à partir des paiements enregistrés et des moratoires validés.",
@@ -3289,7 +3315,17 @@
       "redoublements": "Le nombre maximal de redoublements est dépassé : l'inscription sera enregistrée, mais le responsable de la faculté devra la valider. L'étudiant ne composera pas avant cette validation.",
       "programme": "Programme de l'année à générer par le gestionnaire de scolarité, puis à valider par le responsable des examens (écran « Parcours »).",
       "bouton": "Inscrire",
-      "succes": "Inscription pour {{annee}} enregistrée."
+      "succes": "Inscription pour {{annee}} enregistrée.",
+      "rappel": {
+        "titre": "Année {{annee}}",
+        "formation": "Inscrit en {{formation}} ({{statut}}).",
+        "credits": "Crédits obtenus : {{acquis}} sur {{total}}.",
+        "sansBilan": "Aucun bilan annuel calculé.",
+        "decisionJury": "Bilan modifié par une décision du jury.",
+        "listeAdmis": "Présent sur une liste d'admis signée par le jury.",
+        "horsListeAdmis": "Absent des listes d'admis signées par le jury.",
+        "aucune": "Aucune inscription antérieure dans l'application."
+      }
     },
     "erreurs": {
       "montantEntier": "Saisissez un montant entier en FCFA, sans décimales.",
@@ -3312,6 +3348,17 @@
       "cadre": "Aperçu : {{document}}",
       "titreRecu": "Reçu n° {{numero}} · {{nom}}",
       "titreDocument": "{{document}} · {{nom}}"
+    },
+    "annulations": {
+      "titre": "Demandes d'annulation de reçu à traiter",
+      "vide": "Aucune demande d'annulation en attente.",
+      "recu": "Reçu",
+      "etudiant": "Étudiant",
+      "montant": "Montant",
+      "demande": "Demande",
+      "motif": "Motif",
+      "par": "Le {{date}} par {{par}}",
+      "ouvrir": "Ouvrir le reçu n° {{recu}}"
     }
   },
   "e08": {
@@ -5992,7 +6039,11 @@
     "notesValidees": "Épreuve {{matiere}} : les notes sont validées, le pointage des notes vous attend.",
     "saisieRenvoyee": "Épreuve {{matiere}} : votre saisie vous est renvoyée par le responsable des examens. Motif : {{motif}}",
     "autreRenvoye": "Épreuve {{matiere}} : l'autre saisie est renvoyée en correction (motif : {{motif}}). Votre validation est conservée.",
-    "anonymatLeve": "Épreuve {{matiere}} : l'anonymat est levé, la saisie est close."
+    "anonymatLeve": "Épreuve {{matiere}} : l'anonymat est levé, la saisie est close.",
+    "publicationDemandee": "Session normale du semestre {{semestre}} : la publication des résultats vous est demandée. Motif : {{motif}}",
+    "publicationDemandeeRattrapage": "Rattrapage du semestre {{semestre}} : la publication des résultats vous est demandée. Motif : {{motif}}",
+    "publicationRefusee": "Session normale du semestre {{semestre}} : votre demande de publication est refusée. Motif : {{motif}}",
+    "publicationRefuseeRattrapage": "Rattrapage du semestre {{semestre}} : votre demande de publication est refusée. Motif : {{motif}}"
   },
   "schemaCircuit": {
     "titre": "Aide : le circuit d'une épreuve",

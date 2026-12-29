@@ -147,6 +147,8 @@ export class ComptesService {
         // Un identifiant existant, même d'un compte supprimé, n'est jamais réattribué (RG-46).
         if (await tx.utilisateur.findUnique({ where: { identifiant: d.identifiant } }))
           throw erreurs.identifiantDejaUtilise();
+        // Au moins un profil à la création (UC-09, point 10.1-a) : sans profil, le compte ne peut pas se connecter.
+        if (d.profils.length === 0) throw erreurs.regleMetier('erreurs.compte.profilRequis', undefined, 'profils');
         const u = await tx.utilisateur.create({
           data: {
             identifiant: d.identifiant,

@@ -250,6 +250,8 @@ export function erreursCompte(
   const telephone = CompteCreationSchema.shape.telephone.safeParse(vide(v.telephone));
   if (!telephone.success) erreurs.telephone = telephone.error.issues[0]?.message ?? 'erreurs.etudiant.telephone';
   const coches = selection(v);
+  // Au moins un profil à la création (10.1-a) : sans profil, la personne ne pourrait pas se connecter.
+  if (creation && coches.length === 0) erreurs.profils = 'erreurs.compte.profilRequis';
   const choix = choixDe(v);
   const lignes = lignesEnvoi(v, initiales);
   v.profils.forEach((p, i) => {

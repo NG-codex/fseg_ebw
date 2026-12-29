@@ -241,15 +241,13 @@ describe('É-01 connexion', () => {
     );
   });
 
-  it('compte sans profil actif : connexion refusée (COMPTE_INACTIF)', async () => {
+  it('compte sans profil actif : connexion refusée (COMPTE_INACTIF), message qui en donne la raison (10.1-a)', async () => {
     await preparerCompte(db, 'test.sansprofil', { profils: [] });
-    expect(
-      (
-        await http()
-          .post('/api/v1/auth/connexion')
-          .send({ identifiant: 'test.sansprofil', motDePasse: MOT_DE_PASSE_TEST })
-          .expect(403)
-      ).body.code,
-    ).toBe('COMPTE_INACTIF');
+    const r = await http()
+      .post('/api/v1/auth/connexion')
+      .send({ identifiant: 'test.sansprofil', motDePasse: MOT_DE_PASSE_TEST })
+      .expect(403);
+    expect(r.body).toMatchObject({ code: 'COMPTE_INACTIF', params: { raison: 'AUCUN_PROFIL' } });
+    expect(r.body.message).toContain('aucun profil');
   });
 });

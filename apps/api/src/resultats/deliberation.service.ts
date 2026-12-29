@@ -169,6 +169,14 @@ export class DeliberationService {
           ? await tx.ue.count({ where: { id: d.referenceId, formation: annee } })
           : await tx.formation.count({ where: { id: d.referenceId, ...annee } });
     if (trouvee === 0) throw erreurs.regleMetier(REFERENCE_INCONNUE[d.portee], undefined, 'referenceId');
+    // Crédits accordés plafonnés au total de l'année de la formation, somme des crédits de ses UE des deux semestres
+    // (maquette, RG-05) : 60 en licence. Une décision ne se supprime pas, une faute de frappe y resterait (8.0-c).
+    if (d.portee === 'CREDITS_ANNUELS') {
+      const somme = await tx.ue.aggregate({ where: { formationId: d.referenceId }, _sum: { credits: true } });
+      const total = Number(somme._sum.credits ?? 0);
+      if (d.creditsAttribues! > total)
+        throw erreurs.regleMetier('erreurs.deliberation.creditsSuperieursAnnee', { total }, 'creditsAttribues');
+    }
   }
 
   private async verifierDeliberee(s: Session): Promise<void> {

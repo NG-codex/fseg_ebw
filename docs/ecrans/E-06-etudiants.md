@@ -67,3 +67,9 @@ Pièces manquantes côté serveur :
 - schéma de la fiche dans `@fseg/contrats` ;
 - routes des blocages, des corrections d'identité par étudiant et des requêtes par étudiant ;
 - photo et lien vers le dossier de préinscription.
+
+## Recette du 28/12/2026 (points 10.8-a, 10.8-b, 10.8-c)
+
+- Saisie de secours : naissance au moins 14 ans avant la date du jour (`AGE_MINIMAL_SECOURS`, faute de frappe sinon) ; année du baccalauréat entre l'année de naissance et l'année en cours ; contrôlés par le schéma partagé, à l'écran et au serveur.
+- Une fiche de secours validée par le responsable des examens affiche « Secours – validée, en attente de l'import » et un bandeau qui le dit ; la liste accepte `secours=A_VALIDER` (lien du tableau de bord).
+- En-tête de la liste : « 15 étudiants, dont 4 inscrits en 2027-2028 » (`GET /etudiants` sert `inscrits`).

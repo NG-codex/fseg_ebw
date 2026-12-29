@@ -68,7 +68,7 @@ afterAll(async () => {
 
 function creer(
   identifiant: string,
-  profils: Record<string, unknown>[] = [],
+  profils: Record<string, unknown>[] = [{ profil: 'GS' }], // au moins un profil à la création (10.1-a)
   a: NestExpressApplication = app,
   cookie = adm,
 ) {
@@ -105,6 +105,12 @@ describe('É-20 création, consultation et modification des comptes (F-52)', () 
     await creer('A B').expect(400);
     const r = await creer(ident('a.ngono')).expect(409);
     expect(r.body).toMatchObject({ code: 'IDENTIFIANT_DEJA_UTILISE', champ: 'identifiant' });
+  });
+
+  it('compte sans aucun profil refusé (422, champ profils) : rien n’est créé (10.1-a)', async () => {
+    const r = await creer(ident('sans.profil'), []).expect(422);
+    expect(r.body).toMatchObject({ code: 'REGLE_METIER', champ: 'profils' });
+    expect(await db.utilisateur.count({ where: { identifiant: ident('sans.profil') } })).toBe(0);
   });
 
   it('profil inconnu de habilitations.yaml refusé (422)', async () => {
@@ -505,6 +511,19 @@ describe('É-20 rôles choisis de l’Agent CISI et dérogation du Doyen (F-53, 
     expect(await db.journalAudit.findFirst({ where: { objetId: osn.id, action: 'PROFIL_REFUSE' } })).toMatchObject({
       motif: MOTIF_DOYEN,
     });
+    // 10.3-a : l'historique du compte (GET /journal?compte=) montre les décisions du Doyen sur ses profils.
+    const historique = await http()
+      .get(`/api/v1/journal?compte=${compte.id}&taille=100`)
+      .set('Cookie', adm)
+      .expect(200);
+    const lignes = historique.body.elements as { action: string; objet: string; objetId: string; motif: string }[];
+    expect(lignes).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ action: 'COMPTE_CREE', objet: 'Utilisateur', objetId: compte.id }),
+        expect.objectContaining({ action: 'PROFIL_VALIDE', objetId: ose.id, motif: MOTIF_DOYEN }),
+        expect.objectContaining({ action: 'PROFIL_REFUSE', objetId: osn.id, motif: MOTIF_DOYEN }),
+      ]),
+    );
     await http()
       .post(`/api/v1/affectations-profils/${osn.id}/refuser`)
       .set('Cookie', rf)

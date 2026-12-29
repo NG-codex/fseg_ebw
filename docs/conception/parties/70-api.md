@@ -137,6 +137,8 @@ Choix : une transaction expirée ou impossible à ouvrir à temps (P2028) donne 
 | --- | --- | --- | --- |
 | POST | `/inscriptions` | Inscrire pour l'année | F-11 E |
 | GET | `/inscriptions/{id}` | Inscription et situation | F-14 L |
+| GET | `/inscriptions/rappel/{etudiantId}` | Rappel de la fenêtre d'inscription : dernière année (formation, statut, crédits, décision du jury, liste d'admis signée) et arriéré | F-11 E |
+| GET | `/paiements/annulations` | Reçus dont l'annulation attend la décision, les plus anciens d'abord | F-13 V |
 | POST | `/inscriptions/{id}/paiements` | Enregistrer un reçu ; montant exact d'une tranche, de la totalité ou des frais médicaux, sinon 422 (RG-08, RG-52) | F-12 E |
 | POST | `/paiements/{id}/annuler` | Demander l'annulation (motif) | F-13 E |
 | POST | `/paiements/{id}/valider-annulation` | Valider l'annulation | F-13 V |
@@ -203,7 +205,7 @@ Choix : une transaction expirée ou impossible à ouvrir à temps (P2028) donne 
 | GET | `/sessions/{id}/elements-deliberation`, `/sessions/{id}/elements-deliberation/fichier` | Éléments de délibération signés (référence, auteur, date, empreinte) et PDF | F-34 L |
 | POST | `/sessions/{id}/publication/demande` | Demander la publication avec un motif, version lue ; une seule demande en attente (409 `ETAT_INVALIDE` sinon) | F-40 E |
 | POST | `/sessions/{id}/publication/refus` | Refuser la demande en attente avec un motif ; la demande est close, la session inchangée | F-40 V |
-| GET | `/sessions/{id}/publication/apercu` | Nombre de retenues par motif que la publication créerait (rien n'est écrit) et demande en attente (auteur, date, motif) | F-40 L |
+| GET | `/sessions/{id}/publication/apercu` | Nombre de retenues par motif que la publication créerait (rien n'est écrit), demande en attente (auteur, date, motif) et dernière demande refusée (date, auteur, motif du refus) | F-40 L |
 | POST | `/sessions/{id}/publier` | Publier avec un motif, sur une demande en attente (409 `ETAT_INVALIDE` sinon) ; crée les retenues et clôt la demande dans la même transaction (RG-30, DA-63) | F-40 V |
 | POST | `/sessions/{id}/verrouiller` | Verrouiller ; refusé (422) tant qu'une requête de la session reste à traiter ou avant la date limite des requêtes | F-36 V |
 | POST | `/sessions/{id}/rouvrir` | Rouvrir (motif) | F-36 V |
@@ -269,7 +271,7 @@ Choix : une transaction expirée ou impossible à ouvrir à temps (P2028) donne 
 | POST | `/utilisateurs/{id}/mot-de-passe` | Réinitialiser le mot de passe (provisoire, affiché une fois) | F-52 E |
 | POST | `/utilisateurs/{id}/debloquer` | Lever un blocage après échecs de connexion | F-52 E |
 | POST | `/utilisateurs/{id}/affectations` | Affecter un profil (incompatibilités) | F-53 E |
-| GET | `/journal` | Journal d'audit filtré | F-55 L |
+| GET | `/journal` | Journal d'audit filtré ; `compte` : lignes du compte et de ses affectations de profils | F-55 L |
 | POST | `/sauvegardes` | Sauvegarde à la demande | F-56 E |
 | GET | `/sante` | Point de santé sans authentification : statut, base, stockage, traduction, version (aucune donnée métier) | — |
 | GET | `/moi` | Compte connecté : nom, profils, droits, langue, entrées du menu montrées en lecture seule (`menuLecture`, DA-79) | connecté |

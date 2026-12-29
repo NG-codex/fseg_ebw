@@ -211,6 +211,12 @@ export function FormulaireCompte({ opened, onClose, habilitations, compte, onCre
             ))}
           </Stack>
         </DatesProvider>
+        {erreur('profils') && (
+          <p role="alert" className={classes.raison}>
+            <Icon name="error" size={16} />
+            <span>{erreur('profils')}</span>
+          </p>
+        )}
         {cumuls.length > 0 && (
           <div role="alert" className={classes.avertissementCumuls}>
             <strong>

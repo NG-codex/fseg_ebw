@@ -33,7 +33,7 @@ Chaque fonction du cahier d'analyse est suivie jusqu'à ses écrans, aux règles
 | F-15 | Produire les listes d'autorisation à composer | GS E, OSE L, RE L, RF L | É-08 | RG-08, RG-09, RG-29 | 1 | TH-025 ; TR-08-01 à 05 |
 | F-61 | Créer une demande de moratoire, la valider ou la refuser | GS E, RF V, RE L | É-25 | RG-08, RG-09, RG-29, RG-30, RG-61 | 4 | TH-026 ; TR-25-01 à 04 |
 | F-62 | Suivre et lever les résultats retenus | GS L, RE L, SJ L, RF V | É-25 | RG-08, RG-09, RG-29, RG-30, RG-61 | 2 | TH-027 ; TR-25-01 à 04 |
-| F-16 | Saisir les notes de TD | OSE E, RE L, ENS E | É-09, É-30 | RG-01, RG-07, RG-31, RG-39, RG-40, RG-53, RG-57, RG-65 | 5 | TH-028 ; TR-09-01 à 07 ; TR-30-01 à 07 |
+| F-16 | Saisir les notes de TD | OSE E, RE L, ENS E | É-09, É-30 | RG-01, RG-07, RG-31, RG-39, RG-40, RG-53, RG-57, RG-65 | 6 | TH-028 ; TR-09-01 à 07 ; TR-30-01 à 07 |
 | F-17 | Importer les notes de TD depuis Excel | OSE E, RE L | É-05, É-09 | RG-01, RG-07, RG-08, RG-18, RG-19, RG-20, RG-22, RG-26, RG-29, RG-35, RG-40, RG-42, RG-52, RG-53, RG-65 | 1 | TH-029 ; TR-05-01 à 10 ; TR-09-01 à 07 |
 | F-18 | Valider les notes de TD | RE V | É-09, É-30 | RG-01, RG-07, RG-31, RG-39, RG-40, RG-53, RG-57, RG-65 | 2 | TH-030 ; TR-09-01 à 07 ; TR-30-01 à 07 |
 | F-19 | Imprimer les notes de TD | OSE E, RE L, ENS L | É-09 | RG-01, RG-07, RG-40, RG-53, RG-65 | 2 | TH-031 ; TR-09-01 à 07 |

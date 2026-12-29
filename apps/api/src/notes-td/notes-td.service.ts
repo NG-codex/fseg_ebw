@@ -240,6 +240,43 @@ export class NotesTdService {
     return this.ecrireLigne(matiereId, d, 'SAISIR_NOTE_TD');
   }
 
+  // PUT /matieres/{id}/notes-td (F-16 E) : plusieurs lignes en une transaction (bouton « Enregistrer » d'É-09,
+  // recette 6.8-a). Tout ou rien : chaque ligne garde son contrôle de version (une ligne modifiée entre-temps par un
+  // autre compte renvoie 409 VERSION_PERIMEE) ; l'erreur d'une ligne nomme son matricule.
+  async saisirLot(matiereId: string, lignes: EcritureNoteTd[]): Promise<LigneNoteTd[]> {
+    try {
+      await this.prisma.client.$transaction(
+        async (tx) => {
+          const { m, saisie } = await this.ouvrirEcriture(tx, matiereId, 'SAISIR_NOTE_TD', false);
+          await this.exiger(m, 'F-16', 'E');
+          if (saisie.valideeLe) throw matiereValidee();
+          const bornes = await this.bornes(m.ue.formation.anneeId);
+          for (const d of lignes) {
+            try {
+              await this.verifierEtudiant(tx, m, d.inscriptionId);
+              await this.ecrireNote(tx, m, saisie, bornes, d, { validee: false });
+            } catch (e) {
+              throw await this.erreurDeLigne(tx, e, d.inscriptionId);
+            }
+          }
+        },
+        { maxWait: 10_000, timeout: 120_000 },
+      );
+    } catch (e) {
+      if (estDoublon(e)) throw erreurs.versionPerimee(); // saisie simultanée de la même version
+      throw e;
+    }
+    const ids = lignes.map((d) => d.inscriptionId);
+    const db = this.prisma.client;
+    const [inscriptions, notes] = await Promise.all([
+      db.inscription.findMany({ where: { id: { in: ids } }, include: { etudiant: true, formation: FORMATION } }),
+      this.courantes(db, matiereId, ids),
+    ]);
+    const noms = await this.noms([...notes.values()].map((n) => n.auteurId));
+    const parId = new Map(inscriptions.map((i) => [i.id, i]));
+    return ids.map((id) => this.ligne(parId.get(id)!, notes.get(id), noms));
+  }
+
   // POST /matieres/{id}/notes-td/{inscriptionId}/corriger (F-18 V) : correction motivée après validation ; la
   // nouvelle version est validée, la matière reste validée et la liste est à réimprimer (RG-53).
   async corriger(matiereId: string, d: EcritureNoteTd): Promise<LigneNoteTd> {
@@ -262,6 +299,9 @@ export class NotesTdService {
           inscrits.map((i) => i.id),
         ),
       );
+      // RG-53 (décision de l'utilisateur du 29/12/2026, recette 6.10-a) : la saisie ne se termine que complète.
+      if (compteurs.manquants > 0)
+        throw erreurs.regleMetier('erreurs.notesTd.terminerManquantes', { manquants: compteurs.manquants });
       await this.majSaisie(tx, saisie, { termineeLe: new Date(), termineeParId: this.auteur() });
       await this.audit.ecrire(tx, {
         action: 'NOTES_TD_TERMINEES',
@@ -521,26 +561,40 @@ export class NotesTdService {
     return nouvelle;
   }
 
-  // Met à jour l'état de saisie (version vérifiée) ; une écriture de note efface la fin de saisie (RG-53).
+  // Met à jour l'état de saisie ; une écriture de note efface la fin de saisie (RG-53). La version de l'état de
+  // saisie n'est vérifiée que pour la fin de saisie et la validation (verrou exclusif) : une écriture de note se
+  // contente de l'incrémenter, la concurrence d'une ligne se réglant par la version de sa note. Sinon deux lignes
+  // différentes enregistrées en même temps se périmaient l'une l'autre (recette 6.8-a).
   async majSaisie(
     tx: Tx,
     s: SaisieTd,
     data: Partial<Pick<SaisieTd, 'termineeLe' | 'termineeParId' | 'valideeLe' | 'valideeParId'>>,
   ): Promise<void> {
-    const rouvre = !('termineeLe' in data) && !('valideeLe' in data) && s.termineeLe !== null;
+    if (!('termineeLe' in data) && !('valideeLe' in data)) return this.majSaisieParNote(tx, s);
     const n = await tx.saisieTd.updateMany({
       where: { id: s.id, version: s.version },
-      data: { ...data, ...(rouvre ? { termineeLe: null, termineeParId: null } : {}), version: { increment: 1 } },
+      data: { ...data, version: { increment: 1 } },
     });
     if (n.count === 0) throw erreurs.versionPerimee();
-    if (rouvre)
+    Object.assign(s, data, { version: s.version + 1 });
+  }
+
+  // Écriture d'une note : rouvre la saisie terminée (une seule fois, même si plusieurs lignes s'écrivent en même
+  // temps : la condition est relue sous le verrou de la ligne) et incrémente la version sans la vérifier.
+  private async majSaisieParNote(tx: Tx, s: SaisieTd): Promise<void> {
+    const rouverte = await tx.saisieTd.updateMany({
+      where: { id: s.id, termineeLe: { not: null } },
+      data: { termineeLe: null, termineeParId: null },
+    });
+    const maj = await tx.saisieTd.update({ where: { id: s.id }, data: { version: { increment: 1 } } });
+    if (rouverte.count > 0)
       await this.audit.ecrire(tx, {
         action: 'NOTES_TD_ROUVERTES',
         objet: 'Matiere',
         objetId: s.matiereId,
         ancienneValeur: { termineeLe: s.termineeLe },
       });
-    Object.assign(s, data, rouvre ? { termineeLe: null, termineeParId: null } : {}, { version: s.version + 1 });
+    Object.assign(s, { termineeLe: maj.termineeLe, termineeParId: maj.termineeParId, version: maj.version });
   }
 
   ligne(i: InscritTd, n: NoteTd | undefined, noms: Map<string, string>): LigneNoteTd {
@@ -601,6 +655,25 @@ export class NotesTdService {
         cle: 'erreurs.notesTd.matiereAcquise',
         params: { matricule, code: m.code },
       });
+  }
+
+  // Erreur d'une ligne d'un lot : même statut et même code, message précédé du matricule de la ligne. Une erreur de
+  // la base (transaction interrompue) repart telle quelle.
+  private async erreurDeLigne(tx: Tx, e: unknown, inscriptionId: string): Promise<unknown> {
+    if (!(e instanceof ErreurApi)) return e;
+    const i = await tx.inscription.findUnique({ where: { id: inscriptionId }, include: { etudiant: true } });
+    const langue = contexteCourant()?.langue ?? 'FR';
+    return new ErreurApi(e.statut, e.code, {
+      champ: e.options.champ,
+      cle: 'erreurs.notesTd.ligne',
+      params: {
+        ...e.options.params,
+        inscriptionId,
+        matricule: i?.etudiant.matricule ?? inscriptionId,
+        detail: traduire(e.cle, langue, e.options.params ?? {}),
+      },
+      details: e.options.details,
+    });
   }
 
   private async ligneLue(matiereId: string, inscriptionId: string): Promise<LigneNoteTd> {

@@ -6,6 +6,7 @@ import {
   ListeMatieresTdRequeteSchema,
   MatiereTdSchema,
   SaisieNoteTdSchema,
+  SaisieNotesTdLotSchema,
   VersionNoteTdSchema,
 } from './notes-td.js';
 
@@ -22,6 +23,33 @@ describe('contrats des notes de TD (É-09)', () => {
     const vide = SaisieNoteTdSchema.safeParse({ version: 0 });
     expect(vide.success).toBe(false);
     expect(vide.error?.issues[0]?.message).toBe('erreurs.notesTd.valeurRequise');
+  });
+
+  it('SaisieNotesTdLotSchema : une ligne au moins, une valeur par ligne, un étudiant une seule fois', () => {
+    const a = '00000000-0000-4000-8000-00000000000a';
+    const b = '00000000-0000-4000-8000-00000000000b';
+    const r = SaisieNotesTdLotSchema.parse({
+      lignes: [
+        { inscriptionId: a, controleContinu: '10,5', version: 0 },
+        { inscriptionId: b, presenceParticipation: null, version: 2, motif: 'Erreur de report' },
+      ],
+    });
+    expect(r.lignes[0]).toEqual({ inscriptionId: a, controleContinu: '10.5', version: 0 });
+    expect(SaisieNotesTdLotSchema.safeParse({ lignes: [] }).success).toBe(false);
+    expect(SaisieNotesTdLotSchema.safeParse({ lignes: [{ inscriptionId: a, version: 0 }] }).success).toBe(false);
+    expect(
+      SaisieNotesTdLotSchema.safeParse({ lignes: [{ inscriptionId: 'x', controleContinu: '1', version: 0 }] }).success,
+    ).toBe(false);
+    const double = SaisieNotesTdLotSchema.safeParse({
+      lignes: [
+        { inscriptionId: a, controleContinu: '1', version: 0 },
+        { inscriptionId: a, controleContinu: '2', version: 0 },
+      ],
+    });
+    expect(double.error?.issues[0]).toMatchObject({
+      message: 'erreurs.notesTd.ligneEnDouble',
+      path: ['lignes', 1, 'inscriptionId'],
+    });
   });
 
   it('CorrectionNoteTdSchema : motif obligatoire', () => {

@@ -33,6 +33,7 @@ import { FenetreCorrections } from '../e11-notes-examen/FenetreCorrections';
 import { formatMax } from '../e11-notes-examen/saisieNotes';
 import { GrilleNotesTd } from './GrilleNotesTd';
 import classes from './PageNotesTd.module.css';
+import { SelecteurMatieresTd } from './SelecteurMatieresTd';
 import { useSaisieNotesTd } from './useSaisieNotesTd';
 
 /** Session states from the lifting of anonymity on: TD marks no longer change here. */
@@ -218,7 +219,8 @@ export function PageNotesTd() {
         }
       />
 
-      <SelecteurContexte depth="matiere" />
+      {/* The common selector starts from the formations (F-02); a lecturer picks among his own matières. */}
+      {can('F-02') ? <SelecteurContexte depth="matiere" /> : <SelecteurMatieresTd />}
 
       {!matiereId ? (
         <div className={classes.attente}>

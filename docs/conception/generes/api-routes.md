@@ -128,6 +128,7 @@
 | POST | `/api/v1/lignes-programme/:id/retirer` | F-58 (E) | apps/api/src/parcours/programme.controller.ts |
 | PATCH | `/api/v1/matieres/:id` | F-03 (E) | apps/api/src/parametrage/maquette.controller.ts |
 | GET | `/api/v1/matieres/:id/notes-td` | F-16 (L) | apps/api/src/notes-td/notes-td.controller.ts |
+| PUT | `/api/v1/matieres/:id/notes-td` | F-16 (E) | apps/api/src/notes-td/notes-td.controller.ts |
 | PUT | `/api/v1/matieres/:id/notes-td/:inscriptionId` | F-16 (E) | apps/api/src/notes-td/notes-td.controller.ts |
 | POST | `/api/v1/matieres/:id/notes-td/:inscriptionId/corriger` | F-18 (V) | apps/api/src/notes-td/notes-td.controller.ts |
 | GET | `/api/v1/matieres/:id/notes-td/:inscriptionId/historique` | F-16 (L) | apps/api/src/notes-td/notes-td.controller.ts |

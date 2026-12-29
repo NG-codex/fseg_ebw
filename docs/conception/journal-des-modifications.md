@@ -13,6 +13,13 @@ Format d'une entrée :
 - Décision : DA-xx (si une décision d'architecture est prise ou modifiée).
 ```
 
+## 2026-12-29 - Notes de TD : enregistrement de plusieurs lignes, fin de saisie complète, sélecteur de l'enseignant (I2-03 ; É-09 ; F-16 ; RG-40, RG-53)
+- Quoi : (1) `PUT /matieres/{id}/notes-td` (F-16 E) écrit plusieurs lignes en une transaction, tout ou rien, version contrôlée par ligne ; l'erreur d'une ligne nomme son matricule (`erreurs.notesTd.ligne`). L'écriture d'une note n'exige plus la version de l'état de saisie de la matière, elle l'incrémente (la fin de saisie et la validation la vérifient toujours) ; la réouverture d'une saisie terminée n'est journalisée qu'une fois. Le bouton « Enregistrer » d'É-09 envoie les lignes en une requête. (2) `POST …/notes-td/terminer` refuse (422 `erreurs.notesTd.terminerManquantes`) tant qu'une note de TD manque. (3) É-09 : sans F-02 (enseignant), le sélecteur « Mes matières » est alimenté par `GET /notes-td` au lieu du sélecteur commun.
+- Pourquoi : rapport de test du 28/12/2026 : 6.8-a (lignes enregistrées en parallèle rejetées en 409 VERSION_PERIMEE alors que l'opérateur est seul), 6.10-a (fin de saisie acceptée avec des notes manquantes ; règle décidée par l'utilisateur le 29/12/2026), 6.13 (l'enseignant ne pouvait ouvrir aucune de ses matières : le sélecteur commun demande les formations, F-02, refusées à ENS ; décision : ne pas accorder F-02).
+- Écarts : le tableau de bord de l'enseignant n'offre toujours pas de lien vers ses matières (pas de carte « à faire » pour une consultation seule).
+- Sections du dossier mises à jour : § 5 (saisie_td), § 11 (É-09) ; partie 70 ; règle RG-53 ; fiche É-09 ; fichiers générés.
+- Décision : aucune.
+
 ## 2026-12-29 - Règles RG-15 et RG-16 en double, texte d'aide du nombre d'émargés (É-10 ; RG-15, RG-16, RG-56)
 - Quoi : (1) `docs/regles-de-gestion.md` portait deux lignes pour RG-15 et deux pour RG-16, de textes différents : une seule ligne reste pour chacune, celle au texte le plus complet (rien n'est retiré du contenu). (2) É-10, fenêtre « Nombre d'émargés » : le texte d'aide (FR et EN) ne dit plus que « Terminer la saisie » demande autant de copies que d'émargés ; il dit que l'écart reste signalé en alerte sans bloquer, comme RG-56 depuis le 23/12/2026.
 - Pourquoi : rapport de test du 28/12/2026 (constat 6.19-a, section 5 « Erreurs et manques du guide de test »).

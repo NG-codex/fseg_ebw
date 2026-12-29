@@ -395,6 +395,9 @@
       "nonValidee": "The tutorial marks of this course are not validated: correct them through data entry.",
       "dejaValidee": "The tutorial marks of this course are already validated.",
       "manquantes": "{{manquants}} tutorial mark(s) missing: validation is not possible.",
+      "terminerManquantes": "{{manquants}} tutorial mark(s) missing: data entry cannot be finished. Enter every mark before printing the list.",
+      "ligne": "Student {{matricule}}: {{detail}}",
+      "ligneEnDouble": "The same student appears twice in the save.",
       "nonTerminee": "First finish data entry and print the list of tutorial marks.",
       "aucunEtudiant": "No student is enrolled in this course.",
       "anneeCloturee": "Academic year {{annee}} is closed: tutorial marks can no longer be changed.",
@@ -3769,6 +3772,12 @@
   },
   "e09": {
     "titre": "Tutorial marks",
+    "mesMatieres": {
+      "libelle": "My courses",
+      "placeholder": "Course code or title…",
+      "aucune": "No course with tutorials is assigned to you this year (validated current assignment).",
+      "option": "{{code}} – {{intitule}} · {{formation}} · S{{semestre}}"
+    },
     "actions": {
       "importer": "Import from Excel",
       "imprimer": "Print",

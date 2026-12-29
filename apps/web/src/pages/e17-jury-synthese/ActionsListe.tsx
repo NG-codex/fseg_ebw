@@ -1,6 +1,6 @@
 import type { ListeJuryVue } from '@fseg/contrats';
 import { Button, FileButton, Group } from '@mantine/core';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { saveFile } from '../../api/client';
 import {
@@ -27,6 +27,14 @@ export function ActionsListe({ liste, onApercu }: { liste: ListeJuryVue; onAperc
   const deposer = useDeposerListeSignee();
   const valider = useValiderListeJury();
   const [confirmer, setConfirmer] = useState(false);
+  // Signed PDF chosen, waiting for the confirmation that freezes the list (test report 8.2-a).
+  const [fichier, setFichier] = useState<File | null>(null);
+  const resetFichier = useRef<() => void>(null);
+  const fermerDepot = () => {
+    setFichier(null);
+    deposer.reset();
+    resetFichier.current?.();
+  };
   const brouillon = liste.statut === 'BROUILLON';
   const editer = can('F-43', 'E');
 
@@ -82,16 +90,7 @@ export function ActionsListe({ liste, onApercu }: { liste: ListeJuryVue; onAperc
         </Button>
       )}
       {editer && brouillon && !liste.aValider && (
-        <FileButton
-          accept="application/pdf"
-          onChange={(fichier) =>
-            fichier &&
-            deposer.mutate(
-              { id: liste.id, fichier },
-              { onSuccess: () => notifySuccess(t('jurys.notifications.signee')), onError: notifyError },
-            )
-          }
-        >
+        <FileButton accept="application/pdf" resetRef={resetFichier} onChange={setFichier}>
           {(props) => (
             <Button {...props} size="compact-sm" loading={deposer.isPending}>
               {t('jurys.actions.deposer')}
@@ -112,6 +111,27 @@ export function ActionsListe({ liste, onApercu }: { liste: ListeJuryVue; onAperc
           {t('jurys.actions.signe')}
         </Button>
       )}
+      <ConfirmationSensible
+        opened={fichier !== null}
+        onClose={fermerDepot}
+        title={t('jurys.depot.titre', { numero: liste.numero })}
+        consequences={t('jurys.depot.consequences', { fichier: fichier?.name ?? '' })}
+        confirmLabel={t('jurys.actions.deposer')}
+        requireAcknowledgement
+        submitting={deposer.isPending}
+        // A refused file is said in the window, not in a notification that would stay after a later success (8.2-b).
+        error={deposer.error}
+        onConfirm={() => {
+          if (!fichier) return;
+          deposer
+            .mutateAsync({ id: liste.id, fichier })
+            .then(() => {
+              fermerDepot();
+              notifySuccess(t('jurys.notifications.signee'));
+            })
+            .catch(() => undefined);
+        }}
+      />
       <ConfirmationSensible
         opened={confirmer}
         onClose={() => setConfirmer(false)}

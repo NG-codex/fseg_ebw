@@ -44,7 +44,8 @@ export function TableauSemestre({ formation, semestre, ues, lignes, loading, fil
       {
         id: 'moyenne',
         header: t('e14.colonnes.moyenneSemestre'),
-        meta: { alignRight: true },
+        // Average, credits and decision stay in view when the UE columns scroll (test report 8.0-d).
+        meta: { alignRight: true, figee: true },
         cell: ({ row: { original: l } }) =>
           !l.semestre || l.semestre.statut === 'ABSENT' ? (
             <span className={classes.absent}>—</span>
@@ -59,7 +60,7 @@ export function TableauSemestre({ formation, semestre, ues, lignes, loading, fil
       {
         id: 'credits',
         header: t('e14.colonnes.credits'),
-        meta: { alignRight: true },
+        meta: { alignRight: true, figee: true },
         cell: ({ row }) =>
           t('e14.credits', {
             acquis: formatCredits(row.original.semestre?.creditsAcquis),
@@ -69,6 +70,7 @@ export function TableauSemestre({ formation, semestre, ues, lignes, loading, fil
       {
         id: 'decision',
         header: t('e14.colonnes.decision'),
+        meta: { figee: true },
         cell: ({ row }) => <BadgeDecision statut={row.original.semestre?.statut ?? null} />,
       },
     ],

@@ -13,6 +13,7 @@ import { FenetreFormulaire } from '../../components/FenetreFormulaire';
 import { Icon } from '../../components/Icon';
 import { notifySuccess } from '../../components/notifications';
 import { useAnnee } from '../../context/annee';
+import { dateDebutParDefaut } from './dateDebutAffectation';
 import { formatDate, formatNumber, localized } from '../../i18n/formats';
 import { champ } from '../e03-maquette/champ';
 import { responsableValide, type LigneMatiere } from './affectationsParMatiere';
@@ -72,7 +73,7 @@ export function AffectationFormulaire({ opened, onClose, ligne, formation, forma
       role: 'RESPONSABLE',
       groupeTd: '',
       volumeHoraire: '',
-      dateDebut: today(),
+      dateDebut: dateDebutParDefaut(today(), annee),
       etendreAuxSpecialites: false,
     },
     validate: verifier,
@@ -87,7 +88,7 @@ export function AffectationFormulaire({ opened, onClose, ligne, formation, forma
       role: ligne.responsable ? 'CHARGE_TD' : 'RESPONSABLE',
       groupeTd: '',
       volumeHoraire: '',
-      dateDebut: today(),
+      dateDebut: dateDebutParDefaut(today(), annee),
       etendreAuxSpecialites: false,
     };
     form.setInitialValues(values);

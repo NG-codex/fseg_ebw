@@ -1,5 +1,5 @@
 import { Modal } from '@mantine/core';
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from './Icon';
 import classes from './ModalFrame.module.css';
@@ -23,6 +23,25 @@ type Props = {
   closeOnEscape?: boolean;
 };
 
+// Mantine default modal layer. Every modal shares it, so the one whose portal comes later in the page wins, whatever
+// the opening order: a confirmation opened from a record could stay hidden under it (test report 6.6-a). Each open
+// modal takes the next layer instead, so the last opened is always on top.
+const BASE_Z_INDEX = 200;
+let openModals = 0;
+
+function useOpeningLayer(opened: boolean): number {
+  const [layer, setLayer] = useState(BASE_Z_INDEX);
+  useEffect(() => {
+    if (!opened) return;
+    openModals += 1;
+    setLayer(BASE_Z_INDEX + openModals);
+    return () => {
+      openModals -= 1;
+    };
+  }, [opened]);
+  return layer;
+}
+
 /**
  * Common modal frame (rule 9, v3 look): centred over the dimmed list, focus trapped, Escape closes (unless
  * `closeOnEscape` is false), a click outside does not. Sizes: md 560 px, lg 800 px, xl 80 % of the screen, full screen.
@@ -39,9 +58,11 @@ export function ModalFrame({
 }: Props) {
   const { t } = useTranslation();
   const full = size === 'full';
+  const zIndex = useOpeningLayer(opened);
   return (
     <Modal
       opened={opened}
+      zIndex={zIndex}
       onClose={onClose}
       size={WIDTHS[size]}
       fullScreen={full}

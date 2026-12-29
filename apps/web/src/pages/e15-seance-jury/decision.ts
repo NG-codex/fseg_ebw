@@ -1,4 +1,5 @@
 import { DecisionCollectiveSchema, type DecisionCollective, type PorteeDecision, type Session } from '@fseg/contrats';
+import { estMessageZodParDefaut } from '../../i18n/messagesZod';
 
 /**
  * A session is open to the jury when its state allows the decisions (PV_PROVISOIRE, DELIBEREE): it only gets there
@@ -119,7 +120,10 @@ export function validerDecision(c: ChampsDecision): Validation {
   for (const issue of r.error.issues) {
     const champ = CHAMPS[String(issue.path[0])];
     if (!champ || erreurs[champ]) continue;
-    erreurs[champ] = issue.message.startsWith('erreurs.') ? issue.message : PAR_DEFAUT[champ];
+    erreurs[champ] =
+      issue.message.startsWith('erreurs.') && !estMessageZodParDefaut(issue.message)
+        ? issue.message
+        : PAR_DEFAUT[champ];
   }
   return { ok: false, erreurs };
 }

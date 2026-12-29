@@ -462,9 +462,15 @@
   flex-wrap: wrap;
   gap: 16px;
 }
+/* The explanation wraps inside the card instead of running under the buttons at 1366 px (test report 5.8-a). */
+.documents > div:first-child {
+  flex: 1 1 320px;
+  min-width: 0;
+}
 .documents p {
   margin: 4px 0 0;
   max-width: 640px;
+  white-space: normal;
 }
 .documentsActions {
   display: flex;

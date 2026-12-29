@@ -1,9 +1,10 @@
 import { Collapse } from '@mantine/core';
-import { useState, type ReactNode } from 'react';
+import { useContext, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '../../components/Icon';
 import { StatusBadge } from '../../components/StatusBadge';
 import classes from './e04.module.css';
+import { LectureSeuleSection } from './lectureSeuleSection';
 
 type Props = {
   numero: number;
@@ -20,6 +21,7 @@ type Props = {
 export function SectionRegles({ numero, titre, resume, questions = [], ouverteParDefaut = true, children }: Props) {
   const { t } = useTranslation();
   const [ouverte, setOuverte] = useState(ouverteParDefaut);
+  const lectureSeule = useContext(LectureSeuleSection);
   return (
     <section className={classes.section} aria-label={titre}>
       <button
@@ -40,7 +42,11 @@ export function SectionRegles({ numero, titre, resume, questions = [], ouvertePa
         </span>
       </button>
       <Collapse in={ouverte}>
-        <div className={classes.sectionCorps}>{children}</div>
+        <div className={classes.sectionCorps}>
+          <fieldset disabled={lectureSeule} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
+            {children}
+          </fieldset>
+        </div>
       </Collapse>
     </section>
   );

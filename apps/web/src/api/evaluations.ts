@@ -507,6 +507,8 @@ export function useLeverAnonymatEpreuve() {
       Promise.all([
         client.invalidateQueries({ queryKey: ['sessions'] }),
         client.invalidateQueries({ queryKey: ['epreuves'] }),
+        // The header shows the session state from the dashboard (test report 6.33-b).
+        client.invalidateQueries({ queryKey: ['tableau-de-bord'] }),
       ]),
   });
 }
@@ -521,6 +523,7 @@ export function useTransitionsSession(sessionId: string | undefined) {
     Promise.all([
       client.invalidateQueries({ queryKey: ['sessions'] }),
       client.invalidateQueries({ queryKey: ['epreuves'] }),
+      client.invalidateQueries({ queryKey: ['tableau-de-bord'] }),
     ]);
   return {
     controler: useMutation({

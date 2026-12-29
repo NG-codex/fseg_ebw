@@ -40,7 +40,7 @@ export function FenetreDocument({ demande, titre, onClose }: Props) {
       opened
       onClose={onClose}
       size="lg"
-      icon="description"
+      icon={<Icon name="description" size={22} />}
       title={titre}
       footer={
         <>

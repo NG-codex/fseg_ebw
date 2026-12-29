@@ -166,7 +166,8 @@
         "arriereDejaInscrit": "L'étudiant {{matricule}} a déjà une inscription en {{annee}} : enregistrez ses reçus depuis l'écran des inscriptions.",
         "arriereDouble": "L'arriéré {{annee}} de l'étudiant {{matricule}} apparaît déjà à la ligne {{premiere}}.",
         "arriereSolde": "Les droits {{annee}} sont soldés : il n'y a pas d'arriéré à reprendre.",
-        "arriereIncoherent": "Le reste dû ({{montant}} FCFA) ne correspond pas : droits de l'année {{total}} FCFA, déjà payé {{paye}} FCFA, soit {{solde}} FCFA à payer. Corrigez le montant ou ajoutez le reçu."
+        "arriereIncoherent": "Le reste dû ({{montant}} FCFA) ne correspond pas : droits de l'année {{total}} FCFA, déjà payé {{paye}} FCFA, soit {{solde}} FCFA à payer. Corrigez le montant ou ajoutez le reçu.",
+        "dejaPresent": "Étudiant {{matricule}} déjà enregistré à l'identique : rien ne sera modifié pour cette ligne."
       },
       "toutOuRien": "Le fichier contient {{rejetees}} ligne(s) rejetée(s) : corrigez-les puis importez de nouveau. Rien n'a été écrit.",
       "anneeSansRegles": "L'année {{annee}} n'a pas encore de règles d'évaluation validées : les reçus et les frais ne peuvent pas être contrôlés. Choisissez l'année ouverte, ou faites valider les règles de cette année, puis déposez de nouveau le fichier."
@@ -463,7 +464,8 @@
       "motDePasseCourt": "Le mot de passe doit compter au moins 10 caractères.",
       "motDePasseLettre": "Le mot de passe doit contenir au moins une lettre.",
       "motDePasseChiffre": "Le mot de passe doit contenir au moins un chiffre.",
-      "confirmationDifferente": "La confirmation ne correspond pas au nouveau mot de passe."
+      "confirmationDifferente": "La confirmation ne correspond pas au nouveau mot de passe.",
+      "invalide": "Cette valeur n'est pas valide : vérifiez la saisie."
     },
     "demandeCorrection": {
       "copieRequise": "Désignez la copie : son identifiant, ou l'épreuve et le numéro d'anonymat.",
@@ -1371,7 +1373,10 @@
       "videTexte": "Les épreuves sont créées à partir des programmes des étudiants inscrits.",
       "tdComplets": "Complets",
       "tdManquants_one": "{{count}} note manquante",
-      "tdManquants_other": "{{count}} notes manquantes"
+      "tdManquants_other": "{{count}} notes manquantes",
+      "aucuneCopie": "Aucune copie attendue",
+      "compteSansCopie_one": "{{count}} épreuve affichée · aucune copie attendue pour l'instant",
+      "compteSansCopie_other": "{{count}} épreuves affichées · aucune copie attendue pour l'instant"
     },
     "calcul": {
       "titre": "Calcul",
@@ -1421,7 +1426,8 @@
         "MOYENNE_NON_CALCULEE_other": "{{count}} étudiants sans moyenne de semestre : une de leurs UE a une matière sans note.",
         "SANS_COPIE_one": "{{matiere}} ({{count}} inscrit sans copie, compté absent).",
         "SANS_COPIE_other": "{{matiere}} ({{count}} inscrits sans copie, comptés absents)."
-      }
+      },
+      "replier": "Afficher moins de lignes"
     },
     "synthese": {
       "titre": "Synthèse du calcul",
@@ -1543,7 +1549,8 @@
     "sousTitre": "{{session}} : résultats produits par le calcul, en lecture seule.",
     "sousTitreChoix_one": "{{count}} session pour l'année {{annee}} : choisissez-la pour afficher ses résultats.",
     "sousTitreChoix_other": "{{count}} sessions pour l'année {{annee}} : choisissez-en une pour afficher ses résultats.",
-    "sousTitreAucune": "Aucune session d'examen n'est encore ouverte pour l'année {{annee}}."
+    "sousTitreAucune": "Aucune session d'examen n'est encore ouverte pour l'année {{annee}}.",
+    "imprimerRaison": "Choisissez une formation et une matière ou une UE : leur PV s’ouvre au centre des éditions."
   },
   "e16": {
     "titre": "Requêtes",
@@ -2239,7 +2246,8 @@
       "sansSpecialite": "Sans spécialité",
       "sessionEpreuves": "Session des épreuves",
       "confidentiel": "Document confidentiel (correspondance anonymat ↔ étudiant) : téléchargement réservé au responsable des examens.",
-      "releveSolde": "Un relevé par étudiant du niveau, sur sa page. Seuls les étudiants dont les droits universitaires de l'année sont entièrement payés et dont les résultats sont calculés (et non retenus) sont imprimés."
+      "releveSolde": "Un relevé par étudiant du niveau, sur sa page. Seuls les étudiants dont les droits universitaires de l'année sont entièrement payés et dont les résultats sont calculés (et non retenus) sont imprimés.",
+      "choixPrecis": "Le PV porte sur un seul élément : une matière choisie l’emporte, l’UE ne sert alors qu’à filtrer la liste des matières."
     },
     "langue": {
       "titre": "Langue du document",
@@ -5953,7 +5961,8 @@
     },
     "vide": {
       "titre": "Aucune demande",
-      "texte": "Une demande se dépose depuis l’écran de saisie, quand la correction directe n’est plus possible (saisie terminée, épreuve contrôlée ou anonymat levé)."
+      "texte": "Une demande se dépose depuis l’écran de saisie, quand la correction directe n’est plus possible (saisie terminée, épreuve contrôlée ou anonymat levé).",
+      "texteSeparation": "Une demande se dépose depuis l’écran de saisie, quand la correction directe n’est plus possible. Avant la levée d’anonymat, une demande sur une épreuve dont vous avez consulté la correspondance ou rattaché un en-tête ne vous est pas montrée (séparation de l’anonymat) : un autre responsable des examens la traite, ou vous la verrez après la levée."
     },
     "valeurs": {
       "numeroAnonymat": "N° d’anonymat",
@@ -6234,6 +6243,10 @@
     "validation": {
       "titre": "Valider la liste rectificative",
       "consequences": "La liste rectificative pourra être signée et déposée. La liste qu'elle corrige reste inchangée."
+    },
+    "depot": {
+      "titre": "Déposer la liste n° {{numero}} signée",
+      "consequences": "Fichier choisi : {{fichier}}. Le dépôt est définitif : la liste devient « Signée, figée » avec ce document et ne peut plus être actualisée. Vérifiez qu’il s’agit bien du PDF signé de cette liste."
     }
   }
 }

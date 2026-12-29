@@ -2,6 +2,9 @@ import en from '@fseg/contrats/i18n/en.json';
 import fr from '@fseg/contrats/i18n/fr.json';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import { installerMessagesZod } from './messagesZod';
+
+installerMessagesZod();
 
 /** Language chosen before signing in (sign-in screen); once signed in, the account language prevails. */
 export const LANGUAGE_STORAGE_KEY = 'fseg.langue';

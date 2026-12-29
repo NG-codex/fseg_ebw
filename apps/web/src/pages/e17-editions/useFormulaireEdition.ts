@@ -16,6 +16,17 @@ const DEPENDANCES: Partial<Record<TypeParametre, TypeParametre[]>> = {
   ue: ['matiere'],
 };
 
+/**
+ * Documents whose UE (or formation) and matière are alternatives (one only, server refine): the narrowest choice
+ * is sent, the wider one only filters the list below it. Choosing a UE then one of its matières gives the PV of
+ * that matière instead of a refusal (test report 9.3-a).
+ */
+export const CHOIX_LE_PLUS_PRECIS: ReadonlySet<string> = new Set(['RESULTATS_MATIERE', 'PV_NOTES_TD']);
+const PLUS_LARGES: Partial<Record<TypeParametre, TypeParametre[]>> = {
+  matiere: ['ue', 'formation'],
+  ue: ['formation'],
+};
+
 /** Language offered first: the interface language when the document exists in it, otherwise the first one. */
 function langueParDefaut(document: EntreeCatalogue, langue: string): LangueEdition {
   const preferee: LangueEdition = langue.startsWith('en') ? 'en' : 'fr';
@@ -71,6 +82,12 @@ export function useFormulaireEdition(document: EntreeCatalogue, initiales: Valeu
     // Only the declared parameters are sent: the server refuses any other (strict schemas).
     const parametres: ValeursEdition = {};
     for (const p of document.parametres) if (valeurs[p.nom]) parametres[p.nom] = valeurs[p.nom]!;
+    if (CHOIX_LE_PLUS_PRECIS.has(document.type))
+      for (const p of document.parametres) {
+        if (!parametres[p.nom]) continue;
+        const larges = new Set(PLUS_LARGES[p.type] ?? []);
+        for (const q of document.parametres) if (larges.has(q.type)) delete parametres[q.nom];
+      }
     const parsed = DemandeEditionSchema.safeParse({
       type: document.type,
       parametres,

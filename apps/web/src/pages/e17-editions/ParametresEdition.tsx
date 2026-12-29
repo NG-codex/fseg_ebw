@@ -6,7 +6,7 @@ import { CaseDefinitif } from './CaseDefinitif';
 import { ChampParametre } from './ChampParametre';
 import { champStyles } from './champStyles';
 import classes from './Editions.module.css';
-import type { LangueEdition, useFormulaireEdition } from './useFormulaireEdition';
+import { CHOIX_LE_PLUS_PRECIS, type LangueEdition, type useFormulaireEdition } from './useFormulaireEdition';
 import type { Option, TypeParametre } from './useOptionsEdition';
 import type { Intention } from './useProductionEdition';
 
@@ -61,6 +61,11 @@ export function ParametresEdition(props: Props) {
               manquant={formulaire.manquants.includes(p.nom)}
             />
           ))}
+          {CHOIX_LE_PLUS_PRECIS.has(document.type) && (
+            <Text fz={13} c="var(--fseg-ink-secondary)">
+              {t('e17.parametres.choixPrecis')}
+            </Text>
+          )}
           {document.languesPermises.length > 1 && (
             <Stack gap={4}>
               <Text component="span" fz={13} fw={600} lh="18px" id="e17-langue">

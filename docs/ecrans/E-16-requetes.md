@@ -34,3 +34,7 @@ Conflit d'intérêt : un RE qui est aussi enseignant de la matière ne peut pas 
   - Traitement (F-38 V, requête reçue ou en cours) : note proposée (/20, facultative, contrôlée avant la confirmation) ; « Déclarer fondée » ou « Marquer non fondée » ouvrent la confirmation sensible qui rappelle que la décision est définitive et demande le motif ; corps envoyé `{ version, decision, motif, nouvelleNote? }` (la note seulement pour « Fondée ») ; la confirmation d'une requête fondée avec une note annonce la nouvelle version de la note, le recalcul et les documents à rééditer ; les données de la session (suivi, résultats) sont rechargées après la décision.
   - Fiche étudiant (É-06) : l'onglet « Requêtes » était déjà servi par `GET /etudiants/{id}/requetes` ; inchangé.
 - Pas encore livré : la correction d'une note de TD par requête (seule la note d'examen est corrigée) ; la liste additive après requêtes (W-09) ; la pièce jointe ; le conflit d'intérêt (RE enseignant de la matière) ; au traitement, les notes TD et examen avec leur historique, les en-têtes non rattachés, le n° d'anonymat et les décisions du jury (aucune route ne les sert pour une requête) ; les noms des auteurs dans l'historique (le serveur ne sert que leurs identifiants) (critère 3 partiel).
+
+## Recette du 28/12/2026 (point 6.42-a)
+
+Une seule requête ouverte (reçue ou en cours) par étudiant, session et matière : une seconde est refusée (409 `DOUBLON`, champ `matiereId`) avec le numéro de la requête ouverte.

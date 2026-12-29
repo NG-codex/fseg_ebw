@@ -31,6 +31,7 @@ import {
   PieceMoratoireSaisieSchema,
   RetenuesRequeteSchema,
   ValidationSchema,
+  type AnnulationEnAttente,
   type Autorisations,
   type AutorisationsRequete,
   type Certification,
@@ -39,6 +40,7 @@ import {
   type MoratoireCreation,
   type Paiement,
   type PaiementCreation,
+  type RappelReinscription,
   type PieceMoratoire,
   type PieceMoratoireModification,
   type PieceMoratoireSaisie,
@@ -75,6 +77,13 @@ export class InscriptionsController {
     return this.inscriptions.creer(d);
   }
 
+  // Rappel affiché dans la fenêtre d'inscription avant l'enregistrement (point 8.9-a).
+  @Get('inscriptions/rappel/:etudiantId')
+  @Droit('F-11', 'E')
+  rappelReinscription(@Param('etudiantId', ParseUUIDPipe) etudiantId: string): Promise<RappelReinscription> {
+    return this.inscriptions.rappel(etudiantId);
+  }
+
   @Get('inscriptions/:id')
   @Droit('F-14', 'L')
   situation(@Param('id', ParseUUIDPipe) id: string): Promise<SituationFinanciere> {
@@ -98,6 +107,13 @@ export class InscriptionsController {
     @Body(corps(CertificationSchema)) d: Certification,
   ): Promise<Paiement> {
     return this.paiements.certifier(id, d);
+  }
+
+  // Demandes d'annulation de reçu en attente de décision (É-07, point 5.7-a).
+  @Get('paiements/annulations')
+  @Droit('F-13', 'V')
+  annulationsEnAttente(): Promise<AnnulationEnAttente[]> {
+    return this.inscriptions.annulationsEnAttente();
   }
 
   @Post('paiements/:id/annuler')

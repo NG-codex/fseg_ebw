@@ -26,10 +26,10 @@ Chaque fonction du cahier d'analyse est suivie jusqu'à ses écrans, aux règles
 | F-58 | Gérer le programme d'une inscription (reprises, dettes, dispenses) | GS E, RE V, SJ L, RF L | É-05, É-22 | RG-01, RG-08, RG-18, RG-19, RG-20, RG-21, RG-22, RG-25, RG-26, RG-29, RG-35, RG-42, RG-52 | 7 | TH-018 ; TR-05-01 à 10 ; TR-22-01 à 08 |
 | F-59 | Reprendre les acquis antérieurs (historique) | GS E, RE V, RF L | É-05, É-22 | RG-01, RG-08, RG-18, RG-19, RG-20, RG-21, RG-22, RG-25, RG-26, RG-29, RG-35, RG-42, RG-52 | 6 | TH-019 ; TR-05-01 à 10 ; TR-22-01 à 08 |
 | F-60 | Consulter le parcours et les acquis d'un étudiant | GS L, RE L, SJ L, ENS L, RF L | É-22 | RG-19, RG-20, RG-21, RG-22, RG-25, RG-26 | 1 | TH-020 ; TR-22-01 à 08 |
-| F-11 | Inscrire un étudiant pour l'année | GS E, RF L | É-07 | RG-08, RG-18, RG-24, RG-25, RG-29, RG-30, RG-37b, RG-42, RG-52, RG-54, RG-55 | 1 | TH-021 ; TR-07-01 à 07 |
-| F-12 | Enregistrer un reçu de paiement | GS E | É-07 | RG-08, RG-18, RG-24, RG-25, RG-29, RG-30, RG-37b, RG-42, RG-52, RG-54, RG-55 | 1 | TH-022 ; TR-07-01 à 07 |
-| F-13 | Corriger ou annuler un paiement | GS E, RF V | É-07 | RG-08, RG-18, RG-24, RG-25, RG-29, RG-30, RG-37b, RG-42, RG-52, RG-54, RG-55 | 2 | TH-023 ; TR-07-01 à 07 |
-| F-14 | Consulter la situation financière | GS L, RE L, RF L | É-07 | RG-08, RG-18, RG-24, RG-25, RG-29, RG-30, RG-37b, RG-42, RG-52, RG-54, RG-55 | 1 | TH-024 ; TR-07-01 à 07 |
+| F-11 | Inscrire un étudiant pour l'année | GS E, RF L | É-07 | RG-08, RG-18, RG-24, RG-25, RG-29, RG-30, RG-37b, RG-42, RG-43, RG-52, RG-54, RG-55 | 2 | TH-021 ; TR-07-01 à 07 |
+| F-12 | Enregistrer un reçu de paiement | GS E | É-07 | RG-08, RG-18, RG-24, RG-25, RG-29, RG-30, RG-37b, RG-42, RG-43, RG-52, RG-54, RG-55 | 1 | TH-022 ; TR-07-01 à 07 |
+| F-13 | Corriger ou annuler un paiement | GS E, RF V | É-07 | RG-08, RG-18, RG-24, RG-25, RG-29, RG-30, RG-37b, RG-42, RG-43, RG-52, RG-54, RG-55 | 3 | TH-023 ; TR-07-01 à 07 |
+| F-14 | Consulter la situation financière | GS L, RE L, RF L | É-07 | RG-08, RG-18, RG-24, RG-25, RG-29, RG-30, RG-37b, RG-42, RG-43, RG-52, RG-54, RG-55 | 1 | TH-024 ; TR-07-01 à 07 |
 | F-15 | Produire les listes d'autorisation à composer | GS E, OSE L, RE L, RF L | É-08 | RG-08, RG-09, RG-29 | 1 | TH-025 ; TR-08-01 à 05 |
 | F-61 | Créer une demande de moratoire, la valider ou la refuser | GS E, RF V, RE L | É-25 | RG-08, RG-09, RG-29, RG-30, RG-61 | 4 | TH-026 ; TR-25-01 à 04 |
 | F-62 | Suivre et lever les résultats retenus | GS L, RE L, SJ L, RF V | É-25 | RG-08, RG-09, RG-29, RG-30, RG-61 | 2 | TH-027 ; TR-25-01 à 04 |

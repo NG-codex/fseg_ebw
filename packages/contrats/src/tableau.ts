@@ -23,6 +23,7 @@ export const CodeCarteSchema = z.enum([
   'REQUETES_A_TRAITER',
   'PROGRAMMES_A_VALIDER',
   'ACQUIS_A_VALIDER',
+  'SECOURS_A_VALIDER', // saisies de secours à valider (F-08 bis V, point 10.8-b)
   // Jury
   'SESSIONS_PV_PROVISOIRE',
   // Validations (responsable de la faculté et validateurs)
@@ -34,6 +35,7 @@ export const CodeCarteSchema = z.enum([
   'ETABLISSEMENT_A_VALIDER',
   'MORATOIRES_A_VALIDER',
   'CORRECTIONS_A_VALIDER',
+  'PUBLICATIONS_A_DECIDER', // demandes de publication en attente (F-40 V, point 6.36-b)
   // Demandes de correction (RG-57) : à qui peut les traiter
   'DEMANDES_CORRECTION',
 ]);

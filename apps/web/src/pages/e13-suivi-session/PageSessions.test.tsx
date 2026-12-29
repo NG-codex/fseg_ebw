@@ -80,6 +80,15 @@ describe('É-13 Sessions d’examen', { timeout: 60_000 }, () => {
     expect(screen.getAllByRole('button', { name: /Ouvrir|Consulter/ })).toHaveLength(2);
   });
 
+  it('a pending publication request is marked on the line of its session (6.36-b)', async () => {
+    render({ 'F-76': ['L'] }, [
+      { ...session(10, 1, 'NORMALE', 'CALCULEE'), demandePublicationEnAttente: true },
+      session(12, 2, 'NORMALE', 'SAISIE'),
+    ]);
+    expect(await screen.findByText('Session normale – S1')).toBeInTheDocument();
+    expect(screen.getAllByText('Demande de publication en attente')).toHaveLength(1);
+  });
+
   it('without F-28 the follow-up is not offered; F-27 E (calculation) alone does not create a session', async () => {
     render({ 'F-76': ['L'], 'F-27': ['E', 'L'] }, [session(10, 1, 'NORMALE', 'SAISIE')]);
     expect(await screen.findByText('Session normale – S1')).toBeInTheDocument();

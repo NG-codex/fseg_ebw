@@ -10,6 +10,8 @@ type Props = {
   apercu: ApercuPublication | undefined;
   /** Show the pending request (author, date, motif): publication and refusal. */
   avecDemande?: boolean;
+  /** Show the last refusal (date, author, motif) when no request is pending: new request (6.36-a). */
+  avecRefus?: boolean;
 };
 
 /**
@@ -17,9 +19,10 @@ type Props = {
  * examinations (who, when, why) and the number of students whose results the publication would withhold, per motif
  * (unpaid fees, unsettled moratorium), as computed by the server without writing anything.
  */
-export function ResumePublication({ consequences, apercu, avecDemande = false }: Props) {
+export function ResumePublication({ consequences, apercu, avecDemande = false, avecRefus = false }: Props) {
   const { t } = useTranslation();
   const demande = avecDemande ? apercu?.demande : null;
+  const refus = avecRefus && !apercu?.demande ? apercu?.dernierRefus : null;
   const retenues = apercu ? apercu.retenues.nonPaye + apercu.retenues.moratoire : null;
   return (
     <Stack gap={8}>
@@ -36,6 +39,20 @@ export function ResumePublication({ consequences, apercu, avecDemande = false }:
             })}
           </Text>
           <Text inherit>{t('e13.confirmations.demande.motif', { motif: demande.motif })}</Text>
+        </div>
+      )}
+      {refus && (
+        <div>
+          <Text inherit fw={600}>
+            {t('e13.publication.refus.titre')}
+          </Text>
+          <Text inherit>
+            {t('e13.publication.refus.texte', {
+              date: formatDateTime(refus.decisionLe ?? refus.demandeLe),
+              par: refus.decisionParNom ?? t('e13.confirmations.demande.auteurInconnu'),
+              motif: refus.motifDecision ?? '',
+            })}
+          </Text>
         </div>
       )}
       {retenues === null ? (

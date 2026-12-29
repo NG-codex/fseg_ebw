@@ -57,7 +57,7 @@ export class EtudiantsService {
 
   async lister(
     r: EtudiantsRequete,
-  ): Promise<{ elements: LigneEtudiant[]; total: number; page: number; taille: number }> {
+  ): Promise<{ elements: LigneEtudiant[]; total: number; inscrits: number; page: number; taille: number }> {
     const annee = await this.annees.anneeOuOuverte(r.annee);
     const perimetre = this.perimetreInscriptions();
     const voitPaiements = this.habilitations.autorise(this.profils(), 'F-14', 'L');
@@ -86,14 +86,21 @@ export class EtudiantsService {
         ? { confirmeParImport: false }
         : r.secours === 'false'
           ? { confirmeParImport: true }
-          : {}),
+          : r.secours === 'A_VALIDER'
+            ? { origine: 'SECOURS', secoursValideParId: null, confirmeParImport: false }
+            : {}),
       ...(filtreInscription
         ? { inscriptions: { some: { formation, ...(r.statut ? { statut: r.statut } : {}), ...(perimetre ?? {}) } } }
         : {}),
     };
     const [champ, sens] = r.tri.split(':') as ['matricule' | 'noms', 'asc' | 'desc'];
-    const [total, etudiants] = await Promise.all([
+    // En-tête de la liste (point 10.8-c) : « 15 étudiants, dont 4 inscrits en 2027-2028 ».
+    const inscritsAnnee: Prisma.EtudiantWhereInput = {
+      AND: [where, { inscriptions: { some: { formation: { anneeId: annee.id }, ...(perimetre ?? {}) } } }],
+    };
+    const [total, inscrits, etudiants] = await Promise.all([
       this.prisma.client.etudiant.count({ where }),
+      this.prisma.client.etudiant.count({ where: inscritsAnnee }),
       this.prisma.client.etudiant.findMany({
         where,
         orderBy: champ === 'noms' ? [{ noms: sens }, { prenoms: sens }] : [{ matricule: sens }],
@@ -140,6 +147,7 @@ export class EtudiantsService {
         };
       }),
       total,
+      inscrits,
       page: r.page,
       taille: r.taille,
     };

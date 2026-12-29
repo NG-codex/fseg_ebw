@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  AGE_MINIMAL_SECOURS,
   CoordonneesEtudiantSchema,
+  ilYA,
   EtudiantsRequeteSchema,
   RequeteEtudiantSchema,
   SaisieSecoursSchema,
@@ -74,5 +76,39 @@ describe('contrats des étudiants (É-06)', () => {
       'erreurs.etudiant.matriculeFormat',
     );
     expect(SaisieSecoursSchema.safeParse({ ...saisie, motif: 'court' }).success).toBe(false);
+  });
+
+  it('SaisieSecoursSchema : naissance au moins 14 ans avant ce jour, baccalauréat entre la naissance et cette année (10.8-a)', () => {
+    const saisie = {
+      matricule: '25EM0123B',
+      noms: 'NDZANA',
+      prenoms: 'Rose',
+      sexe: 'F',
+      dateNaissance: '2005-06-01',
+      lieuNaissance: 'Ebolowa',
+      nationalite: 'Camerounaise',
+      formationId: '00000000-0000-4000-8000-000000000000',
+      motif: 'Absent du fichier de reprise',
+    };
+    const annee = new Date().getFullYear();
+    expect(SaisieSecoursSchema.safeParse({ ...saisie, anneeBac: 2023 }).success).toBe(true);
+    expect(messages(SaisieSecoursSchema.safeParse({ ...saisie, dateNaissance: `${annee + 5}-05-12` }))).toEqual([
+      'erreurs.etudiant.naissanceRecente',
+    ]);
+    const recente = ilYA(AGE_MINIMAL_SECOURS - 1)
+      .toISOString()
+      .slice(0, 10);
+    expect(messages(SaisieSecoursSchema.safeParse({ ...saisie, dateNaissance: recente }))).toEqual([
+      'erreurs.etudiant.naissanceRecente',
+    ]);
+    expect(messages(SaisieSecoursSchema.safeParse({ ...saisie, anneeBac: annee + 9 }))).toEqual([
+      'erreurs.etudiant.anneeBacFuture',
+    ]);
+    expect(messages(SaisieSecoursSchema.safeParse({ ...saisie, anneeBac: 2001 }))).toEqual([
+      'erreurs.etudiant.anneeBacAvantNaissance',
+    ]);
+    expect(messages(SaisieSecoursSchema.safeParse({ ...saisie, anneeBac: 1900 }))).toContain(
+      'erreurs.etudiant.anneeBac',
+    );
   });
 });

@@ -1,4 +1,5 @@
 import type {
+  AnnulationEnAttente,
   Autorisations,
   AutorisationsRequete,
   DecisionMotiveeVersionnee,
@@ -10,6 +11,7 @@ import type {
   PieceMoratoire,
   PieceMoratoireModification,
   PieceMoratoireSaisie,
+  RappelReinscription,
   Retenue,
   RetenuesRequete,
   SituationFinanciere,
@@ -31,7 +33,30 @@ export const inscriptionsKeys = {
   moratoires: (anneeId: string | undefined, statut: StatutMoratoire | undefined) =>
     ['inscriptions', 'moratoires', anneeId, statut] as const,
   pieces: ['inscriptions', 'pieces-moratoire'] as const,
+  annulations: ['inscriptions', 'annulations'] as const,
+  rappel: (etudiantId: string) => ['inscriptions', 'rappel', etudiantId] as const,
 };
+
+/** `GET /paiements/annulations` (F-13 V): receipts whose cancellation waits for a decision, oldest first (5.7-a). */
+export function useAnnulationsEnAttente(enabled = true) {
+  return useQuery({
+    queryKey: inscriptionsKeys.annulations,
+    queryFn: () => api.get<AnnulationEnAttente[]>('/paiements/annulations'),
+    enabled: actif(enabled),
+  });
+}
+
+/**
+ * `GET /inscriptions/rappel/{etudiantId}` (F-11 E): reminder of the registration dialog (8.9-a), last year's
+ * formation and results, signed list of admitted students, arrears. Read only: the choice stays free.
+ */
+export function useRappelReinscription(etudiantId: string) {
+  return useQuery({
+    queryKey: inscriptionsKeys.rappel(etudiantId),
+    queryFn: () => api.get<RappelReinscription>(`/inscriptions/rappel/${etudiantId}`),
+    enabled: actif(!!etudiantId),
+  });
+}
 
 /** `GET /inscriptions/{id}` (F-14 L): financial situation of the inscription, every year included (RG-42). */
 export function useInscription(id: string | undefined) {

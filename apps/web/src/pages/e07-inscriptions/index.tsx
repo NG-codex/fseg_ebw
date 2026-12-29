@@ -13,6 +13,7 @@ import { formatAmount } from '../../i18n/formats';
 import { PageHeader } from '../../layout/PageHeader';
 import { FicheDepuisEcran } from '../e06-etudiants/FicheDepuisEcran';
 import { PARAM_FICHE } from '../e06-etudiants/useFicheParMatricule';
+import { AnnulationsEnAttente } from './AnnulationsEnAttente';
 import { AucuneSelection } from './AucuneSelection';
 import type { OngletRecus } from './CarteRecus';
 import { recuAttendu } from './apercuRecu';
@@ -118,7 +119,11 @@ export function PageInscriptions() {
         onInscription={(inscriptionId) => navigate(`/inscriptions/${inscriptionId}`)}
         onNonInscrit={can('F-11', 'E') ? (etudiantId) => navigate(`/inscriptions?inscrire=${etudiantId}`) : undefined}
       />
-      {!id && <AucuneSelection />}
+      {!id && params.get('annulation') === 'EN_ATTENTE' && can('F-13', 'V') ? (
+        <AnnulationsEnAttente />
+      ) : (
+        !id && <AucuneSelection />
+      )}
       {id && isLoading && <Loading />}
       {id && !!error && <Banner tone="danger">{errorMessage(error)}</Banner>}
       {situation && (

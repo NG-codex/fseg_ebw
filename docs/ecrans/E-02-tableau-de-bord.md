@@ -84,3 +84,9 @@ Aucune écriture. Clic sur une carte → écran cible avec filtres pré-remplis.
 - Indicateurs clés (F-47 L) au-dessus des cartes lorsqu'ils sont servis.
 - Non réalisés : bouton « Exporter Excel » de V03 (aucune route) ; carte « session prête pour le calcul » de V03 (non servie). Voir le journal du 12/12/2026.
 - 23/12/2026 : bloc « À qui le tour » (`AQuiLeTour.tsx`, liens et rôles dans `circuit.ts`), en tête de la page quand une épreuve attend le compte, sinon après « À faire » ; voir « Disposition » point 4 et le journal du 23/12/2026 (DA-72).
+
+## Recette du 28/12/2026 (points 6.36-b, 10.8-b, 5.7-a)
+
+- Carte `PUBLICATIONS_A_DECIDER` (F-40 V) : demandes de publication en attente dans l'année, hors celles du compte ; lien vers la liste des sessions (É-13), où la ligne porte le repère « Demande de publication en attente ». Le droit F-40 V reçoit aussi une notification à chaque demande.
+- Carte `SECOURS_A_VALIDER` (F-08 bis V) : saisies de secours que le responsable des examens n'a pas validées ; lien vers É-06 filtré (`secours=A_VALIDER`).
+- La carte `ANNULATIONS_PAIEMENT` mène à la liste des annulations de reçu en attente (É-07, `annulation=EN_ATTENTE`).

@@ -90,3 +90,8 @@ Pièces manquantes côté serveur :
 ## Documents de l'étudiant (16/12/2026)
 
 Demande des utilisateurs : imprimer le reçu d'un paiement, le certificat de scolarité et le relevé de notes depuis la situation de l'étudiant. Une carte « Documents de l'étudiant » sous l'identité et la situation porte « Certificat de scolarité » et « Relevé de notes » ; le détail d'un reçu porte « Imprimer le reçu ». Ces actions n'apparaissent qu'avec F-42 E et F-44 E. Chacune ouvre une fenêtre (`?document=CERTIFICAT_SCOLARITE`, `RELEVE_NOTES` ou `recu-<paiement>`) qui fait produire le PDF par le serveur (barre d'avancement), l'affiche en entier, puis « Imprimer » ou « Télécharger ». Le document est dans la langue de l'interface. Les conditions de RG-54 et RG-55 sont rappelées par les boutons désactivés et vérifiées de nouveau par le serveur, qui donne sa raison dans la fenêtre.
+
+## Recette du 28/12/2026 (points 5.7-a, 8.9-a)
+
+- `/inscriptions?annulation=EN_ATTENTE` (lien « À faire » du responsable de la faculté) affiche les demandes d'annulation de reçu en attente (`GET /paiements/annulations`, F-13 V) : reçu, étudiant, montant, date et auteur de la demande, motif. Une ligne ouvre le reçu de l'étudiant, où l'annulation se valide ou se refuse avec un motif.
+- La fenêtre « Inscrire » rappelle, avant l'enregistrement, la dernière année de l'étudiant (formation, statut, crédits obtenus, décision du jury, présence sur une liste d'admis signée) et son arriéré (`GET /inscriptions/rappel/{etudiantId}`, F-11 E). Simple rappel : le choix reste libre, un matricule bloqué reste refusé (RG-43).

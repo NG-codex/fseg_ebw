@@ -31,6 +31,9 @@ const FiltreJournalSchema = PaginationSchema.extend({
   action: z.string().optional(),
   objet: z.string().optional(),
   objetId: z.string().optional(),
+  // Historique d'un compte (É-20, point 10.3-a) : ses lignes (objet Utilisateur) et celles de ses affectations de
+  // profils (objet AffectationRole : validation ou refus du Doyen, avec leur motif).
+  compte: z.string().uuid().optional(),
 });
 type FiltreJournal = z.infer<typeof FiltreJournalSchema>;
 
@@ -46,7 +49,26 @@ export class JournalController {
   @Droit('F-55', 'L')
   async lister(@Query(corps(FiltreJournalSchema)) f: FiltreJournal, @Req() req: RequeteAuthentifiee) {
     const perimetres = this.habilitations.perimetres(req.contexte?.profils ?? [], 'F-55', 'L');
+    const compte: Prisma.JournalAuditWhereInput = f.compte
+      ? {
+          OR: [
+            { objet: 'Utilisateur', objetId: f.compte },
+            {
+              objet: 'AffectationRole',
+              objetId: {
+                in: (
+                  await this.prisma.client.affectationRole.findMany({
+                    where: { utilisateurId: f.compte },
+                    select: { id: true },
+                  })
+                ).map((a) => a.id),
+              },
+            },
+          ],
+        }
+      : {};
     const where: Prisma.JournalAuditWhereInput = {
+      ...compte,
       ...(f.du || f.au ? { date: { ...(f.du ? { gte: f.du } : {}), ...(f.au ? { lte: f.au } : {}) } } : {}),
       ...(f.utilisateur ? { utilisateurId: f.utilisateur } : {}),
       ...(f.action ? { action: f.action } : {}),

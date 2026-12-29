@@ -2,10 +2,12 @@ import { useSearchParams } from 'react-router-dom';
 import type { RechercheEtudiants } from '../../api/etudiants';
 import { useAnnee } from '../../context/annee';
 
-export type CleFiltre = 'q' | 'annee' | 'niveau' | 'specialite' | 'statut' | 'sexe' | 'page';
+export type CleFiltre = 'q' | 'annee' | 'niveau' | 'specialite' | 'statut' | 'sexe' | 'secours' | 'page';
 
 const STATUTS = ['NOUVEAU', 'REDOUBLANT', 'PASSAGE_CONDITIONNEL'] as const;
 const SEXES = ['M', 'F'] as const;
+// Emergency entries: not confirmed by an import (`true`), or still to be validated by the head of exams (10.8-b).
+const SECOURS = ['true', 'A_VALIDER'] as const;
 const parmi = <T extends string>(liste: readonly T[], v: string | null) => liste.find((x) => x === v);
 
 /**
@@ -22,6 +24,7 @@ export function useFiltresEtudiants() {
     specialite: params.get('specialite') ?? undefined,
     statut: parmi(STATUTS, params.get('statut')),
     sexe: parmi(SEXES, params.get('sexe')),
+    secours: parmi(SECOURS, params.get('secours')),
     page: Math.max(1, Number(params.get('page')) || 1),
   };
   const set = (cle: CleFiltre, valeur: string | null) =>
@@ -39,6 +42,6 @@ export function useFiltresEtudiants() {
       },
       { replace: true },
     );
-  const actifs = ['q', 'niveau', 'specialite', 'statut', 'sexe'].some((k) => params.has(k));
+  const actifs = ['q', 'niveau', 'specialite', 'statut', 'sexe', 'secours'].some((k) => params.has(k));
   return { recherche, valeur: (cle: CleFiltre) => params.get(cle), set, actifs };
 }

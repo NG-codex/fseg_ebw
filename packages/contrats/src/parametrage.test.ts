@@ -74,8 +74,20 @@ describe('années académiques (É-03, F-01, F-04)', () => {
       'erreurs.annee.libelle',
     ]);
     expect(
-      messages(AnneeCreationSchema.safeParse({ libelle: '2027-2028', dateDebut: '2028-01-01', dateFin: '2027-12-31' })),
-    ).toEqual(['erreurs.annee.dates']);
+      messages(AnneeCreationSchema.safeParse({ libelle: '2027-2028', dateDebut: '2027-12-01', dateFin: '2027-11-30' })),
+    ).toEqual(['erreurs.annee.dates', 'erreurs.annee.finHorsLibelle']);
+  });
+
+  it('AnneeCreationSchema : l’année AAAA-BBBB commence en AAAA et finit en BBBB (point 8.6-a)', () => {
+    expect(
+      messages(AnneeCreationSchema.safeParse({ libelle: '2028-2029', dateDebut: '2020-10-01', dateFin: '2021-09-30' })),
+    ).toEqual(['erreurs.annee.debutHorsLibelle', 'erreurs.annee.finHorsLibelle']);
+    expect(
+      messages(AnneeCreationSchema.safeParse({ libelle: '2027-2028', dateDebut: '2028-10-01', dateFin: '2029-09-30' })),
+    ).toEqual(['erreurs.annee.debutHorsLibelle', 'erreurs.annee.finHorsLibelle']);
+    expect(
+      AnneeCreationSchema.safeParse({ libelle: '2028-2029', dateDebut: '2028-09-01', dateFin: '2029-08-31' }).success,
+    ).toBe(true);
   });
 
   it('ValidationMotiveeSchema et DuplicationSchema : valeurs par défaut', () => {

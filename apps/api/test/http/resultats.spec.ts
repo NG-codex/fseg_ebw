@@ -997,8 +997,44 @@ describe('É-13 publication de la session (RG-30, RG-29, RG-61) : retenues dans 
     expect([double.status, double.body.code]).toEqual([409, 'ETAT_INVALIDE']);
     const vue = await get(`/sessions/${sessionId}/publication/apercu`, 'rf').expect(200);
     expect(vue.body.demande.id).toBe(d.body.demande.id);
+    // 6.36-b : le responsable de la faculté est averti (notification au droit F-40 V, carte « À faire », repère de
+    // la liste des sessions) ; le demandeur ne reçoit pas sa propre notification.
+    const lien = `/sessions/${sessionId}`;
+    const pourRf = (await get('/notifications', 'rf').expect(200)).body.notifications as {
+      type: string;
+      lien: string;
+    }[];
+    expect(pourRf.some((n) => n.type === 'PUBLICATION_DEMANDEE' && n.lien === lien)).toBe(true);
+    const pourRe = (await get('/notifications', 're').expect(200)).body.notifications as {
+      type: string;
+      lien: string;
+    }[];
+    expect(pourRe.some((n) => n.type === 'PUBLICATION_DEMANDEE' && n.lien === lien)).toBe(false);
+    const cartes = (await get(`/tableau-de-bord?annee=${jeu.anneeId}`, 'rf').expect(200)).body.cartes as {
+      code: string;
+      compteur: number;
+    }[];
+    expect(cartes.find((c) => c.code === 'PUBLICATIONS_A_DECIDER')?.compteur).toBeGreaterThanOrEqual(1);
+    const liste = (await get(`/sessions?annee=${jeu.anneeId}`, 'rf').expect(200)).body as {
+      id: string;
+      demandePublicationEnAttente: boolean;
+    }[];
+    expect(liste.find((x) => x.id === sessionId)?.demandePublicationEnAttente).toBe(true);
     const refus = await post(`/sessions/${sessionId}/publication/refus`, 'rf', { motif: 'Retenues à revoir' });
     expect([refus.status, refus.body.demande]).toEqual([200, null]);
+    // 6.36-a : le dernier refus (date, auteur, motif) est servi par l'aperçu, et le demandeur est notifié.
+    expect(refus.body.dernierRefus).toMatchObject({
+      id: d.body.demande.id,
+      statut: 'REFUSEE',
+      decisionParId: ids.rf,
+      decisionParNom: expect.any(String),
+      motifDecision: 'Retenues à revoir',
+    });
+    const notesRe = (await get('/notifications', 're').expect(200)).body.notifications as {
+      type: string;
+      params: Record<string, string | number>;
+    }[];
+    expect(notesRe.find((n) => n.type === 'PUBLICATION_REFUSEE')?.params).toMatchObject({ motif: 'Retenues à revoir' });
     const close = await db.demandePublication.findUniqueOrThrow({ where: { id: d.body.demande.id } });
     expect(close).toMatchObject({ statut: 'REFUSEE', decisionParId: ids.rf, motifDecision: 'Retenues à revoir' });
     const journal = await db.journalAudit.findMany({ where: { objetId: close.id } });
@@ -1048,7 +1084,7 @@ describe('É-13 publication de la session (RG-30, RG-29, RG-61) : retenues dans 
     await paiement(ins.D!, 25000, 'D'); // sous le seuil de publication : retenus (NON_PAYE)
     // Aperçu (F-40 E ou V) : même calcul que la publication, rien n'est écrit.
     const apercu = await get(`/sessions/${sessionId}/publication/apercu`, 're').expect(200);
-    expect(apercu.body).toEqual({ retenues: { nonPaye: 2, moratoire: 1 }, demande: null });
+    expect(apercu.body).toMatchObject({ retenues: { nonPaye: 2, moratoire: 1 }, demande: null });
     expect(await db.retenueResultats.count({ where: { sessionId } })).toBe(0);
     await post(`/sessions/${sessionId}/publication/demande`, 're', {
       motif: 'Demande de publication du semestre',
@@ -1284,6 +1320,28 @@ describe('É-13 critère 4 : session de rattrapage, épreuves des seules matièr
       motif: MOTIF,
     });
     expect([credits.status, credits.body.champ]).toEqual([422, 'portee']);
+    // Crédits accordés au-delà du total de l'année de la formation (somme des crédits de ses UE) : refusés, rien
+    // n'est enregistré (8.0-c). Préparation de test : la session est placée au semestre 2 le temps du contrôle.
+    const somme = await db.ue.aggregate({ where: { formationId: l1 }, _sum: { credits: true } });
+    const total = Number(somme._sum.credits ?? 0);
+    const decisionsAvant = await db.decisionJury.count({ where: { sessionId: sr } });
+    await db.session.update({ where: { id: sr }, data: { semestre: 2 } });
+    try {
+      const trop = await post(`/sessions/${sr}/decisions`, 'sj', {
+        portee: 'CREDITS_ANNUELS',
+        referenceId: l1,
+        creditsInferieur: 0,
+        creditsSuperieur: 1,
+        creditsAttribues: total + 1,
+        dateJury: '2002-03-02',
+        motif: MOTIF,
+      });
+      expect([trop.status, trop.body.code, trop.body.champ]).toEqual([422, 'REGLE_METIER', 'creditsAttribues']);
+      expect(trop.body.params).toEqual({ total });
+    } finally {
+      await db.session.update({ where: { id: sr }, data: { semestre: 1 } });
+    }
+    expect(await db.decisionJury.count({ where: { sessionId: sr } })).toBe(decisionsAvant);
     const avant = await db.decisionJury.count({ where: { sessionId: sr } });
     const r = await post(`/sessions/${sr}/decisions`, 'sj', semestre).expect(201);
     expect(await db.decisionJury.count({ where: { sessionId: sr } })).toBe(avant + 1);

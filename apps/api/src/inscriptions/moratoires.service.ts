@@ -161,6 +161,11 @@ export class MoratoiresService {
       throw erreurs.regleMetier('erreurs.moratoire.sessionAutreAnnee', undefined, 'sessionId');
     if (ETATS_FERMES.has(session.etat))
       throw erreurs.regleMetier('erreurs.moratoire.sessionPubliee', undefined, 'sessionId');
+    // Le montant à atteindre ne dépasse pas les droits universitaires de l'année (RG-29, RG-61, point 6.4-b).
+    const jeu = await this.annees.jeuReglesEnVigueur(inscription.formation.anneeId);
+    const droits = jeu?.parametres.droitsUniversitaires.total;
+    if (droits !== undefined && d.montantAAtteindre > droits)
+      throw erreurs.regleMetier('erreurs.moratoire.montantSuperieurDroits', { total: droits }, 'montantAAtteindre');
     const ids = [...new Set(d.pieces)];
     const pieces = await this.prisma.client.pieceMoratoire.findMany({
       where: { id: { in: ids }, active: true },

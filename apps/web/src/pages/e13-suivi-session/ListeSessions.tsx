@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { etapesCycle, rangDansCycle } from '../../components/cycleSession';
 import { Icon } from '../../components/Icon';
+import { StatusBadge } from '../../components/StatusBadge';
 import { useDroits } from '../../droits/useDroits';
 import { ActionsPublication } from './ActionsPublication';
 import { BoutonDeliberer } from './BoutonDeliberer';
@@ -48,7 +49,15 @@ export function ListeSessions({ sessions, creee }: Props) {
         const rang = rangDansCycle(s);
         return (
           <li key={s.id} className={`${classes.ligneSession} ${s.id === surlignee ? classes.surlignee : ''}`}>
-            <p className={classes.sessionNom}>{libelle.court(s)}</p>
+            <p className={classes.sessionNom}>
+              {libelle.court(s)}
+              {s.demandePublicationEnAttente && (
+                <>
+                  {' '}
+                  <StatusBadge tone="warning">{t('e13.liste.demandeEnAttente')}</StatusBadge>
+                </>
+              )}
+            </p>
             <div className={classes.cycle}>
               <CycleSegments etapes={etapes} rang={rang} />
               <div className={classes.etiquettes}>

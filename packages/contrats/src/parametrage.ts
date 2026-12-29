@@ -35,7 +35,12 @@ const ModeTdSchema = z.enum(['PRESENCE_ET_CC', 'CC_SEUL']);
 
 export const StatutAnneeSchema = z.enum(['EN_PREPARATION', 'OUVERTE', 'CLOTUREE']);
 
-// POST /annees : libellé « 2026-2027 » (deux années consécutives), début avant la fin.
+// POST /annees : libellé « 2026-2027 » (deux années consécutives), début avant la fin ; l'année « AAAA-BBBB »
+// commence en AAAA et finit en BBBB (recette du 28/12/2026, point 8.6-a). Le chevauchement avec une autre année
+// se contrôle au serveur (AnneesService.creer).
+// Libellé « AAAA-BBBB » de deux années consécutives : les dates ne se comparent qu'à un libellé valide.
+const libelleAnneeValide = (l: string) => /^\d{4}-\d{4}$/.test(l) && Number(l.slice(5)) === Number(l.slice(0, 4)) + 1;
+
 export const AnneeCreationSchema = z
   .object({
     libelle: z
@@ -46,7 +51,15 @@ export const AnneeCreationSchema = z
     dateDebut: z.coerce.date(),
     dateFin: z.coerce.date(),
   })
-  .refine((a) => a.dateFin > a.dateDebut, { message: 'erreurs.annee.dates', path: ['dateFin'] });
+  .refine((a) => a.dateFin > a.dateDebut, { message: 'erreurs.annee.dates', path: ['dateFin'] })
+  .refine((a) => !libelleAnneeValide(a.libelle) || a.dateDebut.getUTCFullYear() === Number(a.libelle.slice(0, 4)), {
+    message: 'erreurs.annee.debutHorsLibelle',
+    path: ['dateDebut'],
+  })
+  .refine((a) => !libelleAnneeValide(a.libelle) || a.dateFin.getUTCFullYear() === Number(a.libelle.slice(5)), {
+    message: 'erreurs.annee.finHorsLibelle',
+    path: ['dateFin'],
+  });
 export type AnneeCreation = z.infer<typeof AnneeCreationSchema>;
 
 // POST /annees/{id}/valider : motif facultatif.

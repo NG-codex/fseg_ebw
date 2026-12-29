@@ -383,6 +383,15 @@ export class SessionsService {
         `${u.prenoms} ${u.nom}`.trim(),
       ]),
     );
+    // Repère « Demande en attente » de la liste des sessions (point 6.36-b).
+    const enAttente = new Set(
+      (
+        await this.prisma.client.demandePublication.findMany({
+          where: { sessionId: { in: sessions.map((s) => s.id) }, statut: 'EN_ATTENTE' },
+          select: { sessionId: true },
+        })
+      ).map((d) => d.sessionId),
+    );
     return sessions.map((s) => {
       const courant = ORDRE_ETATS.indexOf(s.etat);
       return {
@@ -411,6 +420,7 @@ export class SessionsService {
           motif: h.motif,
         })),
         actionsPermises: actionsPermises(s.etat),
+        demandePublicationEnAttente: enAttente.has(s.id),
       };
     });
   }

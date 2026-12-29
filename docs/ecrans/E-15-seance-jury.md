@@ -58,3 +58,7 @@ Non livré (non servi par le serveur, ou fermé) :
 - **décisions individuelles** (F-35) : fermées par le jeu de règles (`deliberation.individuelles = false`, Q8), aucune route ;
 - **clôture** « Délibérer » : bouton d'É-13 (autre lot) ; le secrétaire du jury n'a pas F-28 et n'ouvre pas É-13 ;
 - **PV définitif** (F-36), date du jury en barre supérieure, filtres « Cas limites » et « Non validés », dépôt des éléments de délibération signés (critère 8).
+
+## Recette du 28/12/2026 (point 8.0-c)
+
+Décision `CREDITS_ANNUELS` : les crédits accordés ne dépassent pas le total de l'année de la formation (somme des crédits de ses UE, 60 en licence) ; sinon 422 sur `creditsAttribues`, rien n'est enregistré.

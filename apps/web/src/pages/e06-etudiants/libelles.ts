@@ -22,6 +22,10 @@ export function tonPaiement(s: { paye: number; total: number }): Tone {
 export const secoursAConfirmer = (e: Pick<FicheEtudiant, 'origine' | 'secoursNonConfirme'>) =>
   e.origine === 'SECOURS' && e.secoursNonConfirme;
 
+/** Emergency entry validated by the head of exams, still waiting for the migration import (10.8-b). */
+export const secoursValideEnAttente = (e: Pick<FicheEtudiant, 'origine' | 'secoursNonConfirme' | 'secours'>) =>
+  secoursAConfirmer(e) && !!e.secours?.valideLe;
+
 /** Registration of the chosen year, otherwise the latest one. */
 export function inscriptionCourante(inscriptions: FicheEtudiant['inscriptions'], anneeLibelle: string | undefined) {
   const triees = [...inscriptions].sort((a, b) => b.annee.localeCompare(a.annee));

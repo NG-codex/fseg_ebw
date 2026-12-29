@@ -50,7 +50,7 @@ const toBody = (v: Valeurs) => ({
  * the paper file; the request has no effect until the head of the faculty validates it.
  */
 export function FenetreMoratoire({ inscriptionId, onClose, onSaved }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { annee } = useAnnee();
   const prefill = useInscription(inscriptionId);
   const sessions = useSessions(annee?.id);
@@ -90,7 +90,12 @@ export function FenetreMoratoire({ inscriptionId, onClose, onSaved }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [situation]);
 
-  const error = (field: string) => (form.errors[field] ? t(String(form.errors[field])) : undefined);
+  // A catalogue key (client check) or the message of a server error put on the field (amount above the fees).
+  const error = (field: string) => {
+    const e = form.errors[field];
+    if (!e) return undefined;
+    return i18n.exists(String(e)) ? t(String(e)) : String(e);
+  };
   const ouvertes = (sessions.data ?? []).filter((s) => !FERMEES.has(s.etat));
   const actives = (pieces.data ?? []).filter((p) => p.active);
 
@@ -102,6 +107,7 @@ export function FenetreMoratoire({ inscriptionId, onClose, onSaved }: Props) {
       dirty={form.isDirty()}
       submitting={enregistrer.isPending}
       error={enregistrer.error}
+      form={form}
       title={
         <span className={classes.modalTitle}>
           {t('e25.nouveau.titre')}

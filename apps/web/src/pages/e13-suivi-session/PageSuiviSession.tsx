@@ -14,6 +14,7 @@ import { BlocCompletude } from './BlocCompletude';
 import { BlocModeCalcul } from './BlocModeCalcul';
 import { BlocRattrapage } from './BlocRattrapage';
 import { BlocSynthese } from './BlocSynthese';
+import { DernierRefusPublication } from './DernierRefusPublication';
 import { FriseEtats } from './FriseEtats';
 import classes from './suivi.module.css';
 import { useLibelleSession } from './useLibelleSession';
@@ -62,6 +63,7 @@ export function PageSuiviSession() {
         breadcrumbs={[liste, { label: session ? libelle.court(session) : t('e13.titre') }]}
         actions={<ActionsEtat session={session} />}
       />
+      <DernierRefusPublication session={session} />
       <section aria-label={t('e13.frise.aria')} className={`fseg-carte-haute ${classes.frise}`}>
         <FriseEtats session={session} />
         {session?.type === 'NORMALE' && (

@@ -2,7 +2,14 @@
 // à la volée à partir des paiements VALIDES (RG-08, RG-09, RG-24), des frais de l'année (RG-52), des moratoires
 // (RG-29) et des résultats retenus (RG-30) ; l'historique couvre toutes les années de l'étudiant (RG-42).
 import { Injectable } from '@nestjs/common';
-import type { InscriptionCreation, JeuRegles, Paiement, SituationFinanciere } from '@fseg/contrats';
+import type {
+  AnnulationEnAttente,
+  InscriptionCreation,
+  JeuRegles,
+  Paiement,
+  RappelReinscription,
+  SituationFinanciere,
+} from '@fseg/contrats';
 import { montantsRecuDroits } from '@fseg/calcul';
 import type { Prisma } from '../generated/prisma/client.js';
 import { AuditService } from '../audit/audit.service.js';
@@ -115,6 +122,83 @@ export class InscriptionsService {
       return i.id;
     });
     return this.situation(id);
+  }
+
+  // Rappel de la fenêtre d'inscription (point 8.9-a) : la dernière année de l'étudiant avant l'année ouverte, son
+  // bilan (crédits, décision du jury), sa présence sur une liste d'admis signée et ses arriérés. Lecture seule ; le
+  // choix de la formation et du statut reste celui de la scolarité.
+  async rappel(etudiantId: string): Promise<RappelReinscription> {
+    const db = this.prisma.client;
+    const etudiant = await db.etudiant.findUnique({ where: { id: etudiantId } });
+    if (!etudiant) throw erreurs.introuvable({ objet: 'Etudiant' });
+    const ouverte = await this.annees.anneeOuOuverte();
+    const anterieures = await db.inscription.findMany({
+      where: { etudiantId, anneeLibelle: { lt: ouverte.libelle } },
+      include: { formation: FORMATION, paiements: true },
+      orderBy: { anneeLibelle: 'desc' },
+    });
+    const courantes = (await this.annees.jeuReglesEnVigueur(ouverte.id))?.parametres ?? null;
+    let arrieres = 0;
+    if (courantes?.arrieres.reportes ?? true)
+      for (const x of anterieures) {
+        const jeu = (await this.annees.jeuReglesEnVigueur(x.formation.anneeId))?.parametres ?? courantes;
+        if (jeu) arrieres += Math.max(0, jeu.droitsUniversitaires.total - droitsPayes(x.paiements));
+      }
+    const p = anterieures[0];
+    if (!p) return { precedente: null, arrieres };
+    const bilan = await db.resultat.findFirst({
+      where: { inscriptionId: p.id, niveau: 'ANNEE' },
+      orderBy: { execution: { creeLe: 'desc' } },
+    });
+    const listes = await db.listeJury.findMany({
+      where: { statut: 'SIGNEE', jury: { anneeId: p.formation.anneeId } },
+      select: { contenu: true },
+    });
+    const listeAdmis = listes.some((l) =>
+      ((l.contenu as { lignes?: { matricule?: string }[] } | null)?.lignes ?? []).some(
+        (x) => x.matricule === etudiant.matricule,
+      ),
+    );
+    const nombre = (d: Prisma.Decimal | null | undefined) => (d === null || d === undefined ? null : Number(d));
+    return {
+      precedente: {
+        annee: p.anneeLibelle,
+        formation: libelleFormation(p.formation),
+        statut: p.statut,
+        creditsAcquis: nombre(bilan?.creditsAcquis),
+        creditsTotal: nombre(bilan?.credits),
+        decisionJury: !!bilan?.decisionId,
+        listeAdmis,
+      },
+      arrieres,
+    };
+  }
+
+  // Reçus dont l'annulation attend la décision (F-13 V, point 5.7-a), les plus anciennes demandes d'abord.
+  async annulationsEnAttente(): Promise<AnnulationEnAttente[]> {
+    const db = this.prisma.client;
+    const lignes = await db.paiement.findMany({
+      where: { statut: 'VALIDE', annulationDemandeeLe: { not: null } },
+      include: { inscription: { include: { etudiant: true, formation: FORMATION } } },
+      orderBy: { annulationDemandeeLe: 'asc' },
+    });
+    const auteurs = [...new Set(lignes.map((p) => p.annuleParId).filter((x): x is string => !!x))];
+    const noms = new Map(
+      (await db.utilisateur.findMany({ where: { id: { in: auteurs } } })).map((u) => [
+        u.id,
+        `${u.nom} ${u.prenoms}`.trim(),
+      ]),
+    );
+    return lignes.map((p) => ({
+      paiement: vuePaiement(p, p.inscription.anneeLibelle),
+      inscriptionId: p.inscriptionId,
+      matricule: p.inscription.etudiant.matricule,
+      noms: p.inscription.etudiant.noms,
+      prenoms: p.inscription.etudiant.prenoms,
+      formation: libelleFormation(p.inscription.formation),
+      demandeLe: p.annulationDemandeeLe!.toISOString(),
+      demandeParNom: p.annuleParId ? (noms.get(p.annuleParId) ?? null) : null,
+    }));
   }
 
   dejaInscrit(annee: string, formation: string): ErreurApi {

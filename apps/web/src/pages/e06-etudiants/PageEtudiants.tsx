@@ -94,6 +94,7 @@ export function PageEtudiants() {
           t(actifs ? 'e06.sousTitreFiltre' : 'e06.sousTitre', {
             count: data.total,
             n: formatNumber(data.total),
+            inscrits: formatNumber(data.inscrits ?? data.total),
             annee: anneeLibelle ?? '',
           })
         }

@@ -104,6 +104,9 @@ fonctions:
   F-38: { libelle: "Traiter une requête", droits: { RE: V, RF: L } }
   F-39: { libelle: "Suivre les requêtes", droits: { GS: L, RE: L, RF: L } }
   F-40: { libelle: "Publier les résultats", droits: { RE: E, RF: V } }
+  # F-78 (29/12/2026, rapport de test 8.4-a et 8.5-a) : réouverture d'une session verrouillée en deux étapes, comme la
+  # publication : RE la demande avec un motif (E), RF rouvre ou refuse avec un motif (V) ; jamais dans une année clôturée.
+  F-78: { libelle: "Rouvrir une session verrouillée (demande, puis réouverture ou refus)", droits: { RE: E, RF: V } }
   # ── Éditions
   F-41: { libelle: "Éditer les PV", droits: { GS: E, RE: E, SJ: E, ENS: L, RF: E }, perimetre: { ENS: matieres } } # 23/12/2026 : GS, SJ, RF tirent les PV ; ENS lit ceux de ses matières
   F-42: { libelle: "Éditer les documents étudiant", droits: { GS: E, RE: L, RF: L } }
@@ -204,6 +207,7 @@ quatre_yeux:
   - F-61   # moratoire : pas par celui qui l'a saisi
   - F-43   # liste rectificative du jury de synthèse : pas par celui qui l'a établie (RG-44)
   - F-67   # affectation d'un enseignant : pas par celui qui l'a proposée
+  - F-78   # réouverture d'une session verrouillée : pas par celui qui l'a demandée
 
 # Menu allégé (23/12/2026, DA-79) : une entrée du menu latéral s'affiche d'office quand le compte a un droit E ou V
 # sur une fonction de son écran. Quand il n'y a que des droits L, elle ne s'affiche que si l'un des profils du compte

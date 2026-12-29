@@ -21,9 +21,19 @@ import { lignesComposant } from '../parcours/programme.regles.js';
 import { AnneesService } from '../parametrage/annees.service.js';
 import { type Levable, notifierLevee } from '../notifications/notifier.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { ACTIONS_SESSION, type ActionSession, actionsPermises, ORDRE_ETATS, verifierEtat } from './sessions.etats.js';
+import {
+  type ActionSession,
+  actionsPermises,
+  type CycleSession,
+  dependDuCycle,
+  etatArrivee,
+  ORDRE_ETATS,
+  verifierEtat,
+} from './sessions.etats.js';
 
 type Tx = Prisma.TransactionClient;
+
+const ACTIONS_REOUVERTURE: readonly ActionSession[] = ['DEMANDER_REOUVERTURE', 'ROUVRIR'];
 
 // Espace des verrous consultatifs des sessions (le second entier est l'empreinte de l'identifiant de la session).
 const VERROU_SESSIONS = 72_026;
@@ -57,8 +67,16 @@ export class SessionsService {
     const session = await tx.session.findUnique({ where: { id: sessionId } });
     if (!session) throw erreurs.introuvable({ objet: 'Session' });
     if (o.version !== undefined && o.version !== session.version) throw erreurs.versionPerimee();
-    verifierEtat(action, session.etat);
+    verifierEtat(action, session.etat, dependDuCycle(action) ? await this.cycle(session) : undefined);
     return session;
+  }
+
+  // Cycle de la session (RG-10) : délibérée si son type figure dans `deliberation.sessions` du jeu de règles en
+  // vigueur de l'année ; sans jeu de règles en vigueur, la valeur par défaut de RG-10 (seul le rattrapage).
+  async cycle(session: Pick<Session, 'anneeId' | 'type'>): Promise<CycleSession> {
+    const jeu = await this.annees.jeuReglesEnVigueur(session.anneeId);
+    const deliberees: readonly string[] = jeu?.parametres.deliberation.sessions ?? ['RATTRAPAGE'];
+    return { deliberee: deliberees.includes(session.type) };
   }
 
   // Applique l'état d'arrivée de l'action (s'il diffère), avec historique et journal ; version vérifiée.
@@ -71,7 +89,7 @@ export class SessionsService {
     motif?: string,
     automatique = false,
   ): Promise<EtatSession> {
-    const vers = ACTIONS_SESSION[action].vers;
+    const vers = etatArrivee(action, dependDuCycle(action) ? await this.cycle(session) : undefined);
     if (vers === null || vers === session.etat) return session.etat;
     const n = await tx.session.updateMany({
       where: { id: session.id, etat: session.etat, ...(automatique ? {} : { version: session.version }) },
@@ -392,8 +410,13 @@ export class SessionsService {
         })
       ).map((d) => d.sessionId),
     );
-    return sessions.map((s) => {
+    const cycles = await Promise.all(sessions.map((s) => this.cycle(s)));
+    return sessions.map((s, i) => {
       const courant = ORDRE_ETATS.indexOf(s.etat);
+      // Année clôturée (8.5-a) : ni demande de réouverture ni réouverture ; l'interface en donne la raison.
+      const permises = actionsPermises(s.etat, cycles[i]).filter(
+        (a) => s.annee.statut !== 'CLOTUREE' || !ACTIONS_REOUVERTURE.includes(a),
+      );
       return {
         id: s.id,
         anneeId: s.anneeId,
@@ -419,7 +442,7 @@ export class SessionsService {
           par: noms.get(h.parId) ?? null,
           motif: h.motif,
         })),
-        actionsPermises: actionsPermises(s.etat),
+        actionsPermises: permises,
         demandePublicationEnAttente: enAttente.has(s.id),
       };
     });

@@ -24,11 +24,12 @@ export class DemandesPublicationService {
     private readonly habilitations: HabilitationsService,
   ) {}
 
-  // Demande déposée dans les états où la publication est permise (CALCULEE, DELIBEREE) ; une seule en attente.
+  // Demande déposée dans les états où la publication est permise : CALCULEE pour une session normale, DELIBEREE pour
+  // le rattrapage (RG-10) ; une seule en attente.
   // Le droit de décision (F-40 V) en est notifié dans la même transaction (point 6.36-b).
   async demander(id: string, motif: string, version?: number): Promise<ApercuPublication> {
     await this.prisma.client.$transaction(async (tx) => {
-      const s = await this.sessions.ouvrir(tx, id, 'PUBLIER', { exclusif: true, version });
+      const s = await this.sessions.ouvrir(tx, id, 'DEMANDER_PUBLICATION', { exclusif: true, version });
       const enAttente = await tx.demandePublication.findFirst({ where: { sessionId: s.id, statut: 'EN_ATTENTE' } });
       if (enAttente) throw new ErreurApi(409, 'ETAT_INVALIDE', { cle: 'erreurs.publication.demandeEnAttente' });
       const d = await tx.demandePublication.create({

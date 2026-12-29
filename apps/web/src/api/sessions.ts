@@ -1,9 +1,12 @@
 import type {
   ApercuPublication,
+  ApercuReouverture,
   ChangementModeCalcul,
   DemandePublicationCreation,
+  DemandeReouvertureCreation,
   PublicationSession,
   RefusPublication,
+  RefusReouverture,
   ResultatsMatiere,
   ResultatsRequete,
   ResultatsUe,
@@ -27,6 +30,7 @@ export const sessionsKeys = {
   lecture: (id: string | undefined) => ['sessions', id ?? null, 'lecture'] as const,
   suivi: (id: string | undefined) => ['sessions', id ?? null, 'suivi'] as const,
   apercuPublication: (id: string | undefined) => ['sessions', id ?? null, 'publication', 'apercu'] as const,
+  apercuReouverture: (id: string | undefined) => ['sessions', id ?? null, 'reouverture', 'apercu'] as const,
   resultatsMatiere: (id: string | undefined, filtres: ResultatsRequete) =>
     ['sessions', id ?? null, 'resultats', 'matiere', filtres] as const,
   resultatsUe: (id: string | undefined, filtres: Partial<ResultatsUeRequete>) =>
@@ -167,11 +171,50 @@ export function useVerrouillerSession(session: Pick<Session, 'id' | 'anneeId' | 
 }
 
 /**
- * `POST /sessions/{id}/rouvrir` (F-36 V): VERROUILLEE → DELIBEREE with a motif; the acquired courses and units of the
- * session are cancelled with that motif (never deleted) and created again at the next locking.
+ * `POST /sessions/{id}/rouvrir` (F-78 V, RG-14): the dean accepts the pending reopening request with a motif, never
+ * his own: VERROUILLEE → DELIBEREE (resit) or CALCULEE (normal session); the acquired courses and units of the session
+ * are cancelled with that motif (never deleted) and created again at the next locking. Refused in a closed year.
  */
 export function useRouvrirSession(session: Pick<Session, 'id' | 'anneeId' | 'version'>) {
   return useTransitionSession(session, 'rouvrir');
+}
+
+/**
+ * `GET /sessions/{id}/reouverture/apercu` (F-78 L): pending reopening request, acquired courses and units the
+ * reopening would cancel, state reached, closed year (nothing is written). Read only for a locked session.
+ */
+export function useApercuReouverture(id: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: sessionsKeys.apercuReouverture(id),
+    queryFn: () => api.get<ApercuReouverture>(`/sessions/${id}/reouverture/apercu`),
+    enabled: actif(!!id && enabled),
+  });
+}
+
+/**
+ * `POST /sessions/{id}/reouverture/demande` (F-78 E): the head of examinations asks for the reopening of a locked
+ * session with a motif; the session stays locked, one request at most is pending; the dean is notified.
+ */
+export function useDemanderReouverture(session: Pick<Session, 'id' | 'anneeId' | 'version'>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Omit<DemandeReouvertureCreation, 'version'>) =>
+      api.post<ApercuReouverture>(`/sessions/${session.id}/reouverture/demande`, {
+        ...body,
+        version: session.version,
+      }),
+    onSuccess: () => invalidateSession(queryClient, session.id, session.anneeId),
+  });
+}
+
+/** `POST /sessions/{id}/reouverture/refus` (F-78 V): refusal of the pending reopening request, with a motif. */
+export function useRefuserReouverture(session: Pick<Session, 'id' | 'anneeId'>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: RefusReouverture) =>
+      api.post<ApercuReouverture>(`/sessions/${session.id}/reouverture/refus`, body),
+    onSuccess: () => invalidateSession(queryClient, session.id, session.anneeId),
+  });
 }
 
 /** State change of the session with a motif and the version read (`{ motif, version }`), then refresh. */

@@ -2,10 +2,13 @@ import type { Session } from '@fseg/contrats';
 import { describe, expect, it } from 'vitest';
 import {
   etapesFrise,
+  etatApresReouverture,
   raisonCalcul,
   raisonDemandePublication,
+  raisonDemandeReouverture,
   raisonPublication,
   raisonRattrapage,
+  raisonRefusReouverture,
   raisonReouverture,
   raisonVerrouillage,
 } from './sessionRules';
@@ -80,7 +83,7 @@ describe('É-13 reasons', () => {
   });
 
   it('asks for publication in the same states, once: a pending request disables it with its date', () => {
-    const prete = session({ etat: 'CALCULEE', actionsPermises: ['PUBLIER'] });
+    const prete = session({ etat: 'CALCULEE', actionsPermises: ['DEMANDER_PUBLICATION', 'PUBLIER'] });
     expect(raisonDemandePublication(prete, { demande: null })).toBeNull();
     expect(raisonDemandePublication(prete, undefined)).toBeNull();
     expect(
@@ -92,6 +95,12 @@ describe('É-13 reasons', () => {
       cle: 'e13.raisons.etatRequis',
       params: { requis: 'CALCULEE', actuel: 'SAISIE' },
     });
+    // 7.2-a: a calculated resit is not asked for publication before the deliberation of the jury.
+    const rattrapage = session({ type: 'RATTRAPAGE', etat: 'CALCULEE', actionsPermises: ['EDITER_PV_PROVISOIRE'] });
+    expect(raisonDemandePublication(rattrapage, { demande: null })).toEqual({
+      cle: 'e13.raisons.etatRequis',
+      params: { requis: 'DELIBEREE', actuel: 'CALCULEE' },
+    });
   });
 
   it('locks a published session and reopens a locked one, when the server lists the action', () => {
@@ -101,11 +110,43 @@ describe('É-13 reasons', () => {
       params: { requis: 'PUBLIEE', actuel: 'CALCULEE' },
     });
     expect(raisonVerrouillage(undefined)?.cle).toBe('e13.raisons.aVenir');
-    expect(raisonReouverture(session({ etat: 'VERROUILLEE', actionsPermises: ['ROUVRIR'] }))).toBeNull();
-    expect(raisonReouverture(session({ etat: 'PUBLIEE' }))).toEqual({
-      cle: 'e13.raisons.etatRequis',
-      params: { requis: 'VERROUILLEE', actuel: 'PUBLIEE' },
+  });
+
+  it('reopening in two steps (F-78): request without a pending one, decision on a pending one', () => {
+    const verrouillee = session({ etat: 'VERROUILLEE', actionsPermises: ['DEMANDER_REOUVERTURE', 'ROUVRIR'] });
+    const ouverte = { demande: null, anneeCloturee: false };
+    const enAttente = {
+      demande: { demandeLe: '2027-01-21T09:00:00.000Z' },
+      anneeCloturee: false,
+    } as NonNullable<Parameters<typeof raisonReouverture>[1]>;
+    expect(raisonDemandeReouverture(verrouillee, ouverte)).toBeNull();
+    expect(raisonDemandeReouverture(verrouillee, enAttente)).toEqual({
+      cle: 'e13.raisons.reouvertureEnAttente',
+      params: { date: '2027-01-21T09:00:00.000Z' },
     });
-    expect(raisonReouverture(undefined)?.cle).toBe('e13.raisons.aVenir');
+    expect(raisonReouverture(verrouillee, enAttente)).toBeNull();
+    expect(raisonReouverture(verrouillee, ouverte)).toEqual({ cle: 'e13.raisons.reouvertureAbsente' });
+    expect(raisonReouverture(verrouillee, undefined)).toEqual({ cle: 'e13.raisons.reouvertureAbsente' });
+    expect(raisonRefusReouverture(verrouillee, enAttente)).toBeNull();
+    expect(raisonRefusReouverture(verrouillee, ouverte)).toEqual({ cle: 'e13.raisons.reouvertureAbsente' });
+    for (const raison of [raisonDemandeReouverture, raisonReouverture, raisonRefusReouverture])
+      expect(raison(session({ etat: 'PUBLIEE' }), ouverte)).toEqual({
+        cle: 'e13.raisons.etatRequis',
+        params: { requis: 'VERROUILLEE', actuel: 'PUBLIEE' },
+      });
+    expect(raisonReouverture(undefined, undefined)?.cle).toBe('e13.raisons.aVenir');
+    // 8.5-a: a closed year is read only; a pending request can still be refused.
+    const cloturee = session({ etat: 'VERROUILLEE', actionsPermises: [] });
+    const close = { ...enAttente, anneeCloturee: true };
+    const annee = { cle: 'e13.raisons.anneeCloturee', params: { annee: '2026-2027' } };
+    expect(raisonDemandeReouverture(cloturee, { demande: null, anneeCloturee: true })).toEqual(annee);
+    expect(raisonReouverture(cloturee, close)).toEqual(annee);
+    expect(raisonRefusReouverture(cloturee, close)).toBeNull();
+  });
+
+  it('8.4-a: a reopened normal session goes back to CALCULEE, a resit to DELIBEREE', () => {
+    expect(etatApresReouverture(session({ type: 'NORMALE' }), undefined)).toBe('CALCULEE');
+    expect(etatApresReouverture(session({ type: 'RATTRAPAGE' }), undefined)).toBe('DELIBEREE');
+    expect(etatApresReouverture(session({ type: 'NORMALE' }), { vers: 'DELIBEREE' })).toBe('DELIBEREE');
   });
 });

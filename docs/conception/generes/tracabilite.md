@@ -44,50 +44,51 @@ Chaque fonction du cahier d'analyse est suivie jusqu'à ses écrans, aux règles
 | F-24 | Imprimer les listes de notes par anonymat | OSN E, RE L | É-11 | RG-49, RG-53, RG-59, RG-65 | 2 | TH-036 ; TR-11-01 à 06 |
 | F-25 | Vérifier et corriger | OSE E, OSN E, RE V | É-12, É-30 | RG-31, RG-39, RG-53, RG-56, RG-57, RG-58, RG-60, RG-65 | 4 | TH-037 ; TR-12-01 à 05 ; TR-30-01 à 07 |
 | F-26 | Lever l'anonymat | RE E | É-12 | RG-31, RG-53, RG-56, RG-58, RG-60, RG-65 | 1 | TH-038 ; TR-12-01 à 05 |
-| F-27 | Calculer les notes finales | RE E, RF L | É-13 | RG-10, RG-12, RG-19, RG-26, RG-30, RG-65 | 2 | TH-039 ; TR-13-01 à 04 |
-| F-28 | Contrôler la complétude | OSE L, OSN L, RE E | É-13 | RG-10, RG-12, RG-19, RG-26, RG-30, RG-65 | 4 | TH-040 ; TR-13-01 à 04 |
-| F-76 | Ouvrir les sessions d'examen et en construire les épreuves | RE E, GS L, OSE L, OSN L, SJ L, RF L | É-13 | RG-10, RG-12, RG-19, RG-26, RG-30, RG-65 | — | TH-041 ; TR-13-01 à 04 |
+| F-27 | Calculer les notes finales | RE E, RF L | É-13 | RG-10, RG-12, RG-14, RG-19, RG-26, RG-30, RG-65 | 2 | TH-039 ; TR-13-01 à 04 |
+| F-28 | Contrôler la complétude | OSE L, OSN L, RE E | É-13 | RG-10, RG-12, RG-14, RG-19, RG-26, RG-30, RG-65 | 4 | TH-040 ; TR-13-01 à 04 |
+| F-76 | Ouvrir les sessions d'examen et en construire les épreuves | RE E, GS L, OSE L, OSN L, SJ L, RF L | É-13 | RG-10, RG-12, RG-14, RG-19, RG-26, RG-30, RG-65 | — | TH-041 ; TR-13-01 à 04 |
 | F-29 | Imprimer les résultats par matière | GS L, RE E, SJ L, ENS L, RF L | É-14 | RG-05, RG-12, RG-27, RG-28, RG-30, RG-65 | 1 | TH-042 ; TR-14-01 à 06 |
 | F-30 | Résultats par UE et semestre | RE L, SJ L, RF L | É-14 | RG-05, RG-12, RG-27, RG-28, RG-30, RG-65 | 2 | TH-043 ; TR-14-01 à 06 |
-| F-31 | Admis au rattrapage | GS L, OSE L, RE L, ENS L, RF L | É-13 | RG-10, RG-12, RG-19, RG-26, RG-30, RG-65 | 1 | TH-044 ; TR-13-01 à 04 |
-| F-32 | Conduire la session de rattrapage | OSE E, OSN E, RE V | É-13 | RG-10, RG-12, RG-19, RG-26, RG-30, RG-65 | 1 | TH-045 ; TR-13-01 à 04 |
-| F-33 | Préparer la délibération (PV provisoire) | RE E, SJ L, RF L | É-13, É-15 | RG-10, RG-12, RG-13, RG-19, RG-26, RG-28, RG-30, RG-65 | 1 | TH-046 ; TR-13-01 à 04 ; TR-15-01 à 09 |
-| F-34 | Enregistrer les décisions collectives du jury | RE L, SJ E, RF L | É-13, É-15 | RG-10, RG-12, RG-13, RG-19, RG-26, RG-28, RG-30, RG-65 | 5 | TH-047 ; TR-13-01 à 04 ; TR-15-01 à 09 |
+| F-31 | Admis au rattrapage | GS L, OSE L, RE L, ENS L, RF L | É-13 | RG-10, RG-12, RG-14, RG-19, RG-26, RG-30, RG-65 | 1 | TH-044 ; TR-13-01 à 04 |
+| F-32 | Conduire la session de rattrapage | OSE E, OSN E, RE V | É-13 | RG-10, RG-12, RG-14, RG-19, RG-26, RG-30, RG-65 | 1 | TH-045 ; TR-13-01 à 04 |
+| F-33 | Préparer la délibération (PV provisoire) | RE E, SJ L, RF L | É-13, É-15 | RG-10, RG-12, RG-13, RG-14, RG-19, RG-26, RG-28, RG-30, RG-65 | 1 | TH-046 ; TR-13-01 à 04 ; TR-15-01 à 09 |
+| F-34 | Enregistrer les décisions collectives du jury | RE L, SJ E, RF L | É-13, É-15 | RG-10, RG-12, RG-13, RG-14, RG-19, RG-26, RG-28, RG-30, RG-65 | 5 | TH-047 ; TR-13-01 à 04 ; TR-15-01 à 09 |
 | F-35 | Enregistrer les décisions individuelles du jury (désactivé : bornes seules, Q8) | RE L, SJ E, RF L | É-15 | RG-10, RG-13, RG-28 | — | TH-048 ; TR-15-01 à 09 |
-| F-36 | Produire le PV définitif et verrouiller | RE V, SJ L, RF L | É-13, É-15, É-17 | RG-10, RG-12, RG-13, RG-16, RG-19, RG-23, RG-26, RG-27, RG-28, RG-30, RG-38, RG-44, RG-54, RG-55, RG-60, RG-63, RG-64, RG-65 | 2 | TH-049 ; TR-13-01 à 04 ; TR-15-01 à 09 ; TR-17-01 à 11 |
+| F-36 | Produire le PV définitif et verrouiller | RE V, SJ L, RF L | É-13, É-15, É-17 | RG-10, RG-12, RG-13, RG-14, RG-16, RG-19, RG-23, RG-26, RG-27, RG-28, RG-30, RG-38, RG-44, RG-54, RG-55, RG-60, RG-63, RG-64, RG-65 | 2 | TH-049 ; TR-13-01 à 04 ; TR-15-01 à 09 ; TR-17-01 à 11 |
 | F-37 | Enregistrer une requête | GS E, RE L, RF L | É-16 | RG-15, RG-39 | 1 | TH-050 ; TR-16-01 à 03 |
 | F-38 | Traiter une requête | RE V, RF L | É-16 | RG-15, RG-39 | 2 | TH-051 ; TR-16-01 à 03 |
 | F-39 | Suivre les requêtes | GS L, RE L, RF L | É-16 | RG-15, RG-39 | 4 | TH-052 ; TR-16-01 à 03 |
-| F-40 | Publier les résultats | RE E, RF V | É-13 | RG-10, RG-12, RG-19, RG-26, RG-30, RG-65 | 4 | TH-053 ; TR-13-01 à 04 |
-| F-41 | Éditer les PV | GS E, RE E, SJ E, ENS L, RF E | É-17 | RG-12, RG-16, RG-23, RG-26, RG-27, RG-28, RG-30, RG-38, RG-44, RG-54, RG-55, RG-60, RG-63, RG-64 | 2 | TH-054 ; TR-17-01 à 11 |
-| F-42 | Éditer les documents étudiant | GS E, RE L, RF L | É-17 | RG-12, RG-16, RG-23, RG-26, RG-27, RG-28, RG-30, RG-38, RG-44, RG-54, RG-55, RG-60, RG-63, RG-64 | 1 | TH-055 ; TR-17-01 à 11 |
-| F-43 | Éditer les listes | GS E, OSE L, RE E, ENS L, RF V | É-17 | RG-12, RG-16, RG-23, RG-26, RG-27, RG-28, RG-30, RG-38, RG-44, RG-54, RG-55, RG-60, RG-63, RG-64 | 7 | TH-056 ; TR-17-01 à 11 |
-| F-44 | Produire en PDF et Excel | GS E, OSE E, OSN E, RE E, SJ E, ENS L, RF E | É-17 | RG-12, RG-16, RG-23, RG-26, RG-27, RG-28, RG-30, RG-38, RG-44, RG-54, RG-55, RG-60, RG-63, RG-64 | 4 | TH-057 ; TR-17-01 à 11 |
-| F-45 | Statistiques des effectifs | GS E, RE L, RF L | É-18 | RG-28, RG-30 | 1 | TH-058 ; TR-18-01 à 06 |
-| F-46 | Statistiques des résultats | GS E, RE E, SJ L, RF L | É-18 | RG-28, RG-30 | 1 | TH-059 ; TR-18-01 à 06 |
-| F-47 | Statistiques des paiements (par niveau et globales, arriérés) | GS E, RF L | É-18 | RG-28, RG-30 | 1 | TH-060 ; TR-18-01 à 06 |
-| F-48 | Exporter les statistiques | GS E, RE E, RF L | É-18 | RG-28, RG-30 | 1 | TH-061 ; TR-18-01 à 06 |
-| F-70 | Consulter le tableau de bord de pilotage de la faculté | RF L | É-26 | RG-27, RG-29, RG-30, RG-40, RG-42, RG-44 | 2 | TH-062 ; TR-26-01 à 07 |
-| F-71 | Paramétrer par modèle Excel (générer le classeur, le recharger) | GS E, ADM E, RE L, RF L | É-27 | RG-02, RG-05, RG-32, RG-40, RG-41, RG-45 | 3 | TH-063 ; TR-27-01 à 10 |
-| F-72 | Préinscrire hors ligne et synchroniser (suspendue) | GS E, RF L | É-28 | RG-33, RG-34, RG-36, RG-37, RG-48 | 7 | TH-064 ; TR-28-01 à 08 |
-| F-73 | Lire automatiquement la fiche et le dossier d'un candidat (phase 3) | GS E | É-29 | RG-07, RG-18, RG-34, RG-37, RG-39, RG-49 | 1 | TH-065 ; TR-29-01 à 08 |
-| F-74 | Lire automatiquement les en-têtes de copies numérisés (phase 3) | OSE E, RE L | É-29 | RG-07, RG-18, RG-34, RG-37, RG-39, RG-49 | 1 | TH-066 ; TR-29-01 à 08 |
-| F-75 | Lire automatiquement les fiches de report des notes (phase 3) | OSN E, RE L | É-29 | RG-07, RG-18, RG-34, RG-37, RG-39, RG-49 | 1 | TH-067 ; TR-29-01 à 08 |
-| F-49 | Gérer les enseignants | GS E, RE L, RF L | É-19 | RG-40 | 2 | TH-068 ; TR-19-01 à 07 |
-| F-50 | Gérer les salles | GS E, RE L, RF L | É-19 | RG-40 | 2 | TH-069 ; TR-19-01 à 07 |
-| F-51 | Effectifs par enseignant | GS E, RE L, ENS L, RF L | É-19 | RG-40 | 1 | TH-070 ; TR-19-01 à 07 |
-| F-67 | Affecter les enseignants aux matières | GS E, RF V, RE L, ENS L | É-19 | RG-40 | 6 | TH-071 ; TR-19-01 à 07 |
-| F-52 | Gérer les comptes (créer, modifier, activer, désactiver, supprimer, réinitialiser le mot de passe) | ADM E | É-01, É-20, É-28 | RG-33, RG-34, RG-36, RG-37, RG-46, RG-48, RG-50 | 9 | TH-072 ; TR-01-01 à 06 ; TR-20-01 à 10 ; TR-28-01 à 08 |
-| F-53 | Gérer les rôles | ADM E, RF V | É-20 | RG-46, RG-50 | 1 | TH-073 ; TR-20-01 à 10 |
-| F-55 | Consulter le journal | ADM L, RE L, RF L | É-20 | RG-46, RG-50 | 2 | TH-074 ; TR-20-01 à 10 |
-| F-56 | Sauvegarder et restaurer | ADM E | É-20 | RG-46, RG-50 | 1 | TH-075 ; TR-20-01 à 10 |
-| F-77 | Demander la correction de la maquette ou de l'identité de l'établissement | RF E, GS L | É-30 | RG-31, RG-39, RG-53, RG-57 | — | TH-076 ; TR-30-01 à 07 |
-| F-80 | Paramétrer les pièces du dossier de moratoire | GS E, RF L, RE L | É-25 | RG-08, RG-09, RG-29, RG-30, RG-61 | — | TH-077 ; TR-25-01 à 04 |
+| F-40 | Publier les résultats | RE E, RF V | É-13 | RG-10, RG-12, RG-14, RG-19, RG-26, RG-30, RG-65 | 4 | TH-053 ; TR-13-01 à 04 |
+| F-78 | Rouvrir une session verrouillée (demande, puis réouverture ou refus) | RE E, RF V | É-13 | RG-10, RG-12, RG-14, RG-19, RG-26, RG-30, RG-65 | — | TH-054 ; TR-13-01 à 04 |
+| F-41 | Éditer les PV | GS E, RE E, SJ E, ENS L, RF E | É-17 | RG-12, RG-16, RG-23, RG-26, RG-27, RG-28, RG-30, RG-38, RG-44, RG-54, RG-55, RG-60, RG-63, RG-64 | 2 | TH-055 ; TR-17-01 à 11 |
+| F-42 | Éditer les documents étudiant | GS E, RE L, RF L | É-17 | RG-12, RG-16, RG-23, RG-26, RG-27, RG-28, RG-30, RG-38, RG-44, RG-54, RG-55, RG-60, RG-63, RG-64 | 1 | TH-056 ; TR-17-01 à 11 |
+| F-43 | Éditer les listes | GS E, OSE L, RE E, ENS L, RF V | É-17 | RG-12, RG-16, RG-23, RG-26, RG-27, RG-28, RG-30, RG-38, RG-44, RG-54, RG-55, RG-60, RG-63, RG-64 | 7 | TH-057 ; TR-17-01 à 11 |
+| F-44 | Produire en PDF et Excel | GS E, OSE E, OSN E, RE E, SJ E, ENS L, RF E | É-17 | RG-12, RG-16, RG-23, RG-26, RG-27, RG-28, RG-30, RG-38, RG-44, RG-54, RG-55, RG-60, RG-63, RG-64 | 4 | TH-058 ; TR-17-01 à 11 |
+| F-45 | Statistiques des effectifs | GS E, RE L, RF L | É-18 | RG-28, RG-30 | 1 | TH-059 ; TR-18-01 à 06 |
+| F-46 | Statistiques des résultats | GS E, RE E, SJ L, RF L | É-18 | RG-28, RG-30 | 1 | TH-060 ; TR-18-01 à 06 |
+| F-47 | Statistiques des paiements (par niveau et globales, arriérés) | GS E, RF L | É-18 | RG-28, RG-30 | 1 | TH-061 ; TR-18-01 à 06 |
+| F-48 | Exporter les statistiques | GS E, RE E, RF L | É-18 | RG-28, RG-30 | 1 | TH-062 ; TR-18-01 à 06 |
+| F-70 | Consulter le tableau de bord de pilotage de la faculté | RF L | É-26 | RG-27, RG-29, RG-30, RG-40, RG-42, RG-44 | 2 | TH-063 ; TR-26-01 à 07 |
+| F-71 | Paramétrer par modèle Excel (générer le classeur, le recharger) | GS E, ADM E, RE L, RF L | É-27 | RG-02, RG-05, RG-32, RG-40, RG-41, RG-45 | 3 | TH-064 ; TR-27-01 à 10 |
+| F-72 | Préinscrire hors ligne et synchroniser (suspendue) | GS E, RF L | É-28 | RG-33, RG-34, RG-36, RG-37, RG-48 | 7 | TH-065 ; TR-28-01 à 08 |
+| F-73 | Lire automatiquement la fiche et le dossier d'un candidat (phase 3) | GS E | É-29 | RG-07, RG-18, RG-34, RG-37, RG-39, RG-49 | 1 | TH-066 ; TR-29-01 à 08 |
+| F-74 | Lire automatiquement les en-têtes de copies numérisés (phase 3) | OSE E, RE L | É-29 | RG-07, RG-18, RG-34, RG-37, RG-39, RG-49 | 1 | TH-067 ; TR-29-01 à 08 |
+| F-75 | Lire automatiquement les fiches de report des notes (phase 3) | OSN E, RE L | É-29 | RG-07, RG-18, RG-34, RG-37, RG-39, RG-49 | 1 | TH-068 ; TR-29-01 à 08 |
+| F-49 | Gérer les enseignants | GS E, RE L, RF L | É-19 | RG-40 | 2 | TH-069 ; TR-19-01 à 07 |
+| F-50 | Gérer les salles | GS E, RE L, RF L | É-19 | RG-40 | 2 | TH-070 ; TR-19-01 à 07 |
+| F-51 | Effectifs par enseignant | GS E, RE L, ENS L, RF L | É-19 | RG-40 | 1 | TH-071 ; TR-19-01 à 07 |
+| F-67 | Affecter les enseignants aux matières | GS E, RF V, RE L, ENS L | É-19 | RG-40 | 6 | TH-072 ; TR-19-01 à 07 |
+| F-52 | Gérer les comptes (créer, modifier, activer, désactiver, supprimer, réinitialiser le mot de passe) | ADM E | É-01, É-20, É-28 | RG-33, RG-34, RG-36, RG-37, RG-46, RG-48, RG-50 | 9 | TH-073 ; TR-01-01 à 06 ; TR-20-01 à 10 ; TR-28-01 à 08 |
+| F-53 | Gérer les rôles | ADM E, RF V | É-20 | RG-46, RG-50 | 1 | TH-074 ; TR-20-01 à 10 |
+| F-55 | Consulter le journal | ADM L, RE L, RF L | É-20 | RG-46, RG-50 | 2 | TH-075 ; TR-20-01 à 10 |
+| F-56 | Sauvegarder et restaurer | ADM E | É-20 | RG-46, RG-50 | 1 | TH-076 ; TR-20-01 à 10 |
+| F-77 | Demander la correction de la maquette ou de l'identité de l'établissement | RF E, GS L | É-30 | RG-31, RG-39, RG-53, RG-57 | — | TH-077 ; TR-30-01 à 07 |
+| F-80 | Paramétrer les pièces du dossier de moratoire | GS E, RF L, RE L | É-25 | RG-08, RG-09, RG-29, RG-30, RG-61 | — | TH-078 ; TR-25-01 à 04 |
 
-**Couverture** : fonctions rattachées à un écran 77 / 77 (100,0 %) ; fonctions portées par au moins une route du catalogue 74 / 77 (96,1 %) ; toutes les fonctions ont un test d'habilitation.
+**Couverture** : fonctions rattachées à un écran 78 / 78 (100,0 %) ; fonctions portées par au moins une route du catalogue 74 / 78 (94,9 %) ; toutes les fonctions ont un test d'habilitation.
 
 **Sans écran** : aucune.
 
-**Sans route au catalogue** : F-76, F-77, F-80.
+**Sans route au catalogue** : F-76, F-78, F-77, F-80.
 
-**Règles de gestion** : 66 règles ; 57 appliquées par au moins un écran ; les autres relèvent du moteur de calcul ou des éditions : RG-03, RG-04, RG-06, RG-11, RG-14, RG-17, RG-23b, RG-47, RG-51.
+**Règles de gestion** : 66 règles ; 58 appliquées par au moins un écran ; les autres relèvent du moteur de calcul ou des éditions : RG-03, RG-04, RG-06, RG-11, RG-17, RG-23b, RG-47, RG-51.

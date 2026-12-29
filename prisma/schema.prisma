@@ -1606,6 +1606,25 @@ enum StatutDemandePublication {
   @@map("statut_demande_publication")
 }
 
+// Réouverture d'une session verrouillée en deux étapes (RG-14, quatre yeux) : demandée avec un motif par le
+// responsable des examens (F-78 E), validée en rouvrant (VALIDEE) ou refusée avec un motif (REFUSEE) par le
+// responsable de la faculté (F-78 V), jamais par le demandeur. Une seule en attente par session (index partiel de la
+// migration) ; jamais supprimée. Mêmes statuts que la demande de publication.
+model DemandeReouverture {
+  id            String                   @id @default(uuid())
+  sessionId     String                   @map("session_id")
+  statut        StatutDemandePublication @default(EN_ATTENTE)
+  motif         String
+  demandeParId  String                   @map("demande_par_id")
+  demandeLe     DateTime                 @default(now()) @map("demande_le")
+  decisionParId String?                  @map("decision_par_id")
+  decisionLe    DateTime?                @map("decision_le")
+  motifDecision String?                  @map("motif_decision")
+
+  @@index([sessionId])
+  @@map("demande_reouverture")
+}
+
 // ─────────────────────────── Préinscription (RG-33 à RG-36) ───────────────────────────
 
 model CampagnePreinscription {

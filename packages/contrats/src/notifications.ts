@@ -10,6 +10,10 @@ export const TypeNotificationSchema = z.enum([
   // Publication en deux étapes (W-07, points 6.36-a et 6.36-b de la recette du 28/12/2026)
   'PUBLICATION_DEMANDEE',
   'PUBLICATION_REFUSEE',
+  // Réouverture d'une session verrouillée (RG-14) : demande au responsable de la faculté, décision au demandeur.
+  'REOUVERTURE_DEMANDEE',
+  'REOUVERTURE_VALIDEE',
+  'REOUVERTURE_REFUSEE',
 ]);
 export type TypeNotification = z.infer<typeof TypeNotificationSchema>;
 

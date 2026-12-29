@@ -484,6 +484,11 @@
       "demandeAbsente": "No publication request is pending for this session: the examinations officer must first request publication.",
       "demandeEnAttente": "A publication request is already pending for this session: it must be published or refused before a new request."
     },
+    "reouverture": {
+      "demandeAbsente": "No reopening request is pending for this session: the head of examinations must first request the reopening.",
+      "demandeEnAttente": "A reopening request is already pending for this session: it must be accepted or refused before a new request.",
+      "anneeCloturee": "The session cannot be reopened: the year {{annee}} is closed and its results no longer change."
+    },
     "deliberation": {
       "champRequis": "Fill in this field of the jury decision.",
       "bornes": "The lower bound must be smaller than the upper bound.",
@@ -1271,7 +1276,9 @@
       "rouvrir": "Reopen",
       "deliberer": "Close deliberation",
       "demanderPublication": "Request publication",
-      "refuserPublication": "Refuse publication"
+      "refuserPublication": "Refuse publication",
+      "demanderReouverture": "Request reopening",
+      "refuserReouverture": "Refuse reopening"
     },
     "confirmations": {
       "effectif_one": "{{count}} student.",
@@ -1300,10 +1307,24 @@
       },
       "rouvrir": {
         "titre": "Reopen the session?",
-        "consequences": "The session goes back to the “Deliberated” status. The acquired credits created when locking are cancelled with your reason; they will be created again at the next locking.",
+        "consequences": "You accept the request of the head of examinations: the session goes back to the “{{etat}}” status. The acquired credits created when locking are cancelled with your reason, never deleted; they will be created again at the next locking. This action is recorded in the audit log.",
         "bouton": "Reopen the session",
         "succes": "Session reopened."
       },
+      "demanderReouverture": {
+        "titre": "Request the reopening?",
+        "consequences": "Your request and its reason are sent to the dean, who will reopen the session or refuse the request with a reason. The session stays locked until the decision; once reopened, it will go back to the “{{etat}}” status. Only one request can be pending. This action is recorded in the audit log.",
+        "bouton": "Request the reopening",
+        "succes": "Reopening request sent to the dean."
+      },
+      "refuserReouverture": {
+        "titre": "Refuse the reopening request?",
+        "consequences": "The request is closed as refused, with your reason, and stays visible in the audit log. The session stays locked. The head of examinations is notified and can submit a new request. This action is recorded in the audit log.",
+        "bouton": "Refuse the request",
+        "succes": "Reopening request refused."
+      },
+      "acquisAnnules_one": "{{count}} acquired course or unit of the session will be cancelled.",
+      "acquisAnnules_other": "{{count}} acquired courses and units of the session will be cancelled.",
       "deliberer": {
         "titre": "Close the deliberation?",
         "consequences": "The jury meeting is closed: the session moves from the “Provisional report” status to the “Deliberated” status, with the results recalculated according to the jury decisions. The head of examinations can then request publication. This action is recorded in the audit log.",
@@ -1343,7 +1364,10 @@
       "aucunAdmis": "No student is admitted to the resit.",
       "aVenir": "This action is not yet available in the application.",
       "demandeAbsente": "No publication request is pending: the head of examinations must first request publication.",
-      "demandeEnAttente": "A publication request has been pending since {{date}}: the dean must publish or refuse it."
+      "demandeEnAttente": "A publication request has been pending since {{date}}: the dean must publish or refuse it.",
+      "anneeCloturee": "The year {{annee}} is closed: its sessions can no longer be reopened.",
+      "reouvertureAbsente": "No reopening request is pending: the head of examinations must first request it.",
+      "reouvertureEnAttente": "A reopening request has been pending since {{date}}: the dean must accept or refuse it."
     },
     "completude": {
       "generer": {
@@ -6052,7 +6076,10 @@
     "publicationDemandee": "Regular session of semester {{semestre}}: you are asked to publish the results. Reason: {{motif}}",
     "publicationDemandeeRattrapage": "Resit of semester {{semestre}}: you are asked to publish the results. Reason: {{motif}}",
     "publicationRefusee": "Regular session of semester {{semestre}}: your publication request is refused. Reason: {{motif}}",
-    "publicationRefuseeRattrapage": "Resit of semester {{semestre}}: your publication request is refused. Reason: {{motif}}"
+    "publicationRefuseeRattrapage": "Resit of semester {{semestre}}: your publication request is refused. Reason: {{motif}}",
+    "reouvertureDemandee": "Semester {{semestre}} session ({{annee}}): the head of examinations requests its reopening. Reason: {{motif}}",
+    "reouvertureValidee": "Semester {{semestre}} session ({{annee}}): your reopening request is accepted, the session is reopened. Reason: {{motif}}",
+    "reouvertureRefusee": "Semester {{semestre}} session ({{annee}}): your reopening request is refused. Reason: {{motif}}"
   },
   "schemaCircuit": {
     "titre": "Help: the circuit of an exam",

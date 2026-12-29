@@ -124,7 +124,8 @@ Les fonctions sont regroupées par module. La colonne « Acteurs » donne les pr
 | F-33 | Préparer la délibération (PV provisoire) | Édition du PV provisoire (notes calculées, sans aucune décision) et des tableaux d'aide au jury : répartition des notes proches du seuil (par exemple entre 9 et 9,99), taux de réussite, liste des cas limites | RE (E) | M | 2 |
 | F-34 | Enregistrer les décisions collectives du jury | Saisir les bornes arrêtées par le jury, matière par matière, après la session de rattrapage (« [8 - 10[ ramener à 10 ») ; aperçu de l'effet ; éléments de délibération signés joints | SJ (E) | M | 2 |
 | F-35 | Enregistrer les décisions individuelles du jury (désactivé : bornes seules, Q8) | Désactivée : le jury délibère par bornes collectives seulement (réponse Q8) ; réactivable par paramètre | SJ (E) | C | Désactivée |
-| F-36 | Produire le PV définitif et verrouiller | Édition du PV définitif portant la mention des décisions et la date du jury, pour signature ; verrouillage des notes ; réouverture uniquement par le responsable des examens, motivée et tracée | RE (V) | M | 2 |
+| F-36 | Produire le PV définitif et verrouiller | Édition du PV définitif portant la mention des décisions et la date du jury, pour signature ; verrouillage des notes ; la réouverture relève de F-78 | RE (V) | M | 2 |
+| F-78 | Rouvrir une session verrouillée | Réouverture en deux étapes (quatre yeux) : le responsable des examens la demande avec un motif, le responsable de la faculté rouvre ou refuse avec un motif, jamais sur sa propre demande ; la session revient à « Délibérée » (rattrapage) ou à « Calculée » (session normale, sans délibération) ; les acquis de la session sont annulés, jamais supprimés ; refusée dans une année clôturée | RE (E), RF (V) | M | 2 |
 
 ### Requêtes et publication
 

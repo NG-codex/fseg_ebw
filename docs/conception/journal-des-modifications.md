@@ -49,7 +49,6 @@ Format d'une entrée :
 - Sections du dossier mises à jour : § 5 (saisie_td), § 11 (É-09) ; partie 70 ; règle RG-53 ; fiche É-09 ; fichiers générés.
 - Décision : aucune.
 
-
 ## 2026-12-29 - Règles RG-15 et RG-16 en double, texte d'aide du nombre d'émargés (É-10 ; RG-15, RG-16, RG-56)
 - Quoi : (1) `docs/regles-de-gestion.md` portait deux lignes pour RG-15 et deux pour RG-16, de textes différents : une seule ligne reste pour chacune, celle au texte le plus complet (rien n'est retiré du contenu). (2) É-10, fenêtre « Nombre d'émargés » : le texte d'aide (FR et EN) ne dit plus que « Terminer la saisie » demande autant de copies que d'émargés ; il dit que l'écart reste signalé en alerte sans bloquer, comme RG-56 depuis le 23/12/2026.
 - Pourquoi : rapport de test du 28/12/2026 (constat 6.19-a, section 5 « Erreurs et manques du guide de test »).

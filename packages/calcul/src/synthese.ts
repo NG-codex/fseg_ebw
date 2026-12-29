@@ -26,3 +26,44 @@ export function pourcentageCredits(acquis: Decimal, requis: Decimal): Decimal | 
   if (requis.lte(0)) return null;
   return acquis.times(100).div(requis).toDecimalPlaces(1, Decimal.ROUND_HALF_UP);
 }
+
+// Acquis repris d'une année antérieure à l'application (RG-26 : origine HISTORIQUE, validé par RE) : une UE ou une
+// matière, sa note retenue et ses crédits. `codeUe` : UE de la matière, si elle est connue.
+export interface AcquisRepris {
+  niveau: 'UE' | 'MATIERE';
+  code: string;
+  codeUe: string | null;
+  noteFinale: Decimal | null;
+  creditsAcquis: Decimal | null;
+}
+
+export interface AnneeReprise {
+  creditsAcquis: Decimal;
+  moyenne: Decimal | null;
+}
+
+// Année reprise d'un cycle (RG-38, RG-44) : crédits = somme des crédits des acquis, sans compter deux fois une matière
+// dont l'UE est acquise la même année ; moyenne = notes retenues pondérées par leurs crédits, seulement si l'année est
+// entièrement capitalisée (crédits acquis ≥ crédits requis) et si chaque élément compté a une note et des crédits.
+// Une année incomplète n'a pas de moyenne connue : les éléments non acquis ne sont pas repris.
+export function syntheseAnneeReprise(
+  acquis: readonly AcquisRepris[],
+  creditsRequis: Decimal | null,
+  r: Pick<ReglesCalcul, 'arrondi'>,
+): AnneeReprise {
+  const ues = new Set(acquis.filter((a) => a.niveau === 'UE').map((a) => a.code));
+  const comptes = acquis.filter((a) => a.niveau === 'UE' || a.codeUe === null || !ues.has(a.codeUe));
+  const creditsAcquis = comptes.reduce((s, a) => s.plus(a.creditsAcquis ?? 0), new Decimal(0));
+  const complete =
+    creditsRequis !== null &&
+    creditsRequis.gt(0) &&
+    creditsAcquis.gte(creditsRequis) &&
+    comptes.every((a) => a.noteFinale !== null && a.creditsAcquis !== null && a.creditsAcquis.gt(0));
+  const moyenne = complete
+    ? moyennePonderee(
+        comptes.map((a) => ({ credits: a.creditsAcquis as Decimal, moyenne: a.noteFinale })),
+        r,
+      )
+    : null;
+  return { creditsAcquis, moyenne };
+}

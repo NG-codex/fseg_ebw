@@ -35,6 +35,7 @@ interface ContenuListe {
   lignes: LigneListeJury[];
   retraits: LigneListeJury[];
   resultatsRetenus: number;
+  acquisEnAttente: string[]; // matricules : acquis repris non validés par RE, non comptés (RG-26)
 }
 
 const TAILLE_MAX_PDF = 20 * 1024 * 1024;
@@ -53,7 +54,12 @@ const ligne = (c: CandidatIdentifie, rang: number): LigneListeJury => ({
 
 const contenuDe = (l: ListeJury): ContenuListe => {
   const c = (l.contenu ?? {}) as Partial<ContenuListe>;
-  return { lignes: c.lignes ?? [], retraits: c.retraits ?? [], resultatsRetenus: c.resultatsRetenus ?? 0 };
+  return {
+    lignes: c.lignes ?? [],
+    retraits: c.retraits ?? [],
+    resultatsRetenus: c.resultatsRetenus ?? 0,
+    acquisEnAttente: c.acquisEnAttente ?? [],
+  };
 };
 
 const etatInvalide = (cle: string) => new ErreurApi(409, 'ETAT_INVALIDE', { cle });
@@ -314,7 +320,7 @@ export class JurysService {
     if (nature === 'RECTIFICATIVE' && rectifiee?.statut !== 'SIGNEE')
       throw erreurs.regleMetier('erreurs.jurys.listeRectifieeSignee', undefined, 'listeRectifieeId');
     const formationIds = (jury.formationIds as string[]) ?? [];
-    const { candidats, retenus } = await donneesJury(tx, { ...jury, formationIds });
+    const { candidats, retenus, acquisEnAttente } = await donneesJury(tx, { ...jury, formationIds });
     const parId = new Map(candidats.map((c) => [c.etudiantId, c]));
     if (nature === 'RECTIFICATIVE') {
       const signees = contenuDe(rectifiee!).lignes;
@@ -336,6 +342,7 @@ export class JurysService {
         lignes: corrigees,
         retraits: signees.filter((x) => ecarts.retraits.includes(x.etudiantId)),
         resultatsRetenus: retenus,
+        acquisEnAttente,
       };
     }
     const exclus = new Set(precedentes.flatMap((l) => contenuDe(l).lignes.map((x) => x.etudiantId)));
@@ -345,6 +352,7 @@ export class JurysService {
       lignes: admis.map((a) => ligne(parId.get(a.etudiantId)!, a.rang)),
       retraits: [],
       resultatsRetenus: retenus,
+      acquisEnAttente,
     };
   }
 
@@ -388,6 +396,7 @@ export class JurysService {
       lignes: c.lignes,
       retraits: c.retraits,
       resultatsRetenus: c.resultatsRetenus,
+      acquisEnAttente: c.acquisEnAttente,
       aValider: l.nature === 'RECTIFICATIVE' && !l.valideParId,
       validee: l.valideParId
         ? { par: nom(l.valideParId), le: l.valideLe!.toISOString(), motif: l.motifValidation ?? '' }

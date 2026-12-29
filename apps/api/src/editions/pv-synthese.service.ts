@@ -6,6 +6,9 @@
 //     mention et la décision de fin d'année.
 //   PV récapitulatif du cycle (PV_RECAPITULATIF_CYCLE, RG-38) : dernière année du cycle (L3, M2) ; chaque année du
 //     cycle (moyenne, crédits, année d'obtention), total des crédits, moyenne et cote du cycle, mention, décision.
+//     Une année antérieure à l'application (aucun résultat du moteur) est lue dans les acquis repris validés par RE
+//     (RG-26, parcours/annees-reprises.ts) ; les acquis repris en attente de validation ne comptent pas et sont
+//     signalés sous le bilan.
 // Le résultat d'un semestre est celui de la dernière exécution du rattrapage si l'étudiant y figure, sinon celui de la
 // session normale (comme le relevé de notes). Rien n'est saisi ni recalculé ici (invariant 6) : les moyennes de
 // l'année et du cycle sont des agrégats des moyennes produites par le moteur, calculés par @fseg/calcul (RG-16,
@@ -17,6 +20,7 @@ import { JeuReglesSchema, type JeuRegles, type ManquePv } from '@fseg/contrats';
 import type { Prisma, StatutResultat } from '../generated/prisma/client.js';
 import { erreurs } from '../commun/erreurs.js';
 import { traduire, type Langue } from '../commun/i18n.js';
+import { anneesReprises, creditsRequisFormation, type AnneeRepriseLue } from '../parcours/annees-reprises.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { nomComplet } from '../resultats/resultats.outils.js';
 import { observationsPv, refusPvIncomplet } from './completude-pv.js';
@@ -595,7 +599,11 @@ export class PvSyntheseService {
       },
       orderBy: { anneeLibelle: 'desc' },
     });
-    type Annee = { moyenne: Decimal | null; credits: Decimal; requis: Decimal; annee: string } | null;
+    // Années antérieures à l'application : acquis repris validés par RE (RG-26) ; en attente : non comptés, signalés.
+    const reprises = s.jeu ? await anneesReprises(db, anterieures, s.jeu) : new Map<string, AnneeRepriseLue>();
+    const enAttente = new Set<string>();
+    let avecReprises = false;
+    type Annee = { moyenne: Decimal | null; credits: Decimal; requis: Decimal | null; annee: string } | null;
     const parEtudiant = new Map<string, Annee[]>();
     for (const e of s.etudiants) {
       const annees: Annee[] = [];
@@ -611,6 +619,9 @@ export class PvSyntheseService {
         }
         const i = anterieures.find((x) => x.etudiantId === e.etudiantId && x.formation.niveauId === niv.id);
         const ligne = i ? (await synthese(i.formationId)).etudiants.find((x) => x.inscriptionId === i.id) : undefined;
+        const reprise = i && !ligne ? reprises.get(i.id) : undefined;
+        if (reprise?.enAttente) enAttente.add(e.matricule);
+        if (reprise?.valides) avecReprises = true;
         annees.push(
           ligne
             ? {
@@ -619,12 +630,22 @@ export class PvSyntheseService {
                 requis: ligne.creditsRequis,
                 annee: i!.anneeLibelle,
               }
-            : null,
+            : reprise?.valides
+              ? {
+                  moyenne: reprise.moyenne,
+                  credits: reprise.creditsAcquis,
+                  requis: reprise.creditsRequis,
+                  annee: i!.anneeLibelle,
+                }
+              : null,
         );
       }
       parEtudiant.set(e.inscriptionId, annees);
     }
-    const requisCycle = await this.creditsRequisCycle(f, niveaux);
+    const requisCycle = await this.creditsRequisCycle(f, niveaux, anterieures);
+    const attente = enAttente.size
+      ? [t('editions.synthese.acquisEnAttente', { matricules: [...enAttente].sort().join(', ') })]
+      : [];
     const groupeC = t('editions.synthese.cycle');
     const colonnes: Colonne[] = [
       this.col(t('editions.colonnes.numero'), 'nombre', '24px'),
@@ -659,9 +680,9 @@ export class PvSyntheseService {
       const annees = parEtudiant.get(e.inscriptionId)!;
       const total = annees.reduce((x, a) => x.plus(a?.credits ?? 0), new Decimal(0));
       const moyenne =
-        s.jeu && annees.every((a) => a !== null)
+        s.jeu && annees.every((a) => a !== null && a.requis !== null)
           ? moyennePonderee(
-              annees.map((a) => ({ credits: a!.requis, moyenne: a!.moyenne })),
+              annees.map((a) => ({ credits: a!.requis!, moyenne: a!.moyenne })),
               s.jeu,
             )
           : null;
@@ -701,6 +722,7 @@ export class PvSyntheseService {
         t('editions.synthese.decisionsAConfirmer', { n: recap.length }),
         ...mentions.map((m) => `${m.libelle} ${m.valeur}`),
         ...(s.exclues ? [t('editions.nonPublies', { n: s.exclues })] : []),
+        ...attente,
       ],
       tableauBilan: [
         {
@@ -712,9 +734,9 @@ export class PvSyntheseService {
         },
         { poids: 6, titre: t('editions.synthese.mentions'), cellules: mentions },
       ],
-      legende: [t('editions.synthese.legendeCycle')],
+      legende: [t('editions.synthese.legendeCycle'), ...(avecReprises ? [t('editions.synthese.anneesReprises')] : [])],
       legendeItalique: true,
-      imprimes: s.exclues ? [t('editions.nonPublies', { n: s.exclues })] : [],
+      imprimes: [...(s.exclues ? [t('editions.nonPublies', { n: s.exclues })] : []), ...attente],
     };
     return this.document('PV_RECAPITULATIF_CYCLE', langue, o, s.execution, [section], {
       titre: t('editions.titres.PV_RECAPITULATIF_CYCLE', {
@@ -771,12 +793,22 @@ export class PvSyntheseService {
   }
 
   // Crédits requis du cycle : pour chaque niveau du cycle jusqu'à celui de la formation, les crédits de la formation
-  // de ce niveau dans l'année de la formation (même filière, de préférence même spécialité). Null si un niveau n'en
-  // a pas.
-  private async creditsRequisCycle(f: FormationLue, niveaux: { id: string }[]): Promise<Decimal | null> {
+  // de ce niveau dans l'année de la formation (même filière, de préférence même spécialité). Un niveau de tronc
+  // commun est rattaché à une autre filière que la spécialité (L1 et L2 SEG sous une L3 ECO) : la formation de ce
+  // niveau est alors celle de la filière où les étudiants du PV y étaient inscrits (la plus fréquente), dans l'année
+  // de la formation, à défaut la maquette de leur propre inscription (creditsRequisFormation). Null si un niveau n'en
+  // a aucune.
+  private async creditsRequisCycle(
+    f: FormationLue,
+    niveaux: { id: string }[],
+    anterieures: { formationId: string; formation: { niveauId: string } }[],
+  ): Promise<Decimal | null> {
+    const db = this.prisma.client;
     let total = new Decimal(0);
     for (const niv of niveaux) {
-      const candidates = await this.prisma.client.formation.findMany({
+      const somme = (ues: { credits: Prisma.Decimal }[]) =>
+        ues.reduce((s, u) => s.plus(u.credits.toString()), new Decimal(0));
+      const candidates = await db.formation.findMany({
         where: { anneeId: f.anneeId, niveauId: niv.id, filiereId: f.filiereId },
         select: { specialiteId: true, ues: { select: { credits: true } } },
       });
@@ -784,8 +816,28 @@ export class PvSyntheseService {
         candidates.find((c) => c.specialiteId === f.specialiteId) ??
         candidates.find((c) => c.specialiteId === null) ??
         candidates[0];
-      if (!retenue) return null;
-      total = retenue.ues.reduce((s, u) => s.plus(u.credits.toString()), total);
+      if (retenue) {
+        total = total.plus(somme(retenue.ues));
+        continue;
+      }
+      // Formation la plus fréquente des étudiants à ce niveau.
+      const frequences = new Map<string, number>();
+      for (const i of anterieures.filter((x) => x.formation.niveauId === niv.id))
+        frequences.set(i.formationId, (frequences.get(i.formationId) ?? 0) + 1);
+      const suivie = [...frequences.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+      if (!suivie) return null;
+      const origine = await db.formation.findUniqueOrThrow({
+        where: { id: suivie },
+        select: { filiereId: true, specialiteId: true },
+      });
+      const memeFiliere = await db.formation.findMany({
+        where: { anneeId: f.anneeId, niveauId: niv.id, filiereId: origine.filiereId },
+        select: { specialiteId: true, ues: { select: { credits: true } } },
+      });
+      const correspondante = memeFiliere.find((c) => c.specialiteId === origine.specialiteId) ?? memeFiliere[0];
+      const requis = correspondante ? somme(correspondante.ues) : await creditsRequisFormation(db, suivie);
+      if (requis === null) return null;
+      total = total.plus(requis);
     }
     return total;
   }

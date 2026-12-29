@@ -1,5 +1,5 @@
 import type { LigneListeJury, ListeJuryVue } from '@fseg/contrats';
-import { Stack, Table, Text, Title } from '@mantine/core';
+import { Alert, Stack, Table, Text, Title } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
 import { formatNote } from './formats';
 
@@ -47,6 +47,14 @@ export function ApercuListe({ liste }: { liste: ListeJuryVue }) {
         <Text size="sm" c="dimmed">
           {t('jurys.liste.retenus', { n: liste.resultatsRetenus })}
         </Text>
+      )}
+      {liste.acquisEnAttente.length > 0 && (
+        <Alert color="yellow" variant="light">
+          {t('jurys.liste.acquisEnAttente', {
+            n: liste.acquisEnAttente.length,
+            matricules: liste.acquisEnAttente.join(', '),
+          })}
+        </Alert>
       )}
       {tableau(liste.lignes)}
       {liste.retraits.length > 0 && (

@@ -1161,7 +1161,9 @@
       "sessions": {
         "NORMALE": "Session normale",
         "RATTRAPAGE": "Session de rattrapage"
-      }
+      },
+      "acquisEnAttente": "Acquis repris non validés par le responsable des examens, non comptés : {{matricules}}",
+      "anneesReprises": "Années antérieures à l'application : acquis repris validés par le responsable des examens (RG-26)."
     },
     "ficheNotationTd": {
       "titre": "Fiche de notation des travaux dirigés",
@@ -6165,6 +6167,7 @@
       "rectifiee": "Liste signée à rectifier",
       "etablir": "Établir la liste",
       "retenus": "{{n}} étudiant(s) écarté(s) : résultats retenus",
+      "acquisEnAttente": "{{n}} étudiant(s) avec des acquis repris de l'ancienne application en attente de validation par le responsable des examens : ces acquis ne sont pas comptés ({{matricules}}).",
       "retraits": "Retirés",
       "fichier": "PDF signé par le jury",
       "figee": "Signée le {{date}} par {{nom}} ; empreinte {{empreinte}}"

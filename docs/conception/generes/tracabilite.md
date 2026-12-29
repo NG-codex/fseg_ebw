@@ -59,10 +59,10 @@ Chaque fonction du cahier d'analyse est suivie jusqu'à ses écrans, aux règles
 | F-38 | Traiter une requête | RE V, RF L | É-16 | RG-15, RG-39 | 2 | TH-051 ; TR-16-01 à 03 |
 | F-39 | Suivre les requêtes | GS L, RE L, RF L | É-16 | RG-15, RG-39 | 4 | TH-052 ; TR-16-01 à 03 |
 | F-40 | Publier les résultats | RE E, RF V | É-13 | RG-10, RG-12, RG-19, RG-26, RG-30, RG-65 | 4 | TH-053 ; TR-13-01 à 04 |
-| F-41 | Éditer les PV | GS E, RE E, SJ E, ENS L, RF E | É-17 | RG-12, RG-16, RG-23, RG-27, RG-28, RG-30, RG-38, RG-44, RG-54, RG-55, RG-60, RG-63, RG-64 | 2 | TH-054 ; TR-17-01 à 11 |
-| F-42 | Éditer les documents étudiant | GS E, RE L, RF L | É-17 | RG-12, RG-16, RG-23, RG-27, RG-28, RG-30, RG-38, RG-44, RG-54, RG-55, RG-60, RG-63, RG-64 | 1 | TH-055 ; TR-17-01 à 11 |
-| F-43 | Éditer les listes | GS E, OSE L, RE E, ENS L, RF V | É-17 | RG-12, RG-16, RG-23, RG-27, RG-28, RG-30, RG-38, RG-44, RG-54, RG-55, RG-60, RG-63, RG-64 | 7 | TH-056 ; TR-17-01 à 11 |
-| F-44 | Produire en PDF et Excel | GS E, OSE E, OSN E, RE E, SJ E, ENS L, RF E | É-17 | RG-12, RG-16, RG-23, RG-27, RG-28, RG-30, RG-38, RG-44, RG-54, RG-55, RG-60, RG-63, RG-64 | 4 | TH-057 ; TR-17-01 à 11 |
+| F-41 | Éditer les PV | GS E, RE E, SJ E, ENS L, RF E | É-17 | RG-12, RG-16, RG-23, RG-26, RG-27, RG-28, RG-30, RG-38, RG-44, RG-54, RG-55, RG-60, RG-63, RG-64 | 2 | TH-054 ; TR-17-01 à 11 |
+| F-42 | Éditer les documents étudiant | GS E, RE L, RF L | É-17 | RG-12, RG-16, RG-23, RG-26, RG-27, RG-28, RG-30, RG-38, RG-44, RG-54, RG-55, RG-60, RG-63, RG-64 | 1 | TH-055 ; TR-17-01 à 11 |
+| F-43 | Éditer les listes | GS E, OSE L, RE E, ENS L, RF V | É-17 | RG-12, RG-16, RG-23, RG-26, RG-27, RG-28, RG-30, RG-38, RG-44, RG-54, RG-55, RG-60, RG-63, RG-64 | 7 | TH-056 ; TR-17-01 à 11 |
+| F-44 | Produire en PDF et Excel | GS E, OSE E, OSN E, RE E, SJ E, ENS L, RF E | É-17 | RG-12, RG-16, RG-23, RG-26, RG-27, RG-28, RG-30, RG-38, RG-44, RG-54, RG-55, RG-60, RG-63, RG-64 | 4 | TH-057 ; TR-17-01 à 11 |
 | F-45 | Statistiques des effectifs | GS E, RE L, RF L | É-18 | RG-28, RG-30 | 1 | TH-058 ; TR-18-01 à 06 |
 | F-46 | Statistiques des résultats | GS E, RE E, SJ L, RF L | É-18 | RG-28, RG-30 | 1 | TH-059 ; TR-18-01 à 06 |
 | F-47 | Statistiques des paiements (par niveau et globales, arriérés) | GS E, RF L | É-18 | RG-28, RG-30 | 1 | TH-060 ; TR-18-01 à 06 |

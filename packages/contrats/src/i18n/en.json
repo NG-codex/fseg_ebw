@@ -1161,7 +1161,9 @@
       "sessions": {
         "NORMALE": "Normal session",
         "RATTRAPAGE": "Resit session"
-      }
+      },
+      "acquisEnAttente": "Carried-over credits not validated by the examinations officer, not counted: {{matricules}}",
+      "anneesReprises": "Years before the application: carried-over credits validated by the examinations officer (RG-26)."
     },
     "ficheNotationTd": {
       "titre": "Tutorial marking sheet",
@@ -6165,6 +6167,7 @@
       "rectifiee": "Signed list to correct",
       "etablir": "Draw up the list",
       "retenus": "{{n}} student(s) left out: results withheld",
+      "acquisEnAttente": "{{n}} student(s) with credits carried over from the former application awaiting validation by the examinations officer: these credits are not counted ({{matricules}}).",
       "retraits": "Withdrawn",
       "fichier": "PDF signed by the board",
       "figee": "Signed on {{date}} by {{nom}}; fingerprint {{empreinte}}"

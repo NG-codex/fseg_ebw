@@ -5,11 +5,14 @@
 // Pour chaque semestre d'une année, la session qui fait foi est le rattrapage s'il a un résultat pour l'inscription,
 // sinon la session normale, parmi les sessions dont les résultats sont définitifs (délibérée, publiée, verrouillée).
 // Les résultats retenus (RG-30, retenue active sur une de ces sessions) sont écartés : la liste du jury est publiée
-// (invariant 14).
+// (invariant 14). Jury de diplomation : une année du cycle sans résultat du moteur (antérieure à l'application) est
+// lue dans les acquis repris validés par RE (RG-26, parcours/annees-reprises.ts) ; des acquis repris en attente de
+// validation ne comptent pas et l'étudiant est signalé (acquisEnAttente).
 import { Decimal, synthetiserParcours, type AnneeJury, type CandidatJury, type PeriodeJury } from '@fseg/calcul';
 import { JeuReglesSchema } from '@fseg/contrats';
 import type { PrismaClient, Prisma } from '../generated/prisma/client.js';
 import { erreurs } from '../commun/erreurs.js';
+import { anneesReprises, type AnneeRepriseLue } from '../parcours/annees-reprises.js';
 import { nomComplet } from '../resultats/resultats.outils.js';
 
 type Client = PrismaClient | Prisma.TransactionClient;
@@ -23,6 +26,7 @@ export interface CandidatIdentifie extends CandidatJury {
 export interface DonneesJury {
   candidats: CandidatIdentifie[];
   retenus: number; // étudiants écartés : résultats retenus (RG-30)
+  acquisEnAttente: string[]; // matricules : acquis repris non validés par RE, non comptés (RG-26)
 }
 
 const dec = (v: Prisma.Decimal | null): Decimal | null => (v === null ? null : new Decimal(v.toString()));
@@ -46,8 +50,8 @@ async function executionsDeLAnnee(db: Client, anneeId: string) {
 }
 
 // Synthèse des étudiants inscrits dans les formations du jury. Portée NIVEAU : l'année du jury. Portée CYCLE :
-// toutes les inscriptions de l'étudiant dans les niveaux du cycle ; une année sans résultat définitif (année
-// antérieure à l'application, non reprise) laisse l'étudiant non admis.
+// toutes les inscriptions de l'étudiant dans les niveaux du cycle ; une année antérieure sans résultat définitif est
+// celle des acquis repris validés ; sans eux (année non reprise ou acquis en attente), l'étudiant n'est pas admis.
 export async function donneesJury(
   db: Client,
   jury: { anneeId: string; portee: 'NIVEAU' | 'CYCLE'; cycleId: string; formationIds: string[] },
@@ -95,6 +99,23 @@ export async function donneesJury(
   const cle = (inscriptionId: string, executionId: string, niveau: string) =>
     `${inscriptionId}|${executionId}|${niveau}`;
   const index = new Map(resultats.map((r) => [cle(r.inscriptionId, r.executionId, r.niveau), r]));
+  const reprises =
+    jury.portee === 'CYCLE'
+      ? await anneesReprises(
+          db,
+          inscriptions.filter((i) => i.formation.anneeId !== jury.anneeId),
+          regles,
+        )
+      : new Map<string, AnneeRepriseLue>();
+  // Année reprise : une seule période, les crédits de sa maquette, ses acquis validés et leur moyenne.
+  const repriseDe = (inscriptionId: string): AnneeJury | null => {
+    const x = reprises.get(inscriptionId);
+    if (!x?.valides || x.creditsRequis === null) return null;
+    return {
+      semestres: [{ credits: x.creditsRequis, creditsAcquis: x.creditsAcquis, moyenne: x.moyenne }],
+      creditsAcquisAnnee: x.creditsAcquis,
+    };
+  };
 
   const anneeDe = (inscriptionId: string, anneeId: string): AnneeJury | null => {
     const parSemestre = executions.get(anneeId)!;
@@ -118,10 +139,12 @@ export async function donneesJury(
 
   const retenus = new Set(retenues.map((r) => r.inscriptionId));
   const candidats: CandidatIdentifie[] = [];
+  const acquisEnAttente: string[] = [];
   for (const i of inscrits) {
     if (retenus.has(i.id)) continue;
     const parcours = inscriptions.filter((x) => x.etudiantId === i.etudiantId);
-    const anneesEtudiant = parcours.map((x) => anneeDe(x.id, x.formation.anneeId));
+    if (parcours.some((x) => reprises.get(x.id)?.enAttente)) acquisEnAttente.push(i.etudiant.matricule);
+    const anneesEtudiant = parcours.map((x) => anneeDe(x.id, x.formation.anneeId) ?? repriseDe(x.id));
     const complet = anneesEtudiant.every((a) => a !== null);
     const synthese = synthetiserParcours(complet ? (anneesEtudiant as AnneeJury[]) : [], regles);
     candidats.push({
@@ -131,5 +154,5 @@ export async function donneesJury(
       synthese,
     });
   }
-  return { candidats, retenus: retenus.size };
+  return { candidats, retenus: retenus.size, acquisEnAttente };
 }

@@ -109,6 +109,7 @@
 | POST | `/api/v1/inscriptions/:id/programme/lignes` | F-58 (E) | apps/api/src/parcours/programme.controller.ts |
 | POST | `/api/v1/inscriptions/:id/programme/rouvrir` | F-58 (V) | apps/api/src/parcours/programme.controller.ts |
 | POST | `/api/v1/inscriptions/:id/programme/valider` | F-58 (V) | apps/api/src/parcours/programme.controller.ts |
+| GET | `/api/v1/inscriptions/rappel/:etudiantId` | F-11 (E) | apps/api/src/inscriptions/inscriptions.module.ts |
 | GET | `/api/v1/jeux-regles` | F-05 (L) | apps/api/src/parametrage/jeux-regles.controller.ts |
 | POST | `/api/v1/jeux-regles` | F-05 (E) | apps/api/src/parametrage/jeux-regles.controller.ts |
 | PATCH | `/api/v1/jeux-regles/:id` | F-05 (E) | apps/api/src/parametrage/jeux-regles.controller.ts |
@@ -155,6 +156,7 @@
 | POST | `/api/v1/paiements/:id/certifier` | F-12 (E) | apps/api/src/inscriptions/inscriptions.module.ts |
 | POST | `/api/v1/paiements/:id/refuser-annulation` | F-13 (V) | apps/api/src/inscriptions/inscriptions.module.ts |
 | POST | `/api/v1/paiements/:id/valider-annulation` | F-13 (V) | apps/api/src/inscriptions/inscriptions.module.ts |
+| GET | `/api/v1/paiements/annulations` | F-13 (V) | apps/api/src/inscriptions/inscriptions.module.ts |
 | GET | `/api/v1/parametrage/modele` | F-71 (L) | apps/api/src/imports/imports.module.ts |
 | GET | `/api/v1/parametrage/modele/apercu` | F-71 (L) | apps/api/src/imports/imports.module.ts |
 | GET | `/api/v1/parcours` | F-58 (L) | apps/api/src/parcours/liste-parcours.controller.ts |

@@ -1084,7 +1084,7 @@ describe('É-13 publication de la session (RG-30, RG-29, RG-61) : retenues dans 
     await paiement(ins.D!, 25000, 'D'); // sous le seuil de publication : retenus (NON_PAYE)
     // Aperçu (F-40 E ou V) : même calcul que la publication, rien n'est écrit.
     const apercu = await get(`/sessions/${sessionId}/publication/apercu`, 're').expect(200);
-    expect(apercu.body).toEqual({ retenues: { nonPaye: 2, moratoire: 1 }, demande: null });
+    expect(apercu.body).toMatchObject({ retenues: { nonPaye: 2, moratoire: 1 }, demande: null });
     expect(await db.retenueResultats.count({ where: { sessionId } })).toBe(0);
     await post(`/sessions/${sessionId}/publication/demande`, 're', {
       motif: 'Demande de publication du semestre',

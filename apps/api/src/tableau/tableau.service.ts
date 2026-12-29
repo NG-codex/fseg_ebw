@@ -475,13 +475,18 @@ export class TableauService {
         droits: [['F-40', 'V']],
         ecran: 'E-13',
         filtres: filtresAnnee,
-        calculer: pourAnnee(() =>
-          nombre(
+        calculer: pourAnnee(async () => {
+          const sessions = await db.session.findMany({ where: { anneeId }, select: { id: true } });
+          return nombre(
             db.demandePublication.count({
-              where: { statut: 'EN_ATTENTE', session: { anneeId }, demandeParId: { not: u.id } },
+              where: {
+                statut: 'EN_ATTENTE',
+                sessionId: { in: sessions.map((x) => x.id) },
+                demandeParId: { not: u.id },
+              },
             }),
-          ),
-        ),
+          );
+        }),
       },
       // ── Demandes de correction (RG-57) : droits de traitement de la section demandes_correction de
       // habilitations.yaml ; seules comptent les demandes des objets que le compte traite, hors les siennes.

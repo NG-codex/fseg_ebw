@@ -166,7 +166,8 @@
         "arriereDejaInscrit": "Student {{matricule}} already has a registration for {{annee}}: record their receipts from the registrations screen.",
         "arriereDouble": "The {{annee}} arrears of student {{matricule}} already appear on line {{premiere}}.",
         "arriereSolde": "The {{annee}} fees are settled: there are no arrears to take over.",
-        "arriereIncoherent": "The amount owed ({{montant}} FCFA) does not match: fees of the year {{total}} FCFA, already paid {{paye}} FCFA, so {{solde}} FCFA to pay. Correct the amount or add the receipt."
+        "arriereIncoherent": "The amount owed ({{montant}} FCFA) does not match: fees of the year {{total}} FCFA, already paid {{paye}} FCFA, so {{solde}} FCFA to pay. Correct the amount or add the receipt.",
+        "dejaPresent": "Student {{matricule}} already recorded with the same data: nothing will change for this line."
       },
       "toutOuRien": "The file contains {{rejetees}} rejected line(s): correct them and import again. Nothing was written.",
       "anneeSansRegles": "The year {{annee}} has no validated assessment rules yet: receipts and fees cannot be checked. Choose the open year, or have the rules of this year validated, then upload the file again."
@@ -463,7 +464,8 @@
       "motDePasseCourt": "The password must be at least 10 characters long.",
       "motDePasseLettre": "The password must contain at least one letter.",
       "motDePasseChiffre": "The password must contain at least one digit.",
-      "confirmationDifferente": "The confirmation does not match the new password."
+      "confirmationDifferente": "The confirmation does not match the new password.",
+      "invalide": "This value is not valid: check what you entered."
     },
     "demandeCorrection": {
       "copieRequise": "Identify the script: its identifier, or the exam and the anonymity number.",
@@ -1371,7 +1373,10 @@
       "videTexte": "Exams are created from the programmes of the registered students.",
       "tdComplets": "Complete",
       "tdManquants_one": "{{count}} missing mark",
-      "tdManquants_other": "{{count}} missing marks"
+      "tdManquants_other": "{{count}} missing marks",
+      "aucuneCopie": "No script expected",
+      "compteSansCopie_one": "{{count}} exam shown · no script expected yet",
+      "compteSansCopie_other": "{{count}} exams shown · no script expected yet"
     },
     "calcul": {
       "titre": "Calculation",
@@ -1421,7 +1426,8 @@
         "MOYENNE_NON_CALCULEE_other": "{{count}} students without a semester average: one of their course units has a subject without a mark.",
         "SANS_COPIE_one": "{{matiere}} ({{count}} registered student without a script, counted absent).",
         "SANS_COPIE_other": "{{matiere}} ({{count}} registered students without a script, counted absent)."
-      }
+      },
+      "replier": "Show fewer lines"
     },
     "synthese": {
       "titre": "Calculation summary",
@@ -1543,7 +1549,8 @@
     "sousTitre": "{{session}}: results produced by the calculation, read only.",
     "sousTitreChoix_one": "{{count}} session for the {{annee}} academic year: choose it to show its results.",
     "sousTitreChoix_other": "{{count}} sessions for the {{annee}} academic year: choose one to show its results.",
-    "sousTitreAucune": "No exam session has been opened yet for the {{annee}} academic year."
+    "sousTitreAucune": "No exam session has been opened yet for the {{annee}} academic year.",
+    "imprimerRaison": "Choose a programme and a course or a UE: their report opens in the print centre."
   },
   "e16": {
     "titre": "Complaints",
@@ -2239,7 +2246,8 @@
       "sansSpecialite": "No speciality",
       "sessionEpreuves": "Session of the exams",
       "confidentiel": "Confidential document (anonymous number ↔ student): download reserved to the examinations officer.",
-      "releveSolde": "One transcript per student of the level, each on its own page. Only students whose university fees for the year are fully paid and whose results are computed (and not withheld) are printed."
+      "releveSolde": "One transcript per student of the level, each on its own page. Only students whose university fees for the year are fully paid and whose results are computed (and not withheld) are printed.",
+      "choixPrecis": "The report covers a single element: a course chosen prevails, the UE then only filters the list of courses."
     },
     "langue": {
       "titre": "Document language",
@@ -5953,7 +5961,8 @@
     },
     "vide": {
       "titre": "No request",
-      "texte": "A request is filed from the entry screen, once the direct correction is no longer possible (entry finished, exam checked or anonymity lifted)."
+      "texte": "A request is filed from the entry screen, once the direct correction is no longer possible (entry finished, exam checked or anonymity lifted).",
+      "texteSeparation": "A request is filed from the entry screen, once the direct correction is no longer possible. Before anonymity is lifted, a request on an exam whose correspondence you viewed or for which you linked a header is not shown to you (anonymity separation): another head of examinations processes it, or you will see it after the lifting."
     },
     "valeurs": {
       "numeroAnonymat": "Anonymity no.",
@@ -6234,6 +6243,10 @@
     "validation": {
       "titre": "Validate the corrective list",
       "consequences": "The corrective list can then be signed and uploaded. The list it corrects stays unchanged."
+    },
+    "depot": {
+      "titre": "Upload the signed list no. {{numero}}",
+      "consequences": "File chosen: {{fichier}}. The upload is final: the list becomes « Signed, frozen » with this document and can no longer be refreshed. Check that it is the signed PDF of this list."
     }
   }
 }

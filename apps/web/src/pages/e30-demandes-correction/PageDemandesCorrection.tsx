@@ -192,7 +192,12 @@ export function PageDemandesCorrection() {
             />
           </div>
         }
-        empty={{ title: t('e30.vide.titre'), text: t('e30.vide.texte') }}
+        // Anonymity separation (RG-39): requests on an exam whose correspondence this account saw are not listed before
+        // the lifting; say so instead of a bare « Aucune demande » (test report 6.26-a).
+        empty={{
+          title: t('e30.vide.titre'),
+          text: can('F-25', 'V') ? t('e30.vide.texteSeparation') : t('e30.vide.texte'),
+        }}
         ariaLabel={t('e30.liste.titre')}
       />
 

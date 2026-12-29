@@ -35,10 +35,14 @@ export const sessionsKeys = {
     ['sessions', id ?? null, 'resultats', 'credits', formation ?? null] as const,
 };
 
-/** Refreshes a session after a write: its own data, and the session list of its year (shared referential). */
+/**
+ * Refreshes a session after a write: its own data, the session list of its year (shared referential) and the
+ * dashboard, read by the header to show the session the year is at (test report 6.33-b).
+ */
 export function invalidateSession(queryClient: QueryClient, id: string, anneeId: string | undefined) {
   void queryClient.invalidateQueries({ queryKey: sessionsKeys.session(id) });
   void queryClient.invalidateQueries({ queryKey: referentielKeys.sessions(anneeId) });
+  void queryClient.invalidateQueries({ queryKey: ['tableau-de-bord'] });
 }
 
 /** `GET /sessions/{id}` (F-28 L): state, time line, history and the actions allowed in the current state. */

@@ -134,6 +134,24 @@
   text-align: right;
 }
 
+/* Column kept in view on the right (meta.figee); the first of them draws a rule on its left. */
+.figee {
+  position: sticky;
+  z-index: 1;
+  background: var(--fseg-surface-card);
+}
+.table th.figee {
+  z-index: 3;
+}
+.figeeBord {
+  box-shadow: inset 1px 0 0 var(--fseg-border-hairline);
+}
+.table th.figeeBord {
+  box-shadow:
+    inset 0 -1px 0 var(--fseg-border-hairline),
+    inset 1px 0 0 var(--fseg-border-hairline);
+}
+
 /* Previous rows kept while the next page or filter loads. */
 .refreshing {
   opacity: 0.5;

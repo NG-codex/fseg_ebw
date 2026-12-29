@@ -2,6 +2,7 @@ import { Button } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { errorMessage } from '../../api/client';
+import { ActionDesactivee } from '../../components/ActionDesactivee';
 import { Banner } from '../../components/Banner';
 import { EmptyState } from '../../components/EmptyState';
 import { Icon } from '../../components/Icon';
@@ -16,6 +17,7 @@ import classes from './resultats.module.css';
 import { TableauMatiere } from './TableauMatiere';
 import { TableauSemestre } from './TableauSemestre';
 import { TableauUe } from './TableauUe';
+import { statistiquesSemestre } from './statistiquesSemestre';
 import { useFiltresResultats } from './useFiltresResultats';
 import { FicheDepuisEcran } from '../e06-etudiants/FicheDepuisEcran';
 
@@ -42,7 +44,7 @@ export function PageResultats() {
       ? parMatiere.data?.statistiques.find((s) => s.referenceId === matiere?.id)
       : vue === 'ue'
         ? parUe.data?.statistiques.find((s) => s.referenceId === ueOption?.id)
-        : undefined;
+        : statistiquesSemestre(parUe.data?.lignes);
 
   // PV of the marks (RESULTATS_MATIERE, F-41 E) of a matière or of every matière of a UE, from the editions centre.
   const impression =
@@ -52,7 +54,10 @@ export function PageResultats() {
         ? `type=RESULTATS_MATIERE&session=${sessionId}&matiere=${matiere.id}`
         : vue === 'ue' && ueOption
           ? `type=RESULTATS_MATIERE&session=${sessionId}&ue=${ueOption.id}`
-          : null;
+          : // Semester tab: the semester PV of the formation (test report 6.34-a).
+            vue === 'semestre' && session && formation
+            ? `type=PV_SYNTHESE_SEMESTRIELLE&annee=${session.anneeId}&formation=${formation.id}&semestre=${session.semestre}`
+            : null;
 
   const fil = session
     ? [
@@ -91,9 +96,9 @@ export function PageResultats() {
               {t('e14.imprimer')}
             </Button>
           ) : (
-            <Button disabled leftSection={<Icon name="print" size={18} />}>
+            <ActionDesactivee reason={t('e14.imprimerRaison')} leftSection={<Icon name="print" size={18} />}>
               {t('e14.imprimer')}
-            </Button>
+            </ActionDesactivee>
           ))
         }
       />

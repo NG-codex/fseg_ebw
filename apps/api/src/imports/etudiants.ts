@@ -400,6 +400,10 @@ export function analyserLigne(
     if (differences.some((d) => !d.appliquee)) avert('identiteACorriger');
     if (existant.inscription && formation && existant.inscription.formationId !== formation.id)
       err('inscriptionAutreFormation');
+    // Ligne déjà en base à l'identique (réimport) : l'aperçu le dit, rien ne sera écrit pour elle (rapport de test
+    // 4.14-a).
+    if (existant.inscription && !differences.length && !nouveauxPaiements.length && !motifs.length)
+      avert('dejaPresent', { matricule });
   }
 
   if (matricule && !dejaVus.matricules.has(matricule)) dejaVus.matricules.set(matricule, numero);

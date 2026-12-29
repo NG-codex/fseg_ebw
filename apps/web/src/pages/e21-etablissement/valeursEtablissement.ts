@@ -1,5 +1,6 @@
 import { EtablissementSaisieSchema, type EtablissementVersion } from '@fseg/contrats';
 import type { SaisieEtablissement } from '../../api/etablissement';
+import { estMessageZodParDefaut } from '../../i18n/messagesZod';
 
 /**
  * Form values of a version: the fields of `EtablissementChampsSchema`, the contact line as text ('' = none) and the
@@ -118,11 +119,12 @@ export function erreursEtablissement(v: ValeursEtablissement): Record<string, st
   const erreurs: Record<string, string> = {};
   if (!r.success)
     for (const issue of r.error.issues)
-      erreurs[issue.path.join('.')] ??= issue.message.startsWith('erreurs.')
-        ? issue.message
-        : issue.code === 'too_big'
-          ? 'e21.erreurs.tropLong'
-          : 'erreurs.champ.obligatoire';
+      erreurs[issue.path.join('.')] ??=
+        issue.message.startsWith('erreurs.') && !estMessageZodParDefaut(issue.message)
+          ? issue.message
+          : issue.code === 'too_big'
+            ? 'e21.erreurs.tropLong'
+            : 'erreurs.champ.obligatoire';
   if (v.dateEffet < aujourdhuiIso()) erreurs.dateEffet = 'erreurs.etablissement.dateEffetPassee';
   return erreurs;
 }

@@ -1,5 +1,5 @@
 import type { CoherenceEpreuve, Epreuve } from '@fseg/contrats';
-import { Button } from '@mantine/core';
+import { ActionIcon, Button, Tooltip } from '@mantine/core';
 import type { ColumnDef } from '@tanstack/react-table';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -80,6 +80,31 @@ export function TableauEpreuves({
         ),
       },
       {
+        id: 'etat',
+        // Status right after the matière, so that it is read without scrolling at 1366 px (test report 6.29-a).
+        header: t('e12.colonnes.etat'),
+        accessorFn: (e) => statutEpreuve(e),
+        cell: ({ row: { original: e } }) => {
+          const statut = statutEpreuve(e);
+          const anomalies = nombreAnomalies(e);
+          const coherence = coherences?.get(e.id);
+          const alertes = coherence ? bilanEffectifs(coherence).alertes : 0;
+          return (
+            <span className={classes.etat}>
+              <StatusBadge tone={TONS[statut]}>{t(`e12.statuts.${statut}`)}</StatusBadge>
+              {anomalies > 0 && <StatusBadge tone="danger">{t('e12.anomalies', { count: anomalies })}</StatusBadge>}
+              {alertes > 0 && <StatusBadge tone="danger">{t('e12.effectifs.alertes', { count: alertes })}</StatusBadge>}
+              {coherence && aTrancher(coherence) && (
+                <StatusBadge tone="warning">{t('e12.effectifs.aTrancher')}</StatusBadge>
+              )}
+              {coherence?.identification.resolution === 'PROPOSITION' && (
+                <StatusBadge tone="info">{t('e12.effectifs.proposition')}</StatusBadge>
+              )}
+            </span>
+          );
+        },
+      },
+      {
         id: 'copies',
         header: t('e12.colonnes.copies'),
         accessorFn: (e) => e.compteurs.copies,
@@ -139,34 +164,12 @@ export function TableauEpreuves({
               )
             : pointe(false, t('e12.pointage.enAttente'), t('e12.pointage.refRequise')),
       },
-      {
-        id: 'etat',
-        header: t('e12.colonnes.etat'),
-        accessorFn: (e) => statutEpreuve(e),
-        cell: ({ row: { original: e } }) => {
-          const statut = statutEpreuve(e);
-          const anomalies = nombreAnomalies(e);
-          const coherence = coherences?.get(e.id);
-          const alertes = coherence ? bilanEffectifs(coherence).alertes : 0;
-          return (
-            <span className={classes.etat}>
-              <StatusBadge tone={TONS[statut]}>{t(`e12.statuts.${statut}`)}</StatusBadge>
-              {anomalies > 0 && <StatusBadge tone="danger">{t('e12.anomalies', { count: anomalies })}</StatusBadge>}
-              {alertes > 0 && <StatusBadge tone="danger">{t('e12.effectifs.alertes', { count: alertes })}</StatusBadge>}
-              {coherence && aTrancher(coherence) && (
-                <StatusBadge tone="warning">{t('e12.effectifs.aTrancher')}</StatusBadge>
-              )}
-              {coherence?.identification.resolution === 'PROPOSITION' && (
-                <StatusBadge tone="info">{t('e12.effectifs.proposition')}</StatusBadge>
-              )}
-            </span>
-          );
-        },
-      },
     ];
     colonnes.push({
       id: 'anonymat',
       header: t('e12.colonnes.etatAnonymat'),
+      // Anonymity and the print action stay in view on the right when the table scrolls (test report 6.29-a).
+      meta: { figee: true },
       accessorFn: (e) => etatAnonymat(e).statut,
       cell: ({ row: { original: e } }) => {
         const { statut, manques } = etatAnonymat(e);
@@ -200,20 +203,23 @@ export function TableauEpreuves({
         id: 'action',
         header: t('e12.colonnes.action'),
         enableSorting: false,
-        meta: { alignRight: true },
+        meta: { alignRight: true, figee: true },
+        // An icon with its full label as tooltip and accessible name: the long label made the table too wide.
         cell: ({ row: { original: e } }) => (
-          <Button
-            size="xs"
-            variant="default"
-            leftSection={<Icon name="print" size={16} />}
-            loading={impressionEnCours === e.id}
-            onClick={(ev) => {
-              ev.stopPropagation();
-              onImprimer(e);
-            }}
-          >
-            {t('e12.actions.imprimerListe')}
-          </Button>
+          <Tooltip label={t('e12.actions.imprimerListe')} withArrow>
+            <ActionIcon
+              variant="default"
+              size="lg"
+              aria-label={t('e12.actions.imprimerListe')}
+              loading={impressionEnCours === e.id}
+              onClick={(ev) => {
+                ev.stopPropagation();
+                onImprimer(e);
+              }}
+            >
+              <Icon name="print" size={18} />
+            </ActionIcon>
+          </Tooltip>
         ),
       });
     return colonnes;

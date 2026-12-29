@@ -1,9 +1,6 @@
-import { Button } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
 import type { FicheEtudiant } from '../../api/etudiants';
 import { Icon } from '../../components/Icon';
-import { SiDroit } from '../../droits/SiDroit';
 import { formatDate } from '../../i18n/formats';
 import { ChampLecture } from './ChampLecture';
 import classes from './e06.module.css';
@@ -22,18 +19,8 @@ export function OngletIdentite({ etudiant }: { etudiant: FicheEtudiant }) {
     <PanneauOnglet
       titre={t('e06.identite.titre')}
       aide={source}
-      action={
-        <SiDroit fonction="F-65" niveau="E">
-          <Button
-            component={Link}
-            to={`/etudiants/corrections?nouveau=1&etudiant=${etudiant.id}`}
-            variant="default"
-            leftSection={<Icon name="edit_note" size={18} />}
-          >
-            {t('e06.identite.demanderCorrection')}
-          </Button>
-        </SiDroit>
-      }
+      // No « Demander une correction » button until identity corrections (UC-18, É-24) are delivered: it led to a
+      // missing page (test report 3.16-a).
     >
       <div className={classes.grille}>
         <ChampLecture label={t('e06.champs.noms')} value={id.noms} />

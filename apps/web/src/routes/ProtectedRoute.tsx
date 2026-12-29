@@ -5,12 +5,14 @@ import { AccessDenied } from '../components/AccessDenied';
 import { EcranChargement } from '../components/EcranChargement';
 import { NotFoundPage } from '../components/NotFoundPage';
 import { hasAnyRight } from '../droits/droits';
+import { GardeRefusServeur } from './GardeRefusServeur';
 
 type Props = { fonctions: readonly string[]; phase: number; children: ReactNode };
 
 /**
  * Route guard: sign-in required, then any mandatory password change, then a delivered phase and a right on at
- * least one function of the screen. The front end only hides; the server is authoritative (invariant 4).
+ * least one function of the screen. The front end only hides; the server is authoritative (invariant 4): a page whose
+ * every request it refuses shows « Accès refusé » too (GardeRefusServeur).
  */
 export function ProtectedRoute({ fonctions, phase, children }: Props) {
   const { data: moi, isPending } = useMoi();
@@ -20,5 +22,5 @@ export function ProtectedRoute({ fonctions, phase, children }: Props) {
   if (moi.doitChangerMotDePasse) return <Navigate to="/mot-de-passe" replace />;
   if (phase > moi.phaseLivree) return <NotFoundPage />;
   if (fonctions.length > 0 && !hasAnyRight(moi.droits, fonctions)) return <AccessDenied />;
-  return <>{children}</>;
+  return <GardeRefusServeur>{children}</GardeRefusServeur>;
 }

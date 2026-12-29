@@ -6,6 +6,7 @@ import { useDeposerDemande } from '../../api/demandesCorrection';
 import { ChampMotif } from '../../components/ChampMotif';
 import { FenetreFormulaire } from '../../components/FenetreFormulaire';
 import { notifySuccess } from '../../components/notifications';
+import { estMessageZodParDefaut } from '../../i18n/messagesZod';
 import classes from './DemandesCorrection.module.css';
 
 /**
@@ -130,7 +131,10 @@ export function FenetreDemandeCorrection({ opened, onClose, contextes }: Props) 
   if (!resultat.success)
     for (const issue of resultat.error.issues) {
       const champ = (issue.path[0] === 'copieId' ? 'numeroAnonymat' : issue.path[0]) as Champ;
-      erreurs[champ] ??= issue.message.startsWith('erreurs.') ? t(issue.message) : t('e30.creation.champInvalide');
+      erreurs[champ] ??=
+        issue.message.startsWith('erreurs.') && !estMessageZodParDefaut(issue.message)
+          ? t(issue.message)
+          : t('e30.creation.champInvalide');
     }
   const erreur = (champ: Champ) => (tente ? erreurs[champ] : undefined);
 

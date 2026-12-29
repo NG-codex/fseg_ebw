@@ -7,7 +7,7 @@ import {
   type ColumnDef,
   type SortingState,
 } from '@tanstack/react-table';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDroits } from '../droits/useDroits';
 import { DefilementTableau } from './DefilementTableau';
@@ -15,6 +15,7 @@ import { EmptyState } from './EmptyState';
 import { EtatErreur } from './EtatErreur';
 import { Icon } from './Icon';
 import classes from './TableauListe.module.css';
+import { useColonnesFigees } from './useColonnesFigees';
 
 /** 50 rows per page (common frame, TableauListe). */
 export const PAGE_SIZE = 50;
@@ -106,6 +107,23 @@ export function TableauListe<T>({
   });
 
   const exportRows = onExport && can('F-44') ? onExport : undefined;
+
+  // Columns kept in view on the right when the table scrolls sideways (`meta.figee`, test report 6.29-a and 8.0-d).
+  const tableRef = useRef<HTMLTableElement>(null);
+  const figees = table
+    .getVisibleLeafColumns()
+    .filter((c) => c.columnDef.meta?.figee)
+    .map((c) => c.id);
+  useColonnesFigees(tableRef, figees.length);
+  const figee = (columnId: string): { className: string; style?: CSSProperties; 'data-figee'?: true } => {
+    const rang = figees.indexOf(columnId);
+    if (rang < 0) return { className: '' };
+    return {
+      className: [classes.figee, rang === 0 ? classes.figeeBord : ''].join(' '),
+      style: { right: `var(--figee-${rang}, 0px)` },
+      'data-figee': true,
+    };
+  };
   const first = pagination ? (pagination.page - 1) * PAGE_SIZE + 1 : 1;
   const last = pagination ? Math.min(pagination.page * PAGE_SIZE, pagination.total) : data.length;
 
@@ -116,13 +134,15 @@ export function TableauListe<T>({
           {group.headers.map((header) => {
             const direction = header.column.getIsSorted();
             const meta = header.column.columnDef.meta;
+            const f = figee(header.column.id);
             return (
               <th
                 key={header.id}
                 scope="col"
-                className={meta?.alignRight ? classes.right : undefined}
+                className={[meta?.alignRight ? classes.right : '', f.className].join(' ').trim() || undefined}
                 aria-sort={direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : undefined}
-                style={{ width: meta?.width }}
+                style={{ width: meta?.width, ...f.style }}
+                data-figee={f['data-figee']}
               >
                 {header.isPlaceholder ? null : header.column.getCanSort() ? (
                   <button type="button" className={classes.sort} onClick={header.column.getToggleSortingHandler()}>
@@ -201,7 +221,7 @@ export function TableauListe<T>({
             </div>
           ) : null}
           <DefilementTableau>
-            <table className={tableClasses}>
+            <table ref={tableRef} className={tableClasses}>
               {entete}
               <tbody className={refreshing ? classes.refreshing : undefined}>
                 {table.getRowModel().rows.map((row) => (
@@ -215,11 +235,19 @@ export function TableauListe<T>({
                     onKeyDown={onRowClick ? (e) => e.key === 'Enter' && onRowClick(row.original) : undefined}
                     tabIndex={onRowClick ? 0 : undefined}
                   >
-                    {row.getVisibleCells().map((cell) => (
-                      <td key={cell.id} className={cell.column.columnDef.meta?.alignRight ? classes.right : undefined}>
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                      </td>
-                    ))}
+                    {row.getVisibleCells().map((cell) => {
+                      const f = figee(cell.column.id);
+                      const droite = cell.column.columnDef.meta?.alignRight ? classes.right : '';
+                      return (
+                        <td
+                          key={cell.id}
+                          className={[droite, f.className].join(' ').trim() || undefined}
+                          style={f.style}
+                        >
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        </td>
+                      );
+                    })}
                   </tr>
                 ))}
               </tbody>

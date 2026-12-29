@@ -250,7 +250,9 @@ describe('É-21 circuit des versions et version en vigueur (C8)', () => {
     });
     expect(publique.body).not.toHaveProperty('creePar');
     expect(publique.body).not.toHaveProperty('signataires');
-    const actions = (await db.journalAudit.findMany({ where: { objetId: v.id } })).map((l) => l.action);
+    const actions = (await db.journalAudit.findMany({ where: { objetId: v.id }, orderBy: { id: 'asc' } })).map(
+      (l) => l.action,
+    );
     expect(actions).toEqual([
       'ETABLISSEMENT_BROUILLON_CREE',
       'ETABLISSEMENT_BROUILLON_MODIFIE',

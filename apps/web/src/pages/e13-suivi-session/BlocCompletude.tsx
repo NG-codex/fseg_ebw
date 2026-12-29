@@ -15,9 +15,9 @@ type Epreuve = SuiviSession['completude']['epreuves'][number];
 /** Copies not yet marked nor declared absent. */
 const manquantes = (e: Epreuve) => Math.max(e.copies - e.notees - e.absentes, 0);
 
-/** Share entered, rounded down so that 100 % means complete. */
+/** Share entered, rounded down so that 100 % means complete (only when copies are expected). */
 const tauxSaisie = (saisies: number, total: number, decimales = 0) =>
-  total === 0 ? 100 : Math.floor((saisies / total) * 100 * 10 ** decimales) / 10 ** decimales;
+  Math.floor((saisies / total) * 100 * 10 ** decimales) / 10 ** decimales;
 
 type Props = { session: Session | undefined; suivi: SuiviSession | undefined };
 
@@ -76,6 +76,8 @@ export function BlocCompletude({ session, suivi }: Props) {
         id: 'completude',
         header: t('e13.completude.colonnes.completude'),
         cell: ({ row: { original: e } }) => {
+          // No copy expected yet (session just opened): nothing to show as complete (test report 6.2-a).
+          if (e.copies === 0) return <StatusBadge tone="neutral">{t('e13.completude.aucuneCopie')}</StatusBadge>;
           const taux = formatPercent(tauxSaisie(e.notees + e.absentes, e.copies));
           const manque = manquantes(e);
           return manque === 0 ? (
@@ -95,10 +97,12 @@ export function BlocCompletude({ session, suivi }: Props) {
       title={t('e13.completude.titre')}
       count={
         epreuves.length > 0
-          ? t('e13.completude.compte', {
-              count: epreuves.length,
-              taux: formatPercent(tauxSaisie(saisies, total, 1), 1),
-            })
+          ? total === 0
+            ? t('e13.completude.compteSansCopie', { count: epreuves.length })
+            : t('e13.completude.compte', {
+                count: epreuves.length,
+                taux: formatPercent(tauxSaisie(saisies, total, 1), 1),
+              })
           : undefined
       }
       actions={generer}

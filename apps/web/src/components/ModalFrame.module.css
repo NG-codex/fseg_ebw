@@ -49,11 +49,21 @@
   gap: 16px;
   overflow-y: auto;
 }
+/* A long form scrolls: its blocks (error banner first) keep their height instead of being squashed (report 8.1-a). */
+.body > * {
+  flex-shrink: 0;
+}
 .footer {
   padding: 14px 24px 18px;
   border-top: 1px solid var(--fseg-border-subtle);
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 12px;
+}
+/* Buttons keep their whole label: a footer too narrow passes to a second line instead (test report 6.32-a). */
+.footer > * {
+  flex-shrink: 0;
+  max-width: 100%;
 }

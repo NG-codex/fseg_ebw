@@ -346,7 +346,9 @@ describe('É-05 import des étudiants (I1-07)', () => {
         [ancien('B'), 'Redoublant'],
       ]),
     ).expect(201);
-    expect(ligne(correction, ancien('A'))).toMatchObject({ differences: [], avertissements: [] });
+    // Ligne identique : l'aperçu dit que l'étudiant est déjà enregistré et que rien ne changera (4.14-a).
+    expect(ligne(correction, ancien('A'))).toMatchObject({ differences: [] });
+    expect(ligne(correction, ancien('A')).avertissements.join(' ')).toMatch(/déjà enregistré/);
     expect(ligne(correction, ancien('B')).differences).toEqual([
       { champ: 'statut', ancienne: 'NOUVEAU', nouvelle: 'REDOUBLANT', appliquee: true },
     ]);

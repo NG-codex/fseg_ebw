@@ -98,9 +98,13 @@ export function ValidationLot({ opened, onClose, affectations }: Props) {
                       <Checkbox
                         aria-label={`${a.matiere.code} ${nomComplet(a.enseignant)}`}
                         checked={coches.includes(a.id)}
-                        onChange={(e) =>
-                          setCoches((c) => (e.currentTarget.checked ? [...c, a.id] : c.filter((x) => x !== a.id)))
-                        }
+                        onChange={(e) => {
+                          // Read the value now: the event is gone when the updater runs.
+                          const coche = e.currentTarget.checked;
+                          setCoches((c) =>
+                            coche ? [...c.filter((x) => x !== a.id), a.id] : c.filter((x) => x !== a.id),
+                          );
+                        }}
                       />
                     </td>
                     <td>{a.matiere.code}</td>

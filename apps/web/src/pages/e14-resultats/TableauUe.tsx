@@ -40,7 +40,8 @@ export function TableauUe({ ue, lignes, loading, filters, actions }: Props) {
       {
         id: 'moyenne',
         header: t('e14.colonnes.moyenneUe'),
-        meta: { alignRight: true },
+        // UE average, credits and decision stay in view when the matière columns scroll (test report 8.0-d).
+        meta: { alignRight: true, figee: true },
         cell: ({ row }) => {
           const r = resultatUe(row.original, ue?.id);
           if (!r || r.statut === 'ABSENT') return <span className={classes.absent}>—</span>;
@@ -49,6 +50,7 @@ export function TableauUe({ ue, lignes, loading, filters, actions }: Props) {
       },
       {
         id: 'lettre',
+        meta: { figee: true },
         header: () => <span className={classes.centre}>{t('e14.colonnes.lettre')}</span>,
         cell: ({ row }) => {
           const r = resultatUe(row.original, ue?.id);
@@ -62,7 +64,7 @@ export function TableauUe({ ue, lignes, loading, filters, actions }: Props) {
       {
         id: 'credits',
         header: t('e14.colonnes.credits'),
-        meta: { alignRight: true },
+        meta: { alignRight: true, figee: true },
         cell: ({ row }) => {
           const r = resultatUe(row.original, ue?.id);
           return t('e14.credits', {
@@ -74,6 +76,7 @@ export function TableauUe({ ue, lignes, loading, filters, actions }: Props) {
       {
         id: 'decision',
         header: t('e14.colonnes.decision'),
+        meta: { figee: true },
         cell: ({ row }) => {
           const r = resultatUe(row.original, ue?.id);
           // « VC »: UE validated with at least one matière acquired by compensation (served by the engine).

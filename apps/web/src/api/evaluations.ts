@@ -16,11 +16,11 @@ import {
   type InscritEpreuve,
   type Intervalle,
   type LeveeAnonymatResultat,
+  type LigneLotNotesTd,
   type LigneNoteTd,
   type ListeMatieresTdRequete,
   type MatiereTd,
   type SaisieNote,
-  type SaisieNoteTd,
   type Session,
   type TypeEditionDisponible,
   type VersionNoteTd,
@@ -165,9 +165,12 @@ export async function imprimerFicheNotation(matiereId: string, code: string) {
   saveFile(blob, name ?? `fiche-notation-td-${code}.pdf`);
 }
 
-/** `PUT /matieres/{id}/notes-td/{inscriptionId}` (F-16 E): enters a row (a change of a saved value needs a motif). */
-export function enregistrerNoteTd(matiereId: string, inscriptionId: string, body: SaisieNoteTd) {
-  return api.put<LigneNoteTd>(`/matieres/${matiereId}/notes-td/${inscriptionId}`, body);
+/**
+ * `PUT /matieres/{id}/notes-td` (F-16 E): several rows in one transaction, all or nothing; each row carries the
+ * version of its mark (a row changed meanwhile by someone else gives 409 VERSION_PERIMEE naming its matricule).
+ */
+export function enregistrerNotesTd(matiereId: string, lignes: LigneLotNotesTd[]) {
+  return api.put<LigneNoteTd[]>(`/matieres/${matiereId}/notes-td`, { lignes });
 }
 
 /** `POST /matieres/{id}/notes-td/{inscriptionId}/corriger` (F-18 V): correction after validation, with a motif. */

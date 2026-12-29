@@ -66,7 +66,7 @@ const grille = (extra: Partial<GrilleNotesTd> = {}): GrilleNotesTd => ({
   ...extra,
 });
 
-const OSE = { 'F-16': ['E'], 'F-17': ['E'], 'F-19': ['E'], 'F-44': ['E'] } as const;
+const OSE = { 'F-02': ['L'], 'F-16': ['E'], 'F-17': ['E'], 'F-19': ['E'], 'F-44': ['E'] } as const;
 
 function setup(
   data: GrilleNotesTd = grille(),
@@ -76,14 +76,12 @@ function setup(
   const puts: { url: string; body: unknown }[] = [];
   const put = (body: unknown, url: URL) => {
     puts.push({ url: url.pathname, body });
-    return {};
+    return [];
   };
   const fetchSpy = mockApi({
     'GET /moi': testMoi(Object.fromEntries(Object.entries(droits).map(([f, n]) => [f, [...n]]))),
     [`GET /matieres/${MATIERE}/notes-td`]: data,
-    [`PUT /matieres/${MATIERE}/notes-td/${ins(1)}`]: put,
-    [`PUT /matieres/${MATIERE}/notes-td/${ins(2)}`]: put,
-    [`PUT /matieres/${MATIERE}/notes-td/${ins(3)}`]: put,
+    [`PUT /matieres/${MATIERE}/notes-td`]: put,
     ...overrides,
   });
   renderWithProviders(<PageNotesTd />, { url: `/evaluations/td?matiere=${MATIERE}`, pattern: '/evaluations/td' });
@@ -137,7 +135,7 @@ describe('É-09 Notes de TD', { timeout: 60_000 }, () => {
     expect(screen.getByText('Contrôle continu seul (/20)')).toBeInTheDocument();
   });
 
-  it('saves a new row automatically with version 0 (PUT …/notes-td/{inscriptionId})', async () => {
+  it('saves a new row automatically with version 0 (PUT …/notes-td, one row)', async () => {
     const { puts } = setup();
     await screen.findByText('26EM0002B');
     saisir('Présence et participation de 26EM0002B', '6,5');
@@ -145,9 +143,66 @@ describe('É-09 Notes de TD', { timeout: 60_000 }, () => {
     await attendreEnregistrement();
     await waitFor(() => expect(puts).toHaveLength(1));
     expect(puts[0]).toEqual({
-      url: `/api/v1/matieres/${MATIERE}/notes-td/${ins(2)}`,
-      body: { presenceParticipation: '6.5', controleContinu: '10', version: 0 },
+      url: `/api/v1/matieres/${MATIERE}/notes-td`,
+      body: { lignes: [{ inscriptionId: ins(2), presenceParticipation: '6.5', controleContinu: '10', version: 0 }] },
     });
+  });
+
+  it('6.8-a: several rows typed are saved in a single request, one transaction on the server', async () => {
+    const { puts } = setup();
+    await screen.findByText('26EM0002B');
+    saisir('Contrôle continu de 26EM0002B', '10');
+    saisir('Contrôle continu de 26EM0003C', '11');
+    fireEvent.click(screen.getByRole('button', { name: /Enregistrer/ }));
+    await waitFor(() => expect(puts).toHaveLength(1));
+    expect(puts[0]!.body).toEqual({
+      lignes: [
+        { inscriptionId: ins(2), controleContinu: '10', version: 0 },
+        { inscriptionId: ins(3), controleContinu: '11', version: 0 },
+      ],
+    });
+  });
+
+  it('6.10-a: "Terminer la saisie" is disabled while marks are missing, with the reason', async () => {
+    setup();
+    await screen.findByText('26EM0002B');
+    const bouton = screen.getByRole('button', { name: /Terminer la saisie/ });
+    expect(bouton).toBeDisabled();
+    fireEvent.mouseEnter(bouton.parentElement!);
+    expect(await screen.findByText('Il reste 2 notes manquantes.')).toBeInTheDocument();
+  });
+
+  it('6.13: a lecturer (no F-02) picks among his own matières (GET /notes-td), read-only', async () => {
+    const lecture = grille({ droits: { ...DROITS_OSE, saisir: false, importer: false, terminer: false } });
+    setup(
+      lecture,
+      { 'F-03': ['L'], 'F-16': ['E'], 'F-19': ['L'] },
+      {
+        'GET /tableau-de-bord': { annee: { id: '00000000-0000-4000-8000-0000000000a1', libelle: '2026-2027' } },
+        'GET /notes-td': [
+          {
+            id: MATIERE,
+            code: 'MIC1402',
+            intitule: 'Microéconomie I',
+            intituleEn: null,
+            ue: 'UE14',
+            semestre: 1,
+            formation: 'L1 SEG',
+            formationId: '00000000-0000-4000-8000-0000000000f1',
+            modeTd: 'PRESENCE_ET_CC',
+            compteurs: { etudiants: 3, saisis: 1, manquants: 2 },
+            terminee: null,
+            validee: null,
+          },
+        ],
+      },
+    );
+    const choix = await screen.findByRole('textbox', { name: 'Mes matières' });
+    expect(screen.queryByRole('textbox', { name: 'Cycle' })).not.toBeInTheDocument();
+    await waitFor(() => expect(choix).toBeEnabled());
+    expect(choix).toHaveValue('MIC1402 – Microéconomie I · L1 SEG · S1');
+    expect(screen.getByLabelText('Contrôle continu de 26EM0002B')).toBeDisabled();
+    expect(screen.getByText(/Consultation seule/)).toBeInTheDocument();
   });
 
   it('shows a partly entered row as being entered', async () => {
@@ -175,7 +230,9 @@ describe('É-09 Notes de TD', { timeout: 60_000 }, () => {
     fireEvent.change(within(modal).getByLabelText(/Motif/), { target: { value: 'Note mal reportée sur la fiche' } });
     fireEvent.click(within(modal).getByRole('button', { name: 'Enregistrer la correction' }));
     await waitFor(() => expect(puts).toHaveLength(1));
-    expect(puts[0]!.body).toEqual({ controleContinu: '12', version: 2, motif: 'Note mal reportée sur la fiche' });
+    expect(puts[0]!.body).toEqual({
+      lignes: [{ inscriptionId: ins(1), controleContinu: '12', version: 2, motif: 'Note mal reportée sur la fiche' }],
+    });
   });
 
   it('shows the version marker of a corrected mark, with its history label', async () => {
@@ -272,7 +329,7 @@ describe('É-09 Notes de TD', { timeout: 60_000 }, () => {
 
   it('a version conflict shows the reload banner', async () => {
     setup(grille(), OSE, {
-      [`PUT /matieres/${MATIERE}/notes-td/${ins(2)}`]: {
+      [`PUT /matieres/${MATIERE}/notes-td`]: {
         __status: 409,
         code: 'VERSION_PERIMEE',
         message: 'Version périmée',

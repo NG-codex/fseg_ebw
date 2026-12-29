@@ -395,6 +395,9 @@
       "nonValidee": "Les notes de TD de cette matière ne sont pas validées : corrigez-les par la saisie.",
       "dejaValidee": "Les notes de TD de cette matière sont déjà validées.",
       "manquantes": "{{manquants}} note(s) de TD manquante(s) : la validation est impossible.",
+      "terminerManquantes": "{{manquants}} note(s) de TD manquante(s) : la saisie ne peut pas être terminée. Saisissez toutes les notes avant d'imprimer la liste.",
+      "ligne": "Étudiant {{matricule}} : {{detail}}",
+      "ligneEnDouble": "Le même étudiant figure deux fois dans l'enregistrement.",
       "nonTerminee": "Terminez d'abord la saisie et imprimez la liste des notes de TD.",
       "aucunEtudiant": "Aucun étudiant n'est inscrit à cette matière.",
       "anneeCloturee": "L'année {{annee}} est clôturée : les notes de TD ne se modifient plus.",
@@ -3769,6 +3772,12 @@
   },
   "e09": {
     "titre": "Notes de TD",
+    "mesMatieres": {
+      "libelle": "Mes matières",
+      "placeholder": "Code ou intitulé de la matière…",
+      "aucune": "Aucune matière avec TD ne vous est affectée cette année (affectation validée en cours).",
+      "option": "{{code}} – {{intitule}} · {{formation}} · S{{semestre}}"
+    },
     "actions": {
       "importer": "Importer depuis Excel",
       "imprimer": "Imprimer",

@@ -2,7 +2,7 @@ import type { GrilleNotesTd, LigneNoteTd } from '@fseg/contrats';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo, useState } from 'react';
 import { ApiError } from '../../api/client';
-import { corrigerNoteTd, enregistrerNoteTd, evaluationsKeys } from '../../api/evaluations';
+import { corrigerNoteTd, enregistrerNotesTd, evaluationsKeys } from '../../api/evaluations';
 import type { GridChange } from '../../components/GrilleSaisie';
 import { useDemandeMotif } from '../e11-notes-examen/useDemandeMotif';
 import { planifierNoteTd, valeurCellule, type PlanNoteTd } from './planNotesTd';
@@ -10,7 +10,7 @@ import { planifierNoteTd, valeurCellule, type PlanNoteTd } from './planNotesTd';
 type Enregistrement = { ligne: LigneNoteTd; plan: Extract<PlanNoteTd, { type: 'enregistrer' }> };
 
 /**
- * Saving of the TD grid (É-09): each changed cell is saved at once; changing a saved value is a correction that
+ * Saving of the TD grid (É-09): the changed rows are saved together (`PUT …/notes-td`, one transaction); changing a saved value is a correction that
  * waits for a motif typed in a modal (version + 1). After validation, the examinations officer corrects through
  * `…/corriger` (F-18 V). A version conflict shows "Reload".
  */
@@ -49,12 +49,23 @@ export function useSaisieNotesTd(grille: GrilleNotesTd | undefined) {
         const plan = planifierNoteTd(ligne, change.values, mode);
         if (plan.type === 'enregistrer') aEnregistrer.push({ ligne, plan });
       }
-      const enregistrer = ({ ligne, plan }: Enregistrement, motif?: string) =>
-        ligne.validee && motif
-          ? corrigerNoteTd(matiereId, ligne.inscriptionId, { ...plan.body, motif })
-          : enregistrerNoteTd(matiereId, ligne.inscriptionId, motif ? { ...plan.body, motif } : plan.body);
+      // Rows before validation: one request for all of them (one transaction on the server). Corrections after
+      // validation (examinations officer): one request per row, one after the other.
+      const enregistrer = async (lot: Enregistrement[], motif?: string) => {
+        const apresValidation = lot.filter((e) => e.ligne.validee && motif);
+        const lignes = lot
+          .filter((e) => !(e.ligne.validee && motif))
+          .map(({ ligne, plan }) => ({
+            inscriptionId: ligne.inscriptionId,
+            ...plan.body,
+            ...(motif ? { motif } : {}),
+          }));
+        if (lignes.length > 0) await enregistrerNotesTd(matiereId, lignes);
+        for (const { ligne, plan } of apresValidation)
+          await corrigerNoteTd(matiereId, ligne.inscriptionId, { ...plan.body, motif: motif! });
+      };
       try {
-        await Promise.all(aEnregistrer.filter((e) => !e.plan.correction).map((e) => enregistrer(e)));
+        await enregistrer(aEnregistrer.filter((e) => !e.plan.correction));
         const corrections = aEnregistrer.filter((e) => e.plan.correction);
         if (corrections.length > 0) {
           await demander(
@@ -70,7 +81,7 @@ export function useSaisieNotesTd(grille: GrilleNotesTd | undefined) {
               ),
             })),
             async (motif) => {
-              await Promise.all(corrections.map((e) => enregistrer(e, motif)));
+              await enregistrer(corrections, motif);
             },
           );
           setGeneration((g) => g + 1);

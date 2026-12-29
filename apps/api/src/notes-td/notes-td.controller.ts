@@ -8,6 +8,7 @@ import {
   FicheNotationRequeteSchema,
   ListeMatieresTdRequeteSchema,
   SaisieNoteTdSchema,
+  SaisieNotesTdLotSchema,
   type ActionNotesTd,
   type CorrectionNoteTd,
   type FicheNotationRequete,
@@ -16,6 +17,7 @@ import {
   type ListeMatieresTdRequete,
   type MatiereTd,
   type SaisieNoteTd,
+  type SaisieNotesTdLot,
   type VersionNoteTd,
 } from '@fseg/contrats';
 import { corps } from '../commun/validation.js';
@@ -65,6 +67,16 @@ export class NotesTdController {
     @Param('inscriptionId', ParseUUIDPipe) inscriptionId: string,
   ): Promise<VersionNoteTd[]> {
     return this.notes.historique(id, inscriptionId);
+  }
+
+  // Plusieurs lignes en une transaction (bouton « Enregistrer » d'É-09) : tout ou rien, version contrôlée par ligne.
+  @Put('matieres/:id/notes-td')
+  @Droit('F-16', 'E')
+  saisirLot(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(corps(SaisieNotesTdLotSchema)) d: SaisieNotesTdLot,
+  ): Promise<LigneNoteTd[]> {
+    return this.notes.saisirLot(id, d.lignes);
   }
 
   @Put('matieres/:id/notes-td/:inscriptionId')

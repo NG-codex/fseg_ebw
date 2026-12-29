@@ -24,6 +24,29 @@ export const SaisieNoteTdSchema = z
   .superRefine(auMoinsUneValeur);
 export type SaisieNoteTd = z.infer<typeof SaisieNoteTdSchema>;
 
+// Plusieurs lignes en une fois (PUT /matieres/{id}/notes-td, bouton « Enregistrer » d'É-09, recette 6.8-a) : une
+// transaction, tout ou rien ; chaque ligne porte la version de sa note (concurrence par ligne). Une ligne au plus par
+// étudiant.
+export const LigneLotNotesTdSchema = z
+  .object({ inscriptionId: z.string().uuid(), ...champsSaisie, motif: MotifSchema.optional() })
+  .superRefine(auMoinsUneValeur);
+export const SaisieNotesTdLotSchema = z
+  .object({ lignes: z.array(LigneLotNotesTdSchema).min(1).max(2000) })
+  .superRefine((l, ctx) => {
+    const vus = new Set<string>();
+    l.lignes.forEach((ligne, i) => {
+      if (vus.has(ligne.inscriptionId))
+        ctx.addIssue({
+          code: 'custom',
+          message: 'erreurs.notesTd.ligneEnDouble',
+          path: ['lignes', i, 'inscriptionId'],
+        });
+      vus.add(ligne.inscriptionId);
+    });
+  });
+export type LigneLotNotesTd = z.infer<typeof LigneLotNotesTdSchema>;
+export type SaisieNotesTdLot = z.infer<typeof SaisieNotesTdLotSchema>;
+
 // Correction après validation (POST …/corriger, responsable des examens) : motif toujours exigé.
 export const CorrectionNoteTdSchema = z.object({ ...champsSaisie, motif: MotifSchema }).superRefine(auMoinsUneValeur);
 export type CorrectionNoteTd = z.infer<typeof CorrectionNoteTdSchema>;

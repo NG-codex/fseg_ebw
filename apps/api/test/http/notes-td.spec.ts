@@ -438,3 +438,96 @@ describe('É-05 import NOTES_TD (F-17, RG-51)', () => {
     await deposer(contenu, 'ose', mat.MA1).expect(409); // matière validée
   });
 });
+
+// Recette du 28/12/2026 : 6.8-a (« Enregistrer » plusieurs lignes : faux conflit de version) et 6.10-a (fin de
+// saisie refusée tant qu'il manque des notes). Matière MLOT, créée ici dans l'UE de MA1 (S1, L1), suivie par E1, E2, E7.
+describe('É-09 enregistrement de plusieurs lignes et fin de saisie complète (recette 6.8-a, 6.10-a)', () => {
+  let mlot = '';
+  const e = (n: 'E1' | 'E2' | 'E7') => jeu.e[n].inscriptionId;
+
+  beforeAll(async () => {
+    const ma1 = await db.matiere.findUniqueOrThrow({ where: { id: mat.MA1 } });
+    mlot = (await db.matiere.create({ data: { ueId: ma1.ueId, code: 'MLOT', intitule: 'Lot de TD', credits: 2 } })).id;
+    const auteur = (await db.utilisateur.findFirstOrThrow({ where: { identifiant: 'td.ose' } })).id;
+    for (const n of ['E1', 'E2', 'E7'] as const)
+      await db.ligneProgramme.create({
+        data: { inscriptionId: e(n), matiereId: mlot, type: 'COURANTE', creeParId: auteur },
+      });
+  });
+
+  it('6.8-a : des lignes différentes enregistrées en même temps ne se périment pas entre elles', async () => {
+    const r = await Promise.all(
+      (['E1', 'E2', 'E7'] as const).map((n) =>
+        put(`${td(mlot)}/${e(n)}`, 'ose', { presenceParticipation: '5', version: 0 }),
+      ),
+    );
+    expect(r.map((x) => x.status)).toEqual([200, 200, 200]);
+    expect(await db.noteTd.count({ where: { matiereId: mlot } })).toBe(3);
+    expect((await get(td(mlot), 'ose').expect(200)).body.etat.version).toBe(4); // 1 + une écriture par ligne
+  });
+
+  it('6.10-a : « Terminer la saisie » refusé (422) tant qu’une note manque', async () => {
+    const r = await post(`${td(mlot)}/terminer`, 'ose').expect(422);
+    expect(r.body).toMatchObject({ code: 'REGLE_METIER', params: { manquants: 3 } });
+    expect(r.body.message).toContain('3 note(s) de TD manquante(s)');
+    expect((await get(td(mlot), 'ose').expect(200)).body.etat.terminee).toBeNull();
+  });
+
+  it('PUT …/notes-td : plusieurs lignes en une transaction, tout ou rien, version contrôlée par ligne', async () => {
+    const lot = (lignes: object[], compte = 'ose') => put(td(mlot), compte, { lignes });
+    // Une ligne périmée (E7 lue en version 0, elle est en version 1) : rien n'est écrit, le matricule est nommé.
+    const perime = await lot([
+      { inscriptionId: e('E1'), controleContinu: '10', version: 1 },
+      { inscriptionId: e('E7'), controleContinu: '10', version: 0 },
+    ]).expect(409);
+    expect(perime.body).toMatchObject({ code: 'VERSION_PERIMEE', params: { matricule: jeu.e.E7.matricule } });
+    expect(perime.body.message).toContain(jeu.e.E7.matricule);
+    // Une valeur hors barème : 422 sur le champ, nommant la ligne.
+    const borne = await lot([
+      { inscriptionId: e('E1'), controleContinu: '10', version: 1 },
+      { inscriptionId: e('E2'), controleContinu: '13', version: 1 },
+    ]).expect(422);
+    expect(borne.body).toMatchObject({ champ: 'controleContinu', params: { matricule: jeu.e.E2.matricule } });
+    expect(borne.body.message).toBe(`Étudiant ${jeu.e.E2.matricule} : Maximum 12.`);
+    expect(await db.noteTd.count({ where: { matiereId: mlot } })).toBe(3);
+    // Profils et requête invalide.
+    await lot([{ inscriptionId: e('E1'), controleContinu: '10', version: 1 }], 'ens').expect(403);
+    await lot([{ inscriptionId: e('E1'), controleContinu: '10', version: 1 }], 're').expect(403);
+    await lot([
+      { inscriptionId: e('E1'), controleContinu: '10', version: 1 },
+      { inscriptionId: e('E1'), controleContinu: '11', version: 1 },
+    ]).expect(400);
+    // Les trois lignes complétées en un seul envoi, dont une correction motivée.
+    const ok = (
+      await lot([
+        { inscriptionId: e('E1'), controleContinu: '10', version: 1 },
+        { inscriptionId: e('E2'), controleContinu: '11.5', version: 1 },
+        {
+          inscriptionId: e('E7'),
+          presenceParticipation: '6',
+          controleContinu: '9',
+          version: 1,
+          motif: 'Erreur de report',
+        },
+      ]).expect(200)
+    ).body;
+    expect(ok.map((l: { total: string; version: number }) => [l.total, l.version])).toEqual([
+      ['15.00', 2],
+      ['16.50', 2],
+      ['15.00', 2],
+    ]);
+    expect(
+      await db.journalAudit.count({
+        where: { action: 'NOTE_TD_CORRIGEE', objet: 'NoteTd', motif: 'Erreur de report' },
+      }),
+    ).toBeGreaterThan(0);
+    const terminee = (await post(`${td(mlot)}/terminer`, 'ose').expect(200)).body;
+    expect(terminee.compteurs).toEqual({ etudiants: 3, saisis: 3, manquants: 0 });
+    // Une écriture par lot rouvre la saisie terminée une seule fois (RG-53).
+    await lot([{ inscriptionId: e('E1'), controleContinu: '10.5', version: 2, motif: 'Relecture de la fiche' }]).expect(
+      200,
+    );
+    expect((await get(td(mlot), 'ose').expect(200)).body.etat.terminee).toBeNull();
+    expect(await db.journalAudit.count({ where: { action: 'NOTES_TD_ROUVERTES', objetId: mlot } })).toBe(1);
+  });
+});
